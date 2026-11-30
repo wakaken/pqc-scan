@@ -1,5 +1,10 @@
 # Reviewed development baseline
 
+The [OSS scan results](../../docs/quality/oss-corpus/README.md) cover a separate
+35-project dataset. Finding counts do not supply precision or recall denominators.
+The OSS evaluation reuses resource and source-binding helpers without changing
+the scored corpora, labels, evaluator, CI inputs, or default commands below.
+
 Run the existing scanner; never execute or compile the corpus. Python 3.12 and
 standard library only; the public Rust CLI/report contracts are unchanged.
 
