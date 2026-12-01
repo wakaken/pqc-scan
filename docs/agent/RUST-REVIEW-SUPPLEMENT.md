@@ -4,7 +4,7 @@ Retained as unactivated study material. The maintainer selected condition A and
 deferred BeautifulRust adoption. The [comparison record](../records/rust-review-agent-assessment-20261117.md)
 retains the recommendation and limits. This document adds no normal-review reading
 requirement, new skill, or acceptance gate. Active development and review follow
-[AGENTS.override.md](../../AGENTS.override.md).
+[AGENTS.md](../../AGENTS.md).
 
 The prepared pilot packets retain their original frozen copy of this supplement
 and the historical review template. Updating this live document does not update
