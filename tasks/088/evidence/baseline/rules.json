@@ -1,0 +1,5149 @@
+{
+  "baseline": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+  "count": 139,
+  "rules": [
+    {
+      "id": "C_FAMILY_CRYPTO_API",
+      "source": "rules/default/c_family.yml",
+      "line": 1,
+      "source_sha256": "638f577b292d370e60d7e9814957eed9ea2e8fbb2772ccf50d53967bf3651fc7",
+      "baseline_definition": {
+        "id": "C_FAMILY_CRYPTO_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Verify the primitive, purpose, linked provider and build configuration. A source request or provider/group setting does not establish runtime capability or negotiation.",
+        "pattern": "\\b(?:RSA_[A-Za-z_]+|DSA_[A-Za-z_]+|DH_[A-Za-z_]+|EC_KEY_[A-Za-z_]+|ECDSA_[A-Za-z_]+|ECDH_[A-Za-z_]+|EVP_[A-Za-z_]+|OSSL_PROVIDER_load|SSL(?:_CTX)?_set1_groups_list|OQS_(?:KEM|SIG)_new)\\b",
+        "scope": "c,cpp",
+        "description": "C/C++ cryptographic API or configuration reference; effective primitive and runtime use require verification."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "C_FAMILY_PQC_API",
+      "source": "rules/default/c_family.yml",
+      "line": 12,
+      "source_sha256": "638f577b292d370e60d7e9814957eed9ea2e8fbb2772ccf50d53967bf3651fc7",
+      "baseline_definition": {
+        "id": "C_FAMILY_PQC_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Verify the exact standard or draft parameter set, linked OQS/OpenSSL version and build flags. Requested algorithms are not proof of enabled or active protection.",
+        "pattern": "\\b(?:OQS_(?:KEM|SIG)_[A-Za-z_]+|oqs::(?:KeyEncapsulation|Signature)|EVP_PKEY_[A-Za-z_]+)\\b",
+        "scope": "c,cpp",
+        "description": "C/C++ PQC source reference; requested parameter sets do not prove enabled mechanisms or active protection."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "C_FAMILY_TLS_REFERENCE",
+      "source": "rules/default/c_family.yml",
+      "line": 23,
+      "source_sha256": "638f577b292d370e60d7e9814957eed9ea2e8fbb2772ccf50d53967bf3651fc7",
+      "baseline_definition": {
+        "id": "C_FAMILY_TLS_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Check included libraries, exact TLS groups and provider configuration separately from deployment and negotiated connections. Includes alone do not prove linking or enabled algorithms.",
+        "pattern": "(?:openssl/(?:evp|rsa|dsa|dh|ec|ssl|provider)\\.h|oqs/oqs\\.h|oqs_cpp\\.hpp)",
+        "scope": "c,cpp",
+        "description": "C/C++ cryptographic include or TLS library reference; linking and negotiation remain unverified."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_RSA_SIGNATURE",
+      "source": "rules/default/cert.yml",
+      "line": 1,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_RSA_SIGNATURE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.72,
+        "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.(?:4|5|10|11|12|13|14)$",
+        "scope": "signature_oid",
+        "description": "Certificate signed with an RSA-based algorithm detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_SHA1_SIGNATURE",
+      "source": "rules/default/cert.yml",
+      "line": 12,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_SHA1_SIGNATURE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.85,
+        "migration_hint": "Upgrade certificate signatures to SHA-256 or stronger.",
+        "pattern": "^(?:1\\.2\\.840\\.113549\\.1\\.1\\.5|1\\.2\\.840\\.10040\\.4\\.3|1\\.2\\.840\\.10045\\.4\\.1)$",
+        "scope": "signature_oid",
+        "description": "SHA-1 certificate signature detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_RSA_1024",
+      "source": "rules/default/cert.yml",
+      "line": 22,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_RSA_1024",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.88,
+        "migration_hint": "Confirm actual use and issuer/verifier support; replace weak deployed keys while planning purpose-appropriate PQC migration.",
+        "pattern": "^1024$",
+        "scope": "rsa_modulus_bits",
+        "description": "Certificate subject public key is 1024-bit RSA."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_RSA_2048",
+      "source": "rules/default/cert.yml",
+      "line": 33,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_RSA_2048",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.78,
+        "migration_hint": "Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure.",
+        "pattern": "^2048$",
+        "scope": "rsa_modulus_bits",
+        "description": "Certificate subject public key is 2048-bit RSA."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_RSA_3072",
+      "source": "rules/default/cert.yml",
+      "line": 44,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_RSA_3072",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.65,
+        "migration_hint": "Evaluate standardized PQC signatures in supported issuance and verification environments.",
+        "pattern": "^3072$",
+        "scope": "rsa_modulus_bits",
+        "description": "Certificate subject public key is 3072-bit RSA."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_ECDSA_SIGNATURE",
+      "source": "rules/default/cert.yml",
+      "line": 54,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_ECDSA_SIGNATURE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Evaluate ML-DSA and SLH-DSA alternatives.",
+        "pattern": "^1\\.2\\.840\\.10045\\.(?:4\\.1|4\\.3\\.[1-4])$",
+        "scope": "signature_oid",
+        "description": "ECDSA certificate signature detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_DSA_SIGNATURE",
+      "source": "rules/default/cert.yml",
+      "line": 64,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_DSA_SIGNATURE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.7,
+        "migration_hint": "Plan a supported replacement for DSA signing; assess legacy verification separately from quantum exposure.",
+        "pattern": "^(?:1\\.2\\.840\\.10040\\.4\\.3|2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.[12])$",
+        "scope": "signature_oid",
+        "description": "DSA-based certificate signature detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_MD5_SIGNATURE",
+      "source": "rules/default/cert.yml",
+      "line": 75,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_MD5_SIGNATURE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.9,
+        "migration_hint": "Reissue the certificate immediately.",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.4$",
+        "scope": "signature_oid",
+        "description": "MD5 certificate signature detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_P12_CONTAINER",
+      "source": "rules/default/cert.yml",
+      "line": 85,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_P12_CONTAINER",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.35,
+        "migration_hint": "Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.",
+        "pattern": "(?i)\\.(p12|pfx)$",
+        "scope": "certificate",
+        "description": "Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_PEM_CONTAINER",
+      "source": "rules/default/cert.yml",
+      "line": 95,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_PEM_CONTAINER",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.3,
+        "migration_hint": "Check the file contents and object type. Inspect certificate algorithms only when a certificate is present.",
+        "pattern": "(?i)\\.(pem|crt|cer|der)$",
+        "scope": "certificate",
+        "description": "Filename extension suggests a PEM/DER object. This finding does not establish cryptographic content or certificate presence."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_EXPIRY_2026_OR_BEFORE",
+      "source": "rules/default/cert.yml",
+      "line": 105,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_EXPIRY_2026_OR_BEFORE",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.25,
+        "migration_hint": "Use current-time validity findings for renewal decisions; retain this legacy cutoff only for compatibility.",
+        "pattern": "^before_2027$",
+        "scope": "legacy_not_after_2026",
+        "description": "Parsed certificate expiry is at or before 2026 (legacy fixed cutoff, not current validity)."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_OID_RSA_PSS",
+      "source": "rules/default/cert.yml",
+      "line": 115,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_OID_RSA_PSS",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.62,
+        "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.10$",
+        "scope": "signature_oid",
+        "description": "RSASSA-PSS OID detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_EXPIRED",
+      "source": "rules/default/cert.yml",
+      "line": 126,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_EXPIRED",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.9,
+        "migration_hint": "Confirm whether the certificate is deployed and renew it where required; check issuer and verifier compatibility.",
+        "pattern": "^expired$",
+        "scope": "certificate_validity",
+        "description": "Certificate is expired at the recorded assessment time."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_NOT_YET_VALID",
+      "source": "rules/default/cert.yml",
+      "line": 137,
+      "source_sha256": "65562f8eaa263940b60ce3d0b83e95a4b6c064ea095e2deb138e8a8466c3f260",
+      "baseline_definition": {
+        "id": "CERT_NOT_YET_VALID",
+        "kind": "certificate",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.9,
+        "migration_hint": "Check intended deployment time and the system clock; use a currently valid certificate where required.",
+        "pattern": "^not_yet_valid$",
+        "scope": "certificate_validity",
+        "description": "Certificate validity has not started at the recorded assessment time."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_RSA_KEYPAIR_GENERATOR",
+      "source": "rules/default/crypto_api.yml",
+      "line": 1,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_RSA_KEYPAIR_GENERATOR",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.65,
+        "migration_hint": "Replace key-generation APIs with PQC-capable implementations.",
+        "pattern": "KeyPairGenerator\\.getInstance\\(\\s*\"RSA\"",
+        "scope": "code",
+        "description": "Java RSA key-generation API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_SIGNATURE_RSA",
+      "source": "rules/default/crypto_api.yml",
+      "line": 12,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_SIGNATURE_RSA",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.62,
+        "migration_hint": "Migrate to ML-DSA signing APIs.",
+        "pattern": "Signature\\.getInstance\\(\\s*\"SHA(1|224|256|384|512)withRSA\"",
+        "scope": "code",
+        "description": "RSA signature API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_CIPHER_RSA",
+      "source": "rules/default/crypto_api.yml",
+      "line": 23,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_CIPHER_RSA",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.64,
+        "migration_hint": "Review the purpose of this RSA reference and whether it is already a classical component of a hybrid design; assess compatible KEM and AEAD choices.",
+        "pattern": "Cipher\\.getInstance\\(\\s*\"RSA",
+        "scope": "code",
+        "description": "RSA cipher API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_OPENSSL_RSA_NEW",
+      "source": "rules/default/crypto_api.yml",
+      "line": 34,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_OPENSSL_RSA_NEW",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Prefer high-level OpenSSL EVP APIs to ease PQC migration.",
+        "pattern": "\\bRSA_new\\b|\\bRSA_generate_key_ex\\b",
+        "scope": "code",
+        "description": "OpenSSL low-level RSA API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_EVP_PKEY_RSA",
+      "source": "rules/default/crypto_api.yml",
+      "line": 45,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_EVP_PKEY_RSA",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.54,
+        "migration_hint": "Confirm whether this identifier belongs to active key configuration or use. If so, assess key-type replacement and provider support for PQC migration.",
+        "pattern": "EVP_PKEY_(RSA|set1_RSA)",
+        "scope": "code",
+        "description": "Text matching an RSA-related EVP_PKEY identifier was found. This match does not establish a configured key."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_GO_CRYPTO_RSA",
+      "source": "rules/default/crypto_api.yml",
+      "line": 56,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_GO_CRYPTO_RSA",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.52,
+        "migration_hint": "Introduce hybrid PQC key sharing in Go services.",
+        "pattern": "\\bcrypto/rsa\\b",
+        "scope": "code",
+        "description": "Go crypto/rsa usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_NODE_CRYPTO_SIGN_RSA",
+      "source": "rules/default/crypto_api.yml",
+      "line": 67,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_NODE_CRYPTO_SIGN_RSA",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.5,
+        "migration_hint": "Plan PQC replacement for node:crypto RSA operations.",
+        "pattern": "create(Sign|Verify)\\(\\s*['\"]RSA",
+        "scope": "code",
+        "description": "Node.js RSA signing API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_PY_RSA_MODULE",
+      "source": "rules/default/crypto_api.yml",
+      "line": 78,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_PY_RSA_MODULE",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.5,
+        "migration_hint": "Evaluate PQC-capable libraries for Python crypto implementations.",
+        "pattern": "from\\s+Crypto\\.PublicKey\\s+import\\s+RSA|cryptography\\.hazmat\\.primitives\\.asymmetric\\.rsa",
+        "scope": "code",
+        "description": "Python RSA API usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_JOSE_RSA_ALG",
+      "source": "rules/default/crypto_api.yml",
+      "line": 89,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_JOSE_RSA_ALG",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.63,
+        "migration_hint": "Update JOSE algorithms to PQC-ready alternatives.",
+        "pattern": "\\b(RS256|RS384|RS512|PS256|PS384|PS512)\\b",
+        "scope": "code",
+        "description": "RSA-family JOSE algorithm detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_BC_RSA_ENGINE",
+      "source": "rules/default/crypto_api.yml",
+      "line": 100,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_BC_RSA_ENGINE",
+        "kind": "regex",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.58,
+        "migration_hint": "Migrate to BouncyCastle PQC APIs.",
+        "pattern": "\\bRSAEngine\\b|\\bRSABlindedEngine\\b",
+        "scope": "code",
+        "description": "BouncyCastle RSA engine usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_PYCRYPTODOME",
+      "source": "rules/default/crypto_api.yml",
+      "line": 111,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_PYCRYPTODOME",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.45,
+        "migration_hint": "Verify available PQC extensions for this dependency set.",
+        "pattern": "(?i)\\bpycryptodome\\b",
+        "scope": "dependency",
+        "description": "pycryptodome dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_PYCA_CRYPTOGRAPHY",
+      "source": "rules/default/crypto_api.yml",
+      "line": 122,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_PYCA_CRYPTOGRAPHY",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.45,
+        "migration_hint": "Track PQC support status in the cryptography package.",
+        "pattern": "(?i)^\\s*cryptography(==|>=|<=|~=|\\s|$)",
+        "scope": "dependency",
+        "description": "Python cryptography dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_GO_JOSE",
+      "source": "rules/default/crypto_api.yml",
+      "line": 133,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_GO_JOSE",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.42,
+        "migration_hint": "Confirm PQC support status in go-jose.",
+        "pattern": "(?i)\\bgo-jose\\b|gopkg\\.in/square/go-jose",
+        "scope": "dependency",
+        "description": "Go JOSE dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_JAVA_BOUNCYCASTLE",
+      "source": "rules/default/crypto_api.yml",
+      "line": 144,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_JAVA_BOUNCYCASTLE",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.47,
+        "migration_hint": "Evaluate adoption of BouncyCastle PQC provider modules.",
+        "pattern": "(?i)org\\.bouncycastle|bcpkix|bcprov",
+        "scope": "dependency",
+        "description": "Java BouncyCastle dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_RUST_OPENSSL",
+      "source": "rules/default/crypto_api.yml",
+      "line": 155,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_RUST_OPENSSL",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.46,
+        "migration_hint": "Track PQC migration options for Rust openssl/rustls crypto stacks.",
+        "pattern": "(?i)pkg:cargo/[^\\s]*(openssl(-sys)?|rustls)",
+        "scope": "dependency",
+        "description": "Rust TLS/crypto dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_RUST_RSA_CRATE",
+      "source": "rules/default/crypto_api.yml",
+      "line": 166,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_RUST_RSA_CRATE",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.5,
+        "migration_hint": "Plan migration away from classical RSA crates in Rust workloads.",
+        "pattern": "(?i)(?:^|\\s)pkg:cargo/(?:rsa|jsonwebtoken)(?:@[^\\s/?#]+)?\\z",
+        "scope": "dependency",
+        "description": "Rust RSA/JWT dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_RUBY_OPENSSL",
+      "source": "rules/default/crypto_api.yml",
+      "line": 177,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_RUBY_OPENSSL",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.44,
+        "migration_hint": "Review OpenSSL usage in Ruby and prepare PQC migration path.",
+        "pattern": "(?i)pkg:gem/[^\\s]*openssl",
+        "scope": "dependency",
+        "description": "Ruby OpenSSL dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_RUBY_JWT",
+      "source": "rules/default/crypto_api.yml",
+      "line": 188,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "DEP_RUBY_JWT",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.48,
+        "migration_hint": "Replace RSA-based JWT signing in Ruby with PQC-ready options.",
+        "pattern": "(?i)pkg:gem/[^\\s]*jwt",
+        "scope": "dependency",
+        "description": "Ruby JWT dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_RUBY_OPENSSL_CIPHER",
+      "source": "rules/default/crypto_api.yml",
+      "line": 199,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_RUBY_OPENSSL_CIPHER",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.55,
+        "migration_hint": "Review the referenced cipher candidates and actual runtime configuration; this is not proof of active encryption or completed migration.",
+        "pattern": "OpenSSL::Cipher\\.new",
+        "scope": "ruby",
+        "description": "Ruby OpenSSL cipher construction with bounded same-class candidate references; runtime overrides remain unknown."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "API_RUST_OPENSSL_TLS",
+      "source": "rules/default/crypto_api.yml",
+      "line": 210,
+      "source_sha256": "37e692cde0402ac28b16ef5d3a37436ff2b3651f4e483cded9e6f62b46375673",
+      "baseline_definition": {
+        "id": "API_RUST_OPENSSL_TLS",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.55,
+        "migration_hint": "Verify effective TLS versions, groups and peer support; construction alone does not establish negotiated algorithms or PQC readiness.",
+        "pattern": "(?:SslConnector|SslAcceptor|SslContext|SslMethod)::(?:builder|new|mozilla_intermediate|mozilla_modern|tls|tls_client|tls_server)",
+        "scope": "rust",
+        "description": "Rust OpenSSL TLS construction reference; negotiated algorithms remain unknown."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CSHARP_CRYPTO_API",
+      "source": "rules/default/csharp.yml",
+      "line": 1,
+      "source_sha256": "4413e37c0c95840324e49ce79a05c7c23d9f85b72734a13dcd215c37280dfdc7",
+      "baseline_definition": {
+        "id": "CSHARP_CRYPTO_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review the resolved primitive and purpose, platform and provider. A .NET or Bouncy Castle source reference does not establish effective runtime use.",
+        "pattern": "\\b(?:System\\.Security\\.Cryptography\\.(?:RSA|DSA|ECDsa|ECDiffieHellman)[A-Za-z]*|Org\\.BouncyCastle\\.Crypto\\.(?:Generators|Engines|Signers|Agreement)\\.[A-Za-z]+)",
+        "scope": "csharp",
+        "description": "C# cryptographic API or qualified library reference; effective key use requires verification."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CSHARP_PQC_API",
+      "source": "rules/default/csharp.yml",
+      "line": 12,
+      "source_sha256": "4413e37c0c95840324e49ce79a05c7c23d9f85b72734a13dcd215c37280dfdc7",
+      "baseline_definition": {
+        "id": "CSHARP_PQC_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Verify the exact primitive, parameter set, .NET or Bouncy Castle version and provider. Composite and HPKE constructions remain unresolved and are not equivalent to a component.",
+        "pattern": "\\b(?:System\\.Security\\.Cryptography\\.(?:MLKem|MLDsa|SlhDsa|CompositeMLKem|CompositeMLDsa|Hpke)[A-Za-z0-9_]*|Org\\.BouncyCastle\\.Crypto\\.(?:Parameters|Generators|Kems|Signers)\\.(?:MLKem|MLDsa|SlhDsa)[A-Za-z0-9_]*)",
+        "scope": "csharp",
+        "description": "C# PQC or composite/HPKE reference; source alone does not establish platform support or active protection."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CSHARP_CRYPTO_REFERENCE",
+      "source": "rules/default/csharp.yml",
+      "line": 23,
+      "source_sha256": "4413e37c0c95840324e49ce79a05c7c23d9f85b72734a13dcd215c37280dfdc7",
+      "baseline_definition": {
+        "id": "CSHARP_CRYPTO_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Distinguish Bouncy Castle TLS, the obsolete official dotnetOQS wrapper and the independent OpenForge project; verify protocol settings, maintenance, native library and selected algorithms separately.",
+        "pattern": "\\b(?:dotnetOQS|OpenForge\\.Cryptography\\.LibOqs|Org\\.BouncyCastle\\.Tls)(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b",
+        "scope": "csharp",
+        "description": "C# TLS library or OQS wrapper reference; identity and runtime capability require separate checks."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_RS256",
+      "source": "rules/default/jwt.yml",
+      "line": 1,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_RS256",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bRS256\\b",
+        "scope": "code",
+        "description": "RS256 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_RS384",
+      "source": "rules/default/jwt.yml",
+      "line": 11,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_RS384",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bRS384\\b",
+        "scope": "code",
+        "description": "RS384 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_RS512",
+      "source": "rules/default/jwt.yml",
+      "line": 21,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_RS512",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bRS512\\b",
+        "scope": "code",
+        "description": "RS512 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_PS256",
+      "source": "rules/default/jwt.yml",
+      "line": 31,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_PS256",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bPS256\\b",
+        "scope": "code",
+        "description": "PS256 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_PS384",
+      "source": "rules/default/jwt.yml",
+      "line": 41,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_PS384",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bPS384\\b",
+        "scope": "code",
+        "description": "PS384 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_PS512",
+      "source": "rules/default/jwt.yml",
+      "line": 51,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_PS512",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bPS512\\b",
+        "scope": "code",
+        "description": "PS512 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_ES256",
+      "source": "rules/default/jwt.yml",
+      "line": 61,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_ES256",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.5,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\\bES256\\b",
+        "scope": "code",
+        "description": "ES256 algorithm name referenced; active signing and effective policy are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_LIB_JSONWEBTOKEN",
+      "source": "rules/default/jwt.yml",
+      "line": 71,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_LIB_JSONWEBTOKEN",
+        "kind": "dependency",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.48,
+        "migration_hint": "Review the library roadmap for PQC-ready algorithms.",
+        "pattern": "(?i)\\bjsonwebtoken\\b",
+        "scope": "dependency",
+        "description": "jsonwebtoken dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_LIB_JOSE",
+      "source": "rules/default/jwt.yml",
+      "line": 82,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_LIB_JOSE",
+        "kind": "dependency",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.45,
+        "migration_hint": "Verify PQC support in the JOSE implementation.",
+        "pattern": "(?i)\\bjose\\b",
+        "scope": "dependency",
+        "description": "jose dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_KID_HEADER",
+      "source": "rules/default/jwt.yml",
+      "line": 93,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_KID_HEADER",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.35,
+        "migration_hint": "Confirm the member's object and active use. If it selects signing or verification keys, assess JOSE formats and peer/library support before planning PQC key rotation.",
+        "pattern": "\"kid\"\\s*:",
+        "scope": "code",
+        "description": "A kid member reference was found. This match does not distinguish a key object from a JWT header."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWK_RSA_KEY",
+      "source": "rules/default/jwt.yml",
+      "line": 103,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWK_RSA_KEY",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.62,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "\"kty\"\\s*:\\s*\"RSA\"",
+        "scope": "code",
+        "description": "RSA key type in JWK detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JWT_SIGNING_METHOD_RS",
+      "source": "rules/default/jwt.yml",
+      "line": 113,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "JWT_SIGNING_METHOD_RS",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.65,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "SigningMethodRS(256|384|512)",
+        "scope": "code",
+        "description": "RS* JWT signing method is used in code."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "OIDC_ID_TOKEN_SIGALG",
+      "source": "rules/default/jwt.yml",
+      "line": 123,
+      "source_sha256": "d81ef2c09dffb7f829cf7ed856b38cfa8ab0bbb9faeec2cd9c0bdc03ea89548d",
+      "baseline_definition": {
+        "id": "OIDC_ID_TOKEN_SIGALG",
+        "kind": "regex",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.4,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "id_token_signed_response_alg",
+        "scope": "code",
+        "description": "OIDC ID token signature algorithm configuration detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_PHP_CRYPTO",
+      "source": "rules/default/language_dependencies.yml",
+      "line": 1,
+      "source_sha256": "99cdff24352df3f9c69545b773fcaa877b1b77faa003fc301b99455d629c3d9f",
+      "baseline_definition": {
+        "id": "DEP_PHP_CRYPTO",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Check the declared PHP package or platform requirement, loaded extension and linked native library separately; platform emulation is not deployment evidence.",
+        "pattern": "^(?:(?:paragonie/pqcrypto_compat|phpseclib/phpseclib|mir-evgenii/liboqs-php) \\S(?:.*\\S)? composer |(?:ext-(?:pqcrypto|oqsphp|sodium|openssl)|lib-(?:sodium|openssl)) \\S(?:.*\\S)? php-platform )",
+        "scope": "dependency",
+        "description": "PHP cryptographic dependency or platform declaration; installed capability is unknown."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_NUGET_CRYPTO",
+      "source": "rules/default/language_dependencies.yml",
+      "line": 12,
+      "source_sha256": "99cdff24352df3f9c69545b773fcaa877b1b77faa003fc301b99455d629c3d9f",
+      "baseline_definition": {
+        "id": "DEP_NUGET_CRYPTO",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Check the exact NuGet package, target framework, runtime, OS and native backend. A lock record is not an installed runtime or enabled TLS provider.",
+        "pattern": "^(?:bouncycastle\\.cryptography|openforge\\.cryptography\\.liboqs(?:\\.(?:kem|sig))?|liboqs-dotnet) \\S(?:.*\\S)? nuget ",
+        "scope": "dependency",
+        "description": "NuGet cryptographic package assertion; wrapper ownership and runtime support require verification."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_NATIVE_CRYPTO",
+      "source": "rules/default/language_dependencies.yml",
+      "line": 23,
+      "source_sha256": "99cdff24352df3f9c69545b773fcaa877b1b77faa003fc301b99455d629c3d9f",
+      "baseline_definition": {
+        "id": "DEP_NATIVE_CRYPTO",
+        "kind": "dependency",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Verify the native library, build flags and provider versions. vcpkg, Conan and CMake source declarations do not prove installation, selected algorithms or negotiated TLS.",
+        "pattern": "^(?:openssl|liboqs|liboqs-cpp|oqs-provider) \\S(?:.*\\S)? (?:vcpkg|conan|cmake) ",
+        "scope": "dependency",
+        "description": "C/C++ cryptographic dependency or literal build reference; effective configuration is unknown."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 1,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.8,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-protocols\\s*:\\s*['\"]?[^\\n\"]*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])",
+        "scope": "config",
+        "description": "Legacy TLS is enabled in a Kubernetes Ingress annotation."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "K8S_INGRESS_RSA_CIPHERS",
+      "source": "rules/default/middleware.yml",
+      "line": 12,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "K8S_INGRESS_RSA_CIPHERS",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.7,
+        "migration_hint": "Remove RSA key-exchange dependency from Ingress cipher suites.",
+        "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-ciphers\\s*:\\s*['\"]?[^\\n\"]*(RSA|DES-CBC3-SHA|3DES|RC4)",
+        "scope": "config",
+        "description": "RSA or weak cipher suites are configured in a Kubernetes Ingress annotation."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "K8S_GATEWAYAPI_TLSV1",
+      "source": "rules/default/middleware.yml",
+      "line": 23,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "K8S_GATEWAYAPI_TLSV1",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.65,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "minVersion\\s*:\\s*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])",
+        "scope": "config",
+        "description": "TLSv1.x is configured in Kubernetes Gateway settings."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 34,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.85,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?m)^\\s*ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+        "scope": "config",
+        "description": "Legacy TLSv1.x is enabled in nginx configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "NGINX_SSL_CIPHERS_RSA",
+      "source": "rules/default/middleware.yml",
+      "line": 45,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "NGINX_SSL_CIPHERS_RSA",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.74,
+        "migration_hint": "Refresh nginx cipher suites for PQC-hybrid migration readiness.",
+        "pattern": "(?m)^\\s*ssl_ciphers\\s+[^;]*(RSA|DES-CBC3-SHA|3DES|RC4)",
+        "scope": "config",
+        "description": "RSA or weak cipher suites detected in nginx configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+      "source": "rules/default/middleware.yml",
+      "line": 56,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.6,
+        "migration_hint": "Enable server-side cipher preference.",
+        "pattern": "(?m)^\\s*ssl_prefer_server_ciphers\\s+off\\s*;",
+        "scope": "config",
+        "description": "Server-side cipher preference is disabled in nginx."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 67,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.72,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?m)^\\s*proxy_ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+        "scope": "config",
+        "description": "Legacy TLS protocols are enabled for nginx upstream TLS."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "HTTPD_SSLPROTOCOL_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 78,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "HTTPD_SSLPROTOCOL_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.84,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?m)^\\s*SSLProtocol\\s+.*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+        "scope": "config",
+        "description": "Legacy TLSv1.x is enabled in Apache httpd configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "HTTPD_SSLCIPHERSUITE_RSA",
+      "source": "rules/default/middleware.yml",
+      "line": 89,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "HTTPD_SSLCIPHERSUITE_RSA",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.72,
+        "migration_hint": "Reduce RSA key-exchange dependency in Apache cipher suites.",
+        "pattern": "(?m)^\\s*SSLCipherSuite\\s+.*(RSA|3DES|RC4|DES)",
+        "scope": "config",
+        "description": "RSA or weak cipher suites detected in Apache httpd configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+      "source": "rules/default/middleware.yml",
+      "line": 100,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.58,
+        "migration_hint": "Set SSLHonorCipherOrder to On.",
+        "pattern": "(?m)^\\s*SSLHonorCipherOrder\\s+off",
+        "scope": "config",
+        "description": "Server-side cipher ordering is disabled in Apache."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 111,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.8,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "tls_minimum_protocol_version\\s*:\\s*TLSv1_[01]",
+        "scope": "config",
+        "description": "Envoy configuration allows TLSv1.0/1.1."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 122,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.55,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "tls_maximum_protocol_version\\s*:\\s*TLSv1_[01]",
+        "scope": "config",
+        "description": "Envoy maximum TLS version is pinned too low."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ENVOY_CIPHER_SUITES_RSA",
+      "source": "rules/default/middleware.yml",
+      "line": 133,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ENVOY_CIPHER_SUITES_RSA",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.68,
+        "migration_hint": "Remove RSA-dependent suites from Envoy cipher_suites.",
+        "pattern": "cipher_suites\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)",
+        "scope": "config",
+        "description": "Envoy TLS cipher suites include RSA or weak ciphers."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+      "source": "rules/default/middleware.yml",
+      "line": 144,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.62,
+        "migration_hint": "Reflect PQC migration plans in Envoy signature algorithm settings.",
+        "pattern": "signature_algorithms\\s*:\\s*\\[[^\\]]*rsa",
+        "scope": "config",
+        "description": "RSA signature algorithms are explicitly configured in Envoy."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ISTIO_DESTINATIONRULE_TLSV1",
+      "source": "rules/default/middleware.yml",
+      "line": 155,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ISTIO_DESTINATIONRULE_TLSV1",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.74,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "minProtocolVersion\\s*:\\s*TLSV1_[01]",
+        "scope": "config",
+        "description": "Istio configuration permits TLSv1.0/1.1."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+      "source": "rules/default/middleware.yml",
+      "line": 166,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.66,
+        "migration_hint": "Reduce RSA dependency in Istio cipher configuration.",
+        "pattern": "ciphers\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)",
+        "scope": "config",
+        "description": "RSA or weak cipher suites detected in Istio configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "ISTIO_GATEWAY_TLSV1",
+      "source": "rules/default/middleware.yml",
+      "line": 177,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "ISTIO_GATEWAY_TLSV1",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.7,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?s)minProtocolVersion\\s*:\\s*TLSV1_[01]",
+        "scope": "config",
+        "description": "TLSv1.0/1.1 setting detected in Istio Gateway configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "HAPROXY_BIND_TLSV1",
+      "source": "rules/default/middleware.yml",
+      "line": 188,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "HAPROXY_BIND_TLSV1",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.65,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?m)^\\s*bind\\s+[^\\n]*\\bssl\\b[^\\n]*(tlsv10|tlsv11)",
+        "scope": "config",
+        "description": "HAProxy configuration explicitly enables TLSv1.0/1.1."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+      "source": "rules/default/middleware.yml",
+      "line": 199,
+      "source_sha256": "58cca7b8dd25144a1f40a306d46ec5619fbf7da4504140b2607af7b34404b145",
+      "baseline_definition": {
+        "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+        "kind": "regex",
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.58,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?i)minversion\\s*:\\s*versiontls1(0|1)",
+        "scope": "config",
+        "description": "Traefik configuration contains a low minimum TLS version."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PHP_CRYPTO_API",
+      "source": "rules/default/php.yml",
+      "line": 1,
+      "source_sha256": "6a09be5f15b674205b6b8e482092f086c489f5f3805de28cbd67993d913c6499",
+      "baseline_definition": {
+        "id": "PHP_CRYPTO_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review the resolved primitive and purpose; PHP source alone does not establish loaded extensions, key type or active use.",
+        "pattern": "(?i)\\b(?:openssl_(?:pkey_new|pkey_derive|public_encrypt|private_decrypt|private_encrypt|public_decrypt|sign|verify)|sodium_crypto_(?:sign|scalarmult|box|kx)(?:_[A-Za-z0-9_]+)?|OQS_SIGNATURE|Oqs\\\\OqsSig|phpseclib3\\\\Crypt\\\\(?:RSA|EC|DH)::[A-Za-z_][A-Za-z0-9_]*)\\s*\\(",
+        "scope": "php",
+        "description": "PHP cryptographic API or library reference; key type may be unresolved."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PHP_PQC_API",
+      "source": "rules/default/php.yml",
+      "line": 12,
+      "source_sha256": "6a09be5f15b674205b6b8e482092f086c489f5f3805de28cbd67993d913c6499",
+      "baseline_definition": {
+        "id": "PHP_PQC_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.8,
+        "migration_hint": "Verify the specific Sodium or ParagonIE implementation and version. X-Wing is distinct from standalone ML-KEM and TLS hybrids; source requests prove no runtime protection.",
+        "pattern": "(?i)\\b(?:sodium_crypto_kem_[A-Za-z0-9_]+\\s*\\(|(?:PQCrypto|ParagonIE\\\\PQCrypto)\\\\(?:MLKem(?:512|768|1024)|MLDSA(?:44|65|87)|XWing|SLHDSA|Compat)(?:\\\\[A-Za-z_][A-Za-z0-9_]*)?\\s*(?:::|\\())",
+        "scope": "php",
+        "description": "PHP PQC algorithm or X-Wing reference; runtime support requires verification."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PHP_CRYPTO_REFERENCE",
+      "source": "rules/default/php.yml",
+      "line": 23,
+      "source_sha256": "6a09be5f15b674205b6b8e482092f086c489f5f3805de28cbd67993d913c6499",
+      "baseline_definition": {
+        "id": "PHP_CRYPTO_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Identify the specific third-party OQS wrapper and native library. A qualified reference does not establish installation, algorithm selection or enabled functionality.",
+        "pattern": "(?i)\\b(?:OQS_KEYENCAPSULATION|Oqs\\\\OqsKem)\\b",
+        "scope": "php",
+        "description": "PHP OQS KEM wrapper reference; installation and selected algorithm are unresolved."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_JAVA_API",
+      "source": "rules/default/pqc.yml",
+      "line": 1,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_JAVA_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.8,
+        "migration_hint": "JDK 24+ provides ML-KEM and ML-DSA; verify provider and protocol support independently.",
+        "pattern": "\\b(?:KEM|Signature|KeyPairGenerator)\\s*\\.\\s*getInstance\\(\\s*\"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])\"",
+        "scope": "java",
+        "description": "Standard PQC algorithm requested through Java APIs; runtime success is not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_GO_API",
+      "source": "rules/default/pqc.yml",
+      "line": 12,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_GO_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.8,
+        "migration_hint": "crypto/mlkem requires Go 1.24+; crypto/mldsa requires Go 1.27+. Verify actual call sites.",
+        "pattern": "\"crypto/(?:mlkem|mldsa)\"",
+        "scope": "go",
+        "description": "Standard Go PQC package imported; import alone does not prove negotiated protection."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_NODE_API",
+      "source": "rules/default/pqc.yml",
+      "line": 23,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_NODE_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.8,
+        "migration_hint": "Node crypto requires 24.6+ for ML-DSA, 24.7+ for ML-KEM, and 24.8+ for SLH-DSA. Check runtime support.",
+        "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*['\"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['\"]",
+        "scope": "javascript,typescript",
+        "description": "Node-style PQC key generation call; bindings and actual execution require confirmation."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_WEBCRYPTO_API",
+      "source": "rules/default/pqc.yml",
+      "line": 34,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_WEBCRYPTO_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.75,
+        "migration_hint": "Node WebCrypto supports ML-KEM and ML-DSA from 24.7; browser support must be checked separately.",
+        "pattern": "\\bgenerateKey\\(\\s*\\{\\s*name\\s*:\\s*['\"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['\"]",
+        "scope": "javascript,typescript",
+        "description": "WebCrypto-style PQC algorithm request; this is not proof of browser support."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_PYTHON_API",
+      "source": "rules/default/pqc.yml",
+      "line": 45,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_PYTHON_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.8,
+        "migration_hint": "cryptography 47 added ML-KEM and ML-DSA; 48 adds OpenSSL 3.5+ support. Confirm backend capability.",
+        "pattern": "\\b(?:mlkem\\.)?MLKEM(?:768|1024)PrivateKey\\.generate\\(|\\b(?:mldsa\\.)?MLDSA(?:44|65|87)PrivateKey\\.generate\\(",
+        "scope": "python",
+        "description": "Python PQC key generation reference; backend support is not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_RUST_API",
+      "source": "rules/default/pqc.yml",
+      "line": 56,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_RUST_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.75,
+        "migration_hint": "Confirm crate version, features and provider; a RustCrypto reference alone does not enable PQC TLS.",
+        "pattern": "\\b(?:ml_kem|ml_dsa|slh_dsa)::[A-Za-z][A-Za-z0-9_]*",
+        "scope": "rust",
+        "description": "Rust PQC crate symbol referenced; execution and protocol use require confirmation."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_RUBY_API",
+      "source": "rules/default/pqc.yml",
+      "line": 67,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_RUBY_API",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.65,
+        "migration_hint": "Verify openssl gem and linked OpenSSL/provider capabilities, not Ruby version alone.",
+        "pattern": "['\"](?:ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])['\"]",
+        "scope": "ruby",
+        "description": "Ruby PQC algorithm literal referenced; key generation or signing success is not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_GO_TLS_DISABLED",
+      "source": "rules/default/pqc.yml",
+      "line": 78,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_GO_TLS_DISABLED",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review why tlsmlkem=0 is set; Go 1.24+ enables hybrid ML-KEM TLS by default. Test peers before removing overrides.",
+        "pattern": "(?m)^\\s*(?:export\\s+)?GODEBUG\\s*=\\s*['\"]?[^\\n]*\\btlsmlkem=0(?:[,'\"\\s]|$)",
+        "scope": "config",
+        "description": "Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_JAVA_CLASSICAL_GROUPS",
+      "source": "rules/default/pqc.yml",
+      "line": 89,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_JAVA_CLASSICAL_GROUPS",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review explicit group restrictions against the deployed JSSE version and peer support.",
+        "pattern": "(?im)^\\s*(?:jdk\\.tls\\.namedGroups\\s*=\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*|System\\.setProperty\\(\\s*\"jdk\\.tls\\.namedGroups\"\\s*,\\s*\"(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*\"\\s*\\)\\s*;?|<entry\\s+key=\"jdk\\.tls\\.namedGroups\"\\s*>\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*\\s*</entry>)\\s*$",
+        "scope": "config",
+        "description": "Explicit classical-only Java property intent in assignment, XML entry or static System.setProperty; effective loading is not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_RUBY_CLASSICAL_GROUPS",
+      "source": "rules/default/pqc.yml",
+      "line": 100,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_RUBY_CLASSICAL_GROUPS",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.75,
+        "migration_hint": "Review groups= or ecdh_curves= restrictions with the linked TLS library; test hybrid group interoperability.",
+        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\.(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$",
+        "scope": "config",
+        "description": "Ruby-style group assignment explicitly restricts the recognized list to classical groups."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_PQC_CAPABLE_LIBRARY",
+      "source": "rules/default/pqc.yml",
+      "line": 111,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "DEP_PQC_CAPABLE_LIBRARY",
+        "kind": "dependency",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Inspect resolved version, features and backend. rustls 0.23.27 prefers hybrid TLS with aws-lc-rs; cryptography 48+ supports OpenSSL 3.5+ PQC. Presence alone proves no protection.",
+        "pattern": "^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\\s+\\S+\\s+cargo\\b|@noble/post-quantum\\s+\\S+\\s+npm\\b|cryptography\\s+\\S+\\s+pypi\\b|openssl\\s+\\S+\\s+(?:gem|generic|unknown)\\b|org\\.bouncycastle:bcprov-jdk18on\\s+\\S+\\s+maven\\b|github\\.com/cloudflare/circl\\s+\\S+\\s+golang\\b)",
+        "scope": "dependency",
+        "description": "Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_DRAFT_ALGORITHM",
+      "source": "rules/default/pqc.yml",
+      "line": 122,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_DRAFT_ALGORITHM",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.75,
+        "migration_hint": "Identify the exact implementation and wire format; draft Kyber/Dilithium names are not evidence of final ML-KEM/ML-DSA conformance.",
+        "pattern": "(?i)\\b(?:X25519Kyber768Draft00|Kyber(?:512|768|1024)|Dilithium[235])\\b",
+        "scope": "java,go,javascript,typescript,python,rust,ruby",
+        "description": "Pre-standard PQC algorithm name referenced; check compatibility before replacing it."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_ML_DSA_SIGNATURE",
+      "source": "rules/default/pqc.yml",
+      "line": 133,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "CERT_ML_DSA_SIGNATURE",
+        "kind": "certificate",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.95,
+        "migration_hint": "ML-DSA signature OID inventoried; validate signatures, trust chains and peer support separately.",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:17|18|19)$",
+        "scope": "signature_oid",
+        "description": "Parsed certificate declares an ML-DSA signature algorithm; no cryptographic validation performed."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_ML_DSA_PUBLIC_KEY",
+      "source": "rules/default/pqc.yml",
+      "line": 144,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "CERT_ML_DSA_PUBLIC_KEY",
+        "kind": "certificate",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.95,
+        "migration_hint": "ML-DSA public key OID inventoried; certificate signature and trust are separate properties.",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:17|18|19)$",
+        "scope": "public_key_oid",
+        "description": "Parsed certificate declares an ML-DSA subject public key algorithm."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_SLH_DSA_SIGNATURE",
+      "source": "rules/default/pqc.yml",
+      "line": 155,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "CERT_SLH_DSA_SIGNATURE",
+        "kind": "certificate",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.95,
+        "migration_hint": "SLH-DSA signature OID inventoried; validate signatures, trust chains and peer support separately.",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:2[0-9]|3[01])$",
+        "scope": "signature_oid",
+        "description": "Parsed certificate declares an SLH-DSA signature algorithm; no cryptographic validation performed."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "CERT_SLH_DSA_PUBLIC_KEY",
+      "source": "rules/default/pqc.yml",
+      "line": 166,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "CERT_SLH_DSA_PUBLIC_KEY",
+        "kind": "certificate",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.95,
+        "migration_hint": "SLH-DSA public key OID inventoried; certificate signature and trust are separate properties.",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:2[0-9]|3[01])$",
+        "scope": "public_key_oid",
+        "description": "Parsed certificate declares an SLH-DSA subject public key algorithm."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PQC_STANDARD_REFERENCE",
+      "source": "rules/default/pqc.yml",
+      "line": 177,
+      "source_sha256": "45b41005a7e4a63960d31d89b669ee2d8fd1c6ea41bd49e3bb3abb9672903ebe",
+      "baseline_definition": {
+        "id": "PQC_STANDARD_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-safe",
+        "confidence": 0.6,
+        "migration_hint": "A standardized PQC name or hybrid group is referenced. Check implementation, parameter set, provider and actual use; this is not proof of execution, FIPS conformance or product security.",
+        "pattern": "(?i)\\b(?:ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf]|MLKEM(?:512|768|1024)|MLDSA(?:44|65|87)|ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa_(?:sha2|shake)_(?:128|192|256)[sf]|X25519MLKEM768)\\b",
+        "scope": "java,go,javascript,typescript,python,rust,ruby",
+        "description": "Standard PQC algorithm or hybrid group name referenced; API execution, enabled state and conformance are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SOURCE_IMPLEMENTATION_REFERENCE",
+      "source": "rules/default/source_references.yml",
+      "line": 1,
+      "source_sha256": "0da824be0bea3f02ede9d8c461615d675ae5ccb8d7e45cb24c195e696ea7da9c",
+      "baseline_definition": {
+        "id": "SOURCE_IMPLEMENTATION_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.7,
+        "scope": "c,cpp",
+        "pattern": "\\b(?:ECDSA_sign|BCM_mlkem(?:512|768|1024)_generate_key|BCM_mldsa(?:44|65|87)_generate_key)\\b",
+        "description": "A recognized cryptographic implementation entry is defined in source; this is not an API call or evidence of execution.",
+        "migration_hint": "Review implementation ownership, callers and build inclusion. A named implementation entry does not prove conformance, enabled protection or migration completion."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SOURCE_CONSTRUCTION_REFERENCE",
+      "source": "rules/default/source_references.yml",
+      "line": 12,
+      "source_sha256": "0da824be0bea3f02ede9d8c461615d675ae5ccb8d7e45cb24c195e696ea7da9c",
+      "baseline_definition": {
+        "id": "SOURCE_CONSTRUCTION_REFERENCE",
+        "kind": "tree_sitter",
+        "category": "PQC",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": 0.7,
+        "scope": "c,cpp,csharp",
+        "pattern": "\\b(?:USE_SNTRUP761X25519|GenerateTraditionalKeyPair)\\b",
+        "description": "A conditional hybrid or composite implementation component is referenced; combined protection and execution remain unverified.",
+        "migration_hint": "Review both components, the exact construction, build conditions and combiner separately. A component or conditional guard does not prove negotiation or whole-construction security."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_RSA_ALGO",
+      "source": "rules/default/ssh.yml",
+      "line": 1,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_RSA_ALGO",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.7,
+        "migration_hint": "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm.",
+        "pattern": "\\bssh-rsa\\b",
+        "scope": "code",
+        "description": "ssh-rsa algorithm usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_RSA_SHA2_SIGALG",
+      "source": "rules/default/ssh.yml",
+      "line": 12,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_RSA_SHA2_SIGALG",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Define a migration plan toward future PQC-ready signature schemes.",
+        "pattern": "rsa-sha2-(256|512)",
+        "scope": "code",
+        "description": "RSA-SHA2 signature algorithm detected in SSH configuration."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_DSS_SIGALG",
+      "source": "rules/default/ssh.yml",
+      "line": 23,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_DSS_SIGALG",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.8,
+        "migration_hint": "Disable ssh-dss.",
+        "pattern": "\\bssh-dss\\b",
+        "scope": "code",
+        "description": "Deprecated ssh-dss usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_DH_GROUP1",
+      "source": "rules/default/ssh.yml",
+      "line": 34,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_DH_GROUP1",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.85,
+        "migration_hint": "Move to group14+ or modern key-exchange methods.",
+        "pattern": "diffie-hellman-group1-sha1",
+        "scope": "code",
+        "description": "Weak SSH KEX group1 detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_DH_GROUP14_SHA1",
+      "source": "rules/default/ssh.yml",
+      "line": 45,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_DH_GROUP14_SHA1",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.6,
+        "migration_hint": "Retire SHA-1 based key exchange.",
+        "pattern": "diffie-hellman-group14-sha1",
+        "scope": "code",
+        "description": "SHA-1 dependent SSH KEX detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_CONFIG_HOSTKEY_RSA",
+      "source": "rules/default/ssh.yml",
+      "line": 56,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_CONFIG_HOSTKEY_RSA",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.58,
+        "migration_hint": "Include PQC planning in host key rotation.",
+        "pattern": "HostKey\\s+.*ssh_host_rsa_key",
+        "scope": "code",
+        "description": "RSA host key file configured in SSH settings."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "SSH_AUTHORIZED_KEYS_RSA",
+      "source": "rules/default/ssh.yml",
+      "line": 67,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "SSH_AUTHORIZED_KEYS_RSA",
+        "kind": "regex",
+        "category": "SSH",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.57,
+        "migration_hint": "Gradually rotate RSA keys in authorized_keys.",
+        "pattern": "(?m)^ssh-rsa\\s+",
+        "scope": "code",
+        "description": "RSA public key detected in authorized_keys."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PRIVATE_KEY_RSA_HEADER",
+      "source": "rules/default/ssh.yml",
+      "line": 78,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "PRIVATE_KEY_RSA_HEADER",
+        "kind": "key",
+        "category": "KeyMaterial",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.95,
+        "migration_hint": "Confirm whether this is a header example, test key or complete live key. If a live key is exposed, revoke or rotate it and review key handling.",
+        "pattern": "-----BEGIN RSA PRIVATE KEY-----",
+        "scope": "keymaterial",
+        "description": "RSA private key header detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PRIVATE_KEY_PKCS8_HEADER",
+      "source": "rules/default/ssh.yml",
+      "line": 89,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "PRIVATE_KEY_PKCS8_HEADER",
+        "kind": "key",
+        "category": "KeyMaterial",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.95,
+        "migration_hint": "Confirm whether complete live key material is present. If exposure is confirmed, revoke or rotate the affected credentials.",
+        "pattern": "-----BEGIN PRIVATE KEY-----",
+        "scope": "keymaterial",
+        "description": "PKCS#8 private key header detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "PRIVATE_KEY_OPENSSH_HEADER",
+      "source": "rules/default/ssh.yml",
+      "line": 100,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "PRIVATE_KEY_OPENSSH_HEADER",
+        "kind": "key",
+        "category": "KeyMaterial",
+        "severity": "critical",
+        "risk": "non-quantum-risk",
+        "confidence": 0.95,
+        "migration_hint": "Confirm whether this marker belongs to a complete live OpenSSH key. If a live key is exposed, treat it as an urgent incident and rotate it.",
+        "pattern": "-----BEGIN OPENSSH PRIVATE KEY-----",
+        "scope": "keymaterial",
+        "description": "OpenSSH private key header detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_LIBSSH",
+      "source": "rules/default/ssh.yml",
+      "line": 111,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "DEP_LIBSSH",
+        "kind": "dependency",
+        "category": "SSH",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.35,
+        "migration_hint": "Audit cryptographic settings in libssh usage.",
+        "pattern": "(?i)\\blibssh\\b",
+        "scope": "dependency",
+        "description": "libssh dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_PARAMIKO",
+      "source": "rules/default/ssh.yml",
+      "line": 122,
+      "source_sha256": "e4d8745770860f74fb9d79d842e4636ac52ccfbb762aa11debf88d07a1b7fcb4",
+      "baseline_definition": {
+        "id": "DEP_PARAMIKO",
+        "kind": "dependency",
+        "category": "SSH",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.35,
+        "migration_hint": "Inventory key algorithms used with paramiko.",
+        "pattern": "(?i)\\bparamiko\\b",
+        "scope": "dependency",
+        "description": "paramiko dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_RSA_KEY_EXCHANGE",
+      "source": "rules/default/tls.yml",
+      "line": 1,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_RSA_KEY_EXCHANGE",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.7,
+        "migration_hint": "Evaluate standardized hybrid key exchange such as X25519MLKEM768 with compatible peers; draft Kyber groups have different wire formats.",
+        "pattern": "\\bTLS_RSA_WITH_[A-Z0-9_]+\\b",
+        "scope": "code",
+        "description": "TLS RSA key-exchange suite detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_ECDHE_RSA",
+      "source": "rules/default/tls.yml",
+      "line": 12,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_ECDHE_RSA",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.5,
+        "migration_hint": "Plan hybrid PQC key agreement adoption.",
+        "pattern": "TLS_ECDHE_RSA",
+        "scope": "code",
+        "description": "TLS_ECDHE_RSA usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_VERSION_1_0",
+      "source": "rules/default/tls.yml",
+      "line": 23,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_VERSION_1_0",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.75,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?:^|[^A-Za-z0-9_])(?P<reference>TLSv1(?:[._]0)?)(?:$|[^A-Za-z0-9_.])",
+        "scope": "code",
+        "description": "TLS 1.0 name referenced; effective configuration and runtime use are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_VERSION_1_1",
+      "source": "rules/default/tls.yml",
+      "line": 34,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_VERSION_1_1",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.75,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "\\bTLSv1[._]1\\b",
+        "scope": "code",
+        "description": "TLS 1.1 name referenced; effective configuration and runtime use are not established."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_RSA_CIPHER_SUITE",
+      "source": "rules/default/tls.yml",
+      "line": 45,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_RSA_CIPHER_SUITE",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.68,
+        "migration_hint": "Identify static RSA key exchange versus RSA authentication in DHE/ECDHE suites; inspect active use before planning compatible hybrid key agreement and PQC authentication.",
+        "pattern": "\\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\\b",
+        "scope": "code",
+        "description": "RSA-based TLS cipher suite detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "OPENSSL_RSA_API",
+      "source": "rules/default/tls.yml",
+      "line": 56,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "OPENSSL_RSA_API",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.52,
+        "migration_hint": "Confirm whether this name occurs in an active RSA operation. If so, assess an EVP_PKEY-based implementation and provider support for the required migration.",
+        "pattern": "RSA_(generate_key|public_encrypt|private_decrypt)",
+        "scope": "code",
+        "description": "Text matching an OpenSSL RSA API name was found. This match does not establish an API call."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "GO_TLS_RSA_IMPORT",
+      "source": "rules/default/tls.yml",
+      "line": 67,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "GO_TLS_RSA_IMPORT",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.5,
+        "migration_hint": "Adopt hybrid key agreement in Go implementations.",
+        "pattern": "\\bcrypto/rsa\\b",
+        "scope": "code",
+        "description": "Go crypto/rsa usage detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "JAVA_KEYFACTORY_RSA",
+      "source": "rules/default/tls.yml",
+      "line": 78,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "JAVA_KEYFACTORY_RSA",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.5,
+        "migration_hint": "Phase out RSA-dependent key management.",
+        "pattern": "KeyFactory\\.getInstance\\(\\s*\"RSA\"",
+        "scope": "code",
+        "description": "Java KeyFactory configured for RSA."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "NODE_TLS_MIN_VERSION",
+      "source": "rules/default/tls.yml",
+      "line": 89,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "NODE_TLS_MIN_VERSION",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": 0.65,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "minVersion\\s*:\\s*['\"]TLSv1(?:[._][01])?['\"]",
+        "scope": "code",
+        "description": "Node.js TLS minimum version may be too weak."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_OPENSSL",
+      "source": "rules/default/tls.yml",
+      "line": 100,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "DEP_OPENSSL",
+        "kind": "dependency",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.45,
+        "migration_hint": "Review the OpenSSL PQC roadmap.",
+        "pattern": "(?i)\\bopenssl\\b",
+        "scope": "dependency",
+        "description": "OpenSSL dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_BOUNCYCASTLE",
+      "source": "rules/default/tls.yml",
+      "line": 111,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "DEP_BOUNCYCASTLE",
+        "kind": "dependency",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.45,
+        "migration_hint": "Verify BouncyCastle PQC support status.",
+        "pattern": "(?i)\\bbouncycastle\\b",
+        "scope": "dependency",
+        "description": "BouncyCastle dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "DEP_BORINGSSL",
+      "source": "rules/default/tls.yml",
+      "line": 122,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "DEP_BORINGSSL",
+        "kind": "dependency",
+        "category": "TLS",
+        "severity": "low",
+        "risk": "quantum-uncertain",
+        "confidence": 0.4,
+        "migration_hint": "Evaluate BoringSSL PQC experiment paths.",
+        "pattern": "(?i)\\bboringssl\\b",
+        "scope": "dependency",
+        "description": "BoringSSL dependency detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TLS_CERT_PIN_RSA",
+      "source": "rules/default/tls.yml",
+      "line": 133,
+      "source_sha256": "6e3c59cc2e12bfc6f5ad06580f6a4a9fef8b5dba513af80daf4764e9fe9347b0",
+      "baseline_definition": {
+        "id": "TLS_CERT_PIN_RSA",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.42,
+        "migration_hint": "Plan PQC migration for certificate pinning targets.",
+        "pattern": "pin-.*rsa|rsa-pin",
+        "scope": "code",
+        "description": "RSA certificate pinning configuration detected."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_JWT_RSA_ALGS",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 1,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_JWT_RSA_ALGS",
+        "kind": "tree_sitter",
+        "category": "JWT",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.72,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "(?i)\\b(RS256|RS384|RS512|PS256|PS384|PS512)\\b",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "RSA-family JWT signing algorithms detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_JWT_ES_ALG",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 11,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_JWT_ES_ALG",
+        "kind": "tree_sitter",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.6,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "(?i)\\b(ES256|ES384|ES512)\\b",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "ES-family JWT signing algorithms detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_JAVA_RSA_API",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 21,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_JAVA_RSA_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.68,
+        "migration_hint": "Review the Java RSA reference, provider and any existing PQC composition before selecting compatible migration changes.",
+        "pattern": "(KeyPairGenerator|KeyFactory|Cipher|Signature)\\s*\\.\\s*getInstance\\s*\\(\\s*\"(RSA|RSA/[^\"\\s]*|SHA(1|224|256|384|512)withRSA|RSASSA-PSS)",
+        "scope": "java",
+        "description": "RSA-related API symbols detected from Java AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_GO_RSA_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 32,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_GO_RSA_USAGE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.62,
+        "migration_hint": "Migrate Go crypto/rsa usage to a PQC-hybrid design.",
+        "pattern": "(?i)(\\bcrypto/rsa\\b|\\brsa\\.(SignPKCS1v15|VerifyPKCS1v15|DecryptOAEP|EncryptOAEP|GenerateKey)\\b|\\b(Sign|Verify)(PKCS1v15|PSS)\\b)",
+        "scope": "go",
+        "description": "RSA-related usage detected from Go AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_NODE_RSA_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 43,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_NODE_RSA_USAGE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.59,
+        "migration_hint": "Review the RSA reference and its purpose (key generation, signing, verification or encryption); confirm active use and compatible PQC or hybrid options.",
+        "pattern": "(?i)(\\b(createSign|createVerify)\\s*\\(\\s*['\"]RSA|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]rsa(?:-pss)?['\"]|\\b(privateEncrypt|publicDecrypt)\\s*\\(|\\b(RS|PS)(256|384|512)\\b)",
+        "scope": "javascript,typescript",
+        "description": "RSA-related API symbols detected from JavaScript/TypeScript AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_NODE_JOSE_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 54,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_NODE_JOSE_USAGE",
+        "kind": "tree_sitter",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.55,
+        "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+        "pattern": "(?i)(\\bjwt\\.(sign|verify)\\b|\\bjsonwebtoken\\.(sign|verify)\\b|\\bjose\\.jwtVerify\\b|\\bSignJWT\\b)",
+        "scope": "javascript,typescript",
+        "description": "JOSE/JWT calls detected from JavaScript/TypeScript AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_PY_RSA_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 64,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_PY_RSA_USAGE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.58,
+        "migration_hint": "Inventory Python RSA API usage as PQC migration targets.",
+        "pattern": "(?i)(cryptography\\.hazmat\\.primitives\\.asymmetric\\.rsa|Crypto\\.PublicKey\\.RSA|\\brsa\\.(generate_private_key|RSAPrivateKey|RSAPublicKey)\\b|PKCS1v15|PSS)",
+        "scope": "python",
+        "description": "RSA-related usage detected from Python AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_RUST_RSA_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 75,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_RUST_RSA_USAGE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Replace Rust RSA APIs with PQC-ready or hybrid alternatives.",
+        "pattern": "(?i)(\\bopenssl::rsa::Rsa\\b|\\brsa::(RsaPrivateKey|RsaPublicKey|Pkcs1v15Sign|Oaep|Pss)\\b|\\bring::signature::RSA_[A-Z0-9_]+\\b|\\bAlgorithm::RS(256|384|512)\\b|\\bRS(256|384|512)\\b|\\bTLS_[A-Z0-9_]*_RSA_[A-Z0-9_]*\\b)",
+        "scope": "rust",
+        "description": "RSA-related crypto symbols detected from Rust AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_RUBY_RSA_USAGE",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 86,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_RUBY_RSA_USAGE",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.58,
+        "migration_hint": "Replace Ruby OpenSSL RSA usage with PQC-ready migration targets.",
+        "pattern": "(?i)(\\bOpenSSL::PKey::RSA\\b|\\bOpenSSL::PKey::RSA\\.new\\b|\\bRS(256|384|512)\\b)",
+        "scope": "ruby",
+        "description": "RSA-related crypto symbols detected from Ruby AST."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_SSH_RSA_STRING",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 97,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_SSH_RSA_STRING",
+        "kind": "tree_sitter",
+        "category": "SSH",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.7,
+        "migration_hint": "Plan phased retirement of ssh-rsa with hybrid key operations.",
+        "pattern": "(?i)ssh-rsa|rsa-sha2-(256|512)",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "SSH RSA-family algorithm strings detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_TLS_RSA_CIPHER_LITERAL",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 108,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_TLS_RSA_CIPHER_LITERAL",
+        "kind": "tree_sitter",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.66,
+        "migration_hint": "Identify the suite role: RSA_WITH uses static RSA key exchange; ECDHE_RSA and DHE_RSA use RSA authentication. Review hybrid key agreement and PQC authentication separately.",
+        "pattern": "(?i)\\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\\b",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "RSA-family TLS cipher suite literals detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_TLS_LEGACY_VERSION_LITERAL",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 119,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_TLS_LEGACY_VERSION_LITERAL",
+        "kind": "tree_sitter",
+        "category": "TLS",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": 0.75,
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "pattern": "(?i)(?:^|[^A-Za-z0-9_])TLSv1(?:[._][01])?(?:$|[^A-Za-z0-9_.])",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "Legacy TLS version literals detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_RSA_KEY_SIZE_LITERAL",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 130,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_RSA_KEY_SIZE_LITERAL",
+        "kind": "tree_sitter",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.57,
+        "migration_hint": "Shift from key-length based planning to PQC signatures/key exchange.",
+        "pattern": "(?i)(?:\\b(?:rsa(?:_(?:key_size|key_length|bits|modulus))?|RSAKeyGenParameterSpec)\\b[^\\n]{0,32}\\b(?:1024|2048|3072)\\b|\\b(?:1024|2048|3072)\\b[^\\n]{0,32}\\brsa\\b)",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "Classical public-key size literals detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_CERT_SIGALG_LITERAL",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 141,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_CERT_SIGALG_LITERAL",
+        "kind": "tree_sitter",
+        "category": "PKI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.55,
+        "migration_hint": "Update certificate signature algorithms to PQC or hybrid schemes.",
+        "pattern": "(?i)(sha256WithRSAEncryption|sha384WithRSAEncryption|sha512WithRSAEncryption|ecdsa-with-SHA(256|384|512))",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "Certificate signature algorithm literals detected in AST nodes."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_CLASSICAL_EC_API",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 152,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_CLASSICAL_EC_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.65,
+        "migration_hint": "Inventory classical elliptic-curve operations and plan a supported PQC or hybrid replacement.",
+        "pattern": "(?:\\bec\\.generate_private_key\\b|\\bOpenSSL::PKey::EC\\.(?:new|generate)\\b|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]ec['\"])",
+        "scope": "python,ruby,javascript,typescript",
+        "description": "Classical elliptic-curve API reference; deployment and effective configuration require confirmation."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_CLASSICAL_EDDSA_API",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 163,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_CLASSICAL_EDDSA_API",
+        "kind": "tree_sitter",
+        "category": "CryptoAPI",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.65,
+        "migration_hint": "Inventory EdDSA and classical curve key operations; Ed25519 is not post-quantum secure.",
+        "pattern": "(?:\\bEd(?:25519|448)PrivateKey\\.generate\\b|\\bOpenSSL::PKey\\.generate_key\\s*\\(\\s*['\"]ED(?:25519|448)['\"]|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"](?:ed25519|ed448|x25519|x448)['\"])",
+        "scope": "python,ruby,javascript,typescript",
+        "description": "Classical EdDSA or curve key-generation API reference."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    },
+    {
+      "id": "TS_JWT_EDDSA_ALG",
+      "source": "rules/default/tree_sitter.yml",
+      "line": 174,
+      "source_sha256": "9e3ee8bd1442bd99562565ab08f28e7c624f6100dcc858054f789d4a861d0edf",
+      "baseline_definition": {
+        "id": "TS_JWT_EDDSA_ALG",
+        "kind": "tree_sitter",
+        "category": "JWT",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": 0.6,
+        "migration_hint": "Confirm the purpose and protocol of this EdDSA reference; a name establishes neither JWT usage nor active signing. Assess compatible PQC signature options for the actual use.",
+        "pattern": "\\bEdDSA\\b",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "description": "EdDSA algorithm reference in source; this is a classical public-key algorithm."
+      },
+      "destinations": {
+        "detection": [
+          "kind",
+          "pattern",
+          "scope"
+        ],
+        "local_policy": [
+          "category",
+          "severity",
+          "risk",
+          "confidence"
+        ],
+        "messages": [
+          "description",
+          "migration_hint"
+        ]
+      },
+      "migration_state": "not_started",
+      "primary_source_review": "pending"
+    }
+  ]
+}
