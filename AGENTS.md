@@ -111,17 +111,27 @@ before the affected work.
   do not create separate tasks, PRs or reviewers. Keep prerequisite feasibility
   studies separate when their results determine whether/how implementation proceeds.
 
-## Open Pstack Integration
+## Optional Pstack Skills
 
-- Open Pstack is an optional development aid. Invoke `pstack:poteto-mode`
-  explicitly when using it; installation alone does not enable it for every chat.
-- Follow this file and the linked verification/review guides when a pstack
-  playbook suggests delegation, extra reviewers, automatic task creation,
-  monitoring or external writes. A model-role assignment grants no authorization.
-- Keep investigation, design, implementation, debugging, tests and documentation
-  in the main agent. Use only the two required reviewer identities for executable
-  changes; reuse each reviewer for fixes. Other agents require explicit approval
-  of purpose and maximum count.
+Use installed pstack skills only when the user explicitly requests them.
+Do not automatically invoke `poteto-mode` or another pstack workflow.
+The normal entry point is this file, the selected task and the applicable
+project prompts. Optional tools do not waive project constraints or reviewer budgets.
+
+## Review Model Selection
+
+Within the authorized review scope and reviewer budget, use these models:
+
+| Review scope | Assigned model |
+| --- | --- |
+| Decision-trail and work-record audits | `codex:gpt-6.1-terra@medium` |
+| Implementation correctness, test adequacy, architecture, design, security and other important technical reviews | `codex:gpt-6.1-sol@medium` |
+
+Preserve reviewer independence. A change's author cannot approve their own work.
+If an assigned model is unavailable, report the review as unavailable rather than
+substituting a different model. State the review scope and assigned model.
+Preserve historical reviews and their recorded reviewer identities. These model
+assignments do not authorize additional reviews or agents.
 
 ## Security and Compatibility
 
