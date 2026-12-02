@@ -131,9 +131,13 @@ fn inventory_is_explicit_and_legacy_outputs_are_a_shadow_not_a_replacement() {
     }
     semantic["run"]["generated_at"] = serde_json::json!("TIME");
     normalize(&mut semantic, &replacements);
-    let golden: Value =
+    let mut golden: Value =
         serde_json::from_str(include_str!("fixtures/native-v1.golden.json")).unwrap();
-    assert_eq!(semantic,golden,"reviewed semantic golden; only run/time and observation/finding IDs normalized, references preserved");
+    assert_eq!(native["scanner_version"], env!("CARGO_PKG_VERSION"));
+    // Preserve the historical v1 input fixture while binding emitted metadata
+    // to the actual executable edition; wire semantics and references stay fixed.
+    golden["scanner_version"] = env!("CARGO_PKG_VERSION").into();
+    assert_eq!(semantic,golden,"reviewed semantic golden; only scanner edition, run/time and observation/finding IDs vary, references preserved");
     assert_eq!(native["schema_version"], 1);
     assert_eq!(native["observations"].as_array().unwrap().len(), 2);
     assert_eq!(native["repository_scope"], "test/project");

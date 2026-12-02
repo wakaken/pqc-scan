@@ -133,6 +133,50 @@ fn hybrid_monitor_policy_requires_boolean_and_declared_capability() {
 }
 
 #[test]
+fn report_equivalence_is_bounded_rule_presentation_with_an_explicit_capability() {
+    let mut rows = fixture();
+    rows.push(record(
+        "action:equivalence-control",
+        json!({"kind":"message",
+        "action_id":"rule.TEST_CONTROL","language":"en",
+        "fields":{"equivalence_group":"fixture.reference"},"steps":[],"references":[]}),
+        false,
+    ));
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    let mut files = package(rows.clone());
+    let mut manifest: Value = serde_json::from_slice(&files["manifest.json"]).unwrap();
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|v| v != "report-equivalence.v1");
+    files.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    assert_eq!(
+        KnowledgeSnapshot::from_files(files).unwrap_err(),
+        Error::UnsupportedCapability
+    );
+    for (field, value) in [
+        ("language", json!("ja")),
+        ("action_id", json!("unrelated.action")),
+    ] {
+        let mut changed = rows.clone();
+        changed.last_mut().unwrap()["body"][field] = value;
+        assert!(KnowledgeSnapshot::from_files(package(changed)).is_err());
+    }
+    for value in [
+        "invalid group".to_owned(),
+        "x".repeat(129),
+        "{{kb:cap:forged#version_min}}".to_owned(),
+    ] {
+        let mut changed = rows.clone();
+        changed.last_mut().unwrap()["body"]["fields"]["equivalence_group"] = value.into();
+        assert!(KnowledgeSnapshot::from_files(package(changed)).is_err());
+    }
+}
+
+#[test]
 fn source_rule_registration_count_is_bounded_even_for_drafts() {
     let mut rows = fixture();
     for i in 0..128 {

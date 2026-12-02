@@ -1603,3 +1603,22 @@ match their original frozen bytes/modes/link targets. A derived registry changes
 only25 root paths, preserving commits, manifest hashes and scopes. The resumed
 baseline66 uses the same binary/protocol and disables all performance collection.
 It is still running; no35-repository quality result is claimed here.
+
+## Regression checkpoint100 and unreleased version
+
+All33 tests across CLI83's10 targets passed. Core/report99 passes all selected
+125 core,24 saved-fact,18 decision,28 report-unit,6 compact,1 paired-localization,
+13 migration-Markdown and2 output tests. Selector96 passes6 controls after the
+test supplies explicit synthetic matcher authorization, without making the
+hypothetical Python name a known algorithm. The source-level conformance and
+privacy results retain source-hash-bound corrections and separate unknown states.
+These are development checks; later test additions still need final evidence.
+
+Same executable100 proves that changed selected grouping metadata changes the
+human grouping while leaving both machine records byte-equivalent at finding
+level; changed snapshot groups and caller-owned copy remain separate. Program
+workspace editions are now0.6.0 (unpublished), with exactly8 local lock entries
+changed and no remote dependency changes. The historical native-v1 fixture stays
+unchanged; its emitted scanner-version assertion now binds the actual build.
+Full final-source checks, optional configurations, packaging, corpus/browser and
+both review stages remain unfinished.
