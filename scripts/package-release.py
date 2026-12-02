@@ -275,6 +275,55 @@ def validate_documentation_links(entries):
                 raise ValueError('missing bundled documentation link: '+name+' -> '+href)
 
 
+def knowledge_files(root, binary):
+    """Capture declared bytes and require the supplied binary to admit that exact KB."""
+    manifest_bytes = local_bytes(root, 'knowledge/manifest.json', 4*1024*1024)
+    manifest = json.loads(manifest_bytes)
+    declarations = manifest['files']
+    if not 1 <= len(declarations) <= 4096:
+        raise ValueError('knowledge package member limit')
+    entries = {'knowledge/manifest.json': (manifest_bytes, 0o644)}
+    total = len(manifest_bytes)
+    snapshot = hashlib.sha256()
+    def frame(data):
+        snapshot.update(len(data).to_bytes(8, 'big'))
+        snapshot.update(data)
+    frame(b'pqc-scan-knowledge-v1')
+    frame(manifest_bytes)
+    previous = ''
+    for item in declarations:
+        relative = safe_name(item['path'])
+        expected = item['sha256']
+        if relative <= previous or relative == 'manifest.json' or not re.fullmatch('[0-9a-f]{64}', expected):
+            raise ValueError('invalid knowledge declaration')
+        previous = relative
+        data = local_bytes(root, 'knowledge/'+relative, 4*1024*1024)
+        total += len(data)
+        if total > 32*1024*1024 or digest(data) != expected:
+            raise ValueError('knowledge bytes or package limit mismatch')
+        entries['knowledge/'+relative] = (data, 0o644)
+        frame(relative.encode())
+        frame(expected.encode())
+    # Rust owns semantic/schema/admission validation. A successful authoring
+    # read is not sufficient, and another binary's embedded snapshot is rejected.
+    selected = json.loads(run(root, str(binary), 'kb', 'validate', str(root/'knowledge'), '--publishable'))
+    bundled = json.loads(run(root, str(binary), 'kb', 'info'))
+    for info in [selected, bundled]:
+        if (info.get('publication_admission') != 'verified' or
+                info.get('sha256') != snapshot.hexdigest() or
+                any(info.get(key) != manifest[key] for key in
+                    ['schema_version', 'data_version', 'assessment_catalog_version'])):
+            raise ValueError('binary knowledge/admission does not match captured package')
+    return entries, {'schema_version': manifest['schema_version'],
+                     'data_version': manifest['data_version'],
+                     'assessment_catalog_version': manifest['assessment_catalog_version'],
+                     'sha256': snapshot.hexdigest(), 'reference_date': manifest['reference_date'],
+                     'upstream_commit': manifest['upstream']['commit'],
+                     'publication_admission': 'verified',
+                     'validation': 'supplied binary; exact captured and embedded snapshot',
+                     'files': len(entries)}
+
+
 def prepare(args):
     root = args.source_root.resolve()
     binary = args.binary.resolve(strict=True)
@@ -300,11 +349,13 @@ def prepare(args):
     if binary_data[:8] != bytes.fromhex('cffaedfe0c000001'):
         raise ValueError('expected thin Mach-O aarch64 binary for declared target')
     entries = {'bin/pqc-scan': (binary_data, 0o755)}
-    explicit = ['LICENSE', 'SECURITY.md', 'SECURITY.ja.md', 'README.md', 'README.ja.md', 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/DISTRIBUTION.md', 'docs/user/DISTRIBUTION.ja.md', 'docs/user/PROBING.md', 'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'schemas/migration-context-v1.schema.json', 'docs/images/v0.4/CAPTURES.json', 'Cargo.lock', 'rust-toolchain.toml', 'third_party/notices/manifest.json', 'third_party/notices/README.md']
+    captured_knowledge, knowledge = knowledge_files(root, binary)
+    entries.update(captured_knowledge)
+    explicit = ['LICENSE', 'SECURITY.md', 'SECURITY.ja.md', 'README.md', 'README.ja.md', 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/DISTRIBUTION.md', 'docs/user/DISTRIBUTION.ja.md', 'docs/user/PROBING.md', 'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/CAPTURES.json', 'Cargo.lock', 'rust-toolchain.toml', 'third_party/notices/manifest.json', 'third_party/notices/README.md']
     paths = ([root/p for p in explicit] + sorted((root/'rules/default').glob('*.yml'))
              + sorted((root/'docs/releases').glob('*.md'))
              + sorted((root/'docs/images/v0.4').glob('*.jpg')))
-    source_hashes = {}
+    source_hashes = {name: digest(value[0]) for name, value in captured_knowledge.items()}
     for path in paths:
         if path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError('unsafe source asset')
@@ -335,7 +386,7 @@ def prepare(args):
                 source_hashes[notice['source_relative_path']] = digest(data)
         inventory.append({'name': package['name'], 'version': package['version'], 'source': package['source'], 'license_expression': package['license'], 'notices': notices, 'notice_review_required': any(n['review_required'] for n in notices)})
     entries['DEPENDENCY-LICENSES.json'] = (json_bytes({'scope': 'Resolved CLI normal/build dependencies for declared features and target; source filename notices plus exact-version pinned upstream fallbacks. Review-required statements are not full license texts. Not a legal certification or binary-linkage proof.', 'packages': inventory}), 0o644)
-    entries['THIRD-PARTY-NOTICES.txt'] = (b'License texts are under licenses/. See DEPENDENCY-LICENSES.json for package versions, declared SPDX expressions, notice paths and hashes. Exact-version upstream fallbacks are bound in third_party/notices/manifest.json. Upstream license statements flagged review_required are not full license texts or publication clearance.\n', 0o644)
+    entries['THIRD-PARTY-NOTICES.txt'] = (b'License texts are under licenses/. See DEPENDENCY-LICENSES.json for package versions, declared SPDX expressions, notice paths and hashes. Exact-version upstream fallbacks are bound in third_party/notices/manifest.json. Upstream license statements flagged review_required are not full license texts or publication clearance. CycloneDX Registry original license bytes are retained under knowledge/upstream/cyclonedx/<commit>/LICENSE, bound by knowledge/manifest.json and PROVENANCE.json.\n', 0o644)
     status = run(root, 'git', 'status', '--porcelain', '--untracked-files=normal')
     # Bind the development snapshot without storing diffs or absolute local paths.
     diff = subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=root)
@@ -347,7 +398,9 @@ def prepare(args):
         if path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError('unsafe source input')
         source_hashes[name] = digest(path.read_bytes())
-    provenance = {'preparation_only': True, 'source_head': run(root, 'git', 'rev-parse', 'HEAD'), 'source_dirty': bool(status), 'tracked_diff_sha256': digest(diff), 'source_inputs_sha256': digest(json_bytes(source_hashes)), 'source_inputs': source_hashes, 'binary_sha256': digest(entries['bin/pqc-scan'][0]), 'binary_origin': 'Caller supplied; must bind to separate build evidence. Not independently rebuilt by packaging.', 'target': target, 'variant': args.variant, 'features': features, 'rustc': run(root, 'rustc', '--version'), 'cargo': run(root, 'cargo', '--version'), 'version': cli['version'], 'repeatability_scope': 'Identical binary, source snapshot and tool metadata only; not cross-host reproducible builds.'}
+    provenance = {'preparation_only': True, 'source_head': run(root, 'git', 'rev-parse', 'HEAD'), 'source_dirty': bool(status), 'tracked_diff_sha256': digest(diff), 'source_inputs_sha256': digest(json_bytes(source_hashes)), 'source_inputs': source_hashes, 'binary_sha256': digest(entries['bin/pqc-scan'][0]), 'binary_origin': 'Caller supplied; must bind to separate build evidence. Not independently rebuilt by packaging.', 'target': target, 'variant': args.variant, 'features': features, 'knowledge': knowledge, 'rustc': run(root, 'rustc', '--version'), 'cargo': run(root, 'cargo', '--version'), 'version': cli['version'], 'repeatability_scope': 'Identical binary, source snapshot and tool metadata only; not cross-host reproducible builds.'}
+    if digest(binary.read_bytes()) != digest(binary_data):
+        raise ValueError('supplied binary changed during preparation')
     entries['PROVENANCE.json'] = (json_bytes(provenance), 0o644)
     prefix = f'pqc-scan-{cli["version"]}-{target}-{args.variant}'
     args.out_dir.mkdir(parents=True, exist_ok=True)

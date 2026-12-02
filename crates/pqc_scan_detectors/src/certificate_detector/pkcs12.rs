@@ -1,6 +1,6 @@
 //! Bounded, non-decrypting RFC 7292 public-certificate subset. No bag payloads
 //! other than X.509 certificates are decoded, hashed, copied or exported.
-use super::{parse_certificate_der, LocatedCertificate};
+use super::{attributes::parse_certificate_der_in, knowledge::DerKnowledge, LocatedCertificate};
 use pqc_scan_core::DetectorStatus;
 use x509_parser::asn1_rs::{Any, Class, FromDer, Tag};
 
@@ -20,7 +20,8 @@ pub(super) struct Inspection {
 }
 
 #[derive(Default)]
-struct State {
+struct State<'a> {
+    knowledge: Option<&'a DerKnowledge<'a>>,
     objects: Vec<LocatedCertificate>,
     input_base: usize,
     bags: usize,
@@ -58,8 +59,9 @@ fn explicit<'a>(input: &mut &'a [u8]) -> Parsed<&'a [u8]> {
     take(input, Class::ContextSpecific, Tag(0), true)
 }
 
-pub(super) fn inspect(bytes: &[u8]) -> Inspection {
+pub(super) fn inspect(bytes: &[u8], knowledge: Option<&DerKnowledge<'_>>) -> Inspection {
     let mut state = State {
+        knowledge,
         input_base: bytes.as_ptr() as usize,
         ..State::default()
     };
@@ -95,7 +97,7 @@ pub(super) fn inspect(bytes: &[u8]) -> Inspection {
     }
 }
 
-fn pfx(bytes: &[u8], state: &mut State) -> Parsed<()> {
+fn pfx(bytes: &[u8], state: &mut State<'_>) -> Parsed<()> {
     let mut fields = exact(bytes, Tag::Sequence, true)?;
     if universal(&mut fields, Tag::Integer, false)? != [3] {
         return Err(());
@@ -133,7 +135,7 @@ fn pfx(bytes: &[u8], state: &mut State) -> Parsed<()> {
     Ok(())
 }
 
-fn content<'a>(mut fields: &'a [u8], state: &mut State) -> Parsed<Option<&'a [u8]>> {
+fn content<'a>(mut fields: &'a [u8], state: &mut State<'_>) -> Parsed<Option<&'a [u8]>> {
     let oid = universal(&mut fields, Tag::Oid, false)?;
     let value = if fields.is_empty() {
         None
@@ -203,7 +205,7 @@ fn safe_bag(mut fields: &[u8], state: &mut State, depth: usize) -> Parsed<()> {
                 return Ok(());
             }
             let der = exact(value, Tag::OctetString, false)?;
-            let attributes = parse_certificate_der(der).map_err(|_| ())?;
+            let attributes = parse_certificate_der_in(der, state.knowledge).map_err(|_| ())?;
             state.objects.push(LocatedCertificate {
                 attributes,
                 line: 1,
@@ -244,7 +246,7 @@ fn validate_mac(mut fields: &[u8]) -> Parsed<()> {
 }
 
 // Validate only Attribute framing; unknown attribute values stay opaque.
-fn validate_attributes(mut attributes: &[u8], state: &mut State) -> Parsed<()> {
+fn validate_attributes(mut attributes: &[u8], state: &mut State<'_>) -> Parsed<()> {
     while !attributes.is_empty() {
         let mut attribute = universal(&mut attributes, Tag::Sequence, true)?;
         universal(&mut attribute, Tag::Oid, false)?;

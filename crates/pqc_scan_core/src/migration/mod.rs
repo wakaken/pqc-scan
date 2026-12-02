@@ -2,6 +2,7 @@
 mod bounded;
 mod context;
 mod decision;
+mod knowledge;
 mod native;
 mod runtime;
 mod technical;
@@ -16,13 +17,14 @@ pub use context::generation::{
     ContextSelection,
 };
 pub use context::{
-    parse_as_of, BoundContext, ClaimFreshness, ContextReference, MigrationContext, Provenance,
-    ResolvedClaim, TargetContext,
+    context_v1_configuration_allowed, parse_as_of, BoundContext, ClaimFreshness, ContextReference,
+    MigrationContext, Provenance, ResolvedClaim, TargetContext,
 };
 pub use decision::{
-    evaluate, evaluate_with_versions, input_support_fields, Action, ActionKind, Candidate,
-    ContextDescriptor, Coverage, Decision, Information, MigrationAssessment, Prerequisite,
-    Readiness, SourceRecord, Urgency, Version, VersionSelection, POLICY_ID, POLICY_VERSION,
+    evaluate, evaluate_with_knowledge, evaluate_with_versions, input_support_fields, Action,
+    ActionKind, Candidate, ContextDescriptor, Coverage, Decision, Information, MigrationAssessment,
+    Prerequisite, Readiness, SourceRecord, Urgency, Version, VersionSelection, POLICY_ID,
+    POLICY_VERSION,
 };
 pub use technical::{assess_primitive, source, TechnicalSource, CATALOG_ID, CATALOG_VERSION};
 
@@ -194,6 +196,7 @@ pub struct ScanReference {
 /// Hashes bind saved bytes, not collector authenticity or business identity.
 #[derive(Debug)]
 pub struct SavedEvidence {
+    knowledge: Option<knowledge::KnowledgeUse>,
     input: InputReference,
     targets: Vec<Target>,
     scan_references: BTreeMap<String, ScanReference>,
@@ -203,6 +206,49 @@ pub struct SavedEvidence {
     path: Option<std::path::PathBuf>,
 }
 impl SavedEvidence {
+    /// Read historical v1 observations using an explicitly selected KB and date.
+    /// Collection identity/assurance is retained; this never re-attests a collector.
+    pub fn read_with_knowledge(
+        path: &Path,
+        format: InputFormat,
+        snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+        as_of: &str,
+    ) -> Result<Self> {
+        let (bytes, file) = bounded::read(path, format.byte_limit())?;
+        let mut result = Self::from_bytes_with_knowledge(&bytes, format, snapshot, as_of)?;
+        result.file = Some(file);
+        result.path = Some(absolute_path(path)?);
+        Ok(result)
+    }
+
+    pub fn from_bytes_with_knowledge(
+        bytes: &[u8],
+        format: InputFormat,
+        snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+        as_of: &str,
+    ) -> Result<Self> {
+        let as_of = parse_as_of(as_of).map_err(|_| Error::InvalidTime)?;
+        let evaluation = knowledge::Evaluation::new(&snapshot, &as_of[..10]);
+        let mut result = Self::project_bytes(bytes, format, Some(&evaluation))?;
+        if bounded::collection_timestamp(&as_of)?
+            < bounded::collection_timestamp(&result.input.collection_time)?
+        {
+            return Err(Error::InvalidTime);
+        }
+        let consulted = evaluation.consulted.into_inner();
+        result.knowledge = Some(knowledge::KnowledgeUse {
+            snapshot,
+            as_of,
+            consulted,
+        });
+        Ok(result)
+    }
+
+    pub fn knowledge(&self) -> Option<crate::policy::KnowledgeReference> {
+        self.knowledge
+            .as_ref()
+            .map(knowledge::KnowledgeUse::reference)
+    }
     pub fn read(path: &Path, format: InputFormat) -> Result<Self> {
         let (bytes, file) = bounded::read(path, format.byte_limit())?;
         let mut result = Self::from_bytes(&bytes, format)?;
@@ -222,6 +268,14 @@ impl SavedEvidence {
         if catalog != CATALOG_ID || version != CATALOG_VERSION {
             return Err(Error::UnsupportedVersion);
         }
+        Self::project_bytes(bytes, format, None)
+    }
+
+    fn project_bytes(
+        bytes: &[u8],
+        format: InputFormat,
+        knowledge: Option<&knowledge::Evaluation<'_>>,
+    ) -> Result<Self> {
         if bytes.len() > format.byte_limit() {
             return Err(Error::ResourceLimit);
         }
@@ -231,9 +285,9 @@ impl SavedEvidence {
             return Err(Error::UnsupportedVersion);
         }
         let mut result = if format == InputFormat::InventoryV1 {
-            native::project(value, hash)?
+            native::project(value, hash, knowledge)?
         } else {
-            runtime::project(value, format, hash)?
+            runtime::project(value, format, hash, knowledge)?
         };
         if result.targets.len() > 65536 {
             return Err(Error::ResourceLimit);
@@ -251,6 +305,16 @@ impl SavedEvidence {
         }
         Ok(result)
     }
+    /// Earliest whole-second evaluation instant not before the recorded
+    /// collection, including collectors that preserve fractional seconds.
+    /// This uses saved metadata, never the current wall clock.
+    pub fn collection_as_of(&self) -> Result<String> {
+        let timestamp = bounded::collection_timestamp(&self.input.collection_time)?;
+        let instant = chrono::DateTime::from_timestamp(timestamp, 0).ok_or(Error::InvalidTime)?;
+        parse_as_of(&instant.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+            .map_err(|_| Error::InvalidTime)
+    }
+
     pub fn input(&self) -> &InputReference {
         &self.input
     }

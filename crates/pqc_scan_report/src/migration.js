@@ -281,7 +281,9 @@
       );
       const a = document.createElement("a");
       a.href = url;
-      a.download = "migration.assessment.v1.json";
+      const versionRef = child(rootRef, "version");
+      const reportVersion = versionRef === null ? null : nodes[versionRef];
+      a.download = reportVersion?.[0] === "n" && reportVersion[1] === "2" ? "migration.assessment.v2.json" : "migration.assessment.v1.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }

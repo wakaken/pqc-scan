@@ -1,0 +1,4188 @@
+[
+  {
+    "id": "action:legacy-advice-1-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "crypto.review-reference; variant 1",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.crypto.review-reference.variant-1",
+      "language": "en",
+      "fields": {
+        "output_id": "crypto.review-reference",
+        "title": "Review the cryptographic reference and its actual purpose",
+        "rationale": "A source reference does not establish active signing, JWT issuance, or the absence of an existing PQC/hybrid composition.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Identify key generation, signing, verification, encryption or key establishment and separate tests/examples from deployed use.",
+        "Check existing PQC or hybrid components, provider support and protocol compatibility before selecting a change."
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-1-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "crypto.review-reference; variant 1",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; crypto.review-reference",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.crypto.review-reference.variant-1",
+      "language": "ja",
+      "fields": {
+        "output_id": "crypto.review-reference",
+        "title": "暗号方式の参照と実際の用途を確認する",
+        "rationale": "参照だけでは署名の実行、JWT発行、既存のPQC・複合構成の有無を判断できません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "鍵生成・署名・検証・暗号化・鍵共有の用途を調べ、テストや例と稼働中の処理を区別してください。",
+        "既存のPQCやハイブリッド構成と、プロバイダー・通信相手の対応を確認して変更を選んでください。"
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-2-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "cryptoapi.abstraction-layer; variant 2",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.cryptoapi.abstraction-layer.variant-2",
+      "language": "en",
+      "fields": {
+        "output_id": "cryptoapi.abstraction-layer",
+        "title": "Introduce crypto abstraction boundary for algorithm agility",
+        "rationale": "Direct algorithm calls create high migration cost. A boundary layer enables staged classical-to-PQC transitions.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Wrap signing, verification, keygen, and key exchange behind stable interfaces.",
+        "Add policy controls to select classical, hybrid, or PQC paths at runtime."
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-2-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "cryptoapi.abstraction-layer; variant 2",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; cryptoapi.abstraction-layer",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.cryptoapi.abstraction-layer.variant-2",
+      "language": "ja",
+      "fields": {
+        "output_id": "cryptoapi.abstraction-layer",
+        "title": "暗号方式を切り替えられる共通処理を設ける",
+        "rationale": "方式に依存する呼出しを分離すると、古典暗号からPQCへ段階的に移行しやすくなります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "署名・検証・鍵共有を共通の処理にまとめてください。",
+        "設定で古典・ハイブリッド・PQCの各実装を選べる構成を検討してください。",
+        "実装の変更を結合テストで確認してください。"
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-3-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "dependency.track-pqc-readiness; variant 3",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.dependency.track-pqc-readiness.variant-3",
+      "language": "en",
+      "fields": {
+        "output_id": "dependency.track-pqc-readiness",
+        "title": "Track PQC readiness of dependent libraries",
+        "rationale": "Dependency-level crypto libraries strongly influence migration options and operational timelines.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Record current versions in dependency-sbom.json and define upgrade targets.",
+        "Subscribe to release notes for PQC feature availability and API changes.",
+        "Run integration tests for PQC or hybrid modes before promoting to production."
+      ],
+      "references": [
+        "https://cyclonedx.org/",
+        "https://spdx.dev/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-3-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "dependency.track-pqc-readiness; variant 3",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; dependency.track-pqc-readiness",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.dependency.track-pqc-readiness.variant-3",
+      "language": "ja",
+      "fields": {
+        "output_id": "dependency.track-pqc-readiness",
+        "title": "依存ライブラリのPQC対応を確認する",
+        "rationale": "PQCへの移行方法は、利用しているライブラリのバージョンや設定にも左右されます。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "dependency-sbom.jsonで現在のバージョンを確認し、更新候補を決めてください。",
+        "リリース情報でPQC機能とAPIの変更を確認してください。",
+        "本番導入の前にPQC・ハイブリッド方式の結合テストを行ってください。"
+      ],
+      "references": [
+        "https://cyclonedx.org/",
+        "https://spdx.dev/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-4-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "dotnet.verify-pqc-environment; variant 4",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-dotnet-platform-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-mlkem",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-slhdsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.dotnet.verify-pqc-environment.variant-4",
+      "language": "en",
+      "fields": {
+        "output_id": "dotnet.verify-pqc-environment",
+        "title": "Verify .NET target, package and operating-system support",
+        "rationale": "Static references and declarations require independent deployment and interoperability checks; missing versions remain unknown.",
+        "priority": "planned"
+      },
+      "steps": [
+        ".NET {{kb:cap:dotnet10-ml-kem-768-generate-keypair#version_min}} documents MLKem, MLDsa and experimental SlhDsa APIs. Check the exact parameter, OS/backend and deployed support. Built-in Linux support requires OpenSSL {{kb:cap:dotnet10-ml-kem-768-generate-keypair#backend_version_min}} or later. Family IsSupported does not establish every parameter; distinguish Windows, Linux and macOS.",
+        ".NET 10 documents MLKem, MLDsa and SlhDsa. Check the selected parameter, OS/backend support and IsSupported or IsAlgorithmSupported in the deployed environment; Linux facilities may require OpenSSL 3.5 or later. Do not generalize platform support across Windows, Linux and macOS.",
+        ".NET 11 CompositeMLKem and Hpke facilities require review of the exact API and experimental diagnostics. HPKE alone does not identify a PQC KEM. Check Bouncy Castle package/version independently of the .NET target.",
+        "ASP.NET/Kestrel TLS depends on the OS/TLS backend and peer negotiation; cryptographic API availability does not enable PQC TLS. Data Protection AES payloads are not a reason to replace symmetric encryption with a KEM."
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries",
+        "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/libraries",
+        "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
+        "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-4-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "dotnet.verify-pqc-environment; variant 4",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; dotnet.verify-pqc-environment",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-dotnet-platform-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-mlkem",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:dotnet10-slhdsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.dotnet.verify-pqc-environment.variant-4",
+      "language": "ja",
+      "fields": {
+        "output_id": "dotnet.verify-pqc-environment",
+        "title": ".NETの対象・パッケージ・OSの対応を確認する",
+        "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        ".NET {{kb:cap:dotnet10-ml-kem-768-generate-keypair#version_min}}にはMLKem・MLDsa・SlhDsaのAPIがあります。SlhDsaは実験的APIです。パラメーター、OS・バックエンド、配備先の対応を確認してください。Linuxの組込み実装にはOpenSSL {{kb:cap:dotnet10-ml-kem-768-generate-keypair#backend_version_min}}以降の条件があります。IsSupportedだけで全パラメーターへの対応を判断せず、Windows・Linux・macOSを区別してください。",
+        ".NET 10のMLKem・MLDsa・SlhDsaは、パラメーター・OS・バックエンドと配備先のIsSupported／IsAlgorithmSupportedを確認してください。LinuxではOpenSSL 3.5以降が必要な機能があります。Windows・Linux・macOSの対応を同一視しないでください。",
+        ".NET 11のCompositeMLKemとHpkeは正確なAPIと実験的な診断を確認してください。HPKEだけではPQCのKEMとは分かりません。Bouncy Castleのパッケージとバージョンも別途確認してください。",
+        "ASP.NET／KestrelのTLSはOS・TLSバックエンドと通信相手に依存します。暗号APIの存在だけではPQC TLSは有効になりません。Data ProtectionのAESを一律にKEMへ置き換える案にはなりません。"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries",
+        "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/libraries",
+        "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
+        "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-5-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "envoy.pqc-signature-readiness-note; variant 5",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.envoy.pqc-signature-readiness-note.variant-5",
+      "language": "en",
+      "fields": {
+        "output_id": "envoy.pqc-signature-readiness-note",
+        "title": "Validate Envoy PQC signature compatibility in control/data planes",
+        "rationale": "Envoy TLS behavior depends on configured providers and peer capabilities; PQC signature readiness can vary between mesh edges, sidecars, and external clients.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Harden min/max TLS versions and retire static RSA key exchange where configured; ECDHE_RSA uses RSA authentication, not static RSA key exchange.",
+        "Review cipher_suites for TLS 1.0-1.2, not TLS 1.3; review certificate signatures and peer compatibility separately.",
+        "Verify PQC certificate-signature compatibility in both downstream and upstream clusters.",
+        "Gate production rollout with staged canary tests and explicit fallback paths."
+      ],
+      "references": [
+        "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl.html",
+        "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-5-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "envoy.pqc-signature-readiness-note; variant 5",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; envoy.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.envoy.pqc-signature-readiness-note.variant-5",
+      "language": "ja",
+      "fields": {
+        "output_id": "envoy.pqc-signature-readiness-note",
+        "title": "EnvoyのPQC証明書署名の互換性を確認する",
+        "rationale": "鍵共有と証明書の署名は別です。プロバイダーと通信相手の対応を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "TLSの最低・最高バージョンを見直し、設定に静的RSA鍵交換があれば移行を検討してください。ECDHE_RSAのRSA認証とは区別してください。",
+        "cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。",
+        "下流・上流の両方でPQC証明書署名の互換性を試し、段階的な展開と切戻しを準備してください。"
+      ],
+      "references": [
+        "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl.html",
+        "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-6-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "go.hybrid-kem; variant 6",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.go.hybrid-kem.variant-6",
+      "language": "en",
+      "fields": {
+        "output_id": "go.hybrid-kem",
+        "title": "Use hybrid key establishment in Go services",
+        "rationale": "Go migration is typically introduced via hybrid KEM for transport/session keys while JWT signing transitions separately.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Use `crypto/mlkem` for key encapsulation where available.",
+        "Go {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}+ provides crypto/mlkem and hybrid TLS defaults; Go {{kb:cap:go127-ml-dsa-signature#version_min}}+ provides crypto/mldsa and ML-DSA X.509/TLS 1.3 signatures. Confirm deployed toolchain and peer support.",
+        "Keep compatibility by running classical + PQC in parallel during rollout."
+      ],
+      "references": [
+        "https://pkg.go.dev/crypto/mlkem"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-6-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "go.hybrid-kem; variant 6",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; go.hybrid-kem",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.go.hybrid-kem.variant-6",
+      "language": "ja",
+      "fields": {
+        "output_id": "go.hybrid-kem",
+        "title": "Goの鍵共有と署名を分けて移行する",
+        "rationale": "通信の鍵共有とJWTなどの署名では、必要な暗号方式が異なります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "Go {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}以降のcrypto/mlkemとハイブリッドTLSの既定設定を確認してください。",
+        "Go {{kb:cap:go127-ml-dsa-signature#version_min}}以降のcrypto/mldsaとML-DSA証明書・TLS署名の対応も確認してください。",
+        "新旧方式を併用して検証し、接続相手との互換性を保ってください。"
+      ],
+      "references": [
+        "https://pkg.go.dev/crypto/mlkem"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-7-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "haproxy.pqc-signature-readiness-note; variant 7",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.haproxy.pqc-signature-readiness-note.variant-7",
+      "language": "en",
+      "fields": {
+        "output_id": "haproxy.pqc-signature-readiness-note",
+        "title": "Validate HAProxy TLS stack PQC signature readiness before production",
+        "rationale": "HAProxy TLS capabilities are tied to the linked TLS stack and runtime policy; PQC signature behavior may differ by build and client compatibility.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Keep TLS 1.2+/1.3 policy and remove legacy protocol/cipher options first.",
+        "Run interoperability tests for PQC certificate signatures with all major client types.",
+        "Use phased rollout with rollback/fallback controls while collecting compatibility evidence."
+      ],
+      "references": [
+        "https://www.haproxy.com/documentation/haproxy-configuration-tutorials/security/ssl-tls/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-7-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "haproxy.pqc-signature-readiness-note; variant 7",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; haproxy.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.haproxy.pqc-signature-readiness-note.variant-7",
+      "language": "ja",
+      "fields": {
+        "output_id": "haproxy.pqc-signature-readiness-note",
+        "title": "接続経路全体でPQC証明書の署名を検証できるか確認する",
+        "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "元の参考資料と対象の製品・バージョンを確認してください。",
+        "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+        "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+      ],
+      "references": [
+        "https://www.haproxy.com/documentation/haproxy-configuration-tutorials/security/ssl-tls/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-8-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "incident.private-key-rotation; variant 8",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.incident.private-key-rotation.variant-8",
+      "language": "en",
+      "fields": {
+        "output_id": "incident.private-key-rotation",
+        "title": "Review private-key markers and rotate exposed live credentials",
+        "rationale": "A private-key marker was found. Confirm whether complete key material is present and whether it belongs to a live exposed credential; the marker alone does not establish an incident.",
+        "priority": "immediate"
+      },
+      "steps": [
+        "Check whether the signal is a header reference, a synthetic test key, or complete live key material.",
+        "If a live credential is exposed, revoke or replace it and invalidate affected sessions/tokens as appropriate.",
+        "Move keys to a secret manager or HSM and enforce commit scanning in CI."
+      ],
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-8-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "incident.private-key-rotation; variant 8",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; incident.private-key-rotation",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.incident.private-key-rotation.variant-8",
+      "language": "ja",
+      "fields": {
+        "output_id": "incident.private-key-rotation",
+        "title": "秘密鍵の参照を確認し、露出した運用中の鍵を更新する",
+        "rationale": "ヘッダーだけでは漏えいの発生を断定できません。鍵本体の存在と利用状況を確認してください。",
+        "priority": "immediate",
+        "priority_label": "至急"
+      },
+      "steps": [
+        "ヘッダーの参照、テスト用の鍵、運用中の鍵を区別してください。",
+        "運用中の鍵が露出していれば失効・再発行し、影響する認証情報やセッションを更新してください。",
+        "鍵を専用の保管先へ移し、リポジトリへの再混入を防いでください。"
+      ],
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-9-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "istio.pqc-signature-readiness-note; variant 9",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.istio.pqc-signature-readiness-note.variant-9",
+      "language": "en",
+      "fields": {
+        "output_id": "istio.pqc-signature-readiness-note",
+        "title": "Validate Istio mesh-wide PQC signature interoperability before enforcement",
+        "rationale": "Istio rollout spans gateways, sidecars, and service-to-service traffic; mesh-wide certificate-signature interoperability must be validated end-to-end.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Standardize TLS modernization policy in DestinationRule/Gateway resources.",
+        "Test PQC signature compatibility across ingress gateway, sidecars, and external clients.",
+        "Roll out with progressive policies and keep compatibility fallbacks during migration."
+      ],
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/destination-rule/",
+        "https://istio.io/latest/docs/reference/config/networking/gateway/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-9-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "istio.pqc-signature-readiness-note; variant 9",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; istio.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.istio.pqc-signature-readiness-note.variant-9",
+      "language": "ja",
+      "fields": {
+        "output_id": "istio.pqc-signature-readiness-note",
+        "title": "接続経路全体でPQC証明書の署名を検証できるか確認する",
+        "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "元の参考資料と対象の製品・バージョンを確認してください。",
+        "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+        "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+      ],
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/destination-rule/",
+        "https://istio.io/latest/docs/reference/config/networking/gateway/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-10-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.bouncycastle-pqc; variant 10",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.bouncycastle-pqc.variant-10",
+      "language": "en",
+      "fields": {
+        "output_id": "java.bouncycastle-pqc",
+        "title": "Provide BouncyCastle PQC fallback path",
+        "rationale": "BouncyCastle can be used as a pragmatic transition option when standard runtime support is unavailable or incomplete.",
+        "priority": "near-term",
+        "example.after": "// BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}} API example: verify the resolved release/provider supports this name.\nSecurity.addProvider(new BouncyCastleProvider());\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\n// mlDsaPrivateKey must not be the previous RSA key.\nSignature sig = Signature.getInstance(\"ML-DSA-65\", \"BC\");\nsig.initSign(mlDsaPrivateKey);",
+        "example.before": "Security.addProvider(new BouncyCastleProvider());\nSignature sig = Signature.getInstance(\"SHA256withRSA\", \"BC\");",
+        "example.language": "java"
+      },
+      "steps": [
+        "The API example was checked against BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}}, provider BC. Select a maintained release and verify the resolved version, deployed JDK, provider, algorithm name and parameter; this historical example is not an installation recommendation.",
+        "Select explicit ML-DSA / ML-KEM parameter sets for the intended purpose. Generate new algorithm-compatible keys and provision matching public keys and encodings to verifiers; never reuse RSA key material.",
+        "Document provider ordering and FIPS/compliance impact."
+      ],
+      "references": [
+        "https://github.com/bcgit/bc-java/tree/r1rv85",
+        "https://www.bouncycastle.org/download/bouncy-castle-java/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-10-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.bouncycastle-pqc; variant 10",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; java.bouncycastle-pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.bouncycastle-pqc.variant-10",
+      "language": "ja",
+      "fields": {
+        "output_id": "java.bouncycastle-pqc",
+        "title": "BouncyCastleによるPQC対応を検討する",
+        "rationale": "標準APIを使えない環境では、ライブラリによる対応が移行候補になります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応",
+        "example.after": "// BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}} API example: verify the resolved release/provider supports this name.\nSecurity.addProvider(new BouncyCastleProvider());\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\n// mlDsaPrivateKey must not be the previous RSA key.\nSignature sig = Signature.getInstance(\"ML-DSA-65\", \"BC\");\nsig.initSign(mlDsaPrivateKey);",
+        "example.before": "Security.addProvider(new BouncyCastleProvider());\nSignature sig = Signature.getInstance(\"SHA256withRSA\", \"BC\");",
+        "example.language": "java"
+      },
+      "steps": [
+        "例のAPIはBC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}}のBCプロバイダーで確認したものです。この過去版のインストール推奨ではありません。保守対象のリリースを選び、解決済みの版と配備先JDKでプロバイダー・方式名・パラメーターを確認してください。",
+        "用途に合うパラメーターセットを選び、新しいML-DSA鍵ペアなど、方式に対応した鍵を生成してください。RSA鍵を流用せず、公開鍵と符号化形式を検証側へ配備してください。",
+        "プロバイダーの優先順位とFIPSなどの運用要件への影響を記録してください。"
+      ],
+      "references": [
+        "https://github.com/bcgit/bc-java/tree/r1rv85",
+        "https://www.bouncycastle.org/download/bouncy-castle-java/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-11-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.jca-ml-dsa-ml-kem; variant 11",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.jca-ml-dsa-ml-kem.variant-11",
+      "language": "en",
+      "fields": {
+        "output_id": "java.jca-ml-dsa-ml-kem",
+        "title": "Use Java standard JCA names for ML-DSA / ML-KEM",
+        "rationale": "Modern JDKs expose standardized PQC algorithm names through JCA, reducing vendor lock-in.",
+        "priority": "near-term",
+        "example.after": "// JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}+: provision a new ML-DSA key pair for the selected parameter set.\n// mlDsaPrivateKey is its private key, never the previous RSA key.\n// Provision the matching public key and encoding to verifiers before rollout.\nSignature sig = Signature.getInstance(\"ML-DSA\");\nsig.initSign(mlDsaPrivateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();\n// Keep legacy verification only under the explicit migration policy.",
+        "example.before": "Signature sig = Signature.getInstance(\"SHA256withRSA\");\nsig.initSign(privateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();",
+        "example.language": "java"
+      },
+      "steps": [
+        "Select an explicit parameter set and generate a new ML-DSA key pair; never reuse RSA key material.",
+        "Provision matching public keys and required JOSE/PKI encodings to all verifiers before switching signers to ML-DSA where policy allows.",
+        "ML-KEM is a key-establishment primitive. Verify protocol bindings and deployed JSSE hybrid TLS support separately; JEP 496 does not establish TLS integration.",
+        "Keep dual verification during migration to preserve compatibility."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-11-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.jca-ml-dsa-ml-kem; variant 11",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; java.jca-ml-dsa-ml-kem",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.jca-ml-dsa-ml-kem.variant-11",
+      "language": "ja",
+      "fields": {
+        "output_id": "java.jca-ml-dsa-ml-kem",
+        "title": "Java標準のPQC APIへの移行を検討する",
+        "rationale": "対応するJDKでは、JCAの標準方式名でML-DSA・ML-KEMを指定できます。",
+        "priority": "near-term",
+        "priority_label": "早めに対応",
+        "example.after": "// JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}+: provision a new ML-DSA key pair for the selected parameter set.\n// mlDsaPrivateKey is its private key, never the previous RSA key.\n// Provision the matching public key and encoding to verifiers before rollout.\nSignature sig = Signature.getInstance(\"ML-DSA\");\nsig.initSign(mlDsaPrivateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();\n// Keep legacy verification only under the explicit migration policy.",
+        "example.before": "Signature sig = Signature.getInstance(\"SHA256withRSA\");\nsig.initSign(privateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();",
+        "example.language": "java"
+      },
+      "steps": [
+        "パラメーターセットを選び、新しいML-DSA鍵ペアを生成してください。RSAの鍵を流用しないでください。",
+        "署名側を切り替える前に、対応する公開鍵とJOSE・PKIの符号化形式をすべての検証側へ配備してください。",
+        "ML-KEMは鍵共有に使う方式です。TLSなどの対応は別に確認してください。",
+        "旧方式の検証を残す条件と廃止時期は、移行方針として明示してください。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-12-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.runtime-upgrade-for-pqc; variant 12",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.runtime-upgrade-for-pqc.variant-12",
+      "language": "en",
+      "fields": {
+        "output_id": "java.runtime-upgrade-for-pqc",
+        "title": "Upgrade Java runtime baseline for standard PQC APIs",
+        "rationale": "Detected Java version appears older than JDK releases with standardized PQC APIs.",
+        "priority": "planned"
+      },
+      "steps": [
+        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Pilot compatibility testing in CI before production migration."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-12-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.runtime-upgrade-for-pqc; variant 12",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; java.runtime-upgrade-for-pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.runtime-upgrade-for-pqc.variant-12",
+      "language": "ja",
+      "fields": {
+        "output_id": "java.runtime-upgrade-for-pqc",
+        "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する",
+        "rationale": "宣言されたJavaの版は、文書上の標準PQC API追加版より前です。配備先の実際の版とプロバイダーを確認してください。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "本番への適用前にCIで互換性を試してください。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-13-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.runtime-upgrade-for-pqc; variant 13",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.runtime-upgrade-for-pqc.variant-13",
+      "language": "en",
+      "fields": {
+        "output_id": "java.runtime-upgrade-for-pqc",
+        "title": "Check Java runtime baseline for standard PQC APIs",
+        "rationale": "The Java version is unknown; verify the deployed runtime before selecting a PQC API baseline.",
+        "priority": "planned"
+      },
+      "steps": [
+        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Pilot compatibility testing in CI before production migration."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-13-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "java.runtime-upgrade-for-pqc; variant 13",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; java.runtime-upgrade-for-pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java.runtime-upgrade-for-pqc.variant-13",
+      "language": "ja",
+      "fields": {
+        "output_id": "java.runtime-upgrade-for-pqc",
+        "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する",
+        "rationale": "バージョンが不明な場合は、配備先のJavaを確認してください。宣言されたバージョンだけでは実環境のAPI対応は確定しません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "本番への適用前にCIで互換性を試してください。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-14-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "jwt.remove-rsa-algorithms; variant 14",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.jwt.remove-rsa-algorithms.variant-14",
+      "language": "en",
+      "fields": {
+        "output_id": "jwt.remove-rsa-algorithms",
+        "title": "Review whether the JOSE reference is used for signing, verification, tests or documentation",
+        "rationale": "JWT signatures using classical public-key algorithms become long-term high risk under quantum adversaries.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Restrict accepted alg values and explicitly deny weak/legacy defaults.",
+        "Introduce short-lived tokens during the migration phase.",
+        "Prepare verifier rollout before signer rollout to avoid compatibility outages.",
+        "Confirm JOSE algorithm identifiers, key encoding, JWT library support and all verifiers before changing token signatures; primitive support alone is insufficient."
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc7519"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-14-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "jwt.remove-rsa-algorithms; variant 14",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; jwt.remove-rsa-algorithms",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.jwt.remove-rsa-algorithms.variant-14",
+      "language": "ja",
+      "fields": {
+        "output_id": "jwt.remove-rsa-algorithms",
+        "title": "JWTの署名方式と検証側の移行手順を決める",
+        "rationale": "RSA・ECDSAなどの署名には、量子計算による将来のリスクがあります。署名側だけを変えると認証に失敗するため、検証側と合わせて計画してください。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "許可するalgを明示し、弱い方式や意図しない既定値を受け付けない設定にしてください。",
+        "移行中はトークンの有効期間を短くすることを検討してください。",
+        "JOSEの方式名・鍵形式とライブラリの対応を確認し、署名側より先に検証側を更新してください。"
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc7519"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-15-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "k8s.pqc-signature-readiness-note; variant 15",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.k8s.pqc-signature-readiness-note.variant-15",
+      "language": "en",
+      "fields": {
+        "output_id": "k8s.pqc-signature-readiness-note",
+        "title": "Validate Kubernetes PQC signature readiness before production rollout",
+        "rationale": "As described in Kubernetes guidance dated July 18, 2025, ecosystem readiness is currently stronger for hybrid key exchange than for end-to-end PQC certificate signatures.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Treat TLS modernization (TLS 1.2+/1.3) and hybrid KEM pilots as the immediate baseline.",
+        "Do not assume ML-DSA/SLH-DSA certificate signatures are natively interoperable across ingress/controller/mesh/CA/client paths.",
+        "Run staged compatibility tests before enforcing PQC signatures in production."
+      ],
+      "references": [
+        "https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/",
+        "https://go.dev/doc/go1.26"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-15-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "k8s.pqc-signature-readiness-note; variant 15",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; k8s.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.k8s.pqc-signature-readiness-note.variant-15",
+      "language": "ja",
+      "fields": {
+        "output_id": "k8s.pqc-signature-readiness-note",
+        "title": "接続経路全体でPQC証明書の署名を検証できるか確認する",
+        "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "元の参考資料と対象の製品・バージョンを確認してください。",
+        "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+        "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+      ],
+      "references": [
+        "https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/",
+        "https://go.dev/doc/go1.26"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-16-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "native.verify-pqc-environment; variant 16",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.native.verify-pqc-environment.variant-16",
+      "language": "en",
+      "fields": {
+        "output_id": "native.verify-pqc-environment",
+        "title": "Verify C/C++ library, provider and build capabilities",
+        "rationale": "Static references and declarations require independent deployment and interoperability checks; missing versions remain unknown.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Default-provider key generation was added for ML-KEM in OpenSSL {{kb:cap:openssl35-ml-kem-768-generate-keypair#version_min}}, ML-DSA in {{kb:cap:openssl35-ml-dsa-65-generate-keypair#version_min}}, and SLH-DSA in {{kb:cap:openssl35-slh-dsa-sha2-128s-generate-keypair#version_min}}. Check the exact build, enabled algorithms, provider/properties and operation. oqsprovider is not required for every OpenSSL PQC use.",
+        "OpenSSL 3.5 supplies ML-KEM, ML-DSA and SLH-DSA in its default provider; oqsprovider is not required for every OpenSSL PQC use. Check the exact OpenSSL build, enabled algorithms and provider/property selection.",
+        "For liboqs, liboqs-cpp and oqsprovider, verify separate compatible versions, disabled/enabled algorithms, native build flags and maintenance status. OQS integrations are prototypes; a wrapper/include reference does not establish deployment suitability.",
+        "TLS groups and provider loads are requested configuration only. Verify peers, negotiated groups, authentication signatures and protocol compatibility independently. Preserve appropriate symmetric encryption rather than replacing AES wholesale with a public-key KEM."
+      ],
+      "references": [
+        "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/",
+        "https://openquantumsafe.org/",
+        "https://github.com/open-quantum-safe/oqs-provider",
+        "https://github.com/open-quantum-safe/liboqs-cpp"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-16-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "native.verify-pqc-environment; variant 16",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; native.verify-pqc-environment",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.native.verify-pqc-environment.variant-16",
+      "language": "ja",
+      "fields": {
+        "output_id": "native.verify-pqc-environment",
+        "title": "C/C++のライブラリ・プロバイダー・ビルド設定を確認する",
+        "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "OpenSSLの既定プロバイダーには、ML-KEMの鍵生成が{{kb:cap:openssl35-ml-kem-768-generate-keypair#version_min}}、ML-DSAが{{kb:cap:openssl35-ml-dsa-65-generate-keypair#version_min}}、SLH-DSAが{{kb:cap:openssl35-slh-dsa-sha2-128s-generate-keypair#version_min}}で追加されています。PQCの利用すべてにoqsproviderが必要なわけではありません。正確なビルド、有効な方式、プロバイダー・プロパティ、選択する操作を確認してください。",
+        "OpenSSL 3.5は既定プロバイダーにML-KEM・ML-DSA・SLH-DSAを備えます。すべてのPQC利用にoqsproviderが必要なわけではありません。正確なビルド・有効な方式・プロバイダーとプロパティを確認してください。",
+        "liboqs・liboqs-cpp・oqsproviderは、それぞれの互換バージョン・有効／無効な方式・ビルドフラグ・保守状況を確認してください。OQSの統合はプロトタイプであり、ラッパーやincludeだけでは本番への適性を判断できません。",
+        "TLSグループやプロバイダーのロードは設定の要求です。通信相手、合意したグループ、認証署名とプロトコルを別々に確認してください。適切なAESを一律に公開鍵KEMへ置き換える案にはなりません。"
+      ],
+      "references": [
+        "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/",
+        "https://openquantumsafe.org/",
+        "https://github.com/open-quantum-safe/oqs-provider",
+        "https://github.com/open-quantum-safe/liboqs-cpp"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-17-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "nginx.pqc-signature-readiness-note; variant 17",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.nginx.pqc-signature-readiness-note.variant-17",
+      "language": "en",
+      "fields": {
+        "output_id": "nginx.pqc-signature-readiness-note",
+        "title": "Validate nginx/OpenSSL PQC signature interoperability before rollout",
+        "rationale": "nginx relies on TLS library behavior; hybrid KEM support and PQC certificate-signature interoperability can differ by OpenSSL/provider build and client ecosystem.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Keep TLS 1.2+/1.3 hardening as baseline and pilot hybrid KEM first.",
+        "Test ML-DSA/SLH-DSA certificate-chain interoperability across nginx, upstream TLS endpoints, and client stacks.",
+        "Roll out behind canary and keep fallback policy until interoperability evidence is complete."
+      ],
+      "references": [
+        "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+        "https://openssl-library.org/post/2025-04-08-openssl-3.5-final/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-17-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "nginx.pqc-signature-readiness-note; variant 17",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; nginx.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.nginx.pqc-signature-readiness-note.variant-17",
+      "language": "ja",
+      "fields": {
+        "output_id": "nginx.pqc-signature-readiness-note",
+        "title": "接続経路全体でPQC証明書の署名を検証できるか確認する",
+        "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "元の参考資料と対象の製品・バージョンを確認してください。",
+        "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+        "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+      ],
+      "references": [
+        "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+        "https://openssl-library.org/post/2025-04-08-openssl-3.5-final/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-18-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 18",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-18",
+      "language": "en",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+        "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+        "priority": "near-term",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "javascript"
+      },
+      "steps": [
+        "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+        "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-18-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 18",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; node.webcrypto.pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-18",
+      "language": "ja",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+        "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "javascript"
+      },
+      "steps": [
+        "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+        "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-19-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 19",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-19",
+      "language": "en",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+        "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+        "priority": "planned",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "javascript"
+      },
+      "steps": [
+        "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+        "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-19-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 19",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; node.webcrypto.pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-19",
+      "language": "ja",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+        "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "javascript"
+      },
+      "steps": [
+        "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+        "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-20-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 20",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-20",
+      "language": "en",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+        "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+        "priority": "near-term",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "typescript"
+      },
+      "steps": [
+        "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+        "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-20-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 20",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; node.webcrypto.pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-20",
+      "language": "ja",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+        "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "typescript"
+      },
+      "steps": [
+        "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+        "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-21-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 21",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-21",
+      "language": "en",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+        "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+        "priority": "planned",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "typescript"
+      },
+      "steps": [
+        "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+        "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-21-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "node.webcrypto.pqc; variant 21",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; node.webcrypto.pqc",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.node.webcrypto.pqc.variant-21",
+      "language": "ja",
+      "fields": {
+        "output_id": "node.webcrypto.pqc",
+        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+        "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応",
+        "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "example.language": "typescript"
+      },
+      "steps": [
+        "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+        "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-22-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.dotnet-community-wrapper; variant 22",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.dotnet-community-wrapper.variant-22",
+      "language": "en",
+      "fields": {
+        "output_id": "oqs.dotnet-community-wrapper",
+        "title": "Verify the exact OQS wrapper project and maintenance identity",
+        "rationale": "Similar wrapper names do not imply common ownership, packaging, maintenance or audit status.",
+        "priority": "planned"
+      },
+      "steps": [
+        "OpenForge liboqs-dotnet is an independent community wrapper. Check the exact modular NuGet/native packages, version and architecture; it is not the discontinued official OQS wrapper.",
+        "Verify the actual package, native library and runtime prerequisites independently; presence alone establishes no selected algorithm."
+      ],
+      "references": [
+        "https://github.com/openforge-sh/liboqs-dotnet"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-22-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.dotnet-community-wrapper; variant 22",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; oqs.dotnet-community-wrapper",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.dotnet-community-wrapper.variant-22",
+      "language": "ja",
+      "fields": {
+        "output_id": "oqs.dotnet-community-wrapper",
+        "title": "OpenForge版.NET OQSラッパーの出所と保守を確認する",
+        "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "OpenForge liboqs-dotnetは独立したコミュニティ版です。正確なモジュール別NuGet・ネイティブパッケージ、バージョンとアーキテクチャを確認してください。開発終了したOQS公式版とは別です。",
+        "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+      ],
+      "references": [
+        "https://github.com/openforge-sh/liboqs-dotnet"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-23-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.dotnet-obsolete-official; variant 23",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.dotnet-obsolete-official.variant-23",
+      "language": "en",
+      "fields": {
+        "output_id": "oqs.dotnet-obsolete-official",
+        "title": "Verify the exact OQS wrapper project and maintenance identity",
+        "rationale": "Similar wrapper names do not imply common ownership, packaging, maintenance or audit status.",
+        "priority": "planned"
+      },
+      "steps": [
+        "The official open-quantum-safe/liboqs-dotnet dotnetOQS wrapper is discontinued. Do not infer an official NuGet identity from a similar package name; evaluate maintained alternatives with their own ownership and native dependencies.",
+        "Verify the actual package, native library and runtime prerequisites independently; presence alone establishes no selected algorithm."
+      ],
+      "references": [
+        "https://github.com/open-quantum-safe/liboqs-dotnet"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-23-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.dotnet-obsolete-official; variant 23",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; oqs.dotnet-obsolete-official",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.dotnet-obsolete-official.variant-23",
+      "language": "ja",
+      "fields": {
+        "output_id": "oqs.dotnet-obsolete-official",
+        "title": "開発終了した公式.NET OQSラッパーの移行先を確認する",
+        "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "open-quantum-safe/liboqs-dotnetのdotnetOQSは開発終了しています。似たNuGet名から公式版と推測せず、保守されている候補の開発元とネイティブ依存を個別に確認してください。",
+        "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+      ],
+      "references": [
+        "https://github.com/open-quantum-safe/liboqs-dotnet"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-24-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.php-ffi-wrapper; variant 24",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.php-ffi-wrapper.variant-24",
+      "language": "en",
+      "fields": {
+        "output_id": "oqs.php-ffi-wrapper",
+        "title": "Verify the exact OQS wrapper project and maintenance identity",
+        "rationale": "Similar wrapper names do not imply common ownership, packaging, maintenance or audit status.",
+        "priority": "planned"
+      },
+      "steps": [
+        "mir-evgenii/liboqs-php is an independent Composer/FFI wrapper; verify FFI configuration and the separately installed liboqs library.",
+        "Verify the actual package, native library and runtime prerequisites independently; presence alone establishes no selected algorithm."
+      ],
+      "references": [
+        "https://github.com/mir-evgenii/liboqs-php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-24-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.php-ffi-wrapper; variant 24",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; oqs.php-ffi-wrapper",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.php-ffi-wrapper.variant-24",
+      "language": "ja",
+      "fields": {
+        "output_id": "oqs.php-ffi-wrapper",
+        "title": "FFI版PHP OQSラッパーの出所と保守を確認する",
+        "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "mir-evgenii/liboqs-phpは独立したComposer／FFIラッパーです。FFI設定と別途導入するliboqsを確認してください。",
+        "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+      ],
+      "references": [
+        "https://github.com/mir-evgenii/liboqs-php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-25-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.php-native-wrapper; variant 25",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.php-native-wrapper.variant-25",
+      "language": "en",
+      "fields": {
+        "output_id": "oqs.php-native-wrapper",
+        "title": "Verify the exact OQS wrapper project and maintenance identity",
+        "rationale": "Similar wrapper names do not imply common ownership, packaging, maintenance or audit status.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Muzosh/liboqs-php supplies the native oqsphp extension and OQS_* classes; it is distinct from the mir-evgenii Composer/FFI wrapper.",
+        "Verify the actual package, native library and runtime prerequisites independently; presence alone establishes no selected algorithm."
+      ],
+      "references": [
+        "https://github.com/Muzosh/liboqs-php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-25-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "oqs.php-native-wrapper; variant 25",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; oqs.php-native-wrapper",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.oqs.php-native-wrapper.variant-25",
+      "language": "ja",
+      "fields": {
+        "output_id": "oqs.php-native-wrapper",
+        "title": "ネイティブ版PHP OQSラッパーの出所と保守を確認する",
+        "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "Muzosh/liboqs-phpはoqsphp拡張機能とOQS_*クラスを提供します。mir-evgeniiのComposer／FFIラッパーとは別です。",
+        "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+      ],
+      "references": [
+        "https://github.com/Muzosh/liboqs-php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-26-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "php.verify-pqc-environment; variant 26",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.php.verify-pqc-environment.variant-26",
+      "language": "en",
+      "fields": {
+        "output_id": "php.verify-pqc-environment",
+        "title": "Verify PHP extensions and their native cryptographic backends",
+        "rationale": "Static references and declarations require independent deployment and interoperability checks; missing versions remain unknown.",
+        "priority": "planned"
+      },
+      "steps": [
+        "PHP {{kb:cap:php86-sodium-ml-kem-768-encapsulate#version_min}} Sodium KEM APIs require a build against libsodium {{kb:cap:php86-sodium-ml-kem-768-encapsulate#backend_version_min}} or later. Keep X-Wing separate from pure ML-KEM-768 and TLS hybrid groups; check the actual loaded extension/backend and operation.",
+        "PHP 8.6 Sodium KEM APIs require libsodium 1.0.22 or later. Keep X-Wing separate from pure ML-KEM-768 and TLS hybrid groups; confirm the actual loaded extension and operation.",
+        "Check ext-pqcrypto and paragonie/pqcrypto_compat independently; a Composer package is not a native extension. Verify each documented algorithm, version and maintenance/audit status.",
+        "For PHP OpenSSL calls, verify the linked OpenSSL/provider and exposed PHP API. OpenSSL PQC primitives alone do not establish PHP KEM or TLS support. Framework encryption using AES does not call for blanket replacement with a public-key KEM."
+      ],
+      "references": [
+        "https://www.php.net/manual/en/migration86.new-functions.php",
+        "https://github.com/paragonie/ext-pqcrypto",
+        "https://github.com/paragonie/pqcrypto_compat",
+        "https://www.php.net/manual/en/ref.openssl.php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-26-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation-languages",
+        "locator": "php.verify-pqc-environment; variant 26",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; php.verify-pqc-environment",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.php.verify-pqc-environment.variant-26",
+      "language": "ja",
+      "fields": {
+        "output_id": "php.verify-pqc-environment",
+        "title": "PHPの拡張機能とネイティブライブラリを確認する",
+        "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "PHP {{kb:cap:php86-sodium-ml-kem-768-encapsulate#version_min}}のSodium KEM APIには、ビルド時のlibsodium {{kb:cap:php86-sodium-ml-kem-768-encapsulate#backend_version_min}}以降という条件があります。X-Wing、単体のML-KEM-768、TLSのハイブリッドグループは別の方式です。実際に読み込まれた拡張・バックエンドと対象操作を確認してください。",
+        "PHP 8.6のSodium KEM APIはlibsodium 1.0.22以降が必要です。X-Wing、単独のML-KEM-768、TLSのハイブリッドグループを区別し、ロード済み拡張機能と操作を確認してください。",
+        "ext-pqcryptoとparagonie/pqcrypto_compatは別々に調べ、対応方式・バージョン・保守と監査の状況を確認してください。Composerパッケージはネイティブ拡張機能とは別です。",
+        "PHP OpenSSLはリンク先・プロバイダーと公開APIを確認してください。OpenSSLのPQC機能だけではPHPのKEMやTLS対応を判断できません。フレームワークのAES暗号化を一律にKEMへ置き換える案にはなりません。"
+      ],
+      "references": [
+        "https://www.php.net/manual/en/migration86.new-functions.php",
+        "https://github.com/paragonie/ext-pqcrypto",
+        "https://github.com/paragonie/pqcrypto_compat",
+        "https://www.php.net/manual/en/ref.openssl.php"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-27-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "pki.hybrid-certificate-roadmap; variant 27",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.pki.hybrid-certificate-roadmap.variant-27",
+      "language": "en",
+      "fields": {
+        "output_id": "pki.hybrid-certificate-roadmap",
+        "title": "Plan certificate algorithm and trust-store migration",
+        "rationale": "PKI updates require coordinated CA, chain, and relying-party compatibility planning. FIPS 204/205 standardize signature primitives, not a universal hybrid certificate format.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Inventory certificate signature algorithms and key sizes from CBOM/report output.",
+        "Identify the exact certificate construction and encoding, then verify provider, CA, client and trust-store support before planning issuance.",
+        "Pilot only a supported construction in non-production trust stores; if format or ecosystem support is unavailable, keep issuance unverified and evaluate another supported migration path.",
+        "Define reissuance plan for quantum-vulnerable roots/intermediates/end-entity certs."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/204/final",
+        "https://csrc.nist.gov/pubs/fips/205/final"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-27-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "pki.hybrid-certificate-roadmap; variant 27",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; pki.hybrid-certificate-roadmap",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.pki.hybrid-certificate-roadmap.variant-27",
+      "language": "ja",
+      "fields": {
+        "output_id": "pki.hybrid-certificate-roadmap",
+        "title": "証明書の発行と信頼設定の更新を計画する",
+        "rationale": "FIPS 204/205は署名方式の規格であり、共通のハイブリッド証明書形式を定めていません。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "CBOMで証明書の署名方式と鍵情報を確認してください。",
+        "具体的な構成と符号化形式を選び、プロバイダー、認証局、クライアント、信頼ストアの対応を確認してから発行を計画してください。",
+        "対応が確認できた構成だけを本番以外で試してください。形式や利用環境が非対応なら未検証のままとし、別の対応済みの移行方法を検討してください。",
+        "ルート・中間・サーバー証明書の再発行手順を決めてください。"
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/fips/204/final",
+        "https://csrc.nist.gov/pubs/fips/205/final"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-28-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "plan.hybrid-migration; variant 28",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.plan.hybrid-migration.variant-28",
+      "language": "en",
+      "fields": {
+        "output_id": "plan.hybrid-migration",
+        "title": "Adopt a phased hybrid PQC migration plan",
+        "rationale": "The detected primitive is vulnerable to cryptographically relevant quantum attacks. Hybrid rollout minimizes compatibility risk.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Inventory all call sites using this algorithm and owner teams.",
+        "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+        "Define retirement dates for legacy classical algorithms."
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography",
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://csrc.nist.gov/pubs/fips/204/final"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-28-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "plan.hybrid-migration; variant 28",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; plan.hybrid-migration",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.plan.hybrid-migration.variant-28",
+      "language": "ja",
+      "fields": {
+        "output_id": "plan.hybrid-migration",
+        "title": "既存方式とPQCを併用し、段階的に移行する",
+        "rationale": "検出した方式には、量子計算による将来のリスクがあります。接続相手との互換性を確かめながら移行を進めてください。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "利用箇所と担当チームを洗い出してください。",
+        "既存のPQC・複合構成を確認し、移行が必要なら新旧方式の併用を試してください。",
+        "旧方式を廃止する条件と時期を決めてください。"
+      ],
+      "references": [
+        "https://www.nist.gov/itl/post-quantum-cryptography",
+        "https://csrc.nist.gov/pubs/fips/203/final",
+        "https://csrc.nist.gov/pubs/fips/204/final"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-29-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "python.signing-gateway; variant 29",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.python.signing-gateway.variant-29",
+      "language": "en",
+      "fields": {
+        "output_id": "python.signing-gateway",
+        "title": "Introduce a PQC signing gateway for Python JWT workloads",
+        "rationale": "Python ecosystem PQC support is evolving, so isolating signing behind an internal API reduces lock-in.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Abstract JWT signing behind an interface to swap implementation safely.",
+        "Evaluate cryptography {{kb:cap:pyca48-openssl-ml-dsa-65-sign#version_min}}+ for ML-KEM/ML-DSA with OpenSSL {{kb:cap:pyca48-openssl-ml-dsa-65-sign#backend_version_min}}+; {{kb:cap:pyca47-aws-lc-ml-dsa-65-sign#version_min}} introduced the APIs with AWS-LC/BoringSSL requirements. Handle unsupported backend algorithms explicitly."
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/changelog/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mlkem/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-29-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "python.signing-gateway; variant 29",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; python.signing-gateway",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.python.signing-gateway.variant-29",
+      "language": "ja",
+      "fields": {
+        "output_id": "python.signing-gateway",
+        "title": "Pythonの署名処理を切り替えられる構成にする",
+        "rationale": "署名処理をまとめると、ライブラリや方式を変更するときの影響を限定できます。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "JWT署名の呼出しを共通の処理にまとめてください。",
+        "cryptography {{kb:cap:pyca48-openssl-ml-dsa-65-sign#version_min}}以降とOpenSSL {{kb:cap:pyca48-openssl-ml-dsa-65-sign#backend_version_min}}以降のML-KEM・ML-DSA対応を確認してください。{{kb:cap:pyca47-aws-lc-ml-dsa-65-sign#version_min}}のAPIにはAWS-LC・BoringSSLの条件があります。非対応環境でのエラーも処理してください。"
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/changelog/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mlkem/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-30-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "ruby.crypto-service-boundary; variant 30",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.ruby.crypto-service-boundary.variant-30",
+      "language": "en",
+      "fields": {
+        "output_id": "ruby.crypto-service-boundary",
+        "title": "Move Ruby JWT signing to a provider-backed crypto boundary",
+        "rationale": "Ruby runtime support for PQC primitives is commonly mediated through OpenSSL providers or external services.",
+        "priority": "planned"
+      },
+      "steps": [
+        "openssl gem introduced the groups= name in {{kb:cap:ruby-openssl4-configure-groups#version_min}}, sigalgs= in {{kb:cap:ruby-openssl4-configure-signature-algorithms#version_min}}, and negotiated-group inspection in {{kb:cap:ruby-openssl4-inspect-negotiated-group#version_min}}. groups= renames ecdh_curves= and retains the old alias. Check the gem and linked library/provider; Ruby version alone does not establish PQC support.",
+        "Integrate a PQC-capable signer via provider or sidecar.",
+        "Inspect openssl gem and linked library/provider versions; gem 4 adds groups=, sigalgs= and negotiated group inspection. Ruby version alone does not establish PQC support."
+      ],
+      "references": [
+        "https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-30-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "ruby.crypto-service-boundary; variant 30",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; ruby.crypto-service-boundary",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.ruby.crypto-service-boundary.variant-30",
+      "language": "ja",
+      "fields": {
+        "output_id": "ruby.crypto-service-boundary",
+        "title": "Rubyの署名処理と暗号ライブラリの条件を整理する",
+        "rationale": "RubyのPQC機能は、OpenSSLのプロバイダーや外部の署名サービスにも依存します。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "openssl gemでは、groups=という名前が{{kb:cap:ruby-openssl4-configure-groups#version_min}}、sigalgs=が{{kb:cap:ruby-openssl4-configure-signature-algorithms#version_min}}、通信で選ばれたグループの確認APIが{{kb:cap:ruby-openssl4-inspect-negotiated-group#version_min}}で追加されています。groups=は従来のecdh_curves=の改名で、旧名も別名として残ります。gemとリンク先ライブラリ・プロバイダーを確認してください。Ruby本体の版だけではPQC対応は確定しません。",
+        "PQC対応の署名処理をプロバイダーや外部サービス経由で導入できるか確認してください。",
+        "openssl gemとリンク先のバージョンを確認してください。gem 4ではgroups=、sigalgs=、通信で選ばれた方式の確認APIが追加されています。"
+      ],
+      "references": [
+        "https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-31-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 31",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-31",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "cryptography {{kb:cap:pyca48-openssl-ml-dsa-65-sign#version_min}} adds OpenSSL {{kb:cap:pyca48-openssl-ml-dsa-65-sign#backend_version_min}}+ support for ML-KEM/ML-DSA; {{kb:cap:pyca47-aws-lc-ml-dsa-65-sign#version_min}} introduced APIs requiring AWS-LC/BoringSSL. Confirm resolved version and backend.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/changelog/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mlkem/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-31-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 31",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-31",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "cryptography {{kb:cap:pyca47-aws-lc-ml-dsa-65-sign#version_min}}で追加されたAPIと、{{kb:cap:pyca48-openssl-ml-dsa-65-sign#version_min}}で追加されたOpenSSL {{kb:cap:pyca48-openssl-ml-dsa-65-sign#backend_version_min}}以降への対応を確認してください。実際の暗号処理を担うライブラリにも依存します。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/changelog/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mlkem/",
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-32-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 32",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-32",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} adds ML-KEM and ML-DSA primitives. Check deployed JSSE hybrid TLS support separately and inspect jdk.tls.namedGroups restrictions.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-32-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 32",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description",
+        "scope": "Primitive API history only; migration rollout steps are local advice. No deployed or protocol support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-32",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}以降のML-KEM・ML-DSA対応を確認してください。プロバイダーや通信規約の対応は別に確認が必要です。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/496",
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-33-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 33",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-33",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "rustls {{kb:cap:rustls22-hybrid-offer#version_min}} provides X25519MLKEM768 with aws-lc-rs. In {{kb:cap:rustls27-hybrid-preferred#version_min}}, prefer-post-quantum joins the default features and gives it first priority in default groups. Check the resolved version, provider, compiled features and custom groups; ring has different capabilities.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-33-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 33",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-33",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "rustls {{kb:cap:rustls22-hybrid-offer#version_min}}はaws-lc-rsでX25519MLKEM768を提供します。{{kb:cap:rustls27-hybrid-preferred#version_min}}ではprefer-post-quantumが既定の機能に加わり、既定グループで優先されます。解決済みの版、プロバイダー、コンパイル機能、独自のグループ設定を確認してください。ringを同じ対応状況とは扱えません。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-34-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 34",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-34",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Go {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}} adds crypto/mlkem and hybrid TLS defaults; Go {{kb:cap:go127-ml-dsa-signature#version_min}} adds crypto/mldsa and ML-DSA X.509/TLS signatures. Inspect GODEBUG and explicit group restrictions.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://go.dev/doc/go1.27"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-34-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 34",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "PQC primitive/API and backend history sections; see linked capability records",
+        "scope": "Version prose now references typed draft capability facts. Deployment/protocol prerequisites and local migration advice remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-34",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "crypto/mlkemはGo {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}以降、crypto/mldsaはGo {{kb:cap:go127-ml-dsa-signature#version_min}}以降が対象です。参照だけでなく、実際の利用箇所も確認してください。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://go.dev/doc/go1.27"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-35-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 35",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-35",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-35-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 35",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "generateKeyPair/generateKeyPairSync history; asymmetric key type table and OpenSSL footnote",
+        "scope": "API history display only; numeric boundaries are rendered from capability records."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history; key management algorithm matrix and OpenSSL footnote",
+        "scope": "Node WebCrypto scope only; browser and deployment support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-35",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://nodejs.org/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-36-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 36",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-36",
+      "language": "en",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "Verify deployed runtime and protocol PQC capabilities",
+        "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+        "priority": "planned"
+      },
+      "steps": [
+        "openssl gem introduced the groups= name in {{kb:cap:ruby-openssl4-configure-groups#version_min}}, sigalgs= in {{kb:cap:ruby-openssl4-configure-signature-algorithms#version_min}}, and negotiated-group inspection in {{kb:cap:ruby-openssl4-inspect-negotiated-group#version_min}}. groups= renames ecdh_curves= and retains the old alias. Check the gem and linked library/provider; Ruby version alone does not establish PQC support.",
+        "Check resolved versions, provider/features and interoperability before changing production policy."
+      ],
+      "references": [
+        "https://ruby.github.io/openssl/History_md.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-36-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "runtime.verify-pqc-capabilities; variant 36",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; runtime.verify-pqc-capabilities",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.runtime.verify-pqc-capabilities.variant-36",
+      "language": "ja",
+      "fields": {
+        "output_id": "runtime.verify-pqc-capabilities",
+        "title": "実行環境と通信相手のPQC対応を確認する",
+        "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "openssl gemでは、groups=という名前が{{kb:cap:ruby-openssl4-configure-groups#version_min}}、sigalgs=が{{kb:cap:ruby-openssl4-configure-signature-algorithms#version_min}}、通信で選ばれたグループの確認APIが{{kb:cap:ruby-openssl4-inspect-negotiated-group#version_min}}で追加されています。groups=は従来のecdh_curves=の改名で、旧名も別名として残ります。gemとリンク先ライブラリ・プロバイダーを確認してください。Ruby本体の版だけではPQC対応は確定しません。",
+        "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+        "本番設定を変える前に、接続相手との互換性を試してください。"
+      ],
+      "references": [
+        "https://ruby.github.io/openssl/History_md.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-37-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "rust.oqs-integration; variant 37",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.rust.oqs-integration.variant-37",
+      "language": "en",
+      "fields": {
+        "output_id": "rust.oqs-integration",
+        "title": "Refactor Rust crypto calls to trait-based signer/KEM abstraction",
+        "rationale": "Rust migrations are safer when algorithm choices are hidden behind typed traits and feature flags.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "rustls {{kb:cap:rustls22-hybrid-offer#version_min}} provides X25519MLKEM768 with aws-lc-rs. In {{kb:cap:rustls27-hybrid-preferred#version_min}}, prefer-post-quantum joins the default features and gives it first priority in default groups. Check the resolved version, provider, compiled features and custom groups; ring has different capabilities.",
+        "Add PQC/hybrid implementations behind cargo features and integration tests.",
+        "For transport, inspect rustls resolved version and provider: 0.23.22 adds X25519MLKEM768; 0.23.27 prefers it by default with aws-lc-rs. ring and custom groups require separate review."
+      ],
+      "references": [
+        "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-37-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "rust.oqs-integration; variant 37",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; rust.oqs-integration",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "See the directly referenced capability record and pinned source clauses.",
+        "scope": "Shared version/API facts only; local migration advice and deployment prerequisites remain separate."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.rust.oqs-integration.variant-37",
+      "language": "ja",
+      "fields": {
+        "output_id": "rust.oqs-integration",
+        "title": "Rustの暗号実装を切り替えられる構成にする",
+        "rationale": "署名・鍵共有の呼出しを共通の型で扱うと、方式を段階的に変更しやすくなります。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "rustls {{kb:cap:rustls22-hybrid-offer#version_min}}はaws-lc-rsでX25519MLKEM768を提供します。{{kb:cap:rustls27-hybrid-preferred#version_min}}ではprefer-post-quantumが既定の機能に加わり、既定グループで優先されます。解決済みの版、プロバイダー、コンパイル機能、独自のグループ設定を確認してください。ringを同じ対応状況とは扱えません。",
+        "Cargoのfeaturesと結合テストを使い、PQC実装を段階的に追加してください。",
+        "TLSはrustlsのバージョンとプロバイダーを確認してください。0.23.22でaws-lc-rsのX25519MLKEM768に対応し、0.23.27で優先設定が既定になりました。ringや独自のグループ設定は別に確認してください。"
+      ],
+      "references": [
+        "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-38-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.envoy-hardening; variant 38",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.envoy-hardening.variant-38",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.envoy-hardening",
+        "title": "Set modern TLS policy in Envoy",
+        "rationale": "Envoy control-plane config supports strict min/max protocol and cipher suite policy.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer `tls_minimum_protocol_version: TLSv1_3`; use TLSv1_2 only when interoperability requires it.",
+        "Review `cipher_suites` for TLS 1.0-1.2, not TLS 1.3. Retire static RSA key exchange where configured; ECDHE_RSA uses RSA authentication, not static RSA key exchange.",
+        "Review certificate-signature migration and peer compatibility separately before removing RSA authentication."
+      ],
+      "references": [
+        "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-38-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.envoy-hardening; variant 38",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.envoy-hardening",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.envoy-hardening.variant-38",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.envoy-hardening",
+        "title": "EnvoyのTLS設定を見直す",
+        "rationale": "最低・最高バージョンと暗号スイートを設定で管理できます。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "tls_minimum_protocol_versionはTLSv1_3を優先し、TLSv1_2は互換性が必要な場合に限って検討してください。",
+        "cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。静的RSA鍵交換と、ECDHE_RSAのRSA認証を区別してください。",
+        "RSA認証を外す前に、証明書の署名方式と通信相手の互換性を別に確認してください。"
+      ],
+      "references": [
+        "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-39-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.httpd-hardening; variant 39",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.httpd-hardening.variant-39",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.httpd-hardening",
+        "title": "Harden Apache httpd SSL/TLS directives",
+        "rationale": "Apache TLS settings can be migrated safely via explicit protocol and cipher controls.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer `SSLProtocol -all +TLSv1.3` when all peers support it; retain TLSv1.2 only for a documented interoperability need.",
+        "Review `SSLCipherSuite` and remove RSA key-exchange suites."
+      ],
+      "references": [
+        "https://httpd.apache.org/docs/trunk/mod/mod_ssl.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-39-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.httpd-hardening; variant 39",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.httpd-hardening",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.httpd-hardening.variant-39",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.httpd-hardening",
+        "title": "Apache httpdのTLS設定を見直す",
+        "rationale": "プロトコルと暗号スイートの変更は、接続元との互換性を確認して進めてください。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "接続元がすべて対応していればSSLProtocol -all +TLSv1.3を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。",
+        "SSLCipherSuiteを見直し、RSA鍵交換を使う方式を確認してください。"
+      ],
+      "references": [
+        "https://httpd.apache.org/docs/trunk/mod/mod_ssl.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-40-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.istio-hardening; variant 40",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.istio-hardening.variant-40",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.istio-hardening",
+        "title": "Align Istio TLS settings with PQC migration policy",
+        "rationale": "Istio DestinationRule/Gateway policies should mirror TLS modernization and hybrid-readiness goals.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer TLS 1.3 in mesh and gateway resources; retain TLS 1.2 only where interoperability requires it.",
+        "Reduce classical RSA dependency in configured cipher sets."
+      ],
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/destination-rule/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-40-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.istio-hardening; variant 40",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.istio-hardening",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.istio-hardening.variant-40",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.istio-hardening",
+        "title": "IstioのTLS設定を移行計画に合わせる",
+        "rationale": "DestinationRuleとGatewayの設定を揃えて、接続への影響を確認してください。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "サービス間通信とゲートウェイではTLS 1.3を優先し、TLS 1.2は互換性が必要な場合に限って残してください。",
+        "設定されているRSA依存の暗号スイートを確認してください。"
+      ],
+      "references": [
+        "https://istio.io/latest/docs/reference/config/networking/destination-rule/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-41-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.k8s-ingress-hardening; variant 41",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.k8s-ingress-hardening.variant-41",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.k8s-ingress-hardening",
+        "title": "Update Kubernetes ingress/gateway TLS policy",
+        "rationale": "Kubernetes edge resources are frequent concentration points for legacy TLS policy.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer TLS 1.3 in ingress controller settings; retain TLS 1.2 only where interoperability requires it.",
+        "Use policy-as-code checks to block reintroduction of legacy suites."
+      ],
+      "references": [
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-41-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.k8s-ingress-hardening; variant 41",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.k8s-ingress-hardening",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.k8s-ingress-hardening.variant-41",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.k8s-ingress-hardening",
+        "title": "Kubernetesの入口のTLS設定を更新する",
+        "rationale": "Ingressなどの入口では、複数サービスに共通のTLS設定が使われます。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "IngressコントローラーではTLS 1.3を優先し、TLS 1.2は互換性が必要な接続に限って残してください。",
+        "古い方式の再混入を設定検査で防いでください。"
+      ],
+      "references": [
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-42-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.nginx-hardening; variant 42",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.nginx-hardening.variant-42",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.nginx-hardening",
+        "title": "Harden nginx TLS policy for migration",
+        "rationale": "nginx config was detected and can be remediated with explicit protocol and cipher policies.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer `ssl_protocols TLSv1.3;` when all peers support it; retain TLSv1.2 only for a documented interoperability need.",
+        "Remove RSA key-exchange suites and keep forward-secret suites only."
+      ],
+      "references": [
+        "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-42-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.nginx-hardening; variant 42",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.nginx-hardening",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.nginx-hardening.variant-42",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.nginx-hardening",
+        "title": "nginxのTLS設定を見直す",
+        "rationale": "プロトコルと暗号スイートを明示し、移行前後の動作を確認してください。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "接続元がすべて対応していればssl_protocols TLSv1.3; を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。",
+        "RSA鍵交換を使う暗号スイートを確認し、前方秘匿性を持つ方式へ見直してください。"
+      ],
+      "references": [
+        "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-43-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.remove-rsa-kex; variant 43",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.remove-rsa-kex.variant-43",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.remove-rsa-kex",
+        "title": "Prefer TLS 1.3 and review legacy key exchange",
+        "rationale": "RSA key exchange and legacy protocol versions are high-priority migration blockers for PQC readiness.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Prefer TLS 1.3; restrict connections to TLS 1.3 when all peers support it. Disable TLS 1.0 and 1.1.",
+        "Retain securely configured TLS 1.2 only where interoperability requires it, and record the compatibility reason.",
+        "Prefer ECDHE today and plan hybrid KEM suites for next phase.",
+        "Continuously test interoperability across clients and load balancers."
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8446"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-43-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.remove-rsa-kex; variant 43",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.remove-rsa-kex",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.remove-rsa-kex.variant-43",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.remove-rsa-kex",
+        "title": "TLS 1.3を優先し、鍵共有方式を確認する",
+        "rationale": "RSA鍵交換や古いTLS設定は移行時の確認対象です。この一般的な確認項目だけで、RSAの利用が確定するわけではありません。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "TLS 1.3を優先し、全接続先が対応していれば1.3だけを許可してください。TLS 1.0・1.1は無効にしてください。",
+        "TLS 1.2は互換性が必要な場合に限り、安全な設定で残してください。理由を記録し、鍵共有方式のPQC対応も別に確認してください。",
+        "クライアントと負荷分散装置を含め、互換性を継続して確認してください。"
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8446"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-44-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 44",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-44",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "Review the explicit PQC override: GODEBUG=tlsmlkem=0",
+        "rationale": "The detected setting restricts hybrid key exchange. It does not establish RSA usage or the negotiated TLS version.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Inspect GODEBUG=tlsmlkem=0 at this location and confirm why the override is required.",
+        "Verify deployed library and peer support before testing a hybrid group or removing the override.",
+        "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-44-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 44",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.review-pqc-override",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-44",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "PQCの上書き設定を確認する",
+        "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+        "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-45-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 45",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-45",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "Review the explicit PQC override: groups= / ecdh_curves=",
+        "rationale": "The detected setting restricts hybrid key exchange. It does not establish RSA usage or the negotiated TLS version.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Inspect groups= / ecdh_curves= at this location and confirm why the override is required.",
+        "Verify deployed library and peer support before testing a hybrid group or removing the override.",
+        "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-45-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 45",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.review-pqc-override",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-45",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "PQCの上書き設定を確認する",
+        "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+        "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-46-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 46",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-46",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "Review the explicit PQC override: jdk.tls.namedGroups",
+        "rationale": "The detected setting restricts hybrid key exchange. It does not establish RSA usage or the negotiated TLS version.",
+        "priority": "near-term"
+      },
+      "steps": [
+        "Inspect jdk.tls.namedGroups at this location and confirm why the override is required.",
+        "Verify deployed library and peer support before testing a hybrid group or removing the override.",
+        "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-46-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-pqc-override; variant 46",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.review-pqc-override",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-pqc-override.variant-46",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.review-pqc-override",
+        "title": "PQCの上書き設定を確認する",
+        "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+        "priority": "near-term",
+        "priority_label": "早めに対応"
+      },
+      "steps": [
+        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+        "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+      ],
+      "references": [
+        "https://go.dev/doc/godebug",
+        "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-47-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-reference; variant 47",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-reference.variant-47",
+      "language": "en",
+      "fields": {
+        "output_id": "tls.review-reference",
+        "title": "Review the TLS reference before changing effective settings",
+        "rationale": "A source name or token does not prove enabled configuration or a negotiated connection. ECDHE_RSA/DHE_RSA use RSA authentication, not static RSA key exchange.",
+        "priority": "planned"
+      },
+      "steps": [
+        "Distinguish constants, comments, tests and active settings.",
+        "Inspect key agreement, authentication and protocol version separately; confirm existing hybrid support and peer compatibility before migration."
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8422.html#section-2.2"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-47-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "tls.review-reference; variant 47",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; tls.review-reference",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.tls.review-reference.variant-47",
+      "language": "ja",
+      "fields": {
+        "output_id": "tls.review-reference",
+        "title": "TLSの参照と実際の設定を確認する",
+        "rationale": "方式名や表の参照だけでは、有効な設定や接続結果を判断できません。ECDHE_RSA・DHE_RSAはRSA認証であり、RSA鍵交換ではありません。",
+        "priority": "planned",
+        "priority_label": "計画して対応"
+      },
+      "steps": [
+        "定数・コメント・テスト・有効な設定を区別してください。",
+        "鍵共有・認証・TLSバージョンを別々に調べ、既存のハイブリッド対応と通信相手の互換性を確認してください。"
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc8422.html#section-2.2"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-48-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "traefik.pqc-signature-readiness-note; variant 48",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.traefik.pqc-signature-readiness-note.variant-48",
+      "language": "en",
+      "fields": {
+        "output_id": "traefik.pqc-signature-readiness-note",
+        "title": "Validate Traefik PQC signature interoperability with all entrypoints",
+        "rationale": "Traefik TLS options and provider integrations can produce environment-specific PQC signature behavior that must be validated before strict enforcement.",
+        "priority": "advisory"
+      },
+      "steps": [
+        "Raise minimum TLS version and remove legacy suites/options as baseline.",
+        "Test PQC certificate-signature compatibility for edge traffic, internal services, and automation clients.",
+        "Apply staged rollout with explicit compatibility fallback configuration."
+      ],
+      "references": [
+        "https://doc.traefik.io/traefik/https/tls/",
+        "https://doc.traefik.io/traefik/routing/routers/#tls"
+      ]
+    }
+  },
+  {
+    "id": "action:legacy-advice-48-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "traefik.pqc-signature-readiness-note; variant 48",
+        "scope": "Baseline local advice candidate; factual version, API, lifecycle and compatibility claims require primary source review before admission."
+      },
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "localize_action; traefik.pqc-signature-readiness-note",
+        "scope": "Exact baseline translation candidate, with runtime variant selected from synthetic witness language; not factual authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.traefik.pqc-signature-readiness-note.variant-48",
+      "language": "ja",
+      "fields": {
+        "output_id": "traefik.pqc-signature-readiness-note",
+        "title": "接続経路全体でPQC証明書の署名を検証できるか確認する",
+        "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+        "priority": "advisory",
+        "priority_label": "advisory"
+      },
+      "steps": [
+        "元の参考資料と対象の製品・バージョンを確認してください。",
+        "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+        "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+      ],
+      "references": [
+        "https://doc.traefik.io/traefik/https/tls/",
+        "https://doc.traefik.io/traefik/routing/routers/#tls"
+      ]
+    }
+  }
+]

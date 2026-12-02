@@ -73,7 +73,7 @@ impl RegexDetector {
             if status == DetectorStatus::NotApplicable {
                 status = DetectorStatus::Complete;
             }
-            if rule.id == "API_NODE_CRYPTO_SIGN_RSA" && crate::source_facts::builtin(rule) {
+            if rule.id == "API_NODE_CRYPTO_SIGN_RSA" && crate::source_facts::builtin(rule, rules) {
                 if let Some(facts) = &source_facts {
                     if facts.status() != DetectorStatus::Complete
                         && (status != DetectorStatus::Truncated || facts.truncated)
@@ -81,7 +81,7 @@ impl RegexDetector {
                         status = facts.status();
                     }
                     let mut remaining_bytes = budget.max_ast_match_bytes;
-                    for (accepted, found) in facts.rule_matches(rule).iter().enumerate() {
+                    for (accepted, found) in facts.rule_matches(rule, rules).iter().enumerate() {
                         if accepted >= budget.max_hits_per_rule
                             || accepted >= budget.max_match_candidates
                         {
@@ -104,8 +104,13 @@ impl RegexDetector {
                             },
                             evidence: Evidence {
                                 r#type: "regex_match".into(),
-                                r#match: mask_preview(raw),
-                                snippet_preview: snippet_around(text, found.start, found.end, 64),
+                                r#match: found
+                                    .safe_preview
+                                    .clone()
+                                    .unwrap_or_else(|| mask_preview(raw)),
+                                snippet_preview: found.safe_preview.clone().unwrap_or_else(|| {
+                                    snippet_around(text, found.start, found.end, 64)
+                                }),
                                 metadata: std::collections::BTreeMap::from([
                                     ("detector".into(), self.name().into()),
                                     ("scope".into(), rule.scope.clone()),
@@ -114,12 +119,20 @@ impl RegexDetector {
                             },
                         };
                         if observe {
-                            observations.push(pqc_scan_core::ObservationDraft::source(
+                            let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                                 &detection,
                                 pqc_scan_core::ObservationMethod::AstPattern,
                                 raw,
                                 Some((found.start, found.end)),
-                            ));
+                                rules,
+                            );
+                            observations.push(
+                                if rules.shared_knowledge().is_some() && found.source_api_typed {
+                                    draft.with_source_api_references(&found.algorithm_references)
+                                } else {
+                                    draft
+                                },
+                            );
                         }
                         out.push(detection);
                     }
@@ -203,7 +216,7 @@ impl RegexDetector {
                         },
                     });
                     if observe {
-                        observations.push(pqc_scan_core::ObservationDraft::source(
+                        observations.push(pqc_scan_core::ObservationDraft::source_in_knowledge(
                             out.last().expect("accepted detection"),
                             if rule.scope == "config" {
                                 pqc_scan_core::ObservationMethod::Configuration
@@ -212,6 +225,7 @@ impl RegexDetector {
                             },
                             raw,
                             Some((start, end)),
+                            rules,
                         ));
                     }
                     accepted += 1;
@@ -219,7 +233,26 @@ impl RegexDetector {
             }
         }
 
-        let outcome = DetectorOutcome::new(out, status).with_observations(observations);
+        let outcome = DetectorOutcome::new(out, status)
+            .with_observations(observations)
+            .with_sensitive_ranges(
+                source_facts
+                    .as_ref()
+                    .map(|f| f.sensitive_ranges.clone())
+                    .unwrap_or_default(),
+            )
+            .with_public_algorithm_ranges(
+                source_facts
+                    .as_ref()
+                    .map(|f| f.public_algorithm_ranges.clone())
+                    .unwrap_or_default(),
+            )
+            .with_knowledge_records(
+                source_facts
+                    .as_ref()
+                    .map(|f| f.knowledge_record_ids.clone())
+                    .unwrap_or_default(),
+            );
         Ok(
             if let Some((reason, limit, processed)) = source_facts
                 .as_ref()

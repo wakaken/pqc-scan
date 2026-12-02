@@ -54,10 +54,18 @@ pub(super) fn inspect<'a>(
                     continue;
                 };
                 let reference_start = module.start_byte();
-                let module = ctx.source(module);
-                let trusted = module == "cryptography.hazmat.primitives.asymmetric"
-                    || module == "cryptography.hazmat.primitives.asymmetric.mlkem"
-                    || module == "cryptography.hazmat.primitives.asymmetric.mldsa";
+                let module = ctx.bounded_source(module);
+                let module_prefix = ctx
+                    .knowledge_values(&format!("source.python.module:{module}"))
+                    .and_then(|b| b.get("canonical_prefix"))
+                    .cloned();
+                let trusted = if ctx.knowledge.is_some() {
+                    module_prefix.is_some()
+                } else {
+                    module == "cryptography.hazmat.primitives.asymmetric"
+                        || module == "cryptography.hazmat.primitives.asymmetric.mlkem"
+                        || module == "cryptography.hazmat.primitives.asymmetric.mldsa"
+                };
                 let mut recognized = false;
                 for name in children(*node).into_iter().filter(|n| {
                     n.start_byte() > node.child_by_field_name("module_name").unwrap().end_byte()
@@ -74,16 +82,26 @@ pub(super) fn inspect<'a>(
                         (name, name)
                     };
                     let original_name = ctx.source(original);
-                    let canonical = if module.ends_with(".mlkem") {
+                    let canonical = if ctx.knowledge.is_some() {
+                        match module_prefix.as_deref() {
+                            Some("") | None => original_name.into(),
+                            Some(prefix) => format!("{prefix}.{original_name}"),
+                        }
+                    } else if module.ends_with(".mlkem") {
                         format!("mlkem.{original_name}")
                     } else if module.ends_with(".mldsa") {
                         format!("mldsa.{original_name}")
                     } else {
                         original_name.into()
                     };
+                    let namespace = if ctx.knowledge.is_some() {
+                        ctx.knowledge_values(&format!("source.python.namespace:{canonical}"))
+                            .is_some()
+                    } else {
+                        matches!(canonical.as_str(), "mlkem" | "mldsa")
+                    };
                     let known = trusted
-                        && (matches!(canonical.as_str(), "mlkem" | "mldsa")
-                            || generation(&format!("{canonical}.generate"), pattern));
+                        && (namespace || generation(&format!("{canonical}.generate"), pattern));
                     recognized |= known;
                     ctx.add(
                         scope,
@@ -179,16 +197,47 @@ pub(super) fn inspect<'a>(
             if !ctx.unambiguous_string_context(node.start_byte()) {
                 continue;
             }
-            if node
+            if let Some(name) = node
                 .child_by_field_name("function")
                 .and_then(|n| canonical(ctx, n, 0))
-                .is_some_and(|name| generation(&name, pattern))
+                .filter(|name| generation(name, pattern))
             {
-                facts.node(
-                    "PQC_PYTHON_API",
-                    node,
-                    "explicit_python_generation_reference",
-                );
+                if ctx.knowledge.is_some() {
+                    let algorithm =
+                        ctx.knowledge_target(&format!("source.python.generation:{name}"));
+                    let next = facts.hits.get("PQC_PYTHON_API").map_or(0, Vec::len);
+                    facts.source_api(
+                        "PQC_PYTHON_API",
+                        node,
+                        "explicit_python_generation_reference",
+                        &algorithm.into_iter().collect::<Vec<_>>(),
+                        "Python cryptographic source reference",
+                    );
+                    // An empty, plain generation call contains no argument
+                    // payload. Retain its existing public finding identity.
+                    if node
+                        .child_by_field_name("arguments")
+                        .is_some_and(|args| args.named_child_count() == 0)
+                        && ctx
+                            .source(node)
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"_().".contains(&b))
+                    {
+                        if let Some(hit) = facts
+                            .hits
+                            .get_mut("PQC_PYTHON_API")
+                            .and_then(|hits| hits.get_mut(next))
+                        {
+                            hit.safe_preview = None;
+                        }
+                    }
+                } else {
+                    facts.node(
+                        "PQC_PYTHON_API",
+                        node,
+                        "explicit_python_generation_reference",
+                    );
+                }
             }
         } else {
             let raw = ctx.bounded_source(node);
@@ -201,6 +250,9 @@ pub(super) fn inspect<'a>(
                 let root = hit.as_str().split('.').next().unwrap_or("");
                 let shadowed = ctx.lookup(node, root).is_some_and(|b| b.imported.is_none());
                 if ctx.code_at(start) && !shadowed {
+                    if ctx.knowledge.is_some() {
+                        facts.sensitive_ranges.push(start..node.end_byte());
+                    }
                     facts.push(
                         "PQC_PYTHON_API",
                         start,

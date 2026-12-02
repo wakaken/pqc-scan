@@ -267,10 +267,16 @@ pub(crate) fn md(value: &str) -> String {
         .replace(['\n', '\r'], " ")
 }
 
-pub(crate) fn write_html(result: &ScanResult, path: &Path) -> Result<()> {
+pub(crate) fn write_html(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     crate::compact::html_report(result, path, crate::ReportLanguage::Ja)
 }
-pub(crate) fn write_markdown(result: &ScanResult, path: &Path) -> Result<()> {
+pub(crate) fn write_markdown(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     crate::compact::markdown_report(result, path, crate::ReportLanguage::Ja)
 }
 

@@ -1,0 +1,23 @@
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+warning: function `initializes_receiver` is never used
+   --> crates/pqc_scan_detectors/src/source_facts/csharp.rs:389:4
+    |
+389 | fn initializes_receiver(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `constructor_selector` is never used
+   --> crates/pqc_scan_detectors/src/source_facts/csharp.rs:401:4
+    |
+401 | fn constructor_selector(ctx: &Context<'_, '_>, kind: Kind<'_>) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `required_factory_selector` is never used
+   --> crates/pqc_scan_detectors/src/source_facts/csharp.rs:415:4
+    |
+415 | fn required_factory_selector(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `pqc_scan_detectors` (lib) generated 3 warnings
+    Finished `dev` profile [unoptimized] target(s) in 1.91s

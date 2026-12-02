@@ -18,6 +18,20 @@ pub(super) enum Role {
     CppKem,
     CppSig,
 }
+impl Role {
+    pub(super) fn from_knowledge(value: &str) -> Option<Self> {
+        Some(match value {
+            "context" => Self::Context,
+            "key" => Self::Key,
+            "low_level" => Self::LowLevelKey,
+            "oqs_kem" => Self::OqsKem,
+            "oqs_sig" => Self::OqsSig,
+            "cpp_kem" => Self::CppKem,
+            "cpp_sig" => Self::CppSig,
+            _ => return None,
+        })
+    }
+}
 #[derive(Clone, Debug)]
 pub(super) struct Key {
     pub role: Role,
@@ -44,6 +58,7 @@ pub(super) struct Values<'a, 's, 'c> {
     symbols: HashMap<usize, HashMap<String, usize>>,
     macros: HashSet<String>,
     oqs_shadow: bool,
+    shadowed_namespaces: HashSet<String>,
     botan_shadow: bool,
     barriers: HashMap<usize, BTreeSet<usize>>,
     scalar_barriers: HashMap<usize, BTreeSet<usize>>,
@@ -60,6 +75,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             symbols: HashMap::new(),
             macros: HashSet::new(),
             oqs_shadow: false,
+            shadowed_namespaces: HashSet::new(),
             botan_shadow: false,
             barriers: HashMap::new(),
             scalar_barriers: HashMap::new(),
@@ -69,6 +85,28 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
         for node in &ctx.nodes {
             if !out.charge() {
                 break;
+            }
+            if ctx.knowledge.is_some()
+                && matches!(
+                    node.kind(),
+                    "namespace_definition"
+                        | "namespace_alias_definition"
+                        | "class_specifier"
+                        | "struct_specifier"
+                )
+            {
+                if let Some(name) = node.child_by_field_name("name") {
+                    let raw = ctx.bounded_source(name);
+                    let root = raw
+                        .trim_start_matches("::")
+                        .split("::")
+                        .next()
+                        .unwrap_or("")
+                        .trim();
+                    if !root.is_empty() {
+                        out.shadowed_namespaces.insert(root.into());
+                    }
+                }
             }
             if matches!(
                 node.kind(),
@@ -193,11 +231,8 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                         .map(Value::Node)
                         .unwrap_or(Value::Unknown);
                     if let Some(ty) = node.child_by_field_name("type") {
-                        let role = match ctx.bounded_source(ty).replace(' ', "").as_str() {
-                            "oqs::KeyEncapsulation" => Some(Role::CppKem),
-                            "oqs::Signature" => Some(Role::CppSig),
-                            _ => None,
-                        };
+                        let name = ctx.bounded_source(ty).replace(' ', "");
+                        let role = super::cpp_constructor_role(ctx, &name);
                         if let (Some(role), Some(arguments)) = (
                             role,
                             decl.child_by_field_name("value").filter(|n| {
@@ -267,24 +302,31 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                 let name = name.as_deref().unwrap_or("");
                 let name = name.strip_prefix("::").unwrap_or(name);
                 let arguments = args(*node);
-                let output_indices: &[usize] = match name {
-                    "OQS_KEM_keypair" | "OQS_KEM_encaps" | "OQS_SIG_keypair" | "OQS_SIG_sign" => {
-                        &[1, 2]
-                    }
-                    "OQS_KEM_decaps" => &[1],
-                    "EVP_PKEY_encapsulate" => &[1, 2, 3, 4],
-                    "EVP_PKEY_decapsulate"
-                    | "EVP_PKEY_encrypt"
-                    | "EVP_PKEY_decrypt"
-                    | "EVP_PKEY_sign"
-                    | "EVP_PKEY_derive" => &[1, 2],
-                    "RSA_public_encrypt"
-                    | "RSA_private_encrypt"
-                    | "RSA_public_decrypt"
-                    | "RSA_private_decrypt" => &[2],
-                    "RSA_sign" | "DSA_sign" | "ECDSA_sign" => &[3, 4],
-                    "DH_compute_key" | "ECDH_compute_key" => &[0],
-                    _ => &[],
+                let output_indices: Vec<usize> = if ctx.knowledge.is_some() {
+                    ctx.knowledge_values(&format!("source.c.output:{name}"))
+                        .and_then(|v| v.get("indices"))
+                        .map(|v| v.split(',').filter_map(|v| v.parse().ok()).collect())
+                        .unwrap_or_default()
+                } else {
+                    let legacy: &[usize] = match name {
+                        "OQS_KEM_keypair" | "OQS_KEM_encaps" | "OQS_SIG_keypair"
+                        | "OQS_SIG_sign" => &[1, 2],
+                        "OQS_KEM_decaps" => &[1],
+                        "EVP_PKEY_encapsulate" => &[1, 2, 3, 4],
+                        "EVP_PKEY_decapsulate"
+                        | "EVP_PKEY_encrypt"
+                        | "EVP_PKEY_decrypt"
+                        | "EVP_PKEY_sign"
+                        | "EVP_PKEY_derive" => &[1, 2],
+                        "RSA_public_encrypt"
+                        | "RSA_private_encrypt"
+                        | "RSA_public_decrypt"
+                        | "RSA_private_decrypt" => &[2],
+                        "RSA_sign" | "DSA_sign" | "ECDSA_sign" => &[3, 4],
+                        "DH_compute_key" | "ECDH_compute_key" => &[0],
+                        _ => &[],
+                    };
+                    legacy.to_vec()
                 };
                 if !output_indices.is_empty()
                     && out.api_available(name, function)
@@ -299,12 +341,31 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                         .or_default()
                         .insert(node.end_byte());
                 }
-                if matches!(
+                let transfer = if ctx.knowledge.is_some() {
+                    ctx.knowledge_values(&format!("source.c.transfer:{name}"))
+                        .and_then(|v| {
+                            Some((
+                                v.get("input_index")?.parse::<usize>().ok()?,
+                                v.get("output_index")?.parse::<usize>().ok()?,
+                                v.get("kind")? == "context_from_key",
+                            ))
+                        })
+                } else if matches!(
                     name,
                     "EVP_PKEY_keygen" | "EVP_PKEY_generate" | "EVP_PKEY_paramgen"
-                ) && out.api_available(name, function)
+                ) {
+                    Some((0, 1, false))
+                } else if super::digest_operation(ctx, name) {
+                    Some((if name.ends_with("_ex") { 5 } else { 4 }, 1, true))
+                } else {
+                    None
+                };
+                if let Some((input_index, output_index, context_from_key)) =
+                    transfer.filter(|_| out.api_available(name, function))
                 {
-                    if let Some(output) = arguments.get(1).and_then(|n| out.addressed(*n)) {
+                    if let Some(output) =
+                        arguments.get(output_index).and_then(|n| out.addressed(*n))
+                    {
                         let scope = out
                             .binding_scope(output, node.start_byte())
                             .unwrap_or(ctx.scope(*node));
@@ -312,45 +373,45 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                             Value::Unknown
                         } else {
                             arguments
-                                .first()
+                                .get(input_index)
                                 .copied()
-                                .map(Value::Generated)
+                                .map(|input| {
+                                    if context_from_key {
+                                        Value::ContextFromKey(input)
+                                    } else {
+                                        Value::Generated(input)
+                                    }
+                                })
                                 .unwrap_or(Value::Unknown)
                         };
                         out.add(scope, output, node.end_byte(), value);
-                    } else {
-                        out.invalidate_all(*node);
-                    }
-                } else if super::digest_operation(name) && out.api_available(name, function) {
-                    if let Some(output) = arguments.get(1).and_then(|n| out.addressed(*n)) {
-                        let scope = out
-                            .binding_scope(output, node.start_byte())
-                            .unwrap_or(ctx.scope(*node));
-                        let key = arguments
-                            .get(if name.ends_with("_ex") { 5 } else { 4 })
-                            .copied();
-                        let value = if conditional(*node) {
-                            Value::Unknown
-                        } else {
-                            key.map(Value::ContextFromKey).unwrap_or(Value::Unknown)
-                        };
-                        out.add(scope, output, node.end_byte(), value);
-                    } else if !arguments
-                        .get(1)
-                        .is_some_and(|n| matches!(ctx.source(*n), "NULL" | "nullptr" | "0"))
+                    } else if !context_from_key
+                        || !arguments
+                            .get(output_index)
+                            .is_some_and(|n| matches!(ctx.source(*n), "NULL" | "nullptr" | "0"))
                     {
                         out.invalidate_all(*node);
                     }
                 } else {
+                    let preserves_bindings = if ctx.knowledge.is_some() {
+                        ctx.knowledge_values(&format!("source.c.call_effect:{name}"))
+                            .is_some_and(|v| {
+                                v.get("effect").is_some_and(|v| v == "preserve_bindings")
+                            })
+                    } else {
+                        name != "wc_MakeRsaKey"
+                    };
                     let safe_c =
-                        name != "wc_MakeRsaKey" && known(name) && out.api_available(name, function);
+                        preserves_bindings && known(ctx, name) && out.api_available(name, function);
                     let safe_cpp = out
                         .receiver(function)
                         .and_then(|(receiver, method)| {
                             out.key(receiver, node.start_byte(), 0)
                                 .map(|key| (key.role, method))
                         })
-                        .is_some_and(|(role, method)| super::cpp_operation_allowed(role, method));
+                        .is_some_and(|(role, method)| {
+                            super::cpp_operation_allowed(ctx, role, method)
+                        });
                     if !safe_c && !safe_cpp {
                         out.invalidate_all(*node);
                     }
@@ -537,6 +598,25 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             self.ctx.limit("c_family_api_identifier_bytes", 512, 512);
             return false;
         }
+        if self.ctx.knowledge.is_some() {
+            let root = name.split_once("::").map(|(root, _)| root);
+            let namespace_shadowed = root.is_some_and(|root| {
+                self.shadowed_namespaces.contains(root)
+                    || self.macros.contains(root)
+                    || self.globals.contains(root)
+                    || self.symbol_shadowed(root, node, node.start_byte())
+                    || (!self.ctx.source(node).trim_start().starts_with("::")
+                        && node
+                            .child_by_field_name("scope")
+                            .is_some_and(|scope| self.binding(scope, node.start_byte()).is_some()))
+            });
+            return !self.names_incomplete.get()
+                && !self.macros.contains(name)
+                && !self.globals.contains(name)
+                && !namespace_shadowed
+                && self.binding(node, node.start_byte()).is_none()
+                && !self.symbol_shadowed(name, node, node.start_byte());
+        }
         let shadowed = self.binding(node, node.start_byte()).is_some()
             || self.symbol_shadowed(name, node, node.start_byte())
             || (name.starts_with("oqs::")
@@ -632,7 +712,18 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .filter(|s| !s.contains(['\\', '"']))
-                .and_then(|value| selected_literal(value, kind));
+                .and_then(|value| {
+                    if self.ctx.knowledge.is_some() {
+                        self.ctx
+                            .knowledge_target(&format!(
+                                "source.c.selector:{}:literal:{value}",
+                                kind.knowledge_name()
+                            ))
+                            .map(str::to_owned)
+                    } else {
+                        selected_literal(value, kind)
+                    }
+                });
         }
         if n.kind() == "identifier"
             || (n.kind() == "type_identifier" && {
@@ -668,6 +759,15 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                 || self.symbol_shadowed(name, n, at)
             {
                 return None;
+            }
+            if self.ctx.knowledge.is_some() {
+                return self
+                    .ctx
+                    .knowledge_target(&format!(
+                        "source.c.selector:{}:constant:{name}",
+                        kind.knowledge_name()
+                    ))
+                    .map(str::to_owned);
             }
             if kind == SelectorKind::EvpId {
                 return name
@@ -711,10 +811,13 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
         }
         let arguments = args(node);
         let at = node.start_byte();
+        if self.ctx.knowledge.is_some() {
+            return self.configured_constructor(name, &arguments, at, depth);
+        }
         let (role, selector) = match name {
             "EVP_PKEY_CTX_new_id" => (Role::Context, arguments.first().copied()),
             "EVP_PKEY_CTX_new_from_name" => (Role::Context, arguments.get(1).copied()),
-            name if raw_key_constructor(name) => (
+            name if raw_key_constructor(self.ctx, name) => (
                 Role::Key,
                 arguments.get(usize::from(name.ends_with("_ex"))).copied(),
             ),
@@ -723,7 +826,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             "oqs::KeyEncapsulation" => (Role::CppKem, arguments.first().copied()),
             "oqs::Signature" => (Role::CppSig, arguments.first().copied()),
             _ => {
-                if context_constructor(name) {
+                if context_constructor(self.ctx, name) {
                     let offset = usize::from(name == "EVP_PKEY_CTX_new_from_pkey");
                     let mut key = self.key(*arguments.get(offset)?, at, depth + 1)?;
                     let required = if name == "EVP_PKEY_CTX_dup" {
@@ -737,7 +840,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
                     key.role = Role::Context;
                     return Some(key);
                 }
-                let algorithm = low_level(name)?;
+                let algorithm = low_level(self.ctx, name)?;
                 if !matches!(
                     name,
                     "RSA_new" | "DSA_new" | "DH_new" | "EC_KEY_new" | "EC_KEY_new_by_curve_name"
@@ -751,7 +854,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             }
         };
         let kind = if name == "EVP_PKEY_CTX_new_id"
-            || (raw_key_constructor(name) && !name.ends_with("_ex"))
+            || (raw_key_constructor(self.ctx, name) && !name.ends_with("_ex"))
         {
             SelectorKind::EvpId
         } else {
@@ -762,7 +865,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             }
         };
         let algorithm = self.selector(selector, at, 0, kind)?;
-        if raw_key_constructor(name)
+        if raw_key_constructor(self.ctx, name)
             && !matches!(algorithm.as_str(), "Ed25519" | "X25519")
             && !algorithm.starts_with("ML-KEM-")
             && !algorithm.starts_with("ML-DSA-")
@@ -770,6 +873,44 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
             return None;
         }
         Self::valid_role(role, &algorithm).then_some(Key { role, algorithm })
+    }
+    fn configured_constructor(
+        &self,
+        name: &str,
+        arguments: &[Node<'a>],
+        at: usize,
+        depth: usize,
+    ) -> Option<Key> {
+        let key = format!("source.c.constructor:{name}");
+        let fields = self.ctx.knowledge_values(&key)?;
+        let role = Role::from_knowledge(fields.get("role")?)?;
+        let input = fields.get("input")?.as_str();
+        if input == "fixed" {
+            return Some(Key {
+                role,
+                algorithm: self.ctx.knowledge_target(&key)?.into(),
+            });
+        }
+        let index = fields.get("index")?.parse::<usize>().ok()?;
+        if input == "tracked" {
+            let mut key = self.key(*arguments.get(index)?, at, depth + 1)?;
+            if key.role != Role::from_knowledge(fields.get("required_role")?)? {
+                return None;
+            }
+            key.role = role;
+            return Some(key);
+        }
+        let kind = match fields.get("selector_kind")?.as_str() {
+            "evp_id" => SelectorKind::EvpId,
+            "evp_name" => SelectorKind::EvpName,
+            "raw_evp_id" => SelectorKind::RawEvpId,
+            "raw_evp_name" => SelectorKind::RawEvpName,
+            "oqs_kem" => SelectorKind::OqsKem,
+            "oqs_sig" => SelectorKind::OqsSig,
+            _ => return None,
+        };
+        let algorithm = self.selector(arguments.get(index).copied(), at, 0, kind)?;
+        Some(Key { role, algorithm })
     }
     fn valid_role(role: Role, algorithm: &str) -> bool {
         match role {
@@ -785,6 +926,17 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
         }
     }
     pub fn cpp_constructor(&self, arguments: Node<'a>, role: Role) -> Option<Key> {
+        if self.ctx.knowledge.is_some() {
+            let ty = arguments.parent()?.parent()?.child_by_field_name("type")?;
+            let name = function_name(self.ctx, ty)?;
+            let name = name.trim_start_matches("::");
+            if !self.api_available(name, ty) {
+                return None;
+            }
+            let key =
+                self.configured_constructor(name, &args(arguments), arguments.start_byte(), 0)?;
+            return (key.role == role).then_some(key);
+        }
         if self.oqs_shadowed() {
             return None;
         }

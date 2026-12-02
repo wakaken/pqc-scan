@@ -12,15 +12,15 @@ const REFERENCE: &str = "CSHARP_CRYPTO_REFERENCE";
 const STD: &str = "System.Security.Cryptography.";
 const BC: &str = "Org.BouncyCastle.Crypto.";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Kind {
-    Classical(&'static str),
-    Pqc(&'static str),
-    Construction(&'static str),
-    Generator(&'static str),
-    Engine(&'static str),
+enum Kind<'k> {
+    Classical(&'k str),
+    Pqc(&'k str),
+    Construction(&'k str),
+    Generator(&'k str),
+    Engine(&'k str),
     Encap,
     Decap,
-    Signer(&'static str),
+    Signer(&'k str),
     OfficialWrapper,
     CommunityWrapper,
     BcTls,
@@ -28,15 +28,48 @@ enum Kind {
     XmlSignature,
     RsaFormatter,
     RsaDeformatter,
+    Configured {
+        role: &'k str,
+        algorithm: Option<&'k str>,
+        rule: &'static str,
+    },
 }
 #[derive(Clone, Debug)]
-struct Key {
-    kind: Kind,
+struct Key<'k> {
+    kind: Kind<'k>,
     algorithm: String,
 }
-impl Kind {
-    fn family(self) -> Option<&'static str> {
+impl<'k> Kind<'k> {
+    fn semantics(self) -> Self {
+        let Self::Configured {
+            role, algorithm, ..
+        } = self
+        else {
+            return self;
+        };
+        let algorithm = algorithm.unwrap_or("");
+        match role {
+            "classical" => Self::Classical(algorithm),
+            "pqc" => Self::Pqc(algorithm),
+            "construction" => Self::Construction(algorithm),
+            "generator" => Self::Generator(algorithm),
+            "engine" => Self::Engine(algorithm),
+            "signer" => Self::Signer(algorithm),
+            "encap" => Self::Encap,
+            "decap" => Self::Decap,
+            "official_wrapper" => Self::OfficialWrapper,
+            "community_wrapper" => Self::CommunityWrapper,
+            "bc_tls" => Self::BcTls,
+            "certificate_chain" => Self::CertificateChain,
+            "xml_signature" => Self::XmlSignature,
+            "rsa_formatter" => Self::RsaFormatter,
+            "rsa_deformatter" => Self::RsaDeformatter,
+            _ => self,
+        }
+    }
+    fn family(self) -> Option<&'k str> {
         match self {
+            Self::Configured { algorithm, .. } => algorithm,
             Self::RsaFormatter | Self::RsaDeformatter => Some("RSA"),
             Self::Classical(a)
             | Self::Pqc(a)
@@ -53,6 +86,9 @@ impl Kind {
         }
     }
     fn id(self) -> &'static str {
+        if let Self::Configured { rule, .. } = self {
+            return rule;
+        }
         if matches!(
             self,
             Self::OfficialWrapper | Self::CommunityWrapper | Self::BcTls
@@ -68,10 +104,13 @@ impl Kind {
             API
         }
     }
-    fn key(self) -> Option<Key> {
+    fn key(self) -> Option<Key<'k>> {
         Some(Key {
             kind: self,
-            algorithm: if matches!(self, Self::CertificateChain | Self::XmlSignature) {
+            algorithm: if matches!(
+                self.semantics(),
+                Self::CertificateChain | Self::XmlSignature
+            ) {
                 String::new()
             } else {
                 self.family()?.into()
@@ -79,7 +118,55 @@ impl Kind {
         })
     }
 }
-fn class_info(name: &str) -> Option<Kind> {
+fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
+    if ctx.knowledge.is_some() {
+        let exact = ctx.knowledge_values(&format!("source.csharp.class:{name}"));
+        let mut prefix = name;
+        let mut binding = exact;
+        if binding.is_none() {
+            for _ in 0..32 {
+                binding = ctx.knowledge_values(&format!("source.csharp.prefix:{prefix}"));
+                if binding.is_some() {
+                    break;
+                }
+                let Some((parent, _)) = prefix.rsplit_once('.') else {
+                    break;
+                };
+                prefix = parent;
+            }
+        }
+        let binding = binding?;
+        let role = binding.get("role")?.as_str();
+        let rule = match binding.get("rule")?.as_str() {
+            "CSHARP_CRYPTO_API" => API,
+            "CSHARP_PQC_API" => PQC,
+            "CSHARP_CRYPTO_REFERENCE" => REFERENCE,
+            _ => return None,
+        };
+        let key = if exact.is_some() {
+            format!("source.csharp.class:{name}")
+        } else {
+            format!("source.csharp.prefix:{prefix}")
+        };
+        let algorithm = ctx.knowledge_target(&key);
+        if algorithm.is_none()
+            && !matches!(
+                role,
+                "official_wrapper"
+                    | "community_wrapper"
+                    | "bc_tls"
+                    | "certificate_chain"
+                    | "xml_signature"
+            )
+        {
+            return None;
+        }
+        return Some(Kind::Configured {
+            role,
+            algorithm,
+            rule,
+        });
+    }
     if name == "dotnetOQS" || name.starts_with("dotnetOQS.") {
         return Some(Kind::OfficialWrapper);
     }
@@ -130,7 +217,12 @@ fn class_info(name: &str) -> Option<Kind> {
         _ => return None,
     })
 }
-fn parameter(name: &str) -> Option<String> {
+fn parameter(ctx: &Context<'_, '_>, name: &str) -> Option<String> {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_target(&format!("source.csharp.parameter:{name}"))
+            .map(str::to_owned);
+    }
     let (kind, value, bc) = if let Some(s) = name.strip_prefix(STD) {
         let (k, v) = s.split_once('.')?;
         (k, v, false)
@@ -183,7 +275,13 @@ fn parameter(name: &str) -> Option<String> {
     };
     Some(name)
 }
-fn parameter_family(name: &str) -> Option<&'static str> {
+fn parameter_family<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<&'k str> {
+    if ctx.knowledge.is_some() {
+        return ctx.knowledge_target(&format!(
+            "source.csharp.parameter_family:{}",
+            name.rsplit_once('.')?.0
+        ));
+    }
     let (typ, _) = name.rsplit_once('.')?;
     match typ {
         "System.Security.Cryptography.MLKemAlgorithm"
@@ -195,13 +293,73 @@ fn parameter_family(name: &str) -> Option<&'static str> {
         _ => None,
     }
 }
-fn compatible(family: &str, selected: &str) -> bool {
+fn compatible(ctx: &Context<'_, '_>, family: &str, selected: &str) -> bool {
+    if let Some(kb) = &ctx.knowledge {
+        let root = |name: &str| -> Option<String> {
+            let pqc_scan_knowledge::Resolution::Known(mut record) = kb.identify("named", name)
+            else {
+                return None;
+            };
+            for _ in 0..8 {
+                ctx.knowledge_record_ids
+                    .borrow_mut()
+                    .insert(record.id.clone());
+                let pqc_scan_knowledge::Body::Algorithm { family_ref, .. } = &record.body else {
+                    return None;
+                };
+                match family_ref {
+                    Some(id) => record = kb.verified_at(id, &kb.manifest().reference_date)?,
+                    None => return Some(record.id.clone()),
+                }
+            }
+            None
+        };
+        return root(family)
+            .zip(root(selected))
+            .is_some_and(|(a, b)| a == b);
+    }
     selected == family
         || selected
             .strip_prefix(family)
             .is_some_and(|s| s.starts_with('-'))
 }
-fn factory_method(kind: Kind, method: &str) -> bool {
+fn factory_binding<'k>(
+    ctx: &'k Context<'_, '_>,
+    kind: Kind<'_>,
+    method: &str,
+) -> Option<&'k std::collections::BTreeMap<String, String>> {
+    let Kind::Configured { role, .. } = kind else {
+        return None;
+    };
+    let family = kind.family().unwrap_or("reference");
+    ctx.knowledge_values(&format!("source.csharp.factory:{role}:{family}:{method}"))
+        .or_else(|| {
+            if role == "pqc" {
+                None
+            } else {
+                ctx.knowledge_values(&format!("source.csharp.factory:{role}:*:{method}"))
+            }
+        })
+        .or_else(|| {
+            if role == "construction" {
+                ctx.knowledge_values("source.csharp.factory:construction:*:*")
+            } else {
+                None
+            }
+        })
+}
+fn factory_selects_parameter(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    if matches!(kind, Kind::Configured { .. }) {
+        return factory_binding(ctx, kind, method)
+            .and_then(|v| v.get("selector"))
+            .is_some_and(|v| v == "argument0");
+    }
+    true
+}
+fn factory_method(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    if matches!(kind, Kind::Configured { .. }) {
+        return factory_binding(ctx, kind, method).is_some();
+    }
     match kind {
         Kind::Classical(_) => matches!(
             method,
@@ -227,7 +385,15 @@ fn factory_method(kind: Kind, method: &str) -> bool {
         _ => false,
     }
 }
-fn operation(kind: Kind, method: &str) -> bool {
+fn operation(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    if let Kind::Configured { role, .. } = kind {
+        return ctx
+            .knowledge_values(&format!(
+                "source.csharp.operation:{role}:{}:{method}",
+                kind.family().unwrap_or("reference")
+            ))
+            .is_some();
+    }
     match kind {
         Kind::Classical("RSA") => matches!(
             method,
@@ -264,7 +430,46 @@ fn operation(kind: Kind, method: &str) -> bool {
         _ => false,
     }
 }
-fn crypto_operation_name(method: &str) -> bool {
+fn initializes_receiver(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    if let Kind::Configured { role, .. } = kind {
+        return ctx
+            .knowledge_values(&format!("source.csharp.init:{role}:{method}"))
+            .is_some();
+    }
+    method == "Init"
+        && matches!(
+            kind,
+            Kind::Generator(_) | Kind::Signer(_) | Kind::Engine(_) | Kind::Encap | Kind::Decap
+        )
+}
+fn constructor_selector(ctx: &Context<'_, '_>, kind: Kind<'_>) -> bool {
+    if let Kind::Configured { role, .. } = kind {
+        return ctx
+            .knowledge_values(&format!(
+                "source.csharp.constructor_selector:{role}:{}",
+                kind.family().unwrap_or("reference")
+            ))
+            .is_some();
+    }
+    matches!(
+        kind,
+        Kind::Encap | Kind::Decap | Kind::Signer("ML-DSA" | "SLH-DSA")
+    )
+}
+fn required_factory_selector(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    if matches!(kind, Kind::Configured { .. }) {
+        return factory_binding(ctx, kind, method)
+            .and_then(|v| v.get("selector_required"))
+            .is_some_and(|v| v == "true");
+    }
+    method == "GenerateKey"
+}
+fn crypto_operation_name(ctx: &Context<'_, '_>, method: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.csharp.crypto_operation:{method}"))
+            .is_some();
+    }
     matches!(
         method,
         "SignData"
@@ -301,11 +506,11 @@ fn emit(
     facts: &mut Facts,
     rules: &RuleSet,
     node: Node<'_>,
-    kind: Kind,
+    kind: Kind<'_>,
     algorithm: Option<&str>,
     reason: &'static str,
 ) {
-    if !rules.get(kind.id()).is_some_and(builtin) {
+    if !rules.get(kind.id()).is_some_and(|r| builtin(r, rules)) {
         return;
     }
     let names: Vec<_> = algorithm.into_iter().collect();
@@ -314,7 +519,7 @@ fn emit(
         node,
         reason,
         &names,
-        match kind {
+        match kind.semantics() {
             Kind::OfficialWrapper => "C# obsolete official dotnetOQS wrapper reference",
             Kind::CommunityWrapper => "C# OpenForge community OQS wrapper reference",
             Kind::BcTls => "C# Bouncy Castle TLS library reference",
@@ -335,7 +540,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
         if !names.external_path(target) {
             continue;
         }
-        if let Some(kind) = class_info(target) {
+        if let Some(kind) = class_info(ctx, target) {
             emit(
                 facts,
                 rules,
@@ -376,18 +581,31 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                 let Some(function) = n.child_by_field_name("function") else {
                     continue;
                 };
-                if names.path(function).as_deref() == Some("GenerateTraditionalKeyPair")
+                let component = if ctx.knowledge.is_some() {
+                    names.path(function).and_then(|method| {
+                        ctx.knowledge_target(&format!(
+                            "source.csharp.component:{}{method}",
+                            names.namespace(*n, true)
+                        ))
+                    })
+                } else if names.path(function).as_deref() == Some("GenerateTraditionalKeyPair")
                     && names.namespace(*n, true)
                         == "Org.BouncyCastle.Crypto.Generators.CompositeMLDsaKeyPairGenerator."
-                    && rules
-                        .get("SOURCE_CONSTRUCTION_REFERENCE")
-                        .is_some_and(builtin)
                 {
+                    Some("CompositeMLDsa")
+                } else {
+                    None
+                };
+                if let Some(component) = component.filter(|_| {
+                    rules
+                        .get("SOURCE_CONSTRUCTION_REFERENCE")
+                        .is_some_and(|r| builtin(r, rules))
+                }) {
                     facts.source_api(
                         "SOURCE_CONSTRUCTION_REFERENCE",
                         *n,
                         "composite_traditional_component_reference_not_whole_construction_safety",
-                        &["CompositeMLDsa"],
+                        &[component],
                         "C# composite implementation component reference",
                     );
                 }
@@ -410,13 +628,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         continue;
                     };
                     let Some(method) = names.path(method) else {
-                        if method_name(method, &names).is_some_and(crypto_operation_name) {
+                        if method_name(method, &names)
+                            .is_some_and(|method| crypto_operation_name(ctx, method))
+                        {
                             names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                         }
                         continue;
                     };
                     if let Some(key) = values.key(object) {
-                        if operation(key.kind, &method) {
+                        if operation(ctx, key.kind, &method) {
                             emit(
                                 facts,
                                 rules,
@@ -425,13 +645,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                                 Some(&key.algorithm),
                                 "bounded_local_receiver_reference",
                             );
-                        } else if crypto_operation_name(&method) {
+                        } else if crypto_operation_name(ctx, &method) {
                             names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                         }
-                    } else if crypto_operation_name(&method) {
+                    } else if crypto_operation_name(ctx, &method) {
                         names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                     }
-                } else if method_name(function, &names).is_some_and(crypto_operation_name) {
+                } else if method_name(function, &names)
+                    .is_some_and(|method| crypto_operation_name(ctx, method))
+                {
                     names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                 }
             }
@@ -440,11 +662,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                     continue;
                 }
                 let paths = names.resolve(*n, false);
-                let mut selected: Vec<_> = paths.iter().filter_map(|s| parameter(s)).collect();
+                let mut selected: Vec<_> = paths.iter().filter_map(|s| parameter(ctx, s)).collect();
                 selected.sort();
                 selected.dedup();
-                let mut families: Vec<_> =
-                    paths.iter().filter_map(|s| parameter_family(s)).collect();
+                let mut families: Vec<_> = paths
+                    .iter()
+                    .filter_map(|s| parameter_family(ctx, s))
+                    .collect();
                 families.sort();
                 families.dedup();
                 if selected.len() == 1 {
@@ -452,7 +676,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         facts,
                         rules,
                         *n,
-                        Kind::Pqc(families.first().copied().unwrap_or("ML-KEM")),
+                        if ctx.knowledge.is_some() {
+                            Kind::Configured {
+                                role: "pqc",
+                                algorithm: families.first().copied(),
+                                rule: PQC,
+                            }
+                        } else {
+                            Kind::Pqc(families.first().copied().unwrap_or("ML-KEM"))
+                        },
                         Some(&selected[0]),
                         "qualified_parameter_reference",
                     );
@@ -462,7 +694,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         facts,
                         rules,
                         *n,
-                        Kind::Pqc(families[0]),
+                        if ctx.knowledge.is_some() {
+                            Kind::Configured {
+                                role: "pqc",
+                                algorithm: Some(families[0]),
+                                rule: PQC,
+                            }
+                        } else {
+                            Kind::Pqc(families[0])
+                        },
                         Some(families[0]),
                         "unresolved_parameter_reference",
                     );
@@ -490,14 +730,18 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
     }
     facts.extend_partial_causes(names.partial_causes());
 }
-fn unique_kind(names: &Names<'_, '_, '_>, node: Node<'_>, ignore_vars: bool) -> Option<Kind> {
+fn unique_kind<'k>(
+    names: &Names<'_, '_, 'k>,
+    node: Node<'_>,
+    ignore_vars: bool,
+) -> Option<Kind<'k>> {
     if node.kind() == "predefined_type" {
         return None;
     }
     let mut found: Vec<_> = names
         .resolve(node, ignore_vars)
         .iter()
-        .filter_map(|s| class_info(s))
+        .filter_map(|s| class_info(names.ctx, s))
         .collect();
     found.dedup();
     (found.len() == 1).then(|| found[0])

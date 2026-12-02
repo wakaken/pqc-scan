@@ -1,0 +1,138 @@
+[
+  {
+    "id": "action:review-signature-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2.1-2.2.3 and 4.1.1; Table 3",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-signature",
+      "language": "en",
+      "fields": {
+        "title": "Review post-quantum signature integration",
+        "rationale": "ML-DSA and SLH-DSA are signature candidates. A named primitive alone does not establish deployment readiness."
+      },
+      "steps": [
+        "Select an explicit parameter set and security category for the application.",
+        "Verify the exact implementation, build, provider and required API operations.",
+        "Confirm protocol identifiers, key/signature encodings and interoperability for the selected version.",
+        "Deploy verification support and plan signing-key, certificate and trust changes where applicable."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-signature-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2.1-2.2.3 and 4.1.1; Table 3",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-signature",
+      "language": "ja",
+      "fields": {
+        "title": "PQC署名の組込み条件を確認する",
+        "rationale": "ML-DSAとSLH-DSAは署名の移行候補です。方式名だけでは配備可能とは判断できません。"
+      },
+      "steps": [
+        "用途に応じたパラメーターセットとセキュリティカテゴリを明示的に選択してください。",
+        "実装、ビルド、プロバイダーと必要なAPI操作の対応を確認してください。",
+        "対象バージョンのプロトコル識別子、鍵・署名の符号化と相互運用性を確認してください。",
+        "検証側への対応を展開し、必要に応じて署名鍵、証明書、信頼設定の更新を計画してください。"
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-key-establishment-en",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2.1-2.2.3 and 4.1.2; Table 5",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-key-establishment",
+      "language": "en",
+      "fields": {
+        "title": "Review post-quantum key-establishment integration",
+        "rationale": "ML-KEM is a key-establishment candidate. It does not directly replace arbitrary-message encryption or a signature API."
+      },
+      "steps": [
+        "Select an explicit parameter set and the protocol-approved key-establishment construction.",
+        "Verify encapsulation, decapsulation, key formats and the exact implementation/build/provider.",
+        "Confirm peer support, protocol binding, shared-secret processing and interoperability.",
+        "Plan authentication and signature migration separately from key establishment."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-key-establishment-ja",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2.1-2.2.3 and 4.1.2; Table 5",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-key-establishment",
+      "language": "ja",
+      "fields": {
+        "title": "PQC鍵確立の組込み条件を確認する",
+        "rationale": "ML-KEMは鍵確立の移行候補です。任意のメッセージを暗号化するAPIや署名APIの直接置換にはなりません。"
+      },
+      "steps": [
+        "パラメーターセットと、対象プロトコルが規定する鍵確立方式を明示的に選択してください。",
+        "カプセル化・デカプセル化、鍵形式と実装・ビルド・プロバイダーの対応を確認してください。",
+        "接続相手の対応、プロトコルへの組込み、共有秘密の処理と相互運用性を確認してください。",
+        "認証と署名の移行は、鍵確立とは別に計画してください。"
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  }
+]

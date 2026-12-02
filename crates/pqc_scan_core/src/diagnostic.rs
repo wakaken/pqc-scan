@@ -25,8 +25,10 @@ pub struct DetectorOutcome {
     test_ranges: Vec<std::ops::Range<usize>>,
     display_ranges: Vec<std::ops::Range<usize>>,
     sensitive_ranges: Vec<std::ops::Range<usize>>,
+    public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     sensitive_source_context: bool,
     typed_source_references_only: bool,
+    knowledge_record_ids: std::collections::BTreeSet<String>,
 }
 
 impl DetectorOutcome {
@@ -46,9 +48,20 @@ impl DetectorOutcome {
             test_ranges: Vec::new(),
             display_ranges: Vec::new(),
             sensitive_ranges: Vec::new(),
+            public_algorithm_ranges: Vec::new(),
             sensitive_source_context: false,
             typed_source_references_only: false,
+            knowledge_record_ids: Default::default(),
         }
+    }
+
+    /// IDs consulted during bounded analysis, independently of retained hits.
+    pub fn with_knowledge_records(mut self, ids: std::collections::BTreeSet<String>) -> Self {
+        self.knowledge_record_ids = ids;
+        self
+    }
+    pub fn knowledge_record_ids(&self) -> &std::collections::BTreeSet<String> {
+        &self.knowledge_record_ids
     }
 
     pub fn with_explanation(mut self, explanation: &'static str) -> Self {
@@ -81,6 +94,18 @@ impl DetectorOutcome {
     }
     pub fn sensitive_ranges(&self) -> &[std::ops::Range<usize>] {
         &self.sensitive_ranges
+    }
+    /// Exact parser-selected public algorithm literals. These do not expose
+    /// nearby arguments or upgrade a lexical observation's assurance.
+    pub fn with_public_algorithm_ranges(
+        mut self,
+        ranges: Vec<(std::ops::Range<usize>, String)>,
+    ) -> Self {
+        self.public_algorithm_ranges = ranges;
+        self
+    }
+    pub fn public_algorithm_ranges(&self) -> &[(std::ops::Range<usize>, String)] {
+        &self.public_algorithm_ranges
     }
     /// Suppress source context independently of successful parsing/binding.
     /// Ephemeral only; useful when partial analysis cannot enumerate key arguments.
@@ -428,9 +453,20 @@ pub struct ScanDocument {
     coverage: CoverageSummary,
     scope: InspectionScope,
     native: Option<crate::inventory::NativeScan>,
+    pub(crate) knowledge_record_ids: std::collections::BTreeSet<String>,
+    pub(crate) knowledge_presentation: Option<crate::knowledge::KnowledgePresentation>,
 }
 
 impl ScanDocument {
+    /// Display knowledge bound to the selected snapshot and exact matched rules.
+    pub fn knowledge_presentation(&self) -> Option<&crate::knowledge::KnowledgePresentation> {
+        self.knowledge_presentation.as_ref()
+    }
+    /// Knowledge records consulted while producing retained observations.
+    pub fn knowledge_record_ids(&self) -> &std::collections::BTreeSet<String> {
+        &self.knowledge_record_ids
+    }
+
     pub(crate) fn record_custom_exclusion_policy(&mut self) {
         self.scope
             .default_excludes
@@ -465,6 +501,8 @@ impl ScanDocument {
             diagnostics,
             coverage,
             native: None,
+            knowledge_record_ids: Default::default(),
+            knowledge_presentation: None,
             scope: InspectionScope {
                 max_file_size_bytes: config.max_file_size_bytes,
                 git_ignore: true,

@@ -22,7 +22,7 @@
       snapshot.candidate,
       snapshot.values["candidate-parameters"].trim(),
     ]);
-  function active(snapshot, fields, required) {
+  function active(snapshot, fields, required, candidateChoices = null) {
     const s = clone(snapshot),
       purpose = s.answers["use-case"];
     if (s.answers.applicability === "not_applicable") {
@@ -45,7 +45,9 @@
       delete s.details["business-critical"];
     }
     const complete =
-      s.candidate === familyFor(purpose) &&
+      (candidateChoices
+        ? (candidateChoices[purpose] || []).includes(s.candidate)
+        : s.candidate === familyFor(purpose)) &&
       !!s.candidate &&
       !!s.values["candidate-parameters"].trim();
     for (const id of Object.keys(s.answers))

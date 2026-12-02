@@ -1,0 +1,191 @@
+use super::*;
+
+#[test]
+fn same_executable_adds_c_selector_without_changing_parser_or_key_tracking() {
+    let fixture = Fixture::new();
+    let root = &fixture.0;
+    let input = root.join("input");
+    let controls = root.join("controls");
+    let rules = root.join("rules");
+    for path in [&input, &controls, &rules] {
+        std::fs::create_dir(path).unwrap();
+    }
+    std::fs::write(input.join("literal.c"), "void f(void) { EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, \"Ed448\", NULL); EVP_PKEY_sign(k, private_input); }\n").unwrap();
+    std::fs::write(input.join("alias.c"), "void f(void) { const char *algorithm = \"Ed448\"; EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, algorithm, NULL); EVP_PKEY_sign(k, private_input); }\n").unwrap();
+    for (file, source) in [
+        ("macro.c", "#define SELECTOR \"Ed448\"\nvoid f(void) { EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, SELECTOR, NULL); EVP_PKEY_sign(k, data); }\n"),
+        ("unknown.c", "void f(void) { EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, \"Ed448-extra\", NULL); EVP_PKEY_sign(k, data); }\n"),
+        ("id.c", "void f(void) { EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, Ed448, NULL); EVP_PKEY_sign(k, data); }\n"),
+        ("shadow.c", "void f(void) { int EVP_PKEY_CTX_new_from_name; EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, \"Ed448\", NULL); EVP_PKEY_sign(k, data); }\n"),
+    ] { std::fs::write(controls.join(file), source).unwrap(); }
+    std::fs::write(input.join("registered.c"), r#"void f(void) { EVP_PKEY_CTX *k = SyntheticContextFromName(NULL, "Ed448", NULL); SyntheticSign(k, private_input); }"#).unwrap();
+    let generated = r#"void f(void) { EVP_PKEY_CTX *c = EVP_PKEY_CTX_new_from_name(NULL, "Ed448", NULL); EVP_PKEY *key = NULL; SyntheticGenerate(c, &key); EVP_PKEY_CTX *s = EVP_PKEY_CTX_new_from_pkey(NULL, key, NULL); SyntheticSign(s, private_input); }"#;
+    std::fs::write(input.join("generated.c"), generated).unwrap();
+    let unknown_effect = r#"void f(void) { EVP_PKEY_CTX *k = EVP_PKEY_CTX_new_from_name(NULL, "Ed448", NULL); SyntheticTouch(&k); SyntheticSign(k, private_input); }"#;
+    std::fs::write(input.join("unknown-effect.c"), unknown_effect).unwrap();
+    let pattern = r"\bEVP_PKEY_(?:CTX_new_from_name|sign)\b";
+    std::fs::write(rules.join("test.yml"),serde_json::to_vec(&json!([{"id":"C_FAMILY_CRYPTO_API","kind":"tree_sitter","category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":0.5,"migration_hint":"Review the referenced API.","pattern":pattern,"scope":"c","description":"Synthetic selector registration test."}])).unwrap()).unwrap();
+    let mut data = records();
+    data.push(record("det:synthetic-c-selector-handler",json!({"kind":"detection","channel":"source_api","adapter":"source-facts.v1","language":null,"key":"C_FAMILY_CRYPTO_API","target_ref":null,"values":{"file":"selector.yml","handler":"CFamilyClassical","category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":"0.5","migration_hint":"Review the referenced API.","description":"Synthetic selector registration test."},"rule":{"id":"C_FAMILY_CRYPTO_API","kind":"tree_sitter","scope":"c","pattern":pattern}}),false));
+    for (id, key, target, values) in [
+        (
+            "factory",
+            "source.c.api:EVP_PKEY_CTX_new_from_name",
+            None,
+            json!({"role":"context_constructor"}),
+        ),
+        (
+            "operation",
+            "source.c.api:EVP_PKEY_sign",
+            None,
+            json!({"role":"context_operation"}),
+        ),
+        (
+            "normalize",
+            "source.source_api:Ed448",
+            Some("alg:synthetic-ed448"),
+            json!({}),
+        ),
+    ] {
+        data.push(record(&format!("det:synthetic-c-selector-{id}"),json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":key,"target_ref":target,"values":values,"rule":null}),false));
+    }
+    data.push(record("det:synthetic-c-constructor",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.constructor:EVP_PKEY_CTX_new_from_name","target_ref":null,"values":{"input":"selector","role":"context","index":"1","selector_kind":"evp_name"},"rule":null}),false));
+    data.push(record("det:synthetic-c-sign-operation",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.operation:EVP_PKEY_sign","target_ref":null,"values":{"role":"context","index":"0","unknown_rule":"api"},"rule":null}),false));
+    c_preserve_bindings(&mut data);
+    package(&root.join("a-kb"), data.clone());
+    data.push(record("det:synthetic-c-ed448-selector", json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.selector:evp_name:literal:Ed448","target_ref":"alg:synthetic-ed448","values":{},"rule":null}),false));
+    data.push(record("det:synthetic-c-extra-factory-api",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.api:SyntheticContextFromName","target_ref":null,"values":{"role":"context_constructor"},"rule":null}),false));
+    data.push(record("det:synthetic-c-extra-factory",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.constructor:SyntheticContextFromName","target_ref":null,"values":{"input":"selector","role":"context","index":"1","selector_kind":"evp_name"},"rule":null}),false));
+    data.push(record("det:synthetic-c-extra-operation-api",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.api:SyntheticSign","target_ref":null,"values":{"role":"context_operation"},"rule":null}),false));
+    data.push(record("det:synthetic-c-extra-operation",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.operation:SyntheticSign","target_ref":null,"values":{"role":"context","index":"0","unknown_rule":"api"},"rule":null}),false));
+    for (id, key, values) in [
+        (
+            "generate-api",
+            "source.c.api:SyntheticGenerate",
+            json!({"role":"context_operation"}),
+        ),
+        (
+            "generate-op",
+            "source.c.operation:SyntheticGenerate",
+            json!({"role":"context","index":"0","unknown_rule":"api"}),
+        ),
+        (
+            "generate-transfer",
+            "source.c.transfer:SyntheticGenerate",
+            json!({"kind":"generated_key","input_index":"0","output_index":"1"}),
+        ),
+        (
+            "from-key-api",
+            "source.c.api:EVP_PKEY_CTX_new_from_pkey",
+            json!({"role":"context_constructor"}),
+        ),
+        (
+            "from-key-factory",
+            "source.c.constructor:EVP_PKEY_CTX_new_from_pkey",
+            json!({"input":"tracked","role":"context","index":"1","required_role":"key"}),
+        ),
+    ] {
+        data.push(record(&format!("det:synthetic-c-{id}"),json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":key,"target_ref":null,"values":values,"rule":null}),false));
+    }
+    c_preserve_bindings(&mut data);
+    data.push(record("det:synthetic-c-unreviewed-effect",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":"source.c.api:SyntheticTouch","target_ref":null,"values":{"role":"registered_legacy_api"},"rule":null}),false));
+    package(&root.join("b-kb"), data);
+    let binary = Path::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let hash = pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap());
+    for variant in ["a", "b"] {
+        scan(
+            &input,
+            &root.join(format!("{variant}-kb")),
+            &rules,
+            &root.join(format!("{variant}-out")),
+        );
+    }
+    scan(
+        &controls,
+        &root.join("b-kb"),
+        &rules,
+        &root.join("controls-out"),
+    );
+    assert_eq!(
+        hash,
+        pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap())
+    );
+    let read = |path: &str| {
+        serde_json::from_slice::<Value>(&std::fs::read(root.join(path)).unwrap()).unwrap()
+    };
+    let known = |v: Value| {
+        v["assets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["kind"] == "algorithm" && a["attributes"]["identifier"] == "Ed448")
+    };
+    assert!(!known(read("a-out/scan.inventory.v1.json")));
+    assert!(known(read("b-out/scan.inventory.v1.json")));
+    assert!(!known(read("controls-out/scan.inventory.v1.json")));
+    let inventory = read("b-out/scan.inventory.v1.json");
+    for file in ["literal.c", "alias.c", "registered.c"] {
+        assert!(
+            inventory["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|o| o["target"]["path"] == file
+                    && o["assurance"] == "syntactic"
+                    && o["usage"] == "referenced"
+                    && o["asset_ids"].as_array().unwrap().len() > 1),
+            "missing tracked reference in {file}"
+        );
+    }
+    let algorithm_id = inventory["assets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["kind"] == "algorithm" && a["attributes"]["identifier"] == "Ed448")
+        .unwrap()["id"]
+        .clone();
+    let start = generated.find("SyntheticSign").unwrap();
+    assert!(
+        inventory["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["target"]["path"] == "generated.c"
+                && o["target"]["byte_start"] == start
+                && o["asset_ids"].as_array().unwrap().contains(&algorithm_id)),
+        "generated key role did not reach the downstream signing reference"
+    );
+    let start = unknown_effect.find("SyntheticSign").unwrap();
+    assert!(
+        inventory["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["target"]["path"] == "unknown-effect.c"
+                && o["target"]["byte_start"] == start
+                && !o["asset_ids"].as_array().unwrap().contains(&algorithm_id)),
+        "API membership alone preserved a key across an unknown call effect"
+    );
+    assert!(read("b-out/scan.assessment.v2.json")["assessments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|a| a["algorithm"]["identifier"] == "Ed448"
+            && a["algorithm"]["quantum"] == "vulnerable"));
+    assert!(read("b-out/scan.knowledge.v1.json")["trace"]["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["id"] == "det:synthetic-c-ed448-selector"));
+}
+
+// Explicit fixture assertions about binding effects, not real library capabilities.
+fn c_preserve_bindings(data: &mut Vec<Value>) {
+    let additions: Vec<_> = data.iter().filter_map(|r| {
+        let name = r["body"]["key"].as_str()?.strip_prefix("source.c.api:")?;
+        let id = format!("det:fixture-effect-{name}");
+        if data.iter().any(|r| r["id"] == id) { return None; }
+        Some(record(&id, json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":"c","key":format!("source.c.call_effect:{name}"),"target_ref":null,"values":{"effect":"preserve_bindings"},"rule":null}), false))
+    }).collect();
+    data.extend(additions);
+}

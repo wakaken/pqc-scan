@@ -49,6 +49,29 @@ release notes. Replace `/absolute/path/to/bundle` below with the bundle's top-le
 /absolute/path/to/bundle/bin/pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path/to/bundle/rules/default --format json --out-dir /absolute/path/outside/repository/reports
 ```
 
+## Knowledge in v0.6 archives
+
+V0.6 archives also include `knowledge/`: the fixed knowledge manifest, curated
+data, original CycloneDX Registry files, schemas and its original license.
+Keep this directory with the executable and rules. `PROVENANCE.json` records
+its version and content hash; archive preparation requires it to match the
+executable's embedded knowledge and pass publication validation.
+
+Check the embedded knowledge and the extracted package offline:
+
+```sh
+/absolute/path/to/bundle/bin/pqc-scan kb info
+/absolute/path/to/bundle/bin/pqc-scan kb validate /absolute/path/to/bundle/knowledge --publishable
+```
+
+To select a different complete local package, use `--kb-dir` when scanning.
+For a package with updated detection definitions, first run
+`kb export-rules --kb-dir /absolute/path/to/updated-knowledge --out-dir /absolute/path/to/generated-rules`,
+then supply `--kb-dir /absolute/path/to/updated-knowledge` and
+`--rules-dir /absolute/path/to/generated-rules/default` together. Preserve the
+previous package for reproducing earlier results. A scan does not download or
+refresh knowledge automatically.
+
 ## Use the browser interface
 
 ```sh

@@ -1,0 +1,54 @@
+# Finite baseline protocol crosswalk plus explicit construction parameters.
+# Candidate extraction only; no record is independently admitted here.
+from pathlib import Path
+import json,re
+K=Path('knowledge/curated');E=Path('tasks/088/evidence/primary-sources')
+def load(p):return json.loads(p.read_text())
+def save(p,x):p.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')
+def ev(src,loc,scope='Exact saved protocol identifier/composition only; not enabled code, runtime capability, authenticated collection or combiner implementation verification.'):
+ return [{'source_ref':src,'locator':loc,'scope':scope}]
+def rec(id,body,evidence):return dict(id=id,verification='draft',reviewed_by=None,reviewed_at=None,evidence=evidence,valid_from=None,valid_until=None,supersedes=[],body=body)
+alg=[];det=[];claims=[]
+def bind(namespace,key,target,values,src,loc):
+ id='det:protocol-'+namespace.replace('.','-')+'-'+re.sub('[^a-z0-9_-]+','-',str(key).lower()).strip('-')
+ det.append(rec(id,dict(kind='detection',channel='protocol_identifier',adapter='saved-protocol.v1',language=None,key=namespace+':'+str(key),target_ref=target,values=values,rule=None),ev(src,loc)))
+def construct(id,name,classical,pq,src,loc,bits=None,curve=None,obsolete=False):
+ id='construction:'+id
+ p={}
+ if bits:p['key_bits']=str(bits)
+ if curve:p['named_curve_oid']=curve
+ evidence=ev(src,loc)
+ alg.append(rec(id,dict(kind='algorithm',name=name,family_ref=None,upstream=None,unmapped_reason='Role-qualified protocol construction; not a Registry algorithm-family identity.',legacy=dict(namespace='construction',identifier=name,purpose='reference',parameters={}),components=[dict(role='classical_component',algorithm_ref='alg:'+classical,parameters=p),dict(role='post_quantum_component',algorithm_ref='alg:'+pq,parameters={})]),evidence))
+ for prop,typ,value in [('construction','text','hybrid'),('standardization','text','obsolete_pre_standard' if obsolete else 'rfc_specified'),('purpose','text','key_establishment'),('quantum','text','unknown'),('parameters_known','boolean',not obsolete),('classical_concerns','texts',[]),('combiner_assessment','text','unverified_combiner_no_resistance_inference' if obsolete else 'standard_specified_implementation_unverified')]:
+  claims.append(rec('claim:'+id.split(':',1)[1]+'-'+prop.replace('_','-'),dict(kind='assessment',subject_ref=id,property=prop,value=dict(type=typ,value=value),when=[]),evidence))
+ return id
+p256='1.2.840.10045.3.1.7';p384='1.3.132.0.34';p521='1.3.132.0.35'
+for number,name,c,pq,bits,curve in [(4588,'X25519MLKEM768','x25519','ml-kem-768',None,None),(4587,'SecP256r1MLKEM768','ecdh','ml-kem-768',256,p256),(4589,'SecP384r1MLKEM1024','ecdh','ml-kem-1024',384,p384)]:
+ target=construct('tls-'+name.lower(),name,c,pq,'src:reference-r10024','Sections 4.1-4.3 and 7.1-7.4',bits,curve)
+ bind('tls.group',number,target,dict(registry_name=name,classification='hybrid'),'src:reference-r10024','Sections 4 and 7; IANA Supported Groups')
+bind('tls.group',25497,'alg:x25519kyber768draft00',dict(registry_name='X25519Kyber768Draft00',classification='hybrid',allow_legacy_unknown='true'),'src:baseline-assessment','migration/technical.rs::tls_group; obsolete draft identity requires exact original draft and IANA verification')
+target=construct('tls-secp256r1-kyber768draft00','SecP256r1Kyber768Draft00','ecdh','kyber768','src:baseline-assessment','migration/technical.rs::tls_group; exact original draft evidence pending',256,p256,True)
+bind('tls.group',25498,target,dict(registry_name='SecP256r1Kyber768Draft00',classification='hybrid',allow_legacy_unknown='true'),'src:baseline-assessment','migration/technical.rs::tls_group; original draft/IANA verification pending')
+for number,name,target,parameters in [(29,'X25519','alg:x25519',{}),(23,'secp256r1','alg:ecdh',{'param.key_bits':'256','param.named_curve_oid':p256}),(24,'secp384r1','alg:ecdh',{'param.key_bits':'384','param.named_curve_oid':p384})]:
+ bind('tls.group',number,target,dict(registry_name=name,classification='classical',**parameters),'src:reference-iana-tls','TLS Supported Groups registry; reference RFCs apply')
+for number,name in [(771,'TLSv1_2'),(772,'TLSv1_3')]:
+ bind('tls.version',number,None,dict(registry_name=name),'src:baseline-assessment','runtime.rs::VERSIONS; collector alias of wire protocol version, requires exact protocol/Rust provider cross-check')
+for number,name in [(4865,'TLS13_AES_128_GCM_SHA256'),(4866,'TLS13_AES_256_GCM_SHA384'),(4867,'TLS13_CHACHA20_POLY1305_SHA256'),(0xc02b,'TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256'),(0xc02c,'TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384'),(0xc02f,'TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256'),(0xc030,'TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384')]:
+ bind('tls.cipher_suite',number,None,dict(registry_name=name),'src:baseline-assessment','runtime.rs::SUITES; collector alias, not group or authentication observation; exact provider/IANA verification pending')
+for name,target,src,loc in [('ssh-ed25519','alg:ed25519','src:reference-r8709','Sections 3 and 5'),('rsa-sha2-256','alg:rsa-sha256','src:reference-r8332','Section 3'),('rsa-sha2-512','alg:rsa-sha512','src:reference-r8332','Section 3'),('ssh-rsa','alg:rsa-sha1','src:reference-r4253','Section 6.6'),('ssh-dss','alg:dsa-sha1','src:reference-r4253','Section 6.6')]:
+ bind('ssh.host_signature',name,target,{},src,loc)
+for bits,curve in [(256,p256),(384,p384),(521,p521)]:
+ bind('ssh.host_signature','ecdsa-sha2-nistp'+str(bits),'alg:ecdsa',{'param.key_bits':str(bits),'param.named_curve_oid':curve},'src:reference-r5656','Sections 3 and 6.2')
+for name,c,pq,bits,curve in [('mlkem768x25519-sha256','x25519','ml-kem-768',None,None),('mlkem768nistp256-sha256','ecdh','ml-kem-768',256,p256),('mlkem1024nistp384-sha384','ecdh','ml-kem-1024',384,p384)]:
+ target=construct('ssh-'+name,name,c,pq,'src:reference-r10042','Sections 2.3.1-2.3.3, 2.4, 2.5 and 5',bits,curve)
+ bind('ssh.kex',name,target,{},'src:reference-r10042','Sections 2 and 5')
+for name in ['curve25519-sha256','curve25519-sha256@libssh.org']:
+ bind('ssh.kex',name,'alg:x25519',{},'src:reference-r8731','Sections 3 and 4')
+bind('ssh.kex','curve448-sha512','alg:x448',{},'src:reference-r8731','Sections 3 and 4; X448, not a generic NIST EC group')
+for name in ['sntrup761x25519-sha512','sntrup761x25519-sha512@openssh.com']:
+ bind('ssh.kex',name,'alg:sntrup761x25519-sha512',{},'src:baseline-assessment','migration/technical.rs::ssh; OpenSSH specification and exact alias/composition verification pending')
+for name in ['ext-info-c','ext-info-s','kex-strict-c-v00@openssh.com','kex-strict-s-v00@openssh.com']:
+ bind('ssh.marker',name,None,{},'src:baseline-assessment','migration/technical.rs::marker; extension marker, not a cryptographic algorithm; original specification verification pending')
+save(K/'algorithms/protocol.yml',alg);save(K/'detection/protocol.yml',det);save(K/'assessments/protocol.yml',claims)
+save(E/'protocol-candidates.json',dict(verification_promotion=False,algorithms=[r['id'] for r in alg],bindings=[r['id'] for r in det],claims=[r['id'] for r in claims],notes=['Baseline saved-input tables transferred only; source citations need clause-by-clause independent review.','Curve448 SSH binding is corrected to the exact X448 identity using RFC 8731; baseline used generic ECDH with 448 bits.','Obsolete Kyber, sntrup aliases, collector version/suite aliases and SSH extension markers are not formally verified.','Known named constructions do not establish combiner execution or unconditional quantum resistance.']))
+print(dict(algorithms=len(alg),bindings=len(det),claims=len(claims),verification_promotion=False))

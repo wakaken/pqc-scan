@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Arc,
@@ -162,6 +162,7 @@ where
                         return FileOutcome {
                             detections: Vec::new(),
                             observations: Vec::new(),
+                            knowledge_record_ids: Default::default(),
                             diagnostics: vec![ScanDiagnostic::new(
                                 DiagnosticCode::ReadFailed,
                                 Some(relative),
@@ -198,6 +199,7 @@ where
 
     let mut detections = Vec::new();
     let mut observations = Vec::new();
+    let mut knowledge_record_ids = BTreeSet::new();
     let mut privacy_by_file = HashMap::new();
     for outcome in outcomes {
         if let Some((path, privacy)) = outcome.privacy {
@@ -216,6 +218,7 @@ where
             D::NotApplicable => coverage.not_applicable_files += 1,
             D::Unknown => coverage.unknown_files += 1,
         }
+        knowledge_record_ids.extend(outcome.knowledge_record_ids);
         observations.extend(outcome.observations);
         detections.extend(outcome.detections);
         diagnostics.extend(outcome.diagnostics);
@@ -229,7 +232,17 @@ where
         config.max_file_size_bytes,
     );
     let mut findings = normalize_findings(&config.root, detections, rules);
-    recommendation::annotate_findings(&mut findings, &runtime_profile);
+    let action_variants = if let Some(kb) = rules.shared_knowledge() {
+        recommendation::knowledge::annotate(
+            &mut findings,
+            &runtime_profile,
+            kb,
+            &mut knowledge_record_ids,
+        )
+    } else {
+        recommendation::annotate_findings(&mut findings, &runtime_profile);
+        BTreeMap::new()
+    };
     attach_source_snippets(
         &config.root,
         config.max_file_size_bytes,
@@ -374,6 +387,18 @@ where
         summary,
     };
     let mut document = ScanDocument::new(legacy, diagnostics, coverage, config);
+    document.knowledge_presentation = crate::knowledge::KnowledgePresentation::capture(
+        rules,
+        &document.legacy().findings,
+        &mut knowledge_record_ids,
+        action_variants,
+    );
+    document.knowledge_record_ids.extend(knowledge_record_ids);
+    document.knowledge_record_ids.extend(
+        observations
+            .iter()
+            .flat_map(|o| o.knowledge_record_ids.iter().cloned()),
+    );
     if !selection.files.include_non_scannable {
         document.record_binary_exclusion_policy();
     }
@@ -475,6 +500,7 @@ enum FileDisposition {
 struct FileOutcome {
     detections: Vec<Detection>,
     observations: Vec<crate::ObservationDraft>,
+    knowledge_record_ids: BTreeSet<String>,
     diagnostics: Vec<ScanDiagnostic>,
     disposition: FileDisposition,
     privacy: Option<(String, crate::privacy::SourcePrivacy)>,
@@ -572,11 +598,14 @@ fn inspect_file(
         })
         .flatten();
     let mut observations = Vec::new();
+    let mut knowledge_record_ids = BTreeSet::new();
     let mut detections = Vec::new();
     let mut diagnostics = Vec::new();
     let mut typed_source_references_only = false;
     let mut test_ranges = Vec::new();
     let mut display_ranges = Vec::new();
+    let mut public_algorithm_ranges =
+        std::collections::BTreeMap::<(usize, usize), BTreeSet<String>>::new();
     let (mut complete, mut failed, mut unsupported, mut partial, mut unknown) =
         (false, false, false, false, detectors.is_empty());
     if detectors.is_empty() {
@@ -590,6 +619,18 @@ fn inspect_file(
                 Some(DiagnosticCode::DetectorFailed)
             }
             Ok(outcome) => {
+                for (range, name) in outcome.public_algorithm_ranges() {
+                    if range.start < range.end
+                        && file.text.as_ref().is_some_and(|t| range.end <= t.len())
+                    {
+                        let names = public_algorithm_ranges
+                            .entry((range.start, range.end))
+                            .or_default();
+                        if names.len() < 16 {
+                            names.insert(name.clone());
+                        }
+                    }
+                }
                 typed_source_references_only |= outcome.typed_source_references_only();
                 if outcome.sensitive_source_context() {
                     source_privacy.protect_source_context();
@@ -623,6 +664,15 @@ fn inspect_file(
                         Some(DiagnosticCode::DetectorNotReported)
                     }
                 };
+                if let Some(kb) = rules.shared_knowledge() {
+                    knowledge_record_ids.extend(
+                        outcome
+                            .knowledge_record_ids()
+                            .iter()
+                            .filter(|id| kb.verified(id).is_some())
+                            .cloned(),
+                    );
+                }
                 observations.extend(outcome.observations().iter().cloned());
                 detections.extend(outcome.into_detections());
                 code
@@ -641,6 +691,23 @@ fn inspect_file(
     // Build presentation from the inspected snapshot after all producers have
     // supplied secret spans, before native byte-coordinate conversion.
     for draft in &mut observations {
+        if !draft.source_api_typed {
+            if let Some((start, end)) = draft
+                .target
+                .byte_start
+                .zip(draft.target.byte_end)
+                .filter(|(a, b)| a < b)
+            {
+                if let Some(((_, public_end), names)) = public_algorithm_ranges
+                    .range(..=(start, usize::MAX))
+                    .next_back()
+                {
+                    if end <= *public_end {
+                        draft.use_public_algorithm_literal(names);
+                    }
+                }
+            }
+        }
         if draft.source_api_display.is_some() {
             draft.source_api_display = file.text.as_deref().and_then(|text| {
                 let (start, end) = draft.source_span()?;
@@ -728,6 +795,7 @@ fn inspect_file(
         FileDisposition::NotApplicable
     };
     FileOutcome {
+        knowledge_record_ids,
         observations,
         detections,
         diagnostics,
@@ -1317,6 +1385,7 @@ mod tests {
         let mut outcome = FileOutcome {
             detections,
             observations,
+            knowledge_record_ids: Default::default(),
             diagnostics: vec![],
             disposition: FileDisposition::Analyzed,
             privacy: None,
@@ -1385,6 +1454,7 @@ mod tests {
             let mut outcome = FileOutcome {
                 detections: vec![d],
                 observations,
+                knowledge_record_ids: Default::default(),
                 diagnostics: vec![],
                 disposition: FileDisposition::Analyzed,
                 privacy: None,

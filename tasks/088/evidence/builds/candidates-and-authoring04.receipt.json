@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "target/kb-default/debug/pqc-scan",
+      "kb",
+      "validate",
+      "target/kb-candidate-integration04",
+      "--publishable"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_knowledge_authoring.py"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0
+  }
+]

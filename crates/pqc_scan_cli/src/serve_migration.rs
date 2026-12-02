@@ -148,6 +148,16 @@ enum Preview {
         context: String,
     },
 }
+impl Preview {
+    fn as_of(&self) -> &str {
+        match self {
+            Self::WithoutContext { as_of, .. }
+            | Self::Generate { as_of, .. }
+            | Self::GenerateGroups { as_of, .. }
+            | Self::ImportContext { as_of, .. } => as_of,
+        }
+    }
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct AnswerGroup {
@@ -233,6 +243,9 @@ fn body(request: &mut Request, limit: usize) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 fn evidence(state: &State, id: u64) -> Result<SavedEvidence> {
+    evidence_at(state, id, None)
+}
+fn evidence_at(state: &State, id: u64, as_of: Option<&str>) -> Result<SavedEvidence> {
     if !state
         .jobs
         .lock()
@@ -243,13 +256,27 @@ fn evidence(state: &State, id: u64) -> Result<SavedEvidence> {
     {
         bail!("unavailable job");
     }
-    Ok(SavedEvidence::read(
-        &state
-            .output
-            .join(id.to_string())
-            .join("scan.inventory.v1.json"),
-        InputFormat::InventoryV1,
-    )?)
+    let path = state
+        .output
+        .join(id.to_string())
+        .join("scan.inventory.v1.json");
+    Ok(if let Some(kb) = &state.knowledge {
+        // Scope previews inherit the input's explicit collection instant. Do
+        // not use midnight or the wall clock, which can predate a live scan.
+        let collection = if as_of.is_none() {
+            Some(SavedEvidence::read(&path, InputFormat::InventoryV1)?.collection_as_of()?)
+        } else {
+            None
+        };
+        SavedEvidence::read_with_knowledge(
+            &path,
+            InputFormat::InventoryV1,
+            kb.clone(),
+            as_of.or(collection.as_deref()).unwrap(),
+        )?
+    } else {
+        SavedEvidence::read(&path, InputFormat::InventoryV1)?
+    })
 }
 fn display(index: usize, target: &migration::Target) -> Value {
     let support_fields = [
@@ -310,9 +337,93 @@ fn targets(state: &State, query: &TargetQuery) -> Result<Value> {
         .map(|t| t.source_ref.role.clone())
         .collect::<std::collections::BTreeSet<_>>();
     let role_labels = roles.iter().map(|role| (role.clone(), json!({"ja":pqc_scan_report::migration_role_label(role,pqc_scan_report::ReportLanguage::Ja),"en":pqc_scan_report::migration_role_label(role,pqc_scan_report::ReportLanguage::En)}))).collect::<BTreeMap<_,_>>();
-    Ok(
-        json!({"input":e.input(),"total":rows.len(),"all_total":e.targets().len(),"roles":roles,"role_labels":role_labels,"page":query.page,"targets":result}),
-    )
+    let mut value = json!({"input":e.input(),"total":rows.len(),"all_total":e.targets().len(),"roles":roles,"role_labels":role_labels,"page":query.page,"targets":result});
+    if let Some(snapshot) = &state.knowledge {
+        let date = e
+            .knowledge()
+            .map(|r| r.reference_date)
+            .unwrap_or_else(|| snapshot.manifest().reference_date.clone());
+        value["context_choices"] = context_choices(snapshot, &date);
+    }
+    Ok(value)
+}
+
+// Choices are public catalog references, not deployment/support assertions.
+// v1 cannot serialize every KB candidate. Keep that wire constraint explicit.
+fn context_choices(snapshot: &pqc_scan_knowledge::KnowledgeSnapshot, date: &str) -> Value {
+    use pqc_scan_knowledge::{Applicability, Body, Premises};
+    let premises = Premises::new();
+    let mut candidates = BTreeMap::<String, std::collections::BTreeSet<String>>::new();
+    let mut offered = BTreeMap::new();
+    let mut scopes = std::collections::BTreeSet::new();
+    for record in snapshot.records() {
+        let Body::Migration {
+            from_ref, use_case, ..
+        } = &record.body
+        else {
+            continue;
+        };
+        // Iterate the indexed, bounded claims with their actual conditions.
+        if snapshot.verified_at(&record.id, date).is_none() || !scopes.insert((from_ref, use_case))
+        {
+            continue;
+        }
+        for (claim, applicability) in snapshot.migration_claims(from_ref, use_case, &premises, date)
+        {
+            if applicability != Applicability::Applicable {
+                continue;
+            }
+            let Body::Migration { candidate_refs, .. } = &claim.body else {
+                unreachable!();
+            };
+            for id in candidate_refs {
+                let Some(target) = snapshot.verified_at(id, date) else {
+                    continue;
+                };
+                let Body::Algorithm { name, .. } = &target.body else {
+                    unreachable!();
+                };
+                if migration::context_v1_configuration_allowed(use_case, name) {
+                    candidates
+                        .entry(use_case.clone())
+                        .or_default()
+                        .insert(name.clone());
+                    offered.insert(id.clone(), name.clone());
+                }
+            }
+        }
+    }
+    let mut parameters = BTreeMap::<String, std::collections::BTreeSet<String>>::new();
+    for record in snapshot.records() {
+        if snapshot.verified_at(&record.id, date).is_none() {
+            continue;
+        }
+        let Body::Algorithm {
+            name,
+            family_ref,
+            legacy,
+            ..
+        } = &record.body
+        else {
+            continue;
+        };
+        if let Some(family) = family_ref
+            .as_ref()
+            .and_then(|id| offered.get(id))
+            .filter(|family| name != *family)
+            .or_else(|| {
+                (legacy.namespace != "family")
+                    .then(|| offered.get(&record.id))
+                    .flatten()
+            })
+        {
+            parameters
+                .entry(family.clone())
+                .or_default()
+                .insert(name.clone());
+        }
+    }
+    json!({"candidates":candidates,"parameters":parameters,"basis":"admitted_catalog_references_within_context_v1"})
 }
 fn group_selections(
     groups: Vec<AnswerGroup>,
@@ -375,7 +486,18 @@ fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Val
     }) {
         bail!("invalid filename");
     }
-    SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?;
+    if let Some(kb) = &state.knowledge {
+        let collection =
+            SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?.collection_as_of()?;
+        SavedEvidence::from_bytes_with_knowledge(
+            &bytes,
+            InputFormat::InventoryV1,
+            kb.clone(),
+            &collection,
+        )?;
+    } else {
+        SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?;
+    }
     let mut jobs = state.jobs.lock().unwrap();
     if jobs.active || jobs.next >= 20 {
         bail!("session busy or full");
@@ -395,7 +517,7 @@ fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Val
     Ok(job)
 }
 fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
-    let e = evidence(state, id)?;
+    let e = evidence_at(state, id, Some(request.as_of()))?;
     let (sha, as_of, bytes) = match request {
         Preview::WithoutContext {
             input_sha256,
@@ -558,7 +680,7 @@ fn confirm(
         .filter(|d| d.token == confirmation.token)
         .cloned()
         .context("draft expired")?;
-    let e = evidence(state, id)?;
+    let e = evidence_at(state, id, Some(&draft.as_of))?;
     if e.input().sha256 != draft.input_sha256 {
         state.drafts.lock().unwrap().remove(&id);
         return Err(migration::Error::InputBindingMismatch.into());
@@ -569,7 +691,11 @@ fn confirm(
         .map(MigrationContext::from_bytes)
         .transpose()?;
     progress(json!({"phase":"evaluating","targets":e.targets().len()}));
-    let report = migration::evaluate(&e, context.as_ref(), &draft.as_of)?;
+    let report = if state.knowledge.is_some() {
+        migration::evaluate_with_knowledge(&e, context.as_ref(), &draft.as_of)?
+    } else {
+        migration::evaluate(&e, context.as_ref(), &draft.as_of)?
+    };
     let language = match confirmation.language.as_deref().unwrap_or("ja") {
         "en" => pqc_scan_report::ReportLanguage::En,
         "ja" => pqc_scan_report::ReportLanguage::Ja,
@@ -581,7 +707,8 @@ fn confirm(
         context.as_ref(),
         &[
             context_path.clone(),
-            dir.join(pqc_scan_report::MIGRATION_JSON),
+            dir.join(report.json_file_name()),
+            dir.join("scan.knowledge.v1.json"),
             dir.join(pqc_scan_report::MIGRATION_HTML),
             dir.join(pqc_scan_report::MIGRATION_MARKDOWN),
         ],
@@ -623,35 +750,63 @@ fn confirm(
         }
         label.push_str("...");
     }
-    pqc_scan_report::write_migration_assessment_reports_with_label_and_progress(
-        &report,
-        &e,
-        context.as_ref(),
-        &dir,
-        language,
-        Some(if label.trim().is_empty() {
-            "Saved scan"
-        } else {
-            &label
-        }),
-        |phase| {
-            use pqc_scan_report::MigrationReportProgress as P;
-            progress(match phase {
-                P::Validating => json!({"phase":"validating"}),
-                P::Json => json!({"phase":"json"}),
-                P::Markdown => json!({"phase":"markdown"}),
-                P::Html => json!({"phase":"html"}),
-                P::Writing { completed, total } => {
-                    json!({"phase":"writing","completed":completed,"total":total})
-                }
-            });
-        },
-    )?;
+    let report_progress = |phase| {
+        use pqc_scan_report::MigrationReportProgress as P;
+        progress(match phase {
+            P::Validating => json!({"phase":"validating"}),
+            P::Json => json!({"phase":"json"}),
+            P::Markdown => json!({"phase":"markdown"}),
+            P::Html => json!({"phase":"html"}),
+            P::Writing { completed, total } => {
+                json!({"phase":"writing","completed":completed,"total":total})
+            }
+        });
+    };
+    let report_label = Some(if label.trim().is_empty() {
+        "Saved scan"
+    } else {
+        &label
+    });
+    let mut receipts = if state.knowledge.is_some() {
+        pqc_scan_report::write_knowledge_migration_assessment_reports(
+            &report,
+            &e,
+            context.as_ref(),
+            &dir,
+            language,
+            report_label,
+            report_progress,
+        )?
+    } else {
+        pqc_scan_report::write_migration_assessment_reports_with_label_and_progress(
+            &report,
+            &e,
+            context.as_ref(),
+            &dir,
+            language,
+            report_label,
+            report_progress,
+        )?;
+        vec![]
+    };
     progress(json!({"phase":"context"}));
     if let Some(bytes) = draft.context {
-        pqc_scan_core::safe_output::write(&context_path, bytes)?;
+        receipts.push(pqc_scan_core::safe_output::write_with_receipt(
+            &context_path,
+            bytes,
+        )?);
     } else if context_path.exists() {
         std::fs::remove_file(&context_path)?;
+    }
+    if let Some(kb) = state.knowledge.as_deref() {
+        super::super::knowledge_provenance::write_saved(
+            kb,
+            &e,
+            context.as_ref(),
+            &report,
+            &receipts,
+            &dir,
+        )?;
     }
     state
         .jobs
@@ -661,9 +816,11 @@ fn confirm(
         .get_mut(&id)
         .context("unavailable job")?["migration_ready"] = true.into();
     state.drafts.lock().unwrap().remove(&id);
-    Ok(
-        json!({"report":format!("reports/{id}/migration.assessment.html"),"json":format!("reports/{id}/migration.assessment.v1.json"),"context":context.is_some()}),
-    )
+    let mut result = json!({"report":format!("reports/{id}/migration.assessment.html"),"json":format!("reports/{id}/{}", report.json_file_name()),"context":context.is_some()});
+    if state.knowledge.is_some() {
+        result["knowledge"] = format!("reports/{id}/migration.knowledge.v1.json").into();
+    }
+    Ok(result)
 }
 fn start_generation(state: &Arc<State>, id: u64, confirmation: Confirmation) -> Result<Value> {
     if !matches!(

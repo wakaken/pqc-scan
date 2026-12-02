@@ -55,6 +55,125 @@ impl SourceLibraryReference {
     }
 }
 impl AlgorithmSpec {
+    pub(super) fn source_api_canonical_record<'k>(
+        name: &str,
+        knowledge: &'k pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Option<&'k pqc_scan_knowledge::Record> {
+        let pqc_scan_knowledge::Resolution::Known(record) =
+            knowledge.identify_at("named", name, &knowledge.manifest().reference_date)
+        else {
+            return None;
+        };
+        matches!(&record.body, pqc_scan_knowledge::Body::Algorithm { legacy, .. }
+            if legacy.namespace == "named" && legacy.identifier == name)
+        .then_some(record)
+    }
+    pub fn source_api_with_knowledge(
+        name: &str,
+        parameters: &BTreeMap<String, String>,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Option<Self> {
+        Self::source_api_with_knowledge_for_language(name, parameters, knowledge, None)
+    }
+
+    pub fn source_api_with_knowledge_for_language(
+        name: &str,
+        parameters: &BTreeMap<String, String>,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+        language: Option<&str>,
+    ) -> Option<Self> {
+        if name.len() > 64 {
+            return None;
+        }
+        let binding = knowledge.detection("lookup.v1", &format!("source.source_api:{name}"));
+        let mut value = if binding.is_some() {
+            // An explicit language/parameter projection must still match.
+            Self::from_knowledge_binding("source_api", name, knowledge, language)?
+        } else {
+            // Typed handlers already selected this admitted canonical identity.
+            // They do not need an independently maintained spelling copy.
+            let record = Self::source_api_canonical_record(name, knowledge)?;
+            let pqc_scan_knowledge::Body::Algorithm { legacy, .. } = &record.body else {
+                unreachable!();
+            };
+            Self {
+                namespace: legacy.namespace.clone(),
+                identifier: legacy.identifier.clone(),
+                purpose: "reference".into(),
+                parameters: legacy.parameters.clone(),
+            }
+        };
+        if parameters.is_empty() {
+            return Some(value);
+        }
+        if parameters.len() > 2 || parameters.values().any(|v| v.len() > 64) {
+            value
+                .parameters
+                .insert("parameter_interpretation".into(), "not_available".into());
+            return Some(value);
+        }
+        let Some(record) = binding else {
+            value
+                .parameters
+                .insert("parameter_interpretation".into(), "not_available".into());
+            return Some(value);
+        };
+        let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
+            return None;
+        };
+        let mut incomplete = false;
+        for (key, parameter) in parameters {
+            if values
+                .get(&format!("allow.{key}"))
+                .is_none_or(|v| v != "true")
+            {
+                incomplete = true;
+                continue;
+            }
+            match key.as_str() {
+                "key_bits" => {
+                    if parameter
+                        .parse::<u32>()
+                        .is_ok_and(|n| n > 0 && n <= 32768 && n.to_string() == *parameter)
+                    {
+                        value.parameters.insert(key.clone(), parameter.clone());
+                    } else {
+                        incomplete = true;
+                    }
+                }
+                "named_curve_oid" => {
+                    let date = &knowledge.manifest().reference_date;
+                    let pqc_scan_knowledge::Resolution::Known(curve) =
+                        knowledge.curve_for_oid(parameter, date)
+                    else {
+                        incomplete = true;
+                        continue;
+                    };
+                    // Only an admitted curve spelling may be retained. Unknown
+                    // source strings do not enter facts or output as parameters.
+                    value.parameters.insert(key.clone(), parameter.clone());
+                    let pqc_scan_knowledge::Resolution::Known(
+                        pqc_scan_knowledge::FactValue::Integer(expected),
+                    ) = knowledge.assessment(&curve.id, "field_bits", &Default::default(), date)
+                    else {
+                        incomplete = true;
+                        continue;
+                    };
+                    incomplete |= parameters
+                        .get("key_bits")
+                        .is_some_and(|v| v.parse::<u64>().ok() != Some(*expected));
+                }
+                _ => incomplete = true,
+            }
+        }
+        if incomplete {
+            value
+                .parameters
+                .insert("parameter_interpretation".into(), "not_available".into());
+        }
+        Some(value)
+    }
+
     /// A canonical source-selected family and explicit public parameters only.
     /// No backend, execution success, active usage or signing purpose is inferred.
     pub fn source_api(name: &str, parameters: &BTreeMap<String, String>) -> Option<Self> {
@@ -143,6 +262,37 @@ impl ObservationDraft {
             .zip(self.target.byte_end)
             .filter(|(start, end)| start < end)
     }
+    /// A parser has identified this exact literal as a public algorithm selector.
+    /// Keep the original method/assurance; other literals in the call are opaque.
+    pub(crate) fn use_public_algorithm_literal(
+        &mut self,
+        names: &std::collections::BTreeSet<String>,
+    ) {
+        if self.knowledge.is_none()
+            || self.usage != "referenced"
+            || !matches!(
+                self.method.as_str(),
+                "lexical_match" | "ast_pattern" | "configuration_match"
+            )
+        {
+            return;
+        }
+        self.source_api_typed = true;
+        self.algorithms.clear();
+        for name in names.iter().take(16) {
+            if let Some(algorithm) = AlgorithmSpec::source_api_with_knowledge_for_language(
+                name,
+                &BTreeMap::new(),
+                self.knowledge.as_ref().unwrap(),
+                self.knowledge_language.as_deref(),
+            ) {
+                self.record_knowledge_binding("source_api", name);
+                self.algorithms.push(algorithm);
+            }
+        }
+        self.algorithms.sort_by_key(AlgorithmSpec::key);
+        self.algorithms.dedup();
+    }
     /// Replace token-derived guesses with only the bounded handler's exact API
     /// facts. Raw arguments must not introduce additional algorithm identities.
     pub fn with_source_api_references(mut self, names: &[String]) -> Self {
@@ -153,11 +303,22 @@ impl ObservationDraft {
             return self;
         }
         self.source_api_typed = true;
-        self.algorithms = names
-            .iter()
-            .take(16)
-            .filter_map(|n| AlgorithmSpec::source_api(n, &BTreeMap::new()))
-            .collect();
+        self.algorithms.clear();
+        for name in names.iter().take(16) {
+            let algorithm = match &self.knowledge {
+                Some(kb) => AlgorithmSpec::source_api_with_knowledge_for_language(
+                    name,
+                    &BTreeMap::new(),
+                    kb,
+                    self.knowledge_language.as_deref(),
+                ),
+                None => AlgorithmSpec::source_api(name, &BTreeMap::new()),
+            };
+            if let Some(algorithm) = algorithm {
+                self.record_knowledge_binding("source_api", name);
+                self.algorithms.push(algorithm);
+            }
+        }
         self.algorithms.sort_by_key(AlgorithmSpec::key);
         self.algorithms.dedup();
         self
@@ -172,9 +333,53 @@ impl ObservationDraft {
             && self.algorithms.is_empty()
         {
             self.source_configuration = None;
+            self.source_library_name = None;
             self.source_library = Some(reference);
             self.evidence.marker_kind = Some(reference.marker().into());
         }
+        self
+    }
+    /// Preserve an admitted project reference without asserting installation,
+    /// backend support, version or active use. Scanned labels are never accepted.
+    pub fn with_source_library_name(mut self, label: &str) -> Self {
+        if !self.source_api_typed
+            || self.method != "ast_pattern"
+            || self.assurance != "syntactic"
+            || self.usage != "referenced"
+            || !self.algorithms.is_empty()
+            || label.len() > 256
+        {
+            return self;
+        }
+        let Some(kb) = &self.knowledge else {
+            return self;
+        };
+        let Some(record) = kb.detection("lookup.v1", &format!("source.library:{label}")) else {
+            return self;
+        };
+        let pqc_scan_knowledge::Body::Detection {
+            values,
+            language,
+            key,
+            ..
+        } = &record.body
+        else {
+            return self;
+        };
+        if language
+            .as_deref()
+            .is_some_and(|expected| self.knowledge_language.as_deref() != Some(expected))
+        {
+            return self;
+        }
+        let Some(marker) = values.get("marker") else {
+            return self;
+        };
+        self.knowledge_record_ids.insert(record.id.clone());
+        self.source_library = None;
+        self.source_configuration = None;
+        self.source_library_name = key.strip_prefix("source.library:").map(str::to_owned);
+        self.evidence.marker_kind = Some(marker.clone());
         self
     }
     /// Preserve an exact finite public setting, without an algorithm asset or
@@ -190,6 +395,7 @@ impl ObservationDraft {
             && self.algorithms.is_empty()
         {
             self.source_library = None;
+            self.source_library_name = None;
             self.evidence.marker_kind = Some(reference.marker());
             self.source_configuration = Some(reference);
         }
@@ -205,14 +411,47 @@ impl ObservationDraft {
             && self.assurance == "syntactic"
             && self.usage == "referenced"
         {
-            self.source_api_display =
-                public_api_name(name).map(|name| format!("{name}(/* arguments omitted */)"));
+            self.source_api_display = match &self.knowledge {
+                Some(kb) => {
+                    let key = format!("source.display_api:{name}");
+                    let record = kb.detection("lookup.v1", &key).or_else(|| {
+                        (self.knowledge_language.as_deref() == Some("php"))
+                            .then(|| {
+                                kb.detection(
+                                    "lookup.v1",
+                                    &format!("source.display_api:{}", name.to_ascii_lowercase()),
+                                )
+                            })
+                            .flatten()
+                    });
+                    record.and_then(|record| {
+                        let pqc_scan_knowledge::Body::Detection {
+                            values, language, ..
+                        } = &record.body
+                        else {
+                            return None;
+                        };
+                        if language.as_deref().is_some_and(|expected| {
+                            self.knowledge_language.as_deref() != Some(expected)
+                        }) {
+                            return None;
+                        }
+                        let name = values.get("name")?;
+                        self.knowledge_record_ids.insert(record.id.clone());
+                        Some(format!("{name}(/* arguments omitted */)"))
+                    })
+                }
+                None => {
+                    public_api_name(name).map(|name| format!("{name}(/* arguments omitted */)"))
+                }
+            };
         }
         self
     }
     pub(crate) fn public_source_label(&self) -> Option<String> {
-        self.source_library
-            .map(|r| r.label().to_owned())
+        self.source_library_name
+            .clone()
+            .or_else(|| self.source_library.map(|r| r.label().to_owned()))
             .or_else(|| self.source_configuration.as_ref().map(|r| r.label()))
             .or_else(|| self.source_api_display.clone())
     }
@@ -242,6 +481,7 @@ impl ObservationDraft {
             && self.target.column_kind == other.target.column_kind
             && self.algorithms == other.algorithms
             && self.source_library == other.source_library
+            && self.source_library_name == other.source_library_name
             && self.source_configuration == other.source_configuration
     }
 }

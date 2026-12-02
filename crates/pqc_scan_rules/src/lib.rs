@@ -117,6 +117,56 @@ fn deserialize_confidence<'de, D: serde::Deserializer<'de>>(
 }
 
 impl Rule {
+    /// Convert an admitted detection and its shared presentation metadata into
+    /// the existing public matcher contract. This does not assess an algorithm.
+    pub fn from_knowledge_record(
+        kb: &pqc_scan_knowledge::KnowledgeSnapshot,
+        record: &pqc_scan_knowledge::Record,
+    ) -> Result<Self> {
+        anyhow::ensure!(
+            kb.verified_at(&record.id, &kb.manifest().reference_date) == Some(record),
+            "knowledge_unverified_or_inapplicable_rule"
+        );
+        let pqc_scan_knowledge::Body::Detection {
+            rule: Some(binding),
+            values,
+            message_ref,
+            ..
+        } = &record.body
+        else {
+            anyhow::bail!("knowledge_invalid_rule_record");
+        };
+        let rendered_message;
+        let metadata = match message_ref {
+            Some(id) => {
+                let message = kb
+                    .verified_at(id, &kb.manifest().reference_date)
+                    .ok_or_else(|| anyhow::anyhow!("knowledge_rule_message_unavailable"))?;
+                rendered_message = kb
+                    .render_message(message, &kb.manifest().reference_date)
+                    .ok_or_else(|| anyhow::anyhow!("knowledge_rule_message_unavailable"))?
+                    .0;
+                let pqc_scan_knowledge::Body::Message { fields, .. } = &rendered_message.body
+                else {
+                    anyhow::bail!("knowledge_invalid_rule_message");
+                };
+                fields
+            }
+            None => values,
+        };
+        let confidence = metadata
+            .get("confidence")
+            .and_then(|v| v.parse::<f64>().ok())
+            .ok_or_else(|| anyhow::anyhow!("knowledge_invalid_rule_metadata"))?;
+        let mut rule:Self=serde_json::from_value(serde_json::json!({
+            "id":binding.id,"kind":binding.kind,"scope":binding.scope,"pattern":binding.pattern,
+            "category":metadata.get("category"),"severity":metadata.get("severity"),"risk":metadata.get("risk"),"confidence":confidence,
+            "migration_hint":metadata.get("migration_hint"),"description":metadata.get("description"),
+        })).map_err(|_|anyhow::anyhow!("knowledge_invalid_rule_metadata"))?;
+        rule.compile()?;
+        Ok(rule)
+    }
+
     pub fn compiled_pattern(&self) -> Option<&Regex> {
         self.compiled_pattern.as_ref()
     }
@@ -143,9 +193,90 @@ impl Rule {
 pub struct RuleSet {
     rules: Vec<Rule>,
     index_by_id: BTreeMap<String, usize>,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
 }
 
 impl RuleSet {
+    /// Materialize matcher definitions from independently admitted KB records.
+    pub fn from_knowledge(
+        knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> Result<Self> {
+        let mut rules = vec![];
+        for record in knowledge.records().filter(|r| {
+            knowledge
+                .verified_at(&r.id, &knowledge.manifest().reference_date)
+                .is_some()
+        }) {
+            if !matches!(
+                &record.body,
+                pqc_scan_knowledge::Body::Detection { rule: Some(_), .. }
+            ) {
+                continue;
+            }
+            let rule = Rule::from_knowledge_record(&knowledge, record)?;
+            rules.push(rule);
+        }
+        anyhow::ensure!(!rules.is_empty(), "knowledge_default_rules_unavailable");
+        rules.sort_by(|a, b| a.id.cmp(&b.id));
+        let mut index_by_id = BTreeMap::new();
+        for (i, rule) in rules.iter().enumerate() {
+            anyhow::ensure!(
+                index_by_id.insert(rule.id.clone(), i).is_none(),
+                "knowledge_duplicate_rule"
+            );
+        }
+        Ok(Self {
+            rules,
+            index_by_id,
+            knowledge: Some(knowledge),
+        })
+    }
+
+    /// Hash the exact sorted, deserialized matcher definitions used by this set.
+    pub fn definitions_sha256(&self) -> String {
+        pqc_scan_knowledge::sha256(
+            &serde_json::to_vec(self.all()).expect("serializable rule definitions"),
+        )
+    }
+
+    /// Generate legacy YAML for existing --rules-dir consumers; no separate authoring.
+    pub fn export_knowledge_rules(&self) -> Result<BTreeMap<String, String>> {
+        anyhow::ensure!(
+            self.definitions_sha256() == self.knowledge().manifest().generated_rules,
+            "knowledge_generated_rules_digest_mismatch"
+        );
+        let mut groups: BTreeMap<String, Vec<&Rule>> = BTreeMap::new();
+        for record in self.knowledge().records().filter(|r| {
+            self.knowledge()
+                .verified_at(&r.id, &self.knowledge().manifest().reference_date)
+                .is_some()
+        }) {
+            let pqc_scan_knowledge::Body::Detection {
+                rule: Some(binding),
+                values,
+                ..
+            } = &record.body
+            else {
+                continue;
+            };
+            let file = values
+                .get("file")
+                .ok_or_else(|| anyhow::anyhow!("knowledge_missing_rule_filename"))?;
+            anyhow::ensure!(
+                !file.contains(['/', '\\']) && file.ends_with(".yml") && !file.starts_with('.'),
+                "knowledge_invalid_rule_filename"
+            );
+            groups.entry(file.clone()).or_default().push(
+                self.get(&binding.id)
+                    .ok_or_else(|| anyhow::anyhow!("knowledge_missing_rule"))?,
+            );
+        }
+        groups
+            .into_iter()
+            .map(|(path, rules)| Ok((path, serde_yaml::to_string(&rules)?)))
+            .collect()
+    }
+
     pub fn load_from_dir(dir: &Path) -> Result<Self> {
         Self::load_entries(WalkDir::new(dir))
     }
@@ -187,7 +318,88 @@ impl RuleSet {
             }
         }
 
-        Ok(Self { rules, index_by_id })
+        Ok(Self {
+            rules,
+            index_by_id,
+            knowledge: None,
+        })
+    }
+
+    /// Pin validated knowledge for every consumer of this matcher set.
+    pub fn with_knowledge(
+        mut self,
+        knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> Self {
+        self.knowledge = Some(knowledge);
+        self
+    }
+
+    /// Resolve a specialized source adapter only against the captured matcher's
+    /// pattern, kind and scope. An equal rule ID alone never grants analysis.
+    pub fn source_binding(
+        &self,
+        rule: &Rule,
+    ) -> Option<(
+        pqc_scan_knowledge::SourceHandler,
+        &pqc_scan_knowledge::Record,
+    )> {
+        let record = self
+            .knowledge
+            .as_ref()?
+            .detection("source-facts.v1", &rule.id)?;
+        let pqc_scan_knowledge::Body::Detection {
+            rule: Some(binding),
+            values,
+            ..
+        } = &record.body
+        else {
+            return None;
+        };
+        let handler =
+            serde_json::from_value(serde_json::Value::String(values.get("handler")?.clone()))
+                .ok()?;
+        let kind = serde_json::to_value(rule.kind).ok()?;
+        (binding.id == rule.id
+            && binding.pattern == rule.pattern
+            && binding.scope == rule.scope
+            && kind.as_str() == Some(binding.kind.as_str()))
+        .then_some((handler, record))
+    }
+
+    /// A rule-level target is usable only with the captured matcher definition.
+    /// Custom metadata may vary, but an equal ID cannot supply a target alone.
+    pub fn detection_binding(&self, rule: &Rule) -> Option<&pqc_scan_knowledge::Record> {
+        let kb = self.knowledge.as_ref()?;
+        let kind = serde_json::to_value(rule.kind).ok()?;
+        ["source-facts.v1", "regex.v1"]
+            .into_iter()
+            .find_map(|adapter| {
+                let record = kb.detection(adapter, &rule.id)?;
+                let pqc_scan_knowledge::Body::Detection {
+                    rule: Some(binding),
+                    ..
+                } = &record.body
+                else {
+                    return None;
+                };
+                (binding.id == rule.id
+                    && binding.pattern == rule.pattern
+                    && binding.scope == rule.scope
+                    && kind.as_str() == Some(binding.kind.as_str()))
+                .then_some(record)
+            })
+    }
+
+    pub fn knowledge(&self) -> &pqc_scan_knowledge::KnowledgeSnapshot {
+        self.knowledge
+            .as_deref()
+            .unwrap_or_else(|| pqc_scan_knowledge::bundled())
+    }
+
+    pub fn shared_knowledge(
+        &self,
+    ) -> Option<&std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>> {
+        self.knowledge.as_ref()
     }
 
     pub fn len(&self) -> usize {

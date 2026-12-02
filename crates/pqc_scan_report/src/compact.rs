@@ -35,7 +35,34 @@ fn risk(lang: ReportLanguage, s: &str) -> &str {
         s
     }
 }
-fn text(finding: &Finding, lang: ReportLanguage) -> Finding {
+fn text(
+    finding: &Finding,
+    lang: ReportLanguage,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> Finding {
+    let Some(knowledge) = knowledge else {
+        return legacy_text(finding, lang);
+    };
+    let mut display = finding.clone();
+    if let Some(record) = knowledge.rule_message(&finding.rule_id, label(lang, "en", "ja")) {
+        if let pqc_scan_knowledge::Body::Message { fields, .. } = &record.body {
+            if let Some(value) = fields.get("description") {
+                display.description.clone_from(value);
+            }
+            if let Some(value) = fields.get("migration_hint") {
+                display.migration_hint.clone_from(value);
+            }
+        }
+    } else if lang == ReportLanguage::Ja {
+        display.description = format!("日本語の説明が未登録です。原文：{}", display.description);
+        display.migration_hint =
+            format!("ルール作成者の確認事項（原文）：{}", display.migration_hint);
+    }
+    display_reference(finding, &mut display, lang);
+    display
+}
+
+fn legacy_text(finding: &Finding, lang: ReportLanguage) -> Finding {
     let mut display = if lang == ReportLanguage::Ja {
         japanese::localize_finding(finding)
     } else {
@@ -54,6 +81,11 @@ fn text(finding: &Finding, lang: ReportLanguage) -> Finding {
     ) {
         display.migration_hint = format!("{} {}", label(lang, "First distinguish constants, comments and test references from effective configuration.", "まず定数・コメント・テストの参照と有効な設定を区別してください。"), display.migration_hint);
     }
+    display_reference(finding, &mut display, lang);
+    display
+}
+
+fn display_reference(finding: &Finding, display: &mut Finding, lang: ReportLanguage) {
     if finding
         .evidence
         .metadata
@@ -68,7 +100,6 @@ fn text(finding: &Finding, lang: ReportLanguage) -> Finding {
         .into();
         display.migration_hint = label(lang, "This text alone does not establish cryptographic use. Inspect the implementation and effective configuration separately.", "この文言だけでは暗号処理での利用は確認できません。実装と実際の設定を別途確認してください。").into();
     }
-    display
 }
 
 fn protocol_rule(id: &str) -> bool {
@@ -91,9 +122,39 @@ fn protocol_rule(id: &str) -> bool {
             | "TRAEFIK_TLS_OPTIONS_LEGACY"
     )
 }
-fn action(action: &RecommendedAction, file: &str, lang: ReportLanguage) -> RecommendedAction {
+fn action(
+    action: &RecommendedAction,
+    file: &str,
+    lang: ReportLanguage,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> RecommendedAction {
     let mut action = action.clone();
-    if lang == ReportLanguage::Ja {
+    if let Some(knowledge) = knowledge {
+        let locale = label(lang, "en", "ja");
+        if let Some(record) = knowledge.action_message(&action, locale) {
+            if let pqc_scan_knowledge::Body::Message {
+                fields,
+                steps,
+                references,
+                ..
+            } = &record.body
+            {
+                if let Some(value) = fields.get("title") {
+                    action.title.clone_from(value);
+                }
+                if let Some(value) = fields.get("rationale") {
+                    action.rationale.clone_from(value);
+                }
+                if let Some(value) = fields.get("priority_label") {
+                    action.priority.clone_from(value);
+                }
+                action.steps.clone_from(steps);
+                action.references.clone_from(references);
+            }
+        } else if lang == ReportLanguage::Ja {
+            action.title = format!("日本語の案内が未登録です。原文：{}", action.title);
+        }
+    } else if lang == ReportLanguage::Ja {
         japanese::localize_action(&mut action, file);
     }
     action
@@ -133,9 +194,25 @@ fn location(f: &Finding, lang: ReportLanguage) -> String {
         )
     }
 }
-fn next(f: &Finding, group: &RuleGroup<'_>, lang: ReportLanguage) -> String {
-    let display = text(f, lang);
-    if protocol_rule(&f.rule_id) || f.rule_id.starts_with("PQC_") {
+fn next(
+    f: &Finding,
+    group: &RuleGroup<'_>,
+    lang: ReportLanguage,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> String {
+    let display = text(f, lang, knowledge);
+    let prefer_hint = knowledge.map_or_else(
+        || protocol_rule(&f.rule_id) || f.rule_id.starts_with("PQC_"),
+        |knowledge| {
+            knowledge
+                .rule_message(&f.rule_id, label(lang, "en", "ja"))
+                .is_some_and(|record| {
+                    matches!(&record.body, pqc_scan_knowledge::Body::Message { fields, .. }
+                if fields.get("next_step").is_some_and(|value| value == "hint"))
+                })
+        },
+    );
+    if prefer_hint {
         return display.migration_hint;
     }
     f.recommended_actions
@@ -149,11 +226,15 @@ fn next(f: &Finding, group: &RuleGroup<'_>, lang: ReportLanguage) -> String {
             "planned" => 2,
             _ => 3,
         })
-        .map(|a| action(a, &f.location.file, lang).title)
+        .map(|a| action(a, &f.location.file, lang, knowledge).title)
         .unwrap_or(display.migration_hint)
 }
 
-pub(crate) fn html_report(result: &ScanResult, path: &Path, lang: ReportLanguage) -> Result<()> {
+pub(crate) fn html_report(
+    result: &ScanResult,
+    path: &Path,
+    lang: ReportLanguage,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     html_report_with_context(result, path, lang, None)
 }
 
@@ -162,21 +243,22 @@ pub(crate) fn html_report_with_context(
     path: &Path,
     lang: ReportLanguage,
     context: Option<&crate::inspection::HumanContext<'_>>,
-) -> Result<()> {
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
+    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
     let guide_path = path.with_extension("rules.html");
     let guide_url = crate::presentation::filename_url(&guide_path);
     let report_url = crate::presentation::filename_url(path);
     let en = html_view(result, ReportLanguage::En, context, &guide_url)?;
     let ja = html_view(result, ReportLanguage::Ja, context, &guide_url)?;
     let page = crate::presentation::page(&en, &ja, lang);
-    pqc_scan_core::safe_output::write(path, page)?;
+    let report = pqc_scan_core::safe_output::write_with_receipt(path, page)?;
     let guide = crate::presentation::page(
-        &rule_guide(result, ReportLanguage::En, &report_url)?,
-        &rule_guide(result, ReportLanguage::Ja, &report_url)?,
+        &rule_guide(result, ReportLanguage::En, &report_url, knowledge)?,
+        &rule_guide(result, ReportLanguage::Ja, &report_url, knowledge)?,
         lang,
     );
-    pqc_scan_core::safe_output::write(&guide_path, guide)?;
-    Ok(())
+    let guide = pqc_scan_core::safe_output::write_with_receipt(&guide_path, guide)?;
+    Ok(vec![guide, report])
 }
 
 const FILTER_ICON: &str = r#"<svg class="panel-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18M6 12h12M9 19h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"#;
@@ -187,6 +269,7 @@ fn html_view(
     context: Option<&crate::inspection::HumanContext<'_>>,
     guide_url: &str,
 ) -> Result<String> {
+    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
     let raw = result;
     let view = crate::deduplicated::project(raw);
     let result = &view.result;
@@ -280,7 +363,7 @@ fn html_view(
             h(&format!(
                 "{} — {}",
                 group.id,
-                short(&text(group.occurrences[0], lang).description, 72)
+                short(&text(group.occurrences[0], lang, knowledge).description, 72)
             ))
         )?;
     }
@@ -313,7 +396,7 @@ fn html_view(
         }
     }
     for (g, group) in groups.iter().enumerate() {
-        let representative = text(group.occurrences[0], lang);
+        let representative = text(group.occurrences[0], lang, knowledge);
         let max_s = group
             .occurrences
             .iter()
@@ -334,7 +417,7 @@ fn html_view(
         for f in &group.occurrences {
             let index = finding_index;
             finding_index += 1;
-            let display = text(f, lang);
+            let display = text(f, lang, knowledge);
             let originals = &view.originals[&f.finding_id];
             let rule_ids: Vec<_> = originals.iter().map(|o| o.rule_id.as_str()).collect();
             let search = format!(
@@ -342,12 +425,12 @@ fn html_view(
                 rule_ids.join(" "),
                 originals
                     .iter()
-                    .map(|o| text(o, lang).description)
+                    .map(|o| text(o, lang, knowledge).description)
                     .collect::<Vec<_>>()
                     .join(" "),
                 f.location.file
             );
-            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"occ-match\">{}</span><span class=\"next-step\">{}: {}</span></summary><p class=\"finding-description\">{}</p><p>{}: {}</p><p>{}: {}</p><p>{}: <code>{}</code></p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),h(&short(&f.evidence.r#match,90)),label(lang,"Next","対応"),h(&short(&next(f,group,lang),150)),h(&display.description),label(lang,"Risk","判断の目安"),risk(lang,f.risk.as_str()),label(lang,"Check","確認すること"),h(&display.migration_hint),label(lang,"Evidence","検出した記述"),h(&f.evidence.r#match))?;
+            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"occ-match\">{}</span><span class=\"next-step\">{}: {}</span></summary><p class=\"finding-description\">{}</p><p>{}: {}</p><p>{}: {}</p><p>{}: <code>{}</code></p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),h(&short(&f.evidence.r#match,90)),label(lang,"Next","対応"),h(&short(&next(f,group,lang,knowledge),150)),h(&display.description),label(lang,"Risk","判断の目安"),risk(lang,f.risk.as_str()),label(lang,"Check","確認すること"),h(&display.migration_hint),label(lang,"Evidence","検出した記述"),h(&f.evidence.r#match))?;
             writeln!(
                 out,
                 "<details class=\"matched-rules\" id=\"matched-rules-{index}\"><summary>{} ({})</summary>",
@@ -355,7 +438,7 @@ fn html_view(
                 originals.len()
             )?;
             for original in originals {
-                let copy = text(original, lang);
+                let copy = text(original, lang, knowledge);
                 writeln!(
                     out,
                     "<section id=\"scan-match-{}\" tabindex=\"-1\"><h4>{}</h4><p><code>{}</code> · {}</p><p>{}</p></section>",
@@ -404,7 +487,7 @@ fn html_view(
                 }
                 render_html_action(
                     &mut out,
-                    &action(a, &f.location.file, lang),
+                    &action(a, &f.location.file, lang, knowledge),
                     lang,
                     &format!("finding-{index}-action-{action_index}"),
                 )?;
@@ -427,7 +510,7 @@ fn html_view(
                 writeln!(
                     out,
                     "<li><a href=\"#shared-{g}-{i}\">{}</a></li>",
-                    h(&action(a, &f.location.file, lang).title)
+                    h(&action(a, &f.location.file, lang, knowledge).title)
                 )?;
             }
             if !group.shared.is_empty() {
@@ -463,7 +546,7 @@ fn html_view(
                 writeln!(out, "<section id=\"shared-{g}-{i}\" tabindex=\"-1\">")?;
                 render_html_action(
                     &mut out,
-                    &action(a, &group.occurrences[0].location.file, lang),
+                    &action(a, &group.occurrences[0].location.file, lang, knowledge),
                     lang,
                     &format!("shared-{g}-{i}-references"),
                 )?;
@@ -484,11 +567,16 @@ fn html_view(
             )
         )?;
     }
-    writeln!(out, "</section></div><dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"")?)?;
+    writeln!(out, "</section></div><dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"",knowledge)?)?;
     Ok(out)
 }
 
-fn rule_guide(result: &ScanResult, lang: ReportLanguage, report_url: &str) -> Result<String> {
+fn rule_guide(
+    result: &ScanResult,
+    lang: ReportLanguage,
+    report_url: &str,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> Result<String> {
     let mut out = String::new();
     writeln!(out, "<main class=\"container rule-guide\" data-report-view lang=\"{}\"><header class=\"top\"><div><p class=\"eyebrow\">pqc-scan / {}</p><h1>{}</h1></div><a href=\"{report_url}?lang={}\">{}</a></header><p>{}</p>",label(lang,"en","ja"),label(lang,"Reference","解説"),label(lang,"Rule explanations","ルールの説明"),label(lang,"en","ja"),label(lang,"Back to report","レポートに戻る"),label(lang,"Rules found in this report. Findings identify references to investigate, not confirmed vulnerabilities or runtime use.","このレポートで検出されたルールを説明します。所見は調査の手掛かりであり、脆弱性や稼働時の利用を確定するものではありません。"))?;
     writeln!(out,"<section class=\"rule-guide-intro\"><h2>{}</h2><p>{}</p><p>{}</p></section>",label(lang,"How to read the labels","表示の読み方"),label(lang,"Severity prioritizes investigation; it is not a count of confirmed vulnerabilities. Risk describes the matched cryptographic signal. Informational PQC references do not establish migration completion.","重大度は調査の優先順位です。確認済みの脆弱性の数ではありません。リスクは一致した暗号の手掛かりを分類します。PQC方式の参照も移行完了を保証しません。"),label(lang,"Review the file role (product, test, fixture or documentation), source context and actual deployment before applying the suggested action.","推奨対応を適用する前に、製品・テスト・fixture・文書のどこにある記述か、周辺コードと実際の稼働環境を確認してください。"))?;
@@ -509,7 +597,7 @@ fn rule_guide(result: &ScanResult, lang: ReportLanguage, report_url: &str) -> Re
                 })
             })
             .unwrap();
-        let f = text(group.occurrences[0], lang);
+        let f = text(group.occurrences[0], lang, knowledge);
         let severities: BTreeSet<_> = group
             .occurrences
             .iter()
@@ -520,7 +608,7 @@ fn rule_guide(result: &ScanResult, lang: ReportLanguage, report_url: &str) -> Re
             .iter()
             .map(|f| risk(lang, f.risk.as_str()))
             .collect();
-        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl><h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a></section>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len(),label(lang,"Example follow-up; confirm the advice at each location","確認事項の例（各検出箇所の案内も確認してください）"),h(&next(group.occurrences[0], group,lang)),label(lang,"en","ja"),label(lang,"View locations and evidence","検出箇所と根拠を見る"))?;
+        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl><h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a></section>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len(),label(lang,"Example follow-up; confirm the advice at each location","確認事項の例（各検出箇所の案内も確認してください）"),h(&next(group.occurrences[0], group,lang, knowledge)),label(lang,"en","ja"),label(lang,"View locations and evidence","検出箇所と根拠を見る"))?;
     }
     writeln!(out, "</main>")?;
     Ok(out)
@@ -614,7 +702,7 @@ pub(crate) fn markdown_report(
     result: &ScanResult,
     path: &Path,
     lang: ReportLanguage,
-) -> Result<()> {
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     markdown_report_with_context(result, path, lang, None)
 }
 
@@ -623,7 +711,8 @@ pub(crate) fn markdown_report_with_context(
     path: &Path,
     lang: ReportLanguage,
     context: Option<&crate::inspection::HumanContext<'_>>,
-) -> Result<()> {
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
+    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
     let view = crate::deduplicated::project(result);
     let result = &view.result;
     let groups = groups(result);
@@ -683,7 +772,7 @@ pub(crate) fn markdown_report_with_context(
             if count == 0 {
                 continue;
             }
-            let f = text(group.occurrences[0], lang);
+            let f = text(group.occurrences[0], lang, knowledge);
             let s = group
                 .occurrences
                 .iter()
@@ -734,7 +823,7 @@ pub(crate) fn markdown_report_with_context(
     }
     let mut index = 0;
     for (g, group) in groups.iter().enumerate() {
-        let representative = text(group.occurrences[0], lang);
+        let representative = text(group.occurrences[0], lang, knowledge);
         writeln!(
             out,
             "\n<a id=\"rule-{g}\"></a>\n\n## {}\n\n{}\n\n{}: {}\n\n|{}|{}|{}|\n|---|---|---|",
@@ -753,7 +842,7 @@ pub(crate) fn markdown_report_with_context(
                 "|<a id=\"finding-{index}\"></a>[{}](#finding-{index})|{}|{}",
                 m(&location(f, lang)),
                 m(&short(&f.evidence.r#match, 90)),
-                m(&next(f, group, lang))
+                m(&next(f, group, lang, knowledge))
             )?;
             let mut seen = BTreeSet::new();
             for a in &f.recommended_actions {
@@ -764,7 +853,7 @@ pub(crate) fn markdown_report_with_context(
                 write!(
                     out,
                     " / [{}](#action-{})",
-                    m(&action(a, &f.location.file, lang).title),
+                    m(&action(a, &f.location.file, lang, knowledge).title),
                     action_ids[&k]
                 )?;
             }
@@ -798,7 +887,7 @@ pub(crate) fn markdown_report_with_context(
                 writeln!(
                     out,
                     "- [{}](#action-{})",
-                    m(&action(a, &group.occurrences[0].location.file, lang).title),
+                    m(&action(a, &group.occurrences[0].location.file, lang, knowledge).title),
                     action_ids[&key(a)]
                 )?;
             }
@@ -815,7 +904,7 @@ pub(crate) fn markdown_report_with_context(
                 label(lang, "Matched rules", "一致したルール")
             )?;
             for original in &view.originals[&f.finding_id] {
-                let copy = text(original, lang);
+                let copy = text(original, lang, knowledge);
                 writeln!(
                     out,
                     "- `{}` ({}): {} — {}",
@@ -842,7 +931,7 @@ pub(crate) fn markdown_report_with_context(
                     )?;
                 }
             }
-            let display = text(f, lang);
+            let display = text(f, lang, knowledge);
             if display.migration_hint != representative.migration_hint {
                 writeln!(
                     out,
@@ -856,7 +945,7 @@ pub(crate) fn markdown_report_with_context(
     writeln!(out,"\n## {}\n\n{}\n",label(lang,"Action details","対応案の詳細"),label(lang,"Each location links only to its applicable action. Identical payloads are printed once.","各検出箇所から、その箇所に該当する対応案だけを参照します。同じ内容は一度だけ掲載します。"))?;
     for (i, (a, file)) in catalog.iter().enumerate() {
         writeln!(out, "<a id=\"action-{i}\"></a>\n")?;
-        render_md_action(&mut out, &action(a, file, lang), lang)?;
+        render_md_action(&mut out, &action(a, file, lang, knowledge), lang)?;
     }
     writeln!(
         out,
@@ -868,8 +957,7 @@ pub(crate) fn markdown_report_with_context(
     if let Some(context) = context {
         out.push_str(&crate::inspection::markdown(context, lang)?);
     }
-    pqc_scan_core::safe_output::write(path, out)?;
-    Ok(())
+    Ok(pqc_scan_core::safe_output::write_with_receipt(path, out)?)
 }
 
 fn render_md_action(out: &mut String, a: &RecommendedAction, lang: ReportLanguage) -> Result<()> {

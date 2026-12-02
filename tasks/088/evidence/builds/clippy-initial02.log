@@ -1,0 +1,19 @@
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Checking pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+    Checking pqc_scan_probe_ssh v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_ssh)
+    Checking pqc_scan_probe_tls v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_tls)
+    Checking pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+error: redundant closure
+   --> crates/pqc_scan_cli/src/knowledge_provenance.rs:119:37
+    |
+119 | ...:assessment.map(|a|serde_json::to_value(a)).transpose()?.map(|a|json!({"schema_version":a["schema_version"],"catalog_version":a["catal...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace the closure with the function itself: `serde_json::to_value`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#redundant_closure
+    = note: `-D clippy::redundant-closure` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_closure)]`
+
+error: could not compile `pqc_scan_cli` (bin "pqc-scan") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `pqc_scan_cli` (bin "pqc-scan" test) due to 1 previous error

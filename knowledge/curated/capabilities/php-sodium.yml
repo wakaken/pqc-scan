@@ -1,0 +1,368 @@
+[
+  {
+    "id": "cap:php86-sodium-x-wing-generate-keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:x-wing",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  },
+  {
+    "id": "cap:php86-sodium-x-wing-encapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:x-wing",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  },
+  {
+    "id": "cap:php86-sodium-x-wing-decapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:x-wing",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  },
+  {
+    "id": "cap:php86-sodium-ml-kem-768-generate-keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  },
+  {
+    "id": "cap:php86-sodium-ml-kem-768-encapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  },
+  {
+    "id": "cap:php86-sodium-ml-kem-768-decapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:php-primary-5",
+        "locator": "migration86.new-functions.sodium; KEM function lists and libsodium1.0.22",
+        "scope": "Build-time requirement only. Loaded extension, runtime backend and operation must be checked; pure ML-KEM, X-Wing and TLS groups are distinct."
+      },
+      {
+        "source_ref": "src:library-history-sodium1022-history",
+        "locator": "Version1.0.22; ML-KEM768 and X-Wing additions",
+        "scope": "Named KEM availability only; this does not bind a deployed implementation to a specific X-Wing draft edition."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:php-sodium",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "8.6.0",
+          "max_exclusive": "8.7.0"
+        },
+        {
+          "operator": "equal",
+          "field": "extension.sodium",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "libsodium"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "1.0.22",
+          "max_exclusive": "18446744073709551615"
+        },
+        {
+          "operator": "equal",
+          "field": "build.kem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "actual_loaded_extension_checked",
+        "matching_key_and_ciphertext_format"
+      ]
+    }
+  }
+]

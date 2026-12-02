@@ -1,8 +1,10 @@
 mod attributes;
+mod knowledge;
 mod pkcs12;
 
 pub use attributes::{
-    parse_certificate_der, parse_public_key_der, CertificateAttributes, PublicDerParseError,
+    parse_certificate_der, parse_certificate_der_with_knowledge, parse_public_key_der,
+    parse_public_key_der_with_knowledge, CertificateAttributes, PublicDerParseError,
     PublicKeyAttributes,
 };
 
@@ -81,8 +83,12 @@ impl CertificateDetector {
                 DetectorStatus::NotApplicable,
             ));
         }
+        let knowledge = rules
+            .shared_knowledge()
+            .map(|k| knowledge::DerKnowledge::new(k));
         let ext = file.ext().unwrap_or_default().to_ascii_lowercase();
-        let p12 = matches!(ext.as_str(), "p12" | "pfx").then(|| pkcs12::inspect(&file.bytes));
+        let p12 = matches!(ext.as_str(), "p12" | "pfx")
+            .then(|| pkcs12::inspect(&file.bytes, knowledge.as_ref()));
         let p12_reason = p12.as_ref().map(|p| p.reason);
         let mut decoded_pem = false;
         let (mut objects, mut status) = if let Some(p12) = p12 {
@@ -90,7 +96,7 @@ impl CertificateDetector {
         } else {
             // A DER name/extension may itself contain PEM-looking text. Prefer
             // actual DER parsing rather than a substring-based format guess.
-            let der = parse_der_object(&file.bytes);
+            let der = parse_der_object(&file.bytes, knowledge.as_ref());
             if der.0.is_empty() && der.1 != DetectorStatus::NotApplicable {
                 decoded_pem = true;
                 parse_pem_objects(
@@ -98,6 +104,7 @@ impl CertificateDetector {
                         .as_deref()
                         .map(str::as_bytes)
                         .unwrap_or(&file.bytes),
+                    knowledge.as_ref(),
                 )
             } else {
                 der
@@ -125,7 +132,13 @@ impl CertificateDetector {
             } else {
                 Vec::new()
             };
-            return Ok(DetectorOutcome::new(Vec::new(), status).with_observations(observations));
+            return Ok(DetectorOutcome::new(Vec::new(), status)
+                .with_observations(observations)
+                .with_knowledge_records(
+                    knowledge
+                        .map(knowledge::DerKnowledge::into_consulted)
+                        .unwrap_or_default(),
+                ));
         }
         let mut container_detections = Vec::new();
         if objects.is_empty() || p12_reason.is_some() {
@@ -203,7 +216,12 @@ impl CertificateDetector {
                     },
                 )
                 .with_observations(drafts)
-                .with_explanation(container_explanation(p12_reason)));
+                .with_explanation(container_explanation(p12_reason))
+                .with_knowledge_records(
+                    knowledge
+                        .map(knowledge::DerKnowledge::into_consulted)
+                        .unwrap_or_default(),
+                ));
             }
         }
         let missing_dsa_parameters = objects.iter().any(|o| {
@@ -305,7 +323,7 @@ impl CertificateDetector {
                 if !regex.is_match(scoped_target) {
                     continue;
                 }
-                let mut metadata = object_metadata(&object);
+                let mut metadata = object_metadata(&object, knowledge.as_ref());
                 let snippet_preview = match (rule.scope.as_str(), assessment_time) {
                     ("certificate_validity", Some(now)) => {
                         metadata.insert("assessment_time_unix".into(), now.to_string());
@@ -353,7 +371,7 @@ impl CertificateDetector {
             }
             if observe {
                 if let Some(facts) = pqc_scan_core::PublicCertificateFacts::from_parser_metadata(
-                    &object_metadata(&object),
+                    &object_metadata(&object, knowledge.as_ref()),
                 ) {
                     observations.push(pqc_scan_core::ObservationDraft::certificate(
                         &file_path,
@@ -381,7 +399,12 @@ impl CertificateDetector {
                 DetectorStatus::NotApplicable
             },
         )
-        .with_observations(observations);
+        .with_observations(observations)
+        .with_knowledge_records(
+            knowledge
+                .map(knowledge::DerKnowledge::into_consulted)
+                .unwrap_or_default(),
+        );
         Ok(
             if missing_dsa_parameters && status == DetectorStatus::Partial {
                 outcome.with_explanation("DSA algorithm identified; absent public-key parameters prevent complete key-attribute inspection.")
@@ -449,7 +472,10 @@ fn mark_partial(status: &mut DetectorStatus) {
     }
 }
 
-fn object_metadata(object: &LocatedCertificate) -> BTreeMap<String, String> {
+fn object_metadata(
+    object: &LocatedCertificate,
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> BTreeMap<String, String> {
     let info = &object.attributes;
     let key = &info.public_key;
     let mut m = BTreeMap::from([
@@ -500,10 +526,20 @@ fn object_metadata(object: &LocatedCertificate) -> BTreeMap<String, String> {
             m.insert(name.into(), value);
         }
     }
+    if let Some(name) = knowledge.and_then(|k| {
+        key.named_curve_oid
+            .as_deref()
+            .and_then(|oid| k.name("curve", oid))
+    }) {
+        m.insert("named_curve".into(), name);
+    }
     m
 }
 
-fn parse_der_object(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
+fn parse_der_object(
+    bytes: &[u8],
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> (Vec<LocatedCertificate>, DetectorStatus) {
     let Ok((rest, cert)) = parse_x509_certificate(bytes) else {
         return (
             Vec::new(),
@@ -515,7 +551,8 @@ fn parse_der_object(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
         );
     };
     let consumed = bytes.len() - rest.len();
-    let Ok(attributes) = attributes::certificate_attributes(&cert, &bytes[..consumed]) else {
+    let Ok(attributes) = attributes::certificate_attributes(&cert, &bytes[..consumed], knowledge)
+    else {
         return (Vec::new(), DetectorStatus::Partial);
     };
     let status = if rest.is_empty() {
@@ -546,7 +583,10 @@ struct PemBlock<'a> {
 
 // Frame blocks independently so one bad block cannot discard good neighbors.
 // Non-certificate bodies are never decoded or placed into evidence/errors.
-fn parse_pem_objects(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
+fn parse_pem_objects(
+    bytes: &[u8],
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> (Vec<LocatedCertificate>, DetectorStatus) {
     let mut objects = Vec::new();
     let mut block: Option<PemBlock<'_>> = None;
     let mut offset = 0;
@@ -575,7 +615,7 @@ fn parse_pem_objects(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) 
                     if label == b"CERTIFICATE" {
                         let decoded = pem::parse(&bytes[b.byte_offset..offset + line.len()]);
                         match decoded.and_then(|p| {
-                            parse_certificate_der(p.contents())
+                            attributes::parse_certificate_der_in(p.contents(), knowledge)
                                 .map_err(|_| pem::PemError::MalformedFraming)
                         }) {
                             Ok(attributes) => objects.push(LocatedCertificate {

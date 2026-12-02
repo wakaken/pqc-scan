@@ -100,7 +100,10 @@ struct SarifResultProperties {
     recommended_actions: Vec<String>,
 }
 
-pub fn write_sarif_report(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_sarif_report(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     let rules = collect_rules(&result.findings);
     let sarif = SarifReport {
         version: "2.1.0".to_string(),
@@ -118,9 +121,8 @@ pub fn write_sarif_report(result: &ScanResult, path: &Path) -> Result<()> {
     };
 
     let json = serde_json::to_string_pretty(&sarif)?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
 fn collect_rules(findings: &[Finding]) -> Vec<SarifRule> {

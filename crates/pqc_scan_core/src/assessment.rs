@@ -434,9 +434,12 @@ fn related<'a>(
         .copied()
         .filter(|a| a.kind == kind)
 }
+type AssetAssessor<'a> =
+    dyn Fn(&crate::inventory::CryptoAsset, Option<&serde_json::Value>) -> AlgorithmAssessment + 'a;
 fn key_assessment(
     a: &crate::inventory::CryptoAsset,
     index: &BTreeMap<&str, &crate::inventory::CryptoAsset>,
+    from_asset: &AssetAssessor<'_>,
 ) -> AlgorithmAssessment {
     related(a, "algorithm", "algorithm", index)
         .map(|algorithm| from_asset(algorithm, Some(&a.attributes)))
@@ -445,6 +448,14 @@ fn key_assessment(
 /// Evaluate captured facts only, with fixed output vocabulary and bounded kind-specific links.
 pub fn evaluate_inventory(
     native: &crate::inventory::NativeScan,
+) -> anyhow::Result<Vec<AssetAssessment>> {
+    evaluate_inventory_using(native, CATALOG_VERSION, &from_asset)
+}
+
+pub(crate) fn evaluate_inventory_using(
+    native: &crate::inventory::NativeScan,
+    catalog_version: &str,
+    from_asset: &AssetAssessor<'_>,
 ) -> anyhow::Result<Vec<AssetAssessment>> {
     native
         .validate()
@@ -485,7 +496,7 @@ pub fn evaluate_inventory(
         );
         let algorithm = match kind.as_str() {
             "algorithm" => from_asset(asset, None),
-            "public_key" => key_assessment(asset, &index),
+            "public_key" => key_assessment(asset, &index, from_asset),
             "certificate" => {
                 let mut result = AlgorithmAssessment::unknown();
                 result.identifier = "certificate_roles".into();
@@ -510,7 +521,7 @@ pub fn evaluate_inventory(
                 if let Some(key) = related(asset, "subject_key", "public_key", &index) {
                     result.components.push(ComponentAssessment {
                         role: "subject_public_key".into(),
-                        assessment: key_assessment(key, &index),
+                        assessment: key_assessment(key, &index, from_asset),
                     });
                 }
                 result.classical_concerns = result
@@ -610,7 +621,7 @@ pub fn evaluate_inventory(
         results.push(AssetAssessment {
             id: crate::identity::native_id(
                 "assessment",
-                &[&native.run.id, &asset.id, CATALOG_VERSION],
+                &[&native.run.id, &asset.id, catalog_version],
             ),
             asset_id: asset.id.clone(),
             asset_kind: kind,

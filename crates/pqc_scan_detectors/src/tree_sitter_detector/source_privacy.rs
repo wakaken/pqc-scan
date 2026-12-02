@@ -20,19 +20,29 @@ pub(super) fn typed_only(file: &ScannableFile, rules: &pqc_scan_rules::RuleSet) 
         .is_some_and(|(_, name)| {
             matches!(name, "php" | "csharp" | "c" | "cpp")
                 && rules.all().iter().any(|r| {
-                    super::scope_matches(&r.scope, name) && crate::source_facts::builtin(r)
+                    super::scope_matches(&r.scope, name) && crate::source_facts::builtin(r, rules)
                 })
         })
 }
 
 pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>> {
+    ranges_with_knowledge(file, max_nodes, None, &mut BTreeSet::new(), &[])
+}
+
+pub(super) fn ranges_with_knowledge(
+    file: &ScannableFile,
+    max_nodes: usize,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+    registered_arguments: &[Range<usize>],
+) -> Vec<Range<usize>> {
     let Some(text) = file.text.as_deref() else {
         return vec![];
     };
     let Some((language, name)) = super::resolve_language(&file.path, text) else {
         return vec![];
     };
-    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby") {
+    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby") && registered_arguments.is_empty() {
         return vec![];
     }
     let mut parser = Parser::new();
@@ -48,6 +58,12 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
         (Default::default(), false)
     };
     let mut out = Vec::new();
+    let registered_arguments: BTreeSet<_> = registered_arguments
+        .iter()
+        .map(|r| (r.start, r.end))
+        .collect();
+    let mut matched_arguments = BTreeSet::new();
+    let mut scoped_literals = Vec::new();
     let mut secret_names = BTreeSet::new();
     let mut assignments = Vec::new();
     let mut ruby = ruby::Index::default();
@@ -63,19 +79,27 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             break;
         }
         visited += 1;
+        if matches!(name, "python" | "javascript" | "typescript" | "rust") && literal_data(node) {
+            scoped_literals.push((Scope::Legacy(scope(node)), node.byte_range()));
+        }
         if name == "ruby" {
             ruby.observe(node, text, &mut assignments);
         }
         if name != "ruby"
             && matches!(
                 node.kind(),
-                "init_declarator" | "variable_declarator" | "assignment_expression"
+                "init_declarator"
+                    | "variable_declarator"
+                    | "assignment_expression"
+                    | "assignment"
+                    | "let_declaration"
             )
         {
             let name = node
                 .child_by_field_name("name")
                 .or_else(|| node.child_by_field_name("declarator"))
-                .or_else(|| node.child_by_field_name("left"));
+                .or_else(|| node.child_by_field_name("left"))
+                .or_else(|| node.child_by_field_name("pattern"));
             let value = node
                 .child_by_field_name("value")
                 .or_else(|| node.child_by_field_name("right"))
@@ -131,6 +155,31 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                 let canonical = php_callees.get(&node.id());
                 let raw = canonical.map(String::as_str).unwrap_or(source_callee);
                 let oversized = raw.len() > 512;
+                // Newly registered C APIs do not inherit an unreviewed secret
+                // position allowlist. Conservatively protect literal arguments,
+                // using the existing bounded value/assignment privacy analysis.
+                let argument_key = (arguments.start_byte(), arguments.end_byte());
+                let selected_arguments = registered_arguments.contains(&argument_key);
+                if selected_arguments {
+                    matched_arguments.insert(argument_key);
+                }
+                let data_registered = selected_arguments
+                    || if matches!(name, "c" | "cpp") && !oversized {
+                        knowledge
+                        .and_then(|kb| {
+                            kb.detection(
+                                "lookup.v1",
+                                &format!("source.c.api:{}", raw.trim_start_matches("::")),
+                            )
+                        })
+                        .is_some_and(|r| {
+                            consulted.insert(r.id.clone());
+                            matches!(&r.body, pqc_scan_knowledge::Body::Detection { language, .. }
+                                if language.as_deref().is_none_or(|language| language == name))
+                        })
+                    } else {
+                        false
+                    };
                 let leaf = (if oversized { "" } else { raw })
                     .rsplit([':', '.', '\\', '>'])
                     .next()
@@ -157,7 +206,8 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                     } else {
                         raw
                     };
-                    let secret = if oversized
+                    let secret = if data_registered
+                        || oversized
                         || name_limited
                         || raw == "?unresolved-function-import"
                         || (name == "php" && leaf == "frombytes" && canonical.is_none())
@@ -191,7 +241,11 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                             {
                                 out.push(value.byte_range());
                             }
-                            if value.kind() == "binary_expression" {
+                            // Object options can contain references to material
+                            // defined outside the selected argument span. The
+                            // flat assignment envelope cannot resolve those
+                            // nested fields, so retain its conservative fallback.
+                            if matches!(value.kind(), "binary_expression" | "object") {
                                 uncertain_scopes.insert(Scope::Legacy(scope(node)));
                             }
                         } else if let Some(name) = reference_name(value, text) {
@@ -302,6 +356,9 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
         .map(|(owner, name, _)| (*owner, name.clone()))
         .collect();
     for (scope, name) in &secret_names {
+        if !scoped_literals.is_empty() && !assignment_keys.contains(&(*scope, name.clone())) {
+            uncertain_scopes.insert(*scope);
+        }
         if matches!(scope, Scope::Ruby(_)) && !assignment_keys.contains(&(*scope, name.clone())) {
             uncertain_scopes.insert(*scope);
         }
@@ -320,6 +377,11 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             uncertain_scopes
         };
         let mut scopes = scopes;
+        for (scope, range) in scoped_literals {
+            if node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0) {
+                out.push(range);
+            }
+        }
         if name == "ruby" {
             ruby.extend_captures(&mut scopes);
         }
@@ -344,6 +406,13 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             }
         }
     }
+    // Recovered or budget-omitted call shapes must not publish their uninspected
+    // argument content. Ordinary matched calls preserve variable references.
+    out.extend(
+        registered_arguments
+            .difference(&matched_arguments)
+            .map(|(start, end)| *start..*end),
+    );
     out
 }
 
@@ -435,6 +504,11 @@ fn scope(mut node: Node<'_>) -> usize {
                 | "method_declaration"
                 | "anonymous_function"
                 | "lambda_expression"
+                | "function_expression"
+                | "generator_function"
+                | "generator_function_declaration"
+                | "arrow_function"
+                | "function_item"
         ) {
             return node.start_byte() + 1;
         }
@@ -537,6 +611,7 @@ fn literal_data(node: Node<'_>) -> bool {
                 | "collection_expression"
                 | "heredoc"
                 | "nowdoc"
+                | "object"
         )
 }
 

@@ -24,6 +24,15 @@ const draft = (configuration = "ML-DSA-65") => ({
   candidate: "ML-DSA",
   parameterDrafts: { "ML-DSA": { choice: configuration, custom: "custom-X" } },
 });
+test("captured KB catalog choices control support claims without a legacy family fallback", () => {
+  const raw = draft();
+  const allowed = active(raw, [], ["runtime"], {jwt: ["ML-DSA"]});
+  assert.equal(allowed.answers["support-runtime"], "true");
+  const missing = active(raw, [], ["runtime"], {});
+  assert.equal(missing.answers["support-runtime"], undefined);
+  assert.equal(raw.answers["support-runtime"], "true");
+  assert.equal(missing.candidate, "ML-DSA");
+});
 test("shared edits preserve individual full snapshots and explicit restore uses latest common values", () => {
   const groups = new Groups();
   const input = draft();

@@ -19,6 +19,8 @@ struct Scope<'a> {
     bindings: HashMap<String, Vec<Binding<'a>>>,
 }
 pub(super) struct Context<'a, 's> {
+    pub knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    pub knowledge_record_ids: std::rc::Rc<std::cell::RefCell<std::collections::BTreeSet<String>>>,
     pub nodes: Vec<Node<'a>>,
     pub text: &'s str,
     pub truncated: Cell<bool>,
@@ -34,6 +36,66 @@ pub(super) struct Context<'a, 's> {
     unresolved_binding: Binding<'a>,
 }
 impl<'a, 's> Context<'a, 's> {
+    /// A bounded identity lookup; no unregistered scanned value is retained.
+    pub fn knowledge_values(
+        &self,
+        key: &str,
+    ) -> Option<&std::collections::BTreeMap<String, String>> {
+        if key.len() > 512 {
+            return None;
+        }
+        let kb = self.knowledge.as_deref()?;
+        let record = kb.detection("lookup.v1", key)?;
+        self.knowledge_record_ids
+            .borrow_mut()
+            .insert(record.id.clone());
+        let pqc_scan_knowledge::Body::Detection {
+            values, language, ..
+        } = &record.body
+        else {
+            return None;
+        };
+        if language
+            .as_deref()
+            .is_some_and(|language| language != self.language)
+        {
+            return None;
+        }
+        Some(values)
+    }
+    pub fn knowledge_target(&self, key: &str) -> Option<&str> {
+        if key.len() > 512 {
+            return None;
+        }
+        let kb = self.knowledge.as_deref()?;
+        let record = kb.detection("lookup.v1", key)?;
+        self.knowledge_record_ids
+            .borrow_mut()
+            .insert(record.id.clone());
+        let pqc_scan_knowledge::Body::Detection {
+            target_ref: Some(id),
+            language,
+            ..
+        } = &record.body
+        else {
+            return None;
+        };
+        if language
+            .as_deref()
+            .is_some_and(|language| language != self.language)
+        {
+            return None;
+        }
+        let target = kb.verified_at(id, &kb.manifest().reference_date)?;
+        self.knowledge_record_ids
+            .borrow_mut()
+            .insert(target.id.clone());
+        let pqc_scan_knowledge::Body::Algorithm { legacy, .. } = &target.body else {
+            return None;
+        };
+        Some(&legacy.identifier)
+    }
+
     pub fn limit(&self, reason: &'static str, limit: usize, processed: usize) {
         self.truncated.set(true);
         if self.limit_reason.get().is_none() {
@@ -48,6 +110,8 @@ impl<'a, 's> Context<'a, 's> {
     ) -> Self {
         let max_nodes = budget.max_ast_nodes;
         let mut result = Self {
+            knowledge: None,
+            knowledge_record_ids: Default::default(),
             budget,
             nodes: Vec::new(),
             text,

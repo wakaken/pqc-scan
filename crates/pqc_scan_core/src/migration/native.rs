@@ -10,7 +10,11 @@ use crate::{
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) fn project(value: Value, hash: String) -> Result<SavedEvidence> {
+pub(super) fn project(
+    value: Value,
+    hash: String,
+    knowledge: Option<&super::knowledge::Evaluation<'_>>,
+) -> Result<SavedEvidence> {
     // The published writer schema is closed; the published Native reader is
     // extension tolerant. Validate known shape without rejecting future fields.
     static VALIDATOR: std::sync::OnceLock<Result<jsonschema::Validator>> =
@@ -173,13 +177,14 @@ pub(super) fn project(value: Value, hash: String) -> Result<SavedEvidence> {
             }
             for (role, algorithm, key) in roles {
                 let (mut assessment, encoding) = if let Some(a) = algorithm {
-                    facts(a, key)?
+                    facts(a, key, knowledge)?
                 } else {
                     (AlgorithmAssessment::unknown(), "unknown")
                 };
                 if role == "certificate.signature_algorithm" {
                     use crate::assessment::Purpose;
-                    if matches!(assessment.identifier.as_str(), "RSA" | "EC") {
+                    if knowledge.is_none() && matches!(assessment.identifier.as_str(), "RSA" | "EC")
+                    {
                         assessment.purpose = Purpose::Signature;
                     }
                     if !matches!(assessment.purpose, Purpose::Signature | Purpose::Unknown) {
@@ -332,6 +337,7 @@ pub(super) fn project(value: Value, hash: String) -> Result<SavedEvidence> {
         reference.findings.dedup();
     }
     Ok(SavedEvidence {
+        knowledge: None,
         input,
         targets,
         scan_references,
@@ -557,15 +563,17 @@ fn related<'a>(
 fn facts(
     algorithm: &CryptoAsset,
     key: Option<&CryptoAsset>,
+    knowledge: Option<&super::knowledge::Evaluation<'_>>,
 ) -> Result<(AlgorithmAssessment, &'static str)> {
     let id = algorithm.attributes["identifier"].as_str().unwrap_or("");
     let namespace = algorithm.attributes["namespace"].as_str().unwrap_or("");
     let numeric = id.contains('.') && id.bytes().all(|b| b.is_ascii_digit() || b == b'.');
     let draft =
         id.starts_with("Kyber") || id.starts_with("Dilithium") || id == "X25519Kyber768Draft00";
-    if !((namespace == "oid" && numeric)
-        || (namespace == "draft" && draft)
-        || (namespace == "named" && !numeric && !draft))
+    if knowledge.is_none()
+        && !((namespace == "oid" && numeric)
+            || (namespace == "draft" && draft)
+            || (namespace == "named" && !numeric && !draft))
     {
         return Ok((AlgorithmAssessment::unknown(), "unknown"));
     }
@@ -603,12 +611,15 @@ fn facts(
         }
         if let Some(curve) = key.attributes["named_curve_oid"].as_str() {
             if let Some(original) = parameters.get("named_curve_oid") {
+                if knowledge.is_some() && original != curve {
+                    return Err(Error::ContradictorySavedFacts);
+                }
                 let known = ["1.2.840.10045.3.1.7", "1.3.132.0.34", "1.3.132.0.35"];
                 if known.contains(&original.as_str()) && known.contains(&curve) && original != curve
                 {
                     return Err(Error::ContradictorySavedFacts);
                 }
-                if !known.contains(&original.as_str()) {
+                if knowledge.is_none() && !known.contains(&original.as_str()) {
                     parameters.insert("parameter_interpretation".into(), "not_available".into());
                 }
             }
@@ -627,6 +638,17 @@ fn facts(
     } else {
         "unknown"
     };
+    if let Some(kb) = knowledge {
+        let assessment = kb.assess(namespace, id, &parameters);
+        if assessment
+            .classical_concerns
+            .iter()
+            .any(|c| c == "contradictory_parameters")
+        {
+            return Err(Error::ContradictorySavedFacts);
+        }
+        return Ok((assessment, encoding));
+    }
     if !super::technical::parameters_consistent(id, &parameters) {
         return Err(Error::ContradictorySavedFacts);
     }

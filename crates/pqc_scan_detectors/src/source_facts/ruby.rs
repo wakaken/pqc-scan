@@ -10,6 +10,53 @@ const ID: &str = "API_RUBY_OPENSSL_CIPHER";
 type Variables<'a> = HashMap<(usize, bool, usize, String), Vec<Node<'a>>>;
 type Methods<'a> = HashMap<(usize, bool, String), Vec<Node<'a>>>;
 
+fn cipher_class(ctx: &Context<'_, '_>, name: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        ctx.knowledge_values(&format!(
+            "source.ruby.class:{}",
+            name.trim_start_matches("::")
+        ))
+        .is_some()
+    } else {
+        matches!(name, "OpenSSL::Cipher" | "::OpenSSL::Cipher")
+    }
+}
+fn shadows_namespace(ctx: &Context<'_, '_>, name: &str) -> bool {
+    let root = name
+        .trim_start_matches("::")
+        .split("::")
+        .next()
+        .unwrap_or("");
+    if ctx.knowledge.is_some() {
+        ctx.knowledge_values(&format!("source.ruby.namespace:{root}"))
+            .is_some()
+    } else {
+        root == "OpenSSL"
+    }
+}
+fn cipher_constructor(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
+    let (Some(receiver), Some(method)) = (
+        node.child_by_field_name("receiver"),
+        node.child_by_field_name("method"),
+    ) else {
+        return false;
+    };
+    let class = ctx.source(receiver);
+    if !cipher_class(ctx, class) {
+        return false;
+    }
+    if ctx.knowledge.is_some() {
+        ctx.knowledge_values(&format!(
+            "source.ruby.constructor:{}:{}",
+            class.trim_start_matches("::"),
+            ctx.source(method)
+        ))
+        .is_some()
+    } else {
+        ctx.source(method) == "new"
+    }
+}
+
 fn owners(node: Node<'_>) -> (usize, usize, bool) {
     let mut parent = node.parent();
     let (mut method, mut singleton) = (0, false);
@@ -79,21 +126,32 @@ impl<'a> Resolver<'a, '_, '_> {
         self.remaining -= 1;
         if let Some(value) = literal(self.ctx.text, node) {
             // Interpolated Ruby strings are not literal algorithm selections.
-            if matches!(
-                value,
-                "aes-128-gcm"
-                    | "aes-192-gcm"
-                    | "aes-256-gcm"
-                    | "aes-128-cbc"
-                    | "aes-192-cbc"
-                    | "aes-256-cbc"
-                    | "AES-128-GCM"
-                    | "AES-192-GCM"
-                    | "AES-256-GCM"
-                    | "AES-128-CBC"
-                    | "AES-192-CBC"
-                    | "AES-256-CBC"
-            ) {
+            let allowed = if self.ctx.knowledge.is_some() {
+                self.ctx
+                    .knowledge_values(&format!("source.recognized:{value}"))
+                    .is_some_and(|values| {
+                        values
+                            .get("selector.ruby_cipher")
+                            .is_some_and(|v| v == "true")
+                    })
+            } else {
+                matches!(
+                    value,
+                    "aes-128-gcm"
+                        | "aes-192-gcm"
+                        | "aes-256-gcm"
+                        | "aes-128-cbc"
+                        | "aes-192-cbc"
+                        | "aes-256-cbc"
+                        | "AES-128-GCM"
+                        | "AES-192-GCM"
+                        | "AES-256-GCM"
+                        | "AES-128-CBC"
+                        | "AES-192-CBC"
+                        | "AES-256-CBC"
+                )
+            };
+            if allowed {
                 out.push(value.to_owned());
             }
             return;
@@ -325,7 +383,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                     node.child_by_field_name("right"),
                 ) {
                     let name = ctx.source(left);
-                    if name == "OpenSSL" || name.starts_with("OpenSSL::") {
+                    if shadows_namespace(ctx, name) {
                         shadowed = true;
                     }
                     if left.kind() == "constant" && method == 0 && !singleton {
@@ -347,7 +405,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                         {
                             if name.starts_with(char::is_uppercase) {
                                 resolver.changed_constants.insert(name.to_owned());
-                                if name == "OpenSSL" {
+                                if shadows_namespace(ctx, name) {
                                     shadowed = true;
                                 }
                             }
@@ -392,7 +450,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
             "class" | "module" => {
                 if node
                     .child_by_field_name("name")
-                    .is_some_and(|n| matches!(ctx.source(n), "OpenSSL" | "OpenSSL::Cipher"))
+                    .is_some_and(|n| shadows_namespace(ctx, ctx.source(n)))
                 {
                     shadowed = true;
                 }
@@ -424,28 +482,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 .is_some_and(|n| n.id() == node.id());
         let constructor = parent.kind() == "argument_list"
             && parent.named_child_count() == 1
-            && parent.parent().is_some_and(|call| {
-                call.kind() == "call"
-                    && call.child_by_field_name("receiver").is_some_and(|n| {
-                        matches!(ctx.source(n), "OpenSSL::Cipher" | "::OpenSSL::Cipher")
-                    })
-                    && call
-                        .child_by_field_name("method")
-                        .is_some_and(|n| ctx.source(n) == "new")
-            });
+            && parent
+                .parent()
+                .is_some_and(|call| call.kind() == "call" && cipher_constructor(ctx, call));
         if !definition && !constructor {
             resolver.changed_constants.insert(name.to_owned());
         }
     }
     for &node in &ctx.nodes {
-        if node.kind() != "call"
-            || node
-                .child_by_field_name("receiver")
-                .is_none_or(|n| !matches!(ctx.source(n), "OpenSSL::Cipher" | "::OpenSSL::Cipher"))
-            || node
-                .child_by_field_name("method")
-                .is_none_or(|n| ctx.source(n) != "new")
-        {
+        if node.kind() != "call" || !cipher_constructor(ctx, node) {
             continue;
         }
         let Some(args) = node.child_by_field_name("arguments") else {

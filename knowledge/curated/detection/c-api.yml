@@ -1,0 +1,2803 @@
+[
+  {
+    "id": "det:c-api-botan-pk_signer",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-botan-pubkey-current",
+        "locator": "Exact function/constructor or macro Botan::PK_Signer; retained header line 189",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:Botan::PK_Signer",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-botan-pk_verifier",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-botan-pubkey-current",
+        "locator": "Exact function/constructor or macro Botan::PK_Verifier; retained header line 316",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:Botan::PK_Verifier",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dh_compute_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dh-header",
+        "locator": "Exact function prototype DH_compute_key; retained header line 235",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DH_compute_key",
+      "target_ref": "alg:dh",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dh_generate_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dh-header",
+        "locator": "Exact function prototype DH_generate_key; retained header line 234",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DH_generate_key",
+      "target_ref": "alg:dh",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dh_generate_parameters_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dh-header",
+        "locator": "Exact function prototype DH_generate_parameters_ex; retained header line 223",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DH_generate_parameters_ex",
+      "target_ref": "alg:dh",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dh_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dh-header",
+        "locator": "Exact function prototype DH_new; retained header line 210",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DH_new",
+      "target_ref": "alg:dh",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dsa_generate_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dsa-header",
+        "locator": "Exact function prototype DSA_generate_key; retained header line 179",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DSA_generate_key",
+      "target_ref": "alg:dsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dsa_generate_parameters_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dsa-header",
+        "locator": "Exact function prototype DSA_generate_parameters_ex; retained header line 172",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DSA_generate_parameters_ex",
+      "target_ref": "alg:dsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dsa_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dsa-header",
+        "locator": "Exact function prototype DSA_new; retained header line 130",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DSA_new",
+      "target_ref": "alg:dsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dsa_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dsa-header",
+        "locator": "Exact function prototype DSA_sign; retained header line 141",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DSA_sign",
+      "target_ref": "alg:dsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-dsa_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-dsa-header",
+        "locator": "Exact function prototype DSA_verify; retained header line 144",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:DSA_verify",
+      "target_ref": "alg:dsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ecdh_compute_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype ECDH_compute_key; retained header line 1315",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:ECDH_compute_key",
+      "target_ref": "alg:ecdh",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ecdsa_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype ECDSA_sign; retained header line 1433",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:ECDSA_sign",
+      "target_ref": "alg:ec",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ecdsa_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype ECDSA_verify; retained header line 1466",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:ECDSA_verify",
+      "target_ref": "alg:ec",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ec_key_generate_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype EC_KEY_generate_key; retained header line 1120",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EC_KEY_generate_key",
+      "target_ref": "alg:ec",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ec_key_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype EC_KEY_new; retained header line 987",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EC_KEY_new",
+      "target_ref": "alg:ec",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ec_key_new_by_curve_name",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype EC_KEY_new_by_curve_name; retained header line 1017",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EC_KEY_new_by_curve_name",
+      "target_ref": "alg:ec",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_digestsigninit",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "digest_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_DigestSignInit; retained header line 877",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_DigestSignInit",
+      "target_ref": null,
+      "values": {
+        "role": "digest_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_digestsigninit_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "digest_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_DigestSignInit_ex; retained header line 873",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_DigestSignInit_ex",
+      "target_ref": null,
+      "values": {
+        "role": "digest_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_digestverifyinit",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "digest_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_DigestVerifyInit; retained header line 888",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_DigestVerifyInit",
+      "target_ref": null,
+      "values": {
+        "role": "digest_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_digestverifyinit_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "digest_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_DigestVerifyInit_ex; retained header line 884",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_DigestVerifyInit_ex",
+      "target_ref": null,
+      "values": {
+        "role": "digest_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_ctx_dup",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_CTX_dup; retained header line 1872",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_CTX_dup",
+      "target_ref": null,
+      "values": {
+        "role": "context_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_ctx_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_CTX_new; retained header line 1865",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_CTX_new",
+      "target_ref": null,
+      "values": {
+        "role": "context_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_ctx_new_from_name",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_CTX_new_from_name; retained header line 1867",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_CTX_new_from_name",
+      "target_ref": null,
+      "values": {
+        "role": "context_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_ctx_new_from_pkey",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_CTX_new_from_pkey; retained header line 1870",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_CTX_new_from_pkey",
+      "target_ref": null,
+      "values": {
+        "role": "context_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_ctx_new_id",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_CTX_new_id; retained header line 1866",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_CTX_new_id",
+      "target_ref": null,
+      "values": {
+        "role": "context_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_decapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_decapsulate; retained header line 2050",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_decapsulate",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_decapsulate_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_decapsulate_init; retained header line 2047",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_decapsulate_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_decrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_decrypt; retained header line 2030",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_decrypt",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_decrypt_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_decrypt_init; retained header line 2028",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_decrypt_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_derive",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_derive; retained header line 2039",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_derive",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_derive_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_derive_init; retained header line 2034",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_derive_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_encapsulate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_encapsulate; retained header line 2044",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_encapsulate",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_encapsulate_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_encapsulate_init; retained header line 2041",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_encapsulate_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_encrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_encrypt; retained header line 2025",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_encrypt",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_encrypt_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_encrypt_init; retained header line 2023",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_encrypt_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_generate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_generate; retained header line 2098",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_generate",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_keygen",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_keygen; retained header line 2097",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_keygen",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_keygen_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_keygen_init; retained header line 2096",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_keygen_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_new_raw_private_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "raw_key_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_new_raw_private_key; retained header line 1906",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_new_raw_private_key",
+      "target_ref": null,
+      "values": {
+        "role": "raw_key_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_new_raw_private_key_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "raw_key_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_new_raw_private_key_ex; retained header line 1902",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_new_raw_private_key_ex",
+      "target_ref": null,
+      "values": {
+        "role": "raw_key_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_new_raw_public_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "raw_key_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_new_raw_public_key; retained header line 1912",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_new_raw_public_key",
+      "target_ref": null,
+      "values": {
+        "role": "raw_key_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_new_raw_public_key_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "raw_key_constructor",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_new_raw_public_key_ex; retained header line 1909",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_new_raw_public_key_ex",
+      "target_ref": null,
+      "values": {
+        "role": "raw_key_constructor"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_paramgen",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_paramgen; retained header line 2095",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_paramgen",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_paramgen_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_paramgen_init; retained header line 2094",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_paramgen_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_sign; retained header line 1993",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_sign",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_sign_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_sign_init; retained header line 1989",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_sign_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_verify; retained header line 2006",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_verify",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_pkey_verify_init",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "context_operation",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_PKEY_verify_init; retained header line 2002",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_PKEY_verify_init",
+      "target_ref": null,
+      "values": {
+        "role": "context_operation"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-evp_set_default_properties",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "configuration",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "Exact function prototype EVP_set_default_properties; retained header line 119",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:EVP_set_default_properties",
+      "target_ref": null,
+      "values": {
+        "role": "configuration",
+        "configuration_kind": "property"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_kem_decaps",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-kem-current",
+        "locator": "Exact function/constructor or macro OQS_KEM_decaps; retained header line 367",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_KEM_decaps",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_kem_encaps",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-kem-current",
+        "locator": "Exact function/constructor or macro OQS_KEM_encaps; retained header line 346",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_KEM_encaps",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_kem_keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-kem-current",
+        "locator": "Exact function/constructor or macro OQS_KEM_keypair; retained header line 303",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_KEM_keypair",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_kem_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-kem-current",
+        "locator": "Exact function/constructor or macro OQS_KEM_new; retained header line 270",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_KEM_new",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_sig_keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-sig-current",
+        "locator": "Exact function/constructor or macro OQS_SIG_keypair; retained header line 799",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_SIG_keypair",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_sig_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-sig-current",
+        "locator": "Exact function/constructor or macro OQS_SIG_new; retained header line 785",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_SIG_new",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_sig_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-sig-current",
+        "locator": "Exact function/constructor or macro OQS_SIG_sign; retained header line 822",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_SIG_sign",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs_sig_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-sig-current",
+        "locator": "Exact function/constructor or macro OQS_SIG_verify; retained header line 867",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OQS_SIG_verify",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ossl_provider_load",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "configuration",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-provider-header",
+        "locator": "Exact function/constructor or macro OSSL_PROVIDER_load; retained header line 25",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OSSL_PROVIDER_load",
+      "target_ref": null,
+      "values": {
+        "role": "configuration",
+        "configuration_kind": "provider"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ossl_provider_load_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "configuration",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-provider-header",
+        "locator": "Exact function/constructor or macro OSSL_PROVIDER_load_ex; retained header line 26",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:OSSL_PROVIDER_load_ex",
+      "target_ref": null,
+      "values": {
+        "role": "configuration",
+        "configuration_kind": "provider"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_generate_key_ex",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_generate_key_ex; retained header line 271",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_generate_key_ex",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_new; retained header line 212",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_new",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_private_decrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_private_decrypt; retained header line 302",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_private_decrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_private_encrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_private_encrypt; retained header line 296",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_private_encrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_public_decrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_public_decrypt; retained header line 299",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_public_decrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_public_encrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_public_encrypt; retained header line 293",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_public_encrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_sign; retained header line 359",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_sign",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-rsa_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-rsa-header",
+        "locator": "Exact function prototype RSA_verify; retained header line 362",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:RSA_verify",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ssl_ctx_set1_groups_list",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "configuration",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ssl-header",
+        "locator": "Exact function/constructor or macro SSL_CTX_set1_groups_list; retained header line 1448",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:SSL_CTX_set1_groups_list",
+      "target_ref": null,
+      "values": {
+        "role": "configuration",
+        "configuration_kind": "tls_group"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-ssl_set1_groups_list",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "configuration",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ssl-header",
+        "locator": "Exact function/constructor or macro SSL_set1_groups_list; retained header line 1455",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:SSL_set1_groups_list",
+      "target_ref": null,
+      "values": {
+        "role": "configuration",
+        "configuration_kind": "tls_group"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-x509_verify_cert",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-x509-verify-header",
+        "locator": "Exact function/constructor or macro X509_verify_cert; retained header line 140",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:X509_verify_cert",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs-keyencapsulation",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-cpp-current",
+        "locator": "Exact function/constructor or macro oqs::KeyEncapsulation; retained header line 225",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:oqs::KeyEncapsulation",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-oqs-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "known",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-liboqs-cpp-current",
+        "locator": "Exact function/constructor or macro oqs::Signature; retained header line 561",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:oqs::Signature",
+      "target_ref": null,
+      "values": {
+        "role": "registered_legacy_api"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-secp256k1_ecdsa_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-secp256k1-current",
+        "locator": "Exact function/constructor or macro secp256k1_ecdsa_sign; retained header line 708",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:secp256k1_ecdsa_sign",
+      "target_ref": "alg:ecdsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-secp256k1_ecdsa_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-secp256k1-current",
+        "locator": "Exact function/constructor or macro secp256k1_ecdsa_verify; retained header line 627",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:secp256k1_ecdsa_verify",
+      "target_ref": "alg:ecdsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-wc_makersakey",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_MakeRsaKey; retained header line 524",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:wc_MakeRsaKey",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-wc_rsaprivatedecrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_RsaPrivateDecrypt; retained header line 367",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:wc_RsaPrivateDecrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-wc_rsapublicencrypt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_RsaPublicEncrypt; retained header line 361",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:wc_RsaPublicEncrypt",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-wc_rsassl_sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_RsaSSL_Sign; retained header line 371",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:wc_RsaSSL_Sign",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-api-wc_rsassl_verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_RsaSSL_Verify; retained header line 386",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.api:wc_RsaSSL_Verify",
+      "target_ref": "alg:rsa",
+      "values": {
+        "role": "low_level"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-kem-generate-keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:kem:generate_keypair",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-kem-encap-secret",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:kem:encap_secret",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-kem-decap-secret",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:kem:decap_secret",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-signature-generate-keypair",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:signature:generate_keypair",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-signature-sign",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:signature:sign",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:cpp-signature-verify",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "cpp_operation_allowed",
+        "scope": "Baseline C++ object-role/operation membership only; official API verification pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "cpp",
+      "key": "source.cpp.operation:signature:verify",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  }
+]

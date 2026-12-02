@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pqc-scan.example/schemas/knowledge-v1.schema.json",
+  "title": "Cryptographic knowledge execution receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data_version": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "upstream_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "upstream_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ]
+          }
+        }
+      },
+      "required": [
+        "data_version",
+        "schema_version",
+        "sha256",
+        "upstream_commit",
+        "upstream_files"
+      ]
+    },
+    "rules": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "basis": {
+              "const": "sorted_deserialized_rule_definitions_json"
+            }
+          },
+          "required": [
+            "sha256",
+            "basis"
+          ]
+        }
+      ]
+    },
+    "evaluation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": {
+              "const": 2
+            },
+            "catalog_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+              "maxLength": 64
+            },
+            "profile": {
+              "type": "object"
+            },
+            "reference_date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          },
+          "required": [
+            "schema_version",
+            "catalog_version",
+            "profile",
+            "reference_date"
+          ]
+        }
+      ]
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "meaning": {
+          "const": "consulted_records_including_condition_checks_not_only_applied_assertions"
+        },
+        "coverage": {
+          "enum": [
+            "explicit_knowledge_observation_and_assessment_paths_and_matching_finding_rules",
+            "saved_observation_projection_and_migration_decisions"
+          ]
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "source_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "source_ids"
+            ]
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "publisher": {
+                "type": "string"
+              },
+              "document": {
+                "type": "string"
+              },
+              "edition": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authority": {
+                "enum": [
+                  "primary",
+                  "local_policy",
+                  "implementation_evidence",
+                  "synthetic_fixture"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "publisher",
+              "document",
+              "edition",
+              "uri",
+              "sha256",
+              "authority"
+            ]
+          }
+        }
+      },
+      "required": [
+        "meaning",
+        "coverage",
+        "records",
+        "sources"
+      ]
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hash_basis": {
+          "const": "published_bytes_captured_at_write_time_excludes_this_receipt"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[^/\\\\]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sha256",
+              "bytes"
+            ]
+          }
+        }
+      },
+      "required": [
+        "hash_basis",
+        "files"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "knowledge",
+    "rules",
+    "evaluation",
+    "trace",
+    "artifacts"
+  ]
+}

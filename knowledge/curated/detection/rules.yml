@@ -1,0 +1,4892 @@
+[
+  {
+    "id": "det:rule-c_family_crypto_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c_family",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "C_FAMILY_CRYPTO_API",
+      "target_ref": null,
+      "values": {
+        "file": "c_family.yml",
+        "ordinal": "0",
+        "handler": "CFamilyClassical"
+      },
+      "rule": {
+        "id": "C_FAMILY_CRYPTO_API",
+        "kind": "tree_sitter",
+        "scope": "c,cpp",
+        "pattern": "\\b(?:RSA_[A-Za-z_]+|DSA_[A-Za-z_]+|DH_[A-Za-z_]+|EC_KEY_[A-Za-z_]+|ECDSA_[A-Za-z_]+|ECDH_[A-Za-z_]+|EVP_[A-Za-z_]+|OSSL_PROVIDER_load|SSL(?:_CTX)?_set1_groups_list|OQS_(?:KEM|SIG)_new)\\b"
+      },
+      "message_ref": "action:rule-c-family-crypto-api-en"
+    }
+  },
+  {
+    "id": "det:rule-c_family_pqc_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c_family",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "C_FAMILY_PQC_API",
+      "target_ref": null,
+      "values": {
+        "file": "c_family.yml",
+        "ordinal": "1",
+        "handler": "CFamilyPqc"
+      },
+      "rule": {
+        "id": "C_FAMILY_PQC_API",
+        "kind": "tree_sitter",
+        "scope": "c,cpp",
+        "pattern": "\\b(?:OQS_(?:KEM|SIG)_[A-Za-z_]+|oqs::(?:KeyEncapsulation|Signature)|EVP_PKEY_[A-Za-z_]+)\\b"
+      },
+      "message_ref": "action:rule-c-family-pqc-api-en"
+    }
+  },
+  {
+    "id": "det:rule-c_family_tls_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c_family",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "C_FAMILY_TLS_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "c_family.yml",
+        "ordinal": "2",
+        "handler": "CFamilyTls"
+      },
+      "rule": {
+        "id": "C_FAMILY_TLS_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "c,cpp",
+        "pattern": "(?:openssl/(?:evp|rsa|dsa|dh|ec|ssl|provider)\\.h|oqs/oqs\\.h|oqs_cpp\\.hpp)"
+      },
+      "message_ref": "action:rule-c-family-tls-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_rsa_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_RSA_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "3"
+      },
+      "rule": {
+        "id": "CERT_RSA_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.(?:4|5|10|11|12|13|14)$"
+      },
+      "message_ref": "action:rule-cert-rsa-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_sha1_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_SHA1_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "4"
+      },
+      "rule": {
+        "id": "CERT_SHA1_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^(?:1\\.2\\.840\\.113549\\.1\\.1\\.5|1\\.2\\.840\\.10040\\.4\\.3|1\\.2\\.840\\.10045\\.4\\.1)$"
+      },
+      "message_ref": "action:rule-cert-sha1-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_rsa_1024",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 22",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_RSA_1024",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "5"
+      },
+      "rule": {
+        "id": "CERT_RSA_1024",
+        "kind": "certificate",
+        "scope": "rsa_modulus_bits",
+        "pattern": "^1024$"
+      },
+      "message_ref": "action:rule-cert-rsa-1024-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_rsa_2048",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 33",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_RSA_2048",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "6"
+      },
+      "rule": {
+        "id": "CERT_RSA_2048",
+        "kind": "certificate",
+        "scope": "rsa_modulus_bits",
+        "pattern": "^2048$"
+      },
+      "message_ref": "action:rule-cert-rsa-2048-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_rsa_3072",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 44",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_RSA_3072",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "7"
+      },
+      "rule": {
+        "id": "CERT_RSA_3072",
+        "kind": "certificate",
+        "scope": "rsa_modulus_bits",
+        "pattern": "^3072$"
+      },
+      "message_ref": "action:rule-cert-rsa-3072-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_ecdsa_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 54",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_ECDSA_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "8"
+      },
+      "rule": {
+        "id": "CERT_ECDSA_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^1\\.2\\.840\\.10045\\.(?:4\\.1|4\\.3\\.[1-4])$"
+      },
+      "message_ref": "action:rule-cert-ecdsa-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_dsa_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 64",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_DSA_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "9"
+      },
+      "rule": {
+        "id": "CERT_DSA_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^(?:1\\.2\\.840\\.10040\\.4\\.3|2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.[12])$"
+      },
+      "message_ref": "action:rule-cert-dsa-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_md5_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 75",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_MD5_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "10"
+      },
+      "rule": {
+        "id": "CERT_MD5_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.4$"
+      },
+      "message_ref": "action:rule-cert-md5-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_p12_container",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 85",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_P12_CONTAINER",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "11"
+      },
+      "rule": {
+        "id": "CERT_P12_CONTAINER",
+        "kind": "certificate",
+        "scope": "certificate",
+        "pattern": "(?i)\\.(p12|pfx)$"
+      },
+      "message_ref": "action:rule-cert-p12-container-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_pem_container",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 95",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_PEM_CONTAINER",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "12"
+      },
+      "rule": {
+        "id": "CERT_PEM_CONTAINER",
+        "kind": "certificate",
+        "scope": "certificate",
+        "pattern": "(?i)\\.(pem|crt|cer|der)$"
+      },
+      "message_ref": "action:rule-cert-pem-container-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_expiry_2026_or_before",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 105",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_EXPIRY_2026_OR_BEFORE",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "13"
+      },
+      "rule": {
+        "id": "CERT_EXPIRY_2026_OR_BEFORE",
+        "kind": "certificate",
+        "scope": "legacy_not_after_2026",
+        "pattern": "^before_2027$"
+      },
+      "message_ref": "action:rule-cert-expiry-2026-or-before-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_oid_rsa_pss",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 115",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_OID_RSA_PSS",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "14"
+      },
+      "rule": {
+        "id": "CERT_OID_RSA_PSS",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^1\\.2\\.840\\.113549\\.1\\.1\\.10$"
+      },
+      "message_ref": "action:rule-cert-oid-rsa-pss-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_expired",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 126",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_EXPIRED",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "15"
+      },
+      "rule": {
+        "id": "CERT_EXPIRED",
+        "kind": "certificate",
+        "scope": "certificate_validity",
+        "pattern": "^expired$"
+      },
+      "message_ref": "action:rule-cert-expired-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_not_yet_valid",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-cert",
+        "locator": "Line 137",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_NOT_YET_VALID",
+      "target_ref": null,
+      "values": {
+        "file": "cert.yml",
+        "ordinal": "16"
+      },
+      "rule": {
+        "id": "CERT_NOT_YET_VALID",
+        "kind": "certificate",
+        "scope": "certificate_validity",
+        "pattern": "^not_yet_valid$"
+      },
+      "message_ref": "action:rule-cert-not-yet-valid-en"
+    }
+  },
+  {
+    "id": "det:rule-api_rsa_keypair_generator",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_RSA_KEYPAIR_GENERATOR",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "17"
+      },
+      "rule": {
+        "id": "API_RSA_KEYPAIR_GENERATOR",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "KeyPairGenerator\\.getInstance\\(\\s*\"RSA\""
+      },
+      "message_ref": "action:rule-api-rsa-keypair-generator-en"
+    }
+  },
+  {
+    "id": "det:rule-api_signature_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_SIGNATURE_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "18"
+      },
+      "rule": {
+        "id": "API_SIGNATURE_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "Signature\\.getInstance\\(\\s*\"SHA(1|224|256|384|512)withRSA\""
+      },
+      "message_ref": "action:rule-api-signature-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-api_cipher_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_CIPHER_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "19"
+      },
+      "rule": {
+        "id": "API_CIPHER_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "Cipher\\.getInstance\\(\\s*\"RSA"
+      },
+      "message_ref": "action:rule-api-cipher-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-api_openssl_rsa_new",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 34",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_OPENSSL_RSA_NEW",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "20"
+      },
+      "rule": {
+        "id": "API_OPENSSL_RSA_NEW",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bRSA_new\\b|\\bRSA_generate_key_ex\\b"
+      },
+      "message_ref": "action:rule-api-openssl-rsa-new-en"
+    }
+  },
+  {
+    "id": "det:rule-api_evp_pkey_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 45",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_EVP_PKEY_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "21"
+      },
+      "rule": {
+        "id": "API_EVP_PKEY_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "EVP_PKEY_(RSA|set1_RSA)"
+      },
+      "message_ref": "action:rule-api-evp-pkey-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-api_go_crypto_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 56",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_GO_CRYPTO_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "22"
+      },
+      "rule": {
+        "id": "API_GO_CRYPTO_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bcrypto/rsa\\b"
+      },
+      "message_ref": "action:rule-api-go-crypto-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-api_node_crypto_sign_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 67",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "API_NODE_CRYPTO_SIGN_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "23",
+        "handler": "NodeRsaSign"
+      },
+      "rule": {
+        "id": "API_NODE_CRYPTO_SIGN_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "create(Sign|Verify)\\(\\s*['\"]RSA"
+      },
+      "message_ref": "action:rule-api-node-crypto-sign-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-api_py_rsa_module",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 78",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_PY_RSA_MODULE",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "24"
+      },
+      "rule": {
+        "id": "API_PY_RSA_MODULE",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "from\\s+Crypto\\.PublicKey\\s+import\\s+RSA|cryptography\\.hazmat\\.primitives\\.asymmetric\\.rsa"
+      },
+      "message_ref": "action:rule-api-py-rsa-module-en"
+    }
+  },
+  {
+    "id": "det:rule-api_jose_rsa_alg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 89",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_JOSE_RSA_ALG",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "25"
+      },
+      "rule": {
+        "id": "API_JOSE_RSA_ALG",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\b(RS256|RS384|RS512|PS256|PS384|PS512)\\b"
+      },
+      "message_ref": "action:rule-api-jose-rsa-alg-en"
+    }
+  },
+  {
+    "id": "det:rule-api_bc_rsa_engine",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 100",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "API_BC_RSA_ENGINE",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "26"
+      },
+      "rule": {
+        "id": "API_BC_RSA_ENGINE",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bRSAEngine\\b|\\bRSABlindedEngine\\b"
+      },
+      "message_ref": "action:rule-api-bc-rsa-engine-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_pycryptodome",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 111",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_PYCRYPTODOME",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "27"
+      },
+      "rule": {
+        "id": "DEP_PYCRYPTODOME",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bpycryptodome\\b"
+      },
+      "message_ref": "action:rule-dep-pycryptodome-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_pyca_cryptography",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 122",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_PYCA_CRYPTOGRAPHY",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "28"
+      },
+      "rule": {
+        "id": "DEP_PYCA_CRYPTOGRAPHY",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)^\\s*cryptography(==|>=|<=|~=|\\s|$)"
+      },
+      "message_ref": "action:rule-dep-pyca-cryptography-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_go_jose",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 133",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_GO_JOSE",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "29"
+      },
+      "rule": {
+        "id": "DEP_GO_JOSE",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bgo-jose\\b|gopkg\\.in/square/go-jose"
+      },
+      "message_ref": "action:rule-dep-go-jose-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_java_bouncycastle",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 144",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_JAVA_BOUNCYCASTLE",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "30"
+      },
+      "rule": {
+        "id": "DEP_JAVA_BOUNCYCASTLE",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)org\\.bouncycastle|bcpkix|bcprov"
+      },
+      "message_ref": "action:rule-dep-java-bouncycastle-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_rust_openssl",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 155",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_RUST_OPENSSL",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "31"
+      },
+      "rule": {
+        "id": "DEP_RUST_OPENSSL",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)pkg:cargo/[^\\s]*(openssl(-sys)?|rustls)"
+      },
+      "message_ref": "action:rule-dep-rust-openssl-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_rust_rsa_crate",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 166",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_RUST_RSA_CRATE",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "32"
+      },
+      "rule": {
+        "id": "DEP_RUST_RSA_CRATE",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)(?:^|\\s)pkg:cargo/(?:rsa|jsonwebtoken)(?:@[^\\s/?#]+)?\\z"
+      },
+      "message_ref": "action:rule-dep-rust-rsa-crate-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_ruby_openssl",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 177",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_RUBY_OPENSSL",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "33"
+      },
+      "rule": {
+        "id": "DEP_RUBY_OPENSSL",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)pkg:gem/[^\\s]*openssl"
+      },
+      "message_ref": "action:rule-dep-ruby-openssl-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_ruby_jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 188",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_RUBY_JWT",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "34"
+      },
+      "rule": {
+        "id": "DEP_RUBY_JWT",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)pkg:gem/[^\\s]*jwt"
+      },
+      "message_ref": "action:rule-dep-ruby-jwt-en"
+    }
+  },
+  {
+    "id": "det:rule-api_ruby_openssl_cipher",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 199",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "API_RUBY_OPENSSL_CIPHER",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "35",
+        "handler": "RubyCipher"
+      },
+      "rule": {
+        "id": "API_RUBY_OPENSSL_CIPHER",
+        "kind": "tree_sitter",
+        "scope": "ruby",
+        "pattern": "OpenSSL::Cipher\\.new"
+      },
+      "message_ref": "action:rule-api-ruby-openssl-cipher-en"
+    }
+  },
+  {
+    "id": "det:rule-api_rust_openssl_tls",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-crypto_api",
+        "locator": "Line 210",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "API_RUST_OPENSSL_TLS",
+      "target_ref": null,
+      "values": {
+        "file": "crypto_api.yml",
+        "ordinal": "36",
+        "handler": "RustTls"
+      },
+      "rule": {
+        "id": "API_RUST_OPENSSL_TLS",
+        "kind": "tree_sitter",
+        "scope": "rust",
+        "pattern": "(?:SslConnector|SslAcceptor|SslContext|SslMethod)::(?:builder|new|mozilla_intermediate|mozilla_modern|tls|tls_client|tls_server)"
+      },
+      "message_ref": "action:rule-api-rust-openssl-tls-en"
+    }
+  },
+  {
+    "id": "det:rule-csharp_crypto_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-csharp",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "CSHARP_CRYPTO_API",
+      "target_ref": null,
+      "values": {
+        "file": "csharp.yml",
+        "ordinal": "37",
+        "handler": "CSharpClassical"
+      },
+      "rule": {
+        "id": "CSHARP_CRYPTO_API",
+        "kind": "tree_sitter",
+        "scope": "csharp",
+        "pattern": "\\b(?:System\\.Security\\.Cryptography\\.(?:RSA|DSA|ECDsa|ECDiffieHellman)[A-Za-z]*|Org\\.BouncyCastle\\.Crypto\\.(?:Generators|Engines|Signers|Agreement)\\.[A-Za-z]+)"
+      },
+      "message_ref": "action:rule-csharp-crypto-api-en"
+    }
+  },
+  {
+    "id": "det:rule-csharp_pqc_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-csharp",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "CSHARP_PQC_API",
+      "target_ref": null,
+      "values": {
+        "file": "csharp.yml",
+        "ordinal": "38",
+        "handler": "CSharpPqc"
+      },
+      "rule": {
+        "id": "CSHARP_PQC_API",
+        "kind": "tree_sitter",
+        "scope": "csharp",
+        "pattern": "\\b(?:System\\.Security\\.Cryptography\\.(?:MLKem|MLDsa|SlhDsa|CompositeMLKem|CompositeMLDsa|Hpke)[A-Za-z0-9_]*|Org\\.BouncyCastle\\.Crypto\\.(?:Parameters|Generators|Kems|Signers)\\.(?:MLKem|MLDsa|SlhDsa)[A-Za-z0-9_]*)"
+      },
+      "message_ref": "action:rule-csharp-pqc-api-en"
+    }
+  },
+  {
+    "id": "det:rule-csharp_crypto_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-csharp",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "CSHARP_CRYPTO_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "csharp.yml",
+        "ordinal": "39",
+        "handler": "CSharpReference"
+      },
+      "rule": {
+        "id": "CSHARP_CRYPTO_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "csharp",
+        "pattern": "\\b(?:dotnetOQS|OpenForge\\.Cryptography\\.LibOqs|Org\\.BouncyCastle\\.Tls)(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b"
+      },
+      "message_ref": "action:rule-csharp-crypto-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_rs256",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_RS256",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "40"
+      },
+      "rule": {
+        "id": "JWT_RS256",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bRS256\\b"
+      },
+      "message_ref": "action:rule-jwt-rs256-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_rs384",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 11",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_RS384",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "41"
+      },
+      "rule": {
+        "id": "JWT_RS384",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bRS384\\b"
+      },
+      "message_ref": "action:rule-jwt-rs384-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_rs512",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 21",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_RS512",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "42"
+      },
+      "rule": {
+        "id": "JWT_RS512",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bRS512\\b"
+      },
+      "message_ref": "action:rule-jwt-rs512-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_ps256",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 31",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_PS256",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "43"
+      },
+      "rule": {
+        "id": "JWT_PS256",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bPS256\\b"
+      },
+      "message_ref": "action:rule-jwt-ps256-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_ps384",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 41",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_PS384",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "44"
+      },
+      "rule": {
+        "id": "JWT_PS384",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bPS384\\b"
+      },
+      "message_ref": "action:rule-jwt-ps384-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_ps512",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 51",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_PS512",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "45"
+      },
+      "rule": {
+        "id": "JWT_PS512",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bPS512\\b"
+      },
+      "message_ref": "action:rule-jwt-ps512-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_es256",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 61",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_ES256",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "46"
+      },
+      "rule": {
+        "id": "JWT_ES256",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bES256\\b"
+      },
+      "message_ref": "action:rule-jwt-es256-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_lib_jsonwebtoken",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 71",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_LIB_JSONWEBTOKEN",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "47"
+      },
+      "rule": {
+        "id": "JWT_LIB_JSONWEBTOKEN",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bjsonwebtoken\\b"
+      },
+      "message_ref": "action:rule-jwt-lib-jsonwebtoken-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_lib_jose",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 82",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_LIB_JOSE",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "48"
+      },
+      "rule": {
+        "id": "JWT_LIB_JOSE",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bjose\\b"
+      },
+      "message_ref": "action:rule-jwt-lib-jose-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_kid_header",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 93",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_KID_HEADER",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "49"
+      },
+      "rule": {
+        "id": "JWT_KID_HEADER",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\"kid\"\\s*:"
+      },
+      "message_ref": "action:rule-jwt-kid-header-en"
+    }
+  },
+  {
+    "id": "det:rule-jwk_rsa_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 103",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWK_RSA_KEY",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "50"
+      },
+      "rule": {
+        "id": "JWK_RSA_KEY",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\"kty\"\\s*:\\s*\"RSA\""
+      },
+      "message_ref": "action:rule-jwk-rsa-key-en"
+    }
+  },
+  {
+    "id": "det:rule-jwt_signing_method_rs",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 113",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JWT_SIGNING_METHOD_RS",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "51"
+      },
+      "rule": {
+        "id": "JWT_SIGNING_METHOD_RS",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "SigningMethodRS(256|384|512)"
+      },
+      "message_ref": "action:rule-jwt-signing-method-rs-en"
+    }
+  },
+  {
+    "id": "det:rule-oidc_id_token_sigalg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-jwt",
+        "locator": "Line 123",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "OIDC_ID_TOKEN_SIGALG",
+      "target_ref": null,
+      "values": {
+        "file": "jwt.yml",
+        "ordinal": "52"
+      },
+      "rule": {
+        "id": "OIDC_ID_TOKEN_SIGALG",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "id_token_signed_response_alg"
+      },
+      "message_ref": "action:rule-oidc-id-token-sigalg-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_php_crypto",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-language_dependencies",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_PHP_CRYPTO",
+      "target_ref": null,
+      "values": {
+        "file": "language_dependencies.yml",
+        "ordinal": "53"
+      },
+      "rule": {
+        "id": "DEP_PHP_CRYPTO",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "^(?:(?:paragonie/pqcrypto_compat|phpseclib/phpseclib|mir-evgenii/liboqs-php) \\S(?:.*\\S)? composer |(?:ext-(?:pqcrypto|oqsphp|sodium|openssl)|lib-(?:sodium|openssl)) \\S(?:.*\\S)? php-platform )"
+      },
+      "message_ref": "action:rule-dep-php-crypto-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_nuget_crypto",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-language_dependencies",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_NUGET_CRYPTO",
+      "target_ref": null,
+      "values": {
+        "file": "language_dependencies.yml",
+        "ordinal": "54"
+      },
+      "rule": {
+        "id": "DEP_NUGET_CRYPTO",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "^(?:bouncycastle\\.cryptography|openforge\\.cryptography\\.liboqs(?:\\.(?:kem|sig))?|liboqs-dotnet) \\S(?:.*\\S)? nuget "
+      },
+      "message_ref": "action:rule-dep-nuget-crypto-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_native_crypto",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-language_dependencies",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_NATIVE_CRYPTO",
+      "target_ref": null,
+      "values": {
+        "file": "language_dependencies.yml",
+        "ordinal": "55"
+      },
+      "rule": {
+        "id": "DEP_NATIVE_CRYPTO",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "^(?:openssl|liboqs|liboqs-cpp|oqs-provider) \\S(?:.*\\S)? (?:vcpkg|conan|cmake) "
+      },
+      "message_ref": "action:rule-dep-native-crypto-en"
+    }
+  },
+  {
+    "id": "det:rule-k8s_ingress_ssl_protocols_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "56"
+      },
+      "rule": {
+        "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-protocols\\s*:\\s*['\"]?[^\\n\"]*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])"
+      },
+      "message_ref": "action:rule-k8s-ingress-ssl-protocols-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-k8s_ingress_rsa_ciphers",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "K8S_INGRESS_RSA_CIPHERS",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "57"
+      },
+      "rule": {
+        "id": "K8S_INGRESS_RSA_CIPHERS",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-ciphers\\s*:\\s*['\"]?[^\\n\"]*(RSA|DES-CBC3-SHA|3DES|RC4)"
+      },
+      "message_ref": "action:rule-k8s-ingress-rsa-ciphers-en"
+    }
+  },
+  {
+    "id": "det:rule-k8s_gatewayapi_tlsv1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "K8S_GATEWAYAPI_TLSV1",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "58"
+      },
+      "rule": {
+        "id": "K8S_GATEWAYAPI_TLSV1",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "minVersion\\s*:\\s*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])"
+      },
+      "message_ref": "action:rule-k8s-gatewayapi-tlsv1-en"
+    }
+  },
+  {
+    "id": "det:rule-nginx_ssl_protocols_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 34",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "NGINX_SSL_PROTOCOLS_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "59"
+      },
+      "rule": {
+        "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))"
+      },
+      "message_ref": "action:rule-nginx-ssl-protocols-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-nginx_ssl_ciphers_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 45",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "NGINX_SSL_CIPHERS_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "60"
+      },
+      "rule": {
+        "id": "NGINX_SSL_CIPHERS_RSA",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*ssl_ciphers\\s+[^;]*(RSA|DES-CBC3-SHA|3DES|RC4)"
+      },
+      "message_ref": "action:rule-nginx-ssl-ciphers-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-nginx_ssl_prefer_server_ciphers_off",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 56",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "61"
+      },
+      "rule": {
+        "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*ssl_prefer_server_ciphers\\s+off\\s*;"
+      },
+      "message_ref": "action:rule-nginx-ssl-prefer-server-ciphers-off-en"
+    }
+  },
+  {
+    "id": "det:rule-nginx_proxy_ssl_protocols_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 67",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "62"
+      },
+      "rule": {
+        "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*proxy_ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))"
+      },
+      "message_ref": "action:rule-nginx-proxy-ssl-protocols-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-httpd_sslprotocol_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 78",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "HTTPD_SSLPROTOCOL_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "63"
+      },
+      "rule": {
+        "id": "HTTPD_SSLPROTOCOL_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*SSLProtocol\\s+.*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))"
+      },
+      "message_ref": "action:rule-httpd-sslprotocol-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-httpd_sslciphersuite_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 89",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "HTTPD_SSLCIPHERSUITE_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "64"
+      },
+      "rule": {
+        "id": "HTTPD_SSLCIPHERSUITE_RSA",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*SSLCipherSuite\\s+.*(RSA|3DES|RC4|DES)"
+      },
+      "message_ref": "action:rule-httpd-sslciphersuite-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-httpd_sslhonorcipherorder_off",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 100",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "HTTPD_SSLHONORCIPHERORDER_OFF",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "65"
+      },
+      "rule": {
+        "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*SSLHonorCipherOrder\\s+off"
+      },
+      "message_ref": "action:rule-httpd-sslhonorcipherorder-off-en"
+    }
+  },
+  {
+    "id": "det:rule-envoy_tls_min_version_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 111",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ENVOY_TLS_MIN_VERSION_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "66"
+      },
+      "rule": {
+        "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "tls_minimum_protocol_version\\s*:\\s*TLSv1_[01]"
+      },
+      "message_ref": "action:rule-envoy-tls-min-version-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-envoy_tls_max_version_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 122",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ENVOY_TLS_MAX_VERSION_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "67"
+      },
+      "rule": {
+        "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "tls_maximum_protocol_version\\s*:\\s*TLSv1_[01]"
+      },
+      "message_ref": "action:rule-envoy-tls-max-version-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-envoy_cipher_suites_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 133",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ENVOY_CIPHER_SUITES_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "68"
+      },
+      "rule": {
+        "id": "ENVOY_CIPHER_SUITES_RSA",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "cipher_suites\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)"
+      },
+      "message_ref": "action:rule-envoy-cipher-suites-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-envoy_signature_algorithms_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 144",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "69"
+      },
+      "rule": {
+        "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "signature_algorithms\\s*:\\s*\\[[^\\]]*rsa"
+      },
+      "message_ref": "action:rule-envoy-signature-algorithms-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-istio_destinationrule_tlsv1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 155",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ISTIO_DESTINATIONRULE_TLSV1",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "70"
+      },
+      "rule": {
+        "id": "ISTIO_DESTINATIONRULE_TLSV1",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "minProtocolVersion\\s*:\\s*TLSV1_[01]"
+      },
+      "message_ref": "action:rule-istio-destinationrule-tlsv1-en"
+    }
+  },
+  {
+    "id": "det:rule-istio_destinationrule_rsa_ciphers",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 166",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "71"
+      },
+      "rule": {
+        "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "ciphers\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)"
+      },
+      "message_ref": "action:rule-istio-destinationrule-rsa-ciphers-en"
+    }
+  },
+  {
+    "id": "det:rule-istio_gateway_tlsv1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 177",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "ISTIO_GATEWAY_TLSV1",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "72"
+      },
+      "rule": {
+        "id": "ISTIO_GATEWAY_TLSV1",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?s)minProtocolVersion\\s*:\\s*TLSV1_[01]"
+      },
+      "message_ref": "action:rule-istio-gateway-tlsv1-en"
+    }
+  },
+  {
+    "id": "det:rule-haproxy_bind_tlsv1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 188",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "HAPROXY_BIND_TLSV1",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "73"
+      },
+      "rule": {
+        "id": "HAPROXY_BIND_TLSV1",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*bind\\s+[^\\n]*\\bssl\\b[^\\n]*(tlsv10|tlsv11)"
+      },
+      "message_ref": "action:rule-haproxy-bind-tlsv1-en"
+    }
+  },
+  {
+    "id": "det:rule-traefik_tls_options_legacy",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-middleware",
+        "locator": "Line 199",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TRAEFIK_TLS_OPTIONS_LEGACY",
+      "target_ref": null,
+      "values": {
+        "file": "middleware.yml",
+        "ordinal": "74"
+      },
+      "rule": {
+        "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?i)minversion\\s*:\\s*versiontls1(0|1)"
+      },
+      "message_ref": "action:rule-traefik-tls-options-legacy-en"
+    }
+  },
+  {
+    "id": "det:rule-php_crypto_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-php",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PHP_CRYPTO_API",
+      "target_ref": null,
+      "values": {
+        "file": "php.yml",
+        "ordinal": "75",
+        "handler": "PhpClassical"
+      },
+      "rule": {
+        "id": "PHP_CRYPTO_API",
+        "kind": "tree_sitter",
+        "scope": "php",
+        "pattern": "(?i)\\b(?:openssl_(?:pkey_new|pkey_derive|public_encrypt|private_decrypt|private_encrypt|public_decrypt|sign|verify)|sodium_crypto_(?:sign|scalarmult|box|kx)(?:_[A-Za-z0-9_]+)?|OQS_SIGNATURE|Oqs\\\\OqsSig|phpseclib3\\\\Crypt\\\\(?:RSA|EC|DH)::[A-Za-z_][A-Za-z0-9_]*)\\s*\\("
+      },
+      "message_ref": "action:rule-php-crypto-api-en"
+    }
+  },
+  {
+    "id": "det:rule-php_pqc_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-php",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PHP_PQC_API",
+      "target_ref": null,
+      "values": {
+        "file": "php.yml",
+        "ordinal": "76",
+        "handler": "PhpPqc"
+      },
+      "rule": {
+        "id": "PHP_PQC_API",
+        "kind": "tree_sitter",
+        "scope": "php",
+        "pattern": "(?i)\\b(?:sodium_crypto_kem_[A-Za-z0-9_]+\\s*\\(|(?:PQCrypto|ParagonIE\\\\PQCrypto)\\\\(?:MLKem(?:512|768|1024)|MLDSA(?:44|65|87)|XWing|SLHDSA|Compat)(?:\\\\[A-Za-z_][A-Za-z0-9_]*)?\\s*(?:::|\\())"
+      },
+      "message_ref": "action:rule-php-pqc-api-en"
+    }
+  },
+  {
+    "id": "det:rule-php_crypto_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-php",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PHP_CRYPTO_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "php.yml",
+        "ordinal": "77",
+        "handler": "PhpReference"
+      },
+      "rule": {
+        "id": "PHP_CRYPTO_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "php",
+        "pattern": "(?i)\\b(?:OQS_KEYENCAPSULATION|Oqs\\\\OqsKem)\\b"
+      },
+      "message_ref": "action:rule-php-crypto-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_java_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PQC_JAVA_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "78",
+        "handler": "JavaPqc"
+      },
+      "rule": {
+        "id": "PQC_JAVA_API",
+        "kind": "tree_sitter",
+        "scope": "java",
+        "pattern": "\\b(?:KEM|Signature|KeyPairGenerator)\\s*\\.\\s*getInstance\\(\\s*\"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])\""
+      },
+      "message_ref": "action:rule-pqc-java-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_go_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_GO_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "79"
+      },
+      "rule": {
+        "id": "PQC_GO_API",
+        "kind": "tree_sitter",
+        "scope": "go",
+        "pattern": "\"crypto/(?:mlkem|mldsa)\""
+      },
+      "message_ref": "action:rule-pqc-go-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_node_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PQC_NODE_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "80",
+        "handler": "NodePqc"
+      },
+      "rule": {
+        "id": "PQC_NODE_API",
+        "kind": "tree_sitter",
+        "scope": "javascript,typescript",
+        "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*['\"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['\"]"
+      },
+      "message_ref": "action:rule-pqc-node-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_webcrypto_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 34",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_WEBCRYPTO_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "81"
+      },
+      "rule": {
+        "id": "PQC_WEBCRYPTO_API",
+        "kind": "tree_sitter",
+        "scope": "javascript,typescript",
+        "pattern": "\\bgenerateKey\\(\\s*\\{\\s*name\\s*:\\s*['\"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['\"]"
+      },
+      "message_ref": "action:rule-pqc-webcrypto-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_python_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 45",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PQC_PYTHON_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "82",
+        "handler": "PythonPqc"
+      },
+      "rule": {
+        "id": "PQC_PYTHON_API",
+        "kind": "tree_sitter",
+        "scope": "python",
+        "pattern": "\\b(?:mlkem\\.)?MLKEM(?:768|1024)PrivateKey\\.generate\\(|\\b(?:mldsa\\.)?MLDSA(?:44|65|87)PrivateKey\\.generate\\("
+      },
+      "message_ref": "action:rule-pqc-python-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_rust_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 56",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "PQC_RUST_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "83",
+        "handler": "RustPqc"
+      },
+      "rule": {
+        "id": "PQC_RUST_API",
+        "kind": "tree_sitter",
+        "scope": "rust",
+        "pattern": "\\b(?:ml_kem|ml_dsa|slh_dsa)::[A-Za-z][A-Za-z0-9_]*"
+      },
+      "message_ref": "action:rule-pqc-rust-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_ruby_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 67",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_RUBY_API",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "84"
+      },
+      "rule": {
+        "id": "PQC_RUBY_API",
+        "kind": "tree_sitter",
+        "scope": "ruby",
+        "pattern": "['\"](?:ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])['\"]"
+      },
+      "message_ref": "action:rule-pqc-ruby-api-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_go_tls_disabled",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 78",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_GO_TLS_DISABLED",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "85"
+      },
+      "rule": {
+        "id": "PQC_GO_TLS_DISABLED",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?m)^\\s*(?:export\\s+)?GODEBUG\\s*=\\s*['\"]?[^\\n]*\\btlsmlkem=0(?:[,'\"\\s]|$)"
+      },
+      "message_ref": "action:rule-pqc-go-tls-disabled-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_java_classical_groups",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 89",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_JAVA_CLASSICAL_GROUPS",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "86"
+      },
+      "rule": {
+        "id": "PQC_JAVA_CLASSICAL_GROUPS",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?im)^\\s*(?:jdk\\.tls\\.namedGroups\\s*=\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*|System\\.setProperty\\(\\s*\"jdk\\.tls\\.namedGroups\"\\s*,\\s*\"(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*\"\\s*\\)\\s*;?|<entry\\s+key=\"jdk\\.tls\\.namedGroups\"\\s*>\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\\s*,\\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*\\s*</entry>)\\s*$"
+      },
+      "message_ref": "action:rule-pqc-java-classical-groups-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_ruby_classical_groups",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 100",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_RUBY_CLASSICAL_GROUPS",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "87"
+      },
+      "rule": {
+        "id": "PQC_RUBY_CLASSICAL_GROUPS",
+        "kind": "regex",
+        "scope": "config",
+        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\.(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$"
+      },
+      "message_ref": "action:rule-pqc-ruby-classical-groups-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_pqc_capable_library",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 111",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_PQC_CAPABLE_LIBRARY",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "88"
+      },
+      "rule": {
+        "id": "DEP_PQC_CAPABLE_LIBRARY",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\\s+\\S+\\s+cargo\\b|@noble/post-quantum\\s+\\S+\\s+npm\\b|cryptography\\s+\\S+\\s+pypi\\b|openssl\\s+\\S+\\s+(?:gem|generic|unknown)\\b|org\\.bouncycastle:bcprov-jdk18on\\s+\\S+\\s+maven\\b|github\\.com/cloudflare/circl\\s+\\S+\\s+golang\\b)"
+      },
+      "message_ref": "action:rule-dep-pqc-capable-library-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_draft_algorithm",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 122",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_DRAFT_ALGORITHM",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "89"
+      },
+      "rule": {
+        "id": "PQC_DRAFT_ALGORITHM",
+        "kind": "tree_sitter",
+        "scope": "java,go,javascript,typescript,python,rust,ruby",
+        "pattern": "(?i)\\b(?:X25519Kyber768Draft00|Kyber(?:512|768|1024)|Dilithium[235])\\b"
+      },
+      "message_ref": "action:rule-pqc-draft-algorithm-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_ml_dsa_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 133",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_ML_DSA_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "90"
+      },
+      "rule": {
+        "id": "CERT_ML_DSA_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:17|18|19)$"
+      },
+      "message_ref": "action:rule-cert-ml-dsa-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_ml_dsa_public_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 144",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_ML_DSA_PUBLIC_KEY",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "91"
+      },
+      "rule": {
+        "id": "CERT_ML_DSA_PUBLIC_KEY",
+        "kind": "certificate",
+        "scope": "public_key_oid",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:17|18|19)$"
+      },
+      "message_ref": "action:rule-cert-ml-dsa-public-key-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_slh_dsa_signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 155",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_SLH_DSA_SIGNATURE",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "92"
+      },
+      "rule": {
+        "id": "CERT_SLH_DSA_SIGNATURE",
+        "kind": "certificate",
+        "scope": "signature_oid",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:2[0-9]|3[01])$"
+      },
+      "message_ref": "action:rule-cert-slh-dsa-signature-en"
+    }
+  },
+  {
+    "id": "det:rule-cert_slh_dsa_public_key",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 166",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "CERT_SLH_DSA_PUBLIC_KEY",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "93"
+      },
+      "rule": {
+        "id": "CERT_SLH_DSA_PUBLIC_KEY",
+        "kind": "certificate",
+        "scope": "public_key_oid",
+        "pattern": "^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(?:2[0-9]|3[01])$"
+      },
+      "message_ref": "action:rule-cert-slh-dsa-public-key-en"
+    }
+  },
+  {
+    "id": "det:rule-pqc_standard_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-pqc",
+        "locator": "Line 177",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PQC_STANDARD_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "pqc.yml",
+        "ordinal": "94"
+      },
+      "rule": {
+        "id": "PQC_STANDARD_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "java,go,javascript,typescript,python,rust,ruby",
+        "pattern": "(?i)\\b(?:ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf]|MLKEM(?:512|768|1024)|MLDSA(?:44|65|87)|ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa_(?:sha2|shake)_(?:128|192|256)[sf]|X25519MLKEM768)\\b"
+      },
+      "message_ref": "action:rule-pqc-standard-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-source_implementation_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-source_references",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "SOURCE_IMPLEMENTATION_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "source_references.yml",
+        "ordinal": "95",
+        "handler": "ImplementationReference"
+      },
+      "rule": {
+        "id": "SOURCE_IMPLEMENTATION_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "c,cpp",
+        "pattern": "\\b(?:ECDSA_sign|BCM_mlkem(?:512|768|1024)_generate_key|BCM_mldsa(?:44|65|87)_generate_key)\\b"
+      },
+      "message_ref": "action:rule-source-implementation-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-source_construction_reference",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-source_references",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "SOURCE_CONSTRUCTION_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "source_references.yml",
+        "ordinal": "96",
+        "handler": "ConstructionReference"
+      },
+      "rule": {
+        "id": "SOURCE_CONSTRUCTION_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "c,cpp,csharp",
+        "pattern": "\\b(?:USE_SNTRUP761X25519|GenerateTraditionalKeyPair)\\b"
+      },
+      "message_ref": "action:rule-source-construction-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_rsa_algo",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_RSA_ALGO",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "97"
+      },
+      "rule": {
+        "id": "SSH_RSA_ALGO",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bssh-rsa\\b"
+      },
+      "message_ref": "action:rule-ssh-rsa-algo-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_rsa_sha2_sigalg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_RSA_SHA2_SIGALG",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "98"
+      },
+      "rule": {
+        "id": "SSH_RSA_SHA2_SIGALG",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "rsa-sha2-(256|512)"
+      },
+      "message_ref": "action:rule-ssh-rsa-sha2-sigalg-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_dss_sigalg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_DSS_SIGALG",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "99"
+      },
+      "rule": {
+        "id": "SSH_DSS_SIGALG",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bssh-dss\\b"
+      },
+      "message_ref": "action:rule-ssh-dss-sigalg-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_dh_group1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 34",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_DH_GROUP1",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "100"
+      },
+      "rule": {
+        "id": "SSH_DH_GROUP1",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "diffie-hellman-group1-sha1"
+      },
+      "message_ref": "action:rule-ssh-dh-group1-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_dh_group14_sha1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 45",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_DH_GROUP14_SHA1",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "101"
+      },
+      "rule": {
+        "id": "SSH_DH_GROUP14_SHA1",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "diffie-hellman-group14-sha1"
+      },
+      "message_ref": "action:rule-ssh-dh-group14-sha1-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_config_hostkey_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 56",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_CONFIG_HOSTKEY_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "102"
+      },
+      "rule": {
+        "id": "SSH_CONFIG_HOSTKEY_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "HostKey\\s+.*ssh_host_rsa_key"
+      },
+      "message_ref": "action:rule-ssh-config-hostkey-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-ssh_authorized_keys_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 67",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "SSH_AUTHORIZED_KEYS_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "103"
+      },
+      "rule": {
+        "id": "SSH_AUTHORIZED_KEYS_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "(?m)^ssh-rsa\\s+"
+      },
+      "message_ref": "action:rule-ssh-authorized-keys-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-private_key_rsa_header",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 78",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PRIVATE_KEY_RSA_HEADER",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "104"
+      },
+      "rule": {
+        "id": "PRIVATE_KEY_RSA_HEADER",
+        "kind": "key",
+        "scope": "keymaterial",
+        "pattern": "-----BEGIN RSA PRIVATE KEY-----"
+      },
+      "message_ref": "action:rule-private-key-rsa-header-en"
+    }
+  },
+  {
+    "id": "det:rule-private_key_pkcs8_header",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 89",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PRIVATE_KEY_PKCS8_HEADER",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "105"
+      },
+      "rule": {
+        "id": "PRIVATE_KEY_PKCS8_HEADER",
+        "kind": "key",
+        "scope": "keymaterial",
+        "pattern": "-----BEGIN PRIVATE KEY-----"
+      },
+      "message_ref": "action:rule-private-key-pkcs8-header-en"
+    }
+  },
+  {
+    "id": "det:rule-private_key_openssh_header",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 100",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "PRIVATE_KEY_OPENSSH_HEADER",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "106"
+      },
+      "rule": {
+        "id": "PRIVATE_KEY_OPENSSH_HEADER",
+        "kind": "key",
+        "scope": "keymaterial",
+        "pattern": "-----BEGIN OPENSSH PRIVATE KEY-----"
+      },
+      "message_ref": "action:rule-private-key-openssh-header-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_libssh",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 111",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_LIBSSH",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "107"
+      },
+      "rule": {
+        "id": "DEP_LIBSSH",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\blibssh\\b"
+      },
+      "message_ref": "action:rule-dep-libssh-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_paramiko",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-ssh",
+        "locator": "Line 122",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_PARAMIKO",
+      "target_ref": null,
+      "values": {
+        "file": "ssh.yml",
+        "ordinal": "108"
+      },
+      "rule": {
+        "id": "DEP_PARAMIKO",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bparamiko\\b"
+      },
+      "message_ref": "action:rule-dep-paramiko-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_rsa_key_exchange",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_RSA_KEY_EXCHANGE",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "109"
+      },
+      "rule": {
+        "id": "TLS_RSA_KEY_EXCHANGE",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bTLS_RSA_WITH_[A-Z0-9_]+\\b"
+      },
+      "message_ref": "action:rule-tls-rsa-key-exchange-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_ecdhe_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 12",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_ECDHE_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "110"
+      },
+      "rule": {
+        "id": "TLS_ECDHE_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "TLS_ECDHE_RSA"
+      },
+      "message_ref": "action:rule-tls-ecdhe-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_version_1_0",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 23",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_VERSION_1_0",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "111"
+      },
+      "rule": {
+        "id": "TLS_VERSION_1_0",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "(?:^|[^A-Za-z0-9_])(?P<reference>TLSv1(?:[._]0)?)(?:$|[^A-Za-z0-9_.])"
+      },
+      "message_ref": "action:rule-tls-version-1-0-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_version_1_1",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 34",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_VERSION_1_1",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "112"
+      },
+      "rule": {
+        "id": "TLS_VERSION_1_1",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bTLSv1[._]1\\b"
+      },
+      "message_ref": "action:rule-tls-version-1-1-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_rsa_cipher_suite",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 45",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_RSA_CIPHER_SUITE",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "113"
+      },
+      "rule": {
+        "id": "TLS_RSA_CIPHER_SUITE",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\\b"
+      },
+      "message_ref": "action:rule-tls-rsa-cipher-suite-en"
+    }
+  },
+  {
+    "id": "det:rule-openssl_rsa_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 56",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "OPENSSL_RSA_API",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "114"
+      },
+      "rule": {
+        "id": "OPENSSL_RSA_API",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "RSA_(generate_key|public_encrypt|private_decrypt)"
+      },
+      "message_ref": "action:rule-openssl-rsa-api-en"
+    }
+  },
+  {
+    "id": "det:rule-go_tls_rsa_import",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 67",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "GO_TLS_RSA_IMPORT",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "115"
+      },
+      "rule": {
+        "id": "GO_TLS_RSA_IMPORT",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "\\bcrypto/rsa\\b"
+      },
+      "message_ref": "action:rule-go-tls-rsa-import-en"
+    }
+  },
+  {
+    "id": "det:rule-java_keyfactory_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 78",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "JAVA_KEYFACTORY_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "116"
+      },
+      "rule": {
+        "id": "JAVA_KEYFACTORY_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "KeyFactory\\.getInstance\\(\\s*\"RSA\""
+      },
+      "message_ref": "action:rule-java-keyfactory-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-node_tls_min_version",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 89",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "NODE_TLS_MIN_VERSION",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "117"
+      },
+      "rule": {
+        "id": "NODE_TLS_MIN_VERSION",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "minVersion\\s*:\\s*['\"]TLSv1(?:[._][01])?['\"]"
+      },
+      "message_ref": "action:rule-node-tls-min-version-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_openssl",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 100",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_OPENSSL",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "118"
+      },
+      "rule": {
+        "id": "DEP_OPENSSL",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bopenssl\\b"
+      },
+      "message_ref": "action:rule-dep-openssl-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_bouncycastle",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 111",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_BOUNCYCASTLE",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "119"
+      },
+      "rule": {
+        "id": "DEP_BOUNCYCASTLE",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bbouncycastle\\b"
+      },
+      "message_ref": "action:rule-dep-bouncycastle-en"
+    }
+  },
+  {
+    "id": "det:rule-dep_boringssl",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 122",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "DEP_BORINGSSL",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "120"
+      },
+      "rule": {
+        "id": "DEP_BORINGSSL",
+        "kind": "dependency",
+        "scope": "dependency",
+        "pattern": "(?i)\\bboringssl\\b"
+      },
+      "message_ref": "action:rule-dep-boringssl-en"
+    }
+  },
+  {
+    "id": "det:rule-tls_cert_pin_rsa",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tls",
+        "locator": "Line 133",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TLS_CERT_PIN_RSA",
+      "target_ref": null,
+      "values": {
+        "file": "tls.yml",
+        "ordinal": "121"
+      },
+      "rule": {
+        "id": "TLS_CERT_PIN_RSA",
+        "kind": "regex",
+        "scope": "code",
+        "pattern": "pin-.*rsa|rsa-pin"
+      },
+      "message_ref": "action:rule-tls-cert-pin-rsa-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_jwt_rsa_algs",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 1",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_JWT_RSA_ALGS",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "122"
+      },
+      "rule": {
+        "id": "TS_JWT_RSA_ALGS",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)\\b(RS256|RS384|RS512|PS256|PS384|PS512)\\b"
+      },
+      "message_ref": "action:rule-ts-jwt-rsa-algs-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_jwt_es_alg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 11",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_JWT_ES_ALG",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "123"
+      },
+      "rule": {
+        "id": "TS_JWT_ES_ALG",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)\\b(ES256|ES384|ES512)\\b"
+      },
+      "message_ref": "action:rule-ts-jwt-es-alg-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_java_rsa_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 21",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_JAVA_RSA_API",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "124"
+      },
+      "rule": {
+        "id": "TS_JAVA_RSA_API",
+        "kind": "tree_sitter",
+        "scope": "java",
+        "pattern": "(KeyPairGenerator|KeyFactory|Cipher|Signature)\\s*\\.\\s*getInstance\\s*\\(\\s*\"(RSA|RSA/[^\"\\s]*|SHA(1|224|256|384|512)withRSA|RSASSA-PSS)"
+      },
+      "message_ref": "action:rule-ts-java-rsa-api-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_go_rsa_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 32",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_GO_RSA_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "125"
+      },
+      "rule": {
+        "id": "TS_GO_RSA_USAGE",
+        "kind": "tree_sitter",
+        "scope": "go",
+        "pattern": "(?i)(\\bcrypto/rsa\\b|\\brsa\\.(SignPKCS1v15|VerifyPKCS1v15|DecryptOAEP|EncryptOAEP|GenerateKey)\\b|\\b(Sign|Verify)(PKCS1v15|PSS)\\b)"
+      },
+      "message_ref": "action:rule-ts-go-rsa-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_node_rsa_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 43",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "Remove factory-name/digest-alias-only RSA key inference from the mixed RSA rule; retain generated-key and independently RSA-specific signals. Signature API references remain in API_NODE_CRYPTO_SIGN_RSA."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "TS_NODE_RSA_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "126",
+        "handler": "NodeRsa"
+      },
+      "rule": {
+        "id": "TS_NODE_RSA_USAGE",
+        "kind": "tree_sitter",
+        "scope": "javascript,typescript",
+        "pattern": "(?i)(\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]rsa(?:-pss)?['\"]|\\b(privateEncrypt|publicDecrypt)\\s*\\(|\\b(RS|PS)(256|384|512)\\b)"
+      },
+      "message_ref": "action:rule-ts-node-rsa-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_node_jose_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 54",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "source-facts.v1",
+      "language": null,
+      "key": "TS_NODE_JOSE_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "127",
+        "handler": "NodeJose"
+      },
+      "rule": {
+        "id": "TS_NODE_JOSE_USAGE",
+        "kind": "tree_sitter",
+        "scope": "javascript,typescript",
+        "pattern": "(?i)(\\bjwt\\.(sign|verify)\\b|\\bjsonwebtoken\\.(sign|verify)\\b|\\bjose\\.jwtVerify\\b|\\bSignJWT\\b)"
+      },
+      "message_ref": "action:rule-ts-node-jose-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_py_rsa_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 64",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_PY_RSA_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "128"
+      },
+      "rule": {
+        "id": "TS_PY_RSA_USAGE",
+        "kind": "tree_sitter",
+        "scope": "python",
+        "pattern": "(?i)(cryptography\\.hazmat\\.primitives\\.asymmetric\\.rsa|Crypto\\.PublicKey\\.RSA|\\brsa\\.(generate_private_key|RSAPrivateKey|RSAPublicKey)\\b|PKCS1v15|PSS)"
+      },
+      "message_ref": "action:rule-ts-py-rsa-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_rust_rsa_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 75",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_RUST_RSA_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "129"
+      },
+      "rule": {
+        "id": "TS_RUST_RSA_USAGE",
+        "kind": "tree_sitter",
+        "scope": "rust",
+        "pattern": "(?i)(\\bopenssl::rsa::Rsa\\b|\\brsa::(RsaPrivateKey|RsaPublicKey|Pkcs1v15Sign|Oaep|Pss)\\b|\\bring::signature::RSA_[A-Z0-9_]+\\b|\\bAlgorithm::RS(256|384|512)\\b|\\bRS(256|384|512)\\b|\\bTLS_[A-Z0-9_]*_RSA_[A-Z0-9_]*\\b)"
+      },
+      "message_ref": "action:rule-ts-rust-rsa-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_ruby_rsa_usage",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 86",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_RUBY_RSA_USAGE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "130"
+      },
+      "rule": {
+        "id": "TS_RUBY_RSA_USAGE",
+        "kind": "tree_sitter",
+        "scope": "ruby",
+        "pattern": "(?i)(\\bOpenSSL::PKey::RSA\\b|\\bOpenSSL::PKey::RSA\\.new\\b|\\bRS(256|384|512)\\b)"
+      },
+      "message_ref": "action:rule-ts-ruby-rsa-usage-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_ssh_rsa_string",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 97",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_SSH_RSA_STRING",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "131"
+      },
+      "rule": {
+        "id": "TS_SSH_RSA_STRING",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)ssh-rsa|rsa-sha2-(256|512)"
+      },
+      "message_ref": "action:rule-ts-ssh-rsa-string-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_tls_rsa_cipher_literal",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 108",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_TLS_RSA_CIPHER_LITERAL",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "132"
+      },
+      "rule": {
+        "id": "TS_TLS_RSA_CIPHER_LITERAL",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)\\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\\b"
+      },
+      "message_ref": "action:rule-ts-tls-rsa-cipher-literal-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_tls_legacy_version_literal",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 119",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_TLS_LEGACY_VERSION_LITERAL",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "133"
+      },
+      "rule": {
+        "id": "TS_TLS_LEGACY_VERSION_LITERAL",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)(?:^|[^A-Za-z0-9_])TLSv1(?:[._][01])?(?:$|[^A-Za-z0-9_.])"
+      },
+      "message_ref": "action:rule-ts-tls-legacy-version-literal-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_rsa_key_size_literal",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 130",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_RSA_KEY_SIZE_LITERAL",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "134"
+      },
+      "rule": {
+        "id": "TS_RSA_KEY_SIZE_LITERAL",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)(?:\\b(?:rsa(?:_(?:key_size|key_length|bits|modulus))?|RSAKeyGenParameterSpec)\\b[^\\n]{0,32}\\b(?:1024|2048|3072)\\b|\\b(?:1024|2048|3072)\\b[^\\n]{0,32}\\brsa\\b)"
+      },
+      "message_ref": "action:rule-ts-rsa-key-size-literal-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_cert_sigalg_literal",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 141",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_CERT_SIGALG_LITERAL",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "135"
+      },
+      "rule": {
+        "id": "TS_CERT_SIGALG_LITERAL",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "(?i)(sha256WithRSAEncryption|sha384WithRSAEncryption|sha512WithRSAEncryption|ecdsa-with-SHA(256|384|512))"
+      },
+      "message_ref": "action:rule-ts-cert-sigalg-literal-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_classical_ec_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 152",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_CLASSICAL_EC_API",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "136"
+      },
+      "rule": {
+        "id": "TS_CLASSICAL_EC_API",
+        "kind": "tree_sitter",
+        "scope": "python,ruby,javascript,typescript",
+        "pattern": "(?:\\bec\\.generate_private_key\\b|\\bOpenSSL::PKey::EC\\.(?:new|generate)\\b|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]ec['\"])"
+      },
+      "message_ref": "action:rule-ts-classical-ec-api-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_classical_eddsa_api",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 163",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_CLASSICAL_EDDSA_API",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "137"
+      },
+      "rule": {
+        "id": "TS_CLASSICAL_EDDSA_API",
+        "kind": "tree_sitter",
+        "scope": "python,ruby,javascript,typescript",
+        "pattern": "(?:\\bEd(?:25519|448)PrivateKey\\.generate\\b|\\bOpenSSL::PKey\\.generate_key\\s*\\(\\s*['\"]ED(?:25519|448)['\"]|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"](?:ed25519|ed448|x25519|x448)['\"])"
+      },
+      "message_ref": "action:rule-ts-classical-eddsa-api-en"
+    }
+  },
+  {
+    "id": "det:rule-ts_jwt_eddsa_alg",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-tree_sitter",
+        "locator": "Line 174",
+        "scope": "Extracted current rule definition; primary-source correctness review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_JWT_EDDSA_ALG",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml",
+        "ordinal": "138"
+      },
+      "rule": {
+        "id": "TS_JWT_EDDSA_ALG",
+        "kind": "tree_sitter",
+        "scope": "java,javascript,typescript,python,go,rust,ruby",
+        "pattern": "\\bEdDSA\\b"
+      },
+      "message_ref": "action:rule-ts-jwt-eddsa-alg-en"
+    }
+  }
+]

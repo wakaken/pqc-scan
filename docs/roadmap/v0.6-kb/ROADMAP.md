@@ -1,6 +1,6 @@
 # v0.6 Cryptographic Knowledge Base
 
-Status: implementation preparation; full v0.6 acceptance remains open.
+Status: implementation in progress; full v0.6 acceptance remains open.
 Owner: task [088](../../../tasks/088/task.yaml).
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad` (develop).
 
@@ -169,3 +169,9 @@ The user explicitly selected v2 KB assessment outputs and retained v1 input
 reading on2026-12-02; assessment-output integrations require updating. The
 approved general roadmap is retained; this issue is not permission to narrow
 its correction or backward-compatibility requirements.
+
+Implementation progress remains provisional: the seed now includes draft
+signature/key-establishment migration rows and paired guidance. Their presence
+is not formal admission, complete recommendation/runtime coverage or release
+readiness. See task088 RESULTS and per-field/disposition receipts for current
+source checks, remaining standards applicability and final gates.

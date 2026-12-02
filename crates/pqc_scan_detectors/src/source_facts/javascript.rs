@@ -4,7 +4,12 @@ use super::{
 };
 use tree_sitter::Node;
 
-fn api(name: &str) -> bool {
+fn api(ctx: &Context<'_, '_>, name: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.api:{name}"))
+            .is_some();
+    }
     matches!(
         name,
         "generateKeyPair"
@@ -14,6 +19,190 @@ fn api(name: &str) -> bool {
             | "privateEncrypt"
             | "publicDecrypt"
     )
+}
+fn module(ctx: &Context<'_, '_>, name: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.module:{name}"))
+            .is_some();
+    }
+    matches!(name, "crypto" | "node:crypto")
+}
+fn api_role(ctx: &Context<'_, '_>, name: &str, role: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.api:{name}"))
+            .and_then(|v| v.get("role"))
+            .is_some_and(|v| v == role);
+    }
+    match role {
+        "keypair" => matches!(name, "generateKeyPair" | "generateKeyPairSync"),
+        "signer_factory" => matches!(name, "createSign" | "createVerify"),
+        _ => false,
+    }
+}
+fn selector_index(ctx: &Context<'_, '_>, name: &str) -> Option<usize> {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.api:{name}"))?
+            .get("selector_index")?
+            .parse()
+            .ok();
+    }
+    Some(0)
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct TrackedKey<'a> {
+    algorithm: &'a str,
+    legacy_tag: bool,
+}
+impl TrackedKey<'_> {
+    fn generation_reason(self) -> &'static str {
+        if self.legacy_tag {
+            "explicit_rsa_generation"
+        } else {
+            "explicit_key_generation"
+        }
+    }
+    fn usage_reason(self) -> &'static str {
+        if self.legacy_tag {
+            "local_rsa_key_provenance"
+        } else {
+            "local_generated_key_provenance"
+        }
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct FactoryReference<'a> {
+    algorithm: Option<&'a str>,
+    legacy_tag: bool,
+}
+impl FactoryReference<'_> {
+    fn reason(self) -> &'static str {
+        if self.legacy_tag {
+            "explicit_rsa_factory"
+        } else {
+            "explicit_algorithm_selector_reference"
+        }
+    }
+}
+fn tracked_key_type<'c>(ctx: &'c Context<'_, '_>, value: &str) -> Option<TrackedKey<'c>> {
+    if ctx.knowledge.is_some() {
+        let key = format!("source.node.type:{value}");
+        let values = ctx.knowledge_values(&key)?;
+        let legacy_tag = values.get("tracked_rsa").is_some_and(|v| v == "true");
+        if !legacy_tag && values.get("tracked_key").is_none_or(|v| v != "true") {
+            return None;
+        }
+        return Some(TrackedKey {
+            algorithm: ctx.knowledge_target(&key)?,
+            legacy_tag,
+        });
+    }
+    (value == "rsa").then_some(TrackedKey {
+        algorithm: "RSA",
+        legacy_tag: true,
+    })
+}
+fn key_property(ctx: &Context<'_, '_>, name: &str) -> bool {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.key_property:{name}"))
+            .is_some();
+    }
+    matches!(name, "privateKey" | "publicKey")
+}
+fn signer_operation<'c>(ctx: &'c Context<'_, '_>, name: &str) -> Option<&'c str> {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.api:{name}"))?
+            .get("operation")
+            .map(String::as_str);
+    }
+    match name {
+        "createSign" => Some("sign"),
+        "createVerify" => Some("verify"),
+        _ => None,
+    }
+}
+fn receiver_operation<'c>(ctx: &'c Context<'_, '_>, name: &'c str) -> Option<&'c str> {
+    if ctx.knowledge.is_some() {
+        ctx.knowledge_values(&format!("source.node.receiver:{name}"))?
+            .get("operation")
+            .map(String::as_str)
+    } else {
+        matches!(name, "sign" | "verify").then_some(name)
+    }
+}
+fn receiver_key_index(ctx: &Context<'_, '_>, name: &str) -> Option<usize> {
+    if ctx.knowledge.is_some() {
+        return ctx
+            .knowledge_values(&format!("source.node.receiver:{name}"))?
+            .get("key_index")
+            .map_or(Some(0), |v| v.parse().ok());
+    }
+    Some(0)
+}
+fn factory_selector<'c>(
+    ctx: &'c Context<'_, '_>,
+    api: &str,
+    value: &str,
+) -> Option<FactoryReference<'c>> {
+    if let Some(kb) = &ctx.knowledge {
+        let mut selected: Option<FactoryReference<'c>> = None;
+        let namespace = format!("source.node.factory_prefix:{api}:");
+        let exact_namespace = format!("source.node.factory_literal:{api}:");
+        for record in kb
+            .detections_with_prefix("lookup.v1", &namespace, &kb.manifest().reference_date)
+            .chain(kb.detections_with_prefix(
+                "lookup.v1",
+                &exact_namespace,
+                &kb.manifest().reference_date,
+            ))
+        {
+            let pqc_scan_knowledge::Body::Detection { key, values, .. } = &record.body else {
+                unreachable!()
+            };
+            let matches = key
+                .strip_prefix(&namespace)
+                .is_some_and(|prefix| value.starts_with(prefix))
+                || key
+                    .strip_prefix(&exact_namespace)
+                    .is_some_and(|literal| value == literal);
+            if matches {
+                ctx.knowledge_values(key)?;
+                let target = FactoryReference {
+                    algorithm: if values.get("reference_only").is_some_and(|v| v == "true") {
+                        None
+                    } else {
+                        Some(ctx.knowledge_target(key)?)
+                    },
+                    legacy_tag: values.get("legacy_tag").is_some_and(|v| v == "rsa_v1"),
+                };
+                selected = Some(match selected {
+                    Some(previous) => {
+                        if previous
+                            .algorithm
+                            .zip(target.algorithm)
+                            .is_some_and(|(a, b)| a != b)
+                        {
+                            return None;
+                        }
+                        FactoryReference {
+                            algorithm: previous.algorithm.or(target.algorithm),
+                            legacy_tag: previous.legacy_tag || target.legacy_tag,
+                        }
+                    }
+                    None => target,
+                });
+            }
+        }
+        return selected;
+    }
+    value.starts_with("RSA").then_some(FactoryReference {
+        algorithm: Some("RSA"),
+        legacy_tag: true,
+    })
 }
 fn crypto_module(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
     let node = unwrap_expression(node);
@@ -32,7 +221,7 @@ fn crypto_module(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
     node.child_by_field_name("arguments")
         .and_then(|n| n.named_child(0))
         .and_then(|n| literal(ctx.text, n))
-        .is_some_and(|s| matches!(s, "crypto" | "node:crypto"))
+        .is_some_and(|s| module(ctx, s))
 }
 fn namespace(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> bool {
     if depth > MAX_DEPTH {
@@ -66,14 +255,14 @@ fn canonical(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> Option<Stri
     if node.kind() == "member_expression" {
         let object = node.child_by_field_name("object")?;
         let name = ctx.source(node.child_by_field_name("property")?);
-        return (namespace(ctx, object, depth + 1) && api(name)).then(|| name.to_string());
+        return (namespace(ctx, object, depth + 1) && api(ctx, name)).then(|| name.to_string());
     }
     if node.kind() != "identifier" {
         return None;
     }
     let name = ctx.source(node);
     let Some(b) = ctx.lookup(node, name) else {
-        return api(name).then(|| name.to_string());
+        return api(ctx, name).then(|| name.to_string());
     };
     if !ctx.unchanged(b) {
         return None;
@@ -81,7 +270,7 @@ fn canonical(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> Option<Stri
     if let Some(imported) = &b.imported {
         return imported
             .strip_prefix("api:")
-            .filter(|n| api(n))
+            .filter(|n| api(ctx, n))
             .map(str::to_string);
     }
     let value = b.value?;
@@ -92,7 +281,7 @@ fn canonical(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> Option<Stri
         return b
             .projection
             .as_deref()
-            .filter(|n| api(n))
+            .filter(|n| api(ctx, n))
             .map(str::to_string);
     }
     if b.projection.is_some() {
@@ -200,76 +389,96 @@ fn arguments(node: Node<'_>) -> Vec<Node<'_>> {
     node.child_by_field_name("arguments")
         .map_or_else(Vec::new, children)
 }
-fn generated_rsa(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> bool {
+fn argument_at(node: Node<'_>, index: usize) -> Option<Node<'_>> {
+    let args = arguments(node);
+    if args
+        .iter()
+        .take(index + 1)
+        .any(|n| n.kind() == "spread_element")
+    {
+        return None;
+    }
+    args.get(index).copied()
+}
+fn generated_key<'c>(
+    ctx: &'c Context<'_, '_>,
+    node: Node<'_>,
+    depth: usize,
+) -> Option<TrackedKey<'c>> {
     if depth > MAX_DEPTH {
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
-        return false;
+        return None;
     }
     let node = unwrap_expression(node);
     if node.kind() != "call_expression" {
-        return false;
+        return None;
     }
-    let Some(function) = node.child_by_field_name("function") else {
-        return false;
+    let function = node.child_by_field_name("function")?;
+    let name = canonical(ctx, function, depth + 1)?;
+    let returns_pair = if ctx.knowledge.is_some() {
+        ctx.knowledge_values(&format!("source.node.api:{name}"))
+            .and_then(|v| v.get("returns_keypair"))
+            .is_some_and(|v| v == "true")
+    } else {
+        name == "generateKeyPairSync"
     };
-    let Some(name) = canonical(ctx, function, depth + 1) else {
-        return false;
-    };
-    name == "generateKeyPairSync"
-        && arguments(node)
-            .first()
-            .and_then(|n| scalar_values(ctx, *n, depth + 1))
-            .is_some_and(|v| v == ["rsa"])
+    if !returns_pair || !api_role(ctx, &name, "keypair") {
+        return None;
+    }
+    let node = argument_at(node, selector_index(ctx, &name)?)?;
+    let values = scalar_values(ctx, node, depth + 1)?;
+    if values.len() != 1 {
+        return None;
+    }
+    tracked_key_type(ctx, &values[0])
 }
-fn rsa_key(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> bool {
+fn tracked_key<'c>(
+    ctx: &'c Context<'_, '_>,
+    node: Node<'_>,
+    depth: usize,
+) -> Option<TrackedKey<'c>> {
     if depth > MAX_DEPTH {
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
-        return false;
+        return None;
     }
     let node = unwrap_expression(node);
     if node.kind() == "member_expression" {
-        let Some(property) = node.child_by_field_name("property") else {
-            return false;
-        };
-        if !matches!(ctx.source(property), "privateKey" | "publicKey") {
-            return false;
+        let property = node.child_by_field_name("property")?;
+        if !key_property(ctx, ctx.source(property)) {
+            return None;
         }
         return node
             .child_by_field_name("object")
             .and_then(|o| ctx.lookup(o, ctx.source(o)))
             .filter(|b| ctx.unchanged(b))
             .and_then(|b| b.value)
-            .is_some_and(|v| generated_rsa(ctx, v, depth + 1));
+            .and_then(|v| generated_key(ctx, v, depth + 1));
     }
     if node.kind() != "identifier" {
-        return false;
+        return None;
     }
-    let Some(b) = ctx.lookup(node, ctx.source(node)) else {
-        return false;
-    };
+    let b = ctx.lookup(node, ctx.source(node))?;
     if !ctx.unchanged(b) {
-        return false;
+        return None;
     }
-    let Some(value) = b.value.filter(|v| v.start_byte() < node.start_byte()) else {
-        return false;
-    };
+    let value = b.value.filter(|v| v.start_byte() < node.start_byte())?;
     if b.projection
         .as_deref()
-        .is_some_and(|p| matches!(p, "privateKey" | "publicKey"))
+        .is_some_and(|p| key_property(ctx, p))
     {
-        return generated_rsa(ctx, value, depth + 1);
+        return generated_key(ctx, value, depth + 1);
     }
     if b.projection.is_none() {
-        return rsa_key(ctx, value, depth + 1);
+        return tracked_key(ctx, value, depth + 1);
     }
-    false
+    None
 }
 fn signer<'a>(
     ctx: &Context<'a, '_>,
     node: Node<'a>,
     method: &str,
     depth: usize,
-) -> Option<Node<'a>> {
+) -> Option<(Node<'a>, usize)> {
     if depth > MAX_DEPTH {
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
         return None;
@@ -290,8 +499,7 @@ fn signer<'a>(
     }
     let function = value.child_by_field_name("function")?;
     let name = canonical(ctx, function, depth + 1)?;
-    ((method == "sign" && name == "createSign") || (method == "verify" && name == "createVerify"))
-        .then_some(value)
+    (signer_operation(ctx, &name) == Some(method)).then_some((value, selector_index(ctx, &name)?))
 }
 pub(super) fn inspect<'a>(
     ctx: &mut Context<'a, '_>,
@@ -306,8 +514,8 @@ pub(super) fn inspect<'a>(
                 let source = node
                     .child_by_field_name("source")
                     .and_then(|n| literal(ctx.text, n));
-                let trusted = source.is_some_and(|s| matches!(s, "crypto" | "node:crypto"));
-                let jwt = source == Some("jsonwebtoken");
+                let trusted = source.is_some_and(|s| module(ctx, s));
+                let jwt = source.is_some_and(|s| super::jwt::module(ctx, s));
                 let first = nodes.partition_point(|n| n.start_byte() < node.start_byte());
                 let last = nodes.partition_point(|n| n.start_byte() < node.end_byte());
                 for n in nodes[first..last]
@@ -484,31 +692,106 @@ pub(super) fn inspect<'a>(
             continue;
         };
         if let Some(name) = canonical(ctx, function, 0) {
-            let args = arguments(*node);
-            if matches!(name.as_str(), "generateKeyPair" | "generateKeyPairSync") {
-                if let Some(values) = args.first().and_then(|n| scalar_values(ctx, *n, 0)) {
-                    if values
+            if ctx.knowledge.is_some() {
+                if let Some(arguments) = node.child_by_field_name("arguments") {
+                    facts.sensitive_ranges.push(arguments.byte_range());
+                }
+            }
+            if api_role(ctx, &name, "keypair") {
+                if let Some(values) = selector_index(ctx, &name)
+                    .and_then(|index| argument_at(*node, index))
+                    .and_then(|n| scalar_values(ctx, n, 0))
+                {
+                    let selected: Vec<_> = values
                         .iter()
-                        .any(|v| selected_argument(rules.get("PQC_NODE_API"), &name, v))
-                    {
-                        facts.call(
-                            "PQC_NODE_API",
-                            *node,
-                            "bounded_import_scope_and_literal_set",
-                        );
+                        .filter(|v| selected_argument(rules.get("PQC_NODE_API"), &name, v))
+                        .collect();
+                    if !selected.is_empty() {
+                        if ctx.knowledge.is_some() {
+                            let targets: std::collections::BTreeSet<_> = selected
+                                .iter()
+                                .filter_map(|value| {
+                                    ctx.knowledge_target(&format!("source.node.type:{value}"))
+                                })
+                                .collect();
+                            if !targets.is_empty() {
+                                if let Some(value) = selector_index(ctx, &name)
+                                    .and_then(|index| argument_at(*node, index))
+                                    .filter(|n| literal(ctx.text, *n).is_some())
+                                {
+                                    for target in &targets {
+                                        facts
+                                            .public_algorithm_ranges
+                                            .push((value.byte_range(), (*target).into()));
+                                    }
+                                }
+                                let next = facts.hits.get("PQC_NODE_API").map_or(0, Vec::len);
+                                facts.call_with_algorithm(
+                                    "PQC_NODE_API",
+                                    *node,
+                                    "bounded_import_scope_and_literal_set",
+                                    targets.first().copied(),
+                                    selector_index(ctx, &name).unwrap_or(0),
+                                );
+                                if let Some(hit) = facts
+                                    .hits
+                                    .get_mut("PQC_NODE_API")
+                                    .and_then(|hits| hits.get_mut(next))
+                                {
+                                    hit.algorithm_references =
+                                        targets.into_iter().map(str::to_owned).collect();
+                                }
+                            }
+                        } else {
+                            facts.call(
+                                "PQC_NODE_API",
+                                *node,
+                                "bounded_import_scope_and_literal_set",
+                            );
+                        }
                     }
-                    if values == ["rsa"] {
-                        facts.call("TS_NODE_RSA_USAGE", *node, "explicit_rsa_generation");
+                    if let [value] = values.as_slice() {
+                        if let Some(key) = tracked_key_type(ctx, value) {
+                            if ctx.knowledge.is_some() {
+                                facts.call_with_algorithm(
+                                    "TS_NODE_RSA_USAGE",
+                                    *node,
+                                    key.generation_reason(),
+                                    Some(key.algorithm),
+                                    selector_index(ctx, &name).unwrap_or(0),
+                                );
+                            } else {
+                                facts.call("TS_NODE_RSA_USAGE", *node, key.generation_reason());
+                            }
+                        }
                     }
                 }
             }
-            if matches!(name.as_str(), "createSign" | "createVerify")
-                && args
-                    .first()
-                    .and_then(|n| literal(ctx.text, *n))
-                    .is_some_and(|s| s.starts_with("RSA"))
+            if let Some(key) = selector_index(ctx, &name)
+                .and_then(|index| argument_at(*node, index))
+                .and_then(|n| literal(ctx.text, n))
+                .filter(|_| api_role(ctx, &name, "signer_factory"))
+                .and_then(|s| factory_selector(ctx, &name, s))
             {
-                facts.call("API_NODE_CRYPTO_SIGN_RSA", *node, "explicit_rsa_factory");
+                if ctx.knowledge.is_some() {
+                    if let (Some(algorithm), Some(value)) = (
+                        key.algorithm,
+                        selector_index(ctx, &name).and_then(|index| argument_at(*node, index)),
+                    ) {
+                        facts
+                            .public_algorithm_ranges
+                            .push((value.byte_range(), algorithm.into()));
+                    }
+                    facts.call_with_algorithm(
+                        "API_NODE_CRYPTO_SIGN_RSA",
+                        *node,
+                        key.reason(),
+                        key.algorithm,
+                        selector_index(ctx, &name).unwrap_or(0),
+                    );
+                } else {
+                    facts.call("API_NODE_CRYPTO_SIGN_RSA", *node, key.reason());
+                }
             }
         }
         if function.kind() != "member_expression" {
@@ -521,28 +804,31 @@ pub(super) fn inspect<'a>(
             continue;
         };
         let method = ctx.source(property);
-        if !matches!(method, "sign" | "verify") {
-            continue;
-        }
-        let Some(factory) = signer(ctx, object, method, 0) else {
+        let Some(operation) = receiver_operation(ctx, method) else {
             continue;
         };
-        if arguments(*node)
-            .first()
-            .is_some_and(|key| rsa_key(ctx, *key, 0))
-        {
-            facts.call("TS_NODE_RSA_USAGE", factory, "local_rsa_key_provenance");
-            facts.call(
-                "API_NODE_CRYPTO_SIGN_RSA",
-                factory,
-                "local_rsa_key_provenance",
-            );
-            facts.call("TS_NODE_RSA_USAGE", *node, "local_rsa_key_provenance");
-            facts.call(
-                "API_NODE_CRYPTO_SIGN_RSA",
-                *node,
-                "local_rsa_key_provenance",
-            );
+        let Some((factory, factory_index)) = signer(ctx, object, operation, 0) else {
+            continue;
+        };
+        let Some(key_index) = receiver_key_index(ctx, method) else {
+            continue;
+        };
+        if let Some(key) = argument_at(*node, key_index).and_then(|key| tracked_key(ctx, key, 0)) {
+            for id in ["TS_NODE_RSA_USAGE", "API_NODE_CRYPTO_SIGN_RSA"] {
+                for (reference, index) in [(factory, factory_index), (*node, key_index)] {
+                    if ctx.knowledge.is_some() {
+                        facts.call_with_algorithm(
+                            id,
+                            reference,
+                            key.usage_reason(),
+                            Some(key.algorithm),
+                            index,
+                        );
+                    } else {
+                        facts.call(id, reference, key.usage_reason());
+                    }
+                }
+            }
         }
     }
 }

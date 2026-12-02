@@ -6,16 +6,16 @@ use super::{class_info, compatible, factory_method, parameter, unique_kind, Key,
 use std::collections::HashMap;
 use tree_sitter::Node;
 #[derive(Clone)]
-struct Binding<'a> {
+struct Binding<'a, 'k> {
     end: usize,
     value: Option<Node<'a>>,
-    hint: Option<Kind>,
+    hint: Option<Kind<'k>>,
     guard: Option<(usize, usize)>,
-    known: Option<Key>,
+    known: Option<Key<'k>>,
 }
 pub(super) struct Values<'a, 's, 'n, 'c> {
     names: &'n Names<'a, 's, 'c>,
-    bindings: HashMap<(usize, String), Vec<Binding<'a>>>,
+    bindings: HashMap<(usize, String), Vec<Binding<'a, 'c>>>,
     overflows: HashMap<(usize, String), usize>,
     pub(super) binding_limited: bool,
     barriers: HashMap<usize, Vec<usize>>,
@@ -156,21 +156,14 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 ) {
                     let method = names.path(method).unwrap_or_default();
                     if let Some(mut key) = out.key(object) {
-                        known = super::operation(key.kind, &method);
-                        if method == "Init"
-                            && matches!(
-                                key.kind,
-                                Kind::Generator(_)
-                                    | Kind::Signer(_)
-                                    | Kind::Engine(_)
-                                    | Kind::Encap
-                                    | Kind::Decap
-                            )
-                        {
-                            if matches!(key.kind, Kind::Generator(_)) {
+                        known = super::operation(names.ctx, key.kind, &method);
+                        if super::initializes_receiver(names.ctx, key.kind, &method) {
+                            if matches!(key.kind.semantics(), Kind::Generator(_)) {
                                 let selected = argument(*n, 0, "parameters", names.ctx.text)
                                     .and_then(|n| out.selector_in(n, 0))
-                                    .filter(|s| compatible(key.kind.family().unwrap_or(""), s));
+                                    .filter(|s| {
+                                        compatible(names.ctx, key.kind.family().unwrap_or(""), s)
+                                    });
                                 key.algorithm = selected.unwrap_or_else(|| {
                                     names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                                     key.kind.family().unwrap_or("").into()
@@ -210,7 +203,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         }
         out
     }
-    fn hint(&self, mut node: Node<'a>) -> Option<Kind> {
+    fn hint(&self, mut node: Node<'a>) -> Option<Kind<'c>> {
         for _ in 0..8 {
             if let Some(kind) = unique_kind(self.names, node, true) {
                 return Some(kind);
@@ -228,9 +221,9 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         scope: usize,
         name: Node<'a>,
         value: Option<Node<'a>>,
-        hint: Option<Kind>,
+        hint: Option<Kind<'c>>,
         end: usize,
-        known: Option<Key>,
+        known: Option<Key<'c>>,
     ) {
         if !self.names.charge() {
             return;
@@ -330,7 +323,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             _ => {}
         }
     }
-    fn binding(&self, node: Node<'a>) -> Option<&Binding<'a>> {
+    fn binding(&self, node: Node<'a>) -> Option<&Binding<'a, 'c>> {
         if self.has_error {
             return None;
         }
@@ -384,11 +377,11 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             self.names.charge()
         }
     }
-    pub fn key(&self, node: Node<'a>) -> Option<Key> {
+    pub fn key(&self, node: Node<'a>) -> Option<Key<'c>> {
         self.value(node, 0)
             .or_else(|| self.names.opaque_receiver(node).and_then(Kind::key))
     }
-    fn value(&self, node: Node<'a>, depth: usize) -> Option<Key> {
+    fn value(&self, node: Node<'a>, depth: usize) -> Option<Key<'c>> {
         if !self.step(depth) {
             return None;
         }
@@ -415,13 +408,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             "object_creation_expression" => {
                 let kind = unique_kind(self.names, node.child_by_field_name("type")?, true)?;
                 let mut key = kind.key()?;
-                if matches!(
-                    kind,
-                    Kind::Encap | Kind::Decap | Kind::Signer("ML-DSA" | "SLH-DSA")
-                ) {
+                if super::constructor_selector(self.names.ctx, kind) {
                     if let Some(selected) = argument(node, 0, "parameters", self.names.ctx.text)
                         .and_then(|n| self.selector(n, 0))
-                        .filter(|s| compatible(kind.family().unwrap_or(""), s))
+                        .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s))
                     {
                         key.algorithm = selected;
                     } else {
@@ -435,7 +425,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             _ => None,
         }
     }
-    pub fn factory(&self, node: Node<'a>, depth: usize) -> Option<Key> {
+    pub fn factory(&self, node: Node<'a>, depth: usize) -> Option<Key<'c>> {
         if !self.step(depth) {
             return None;
         }
@@ -445,20 +435,22 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             let Some((class, method)) = full.rsplit_once('.') else {
                 continue;
             };
-            let Some(kind) = class_info(class) else {
+            let Some(kind) = class_info(self.names.ctx, class) else {
                 continue;
             };
-            if !factory_method(kind, method) {
+            if !factory_method(self.names.ctx, kind, method) {
                 continue;
             }
             let mut key = kind.key()?;
-            if matches!(kind, Kind::Pqc(_)) {
+            if matches!(kind.semantics(), Kind::Pqc(_))
+                && super::factory_selects_parameter(self.names.ctx, kind, method)
+            {
                 let selected = argument(node, 0, "algorithm", self.names.ctx.text)
                     .and_then(|n| self.selector(n, 0))
-                    .filter(|s| compatible(kind.family().unwrap_or(""), s));
+                    .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s));
                 if let Some(selected) = selected {
                     key.algorithm = selected;
-                } else if method == "GenerateKey" {
+                } else if super::required_factory_selector(self.names.ctx, kind, method) {
                     self.names
                         .mark_partial(PartialCause::UnresolvedCryptoBinding);
                 }
@@ -494,7 +486,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             .names
             .resolve(node, false)
             .iter()
-            .filter_map(|s| parameter(s))
+            .filter_map(|s| parameter(self.names.ctx, s))
             .collect();
         found.sort();
         found.dedup();
@@ -521,20 +513,26 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             .names
             .resolve(typ, true)
             .iter()
-            .filter_map(
-                |s| match s.strip_prefix("Org.BouncyCastle.Crypto.Parameters.")? {
-                    "MLKemKeyGenerationParameters" => Some("ML-KEM"),
-                    "MLDsaKeyGenerationParameters" => Some("ML-DSA"),
-                    "SlhDsaKeyGenerationParameters" => Some("SLH-DSA"),
-                    _ => None,
-                },
-            )
+            .filter_map(|s| {
+                if self.names.ctx.knowledge.is_some() {
+                    self.names
+                        .ctx
+                        .knowledge_target(&format!("source.csharp.generation_parameters:{s}"))
+                } else {
+                    match s.strip_prefix("Org.BouncyCastle.Crypto.Parameters.")? {
+                        "MLKemKeyGenerationParameters" => Some("ML-KEM"),
+                        "MLDsaKeyGenerationParameters" => Some("ML-DSA"),
+                        "SlhDsaKeyGenerationParameters" => Some("SLH-DSA"),
+                        _ => None,
+                    }
+                }
+            })
             .collect();
         if families.len() != 1 {
             return None;
         }
         let selected = self.selector(argument(node, 1, "parameters", self.names.ctx.text)?, 0)?;
-        compatible(families[0], &selected).then_some(selected)
+        compatible(self.names.ctx, families[0], &selected).then_some(selected)
     }
 }
 fn argument<'a>(node: Node<'a>, index: usize, label: &str, text: &str) -> Option<Node<'a>> {

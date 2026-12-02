@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value as JsonValue;
 
 use crate::model::{CodeExample, DependencySbomEntry, Finding, RecommendedAction};
+pub(crate) mod knowledge;
 mod languages;
 
 #[derive(Debug, Clone, Default)]
@@ -16,6 +17,7 @@ pub struct RuntimeProfile {
     pub ruby_version: Option<String>,
     pub middleware_targets: BTreeSet<String>,
     dependency_signals: BTreeSet<String>,
+    dependency_references: BTreeSet<(String, String)>,
 }
 
 impl RuntimeProfile {
@@ -120,6 +122,9 @@ impl RuntimeProfile {
 
         for dep in dependency_sbom {
             let name = dep.name.to_ascii_lowercase();
+            profile
+                .dependency_references
+                .insert((dep.ecosystem.clone(), name.clone()));
             profile.dependency_signals.insert(name.clone());
             if dep.purl.starts_with("pkg:") {
                 profile

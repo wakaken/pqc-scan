@@ -12,6 +12,26 @@ pub fn write(path: &Path, contents: impl AsRef<[u8]>) -> io::Result<()> {
     platform::write(path, contents.as_ref())
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutputReceipt {
+    pub path: std::path::PathBuf,
+    pub sha256: String,
+    pub bytes: u64,
+}
+
+/// Hash exactly the bytes published by this call, without reopening mutable output paths.
+pub fn write_with_receipt(path: &Path, contents: impl AsRef<[u8]>) -> io::Result<OutputReceipt> {
+    use sha2::{Digest, Sha256};
+    let contents = contents.as_ref();
+    let sha256 = hex::encode(Sha256::digest(contents));
+    write(path, contents)?;
+    Ok(OutputReceipt {
+        path: path.to_owned(),
+        sha256,
+        bytes: contents.len() as u64,
+    })
+}
+
 #[cfg(unix)]
 mod platform {
     use std::{

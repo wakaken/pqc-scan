@@ -140,16 +140,20 @@ struct MigrationConfiguration {
     algorithm: String,
     parameters: String,
 }
+/// Compatibility vocabulary of migration-context v1, not a recommendation.
+/// A KB offer still needs admitted migration knowledge and its own conditions.
+pub fn context_v1_configuration_allowed(use_case: &str, algorithm: &str) -> bool {
+    matches!(
+        (use_case, algorithm),
+        ("signature" | "jwt" | "pki", "ML-DSA")
+            | ("key_establishment", "ML-KEM")
+            | ("encryption", "AES")
+            | ("hashing", "SHA-256")
+    )
+}
 impl MigrationConfiguration {
     fn validate(&self) -> Result<()> {
-        let expected = match self.use_case.as_str() {
-            "signature" | "jwt" | "pki" => "ML-DSA",
-            "key_establishment" => "ML-KEM",
-            "encryption" => "AES",
-            "hashing" => "SHA-256",
-            _ => return Err(Error::InvalidInput),
-        };
-        if self.algorithm != expected
+        if !context_v1_configuration_allowed(&self.use_case, &self.algorithm)
             || self.parameters.trim().is_empty()
             || self.parameters.len() > 320
             || self.parameters.chars().count() > 80

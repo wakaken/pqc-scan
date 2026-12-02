@@ -73,3 +73,94 @@ The accepted roadmap requires both honest versioning of changed assessment
 meaning and backward compatibility. A provenance sidecar alone does not
 resolve these fixed contracts. The detailed decision is retained in the
 KB design before changing published schemas or loader acceptance.
+
+## Primary-source discrepancy found during implementation
+
+The baseline `certificate_detector/attributes.rs::pqc_signature_size` applies
+one modulo-six length table to NIST `sigAlgs` numbers 20 through 43. The pinned
+CSOR source separates pure SLH-DSA (20–31), HashML-DSA (32–34), and prehash
+SLH-DSA namespaces. The baseline interval is not an authoritative family map.
+Do not transfer it as a verified fact or infer prehash support from it. V2
+encoding facts use exact admitted identities, with separate pure/prehash
+records. The draft seed currently includes only the checked pure identities
+and lengths. Extending prehash interpretation requires its own source checks.
+The relevant primary-source receipt and candidate cross-checks are retained
+under `tasks/088/evidence/primary-sources/`.
+
+
+## Node target propagation and candidate integration checks
+
+The selected-KB Node adapter now carries the resolved algorithm through existing
+local key bindings and downstream signer/receiver calls. API-scoped prefix and
+exact-literal factory descriptors are additive; conflicting concrete targets stay
+unknown. Selector and receiver-key positions are finite indices 0 through 5;
+spread arguments at or before a selected position prevent inference. Legacy wire
+markers are retained separately from algorithm identity. Reassignment, scope and
+privacy guards remain parser responsibilities.
+
+The pinned Node 25.9.0 documentation states that RSA-SHA256 supplied to
+createSign/createVerify selects a digest. It does not establish an RSA key.
+Candidate data now records the SHA-256 reference separately and removes the
+unconditional RSA-key inference and the factory-only RSA regex branch. The local
+EC signing experiment corroborates the distinction for the recorded runtime;
+it is not an assertion about every Node version or deployed configuration.
+
+Development evidence: node-key-target-data-only07.log passed three CLI cases and
+one filtered KB case, including new constructor/receiver argument positions,
+exact/prefix ambiguity, scope, reassignment and private-argument canaries.
+standards-display-combined01.log passed 23 CLI integration and 28 report cases.
+These do not replace final-source workspace/feature/browser/corpus verification.
+
+A complete synthetic candidate fixture (all 2,746 records enabled, all 112 source
+authorities changed to synthetic_fixture) passes structural integration validation
+and fails the publication gate. This test grants no production admission. The
+first fixture used an unsupported prerelease data edition; the corrected fixture
+uses 0.0.0. The real authored records remain draft. On the same executable,
+examples scans retained all 322 finding positions and 353 observations. The
+selected inventory adds PS256 and PS512 algorithm assets; a full semantic
+comparison and justification remain required. This is example integration, not
+source-backed OSS accuracy measurement.
+
+The v1 migration-context format restricts operator configurations to four family
+names and checks a fixed use-case association. This is a concrete input contract,
+separate from the approved v2 assessment output. Preserve its reader/writer
+contract; derive offered choices from admitted KB data within that contract.
+Do not silently introduce a v2 context or offer an unrepresentable configuration.
+Frontend parameter/candidate tables and the eventual default migration remain open.
+
+## Candidate data and integration follow-up
+
+The captured migration form now obtains representable v1 choices and parameters
+from its immutable selected KB. Empty/unknown selected catalogs do not restore
+legacy options. The v1 configuration vocabulary remains unchanged. Saved and
+flat support claims cannot authorize a newly added alternative: exact selected
+parameters require verified family ancestry, and unscoped new proposals retain
+unknown prerequisites.
+
+The current authoring package has3,092 draft records in84 declared files:
+175 identities,1,515 detection bindings,370 assessments,254 capabilities,
+60 migration rows,132 advice recipes,380 messages and206 sources. The main agent
+has cross-checked C/C++ headers, C# and PHP bindings, normalization and shared
+library edition facts against pinned primary material. Raw documents, exact Git
+blob/SHA-256 receipts, scope limits and per-record cross-checks are under
+task088/evidence. These transcriptions are not independent admission; every
+production record remains draft.
+
+Bounded capability references now supply edition text in EN/JA. Advisory version
+comparisons use the same minimum through a recommendation-only condition. Actual
+provider/build/OS/parameter/operation support is a separate query and remains
+unknown when premises are missing. OpenJDK, Go, Node, pyca, OpenSSL, rustls, Ruby,
+PHP Sodium, BC Java and .NET histories are scoped rather than generalized across
+all releases, providers and platforms.
+
+Whole-candidate integration exposed and fixed a concrete regex handoff defect:
+the Node signature rule now preserves its AST-selected typed references and
+privacy annotations. The old factory-only RSA inference is removed, while the
+signature API remains and its exact digest is recognized. examples07 has322 vs320
+finding positions, only those two source-backed removals, unchanged common
+finding IDs, and no operational assurance increase. This is synthetic/example
+evidence, not the required source-backed OSS precision/recall evaluation.
+
+See RESULTS for exact command evidence and failed-attempt dispositions. Default
+wrappers and independent legacy knowledge tables, formal data admission, complete
+baseline/policy/copy dispositions and final release verification remain open.

@@ -4,40 +4,50 @@ use anyhow::{Context, Result};
 
 use pqc_scan_core::{ScanDocument, ScanResult};
 
-pub fn write_diagnostics(document: &ScanDocument, path: &Path) -> Result<()> {
+pub fn write_diagnostics(
+    document: &ScanDocument,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     let json = serde_json::to_string_pretty(&document.diagnostics_report())?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
-pub fn write_native_json(native: &pqc_scan_core::NativeScan, path: &Path) -> Result<()> {
+pub fn write_native_json(
+    native: &pqc_scan_core::NativeScan,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     native.validate()?;
     let json = serde_json::to_string_pretty(native)?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
-pub fn write_json_report(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_json_report(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     let json = serde_json::to_string_pretty(result)?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
-pub fn write_cbom(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_cbom(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     let json = serde_json::to_string_pretty(&result.cbom)?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
-pub fn write_dependency_sbom(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_dependency_sbom(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     let json = serde_json::to_string_pretty(&result.dependency_sbom)?;
-    pqc_scan_core::safe_output::write(path, json)
-        .with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    pqc_scan_core::safe_output::write_with_receipt(path, json)
+        .with_context(|| format!("failed to write {}", path.display()))
 }
 
 #[cfg(test)]

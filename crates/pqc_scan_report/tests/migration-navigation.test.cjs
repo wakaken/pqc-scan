@@ -16,13 +16,13 @@ function fixture(count=45,dangerous=false,savedStandalone=false,setup=()=>null,p
   const words={signature:{en:'Signing',ja:'署名'},algorithm:{en:'Algorithm',ja:'暗号方式'},insufficient_information:{en:'Missing facts',ja:'不足情報'},check:{en:'Check use',ja:'利用を確認'}};
   const payload={archive:{root:intern(source),nodes},groups:grouping||decisions.map((_,i)=>({members:[i]})),words,states:{en:{'action:investigate':'Investigate','urgency:urgent':'Urgent','urgency:plan':'Plan','information:incomplete':'Missing information','readiness:unknown':'Unknown'},ja:{'action:investigate':'調査','urgency:urgent':'早急な対応','urgency:plan':'計画','information:incomplete':'情報不足','readiness:unknown':'不明'}}};
   Object.assign(payload,presentation);
-  const events={},windowEvents={},location={hash:''};let saved;
-  const context={AbortController,Blob,location,setTimeout:f=>{f();},URL:{createObjectURL:b=>{saved=b;return 'blob:fixture'},revokeObjectURL(){}},window:{addEventListener(k,f){windowEvents[k]=f}},document:{documentElement:{dataset:{savedStandalone:String(savedStandalone)}},getElementById:()=>null,createElement:()=>node(),addEventListener(k,f){events[k]=f}}};
+  const events={},windowEvents={},location={hash:''};let saved,downloadedName;
+  const context={AbortController,Blob,location,setTimeout:f=>{f();},URL:{createObjectURL:b=>{saved=b;return 'blob:fixture'},revokeObjectURL(){}},window:{addEventListener(k,f){windowEvents[k]=f}},document:{documentElement:{dataset:{savedStandalone:String(savedStandalone)}},getElementById:()=>null,createElement:()=>{const element=node();element.click=()=>{downloadedName=element.download;};return element;},addEventListener(k,f){events[k]=f}}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/migration.js'),'utf8'),context);
   const instance=context.window.PqcMigrationReport.mount(payload,root,presentation.standaloneMount !== false,"",Boolean(presentation.hasScanReport));
   const event=(kind,target,extra={})=>(root.handlers[kind]||[]).forEach(f=>f({target,button:0,...extra}));
   function click(dataset={},attributes=[]){const control=node(Object.fromEntries(attributes.map(k=>[k,''])));control.dataset=dataset;event('click',control);}
-  return {root,instance,payload,context,event,click,dialog:()=>root.querySelector('dialog'),body:()=>root.querySelector('dialog').querySelector('[data-dialog-body]'),jump(hash){location.hash=hash;windowEvents.hashchange()},saved:()=>saved};
+  return {root,instance,payload,context,event,click,dialog:()=>root.querySelector('dialog'),body:()=>root.querySelector('dialog').querySelector('[data-dialog-body]'),jump(hash){location.hash=hash;windowEvents.hashchange()},saved:()=>saved,downloadedName:()=>downloadedName};
 }
 test('work pages are bounded and language changes preserve the selected page',()=>{
   const f=fixture();assert.equal((f.root.innerHTML.match(/class="decision-card"/g)||[]).length,20);assert.match(f.root.innerHTML,/1-20 \/ 45/);assert.doesNotMatch(f.root.innerHTML,/id="target-/);
@@ -913,5 +913,14 @@ test('equivalent reference records explain the count while preserving both obser
     assert.equal(exported.targets.length,2);assert.equal(exported.decisions.length,2);
     assert.deepEqual(exported.targets.map(t=>t.observation.usage),['referenced','referenced']);
     assert.equal(JSON.stringify(f.payload.archive),original);
+  }
+});
+
+test('assessment export uses its v1 or v2 filename and preserves the archived version',async()=>{
+  for(const version of [undefined,1,2]){
+    const f=fixture(1,false,false,source=>{if(version!==undefined)source.version=version;return null;});
+    f.click({},['data-download']);
+    assert.equal(f.downloadedName(),version===2?'migration.assessment.v2.json':'migration.assessment.v1.json');
+    assert.equal(JSON.parse(await f.saved().text()).version,version);
   }
 });

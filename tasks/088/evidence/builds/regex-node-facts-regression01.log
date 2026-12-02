@@ -1,0 +1,22 @@
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 1.72s
+     Running tests/knowledge_data_updates.rs (target/kb-default/debug/deps/knowledge_data_updates-192b06ea2d57b59d)
+
+running 1 test
+test node_factory::regex_node_factory_preserves_typed_digest_references_and_private_argument_protection ... FAILED
+
+failures:
+
+---- node_factory::regex_node_factory_preserves_typed_digest_references_and_private_argument_protection stdout ----
+
+thread 'node_factory::regex_node_factory_preserves_typed_digest_references_and_private_argument_protection' (46496327) panicked at crates/pqc_scan_cli/tests/knowledge_data_updates/node_factory.rs:158:9:
+digest alias incorrectly identified a key in a
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    node_factory::regex_node_factory_preserves_typed_digest_references_and_private_argument_protection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 8.07s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test knowledge_data_updates`

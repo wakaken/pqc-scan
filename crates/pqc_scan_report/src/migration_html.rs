@@ -67,7 +67,10 @@ pub(crate) fn migration_html_bytes_with_presentation(
     let alternate = if active == "ja" { "en" } else { "ja" };
     let raw = serde_json::to_value(r)?;
     let groups = work_groups(r);
-    let words = copy_table(&raw);
+    let mut words = copy_table(&raw);
+    for (code, locales) in r.knowledge_words() {
+        words[code] = serde_json::to_value(locales)?;
+    }
     let mut states = BTreeMap::new();
     for l in [ReportLanguage::En, ReportLanguage::Ja] {
         let c = Labels(l);
@@ -169,7 +172,8 @@ fn fallback(
     }
     write!(
         out,
-        "</section><footer><a href=\"migration.assessment.v1.json\" download>{}</a></footer></main>",
+        "</section><footer><a href=\"{}\" download>{}</a></footer></main>",
+        r.json_file_name(),
         c.pick("Save assessment data", "評価データを保存")
     )?;
     Ok(())

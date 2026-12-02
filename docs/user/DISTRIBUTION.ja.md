@@ -53,6 +53,29 @@ Actions成果物は公開済みReleaseとは別です。
 /absolute/path/to/bundle/bin/pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path/to/bundle/rules/default --format json --out-dir /absolute/path/outside/repository/reports
 ```
 
+## v0.6配布物の暗号知識データ
+
+v0.6のアーカイブには、固定した暗号知識データの`knowledge/`も含まれます。
+マニフェスト、独自の知識データ、CycloneDX Registryの原本、スキーマと原本のライセンスを収録します。
+実行ファイルとルールとともに保管してください。
+`PROVENANCE.json`にはKBのバージョンと内容ハッシュを記録します。
+配布物の作成時には、実行ファイルの同梱KBとの一致と公開用検証の成功を確認します。
+
+ネットワークに接続せずに、同梱KBと展開したデータを確認できます。
+
+```sh
+/absolute/path/to/bundle/bin/pqc-scan kb info
+/absolute/path/to/bundle/bin/pqc-scan kb validate /absolute/path/to/bundle/knowledge --publishable
+```
+
+別の完全なローカルKBを使う場合は、スキャン時に`--kb-dir`を指定します。
+検出定義を更新したKBでは、先に
+`kb export-rules --kb-dir /absolute/path/to/updated-knowledge --out-dir /absolute/path/to/generated-rules`
+を実行し、`--kb-dir /absolute/path/to/updated-knowledge`と
+`--rules-dir /absolute/path/to/generated-rules/default`を一緒に指定してください。
+過去の結果を再現できるよう、以前のKBも保管します。
+スキャン中にKBを自動取得・更新することはありません。
+
 ## ブラウザで使う
 
 ```sh

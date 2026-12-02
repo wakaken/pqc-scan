@@ -1,0 +1,137 @@
+[
+  {
+    "id": "cap:ruby-openssl4-configure-groups",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; groups=",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "method registration; groups=",
+        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "configure_groups",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  },
+  {
+    "id": "cap:ruby-openssl4-configure-signature-algorithms",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; sigalgs=",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "method registration; sigalgs=",
+        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "configure_signature_algorithms",
+      "algorithm_ref": "family:ml-dsa",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  },
+  {
+    "id": "cap:ruby-openssl4-inspect-negotiated-group",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; group",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "method registration; group",
+        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "inspect_negotiated_group",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  }
+]

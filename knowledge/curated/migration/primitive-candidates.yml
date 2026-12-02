@@ -1,0 +1,2870 @@
+[
+  {
+    "id": "migration:rsa-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-pss-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-pss",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-pss-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-pss",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-pss-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-pss",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha1-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha1",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha1-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha1",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha1-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha1",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha256-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha256",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha256-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha256",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha256-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha256",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha384-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha384",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha384-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha384",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha384-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha384",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha512-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha512",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha512-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha512",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-sha512-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-sha512",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-md5-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-md5",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-md5-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-md5",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-md5-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa-md5",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs256-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs256",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs256-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs256",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs256-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs256",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs384-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs384",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs384-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs384",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs384-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs384",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs512-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs512",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs512-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs512",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rs512-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rs512",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ec-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ec",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ec-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ec",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ec-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ec",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-sha1-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa-sha1",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-sha1-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa-sha1",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdsa-sha1-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdsa-sha1",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:es256-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:es256",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:es256-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:es256",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:es256-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:es256",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed25519-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed25519",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed25519-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed25519",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed25519-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed25519",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed448-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed448",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed448-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed448",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ed448-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ed448",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-sha1-signature",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa-sha1",
+      "use_case": "signature",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-sha1-pki",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa-sha1",
+      "use_case": "pki",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "certificate_algorithm_binding",
+        "issuer_and_trust_store_support"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dsa-sha1-jwt",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2 and 4.1.1; Table 3",
+        "scope": "Post-quantum signature migration planning candidates only. No parameter set, replacement protocol/encoding, certification, installed implementation or verifier rollout is inferred."
+      },
+      {
+        "source_ref": "src:fips204-2024",
+        "locator": "Sections 1 and 4",
+        "scope": "ML-DSA is a signature family with explicit approved parameter sets."
+      },
+      {
+        "source_ref": "src:fips205-2024",
+        "locator": "Sections 1, 10 and 11; Table 2",
+        "scope": "SLH-DSA signature family and explicit parameter-set selection."
+      },
+      {
+        "source_ref": "src:reference-r8725",
+        "locator": "Sections 3.1, 3.2 and 3.4",
+        "scope": "Algorithm, input and application/protocol checks; this RFC does not itself establish PQC JOSE identifiers or implementation availability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dsa-sha1",
+      "use_case": "jwt",
+      "candidate_refs": [
+        "alg:ml-dsa",
+        "alg:slh-dsa"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "protocol_binding",
+        "verifier_rollout",
+        "implementation_validation",
+        "jose_identifier_and_encoding"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-signature-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:rsa-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:rsa",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:dh-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:dh",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ec-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ec",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:ecdh-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:ecdh",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:x25519-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:x25519",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  },
+  {
+    "id": "migration:x448-key-establishment",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2 and 4.1.2; Table 5",
+        "scope": "Candidate for an explicitly selected key-establishment use case, not a signature or arbitrary-message encryption replacement and not automatic protocol/hybrid selection."
+      },
+      {
+        "source_ref": "src:fips203-2024",
+        "locator": "Sections 1 and 3.1",
+        "scope": "KEM encapsulation/decapsulation and shared-secret semantics require suitable surrounding protocol integration."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "migration",
+      "from_ref": "alg:x448",
+      "use_case": "key_establishment",
+      "candidate_refs": [
+        "alg:ml-kem"
+      ],
+      "requirements": [
+        "runtime_api",
+        "provider_implementation",
+        "parameter_agreement",
+        "peer_capability",
+        "protocol_binding",
+        "implementation_validation"
+      ],
+      "constraints": [],
+      "action_ref": "action:review-key-establishment-en",
+      "when": []
+    }
+  }
+]

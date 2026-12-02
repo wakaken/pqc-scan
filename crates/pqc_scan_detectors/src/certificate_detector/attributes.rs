@@ -1,5 +1,7 @@
 use std::fmt;
 
+use super::knowledge::DerKnowledge;
+
 use pqc_scan_core::DetectorStatus;
 use sha2::{Digest, Sha256};
 use x509_parser::asn1_rs::{Any, Class, FromDer, Tag};
@@ -56,46 +58,91 @@ impl std::error::Error for PublicDerParseError {}
 
 /// Parse exactly one certificate. Does not verify its signature or trust chain.
 pub fn parse_certificate_der(der: &[u8]) -> Result<CertificateAttributes, PublicDerParseError> {
+    parse_certificate_der_in(der, None)
+}
+
+pub fn parse_certificate_der_with_knowledge(
+    der: &[u8],
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+) -> Result<CertificateAttributes, PublicDerParseError> {
+    parse_certificate_der_in(der, Some(&DerKnowledge::new(knowledge)))
+}
+
+pub(super) fn parse_certificate_der_in(
+    der: &[u8],
+    knowledge: Option<&DerKnowledge<'_>>,
+) -> Result<CertificateAttributes, PublicDerParseError> {
     let (rest, cert) = x509_parser::parse_x509_certificate(der).map_err(|_| PublicDerParseError)?;
     if !rest.is_empty() {
         return Err(PublicDerParseError);
     }
-    certificate_attributes(&cert, der)
+    certificate_attributes(&cert, der, knowledge)
 }
 
 /// Parse exactly one SubjectPublicKeyInfo, not PKCS#1/private-key/container DER.
 /// Attribute status must be checked: a parsed OID does not validate key material.
 pub fn parse_public_key_der(der: &[u8]) -> Result<PublicKeyAttributes, PublicDerParseError> {
+    parse_public_key_der_in(der, None)
+}
+
+pub fn parse_public_key_der_with_knowledge(
+    der: &[u8],
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+) -> Result<PublicKeyAttributes, PublicDerParseError> {
+    parse_public_key_der_in(der, Some(&DerKnowledge::new(knowledge)))
+}
+
+fn parse_public_key_der_in(
+    der: &[u8],
+    knowledge: Option<&DerKnowledge<'_>>,
+) -> Result<PublicKeyAttributes, PublicDerParseError> {
     validate_spki_layout(der)?;
     let (rest, spki) = SubjectPublicKeyInfo::from_der(der).map_err(|_| PublicDerParseError)?;
     if !rest.is_empty() || spki.raw != der {
         return Err(PublicDerParseError);
     }
-    Ok(public_key_attributes(&spki))
+    Ok(public_key_attributes(&spki, knowledge))
 }
 
 pub(super) fn certificate_attributes(
     cert: &X509Certificate<'_>,
     der: &[u8],
+    knowledge: Option<&DerKnowledge<'_>>,
 ) -> Result<CertificateAttributes, PublicDerParseError> {
     let spki_der = validate_certificate_layout(der)?;
     if cert.public_key().raw != spki_der {
         return Err(PublicDerParseError);
     }
     let signature_oid = cert.signature_algorithm.algorithm.to_id_string();
-    let public_key = public_key_attributes(cert.public_key());
+    let public_key = public_key_attributes(cert.public_key(), knowledge);
+    let signature_complete = if let Some(kb) = knowledge {
+        signature_shape(
+            kb,
+            &signature_oid,
+            cert.signature_algorithm.parameters.as_ref(),
+            cert.signature_value.data.len(),
+        )
+    } else {
+        !pqc_signature_size(&signature_oid).is_some_and(|size| {
+            cert.signature_algorithm.parameters.is_some() || cert.signature_value.data.len() != size
+        })
+    };
     let status = if public_key.status != DetectorStatus::Complete
         || cert.signature_algorithm != cert.tbs_certificate.signature
         || cert.signature_value.unused_bits != 0
-        || pqc_signature_size(&signature_oid).is_some_and(|size| {
-            cert.signature_algorithm.parameters.is_some() || cert.signature_value.data.len() != size
-        }) {
+        || !signature_complete
+    {
         DetectorStatus::Partial
     } else {
         DetectorStatus::Complete
     };
     Ok(CertificateAttributes {
-        signature_algorithm: super::signature_name(&signature_oid),
+        signature_algorithm: knowledge
+            .map(|k| {
+                k.name("signature", &signature_oid)
+                    .unwrap_or_else(|| signature_oid.clone())
+            })
+            .unwrap_or_else(|| super::signature_name(&signature_oid)),
         signature_oid,
         public_key,
         certificate_der_bytes: der.len(),
@@ -194,7 +241,10 @@ fn universal_shape(value: &Any<'_>, tag: Tag, constructed: bool) -> bool {
         && value.header.is_constructed() == constructed
 }
 
-fn public_key_attributes(spki: &SubjectPublicKeyInfo<'_>) -> PublicKeyAttributes {
+fn public_key_attributes(
+    spki: &SubjectPublicKeyInfo<'_>,
+    knowledge: Option<&DerKnowledge<'_>>,
+) -> PublicKeyAttributes {
     let oid = spki.algorithm.algorithm.to_id_string();
     let parameters = spki.algorithm.parameters.as_ref();
     // Any::as_oid casts content without checking the ASN.1 tag in the
@@ -204,16 +254,20 @@ fn public_key_attributes(spki: &SubjectPublicKeyInfo<'_>) -> PublicKeyAttributes
         .and_then(|p| p.as_oid().ok())
         .map(|o| o.to_id_string());
     let mut out = PublicKeyAttributes {
-        algorithm: match oid.as_str() {
-            "1.2.840.113549.1.1.1" => "RSA".into(),
-            "1.2.840.113549.1.1.10" => "RSA-PSS".into(),
-            "1.2.840.10045.2.1" => "EC".into(),
-            "1.2.840.10040.4.1" | "1.3.14.3.2.12" => "DSA".into(),
-            "1.3.101.112" => "Ed25519".into(),
-            "1.3.101.113" => "Ed448".into(),
-            "1.3.101.110" => "X25519".into(),
-            "1.3.101.111" => "X448".into(),
-            _ => super::signature_name(&oid),
+        algorithm: if let Some(kb) = knowledge {
+            kb.name("public_key", &oid).unwrap_or_else(|| oid.clone())
+        } else {
+            match oid.as_str() {
+                "1.2.840.113549.1.1.1" => "RSA".into(),
+                "1.2.840.113549.1.1.10" => "RSA-PSS".into(),
+                "1.2.840.10045.2.1" => "EC".into(),
+                "1.2.840.10040.4.1" | "1.3.14.3.2.12" => "DSA".into(),
+                "1.3.101.112" => "Ed25519".into(),
+                "1.3.101.113" => "Ed448".into(),
+                "1.3.101.110" => "X25519".into(),
+                "1.3.101.111" => "X448".into(),
+                _ => super::signature_name(&oid),
+            }
         },
         algorithm_oid: oid.clone(),
         key_bits: None,
@@ -238,6 +292,10 @@ fn public_key_attributes(spki: &SubjectPublicKeyInfo<'_>) -> PublicKeyAttributes
         return out;
     }
     let data = spki.subject_public_key.data.as_ref();
+    if let Some(kb) = knowledge {
+        inspect_key_with_knowledge(kb, &mut out, parameters, data);
+        return out;
+    }
     match oid.as_str() {
         "1.2.840.113549.1.1.1" | "1.2.840.113549.1.1.10" => {
             let parameters_ok = if oid == "1.2.840.113549.1.1.1" {
@@ -355,6 +413,148 @@ fn public_key_attributes(spki: &SubjectPublicKeyInfo<'_>) -> PublicKeyAttributes
         _ => {}
     }
     out
+}
+
+fn signature_shape(
+    kb: &DerKnowledge<'_>,
+    oid: &str,
+    parameters: Option<&Any<'_>>,
+    bytes: usize,
+) -> bool {
+    use pqc_scan_knowledge::Body;
+    let Some(binding) = kb.binding("signature", oid) else {
+        return false;
+    };
+    let Some(target) = kb.target(binding) else {
+        return false;
+    };
+    let Body::Detection { values, .. } = &binding.body else {
+        return false;
+    };
+    let parameters_ok = match values.get("parameters").map(String::as_str) {
+        Some("absent") => parameters.is_none(),
+        Some("absent_or_null") => {
+            parameters.is_none()
+                || parameters
+                    .is_some_and(|p| universal_shape(p, Tag::Null, false) && p.as_null().is_ok())
+        }
+        Some("absent_or_sequence") => {
+            parameters.is_none()
+                || parameters.is_some_and(|p| {
+                    universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok()
+                })
+        }
+        Some("opaque") => true,
+        _ => false,
+    };
+    parameters_ok
+        && match values.get("encoding").map(String::as_str) {
+            Some("raw_fixed") => kb.integer(target, "signature_bytes") == Some(bytes),
+            // Existing classical signature handling only observes the envelope.
+            Some("opaque") => true,
+            _ => false,
+        }
+}
+
+fn inspect_key_with_knowledge(
+    kb: &DerKnowledge<'_>,
+    out: &mut PublicKeyAttributes,
+    parameters: Option<&Any<'_>>,
+    data: &[u8],
+) {
+    use pqc_scan_knowledge::Body;
+    let Some(binding) = kb.binding("public_key", &out.algorithm_oid) else {
+        return;
+    };
+    let Some(target) = kb.target(binding) else {
+        return;
+    };
+    let Body::Detection { values, .. } = &binding.body else {
+        return;
+    };
+    out.status = DetectorStatus::Partial;
+    let parameters_ok = match values.get("parameters").map(String::as_str) {
+        Some("absent") => parameters.is_none(),
+        Some("absent_or_null") => parameters.is_none() || out.parameters_kind == "null",
+        Some("absent_or_sequence") => {
+            parameters.is_none()
+                || parameters.is_some_and(|p| {
+                    universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok()
+                })
+        }
+        Some("oid") => out.parameters_kind == "oid",
+        Some("dsa_sequence") => parameters.is_some_and(|p| integer_parameter_fields(p).is_ok()),
+        _ => false,
+    };
+    if !parameters_ok {
+        return;
+    }
+    match values.get("encoding").map(String::as_str) {
+        Some("rsa_integers") => {
+            if let Ok((rest, bits)) = parse_rsa_modulus_bits(data) {
+                if rest.is_empty() {
+                    out.key_bits = Some(bits);
+                    out.key_size_kind = "rsa_modulus";
+                    out.status = DetectorStatus::Complete;
+                }
+            }
+        }
+        Some("ec_point") => {
+            out.named_curve_oid = out.parameters_oid.clone();
+            let Some(curve) = out
+                .named_curve_oid
+                .as_deref()
+                .and_then(|oid| kb.binding("curve", oid))
+                .and_then(|b| kb.target(b))
+            else {
+                return;
+            };
+            let Some(bits) = kb.integer(curve, "field_bits").filter(|n| *n <= 32768) else {
+                return;
+            };
+            // The legacy static label field cannot borrow a runtime snapshot.
+            // Keep the exact OID; report projection retrieves its owned label.
+            let coordinate_bytes = bits.div_ceil(8);
+            let shape_ok = match data.first() {
+                Some(4) => data.len() == 1 + 2 * coordinate_bytes,
+                Some(2 | 3) => data.len() == 1 + coordinate_bytes,
+                _ => false,
+            };
+            if shape_ok {
+                out.key_bits = Some(bits);
+                out.key_size_kind = "ec_field";
+                out.status = DetectorStatus::Complete;
+            }
+        }
+        Some("raw_fixed") => {
+            if kb.integer(target, "public_key_bytes") == Some(data.len()) {
+                out.status = DetectorStatus::Complete;
+            }
+        }
+        Some("dsa_integers") => {
+            let fields = parameters.and_then(|p| integer_parameter_fields(p).ok());
+            let valid = fields.is_some_and(|fields| {
+                fields.len() == 3
+                    && fields.iter().all(|f| {
+                        Any::from_der(f).ok().is_some_and(|(rest, v)| {
+                            rest.is_empty()
+                                && universal_shape(&v, Tag::Integer, false)
+                                && positive_integer_bits(v.as_bytes()).is_some()
+                        })
+                    })
+            });
+            if valid
+                && Any::from_der(data).ok().is_some_and(|(rest, y)| {
+                    rest.is_empty()
+                        && universal_shape(&y, Tag::Integer, false)
+                        && positive_integer_bits(y.as_bytes()).is_some()
+                })
+            {
+                out.status = DetectorStatus::Complete;
+            }
+        }
+        _ => {}
+    }
 }
 
 fn parse_rsa_modulus_bits(bytes: &[u8]) -> BerResult<'_, usize> {

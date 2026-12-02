@@ -1,4 +1,4 @@
-# Cryptographic Knowledge Base contract proposal
+# Cryptographic Knowledge Base contract
 
 Status: adopted architecture and v2 assessment amendment, 2026-12-02.
 Scope and original acceptance: [ROADMAP](ROADMAP.md), task088.
@@ -7,7 +7,7 @@ Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad`.
 The user approved the overall architecture, offline data replacement and
 source-backed correction policy. The version contract conflict discovered
 below was not represented in the original plan. The user explicitly selected
-v2 KB assessment outputs with retained v1 input reading on2026-12-02.
+v2 KB assessment outputs with retained v1 input reading on 2026-12-02.
 This document records the adoption; implementation and verification remain open.
 
 ## Package and immutable loading
@@ -18,7 +18,7 @@ directory accompanies detection updates. These are data artifacts, not an
 executable plugin system. A KB may not request network, filesystem discovery,
 module loading, script execution, or additional parser capabilities.
 
-The proposed manifest has exactly these fields:
+The manifest has exactly these fields:
 
 | Field | Type/constraint |
 | --- | --- |
@@ -180,6 +180,15 @@ IDs, restrictions and an action reference. Signature candidates cannot serve
 KEM use. Preserve existing unknown purpose and prerequisite behavior.
 Do not invent PQC JOSE IDs or replace AES wholesale with a public-key scheme.
 
+V1 support claims retain their original family scope. A configured migration
+path applies only to its selected family, or to its exact parameter identity
+with a verified family ancestry. Adding an alternative to the KB cannot apply
+those claims to that alternative. With no configuration, known v1 support
+booleans cover only the existing v1 family vocabulary. Unscoped alternatives
+remain unknown proposals; explicit v1 configuration is still a closed input
+contract. The flat v1 assessment context cannot represent new candidate-specific
+support and leaves those prerequisites unknown.
+
 Source records contain publisher/document/edition/publication status, exact
 URI, retrieval date with actual precision, raw hash and redistribution terms.
 Record-level evidence adds exact clauses. Local advisory judgments are labeled
@@ -189,6 +198,16 @@ Review errata and supersession explicitly. Git retains change history.
 English/Japanese messages reference rule/action IDs and shared factual inputs.
 Versions, thresholds and conditions are formatted from common data. Messages
 contain presentation text, not an independent compatibility judgment.
+
+Bounded message-capability references format one capability's library-version
+range, and advisory version-baseline conditions compare a declaration against
+its minimum. Both require explicit engine capability declarations and validated,
+admitted references. Baseline comparisons are available only in recommendation
+conditions, preventing recursive derived safety/capability claims. They do not
+prove provider, build, installed version or protocol support; unresolved versions
+and unavailable dated facts remain unknown. The same dependency is traced and
+reported by semantic KB diff. Exact field/reference/comparison complements are
+disjoint; unrelated references are not assumed equivalent.
 
 ## Common API and per-run integration
 
@@ -237,7 +256,7 @@ make a changed catalog label pass an old schema. Leaving the old label on
 changed finite-catalog meaning would conceal the change. This conflict must
 be resolved before modifying the public evaluator/serialization contracts.
 
-### Recommended amendment: explicit v2 assessment output
+### Adopted amendment: explicit v2 assessment output
 
 Retain v1 input readers and historical result schemas unchanged. Introduce new
 versioned assessment envelopes/files for KB-based assessments and truthful
@@ -263,10 +282,10 @@ versioned output. This avoids changing existing assessment commands, but it
 amends the earlier preference against separating migration and corrections.
 It cannot justify treating unverified legacy claims as newly verified knowledge.
 
-### Human adoption required
+### Human adoption boundary (satisfied below)
 
-The maintainer must select the compatibility/default behavior before dependent
-implementation. The source rule is `AGENTS.md`, Security and Compatibility:
+The maintainer selected the compatibility/default behavior before dependent
+implementation, as recorded below. The source rule is `AGENTS.md`, Security and Compatibility:
 "Stop affected work and obtain human review for" "storage format changes"
 and "rule changes that could break compatibility". The accepted roadmap also
 requires review of schema/read-boundary/compatibility design before implementation.
@@ -275,9 +294,373 @@ contracts. Neither implementation nor test review replaces this human decision.
 
 ## Adoption record
 
-On2026-12-02 the user selected: v0.6 KB assessments move to v2 output,
+On 2026-12-02 the user selected: v0.6 KB assessments move to v2 output,
 old v1 data remains readable, and integrations consuming assessment outputs
 need updating. This authorizes the recommended versioned-output amendment,
 including the concrete KB schema/read boundary described above. V1 source
 input formats and historical schemas remain retained. No claim of completed
 implementation or independent source verification follows from this adoption.
+
+## Current wire representation and integration status
+
+The v1 KB record schema is in `knowledge/schemas/records-v1.schema.json` and
+its Rust counterpart is `pqc_scan_knowledge::Body`. Algorithm records use the
+shared `algorithm` body tag; typed ID prefixes distinguish family, curve and
+construction identities. `legacy` contains the preserved external identity.
+Detection records use `channel`, `adapter`, `language`, a namespaced `key`,
+`target_ref`, adapter-specific bounded `values`, an optional `rule` matcher
+binding, and optional `message_ref`. This is the concrete representation of
+the conceptual match/selector fields above. Unknown source handler capabilities
+are rejected; no arbitrary code or expressions run from values.
+
+The initial 139 matcher definitions reference 139 English message records for
+finding labels, local risk/severity/confidence and compatibility advice. The
+matcher no longer owns a second editable copy of those fields. These messages
+are not algorithm safety assertions. Factual versions and prerequisites still
+need extraction into shared capabilities/migration inputs and paired Japanese
+messages before release; copying baseline advice does not verify it.
+
+Lookup bindings with the same key may coexist only in disjoint record-level
+date intervals. Selection uses the explicit query date, with no last-writer
+precedence. The reference date selects generated default rules. Both matcher
+semantics and data capabilities must agree before specialized source analysis
+is authorized. Existing parser state, shadowing and work limits remain in Rust.
+The nested API/type/operation tables inside all 20 handlers are not yet fully
+migrated; the handler binding change alone does not meet that exit criterion.
+
+`generated_rules` hashes the sorted deserialized Rule definitions encoded by
+Rust's JSON serializer. It is independent of YAML formatting and differs from
+the per-run digest for a custom matcher set. Export refuses an inconsistent
+expected digest. `kb info` shows expected/compiled digests; the explicit
+`refresh-manifest --binary` authoring operation can refresh the derived digest
+without changing any record's verification status.
+
+`scan.knowledge.v1.json` records consulted IDs and their sources, not a claim
+that every inspected assertion was applied. Its current trace covers explicit
+KB observation/assessment paths and matching finding rules. Migration of the
+remaining consumers is required for full trace coverage. Report hashes are
+captured from the exact bytes handed to the safe publisher, without reopening
+mutable output paths. The sidecar excludes itself and stale unrequested files;
+it does not promise that another process cannot alter files after publication.
+
+All production candidate records are currently draft. Formal queries exclude
+them, and publication validation fails. The opt-in synthetic integration tests
+prove transport and data-driven changes; they do not establish primary-source
+admission or v0.6 seed completeness. Default legacy consumers, complete saved-protocol
+data, full old-table removal, distribution, paired user documents,
+OSS accuracy evaluation and required independent reviews remain open.
+
+## Implemented public-object and saved-input boundaries
+
+The `public-der.v1` adapter binds `der.public_key:<oid>`,
+`der.signature:<oid>` or `der.curve:<oid>` to an admitted identity. Its finite
+shape vocabulary is RSA positive integers, DSA positive integers/parameters,
+EC point shape or fixed raw octets. Parameter rules are explicit and bounded;
+records cannot install another ASN.1 decoder. Fixed lengths and curve field
+sizes are conditional assessment facts. Missing knowledge is incomplete,
+never a statement that a key/signature is valid or a certificate trusted.
+Owned curve names are retrieved at projection rather than leaked into the
+historical public `Option<&'static str>` field. Legacy wrappers retain v1
+behavior until the complete seed/consumer migration can be admitted.
+
+`SavedEvidence::from_bytes_with_knowledge` and `read_with_knowledge` read v1
+saved formats with an explicit snapshot and evaluation instant. The ordinary
+v1 constructors/evaluator retain the historical catalog. KB projections are
+bound to their evaluation instant and use `evaluate_with_knowledge`, producing
+`migration.assessment.v2.json` with `cryptographic-knowledge/2.0.0` and
+`migration-decision-v2/2.0.0`. The adopted decision-table order remains Rust.
+Target IDs retain the exact input/occurrence identity; v2 candidate/decision
+identity additionally binds the selected KB digest. Validation recomputes
+against that snapshot, date and scoped context rather than accepting another
+report with plausible references.
+
+Saved protocol bindings use `saved-protocol.v1` and namespaces `tls.version`,
+`tls.cipher_suite`, `tls.group`, `ssh.kex`, `ssh.host_signature` and
+`ssh.marker`. Unknown records do not promote saved assurance or resistance.
+Registry names/IDs must agree; a known name cannot be borrowed by a different
+numeric ID. Version-specific wire consistency checks remain part of the
+existing saved-format parser. No network or handshake occurs during reassessment.
+The production protocol candidates and complete primary validation remain open.
+
+The explicit `assess --kb-dir` workflow writes v2 plus a knowledge receipt.
+The receipt identifies the current evaluator, consulted records and exact
+published report bytes. Its rules field is null: the v1 input does not contain
+the original rule digest. This does not replace missing collection knowledge
+with the current KB or imply collector authenticity. Existing writers that
+promise v1 output reject a v2 report; the new writer is explicitly named.
+
+## Single identity projection and scoped normalization
+
+Admitted algorithm records index their canonical `(namespace, identifier)`
+projection directly. Separate `identity.v1` records describe aliases, OIDs and
+other external namespaces. An alias cannot contradict an active canonical
+identity; multiple applicable canonical projections are unknown. This avoids
+requiring a second canonical-name record for every algorithm addition.
+
+Source normalizer records point to that identity with `target_ref`; their
+`values` may add only bounded public parameter bindings and supported selector/
+parameter admission flags. They cannot restate namespace/name/purpose. Optional
+source-language restrictions require a matching source language, including at
+observation normalization. An API queried without language context cannot use
+a language-specific mapping. Handler bindings select language through matcher
+scope, and canonical identity aliases remain language independent.
+
+The shared curve query uses the admitted role-qualified curve descriptor and
+conditional `field_bits` claim. DER shape extraction, source parameter checks
+and assessment consult the same descriptor rather than storing separate OID/
+size tables. Curve bindings agree with any pinned upstream OID/form. Algorithm
+parameter rules request `interpret_named_curve`; no local `curve.<oid>` width
+map is accepted. Record-level verification/date and unknown premises still apply.
+
+Construction components have optional bounded `parameters`, defaulting empty.
+These describe an existing primitive's role-specific parameters and reuse the
+same assessor; they are not another algorithm-safety catalog. Identity defaults
+and supplied contradictory parameters cannot silently overwrite one another.
+
+Migration queries index the source/use-case pair and retain applicability for
+audit. Their candidate/requirement envelope is bounded before use. Repeated
+candidates merge requirements, steps and sources; unknown overlapping conditions
+prevent a ready migration rather than silently dropping a possible requirement.
+
+The finite Node source adapter uses `source.node.module:*`, `api:*`, `type:*`,
+`key_property:*` and `factory_selector` lookups. API values select implemented
+`keypair`, `signer_factory` or `reference` roles. The initial keypair/factory
+selector supports argument zero; other positions are rejected, rather than
+silently interpreted with the wrong call shape. Type targets share canonical
+Algorithm projections. JavaScript and TypeScript use the same language-neutral
+Node bindings, while matcher scope still gates the handler. Nested object options
+use conservative presentation privacy when the existing flat assignment analysis
+cannot establish their references.
+
+Rust source descriptors use `source.rust.crate`, `type`, `generation`, `receiver`,
+`tls_type` and `tls_method` lookup namespaces. The crate descriptor declares
+whether the implemented tuple-keypair analysis applies; receiver rows select only
+positions zero or one. Wildcard imports remain bounded local bindings. These
+rows do not load crates, resolve dependencies, evaluate code or negotiate TLS.
+
+C# descriptors use `source.csharp.class` and bounded longest-prefix `prefix`
+lookups to select existing semantic roles, Algorithm targets and one of the three
+existing C# rule families. Exact class definitions precede namespace prefixes.
+`parameter`, `parameter_family`, `generation_parameters` and `component` rows
+supply canonical targets. `operation`, `factory`, `init`, `constructor_selector`
+and `crypto_operation` rows select existing syntax/state paths. No data-defined
+state machine is executed. Factory keys contain role, family and method. PQC
+factories require an explicit family; only classical/construction compatibility
+rows use a family wildcard, and only construction references permit a method
+wildcard. Factory values distinguish no selector from the existing argument-zero
+selector and state whether the selector is required. Encoded key bytes never
+become an algorithm parameter through that selector. Known family compatibility
+uses admitted family references rather than a name-prefix guess.
+
+Registered source argument spans feed the existing bounded presentation analysis
+for explicit-snapshot C/C++, PHP, C#, Python, JavaScript/TypeScript and Rust. This
+protects values for newly registered APIs while preserving typed public references.
+Malformed argument shapes and unresolved nested values keep conservative protection.
+
+PHP descriptors use `source.php.class`, `static`, `compat`, `function`, `key_type`,
+`agreement_type`, `member`, `xml_method`, `guard_type` and `opaque_static`
+namespaces. Class descriptors select implemented semantic roles and existing
+rule families. Generation descriptors declare the two existing tuple positions'
+roles. Function descriptors distinguish fixed references, key generation,
+signature references and agreement references, with bounded argument indices and
+named labels. Known output arguments invalidate prior local values; incomplete
+output descriptors are rejected. Unknown calls remain conservative. Key-type
+constants select canonical targets; signature keys without local provenance do
+not default to RSA. These lookups never load a PHP extension or establish runtime
+versions, implementation validation or successful execution.
+
+JOSE descriptors use `source.jose.module`, `method`, `algorithm` and `options`.
+The finite signing adapter retains its existing three-argument options shape,
+property uniqueness checks, matching header override and namespace stability
+rules. Module and method names and the three option/header keys are data.
+Algorithm identifiers reference shared Algorithm records and source normalization
+mappings. Existing pure relative wrappers use the same root snapshot; consulted
+IDs share a per-run trace, while lexical bindings remain local to each parsed file.
+Possible private arguments stay protected independently of whether the algorithm
+or its parameter set can be established. JSON Web Algorithm validity, a library's
+accepted selector and deployed runtime support remain separate claims.
+
+`manifest.assessment_catalog_version` is a required canonical three-component
+numeric edition, initially `2.0.0`. It is separate from `data_version`,
+`schema_version` and the code-owned policy/model execution versions. V2 live
+assessment `catalog_version` and `knowledge.catalog_version` carry the selected
+edition, as do saved v2 decisions and their receipt. The catalog ID is fixed by
+the supported assessment model. A changed data edition may change assessment and
+candidate IDs while preserving observed input/target/asset identities. V2 schemas
+accept the edition's canonical syntax, and saved-result validation still recomputes
+against the exact selected snapshot. An incompatible model/capability requires
+code/schema support; a new catalog data edition does not require a new executable.
+
+External package I/O uses cap-std/cap-fs-ext 4.0.3 directory capabilities on
+supported native platforms, with no-follow traversal for each internal component,
+regular-file checks and bounded reads. Unix file opens are nonblocking. Package
+paths use a portable filename subset that rejects devices, streams and ambiguous
+Windows spellings. A caller-selected root is the explicit ambient authority;
+package entries cannot select another root through links or parent traversal.
+
+Record and Registry schema programs are code-owned model definitions. The binary
+compiles its embedded supported schemas, after checking that supplied contracts
+match. Documentation annotations may change; property names, enum data, refs,
+constraints and combinators remain significant. Unknown schema programs are not
+executed. This preserves data-only knowledge updates without allowing a package
+to disable validation or introduce recursive validators. Original upstream/schema
+bytes and their hashes remain retained separately.
+
+Additional implemented finite lookup namespaces:
+- `source.ruby.namespace`, `class`, `constructor`: existing one-argument cipher
+  selection and conservative namespace/mutation analysis; method spelling is data.
+- `source.node.receiver`: a method selects the existing sign/verify operation role.
+- `source.python.alias_module`: exact import module, with an explicit descendants
+  flag for qualified submodules. Dot boundaries and existing binding checks apply.
+- `source.display_api`: admitted public callee spelling only; never raw arguments.
+- `source.configuration`: admitted literal provider/property/group values; complete
+  bounded colon lists only. A reference does not assert availability or negotiation.
+- `source.c.selector`: separate selector namespaces and literal/constant forms.
+- `source.c.constructor`: fixed identity, selector/index/result role, or one of the
+  existing tracked key/context conversions. Raw-key selectors have separate sets.
+- `source.c.operation`, `operation_target`, `output`, `transfer`: input key roles,
+  registered algorithm-role projection, existing write barriers, and the existing
+  generated-key/context-from-key transfers. No arbitrary state machine is loaded.
+
+A detection rule's explicit target also participates in source normalization when
+its captured ID, kind, scope and pattern match the actual matcher. Same-ID custom
+changes do not inherit that correspondence. Language/date/admission checks apply;
+the projected algorithm retains reference assurance, with source IDs in provenance.
+
+`source.library` owns opaque project-reference display labels and markers. It
+carries no version/capability or algorithm assertion. Public legacy enum callers
+remain compatible, while the selected snapshot can register a new reference
+without adding a Rust variant. Owned admitted labels participate in source
+ambiguity comparison and target-mismatch clearing. Lifecycle claims embedded in
+old wording require primary-source review before seed admission.
+
+## Assessment catalog interpretation policy (candidate v1)
+
+`classical_standard` is the compatibility catalog's category for a published
+classical scheme specification. It is not a current approval, conformance,
+implementation validation or recommendation. In particular, DSA's restriction to
+verification of previously generated signatures in FIPS 186-5 must be represented
+with the applicable standards/policy conditions; a historical category cannot
+authorize new signing. That lifecycle integration is not yet complete.
+
+`draft` can identify a pre-standard submission family. The source document's own
+publication status is recorded separately; this category does not turn a CRYSTALS
+submission into an IETF draft. Historical TLS draft groups remain separate from
+FIPS ML-KEM groups, including when IANA has obsoleted their code points.
+
+Ideal search/collision exponents are local mathematical interpretations of
+explicit oracle models. They are not operational security-bit estimates or claims
+that classical weaknesses are absent. A missing classical-concern record means
+that this catalog enumerates no concern for that query, not proven classical
+safety. Unknown/default values do not require duplicate fact records.
+
+`unverified_combiner_no_resistance_inference` records a limit of this analyzer's
+knowledge and verification. Component identities can be recognized without a
+local verification of a combiner implementation, composition proof, runtime or
+protocol deployment. Neither concatenation syntax nor registry membership alone
+admits a whole-construction quantum-resistance verdict.
+
+
+## Conditional advice and locale projection
+
+The unpublished schema-1 draft now distinguishes local finding advice from
+primitive migration candidates. `recommendation` records contain `match_field`,
+`match_value`, typed `when`, bounded `order`, `terminal` and optional `action_ref`.
+Anchors are finite structured finding/language fields. No raw program, source
+read instruction, expression evaluator or network operation is accepted. An
+English action message supplies the existing public action fields; its
+`output_id` preserves the external action identity while its message `action_id`
+identifies the selected variant for paired locale lookup. One optional example
+uses the closed `example.language`, `example.before`, `example.after` triple.
+This is a representation within the not-yet-released KB format, not an amendment
+to published v1 inventory/context or v2 assessment outputs.
+
+Only admitted rows enter the bounded advice index. Missing condition premises
+remain unknown and cannot trigger an action or terminal stop. A declaration is
+classified as exact numeric text, constraint/unresolved, or missing; exact text
+still does not establish an installed runtime or provider capability. Advice
+recipes must explicitly handle their applicable scope. Existing default/legacy
+recommendation paths remain transitional until the admitted seed is complete.
+
+Display messages are indexed by `(action_id, language)` with nonoverlapping
+record dates. The selected snapshot is retained privately in `ScanDocument`.
+Matched rule messages require the same matcher and original authored copy;
+custom copy is preserved. Both HTML locales, Markdown and standalone rule
+explanations use this captured identity. Missing/draft locales use a visibly
+unregistered original-text fallback, never a legacy same-ID translation.
+Advice variant translations follow the selected English payload through existing
+grouping; conflicting locale identities for an identical payload remain unknown.
+All consulted admitted display/advice records contribute to the output receipt.
+
+
+## Scoped restrictions and reference classifiers
+
+A `standards_restrictions` text-list claim carries explicitly scoped standards
+notes separately from a historical standardization category. Applicable notes
+join the existing concern list without erasing quantum exposure; missing
+conditions do not apply a restriction. The DSA candidate describes FIPS 186-5
+Section 4, not organizational compliance or a universally prohibited operation.
+Admitted `status.<code>` messages provide paired human descriptions. Migration
+assessments retain these display words privately, bound to the selected snapshot
+and evaluation date; their canonical v2 JSON fields stay unchanged. Display source
+records participate in provenance. Initial live-scan diagnostic/copy consumers
+and remaining legacy terminology still require the final consumer audit.
+
+Public-reference classifiers use `advice.flag:*` detection descriptors over finite
+finding fields or declared dependency names, equality/prefix/contains, explicit
+case handling and optional ecosystem exclusion. The loader bounds them to 128
+admitted descriptors and 16 fact names. These are local advisory classification
+facts, not installed capability assertions or source-read instructions. Advice
+conditions also support typed `not_equal`; missing operands remain unknown, and
+equality/inequality contradictions are considered during overlap checks.
+
+## Bounded factual display and v1 authoring choices
+
+`message-capability.v1` permits only capability `library.version` boundary
+substitution in display fields/steps. Examples are
+`{{kb:cap:node-keygen-ml-dsa-44#version_min}}` and
+`{{kb:cap:node-keygen-ml-kem-768#version_max_exclusive}}`. These are direct
+references, not expressions. A capability must contain exactly one such range.
+Reference integrity/admission, eight substitutions per text, 128 per record and
+4KiB rendered text bounds apply. Catalog dates gate message/fact availability.
+A rendered edition boundary does not assert that provider, OS, native backend,
+build, actual version or operation inputs satisfy capability conditions.
+An upper review bound is not a newly inferred removal/deprecation date.
+
+The common API returns rendered record data and consulted IDs. Advice, paired
+presentation and generated rule metadata use it; original authored bytes remain
+the digest/diff authority. Missing/expired facts suppress the affected message,
+not an independent known concern. The new engine capability must be declared;
+it is not a detection adapter. Diff output includes direct factual references.
+No output schema or v1 input format is changed by this display facility.
+
+The migration form's private target response supplies admitted catalog choices
+and concrete child parameter names from the session snapshot. Migration claims
+with unknown conditions do not produce offers. The existing migration-context
+v1 vocabulary/use-case association remains a compatibility filter, not an
+assertion that these are universally appropriate candidates. A nonrepresentable
+family such as SLH-DSA is not offered for a v1 write. The v2 assessment can still
+report its own data-backed candidates. An empty selected catalog does not fall
+back to legacy frontend choices. Legacy no-KB UI fallback remains pending the
+seed/default transition. No context-v2 storage format is introduced.
+
+## Public selector facts and source privacy
+
+Exact literal ranges selected by an existing parser role may carry the resolved
+public algorithm identifier across detector boundaries. They are ephemeral;
+none of the ranges or surrounding arguments is a new wire field. A lexical
+observation contained in such a literal retains lexical assurance and referenced
+usage. Other matching words in payload/key arguments remain opaque, even when
+identical to the public selector's name. Reassignment/header conflicts and
+unknown API roles do not authorize these ranges. Full source/argument masking
+continues independently.
+
+A typed canonical named target resolves through the shared admitted identity
+index when no explicit source projection exists. An existing explicit language
+projection still has to match. Parameter interpretation still requires explicit
+parameter permissions; a known identity does not authorize unknown parameters.
+Raw lexical recognition continues to require its explicit vocabulary. This
+prevents a newly registered API target from disappearing at a second independently
+maintained spelling table. The exact consulted canonical identity joins the
+receipt. Plain, payload-free generation/import syntax retains existing finding
+identity inputs; opaque arguments continue using protected display data.

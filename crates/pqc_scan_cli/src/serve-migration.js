@@ -81,7 +81,8 @@
       "deadline-reason", "deadline-issuer", "deadline-document", "deadline-edition", "deadline-clause",
     ];
     // Standard names only, not deployment or compatibility recommendations.
-    const parameterSets = PqcContext.parameterSets;
+    let parameterSets = PqcContext.parameterSets,
+      candidateChoices = null;
     let targets = [],
       roleLabels = {};
     const targetById = new Map(),
@@ -108,14 +109,9 @@
         .toISOString()
         .slice(0, 19);
     const candidateFor = (purpose) =>
-      ({
-        signature: "ML-DSA",
-        jwt: "ML-DSA",
-        pki: "ML-DSA",
-        key_establishment: "ML-KEM",
-        encryption: "AES",
-        hashing: "SHA-256",
-      })[purpose] || "";
+      candidateChoices
+        ? candidateChoices[purpose]?.[0] || ""
+        : PqcContext.familyFor(purpose);
     const currentGroup = () => groups.find((g) => g.id === groupId);
     const owner = (id) => groups.find((g) => g.ids.includes(id));
     const draftKey = () =>
@@ -636,7 +632,7 @@
         copy.documentElement.dataset.theme =
           document.documentElement.dataset.theme;
         for (const tree of [copy, ...[...copy.querySelectorAll("template")].map(n => n.content)])
-          for (const link of tree.querySelectorAll('a[href="migration.assessment.md"], a[href="migration.assessment.v1.json"]')) link.remove();
+          for (const link of tree.querySelectorAll('a[href="migration.assessment.md"], a[href="migration.assessment.v1.json"], a[href="migration.assessment.v2.json"]')) link.remove();
         copy.documentElement.dataset.savedStandalone = "true";
         copy.documentElement.dataset.exportTheme =
           document.documentElement.dataset.theme;
@@ -685,6 +681,16 @@
       openReport.dataset.en = "Open report in a new tab";
       openReport.textContent = t(openReport.dataset.ja, openReport.dataset.en);
       tools.append(openReport);
+      if (result.knowledge) {
+        const knowledge = document.createElement("a");
+        knowledge.className = "btn";
+        knowledge.href = result.knowledge;
+        knowledge.download = "scan.knowledge.v1.json";
+        knowledge.dataset.ja = "KBの版と出典を保存";
+        knowledge.dataset.en = "Save KB version and sources";
+        knowledge.textContent = t(knowledge.dataset.ja, knowledge.dataset.en);
+        tools.append(knowledge);
+      }
       if (result.context) {
         const contextStatus = textNode("p", "", "small");
         contextStatus.setAttribute("role", "status");
@@ -955,6 +961,7 @@
           relevance: n.closest("[data-relevant]")?.dataset.relevant,
         })),
         [...requiredSupportForSnapshot(snapshot)],
+        candidateChoices,
       );
     }
     function requiredSupportForSnapshot(snapshot) {
@@ -1763,6 +1770,8 @@
           throw new Error("input_binding_mismatch");
         }
         input = data.input;
+        candidateChoices = data.context_choices?.candidates || null;
+        parameterSets = data.context_choices?.parameters || PqcContext.parameterSets;
         total = data.total;
         allTotal = data.all_total;
         page = data.page;
@@ -1886,6 +1895,7 @@
           relevance: n.closest("[data-relevant]")?.dataset.relevant,
         })),
         [...required],
+        candidateChoices,
       );
       const answers = [], references = [];
       const deadlineRef = `deadline-${systemId}-${ids[0]}`;

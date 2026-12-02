@@ -15,10 +15,12 @@ use tree_sitter::{Node, Parser};
 enum Export {
     Module,
     Constant(String),
-    Signer(String),
+    Signer(Option<String>),
 }
 struct Resolver<'a> {
     repository: &'a RepositoryContext,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    knowledge_record_ids: std::rc::Rc<std::cell::RefCell<BTreeSet<String>>>,
     stack: Vec<PathBuf>,
     files: usize,
     parses: usize,
@@ -164,12 +166,12 @@ impl Resolver<'_> {
         }
         Some(file)
     }
-    fn signer(&mut self, from: &Path, relative: &str, name: &str) -> Option<String> {
+    fn signer(&mut self, from: &Path, relative: &str, name: &str) -> Option<Option<String>> {
         let file = self.discover(from, relative)?;
         // Supported wrappers must directly import jsonwebtoken. This is only
         // an exclusion preflight: a substring match never establishes a fact.
         // Constants and module-initialization validation do not use this gate.
-        if !file.text.as_deref()?.contains("jsonwebtoken") {
+        if self.knowledge.is_none() && !file.text.as_deref()?.contains("jsonwebtoken") {
             return None;
         }
         match self.export(from, relative, name)? {
@@ -226,6 +228,14 @@ impl Resolver<'_> {
             self.limit_reason = Some(("relative_module_nodes", 100_000, 100_000));
             return None;
         };
+        let mut ctx = Context::new(
+            tree.root_node(),
+            text,
+            language_name,
+            crate::DetectorBudget::default(),
+        );
+        ctx.knowledge = self.knowledge.clone();
+        ctx.knowledge_record_ids = self.knowledge_record_ids.clone();
         // Pure module surface: imports, immutable primitive declarations and
         // function declarations only. Calls/assignments/classes/re-exports at
         // module scope make initialization effects unknown.
@@ -237,7 +247,7 @@ impl Resolver<'_> {
                 let source = top
                     .child_by_field_name("source")
                     .and_then(|n| literal(text, n))?;
-                if source != "jsonwebtoken"
+                if !jwt::module(&ctx, source)
                     && !source.starts_with("./")
                     && !source.starts_with("../")
                 {
@@ -273,12 +283,6 @@ impl Resolver<'_> {
                 }
             }
         }
-        let mut ctx = Context::new(
-            tree.root_node(),
-            text,
-            language_name,
-            crate::DetectorBudget::default(),
-        );
         let mut ignored = Facts::default();
         javascript::inspect(&mut ctx, &mut ignored, &pqc_scan_rules::RuleSet::default());
         if ctx.truncated.get() {
@@ -405,12 +409,11 @@ impl Resolver<'_> {
                     {
                         return None;
                     }
-                    result = Some(Export::Signer(self.algorithm(
-                        &ctx,
-                        &file.path,
-                        &import_map,
-                        args[2],
-                    )?));
+                    let algorithm = self.algorithm(&ctx, &file.path, &import_map, args[2]);
+                    if self.knowledge.is_none() && algorithm.is_none() {
+                        return None;
+                    }
+                    result = Some(Export::Signer(algorithm));
                 }
             }
             result
@@ -458,16 +461,15 @@ impl Resolver<'_> {
             ctx,
             from,
             imports,
-            jwt::property(ctx, options, "algorithm")??,
+            jwt::property(ctx, options, jwt::option_field(ctx, "algorithm")?)??,
         )?;
-        if !matches!(
-            name.as_str(),
-            "RS256" | "RS384" | "RS512" | "ES256" | "ES384" | "ES512" | "EdDSA"
-        ) {
+        if !jwt::known_algorithm(ctx, &name) {
             return None;
         }
-        if let Some(header) = jwt::property(ctx, options, "header")? {
-            if let Some(alg) = jwt::property(ctx, header, "alg")? {
+        if let Some(header) = jwt::property(ctx, options, jwt::option_field(ctx, "header")?)? {
+            if let Some(alg) =
+                jwt::property(ctx, header, jwt::option_field(ctx, "header_algorithm")?)?
+            {
                 if self.value(ctx, from, imports, alg)? != name {
                     return None;
                 }
@@ -492,6 +494,8 @@ pub(super) fn inspect(
     }
     let mut resolver = Resolver {
         repository,
+        knowledge: ctx.knowledge.clone(),
+        knowledge_record_ids: ctx.knowledge_record_ids.clone(),
         stack: vec![file.to_path_buf()],
         files: 0,
         parses: 0,
@@ -534,22 +538,34 @@ pub(super) fn inspect(
                 .lookup(function, ctx.source(function))
                 .is_some_and(|b| ctx.unchanged(b) && b.value.is_none() && b.imported.is_none())
         {
-            import_map
-                .get(ctx.source(function))
-                .and_then(|(path, name, import_id)| {
-                    if ctx
-                        .lookup(function, ctx.source(function))
-                        .is_some_and(|b| b.id == *import_id)
-                    {
-                        resolver.signer(file, path, name)
-                    } else {
-                        None
-                    }
-                })
+            let signer =
+                import_map
+                    .get(ctx.source(function))
+                    .and_then(|(path, name, import_id)| {
+                        if ctx
+                            .lookup(function, ctx.source(function))
+                            .is_some_and(|b| b.id == *import_id)
+                        {
+                            resolver.signer(file, path, name)
+                        } else {
+                            None
+                        }
+                    });
+            if let Some(algorithm) = signer {
+                if ctx.knowledge.is_some() {
+                    facts.sensitive_ranges.push(args.byte_range());
+                }
+                algorithm
+            } else {
+                None
+            }
         } else {
             None
         };
         if let Some(name) = name {
+            if ctx.knowledge.is_some() {
+                facts.sensitive_ranges.push(args.byte_range());
+            }
             // Literal same-file signing is already emitted by jwt::inspect.
             if facts
                 .hits

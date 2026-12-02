@@ -1,0 +1,27 @@
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 1.21s
+     Running tests/knowledge_data_updates.rs (target/kb-default/debug/deps/knowledge_data_updates-6677cec9642bba21)
+
+running 6 tests
+test same_executable_adds_cipher_selector_and_preserves_mode_without_pqc_replacement ... ok
+test same_executable_adds_python_import_resolution_and_keeps_alias_privacy ... ok
+test same_executable_adds_node_key_selector_and_preserves_scope_and_privacy ... FAILED
+test same_executable_adds_a_c_api_and_keeps_shadowing_and_argument_privacy ... ok
+test same_executable_consumes_added_api_identity_assessment_and_presentation_data ... ok
+test same_executable_adds_public_der_identity_and_shape_constraints ... ok
+
+failures:
+
+---- same_executable_adds_node_key_selector_and_preserves_scope_and_privacy stdout ----
+
+thread 'same_executable_adds_node_key_selector_and_preserves_scope_and_privacy' (45728885) panicked at crates/pqc_scan_cli/tests/knowledge_data_updates.rs:959:9:
+assertion failed: !text.contains("PQC_KB_NODE_PRIVATE_ARG_SENTINEL")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    same_executable_adds_node_key_selector_and_preserves_scope_and_privacy
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.76s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test knowledge_data_updates`

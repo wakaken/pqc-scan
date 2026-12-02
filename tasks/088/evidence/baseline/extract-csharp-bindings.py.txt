@@ -1,0 +1,44 @@
+import pathlib,json,hashlib,subprocess
+base='04719d48d811e305d7ff37d8ae861515271bd2ad'
+p='crates/pqc_scan_detectors/src/source_facts/csharp.rs'
+def rec(i,b,e=[]):return dict(id=i,verification='draft',reviewed_by=None,reviewed_at=None,evidence=e,valid_from=None,valid_until=None,supersedes=[],body=b)
+sources=[rec('src:baseline-csharp-source',dict(kind='source',authority='implementation_evidence',publisher='pqc-scan',document=p,edition=base,publication_status='baseline_implementation_not_primary_crypto_authority',uri=f'https://github.com/wakaken/pqc-scan/blob/{base}/{p}',retrieved_at='2026-12-02',sha256=hashlib.sha256(subprocess.check_output(['git','show',f'{base}:{p}'])).hexdigest(),license='MIT'))]
+byname={r['body']['legacy']['identifier']:r['id'] for r in json.load(open('knowledge/curated/algorithms/initial.yml')) if r['body']['legacy']['namespace']=='named'}
+rs=[]
+def det(key,values={},algorithm=None):
+ target=byname[algorithm] if algorithm else None
+ rs.append(rec('det:csharp-'+str(len(rs)+1),dict(kind='detection',channel='source_api',adapter='lookup.v1',language='csharp',key='source.csharp.'+key,target_ref=target,values=values,rule=None),[dict(source_ref='src:baseline-csharp-source',locator='class_info; parameter; parameter_family; factory_method; operation; inspect; csharp/values.rs::selector_in',scope='Mechanical baseline candidate extraction. Primary API/version and exact parameter spelling checks and independent admission remain pending. No installed capability or execution inference.')]))
+std='System.Security.Cryptography.';bc='Org.BouncyCastle.Crypto.'
+classes=[]
+def group(prefix,role,algorithm,names):
+ for name in names:classes.append((prefix+name,role,algorithm))
+for algorithm,names in [('RSA',['RSA','RSACryptoServiceProvider','RSACng','RSAOpenSsl']),('DSA',['DSA','DSACryptoServiceProvider','DSACng','DSAOpenSsl']),('EC',['ECDsa','ECDsaCng','ECDsaOpenSsl']),('ECDH',['ECDiffieHellman','ECDiffieHellmanCng','ECDiffieHellmanOpenSsl'])]:group(std,'classical',algorithm,names)
+for role,alg,name in [('rsa_formatter','RSA','RSAPKCS1SignatureFormatter'),('rsa_deformatter','RSA','RSAPKCS1SignatureDeformatter'),('certificate_chain',None,'X509Certificates.X509Chain'),('xml_signature',None,'Xml.SignedXml'),('pqc','ML-KEM','MLKem'),('pqc','ML-DSA','MLDsa'),('pqc','SLH-DSA','SlhDsa'),('construction','CompositeMLKem','CompositeMLKem'),('construction','CompositeMLDsa','CompositeMLDsa'),('construction','HPKE','Hpke')]:group(std,role,alg,[name])
+for role,alg,name in [('generator','RSA','Generators.RsaKeyPairGenerator'),('generator','DSA','Generators.DsaKeyPairGenerator'),('generator','EC','Generators.ECKeyPairGenerator'),('generator','ML-KEM','Generators.MLKemKeyPairGenerator'),('generator','ML-DSA','Generators.MLDsaKeyPairGenerator'),('generator','SLH-DSA','Generators.SlhDsaKeyPairGenerator'),('engine','RSA','Engines.RsaEngine'),('signer','DSA','Signers.DsaSigner'),('signer','RSA','Signers.RsaDigestSigner'),('signer','EC','Signers.ECDsaSigner'),('engine','ECDH','Agreement.ECDHBasicAgreement'),('encap','ML-KEM','Kems.MLKemEncapsulator'),('decap','ML-KEM','Kems.MLKemDecapsulator'),('signer','ML-DSA','Signers.MLDsaSigner'),('signer','SLH-DSA','Signers.SlhDsaSigner')]:group(bc,role,alg,[name])
+for name,role,algorithm in classes:
+ pqc=algorithm and (algorithm.startswith(('ML-','SLH-')) or algorithm in ['CompositeMLKem','CompositeMLDsa','HPKE'])
+ det('class:'+name,dict(role=role,rule='CSHARP_PQC_API' if pqc else 'CSHARP_CRYPTO_API'),algorithm)
+for prefix,role in [('dotnetOQS','official_wrapper'),('OpenForge.Cryptography.LibOqs','community_wrapper'),('Org.BouncyCastle.Tls','bc_tls')]:det('prefix:'+prefix,dict(role=role,rule='CSHARP_CRYPTO_REFERENCE'))
+for family,typ,sizes in [('ML-KEM','MLKem',['512','768','1024']),('ML-DSA','MLDsa',['44','65','87']),('SLH-DSA','SlhDsa',[f'{h}-{n}' for h in ['SHA2','SHAKE'] for n in ['128s','128f','192s','192f','256s','256f']])]:
+ for prefix,basename in [(std,typ+'Algorithm'),(bc+'Parameters.',typ+'Parameters')]:
+  det('parameter_family:'+prefix+basename,algorithm=family)
+  for size in sizes:
+   if family=='SLH-DSA':
+    h,n=size.split('-'); suffix=('sha2_' if h=='SHA2' else 'shake_')+n
+    value='slh_dsa_'+suffix if prefix!=std else typ+('Sha2_' if h=='SHA2' else 'Shake')+n
+   else:value=family.lower().replace('-','_')+'_'+size if prefix!=std else typ+size
+   det('parameter:'+prefix+basename+'.'+value,algorithm=family+'-'+size)
+ det('generation_parameters:'+bc+'Parameters.'+typ+'KeyGenerationParameters',algorithm=family)
+for role,methods in [('classical',['Create','CreateFromPem','CreateFromEncryptedPem']),('pqc',['GenerateKey','ImportFromPem','ImportFromEncryptedPem','ImportSubjectPublicKeyInfo','ImportPkcs8PrivateKey','ImportEncryptedPkcs8PrivateKey','ImportPrivateSeed','ImportDecapsulationKey','ImportEncapsulationKey','ImportMLDsaPrivateKey','ImportMLDsaPublicKey','ImportSlhDsaPrivateKey','ImportSlhDsaPublicKey']),('construction',['*'])]:
+ for method in methods:det(f'factory:{role}:{method}',dict(selector_required='true' if method=='GenerateKey' else 'false'))
+operations=[('classical','RSA',['SignData','VerifyData','SignHash','VerifyHash','Encrypt','Decrypt']),('classical','EC',['SignData','VerifyData','SignHash','VerifyHash','CreateSignature','VerifySignature']),('classical','DSA',['SignData','VerifyData','SignHash','VerifyHash','CreateSignature','VerifySignature']),('classical','ECDH',['DeriveKeyMaterial','DeriveKeyFromHash','DeriveKeyFromHmac','DeriveRawSecretAgreement']),('pqc','ML-KEM',['Encapsulate','Decapsulate']),('pqc','ML-DSA',['SignData','VerifyData']),('pqc','SLH-DSA',['SignData','VerifyData']),('rsa_formatter','RSA',['CreateSignature']),('rsa_deformatter','RSA',['VerifySignature']),('certificate_chain','reference',['Build']),('xml_signature','reference',['ComputeSignature','CheckSignature']),('encap','ML-KEM',['Encapsulate']),('decap','ML-KEM',['Decapsulate']),('engine','RSA',['ProcessBlock']),('engine','ECDH',['CalculateAgreement'])]
+for role,method in [('generator','GenerateKeyPair'),('signer','GenerateSignature'),('signer','VerifySignature')]:
+ for family in sorted({a for _,r,a in classes if r==role and a}):operations.append((role,family,[method]))
+for role,family,methods in operations:
+ for method in methods:det(f'operation:{role}:{family}:{method}')
+for role in ['generator','signer','engine','encap','decap']:det(f'init:{role}:Init')
+for role,family in [('encap','ML-KEM'),('decap','ML-KEM'),('signer','ML-DSA'),('signer','SLH-DSA')]:det(f'constructor_selector:{role}:{family}')
+for method in ['SignData','VerifyData','SignHash','VerifyHash','Encrypt','Decrypt','Encapsulate','Decapsulate','GenerateSignature','VerifySignature','GenerateKeyPair','DeriveKeyMaterial','DeriveRawSecretAgreement','CalculateAgreement']:det('crypto_operation:'+method)
+det('component:'+bc+'Generators.CompositeMLDsaKeyPairGenerator.GenerateTraditionalKeyPair',algorithm='CompositeMLDsa')
+for path,data in [('knowledge/curated/sources/csharp-source.yml',sources),('knowledge/curated/detection/csharp-api.yml',rs)]:pathlib.Path(path).write_text(json.dumps(data,indent=2)+'\n')
+print(dict(draft_csharp_bindings=len(rs),classes=len(classes),status='not_admitted'))

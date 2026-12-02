@@ -2,53 +2,15 @@
 use pqc_scan_rules::Rule;
 use std::{collections::BTreeMap, sync::LazyLock};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Handler {
-    JavaPqc,
-    NodePqc,
-    PythonPqc,
-    RustPqc,
-    NodeRsa,
-    NodeRsaSign,
-    RubyCipher,
-    RustTls,
-    NodeJose,
-    PhpClassical,
-    PhpPqc,
-    PhpReference,
-    CSharpClassical,
-    CSharpPqc,
-    CSharpReference,
-    CFamilyClassical,
-    CFamilyPqc,
-    CFamilyTls,
-    ImplementationReference,
-    ConstructionReference,
+pub(super) use pqc_scan_knowledge::SourceHandler as Handler;
+
+pub(super) trait HandlerExt {
+    fn id(self) -> &'static str;
+    fn handles(self, language: &str) -> bool;
+    fn replaces_generic(self) -> bool;
 }
-impl Handler {
-    pub const ALL: [Self; 20] = [
-        Self::JavaPqc,
-        Self::NodePqc,
-        Self::PythonPqc,
-        Self::RustPqc,
-        Self::NodeRsa,
-        Self::NodeRsaSign,
-        Self::RubyCipher,
-        Self::RustTls,
-        Self::NodeJose,
-        Self::PhpClassical,
-        Self::PhpPqc,
-        Self::PhpReference,
-        Self::CSharpClassical,
-        Self::CSharpPqc,
-        Self::CSharpReference,
-        Self::CFamilyClassical,
-        Self::CFamilyPqc,
-        Self::CFamilyTls,
-        Self::ImplementationReference,
-        Self::ConstructionReference,
-    ];
-    pub fn id(self) -> &'static str {
+impl HandlerExt for Handler {
+    fn id(self) -> &'static str {
         match self {
             Self::JavaPqc => "PQC_JAVA_API",
             Self::NodePqc => "PQC_NODE_API",
@@ -72,7 +34,7 @@ impl Handler {
             Self::ConstructionReference => "SOURCE_CONSTRUCTION_REFERENCE",
         }
     }
-    pub fn handles(self, language: &str) -> bool {
+    fn handles(self, language: &str) -> bool {
         match self {
             Self::ImplementationReference => matches!(language, "c" | "cpp"),
             Self::ConstructionReference => matches!(language, "c" | "cpp" | "csharp"),
@@ -91,7 +53,7 @@ impl Handler {
             }
         }
     }
-    pub fn replaces_generic(self) -> bool {
+    fn replaces_generic(self) -> bool {
         !matches!(self, Self::NodeRsa | Self::NodeRsaSign | Self::NodeJose)
     }
 }
@@ -129,7 +91,15 @@ fn same_definition(rule: &Rule, reference: &Rule) -> bool {
         && rule.scope == reference.scope
         && rule.kind == reference.kind
 }
-pub(super) fn handler(rule: &Rule) -> Option<Handler> {
+pub(super) fn handler(rule: &Rule, rules: &pqc_scan_rules::RuleSet) -> Option<Handler> {
+    if rules.shared_knowledge().is_some() {
+        let (handler, _) = rules.source_binding(rule)?;
+        return (handler.id() == rule.id).then_some(handler);
+    }
+    legacy_handler(rule)
+}
+
+fn legacy_handler(rule: &Rule) -> Option<Handler> {
     let kind = Handler::ALL.into_iter().find(|h| h.id() == rule.id)?;
     same_definition(rule, DEFAULTS.get(&rule.id)?).then_some(kind)
 }
@@ -143,7 +113,7 @@ mod tests {
         let rules = pqc_scan_rules::RuleSet::load_from_dir(&root).unwrap();
         for expected in Handler::ALL {
             let original = rules.get(expected.id()).unwrap();
-            assert_eq!(handler(original), Some(expected));
+            assert_eq!(handler(original, &rules), Some(expected));
             for field in ["pattern", "scope", "kind", "id"] {
                 let mut custom = original.clone();
                 match field {
@@ -158,11 +128,11 @@ mod tests {
                     }
                     _ => custom.id = "CUSTOM".into(),
                 }
-                assert_eq!(handler(&custom), None, "{} {field}", original.id);
+                assert_eq!(handler(&custom, &rules), None, "{} {field}", original.id);
             }
             let mut presentation = original.clone();
             presentation.description = Some("Local wording".into());
-            assert_eq!(handler(&presentation), Some(expected));
+            assert_eq!(handler(&presentation, &rules), Some(expected));
         }
     }
 }
