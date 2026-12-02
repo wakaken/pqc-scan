@@ -60,7 +60,7 @@ impl HandlerExt for Handler {
 /// Matcher identity and semantics must match an admitted descriptor exactly.
 pub(super) fn handler(rule: &Rule, rules: &pqc_scan_rules::RuleSet) -> Option<Handler> {
     let (handler, _) = rules.source_binding(rule)?;
-    (handler.id() == rule.id).then_some(handler)
+    Some(handler)
 }
 
 #[cfg(test)]

@@ -376,6 +376,15 @@ impl RuleSet {
         .then_some((handler, record))
     }
 
+    /// Restrict regex matching to literal import paths parsed from Go source.
+    /// Only an admitted, exact matcher definition can select this parser.
+    pub fn uses_go_import_selector(&self, rule: &Rule) -> bool {
+        self.detection_binding(rule).is_some_and(|record| {
+            matches!(&record.body, pqc_scan_knowledge::Body::Detection { adapter, values, .. }
+                if adapter == "regex.v1" && values.get("selector").is_some_and(|v| v == "go_import"))
+        })
+    }
+
     /// A rule-level target is usable only with the captured matcher definition.
     /// Custom metadata may vary, but an equal ID cannot supply a target alone.
     pub fn detection_binding(&self, rule: &Rule) -> Option<&pqc_scan_knowledge::Record> {

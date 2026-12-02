@@ -1,9 +1,9 @@
 //! Bounded C# API identities and operations; all captured facts remain references.
 mod names;
 mod values;
+use super::SourceRules;
 use super::{builtin, context::Context, Facts, PartialCause};
 use names::{in_error, Names};
-use pqc_scan_rules::RuleSet;
 use tree_sitter::Node;
 use values::Values;
 const API: &str = "CSHARP_CRYPTO_API";
@@ -297,7 +297,7 @@ fn method_name<'s>(mut node: Node<'_>, names: &Names<'_, 's, '_>) -> Option<&'s 
 }
 fn emit(
     facts: &mut Facts,
-    rules: &RuleSet,
+    rules: &SourceRules<'_>,
     node: Node<'_>,
     kind: Kind<'_>,
     algorithm: Option<&str>,
@@ -320,7 +320,7 @@ fn emit(
         },
     );
 }
-pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet) {
+pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRules<'_>) {
     let names = Names::new(ctx);
     if ctx.truncated.get() {
         return;

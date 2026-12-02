@@ -179,15 +179,21 @@ pub(crate) fn assess_record(
         kb.assessment(&r.id, "parameters_known", p, date),
         Resolution::Known(FactValue::Boolean(true))
     );
-    if let Resolution::Known(FactValue::Texts(concerns)) =
-        kb.assessment(&r.id, "classical_concerns", p, date)
-    {
-        a.classical_concerns = concerns.clone();
-    }
-    if let Resolution::Known(FactValue::Texts(restrictions)) =
-        kb.assessment(&r.id, "standards_restrictions", p, date)
-    {
-        a.classical_concerns.extend(restrictions.iter().cloned());
+    for (property, prefix) in [
+        ("classical_concerns", ""),
+        ("standards_restrictions", "standards_restriction:"),
+    ] {
+        match kb.assessment(&r.id, property, p, date) {
+            Resolution::Known(FactValue::Texts(values)) => a
+                .classical_concerns
+                .extend(values.iter().map(|value| format!("{prefix}{value}"))),
+            // An absent optional catalog category is different from a known
+            // conditional claim whose applicability could not be established.
+            Resolution::Unknown("knowledge_unavailable") | Resolution::NotApplicable => {}
+            _ => a
+                .classical_concerns
+                .push(format!("knowledge_unknown:{property}")),
+        }
     }
     if let Resolution::Known(FactValue::Fields(rule)) =
         kb.assessment(&r.id, "parameter_rule", p, date)

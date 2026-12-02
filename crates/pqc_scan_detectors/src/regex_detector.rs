@@ -53,7 +53,7 @@ impl RegexDetector {
         let imports = if is_go
             && rules
                 .by_kind(RuleKind::Regex)
-                .any(|r| matches!(r.id.as_str(), "GO_TLS_RSA_IMPORT" | "API_GO_CRYPTO_RSA"))
+                .any(|r| rules.uses_go_import_selector(r))
         {
             Some(go_imports::collect(text, budget.max_ast_nodes))
         } else {
@@ -67,13 +67,15 @@ impl RegexDetector {
         for rule in rules.by_kind(RuleKind::Regex) {
             // Go import indicators require a Go source file and an actual quoted
             // import path, never an OpenSSL build path in arbitrary text.
-            if matches!(rule.id.as_str(), "GO_TLS_RSA_IMPORT" | "API_GO_CRYPTO_RSA") && !is_go {
+            if rules.uses_go_import_selector(rule) && !is_go {
                 continue;
             }
             if status == DetectorStatus::NotApplicable {
                 status = DetectorStatus::Complete;
             }
-            if rule.id == "API_NODE_CRYPTO_SIGN_RSA" && crate::source_facts::builtin(rule, rules) {
+            if rules.source_binding(rule).is_some_and(|(handler, _)| {
+                handler == pqc_scan_knowledge::SourceHandler::NodeRsaSign
+            }) {
                 if let Some(facts) = &source_facts {
                     if facts.status() != DetectorStatus::Complete
                         && (status != DetectorStatus::Truncated || facts.truncated)
@@ -149,7 +151,7 @@ impl RegexDetector {
                 }
             };
 
-            let go_rule = matches!(rule.id.as_str(), "GO_TLS_RSA_IMPORT" | "API_GO_CRYPTO_RSA");
+            let go_rule = rules.uses_go_import_selector(rule);
             let targets: Vec<_> = if go_rule {
                 imports
                     .as_ref()

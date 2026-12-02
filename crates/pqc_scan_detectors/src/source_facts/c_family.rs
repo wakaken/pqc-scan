@@ -1,11 +1,11 @@
 //! Bounded C/C++ source references. No preprocessing, linking or crypto executes.
 mod values;
+use super::SourceRules;
 use super::{
     builtin,
     context::{children, Context},
     Facts, PartialCause,
 };
-use pqc_scan_rules::RuleSet;
 use tree_sitter::Node;
 use values::{Role, Values};
 const API: &str = "C_FAMILY_CRYPTO_API";
@@ -216,7 +216,7 @@ fn conditional(mut node: Node<'_>) -> bool {
 }
 fn emit(
     facts: &mut Facts,
-    rules: &RuleSet,
+    rules: &SourceRules<'_>,
     node: Node<'_>,
     id: &'static str,
     algorithm: Option<&str>,
@@ -357,7 +357,7 @@ fn trailing_namespace_macro(ctx: &Context<'_, '_>, file: Option<&std::path::Path
 pub(super) fn inspect(
     ctx: &Context<'_, '_>,
     facts: &mut Facts,
-    rules: &RuleSet,
+    rules: &SourceRules<'_>,
     file: Option<&std::path::Path>,
 ) {
     let values = Values::new(ctx);

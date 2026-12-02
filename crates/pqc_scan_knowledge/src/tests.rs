@@ -52,6 +52,14 @@ fn fixture() -> Vec<Value> {
 }
 fn package(records: Vec<Value>) -> BTreeMap<String, Vec<u8>> {
     let mut f = files();
+    let manifest: Manifest = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    for entry in manifest
+        .files
+        .iter()
+        .filter(|f| f.role == FileRole::Curated)
+    {
+        replace(&mut f, &entry.path, b"[]\n".to_vec());
+    }
     replace(
         &mut f,
         "curated/detection/rules.yml",
@@ -88,6 +96,64 @@ fn c_rule_routing_is_explicit_and_bound_to_the_canonical_target() {
         assert_eq!(
             KnowledgeSnapshot::from_files(package(changed)).unwrap_err(),
             error
+        );
+    }
+}
+
+#[test]
+fn source_rule_registration_count_is_bounded_even_for_drafts() {
+    let mut rows = fixture();
+    for i in 0..128 {
+        let mut row = record(
+            &format!("det:registration-{i}"),
+            json!({
+                "kind":"detection","channel":"source_api","adapter":"source-facts.v1",
+                "language":null,"key":format!("REGISTERED_{i}"),"target_ref":null,
+                "values":{"handler":"JavaPqc"},"message_ref":null,
+                "rule":{"id":format!("REGISTERED_{i}"),"kind":"tree_sitter","scope":"java","pattern":"Signature"}
+            }),
+            false,
+        );
+        row["verification"] = json!("draft");
+        row["reviewed_by"] = Value::Null;
+        row["reviewed_at"] = Value::Null;
+        rows.push(row);
+    }
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    let mut extra = rows.last().unwrap().clone();
+    extra["id"] = json!("det:registration-over-limit");
+    extra["body"]["key"] = json!("REGISTERED_OVER_LIMIT");
+    extra["body"]["rule"]["id"] = json!("REGISTERED_OVER_LIMIT");
+    rows.push(extra);
+    assert_eq!(
+        KnowledgeSnapshot::from_files(package(rows)).unwrap_err(),
+        Error::ResourceLimit
+    );
+}
+
+#[test]
+fn regex_source_selectors_cannot_request_new_parsers_or_languages() {
+    let mut row = record(
+        "det:go-import",
+        json!({
+            "kind":"detection","channel":"lexical","adapter":"regex.v1","language":null,
+            "key":"GO_IMPORT","target_ref":null,"values":{"selector":"go_import"},
+            "rule":{"id":"GO_IMPORT","kind":"regex","scope":"code","pattern":"crypto/ecdh"}
+        }),
+        false,
+    );
+    let mut rows = fixture();
+    rows.push(row.clone());
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    for (field, value) in [
+        ("values", json!({"selector":"evaluate_source"})),
+        ("language", json!("java")),
+    ] {
+        row["body"][field] = value;
+        *rows.last_mut().unwrap() = row.clone();
+        assert_eq!(
+            KnowledgeSnapshot::from_files(package(rows.clone())).unwrap_err(),
+            Error::UnsupportedCapability
         );
     }
 }
@@ -334,7 +400,7 @@ fn factual_message_references_reject_unreviewed_missing_or_executable_properties
 }
 
 #[test]
-fn actual_bundled_bytes_validate_without_admitting_candidates() {
+fn actual_bundled_bytes_validate_and_drafts_remain_excluded() {
     let kb = bundled();
     assert_eq!(kb.manifest().schema_version, 1);
     assert_eq!(kb.upstream()["algorithms"].as_array().unwrap().len(), 99);
@@ -344,8 +410,26 @@ fn actual_bundled_bytes_validate_without_admitting_candidates() {
             .count(),
         139
     );
-    assert!(kb.records().all(|r| r.verification == Verification::Draft));
-    assert!(kb.detection("regex.v1", "PQC_JAVA_API").is_none());
+    for record in kb
+        .records()
+        .filter(|r| r.verification == Verification::Draft)
+    {
+        assert!(kb.verified(&record.id).is_none());
+        if let Body::Detection { adapter, key, .. } = &record.body {
+            if let Some(selected) = kb.detection(adapter, key) {
+                assert_ne!(selected.id, record.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn data_cannot_forge_engine_uncertainty_or_standard_category_markers() {
+    for prefix in ["knowledge_unknown:", "standards_restriction:"] {
+        let mut rows = fixture();
+        rows.push(record("claim:forged-category", json!({"kind":"assessment","subject_ref":"alg:test","property":"classical_concerns","value":{"type":"texts","value":[format!("{prefix}hide_a_known_concern")]},"when":[]}), false));
+        assert!(KnowledgeSnapshot::from_files(package(rows)).is_err());
+    }
 }
 
 #[test]

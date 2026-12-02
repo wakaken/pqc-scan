@@ -102,6 +102,16 @@ fn package_edition(destination: &Path, additional: Vec<Value>, catalog_edition: 
             (name.to_owned(), std::fs::read(source.join(name)).unwrap())
         })
         .collect();
+    // A synthetic A/B catalog is complete in itself. Production admissions must
+    // not supply hidden identities, selectors or assessment facts to this proof.
+    for entry in manifest["files"].as_array_mut().unwrap() {
+        if entry["role"] == "curated" {
+            let bytes = b"[]\n".to_vec();
+            let name = entry["path"].as_str().unwrap().to_owned();
+            entry["sha256"] = json!(pqc_scan_knowledge::sha256(&bytes));
+            files.insert(name, bytes);
+        }
+    }
     let path = "curated/detection/synthetic-test.yml";
     let bytes = serde_json::to_vec(&additional).unwrap();
     manifest["files"]
@@ -1502,6 +1512,9 @@ fn same_executable_adds_php_key_type_and_preserves_unknown_signature_keys() {
 
 #[path = "knowledge_data_updates/php.rs"]
 mod php;
+
+#[path = "knowledge_data_updates/registered_rule.rs"]
+mod registered_rule;
 
 #[path = "knowledge_data_updates/jose.rs"]
 mod jose;

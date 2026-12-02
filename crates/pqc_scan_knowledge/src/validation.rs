@@ -241,6 +241,18 @@ pub(crate) fn records(
     records: &BTreeMap<String, Record>,
     upstream: &serde_json::Value,
 ) -> Result<()> {
+    if records
+        .values()
+        .filter(|record| {
+            matches!(&record.body,
+                Body::Detection { adapter, rule: Some(_), .. } if adapter == "source-facts.v1"
+            )
+        })
+        .count()
+        > 128
+    {
+        return Err(Error::ResourceLimit);
+    }
     let data_hash = &m
         .files
         .iter()
@@ -1124,7 +1136,12 @@ fn fact(property: &str, value: &crate::FactValue) -> Result<()> {
         }
         ("parameters_known", FactValue::Boolean(_)) => true,
         ("classical_concerns" | "standards_restrictions", FactValue::Texts(v)) => {
-            v.len() <= 16 && v.iter().all(|v| token(v))
+            v.len() <= 16
+                && v.iter().all(|v| {
+                    token(v)
+                        && !v.starts_with("standards_restriction:")
+                        && !v.starts_with("knowledge_unknown:")
+                })
         }
         ("field_bits", FactValue::Integer(v)) => *v > 0 && *v <= 32768,
         ("public_key_bytes" | "signature_bytes", FactValue::Integer(v)) => {

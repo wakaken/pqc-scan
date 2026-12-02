@@ -42,9 +42,23 @@ fn inspect(language: &str, pattern: &str, text: &str) -> Facts {
         ..Facts::default()
     };
     if language == "python" {
-        python::inspect(&mut ctx, &mut facts, &rules);
+        python::inspect(
+            &mut ctx,
+            &mut facts,
+            &super::SourceRules {
+                full: &rules,
+                extra: None,
+            },
+        );
     } else {
-        javascript::inspect(&mut ctx, &mut facts, &rules);
+        javascript::inspect(
+            &mut ctx,
+            &mut facts,
+            &super::SourceRules {
+                full: &rules,
+                extra: None,
+            },
+        );
     }
     facts
 }

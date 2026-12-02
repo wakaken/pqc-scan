@@ -32,7 +32,7 @@ pub struct ComponentAssessment {
     pub role: String,
     pub assessment: AlgorithmAssessment,
 }
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AlgorithmAssessment {
     pub identifier: String,
     pub construction: String,
@@ -40,6 +40,8 @@ pub struct AlgorithmAssessment {
     pub quantum: QuantumExposure,
     pub purpose: Purpose,
     pub parameters_known: bool,
+    /// Compatibility storage: categorized KB metadata uses reserved prefixes.
+    /// Serialization and the accessors below separate its public v2 categories.
     pub classical_concerns: Vec<String>,
     pub attack_models: Vec<AttackModel>,
     pub components: Vec<ComponentAssessment>,
@@ -47,6 +49,25 @@ pub struct AlgorithmAssessment {
     pub source_ids: Vec<String>,
 }
 impl AlgorithmAssessment {
+    pub fn classical_concern_codes(&self) -> impl Iterator<Item = &str> {
+        self.classical_concerns
+            .iter()
+            .map(String::as_str)
+            .filter(|value| {
+                !value.starts_with("standards_restriction:")
+                    && !value.starts_with("knowledge_unknown:")
+            })
+    }
+    pub fn standards_restriction_codes(&self) -> impl Iterator<Item = &str> {
+        self.classical_concerns
+            .iter()
+            .filter_map(|value| value.strip_prefix("standards_restriction:"))
+    }
+    pub fn knowledge_uncertainty(&self) -> impl Iterator<Item = &str> {
+        self.classical_concerns
+            .iter()
+            .filter_map(|value| value.strip_prefix("knowledge_unknown:"))
+    }
     pub(crate) fn unknown() -> Self {
         Self {
             identifier: "unknown".into(),
@@ -61,6 +82,37 @@ impl AlgorithmAssessment {
             combiner_assessment: None,
             source_ids: vec!["LOCAL026".into()],
         }
+    }
+}
+
+impl Serialize for AlgorithmAssessment {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let classical: Vec<_> = self.classical_concern_codes().collect();
+        let standards: Vec<_> = self.standards_restriction_codes().collect();
+        let uncertainty: Vec<_> = self.knowledge_uncertainty().collect();
+        let mut out = serializer.serialize_struct(
+            "AlgorithmAssessment",
+            11 + usize::from(!standards.is_empty()) + usize::from(!uncertainty.is_empty()),
+        )?;
+        out.serialize_field("identifier", &self.identifier)?;
+        out.serialize_field("construction", &self.construction)?;
+        out.serialize_field("standardization", &self.standardization)?;
+        out.serialize_field("quantum", &self.quantum)?;
+        out.serialize_field("purpose", &self.purpose)?;
+        out.serialize_field("parameters_known", &self.parameters_known)?;
+        out.serialize_field("classical_concerns", &classical)?;
+        out.serialize_field("attack_models", &self.attack_models)?;
+        out.serialize_field("components", &self.components)?;
+        out.serialize_field("combiner_assessment", &self.combiner_assessment)?;
+        out.serialize_field("source_ids", &self.source_ids)?;
+        if !standards.is_empty() {
+            out.serialize_field("standards_restrictions", &standards)?;
+        }
+        if !uncertainty.is_empty() {
+            out.serialize_field("knowledge_uncertainty", &uncertainty)?;
+        }
+        out.end()
     }
 }
 /// Assess a named, draft or OID identifier with the fixed bundled snapshot.

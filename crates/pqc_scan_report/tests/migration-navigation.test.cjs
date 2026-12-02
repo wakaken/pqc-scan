@@ -924,3 +924,22 @@ test('assessment export uses its v1 or v2 filename and preserves the archived ve
     assert.equal(JSON.parse(await f.saved().text()).version,version);
   }
 });
+
+test('technical details separate scoped standard notes and unresolved knowledge from classical concerns',()=>{
+  const f=fixture(1,false,false,s=>{
+    s.targets[0].technical.classical_concerns=[];
+    s.targets[0].technical.standards_restrictions=['standard_scope_fixture'];
+    s.targets[0].technical.knowledge_uncertainty=['conditional_fixture'];
+  });
+  for(const [lang,standard,unknown,classical] of [
+    ['en','Standard scope note','Knowledge applicability unresolved','Classical concern'],
+    ['ja','標準の適用範囲','知識の適用条件が不明','従来暗号の懸念'],
+  ]){
+    f.instance.setLanguage(lang);f.click({work:'0'});f.click({target:'0'});
+    const html=f.body().innerHTML;
+    assert.match(html,new RegExp(standard+'</th><td>standard_scope_fixture'));
+    assert.match(html,new RegExp(unknown+'</th><td>conditional_fixture'));
+    assert.doesNotMatch(html,new RegExp(classical+'</th>'));
+    f.click({},['data-close']);
+  }
+});

@@ -278,7 +278,14 @@ impl Resolver<'_> {
             }
         }
         let mut ignored = Facts::default();
-        javascript::inspect(&mut ctx, &mut ignored, &pqc_scan_rules::RuleSet::default());
+        javascript::inspect(
+            &mut ctx,
+            &mut ignored,
+            &super::SourceRules {
+                full: &pqc_scan_rules::RuleSet::default(),
+                extra: None,
+            },
+        );
         if ctx.truncated.get() {
             self.limited = true;
             return None;

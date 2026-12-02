@@ -15,6 +15,15 @@ pub(super) fn binding(body: &Body) -> Result<()> {
     else {
         return Ok(());
     };
+    if adapter == "regex.v1"
+        && values.contains_key("selector")
+        && (values.get("selector").is_none_or(|v| v != "go_import")
+            || rule.as_ref().is_none_or(|r| r.kind != "regex")
+            || channel != "lexical"
+            || language.is_some())
+    {
+        return Err(Error::UnsupportedCapability);
+    }
     if adapter == "lookup.v1"
         && key.starts_with("source.c.rule:")
         && (channel != "source_api"

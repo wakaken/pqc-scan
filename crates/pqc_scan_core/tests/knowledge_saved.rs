@@ -101,6 +101,15 @@ fn snapshot_edition(rows: Vec<Value>, edition: Option<&str>) -> Arc<KnowledgeSna
             (name.into(), std::fs::read(root.join(name)).unwrap())
         })
         .collect();
+    // These controlled catalogs cannot inherit formal facts from the seed.
+    for entry in manifest["files"].as_array_mut().unwrap() {
+        if entry["role"] == "curated" {
+            let bytes = b"[]\n".to_vec();
+            let name = entry["path"].as_str().unwrap().to_owned();
+            entry["sha256"] = json!(pqc_scan_knowledge::sha256(&bytes));
+            files.insert(name, bytes);
+        }
+    }
     let path = "curated/detection/synthetic-saved.yml";
     let bytes = serde_json::to_vec(&rows).unwrap();
     manifest["files"]
@@ -126,6 +135,211 @@ fn evidence(kb: Arc<KnowledgeSnapshot>) -> SavedEvidence {
         AS_OF,
     )
     .unwrap()
+}
+
+#[test]
+fn migration_steps_render_factual_dependencies_and_do_not_fall_back_when_expired() {
+    let mut rows = records();
+    rows.push(migration());
+    rows.iter_mut().find(|r| r["id"] == "action:fixture").unwrap()["body"]["steps"] =
+        json!(["Review documented minimum {{kb:cap:fixture-version#version_min}}; deployment remains unknown."]);
+    let mut capability = record(
+        "cap:fixture-version",
+        json!({"kind":"capability","subject":"library:fixture","operation":"sign","algorithm_ref":"alg:fixture-ml-dsa","when":[{"operator":"version_range","field":"library.version","min":"3.5.0","max_exclusive":"4.0.0"}],"support":"supported","requirements":[]}),
+    );
+    capability["valid_until"] = json!("2026-12-02");
+    rows.push(capability);
+    let kb = snapshot(rows);
+    for (date, expected) in [(AS_OF, true), ("2026-12-03T00:00:00Z", false)] {
+        let saved = SavedEvidence::from_bytes_with_knowledge(
+            &serde_json::to_vec(&fixture::inventory("RSA")).unwrap(),
+            InputFormat::InventoryV1,
+            kb.clone(),
+            date,
+        )
+        .unwrap();
+        let context = context::parse(&context::context(&saved, context::critical_signing()));
+        let report = migration::evaluate_with_knowledge(&saved, Some(&context), date).unwrap();
+        report.validate_for(&saved, Some(&context)).unwrap();
+        assert!(report
+            .knowledge_record_ids()
+            .contains("cap:fixture-version"));
+        if expected {
+            assert_eq!(report.candidates().len(), 1);
+            assert!(report.candidates()[0]
+                .validation_steps
+                .iter()
+                .any(|step| step.contains("minimum 3.5.0;")));
+            assert!(!serde_json::to_string(&report).unwrap().contains("{{kb:"));
+        } else {
+            assert!(report.candidates().is_empty());
+        }
+    }
+}
+
+#[test]
+fn conditional_unknown_concerns_block_pass_without_erasing_independent_facts() {
+    use pqc_scan_core::{
+        assessment::QuantumExposure,
+        policy::{self, AssessmentContext, Decision},
+    };
+    let context = AssessmentContext::from_json(r#"{"version":1,"use_case":"signature","support":{"runtime":true,"provider":true,"peer":true,"protocol":true,"parameters":true,"verifiers":true}}"#).unwrap();
+    let mut base = records();
+    base.push(binding(
+        "det:fixture-ml-dsa-identity",
+        "identity.v1",
+        "named:ML-DSA-65",
+        Some("alg:fixture-ml-dsa"),
+        json!({}),
+    ));
+    base.push(claim(
+        "claim:fixture-resistant",
+        "alg:fixture-ml-dsa",
+        "quantum",
+        json!({"type":"text","value":"designed_resistant"}),
+    ));
+    base.push(claim(
+        "claim:fixture-known-parameters",
+        "alg:fixture-ml-dsa",
+        "parameters_known",
+        json!({"type":"boolean","value":true}),
+    ));
+    let assess = |kb: &KnowledgeSnapshot, premises: &BTreeMap<String, String>| {
+        pqc_scan_core::knowledge::assess_algorithm_with_knowledge(
+            kb,
+            "named",
+            "ML-DSA-65",
+            premises,
+            "2026-12-02",
+        )
+    };
+    assert_eq!(
+        policy::assess_primitive_policy(
+            &assess(&snapshot(base.clone()), &BTreeMap::new()),
+            &context
+        )
+        .decision,
+        Decision::Pass
+    );
+    for property in ["classical_concerns", "standards_restrictions"] {
+        let mut rows = base.clone();
+        let mut concern = claim(
+            "claim:conditional-concern",
+            "alg:fixture-ml-dsa",
+            property,
+            json!({"type":"texts","value":["synthetic_scoped_note"]}),
+        );
+        concern["body"]["when"] =
+            json!([{"operator":"equal","field":"provider","value":"review_scope"}]);
+        rows.push(concern);
+        let kb = snapshot(rows.clone());
+        let unknown = assess(&kb, &BTreeMap::new());
+        assert_eq!(unknown.quantum, QuantumExposure::DesignedResistant);
+        assert!(unknown.parameters_known);
+        assert_eq!(
+            unknown.knowledge_uncertainty().collect::<Vec<_>>(),
+            vec![property]
+        );
+        let decision = policy::assess_primitive_policy(&unknown, &context);
+        assert_eq!(decision.decision, Decision::Indeterminate);
+        assert!(decision
+            .reasons
+            .contains(&"knowledge_conditions_unresolved".into()));
+        let json = serde_json::to_value(&unknown).unwrap();
+        assert_eq!(json["classical_concerns"], json!([]));
+        assert_eq!(json["knowledge_uncertainty"], json!([property]));
+        let input = fixture::inventory("ML-DSA-65");
+        let saved = SavedEvidence::from_bytes_with_knowledge(
+            &serde_json::to_vec(&input).unwrap(),
+            InputFormat::InventoryV1,
+            kb.clone(),
+            AS_OF,
+        )
+        .unwrap();
+        let scoped = context::parse(&context::context(&saved, context::critical_signing()));
+        let report = migration::evaluate_with_knowledge(&saved, Some(&scoped), AS_OF).unwrap();
+        report.validate_for(&saved, Some(&scoped)).unwrap();
+        let value = serde_json::to_value(&report).unwrap();
+        let schema: Value = serde_json::from_str(include_str!(
+            "../../../schemas/migration-assessment-v2.schema.json"
+        ))
+        .unwrap();
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        let errors: Vec<_> = validator
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{errors:#?}");
+        assert_eq!(
+            value["targets"][0]["technical"]["knowledge_uncertainty"],
+            json!([property])
+        );
+        let native = serde_json::from_value(input).unwrap();
+        let report = policy::evaluate_with_knowledge(
+            &native,
+            &context,
+            policy::KNOWLEDGE_PROFILE_ID,
+            kb.clone(),
+            "2026-12-02",
+        )
+        .unwrap();
+        report.validate_for_inventory(&native).unwrap();
+        let value = serde_json::to_value(&report).unwrap();
+        let schema: Value =
+            serde_json::from_str(include_str!("../../../schemas/assessment-v2.schema.json"))
+                .unwrap();
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        let errors: Vec<_> = validator
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{errors:#?}");
+        assert_eq!(
+            value["assessments"][0]["algorithm"]["knowledge_uncertainty"],
+            json!([property])
+        );
+        let not_applicable = assess(
+            &kb,
+            &BTreeMap::from([("provider".into(), "other_scope".into())]),
+        );
+        assert_eq!(
+            policy::assess_primitive_policy(&not_applicable, &context).decision,
+            Decision::Pass
+        );
+        let applicable = assess(
+            &kb,
+            &BTreeMap::from([("provider".into(), "review_scope".into())]),
+        );
+        assert_eq!(
+            policy::assess_primitive_policy(&applicable, &context).decision,
+            if property == "classical_concerns" {
+                Decision::Fail
+            } else {
+                Decision::Pass
+            }
+        );
+        if property == "standards_restrictions" {
+            let json = serde_json::to_value(&applicable).unwrap();
+            assert_eq!(
+                json["standards_restrictions"],
+                json!(["synthetic_scoped_note"])
+            );
+            assert_eq!(json["classical_concerns"], json!([]));
+        }
+        rows.iter_mut()
+            .find(|row| row["id"] == "claim:fixture-resistant")
+            .unwrap()["body"]["value"]["value"] = json!("vulnerable");
+        let vulnerable = assess(&snapshot(rows), &BTreeMap::new());
+        assert_eq!(vulnerable.quantum, QuantumExposure::Vulnerable);
+        let decision = policy::assess_primitive_policy(&vulnerable, &context);
+        assert_eq!(decision.decision, Decision::Fail);
+        assert!(decision
+            .reasons
+            .contains(&"observed_primitive_quantum_vulnerable".into()));
+        assert!(!decision
+            .reasons
+            .contains(&"known_classical_concern_in_profile_scope".into()));
+    }
 }
 
 #[test]
@@ -865,7 +1079,11 @@ fn scoped_standards_restrictions_preserve_independent_quantum_exposure() {
         )
     };
     let unknown = assess(BTreeMap::new());
-    assert!(unknown.classical_concerns.is_empty());
+    assert!(unknown.classical_concern_codes().next().is_none());
+    assert_eq!(
+        unknown.knowledge_uncertainty().collect::<Vec<_>>(),
+        vec!["standards_restrictions"]
+    );
     assert_eq!(
         unknown.quantum,
         pqc_scan_core::assessment::QuantumExposure::Vulnerable
@@ -874,9 +1092,11 @@ fn scoped_standards_restrictions_preserve_independent_quantum_exposure() {
         "standards_profile".into(),
         "synthetic_review_profile".into(),
     )]));
-    assert!(applicable
-        .classical_concerns
-        .contains(&"synthetic_signature_policy_review".into()));
+    assert_eq!(
+        applicable.standards_restriction_codes().collect::<Vec<_>>(),
+        vec!["synthetic_signature_policy_review"]
+    );
+    assert!(applicable.classical_concern_codes().next().is_none());
     assert_eq!(
         applicable.quantum,
         pqc_scan_core::assessment::QuantumExposure::Vulnerable

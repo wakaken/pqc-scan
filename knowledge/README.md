@@ -1,7 +1,9 @@
 # Cryptographic knowledge authoring
 
 This directory contains the single authored KB package. The initial seed is
-still under construction: all current records are draft candidates. Structural
+still under construction. 591 independently reviewed records are admitted;2,546 candidates remain draft.
+Exact approval/admission sets and retained primary-source receipts are recorded
+in task088. Capability, API and advisory coverage remains unfinished. Structural
 validation does not admit facts, and the publication gate must reject this seed.
 Default consumer migration is in progress; independent admission and release
 verification remain open in [task088](../tasks/088/task.yaml).

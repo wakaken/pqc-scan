@@ -1,13 +1,13 @@
 //! Exact PHP API identities over the shared bounded Tree-sitter context.
 mod names;
 mod values;
+use super::SourceRules;
 use super::{
     builtin,
     context::{children, Context},
     Facts, PartialCause,
 };
 use names::{Names, CLASS, FUNCTION};
-use pqc_scan_rules::RuleSet;
 use tree_sitter::Node;
 use values::{argument, Value, Values};
 const API: &str = "PHP_CRYPTO_API";
@@ -197,7 +197,7 @@ fn known_function(ctx: &Context<'_, '_>, name: &str) -> bool {
 }
 fn emit(
     facts: &mut Facts,
-    rules: &RuleSet,
+    rules: &SourceRules<'_>,
     id: &'static str,
     node: Node<'_>,
     algorithm: Option<&str>,
@@ -210,7 +210,7 @@ fn emit(
     let refs = algorithm.into_iter().collect::<Vec<_>>();
     facts.source_api(id, node, reason, &refs, label);
 }
-pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet) {
+pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRules<'_>) {
     let names = Names::new(ctx);
     if ctx.truncated.get() {
         return;
@@ -578,7 +578,7 @@ fn in_error(mut node: Node<'_>, ctx: &Context<'_, '_>) -> bool {
 fn emit_reference(
     ctx: &Context<'_, '_>,
     facts: &mut Facts,
-    rules: &RuleSet,
+    rules: &SourceRules<'_>,
     node: Node<'_>,
     class: &str,
     algorithm: Option<&str>,

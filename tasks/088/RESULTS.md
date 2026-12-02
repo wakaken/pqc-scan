@@ -3,7 +3,7 @@
 Status: in progress. This record does not claim v0.6 completion or release readiness.
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad`.
 Branch: `codex/v0.6-kb-roadmap` in the independent v06-kb worktree.
-Documentation checkpoint: `5dd51d67`. Product WIP checkpoint: `1c51996c573e00b44d52b99ccc52d21df1a40ed4`; subsequent temporal/role changes remain uncommitted.
+Documentation checkpoint: `5dd51d67`. Product WIP checkpoints: `1c51996c573e00b44d52b99ccc52d21df1a40ed4` and `9343a0fca8971f37ece3d139b76417461befc99e`; later review/work records remain uncommitted.
 No other worktree's v0.6 material or skill is an implementation input.
 
 ## Current development checkpoint (default-consumer migration)
@@ -1268,3 +1268,119 @@ is treated as key exchange, authentication or negotiated support.
 Initial admission, full baseline dispositions, final generated default rules,
 source-backed OSS quality comparison, real admitted packaging, optional-feature
 checks, browser checks and both independent review stages remain unfinished.
+
+## Independent implementation review started
+
+Reviewer identity: `/root/implementation_review_088`, native `gpt-6.1-sol` at
+medium effort, isolated context, read-only and no delegation/skills. This is the
+first of the two allowed identities; the independent test-review identity has
+not been created. Combined baseline-to-9343a0fc source/data is the reviewed
+checkpoint. The request uses docs/agent/REVIEWER.md and is retained in
+IMPLEMENTATION-REVIEW-REQUEST.md. Decision/findings are pending. No records are
+admitted and no completion is claimed while that review runs.
+
+## Implementation review returned: changes requested
+
+Reviewer /root/implementation_review_088 reviewed checkpoint9343a0fc and rejected
+implementation acceptance. Findings: R1/P1 usable initial seed/default-switch
+regression; R2/P1 conditional unknown concerns can disappear and allow Pass;
+R3/P2 migration action steps bypass factual rendering/tracing; R4/P2 DSA standard
+restrictions incorrectly become scientific classical concerns; R5/P2 registered
+new rule IDs remain blocked by fixed handler IDs. All remain open pending fixes
+and confirmation by this same reviewer. No test-review identity is allocated.
+
+The reviewer explicitly approved only src:reference-f186-5 and the two
+action:status-dsa-fips186-5-en/ja messages, after PDF/hash/errata checks. Those
+three records are now marked verified with that reviewer identity/date. The DSA
+restriction claim itself is NOT admitted. The remaining3,132 records remain
+draft; no other admission is inferred from source lists or sampled content.
+The full original review response is retained in IMPLEMENTATION-REVIEW.md.
+
+R3 fix in progress: migration candidate steps now use the common message renderer
+and trace declared capability dependencies, and unresolved messages suppress the
+candidate rather than emitting unexpanded or silently empty validation steps.
+A focused regression is still required before requesting confirmation.
+
+## Review-driven corrections (development, not final acceptance)
+
+R3 now renders candidate action steps through the common factual renderer and
+traces declared and used dependencies. The focused regression passes; an expired
+capability suppresses the candidate instead of leaking a placeholder.
+
+R2/R4 preserve conditional uncertainty separately from absent optional claims,
+and separate standard-scope notes from scientific classical concerns. Existing
+public Rust struct construction is retained. The v2 serializers/schemas expose
+optional `knowledge_uncertainty` and `standards_restrictions`; machine classical
+concerns contain neither. Known independent quantum/classical failures remain.
+Both saved-evidence migration and scan-policy v2 envelopes are schema-checked by
+the regression (`review-r2-r4-schema07.log`, passed). The earlier failed schema
+attempts exposed a duplicated embedded technical definition; it is corrected.
+Paired report labels display the categories separately. Browser acceptance is open.
+
+R5 uses admitted exact rule descriptors to select existing finite handlers with
+new rule IDs. Internal dispatch keys no longer constrain externally registered
+IDs. Default dispatch remains one pass; extra registrations reuse the parsed tree
+with shared remaining candidate/byte budgets. KB loading bounds registrations to
+128, including drafts. The boundary/rejection test and all44 KB library tests
+passed (`review-r5-validation07.log`). A fixed executable accepts an added Java
+rule ID, allows original and new registrations together or the new one alone,
+and leaves an unregistered custom matcher generic. A second fixed-executable
+case registers a new Go import name using the existing literal-import parser,
+with comment/string/non-Go negatives. Both passed
+(`review-r5-registered-rule06.log`). Go's parser no longer contains a crypto/rsa
+name or fixed output-rule IDs; the two original descriptors select `go_import`.
+Unknown selector capabilities are rejected. These fixes await scoped confirmation
+by the existing implementation reviewer.
+
+## Initial-data review continuation
+
+The same implementation reviewer content-approved325 non-source records and18
+sources at checkpoint9343a0fc, with explicit predicates and file hashes. The exact
+resolved IDs/semantic hashes are retained in
+`evidence/primary-sources/review-approved-content-batch01.json`. This receipt is
+not itself admission; dependency closure and corrected-source confirmation are
+required. The reviewer subsequently confirmed five metadata corrections and the
+SHA-1 concern fact, with final exact review record pending. No additional flags
+have been promoted yet. The only admitted records remain the original three.
+
+Corrections preserve original source bytes and are recorded in
+`review-source-metadata-corrections01.json`: UTC CycloneDX retrieval day,
+CSOR ML-KEM parameter locator, RFC6194 March edition, RFC7748 Informational
+status and ECDSA-SHA1's RFC5480 ASN.1-module locator. Four SSH extension markers
+now cite retained RFC8308 and exact OpenSSH9.6 PROTOCOL Git blob bytes rather
+than baseline implementation alone. New source metadata and marker changes stay
+draft pending the same independent reviewer. See ssh-markers-acquisition01.json.
+
+The all-initial-data, default regressions, generated rules, full final-source
+checks and test review gates remain open. Passing focused development tests do
+not establish usable release data or report/OSS quality.
+
+## Exact initial-data admissions: first two content batches
+
+The same independent reviewer approved the corrected metadata and a second
+explicit set. Batch01 covers325 non-source plus18 source records; batch02 covers
+227 non-source plus12 source and six previously held corrected records. Main
+agent matched every original record or reviewed canonical record SHA before
+promoting exactly588 records. Together with the original three there are591
+verified and2,546 draft records in3,137 total. New primary metadata accounts for
+the two additional records. Runtime loader validation accepts the admitted
+reference closure. Receipts preserve pre-promotion hashes, reviewer identity,
+precise approved sets and scope. This is content admission, not implementation
+acceptance or measured product quality. R1 remains open.
+
+Admission exposed a flaw in synthetic test construction: the minimal A/B
+packages silently retained all production records, causing native-name conflicts
+as production names became admitted. Fixtures now clear every curated file
+before adding their complete synthetic set. The production validator was not
+weakened, and admitted seed facts cannot supply hidden expectations to the proof.
+The failed run is retained as review-admission14-knowledge.log. Corrected isolated
+fixtures pass45 KB library,31 fixed-executable CLI and14 saved-input tests
+(review-admission15-knowledge.log and review-admission15-integration.log).
+
+The complete shipped JS renderer suite passes60 tests including the paired
+standard-scope/conditional-unknown detail test (review-r2-r4-ui11.log).
+The first UI attempt omitted its detail-opening parent interaction; correcting
+the test exercises the shipped handler. The first CLI run after R4 still asserted
+the standard note in the old classical field; it now asserts the separate field
+and absence from classical concerns. review-corrections13-cli.log passes31 cases.
+These are development checks; final full/feature/browser/OSS gates remain open.

@@ -1,0 +1,22 @@
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 3.08s
+     Running tests/knowledge_data_updates.rs (target/kb-default/debug/deps/knowledge_data_updates-192b06ea2d57b59d)
+
+running 1 test
+test registered_rule::same_executable_registers_a_new_rule_id_for_an_existing_handler ... FAILED
+
+failures:
+
+---- registered_rule::same_executable_registers_a_new_rule_id_for_an_existing_handler stdout ----
+
+thread 'registered_rule::same_executable_registers_a_new_rule_id_for_an_existing_handler' (46655942) panicked at crates/pqc_scan_cli/tests/knowledge_data_updates/registered_rule.rs:4:49:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    registered_rule::same_executable_registers_a_new_rule_id_for_an_existing_handler
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 7.28s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test knowledge_data_updates`

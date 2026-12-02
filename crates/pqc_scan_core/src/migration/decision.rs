@@ -606,6 +606,10 @@ fn evaluate_selected(
             .flat_map(|t| &t.technical.algorithm.classical_concerns)
             .collect();
         for code in codes {
+            if code.starts_with("knowledge_unknown:") {
+                continue;
+            }
+            let code = code.strip_prefix("standards_restriction:").unwrap_or(code);
             let mut words = BTreeMap::new();
             for locale in ["en", "ja"] {
                 let Some(message) = kb.message_at(&format!("status.{code}"), locale, &as_of[..10])
@@ -631,7 +635,7 @@ fn evaluate_selected(
                 }
             }
             if !words.is_empty() {
-                knowledge_words.insert(code.clone(), words);
+                knowledge_words.insert(code.to_owned(), words);
             }
         }
     }
@@ -791,7 +795,11 @@ fn adequate_use(t: &Target, c: Option<&TargetContext>) -> bool {
 }
 fn bounded_no_concern(t: &Target) -> bool {
     let a = &t.technical.algorithm;
-    if !a.parameters_known || a.identifier == "unknown" || !a.classical_concerns.is_empty() {
+    if !a.parameters_known
+        || a.identifier == "unknown"
+        || a.classical_concern_codes().next().is_some()
+        || a.knowledge_uncertainty().next().is_some()
+    {
         return false;
     }
     if t.source_ref.role == "negotiated_key_establishment"
@@ -991,6 +999,15 @@ fn decide(
             && t.technical.encoding_assurance == "unknown"
         {
             missing.insert("technical.encoding".into());
+        }
+        if row == 8
+            && t.technical
+                .algorithm
+                .knowledge_uncertainty()
+                .next()
+                .is_some()
+        {
+            missing.insert("technical.knowledge_conditions".into());
         }
         if row == 8
             && t.technical

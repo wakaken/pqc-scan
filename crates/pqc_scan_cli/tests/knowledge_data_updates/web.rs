@@ -296,7 +296,14 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
         .as_array()
         .unwrap()
         .iter()
-        .any(|target| target["technical"]["classical_concerns"]
+        .any(|target| target["technical"]["standards_restrictions"]
+            .as_array()
+            .is_some_and(|codes| codes.contains(&json!("synthetic_standards_note")))));
+    assert!(assessment["targets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|target| !target["technical"]["classical_concerns"]
             .as_array()
             .is_some_and(|codes| codes.contains(&json!("synthetic_standards_note")))));
     assert!(assessment.get("knowledge_words").is_none());

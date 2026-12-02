@@ -272,7 +272,24 @@ pub fn migration_markdown_bytes(
         ] {
             writeln!(out, "| {label} | {} |", code(&value))?;
         }
-        for concern in &t.technical.algorithm.classical_concerns {
+        for (kind, concern) in t
+            .technical
+            .algorithm
+            .classical_concern_codes()
+            .map(|code| ("classical", code))
+            .chain(
+                t.technical
+                    .algorithm
+                    .standards_restriction_codes()
+                    .map(|code| ("standards", code)),
+            )
+            .chain(
+                t.technical
+                    .algorithm
+                    .knowledge_uncertainty()
+                    .map(|code| ("unknown", code)),
+            )
+        {
             let text = r
                 .knowledge_words()
                 .get(concern)
@@ -288,7 +305,11 @@ pub fn migration_markdown_bytes(
             writeln!(
                 out,
                 "| {} | {} |",
-                c.pick("Security or standards note", "安全性・標準上の確認事項"),
+                match kind {
+                    "classical" => c.pick("Classical concern", "古典計算機に対する懸念"),
+                    "standards" => c.pick("Standard scope note", "標準の適用範囲"),
+                    _ => c.pick("Knowledge applicability unresolved", "知識の適用条件が不明"),
+                },
                 code(text)
             )?;
         }

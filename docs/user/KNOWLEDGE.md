@@ -73,3 +73,8 @@ Use the same retained inputs, KB and explicit evaluation date for replay. If the
 old package is unavailable, select another edition deliberately and treat the
 result as a new assessment. Library versions declared in source files do not
 establish installed providers, build options or peer support.
+
+In v2, `classical_concerns`, `standards_restrictions` and
+`knowledge_uncertainty` are separate categories. A standard's scope note does not
+establish a classical weakness or a project violation. Unresolved applicability
+blocks a clean Pass while preserving independent known risks and parameters.

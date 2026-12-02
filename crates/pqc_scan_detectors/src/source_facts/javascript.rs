@@ -463,7 +463,7 @@ fn signer<'a>(
 pub(super) fn inspect<'a>(
     ctx: &mut Context<'a, '_>,
     facts: &mut Facts,
-    rules: &pqc_scan_rules::RuleSet,
+    rules: &super::SourceRules<'_>,
 ) {
     let nodes = ctx.nodes.clone();
     for node in &nodes {

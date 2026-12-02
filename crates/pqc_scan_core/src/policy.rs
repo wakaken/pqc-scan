@@ -197,12 +197,10 @@ pub fn assess_primitive_policy(a: &AlgorithmAssessment, c: &AssessmentContext) -
         _ => {}
     }
     let known_classical = a
-        .classical_concerns
-        .iter()
+        .classical_concern_codes()
         .any(|s| s != "weak_collision_resistance" && s != "certificate_validity_unknown")
         || (a
-            .classical_concerns
-            .iter()
+            .classical_concern_codes()
             .any(|s| s == "weak_collision_resistance")
             && (c.input.hash_collision_required == Some(true)
                 || matches!(
@@ -225,7 +223,13 @@ pub fn assess_primitive_policy(a: &AlgorithmAssessment, c: &AssessmentContext) -
             &["algorithm_or_parameters_unresolved"],
         );
     }
-    if !a.classical_concerns.is_empty() {
+    if a.knowledge_uncertainty().next().is_some() {
+        return record(
+            Decision::Indeterminate,
+            &["knowledge_conditions_unresolved"],
+        );
+    }
+    if a.classical_concern_codes().next().is_some() {
         return record(
             Decision::Indeterminate,
             &["classical_concern_context_unresolved"],
@@ -399,13 +403,24 @@ pub(crate) fn candidates_with_knowledge(
             continue;
         }
         trace.insert(action_ref.clone());
-        let steps = kb
-            .verified_at(action_ref, date)
-            .and_then(|r| match &r.body {
-                Body::Message { steps, .. } => Some(steps.clone()),
-                _ => None,
-            })
-            .unwrap_or_default();
+        let Some(action) = kb.verified_at(action_ref, date) else {
+            unknown = true;
+            continue;
+        };
+        let Ok(dependencies) = pqc_scan_knowledge::message_dependencies(action) else {
+            unknown = true;
+            continue;
+        };
+        trace.extend(dependencies.into_iter().map(str::to_owned));
+        let Some((action, used)) = kb.render_message(action, date) else {
+            unknown = true;
+            continue;
+        };
+        trace.extend(used);
+        let Body::Message { steps, .. } = &action.body else {
+            unreachable!()
+        };
+        let steps = steps.clone();
         for id in candidate_refs {
             let Some(target) = kb.verified_at(id, date) else {
                 continue;
@@ -670,7 +685,7 @@ fn evaluate_using(
                     &["observation_assurance_unavailable"],
                 );
             }
-            let high = !a.algorithm.classical_concerns.is_empty()
+            let high = a.algorithm.classical_concern_codes().next().is_some()
                 || (a.algorithm.quantum == QuantumExposure::Vulnerable
                     && context.high_confidentiality_priority());
             AssetPolicy {

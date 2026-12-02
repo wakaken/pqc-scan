@@ -37,7 +37,7 @@ fn generation(name: &str, pattern: &regex::Regex) -> bool {
 pub(super) fn inspect<'a>(
     ctx: &mut Context<'a, '_>,
     facts: &mut Facts,
-    rules: &pqc_scan_rules::RuleSet,
+    rules: &super::SourceRules<'_>,
 ) {
     let Some(pattern) = rules
         .get("PQC_PYTHON_API")

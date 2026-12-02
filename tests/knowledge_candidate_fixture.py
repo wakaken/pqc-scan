@@ -1,4 +1,4 @@
-"""Create an unpublishable integration fixture from the entire draft candidate set.
+"""Create an unpublishable fixture from draft and already reviewed input records.
 
 This does not verify claims. Synthetic source authority makes the package fail
 the publication gate even though records are enabled for integration exercises.
@@ -32,8 +32,8 @@ def create(source, destination):
         if item["role"] == "curated":
             records = json.loads(data)
             for record in records:
-                if record["verification"] != "draft":
-                    raise ValueError("fixture_requires_an_entirely_draft_candidate_set")
+                if record["verification"] not in ("draft", "verified"):
+                    raise ValueError("fixture_must_not_enable_rejected_records")
                 record["verification"] = "verified"
                 record["reviewed_by"] = "synthetic-integration-fixture-NOT-production-review"
                 record["reviewed_at"] = manifest["reference_date"]

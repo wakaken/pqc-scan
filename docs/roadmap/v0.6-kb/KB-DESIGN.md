@@ -687,3 +687,34 @@ prevents a newly registered API target from disappearing at a second independent
 maintained spelling table. The exact consulted canonical identity joins the
 receipt. Plain, payload-free generation/import syntax retains existing finding
 identity inputs; opaque arguments continue using protected display data.
+
+## Review correction: unknown conditions and standard scope
+
+The existing public Rust AlgorithmAssessment fields remain constructible without
+adding required fields. Its compatibility concern vector uses reserved engine
+metadata prefixes internally; curated concern values cannot forge those prefixes.
+Public accessors and v2 serialization separate classical concerns, descriptive
+standard restrictions and knowledge applicability uncertainty. New optional v2
+JSON fields are `standards_restrictions` and `knowledge_uncertainty`; historical
+v1 output schemas remain unchanged.
+
+An admitted conditional concern with unknown applicability blocks Pass without
+erasing known parameters, quantum exposure or independently known risk. An absent
+optional concern category is not treated as a known conditional claim. A standard's
+descriptive scope note does not establish scientific weakness or that a project
+violated/adopted the standard. Local policy still treats independently known
+quantum/classical risks as risks when another attribute is unknown.
+
+### Registered rule identities and literal imports
+
+An exact admitted source descriptor selects a finite handler independently of
+its external rule ID. Internal dispatch aliases do not grant privileges to a
+custom rule. At most128 source-facts rule registrations (including drafts) are
+accepted per package. Additional registrations reuse an existing parsed tree and
+share remaining match/byte budgets; syntax/state capabilities remain compiled.
+
+Regex descriptors can select `values.selector: go_import`. The selector parses
+actual literal Go import paths once per file, then applies each exact admitted
+regex to the whole path. It contains no cryptographic package-name table. Unknown
+selector names are rejected. Comments, ordinary strings and non-Go files cannot
+supply import evidence. Unregistered custom rules retain generic regex semantics.
