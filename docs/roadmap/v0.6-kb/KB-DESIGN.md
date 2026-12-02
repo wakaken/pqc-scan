@@ -273,6 +273,29 @@ the recommended new KB workflow uses the new output, while an existing v1
 workflow is not silently switched. Corrections are part of the KB evaluator,
 not a falsely relabeled historical catalog.
 
+### Default-wrapper implementation boundary
+
+Under the adopted v0.6 KB/v2-output decision, unversioned Rust entry points and
+normal CLI evaluation use the fixed bundled snapshot. They keep their Rust
+signatures and read historical v1 observations, but produce truthful v2
+assessment envelopes. Explicit requests for retired v1 evaluation catalogs or
+profiles fail with a migration diagnostic; no alias silently changes a requested
+v1 output. Callers that parse assessment output must update to v2.
+
+Default saved-input wrappers retain at most the format's already bounded input
+bytes in a private buffer whose Debug implementation prints only byte count.
+Evaluation reprojects those same hashed bytes with the captured snapshot and
+explicit requested date. It never reloads files or chooses a newer KB. Explicit
+KB/date readers remain bound to that exact date. Session previews can instead
+project directly at the saved collection instant using their supplied snapshot,
+without consulting the bundled KB for a metadata-only preflight.
+
+C source rule-group routing uses `source.c.rule:<canonical-name>` descriptors
+with a validated target and one existing rule group. Certificate signature
+descriptors may select `legacy_scope: oid` for historical/custom composite
+matcher input. These local compatibility conventions carry implementation
+evidence and do not assert cryptographic safety or runtime support.
+
 ### Alternative: freeze v1 evaluation meaning
 
 Keep existing assessment outputs and finite interpretation unchanged while

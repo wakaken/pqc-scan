@@ -9,8 +9,6 @@ use values::Values;
 const API: &str = "CSHARP_CRYPTO_API";
 const PQC: &str = "CSHARP_PQC_API";
 const REFERENCE: &str = "CSHARP_CRYPTO_REFERENCE";
-const STD: &str = "System.Security.Cryptography.";
-const BC: &str = "Org.BouncyCastle.Crypto.";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind<'k> {
     Classical(&'k str),
@@ -32,6 +30,7 @@ enum Kind<'k> {
         role: &'k str,
         algorithm: Option<&'k str>,
         rule: &'static str,
+        label: Option<&'k str>,
     },
 }
 #[derive(Clone, Debug)]
@@ -70,15 +69,17 @@ impl<'k> Kind<'k> {
     fn family(self) -> Option<&'k str> {
         match self {
             Self::Configured { algorithm, .. } => algorithm,
-            Self::RsaFormatter | Self::RsaDeformatter => Some("RSA"),
             Self::Classical(a)
             | Self::Pqc(a)
             | Self::Construction(a)
             | Self::Generator(a)
             | Self::Engine(a)
             | Self::Signer(a) => Some(a),
-            Self::Encap | Self::Decap => Some("ML-KEM"),
-            Self::OfficialWrapper
+            Self::RsaFormatter
+            | Self::RsaDeformatter
+            | Self::Encap
+            | Self::Decap
+            | Self::OfficialWrapper
             | Self::CommunityWrapper
             | Self::BcTls
             | Self::CertificateChain
@@ -89,20 +90,7 @@ impl<'k> Kind<'k> {
         if let Self::Configured { rule, .. } = self {
             return rule;
         }
-        if matches!(
-            self,
-            Self::OfficialWrapper | Self::CommunityWrapper | Self::BcTls
-        ) {
-            REFERENCE
-        } else if self.family().is_some_and(|s| {
-            s.starts_with("ML-")
-                || s.starts_with("SLH-")
-                || matches!(s, "CompositeMLKem" | "CompositeMLDsa" | "HPKE")
-        }) {
-            PQC
-        } else {
-            API
-        }
+        API
     }
     fn key(self) -> Option<Key<'k>> {
         Some(Key {
@@ -119,7 +107,7 @@ impl<'k> Kind<'k> {
     }
 }
 fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
-    if ctx.knowledge.is_some() {
+    {
         let exact = ctx.knowledge_values(&format!("source.csharp.class:{name}"));
         let mut prefix = name;
         let mut binding = exact;
@@ -161,136 +149,26 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
         {
             return None;
         }
-        return Some(Kind::Configured {
+        Some(Kind::Configured {
             role,
             algorithm,
             rule,
-        });
+            label: binding.get("label").map(String::as_str),
+        })
     }
-    if name == "dotnetOQS" || name.starts_with("dotnetOQS.") {
-        return Some(Kind::OfficialWrapper);
-    }
-    if name == "OpenForge.Cryptography.LibOqs" || name.starts_with("OpenForge.Cryptography.LibOqs.")
-    {
-        return Some(Kind::CommunityWrapper);
-    }
-    if name == "Org.BouncyCastle.Tls" || name.starts_with("Org.BouncyCastle.Tls.") {
-        return Some(Kind::BcTls);
-    }
-    if let Some(name) = name.strip_prefix(STD) {
-        return Some(match name {
-            "RSAPKCS1SignatureFormatter" => Kind::RsaFormatter,
-            "RSAPKCS1SignatureDeformatter" => Kind::RsaDeformatter,
-            "X509Certificates.X509Chain" => Kind::CertificateChain,
-            "Xml.SignedXml" => Kind::XmlSignature,
-            "RSA" | "RSACryptoServiceProvider" | "RSACng" | "RSAOpenSsl" => Kind::Classical("RSA"),
-            "DSA" | "DSACryptoServiceProvider" | "DSACng" | "DSAOpenSsl" => Kind::Classical("DSA"),
-            "ECDsa" | "ECDsaCng" | "ECDsaOpenSsl" => Kind::Classical("EC"),
-            "ECDiffieHellman" | "ECDiffieHellmanCng" | "ECDiffieHellmanOpenSsl" => {
-                Kind::Classical("ECDH")
-            }
-            "MLKem" => Kind::Pqc("ML-KEM"),
-            "MLDsa" => Kind::Pqc("ML-DSA"),
-            "SlhDsa" => Kind::Pqc("SLH-DSA"),
-            "CompositeMLKem" => Kind::Construction("CompositeMLKem"),
-            "CompositeMLDsa" => Kind::Construction("CompositeMLDsa"),
-            "Hpke" => Kind::Construction("HPKE"),
-            _ => return None,
-        });
-    }
-    Some(match name.strip_prefix(BC)? {
-        "Generators.RsaKeyPairGenerator" => Kind::Generator("RSA"),
-        "Generators.DsaKeyPairGenerator" => Kind::Generator("DSA"),
-        "Generators.ECKeyPairGenerator" => Kind::Generator("EC"),
-        "Generators.MLKemKeyPairGenerator" => Kind::Generator("ML-KEM"),
-        "Generators.MLDsaKeyPairGenerator" => Kind::Generator("ML-DSA"),
-        "Generators.SlhDsaKeyPairGenerator" => Kind::Generator("SLH-DSA"),
-        "Engines.RsaEngine" => Kind::Engine("RSA"),
-        "Signers.DsaSigner" => Kind::Signer("DSA"),
-        "Signers.RsaDigestSigner" => Kind::Signer("RSA"),
-        "Signers.ECDsaSigner" => Kind::Signer("EC"),
-        "Agreement.ECDHBasicAgreement" => Kind::Engine("ECDH"),
-        "Kems.MLKemEncapsulator" => Kind::Encap,
-        "Kems.MLKemDecapsulator" => Kind::Decap,
-        "Signers.MLDsaSigner" => Kind::Signer("ML-DSA"),
-        "Signers.SlhDsaSigner" => Kind::Signer("SLH-DSA"),
-        _ => return None,
-    })
 }
 fn parameter(ctx: &Context<'_, '_>, name: &str) -> Option<String> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_target(&format!("source.csharp.parameter:{name}"))
-            .map(str::to_owned);
+    {
+        ctx.knowledge_target(&format!("source.csharp.parameter:{name}"))
+            .map(str::to_owned)
     }
-    let (kind, value, bc) = if let Some(s) = name.strip_prefix(STD) {
-        let (k, v) = s.split_once('.')?;
-        (k, v, false)
-    } else {
-        let s = name.strip_prefix(BC)?.strip_prefix("Parameters.")?;
-        let (k, v) = s.split_once('.')?;
-        (k, v, true)
-    };
-    let family = match kind {
-        "MLKemAlgorithm" if !bc => "ML-KEM",
-        "MLKemParameters" if bc => "ML-KEM",
-        "MLDsaAlgorithm" if !bc => "ML-DSA",
-        "MLDsaParameters" if bc => "ML-DSA",
-        "SlhDsaAlgorithm" if !bc => "SLH-DSA",
-        "SlhDsaParameters" if bc => "SLH-DSA",
-        _ => return None,
-    };
-    let set = if bc {
-        match family {
-            "ML-KEM" => value.strip_prefix("ml_kem_")?,
-            "ML-DSA" => value.strip_prefix("ml_dsa_")?,
-            _ => value.strip_prefix("slh_dsa_")?,
-        }
-    } else {
-        match family {
-            "ML-KEM" => value.strip_prefix("MLKem")?,
-            "ML-DSA" => value.strip_prefix("MLDsa")?,
-            _ => value.strip_prefix("SlhDsa")?,
-        }
-    };
-    let name = match family {
-        "ML-KEM" if matches!(set, "512" | "768" | "1024") => format!("ML-KEM-{set}"),
-        "ML-DSA" if matches!(set, "44" | "65" | "87") => format!("ML-DSA-{set}"),
-        "SLH-DSA" => {
-            let (hash, set) = if bc {
-                set.strip_prefix("sha2_")
-                    .map(|s| ("SHA2", s))
-                    .or_else(|| set.strip_prefix("shake_").map(|s| ("SHAKE", s)))?
-            } else {
-                set.strip_prefix("Sha2_")
-                    .map(|s| ("SHA2", s))
-                    .or_else(|| set.strip_prefix("Shake").map(|s| ("SHAKE", s)))?
-            };
-            if !matches!(set, "128s" | "128f" | "192s" | "192f" | "256s" | "256f") {
-                return None;
-            }
-            format!("SLH-DSA-{hash}-{set}")
-        }
-        _ => return None,
-    };
-    Some(name)
 }
 fn parameter_family<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<&'k str> {
-    if ctx.knowledge.is_some() {
-        return ctx.knowledge_target(&format!(
+    {
+        ctx.knowledge_target(&format!(
             "source.csharp.parameter_family:{}",
             name.rsplit_once('.')?.0
-        ));
-    }
-    let (typ, _) = name.rsplit_once('.')?;
-    match typ {
-        "System.Security.Cryptography.MLKemAlgorithm"
-        | "Org.BouncyCastle.Crypto.Parameters.MLKemParameters" => Some("ML-KEM"),
-        "System.Security.Cryptography.MLDsaAlgorithm"
-        | "Org.BouncyCastle.Crypto.Parameters.MLDsaParameters" => Some("ML-DSA"),
-        "System.Security.Cryptography.SlhDsaAlgorithm"
-        | "Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters" => Some("SLH-DSA"),
-        _ => None,
+        ))
     }
 }
 fn compatible(ctx: &Context<'_, '_>, family: &str, selected: &str) -> bool {
@@ -318,10 +196,7 @@ fn compatible(ctx: &Context<'_, '_>, family: &str, selected: &str) -> bool {
             .zip(root(selected))
             .is_some_and(|(a, b)| a == b);
     }
-    selected == family
-        || selected
-            .strip_prefix(family)
-            .is_some_and(|s| s.starts_with('-'))
+    false
 }
 fn factory_binding<'k>(
     ctx: &'k Context<'_, '_>,
@@ -354,36 +229,13 @@ fn factory_selects_parameter(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str
             .and_then(|v| v.get("selector"))
             .is_some_and(|v| v == "argument0");
     }
-    true
+    false
 }
 fn factory_method(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
     if matches!(kind, Kind::Configured { .. }) {
         return factory_binding(ctx, kind, method).is_some();
     }
-    match kind {
-        Kind::Classical(_) => matches!(
-            method,
-            "Create" | "CreateFromPem" | "CreateFromEncryptedPem"
-        ),
-        Kind::Pqc(_) => matches!(
-            method,
-            "GenerateKey"
-                | "ImportFromPem"
-                | "ImportFromEncryptedPem"
-                | "ImportSubjectPublicKeyInfo"
-                | "ImportPkcs8PrivateKey"
-                | "ImportEncryptedPkcs8PrivateKey"
-                | "ImportPrivateSeed"
-                | "ImportDecapsulationKey"
-                | "ImportEncapsulationKey"
-                | "ImportMLDsaPrivateKey"
-                | "ImportMLDsaPublicKey"
-                | "ImportSlhDsaPrivateKey"
-                | "ImportSlhDsaPublicKey"
-        ),
-        Kind::Construction(_) => true,
-        _ => false,
-    }
+    false
 }
 fn operation(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
     if let Kind::Configured { role, .. } = kind {
@@ -394,41 +246,7 @@ fn operation(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
             ))
             .is_some();
     }
-    match kind {
-        Kind::Classical("RSA") => matches!(
-            method,
-            "SignData" | "VerifyData" | "SignHash" | "VerifyHash" | "Encrypt" | "Decrypt"
-        ),
-        Kind::Classical("EC" | "DSA") => matches!(
-            method,
-            "SignData"
-                | "VerifyData"
-                | "SignHash"
-                | "VerifyHash"
-                | "CreateSignature"
-                | "VerifySignature"
-        ),
-        Kind::Classical("ECDH") => matches!(
-            method,
-            "DeriveKeyMaterial"
-                | "DeriveKeyFromHash"
-                | "DeriveKeyFromHmac"
-                | "DeriveRawSecretAgreement"
-        ),
-        Kind::Pqc("ML-KEM") => matches!(method, "Encapsulate" | "Decapsulate"),
-        Kind::Pqc(_) => matches!(method, "SignData" | "VerifyData"),
-        Kind::Generator(_) => method == "GenerateKeyPair",
-        Kind::Signer(_) => matches!(method, "GenerateSignature" | "VerifySignature"),
-        Kind::RsaFormatter => method == "CreateSignature",
-        Kind::RsaDeformatter => method == "VerifySignature",
-        Kind::CertificateChain => method == "Build",
-        Kind::XmlSignature => matches!(method, "ComputeSignature" | "CheckSignature"),
-        Kind::Encap => method == "Encapsulate",
-        Kind::Decap => method == "Decapsulate",
-        Kind::Engine("RSA") => method == "ProcessBlock",
-        Kind::Engine("ECDH") => method == "CalculateAgreement",
-        _ => false,
-    }
+    false
 }
 fn initializes_receiver(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
     if let Kind::Configured { role, .. } = kind {
@@ -436,11 +254,7 @@ fn initializes_receiver(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> 
             .knowledge_values(&format!("source.csharp.init:{role}:{method}"))
             .is_some();
     }
-    method == "Init"
-        && matches!(
-            kind,
-            Kind::Generator(_) | Kind::Signer(_) | Kind::Engine(_) | Kind::Encap | Kind::Decap
-        )
+    false
 }
 fn constructor_selector(ctx: &Context<'_, '_>, kind: Kind<'_>) -> bool {
     if let Kind::Configured { role, .. } = kind {
@@ -451,10 +265,7 @@ fn constructor_selector(ctx: &Context<'_, '_>, kind: Kind<'_>) -> bool {
             ))
             .is_some();
     }
-    matches!(
-        kind,
-        Kind::Encap | Kind::Decap | Kind::Signer("ML-DSA" | "SLH-DSA")
-    )
+    false
 }
 fn required_factory_selector(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
     if matches!(kind, Kind::Configured { .. }) {
@@ -465,28 +276,10 @@ fn required_factory_selector(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str
     method == "GenerateKey"
 }
 fn crypto_operation_name(ctx: &Context<'_, '_>, method: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.csharp.crypto_operation:{method}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.csharp.crypto_operation:{method}"))
+            .is_some()
     }
-    matches!(
-        method,
-        "SignData"
-            | "VerifyData"
-            | "SignHash"
-            | "VerifyHash"
-            | "Encrypt"
-            | "Decrypt"
-            | "Encapsulate"
-            | "Decapsulate"
-            | "GenerateSignature"
-            | "VerifySignature"
-            | "GenerateKeyPair"
-            | "DeriveKeyMaterial"
-            | "DeriveRawSecretAgreement"
-            | "CalculateAgreement"
-    )
 }
 fn method_name<'s>(mut node: Node<'_>, names: &Names<'_, 's, '_>) -> Option<&'s str> {
     loop {
@@ -519,10 +312,10 @@ fn emit(
         node,
         reason,
         &names,
-        match kind.semantics() {
-            Kind::OfficialWrapper => "C# obsolete official dotnetOQS wrapper reference",
-            Kind::CommunityWrapper => "C# OpenForge community OQS wrapper reference",
-            Kind::BcTls => "C# Bouncy Castle TLS library reference",
+        match kind {
+            Kind::Configured {
+                label: Some(label), ..
+            } => label,
             _ => "C# cryptographic source reference",
         },
     );
@@ -581,20 +374,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                 let Some(function) = n.child_by_field_name("function") else {
                     continue;
                 };
-                let component = if ctx.knowledge.is_some() {
+                let component = {
                     names.path(function).and_then(|method| {
                         ctx.knowledge_target(&format!(
                             "source.csharp.component:{}{method}",
                             names.namespace(*n, true)
                         ))
                     })
-                } else if names.path(function).as_deref() == Some("GenerateTraditionalKeyPair")
-                    && names.namespace(*n, true)
-                        == "Org.BouncyCastle.Crypto.Generators.CompositeMLDsaKeyPairGenerator."
-                {
-                    Some("CompositeMLDsa")
-                } else {
-                    None
                 };
                 if let Some(component) = component.filter(|_| {
                     rules
@@ -676,14 +462,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         facts,
                         rules,
                         *n,
-                        if ctx.knowledge.is_some() {
+                        {
                             Kind::Configured {
                                 role: "pqc",
                                 algorithm: families.first().copied(),
                                 rule: PQC,
+                                label: None,
                             }
-                        } else {
-                            Kind::Pqc(families.first().copied().unwrap_or("ML-KEM"))
                         },
                         Some(&selected[0]),
                         "qualified_parameter_reference",
@@ -694,14 +479,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         facts,
                         rules,
                         *n,
-                        if ctx.knowledge.is_some() {
+                        {
                             Kind::Configured {
                                 role: "pqc",
                                 algorithm: Some(families[0]),
                                 rule: PQC,
+                                label: None,
                             }
-                        } else {
-                            Kind::Pqc(families[0])
                         },
                         Some(families[0]),
                         "unresolved_parameter_reference",

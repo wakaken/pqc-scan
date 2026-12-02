@@ -8,44 +8,28 @@ use tree_sitter::Node;
 const ID: &str = "TS_NODE_JOSE_USAGE";
 
 pub(super) fn module(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.jose.module:{name}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.jose.module:{name}"))
+            .is_some()
     }
-    name == "jsonwebtoken"
 }
 fn signing_method(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.jose.method:{name}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.jose.method:{name}"))
+            .is_some()
     }
-    name == "sign"
 }
 pub(super) fn known_algorithm(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_target(&format!("source.jose.algorithm:{name}"))
-            .is_some();
+    {
+        ctx.knowledge_target(&format!("source.jose.algorithm:{name}"))
+            .is_some()
     }
-    matches!(
-        name,
-        "RS256" | "RS384" | "RS512" | "ES256" | "ES384" | "ES512" | "EdDSA"
-    )
 }
 pub(super) fn option_field<'k>(ctx: &'k Context<'_, '_>, field: &str) -> Option<&'k str> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values("source.jose.options")?
+    {
+        ctx.knowledge_values("source.jose.options")?
             .get(field)
-            .map(String::as_str);
-    }
-    match field {
-        "algorithm" => Some("algorithm"),
-        "header" => Some("header"),
-        "header_algorithm" => Some("alg"),
-        _ => None,
+            .map(String::as_str)
     }
 }
 fn namespace_origin(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize, unchanged: bool) -> bool {
@@ -241,7 +225,7 @@ fn algorithm(ctx: &Context<'_, '_>, options: Node<'_>) -> Option<String> {
 pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
     // Presentation protection is independent of algorithm resolution and
     // namespace stability. A possible known signing origin may hold key data.
-    if ctx.knowledge.is_some() {
+    {
         for node in &ctx.nodes {
             if node.kind() == "call_expression"
                 && node
@@ -292,10 +276,10 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         let next = facts.hits.get(ID).map_or(0, Vec::len);
         facts.callee(ID, node, "explicit_jsonwebtoken_signing_options");
         if let Some(hit) = facts.hits.get_mut(ID).and_then(|hits| hits.get_mut(next)) {
-            hit.source_api_typed = ctx.knowledge.is_some();
+            hit.source_api_typed = true;
             hit.algorithm_references.push(name.clone());
         }
-        if ctx.knowledge.is_some() {
+        {
             let options = args.named_child(2).unwrap();
             if let Some(Some(value)) =
                 option_field(ctx, "algorithm").and_then(|field| property(ctx, options, field))

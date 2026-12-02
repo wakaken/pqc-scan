@@ -20,15 +20,20 @@ Use this guide after the first scan when you need to select outputs, change CI e
 ## Command and options
 
 ```bash
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v1] [--assessment-context PATH]
-pqc-scan rules list [--rules-dir ./rules]
-pqc-scan rules show <rule-id> [--rules-dir ./rules]
+pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
 Defaults are `--format all`, `--lang en`, `--out-dir ./pqc-report`, `--rules-dir ./rules` and `--threads 0` (automatic thread selection). No finding threshold or completeness gate is enabled by default. Paths are resolved from the current working directory.
 
 `--repository-scope` requires `--inventory-json`; `--policy-profile` also requires it. `--assessment-context` requires an explicit policy profile. Use `pqc-scan scan --help` for the complete option list.
+
+The fixed bundled KB supplies detection and assessment knowledge. Use `--kb-dir`
+to select a complete local package; see [KB selection and replay](KNOWLEDGE.md).
+New assessments use v2 output. Saved v1 observations remain readable; an explicit
+retired v1 evaluation profile is rejected.
 
 Add `--cyclonedx-17` to write separate CycloneDX 1.7 inventories. The [report guide](REPORTS.md#cyclonedx)
 explains these documents and the completeness limits of [inventory comparison](REPORTS.md#diff).

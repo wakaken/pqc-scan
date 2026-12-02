@@ -16,14 +16,19 @@
 - [テストコードを除外する](#exclude-test-code)
 - [独自の除外パス](#custom-exclusions)
 
+検出と評価には固定した同梱KBを使います。別の完全なローカルKBは`--kb-dir`で選択できます。
+詳しくは[KBの選択と再評価](KNOWLEDGE.ja.md)を参照してください。
+新しい評価はv2で出力し、保存済みのv1観測は引き続き読み込めます。
+廃止したv1評価プロファイルの明示指定はエラーになります。
+
 <a id="command"></a>
 
 ## コマンドと指定方法
 
 ```bash
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v1] [--assessment-context PATH]
-pqc-scan rules list [--rules-dir ./rules]
-pqc-scan rules show <rule-id> [--rules-dir ./rules]
+pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 

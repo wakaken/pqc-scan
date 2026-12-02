@@ -58,7 +58,13 @@ impl std::error::Error for PublicDerParseError {}
 
 /// Parse exactly one certificate. Does not verify its signature or trust chain.
 pub fn parse_certificate_der(der: &[u8]) -> Result<CertificateAttributes, PublicDerParseError> {
-    parse_certificate_der_in(der, None)
+    let mut out = parse_certificate_der_with_knowledge(der, pqc_scan_knowledge::bundled())?;
+    out.public_key.named_curve = out
+        .public_key
+        .named_curve_oid
+        .as_deref()
+        .and_then(bundled_curve_name);
+    Ok(out)
 }
 
 pub fn parse_certificate_der_with_knowledge(
@@ -82,7 +88,9 @@ pub(super) fn parse_certificate_der_in(
 /// Parse exactly one SubjectPublicKeyInfo, not PKCS#1/private-key/container DER.
 /// Attribute status must be checked: a parsed OID does not validate key material.
 pub fn parse_public_key_der(der: &[u8]) -> Result<PublicKeyAttributes, PublicDerParseError> {
-    parse_public_key_der_in(der, None)
+    let mut out = parse_public_key_der_with_knowledge(der, pqc_scan_knowledge::bundled())?;
+    out.named_curve = out.named_curve_oid.as_deref().and_then(bundled_curve_name);
+    Ok(out)
 }
 
 pub fn parse_public_key_der_with_knowledge(
@@ -109,24 +117,20 @@ pub(super) fn certificate_attributes(
     der: &[u8],
     knowledge: Option<&DerKnowledge<'_>>,
 ) -> Result<CertificateAttributes, PublicDerParseError> {
+    let bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
+    let knowledge = knowledge.unwrap_or(&bundled);
     let spki_der = validate_certificate_layout(der)?;
     if cert.public_key().raw != spki_der {
         return Err(PublicDerParseError);
     }
     let signature_oid = cert.signature_algorithm.algorithm.to_id_string();
-    let public_key = public_key_attributes(cert.public_key(), knowledge);
-    let signature_complete = if let Some(kb) = knowledge {
-        signature_shape(
-            kb,
-            &signature_oid,
-            cert.signature_algorithm.parameters.as_ref(),
-            cert.signature_value.data.len(),
-        )
-    } else {
-        !pqc_signature_size(&signature_oid).is_some_and(|size| {
-            cert.signature_algorithm.parameters.is_some() || cert.signature_value.data.len() != size
-        })
-    };
+    let public_key = public_key_attributes(cert.public_key(), Some(knowledge));
+    let signature_complete = signature_shape(
+        knowledge,
+        &signature_oid,
+        cert.signature_algorithm.parameters.as_ref(),
+        cert.signature_value.data.len(),
+    );
     let status = if public_key.status != DetectorStatus::Complete
         || cert.signature_algorithm != cert.tbs_certificate.signature
         || cert.signature_value.unused_bits != 0
@@ -138,11 +142,8 @@ pub(super) fn certificate_attributes(
     };
     Ok(CertificateAttributes {
         signature_algorithm: knowledge
-            .map(|k| {
-                k.name("signature", &signature_oid)
-                    .unwrap_or_else(|| signature_oid.clone())
-            })
-            .unwrap_or_else(|| super::signature_name(&signature_oid)),
+            .name("signature", &signature_oid)
+            .unwrap_or_else(|| signature_oid.clone()),
         signature_oid,
         public_key,
         certificate_der_bytes: der.len(),
@@ -245,6 +246,8 @@ fn public_key_attributes(
     spki: &SubjectPublicKeyInfo<'_>,
     knowledge: Option<&DerKnowledge<'_>>,
 ) -> PublicKeyAttributes {
+    let bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
+    let knowledge = knowledge.unwrap_or(&bundled);
     let oid = spki.algorithm.algorithm.to_id_string();
     let parameters = spki.algorithm.parameters.as_ref();
     // Any::as_oid casts content without checking the ASN.1 tag in the
@@ -254,21 +257,9 @@ fn public_key_attributes(
         .and_then(|p| p.as_oid().ok())
         .map(|o| o.to_id_string());
     let mut out = PublicKeyAttributes {
-        algorithm: if let Some(kb) = knowledge {
-            kb.name("public_key", &oid).unwrap_or_else(|| oid.clone())
-        } else {
-            match oid.as_str() {
-                "1.2.840.113549.1.1.1" => "RSA".into(),
-                "1.2.840.113549.1.1.10" => "RSA-PSS".into(),
-                "1.2.840.10045.2.1" => "EC".into(),
-                "1.2.840.10040.4.1" | "1.3.14.3.2.12" => "DSA".into(),
-                "1.3.101.112" => "Ed25519".into(),
-                "1.3.101.113" => "Ed448".into(),
-                "1.3.101.110" => "X25519".into(),
-                "1.3.101.111" => "X448".into(),
-                _ => super::signature_name(&oid),
-            }
-        },
+        algorithm: knowledge
+            .name("public_key", &oid)
+            .unwrap_or_else(|| oid.clone()),
         algorithm_oid: oid.clone(),
         key_bits: None,
         key_size_kind: "unknown",
@@ -292,127 +283,21 @@ fn public_key_attributes(
         return out;
     }
     let data = spki.subject_public_key.data.as_ref();
-    if let Some(kb) = knowledge {
-        inspect_key_with_knowledge(kb, &mut out, parameters, data);
-        return out;
-    }
-    match oid.as_str() {
-        "1.2.840.113549.1.1.1" | "1.2.840.113549.1.1.10" => {
-            let parameters_ok = if oid == "1.2.840.113549.1.1.1" {
-                parameters.is_none() || out.parameters_kind == "null"
-            } else {
-                parameters.is_none()
-                    || parameters.is_some_and(|p| {
-                        universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok()
-                    })
-            };
-            out.status = DetectorStatus::Partial;
-            if parameters_ok {
-                if let Ok((rest, bits)) = parse_rsa_modulus_bits(data) {
-                    if rest.is_empty() {
-                        out.key_bits = Some(bits);
-                        out.key_size_kind = "rsa_modulus";
-                        out.status = DetectorStatus::Complete;
-                    }
-                }
-            }
-        }
-        "1.2.840.10045.2.1" => {
-            out.named_curve_oid = out.parameters_oid.clone();
-            let known = match out.named_curve_oid.as_deref() {
-                Some("1.2.840.10045.3.1.7") => Some(("P-256", 256_usize)),
-                Some("1.3.132.0.34") => Some(("P-384", 384)),
-                Some("1.3.132.0.35") => Some(("P-521", 521)),
-                _ => None,
-            };
-            if let Some((name, bits)) = known {
-                out.named_curve = Some(name);
-                let coordinate_bytes = bits.div_ceil(8);
-                let shape_ok = match data.first() {
-                    Some(4) => data.len() == 1 + 2 * coordinate_bytes,
-                    Some(2 | 3) => data.len() == 1 + coordinate_bytes,
-                    _ => false,
-                };
-                out.status = DetectorStatus::Partial;
-                if shape_ok {
-                    out.key_bits = Some(bits);
-                    out.key_size_kind = "ec_field";
-                    out.status = DetectorStatus::Complete;
-                }
-            }
-        }
-        "1.3.101.110" | "1.3.101.111" | "1.3.101.112" | "1.3.101.113" => {
-            let expected = match oid.as_str() {
-                "1.3.101.110" | "1.3.101.112" => 32,
-                "1.3.101.111" => 56,
-                _ => 57,
-            };
-            out.status = if parameters.is_none() && data.len() == expected {
-                DetectorStatus::Complete
-            } else {
-                DetectorStatus::Partial
-            };
-        }
-        // RFC 9881 / RFC 9909: raw public-key octets and absent parameters.
-        // Shape checks establish extraction completeness, never key validity,
-        // signature verification, security strength, or trust.
-        "2.16.840.1.101.3.4.3.17" | "2.16.840.1.101.3.4.3.18" | "2.16.840.1.101.3.4.3.19" => {
-            let expected = match oid.as_str() {
-                "2.16.840.1.101.3.4.3.17" => 1312,
-                "2.16.840.1.101.3.4.3.18" => 1952,
-                _ => 2592,
-            };
-            out.status = if parameters.is_none() && data.len() == expected {
-                DetectorStatus::Complete
-            } else {
-                DetectorStatus::Partial
-            };
-        }
-        _ if oid
-            .strip_prefix("2.16.840.1.101.3.4.3.")
-            .and_then(|s| s.parse::<u8>().ok())
-            .is_some_and(|n| (20..=31).contains(&n)) =>
-        {
-            let n = oid.rsplit('.').next().unwrap().parse::<u8>().unwrap();
-            let expected = match (n - 20) % 6 {
-                0 | 1 => 32,
-                2 | 3 => 48,
-                _ => 64,
-            };
-            out.status = if parameters.is_none() && data.len() == expected {
-                DetectorStatus::Complete
-            } else {
-                DetectorStatus::Partial
-            };
-        }
-        "1.2.840.10040.4.1" | "1.3.14.3.2.12" => {
-            out.status = DetectorStatus::Partial;
-            if let Some(p) = parameters {
-                if let Ok(fields) = integer_parameter_fields(p) {
-                    let valid = fields.len() == 3
-                        && fields.iter().all(|f| {
-                            Any::from_der(f).ok().is_some_and(|(rest, v)| {
-                                rest.is_empty()
-                                    && universal_shape(&v, Tag::Integer, false)
-                                    && positive_integer_bits(v.as_bytes()).is_some()
-                            })
-                        });
-                    let y = Any::from_der(data).ok();
-                    if valid
-                        && y.is_some_and(|(rest, y)| {
-                            rest.is_empty()
-                                && universal_shape(&y, Tag::Integer, false)
-                                && positive_integer_bits(y.as_bytes()).is_some()
-                        })
-                    {
-                        out.status = DetectorStatus::Complete;
-                    }
-                }
-            }
-        }
-        _ => {}
-    }
+    inspect_key_with_knowledge(knowledge, &mut out, parameters, data);
     out
+}
+
+fn bundled_curve_name(oid: &str) -> Option<&'static str> {
+    let kb = pqc_scan_knowledge::bundled();
+    let pqc_scan_knowledge::Resolution::Known(record) =
+        kb.curve_for_oid(oid, &kb.manifest().reference_date)
+    else {
+        return None;
+    };
+    let pqc_scan_knowledge::Body::Algorithm { name, .. } = &record.body else {
+        return None;
+    };
+    Some(name)
 }
 
 fn signature_shape(
@@ -612,27 +497,6 @@ fn integer_parameter_fields<'a>(p: &Any<'a>) -> Result<Vec<&'a [u8]>, PublicDerP
 }
 
 // RFC 9881 and RFC 9909 fixed signature encodings; no signature verification.
-fn pqc_signature_size(oid: &str) -> Option<usize> {
-    let n = oid
-        .strip_prefix("2.16.840.1.101.3.4.3.")?
-        .parse::<u8>()
-        .ok()?;
-    match n {
-        17 => Some(2420),
-        18 => Some(3309),
-        19 => Some(4627),
-        20..=43 => Some(match (n - 20) % 6 {
-            0 => 7856,
-            1 => 17088,
-            2 => 16224,
-            3 => 35664,
-            4 => 29792,
-            _ => 49856,
-        }),
-        _ => None,
-    }
-}
-
 #[cfg(test)]
 #[path = "../../tests/support/certificate_quality.rs"]
 mod individual_quality;

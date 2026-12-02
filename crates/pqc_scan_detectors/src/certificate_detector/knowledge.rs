@@ -57,6 +57,17 @@ impl<'a> DerKnowledge<'a> {
         Some(name.clone())
     }
 
+    pub fn legacy_signature_scope(&self, oid: &str, display_name: &str) -> String {
+        self.binding("signature", oid)
+            .filter(|binding| self.target(binding).is_some())
+            .and_then(|binding| match &binding.body {
+                Body::Detection { values, .. } => values.get("legacy_scope"),
+                _ => None,
+            })
+            .filter(|value| *value == "oid")
+            .map_or_else(|| display_name.to_owned(), |_| oid.to_owned())
+    }
+
     pub fn integer(&self, target: &Record, property: &str) -> Option<usize> {
         let premises = Premises::new();
         let date = &self.snapshot.manifest().reference_date;

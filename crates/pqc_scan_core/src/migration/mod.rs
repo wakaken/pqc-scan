@@ -197,6 +197,7 @@ pub struct ScanReference {
 #[derive(Debug)]
 pub struct SavedEvidence {
     knowledge: Option<knowledge::KnowledgeUse>,
+    reprojection: Option<ReprojectionInput>,
     input: InputReference,
     targets: Vec<Target>,
     scan_references: BTreeMap<String, ScanReference>,
@@ -205,7 +206,47 @@ pub struct SavedEvidence {
     pub(crate) file: Option<File>,
     path: Option<std::path::PathBuf>,
 }
+
+/// Bounded original bytes for default-wrapper reevaluation at an explicit date.
+/// Never include input contents in Debug output.
+struct ReprojectionInput(std::sync::Arc<[u8]>);
+impl std::fmt::Debug for ReprojectionInput {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReprojectionInput")
+            .field("bytes", &self.0.len())
+            .finish()
+    }
+}
 impl SavedEvidence {
+    /// Project at the first whole second not before saved collection metadata.
+    /// Selection is supplied by the caller; this never consults a second KB.
+    pub fn from_bytes_with_knowledge_at_collection(
+        bytes: &[u8],
+        format: InputFormat,
+        snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> Result<Self> {
+        let value = bounded::parse(bytes, format.byte_limit())?;
+        let timestamp = if format == InputFormat::InventoryV1 {
+            value["run"]["generated_at"].as_str()
+        } else {
+            value["generated_at"].as_str()
+        }
+        .ok_or(Error::InvalidTime)?;
+        let as_of = whole_collection_as_of(timestamp)?;
+        Self::from_bytes_with_knowledge(bytes, format, snapshot, &as_of)
+    }
+
+    pub fn read_with_knowledge_at_collection(
+        path: &Path,
+        format: InputFormat,
+        snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> Result<Self> {
+        let (bytes, file) = bounded::read(path, format.byte_limit())?;
+        let mut result = Self::from_bytes_with_knowledge_at_collection(&bytes, format, snapshot)?;
+        result.file = Some(file);
+        result.path = Some(absolute_path(path)?);
+        Ok(result)
+    }
     /// Read historical v1 observations using an explicitly selected KB and date.
     /// Collection identity/assurance is retained; this never re-attests a collector.
     pub fn read_with_knowledge(
@@ -229,7 +270,7 @@ impl SavedEvidence {
     ) -> Result<Self> {
         let as_of = parse_as_of(as_of).map_err(|_| Error::InvalidTime)?;
         let evaluation = knowledge::Evaluation::new(&snapshot, &as_of[..10]);
-        let mut result = Self::project_bytes(bytes, format, Some(&evaluation))?;
+        let mut result = Self::project_bytes(bytes, format, &evaluation)?;
         if bounded::collection_timestamp(&as_of)?
             < bounded::collection_timestamp(&result.input.collection_time)?
         {
@@ -257,7 +298,29 @@ impl SavedEvidence {
         Ok(result)
     }
     pub fn from_bytes(bytes: &[u8], format: InputFormat) -> Result<Self> {
-        Self::from_bytes_with_catalog(bytes, format, CATALOG_ID, CATALOG_VERSION)
+        let snapshot = pqc_scan_knowledge::bundled_shared();
+        let date = snapshot.manifest().reference_date.clone();
+        let evaluation = knowledge::Evaluation::new(&snapshot, &date);
+        let mut result = Self::project_bytes(bytes, format, &evaluation)?;
+        let reference_time = format!("{date}T00:00:00Z");
+        let collected = result.collection_as_of()?;
+        let as_of = if collected > reference_time {
+            collected
+        } else {
+            reference_time
+        };
+        let consulted = evaluation.consulted.into_inner();
+        if as_of[..10] != date {
+            result = Self::from_bytes_with_knowledge(bytes, format, snapshot, &as_of)?;
+        } else {
+            result.knowledge = Some(knowledge::KnowledgeUse {
+                snapshot,
+                as_of,
+                consulted,
+            });
+        }
+        result.reprojection = Some(ReprojectionInput(std::sync::Arc::from(bytes)));
+        Ok(result)
     }
     pub fn from_bytes_with_catalog(
         bytes: &[u8],
@@ -265,16 +328,34 @@ impl SavedEvidence {
         catalog: &str,
         version: &str,
     ) -> Result<Self> {
-        if catalog != CATALOG_ID || version != CATALOG_VERSION {
+        let snapshot = pqc_scan_knowledge::bundled();
+        if catalog != crate::knowledge::CATALOG_ID
+            || version != snapshot.manifest().assessment_catalog_version
+        {
             return Err(Error::UnsupportedVersion);
         }
-        Self::project_bytes(bytes, format, None)
+        Self::from_bytes(bytes, format)
+    }
+
+    pub(super) fn reproject_for_evaluation(&self, as_of: &str) -> Result<Option<Self>> {
+        self.reprojection
+            .as_ref()
+            .map(|input| {
+                let knowledge = self.knowledge.as_ref().ok_or(Error::UnsupportedVersion)?;
+                Self::from_bytes_with_knowledge(
+                    &input.0,
+                    self.input.format,
+                    knowledge.snapshot.clone(),
+                    as_of,
+                )
+            })
+            .transpose()
     }
 
     fn project_bytes(
         bytes: &[u8],
         format: InputFormat,
-        knowledge: Option<&knowledge::Evaluation<'_>>,
+        knowledge: &knowledge::Evaluation<'_>,
     ) -> Result<Self> {
         if bytes.len() > format.byte_limit() {
             return Err(Error::ResourceLimit);
@@ -309,10 +390,7 @@ impl SavedEvidence {
     /// collection, including collectors that preserve fractional seconds.
     /// This uses saved metadata, never the current wall clock.
     pub fn collection_as_of(&self) -> Result<String> {
-        let timestamp = bounded::collection_timestamp(&self.input.collection_time)?;
-        let instant = chrono::DateTime::from_timestamp(timestamp, 0).ok_or(Error::InvalidTime)?;
-        parse_as_of(&instant.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
-            .map_err(|_| Error::InvalidTime)
+        whole_collection_as_of(&self.input.collection_time)
     }
 
     pub fn input(&self) -> &InputReference {
@@ -343,6 +421,13 @@ impl SavedEvidence {
         }
         Ok(())
     }
+}
+
+fn whole_collection_as_of(value: &str) -> Result<String> {
+    let timestamp = bounded::collection_timestamp(value)?;
+    let instant = chrono::DateTime::from_timestamp(timestamp, 0).ok_or(Error::InvalidTime)?;
+    parse_as_of(&instant.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+        .map_err(|_| Error::InvalidTime)
 }
 
 fn absolute_path(path: &Path) -> Result<std::path::PathBuf> {

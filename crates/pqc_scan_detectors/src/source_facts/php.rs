@@ -37,11 +37,11 @@ enum ClassInfo<'k> {
     XmlSignature,
 }
 fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<ClassInfo<'k>> {
-    if ctx.knowledge.is_some() {
+    {
         let key = format!("source.php.class:{name}");
         let values = ctx.knowledge_values(&key)?;
         let target = ctx.knowledge_target(&key);
-        return Some(match values.get("role")?.as_str() {
+        Some(match values.get("role")?.as_str() {
             "factory" => ClassInfo::Factory(target?),
             "sign" => ClassInfo::Key(Key {
                 algorithm: target?,
@@ -63,58 +63,8 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<ClassInfo<'k>>
             "reference" => ClassInfo::Reference(target),
             "xml_signature" => ClassInfo::XmlSignature,
             _ => return None,
-        });
+        })
     }
-    match name {
-        "robrichards\\xmlseclibs\\xmlsecuritydsig" => return Some(ClassInfo::XmlSignature),
-        "phpseclib3\\crypt\\rsa" => return Some(ClassInfo::Reference(Some("RSA"))),
-        "phpseclib3\\crypt\\ec" => return Some(ClassInfo::Reference(Some("EC"))),
-        "phpseclib3\\crypt\\dh" => return Some(ClassInfo::Reference(Some("DH"))),
-        "oqs_keyencapsulation" | "oqs_signature" | "oqs\\oqskem" | "oqs\\oqssig" => {
-            return Some(ClassInfo::Reference(None))
-        }
-        _ => {}
-    }
-    let (rest, native) = if let Some(n) = name.strip_prefix("pqcrypto\\") {
-        (n, true)
-    } else {
-        (name.strip_prefix("paragonie\\pqcrypto\\")?, false)
-    };
-    if rest == "compat" && !native {
-        return Some(ClassInfo::Compat);
-    }
-    if rest == "slhdsa" && native {
-        return Some(ClassInfo::Reference(Some("SLH-DSA")));
-    }
-    let (family, tail) = rest.split_once('\\').unwrap_or((rest, ""));
-    let algorithm = match family {
-        "mlkem512" => "ML-KEM-512",
-        "mlkem768" => "ML-KEM-768",
-        "mlkem1024" => "ML-KEM-1024",
-        "mldsa44" => "ML-DSA-44",
-        "mldsa65" => "ML-DSA-65",
-        "mldsa87" => "ML-DSA-87",
-        "xwing" => "X-Wing",
-        _ => return None,
-    };
-    if tail.is_empty() {
-        return Some(ClassInfo::Factory(algorithm));
-    }
-    let role = if algorithm.starts_with("ML-DSA") {
-        match tail {
-            "signingkey" => Role::Sign,
-            "verifyingkey" if native => Role::Verify,
-            "verificationkey" if !native => Role::Verify,
-            _ => return None,
-        }
-    } else {
-        match tail {
-            "encapsulationkey" => Role::Encap,
-            "decapsulationkey" => Role::Decap,
-            _ => return None,
-        }
-    };
-    Some(ClassInfo::Key(Key { algorithm, role }))
 }
 /// Reuse the detector's canonical namespace/import resolution for presentation
 /// privacy. Only names/positions survive; no argument text or new crypto facts.
@@ -164,105 +114,37 @@ pub(crate) fn privacy_callees(
 }
 
 fn compat_method<'k>(ctx: &'k Context<'_, '_>, method: &str) -> Option<(&'k str, bool)> {
-    if ctx.knowledge.is_some() {
+    {
         let key = format!("source.php.compat:{method}");
         let values = ctx.knowledge_values(&key)?;
-        return Some((
+        Some((
             ctx.knowledge_target(&key)?,
             values.get("operation")? == "keygen",
-        ));
+        ))
     }
-    let (algorithm, operation) = method.split_once('_')?;
-    let algorithm = match algorithm {
-        "mlkem512" => "ML-KEM-512",
-        "mlkem768" => "ML-KEM-768",
-        "mlkem1024" => "ML-KEM-1024",
-        "mldsa44" => "ML-DSA-44",
-        "mldsa65" => "ML-DSA-65",
-        "mldsa87" => "ML-DSA-87",
-        "xwing" => "X-Wing",
-        _ => return None,
-    };
-    let valid = if algorithm.starts_with("ML-DSA") {
-        matches!(operation, "keygen" | "sign" | "verify")
-    } else {
-        matches!(operation, "keygen" | "encaps" | "decaps")
-    };
-    valid.then_some((algorithm, operation == "keygen"))
 }
 fn sodium<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<(&'k str, bool)> {
-    if ctx.knowledge.is_some() {
+    {
         let key = format!("source.php.function:{name}");
         let values = ctx.knowledge_values(&key)?;
         if values.get("role")?.as_str() != "fixed" {
             return None;
         }
-        return Some((ctx.knowledge_target(&key)?, values.get("rule")? == PQC));
+        Some((ctx.knowledge_target(&key)?, values.get("rule")? == PQC))
     }
-    let suffix = name.strip_prefix("sodium_crypto_")?;
-    if let Some(kem) = suffix.strip_prefix("kem_") {
-        let (algorithm, operation) = kem
-            .strip_prefix("mlkem768_")
-            .map_or(("X-Wing", kem), |op| ("ML-KEM-768", op));
-        return matches!(
-            operation,
-            "keypair" | "seed_keypair" | "secretkey" | "publickey" | "enc" | "dec"
-        )
-        .then_some((algorithm, true));
-    }
-    let algorithm = match suffix {
-        "sign"
-        | "sign_detached"
-        | "sign_verify_detached"
-        | "sign_keypair"
-        | "sign_seed_keypair"
-        | "sign_open"
-        | "sign_publickey"
-        | "sign_secretkey"
-        | "sign_publickey_from_secretkey"
-        | "sign_keypair_from_secretkey_and_publickey" => "Ed25519",
-        "scalarmult"
-        | "scalarmult_base"
-        | "box"
-        | "box_open"
-        | "box_keypair"
-        | "box_seed_keypair"
-        | "box_keypair_from_secretkey_and_publickey"
-        | "box_publickey"
-        | "box_publickey_from_secretkey"
-        | "box_secretkey"
-        | "box_seal"
-        | "box_seal_open"
-        | "kx_keypair"
-        | "kx_seed_keypair"
-        | "kx_publickey"
-        | "kx_secretkey"
-        | "kx_client_session_keys"
-        | "kx_server_session_keys" => "X25519",
-        _ => return None,
-    };
-    Some((algorithm, false))
 }
 fn static_operation<'k>(ctx: &'k Context<'_, '_>, class: &str, method: &str) -> Option<&'k str> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.static:{class}::{method}"))?
+    {
+        ctx.knowledge_values(&format!("source.php.static:{class}::{method}"))?
             .get("operation")
-            .map(String::as_str);
-    }
-    match method {
-        "generatekeypair" => Some("generate"),
-        "frombytes" => Some("import"),
-        _ => None,
+            .map(String::as_str)
     }
 }
 fn member_role(ctx: &Context<'_, '_>, method: &str) -> Option<Role> {
-    let role = if ctx.knowledge.is_some() {
+    let role = {
         ctx.knowledge_values(&format!("source.php.member:{method}"))?
             .get("role")?
             .as_str()
-    } else {
-        method
     };
     match role {
         "sign" => Some(Role::Sign),
@@ -273,112 +155,45 @@ fn member_role(ctx: &Context<'_, '_>, method: &str) -> Option<Role> {
     }
 }
 fn xml_method(ctx: &Context<'_, '_>, method: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.xml_method:{method}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.php.xml_method:{method}"))
+            .is_some()
     }
-    matches!(method, "sign" | "validatereference" | "verify")
 }
-fn tracks_reference(ctx: &Context<'_, '_>, class: &str, algorithm: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.class:{class}"))
+fn tracks_reference(ctx: &Context<'_, '_>, class: &str) -> bool {
+    {
+        ctx.knowledge_values(&format!("source.php.class:{class}"))
             .and_then(|v| v.get("track_reference"))
-            .is_some_and(|v| v == "true");
+            .is_some_and(|v| v == "true")
     }
-    algorithm == "SLH-DSA"
 }
 fn function_role<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<&'k str> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.function:{name}"))?
+    {
+        ctx.knowledge_values(&format!("source.php.function:{name}"))?
             .get("role")
-            .map(String::as_str);
-    }
-    match name {
-        "openssl_pkey_new" => Some("key_generation"),
-        "openssl_public_encrypt"
-        | "openssl_private_decrypt"
-        | "openssl_private_encrypt"
-        | "openssl_public_decrypt" => Some("fixed"),
-        "openssl_sign" | "openssl_verify" => Some("signature"),
-        "openssl_pkey_derive" => Some("agreement"),
-        _ => None,
+            .map(String::as_str)
     }
 }
 fn function_index(ctx: &Context<'_, '_>, name: &str, field: &str) -> Option<usize> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.function:{name}"))?
+    {
+        ctx.knowledge_values(&format!("source.php.function:{name}"))?
             .get(field)?
             .parse()
-            .ok();
-    }
-    match field {
-        "options_index" | "public_key_index" => Some(0),
-        "private_key_index" => Some(1),
-        "key_index" => Some(2),
-        "output_index"
-            if matches!(
-                name,
-                "openssl_sign"
-                    | "openssl_public_encrypt"
-                    | "openssl_private_encrypt"
-                    | "openssl_private_decrypt"
-                    | "openssl_public_decrypt"
-            ) =>
-        {
-            Some(1)
-        }
-        _ => None,
+            .ok()
     }
 }
 fn function_label<'k>(ctx: &'k Context<'_, '_>, name: &str, field: &str) -> Option<&'k str> {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.function:{name}"))?
+    {
+        ctx.knowledge_values(&format!("source.php.function:{name}"))?
             .get(field)
-            .map(String::as_str);
-    }
-    match field {
-        "options_label" => Some("options"),
-        "type_option" => Some("private_key_type"),
-        "key_label" => Some(if name == "openssl_sign" {
-            "private_key"
-        } else {
-            "public_key"
-        }),
-        "public_key_label" => Some("public_key"),
-        "private_key_label" => Some("private_key"),
-        "output_label" => Some(if name == "openssl_sign" {
-            "signature"
-        } else if name.ends_with("decrypt") {
-            "decrypted_data"
-        } else {
-            "encrypted_data"
-        }),
-        _ => None,
+            .map(String::as_str)
     }
 }
 fn known_function(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.function:{name}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.php.function:{name}"))
+            .is_some()
     }
-    sodium(ctx, name).is_some()
-        || matches!(
-            name,
-            "openssl_pkey_new"
-                | "openssl_pkey_derive"
-                | "openssl_public_encrypt"
-                | "openssl_private_decrypt"
-                | "openssl_private_encrypt"
-                | "openssl_public_decrypt"
-                | "openssl_sign"
-                | "openssl_verify"
-        )
 }
 fn emit(
     facts: &mut Facts,
@@ -446,11 +261,9 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         *n,
                         Some(algorithm),
                         "explicit_fixed_primitive_request",
-                        if ctx.knowledge.is_some() {
+                        {
                             function_label(ctx, &name, "label")
                                 .unwrap_or("PHP cryptographic API reference")
-                        } else {
-                            "PHP Sodium API request"
                         },
                     );
                 } else if function_role(ctx, &name) == Some("key_generation") {
@@ -473,24 +286,6 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                             "unresolved_key_type"
                         },
                         function_label(ctx, &name, "label").unwrap_or("PHP OpenSSL key request"),
-                    );
-                } else if ctx.knowledge.is_none()
-                    && matches!(
-                        name.as_str(),
-                        "openssl_public_encrypt"
-                            | "openssl_private_decrypt"
-                            | "openssl_private_encrypt"
-                            | "openssl_public_decrypt"
-                    )
-                {
-                    emit(
-                        facts,
-                        rules,
-                        API,
-                        *n,
-                        Some("RSA"),
-                        "rsa_only_api_request",
-                        "PHP OpenSSL RSA operation",
                     );
                 } else if function_role(ctx, &name) == Some("signature") {
                     let key = function_index(ctx, &name, "key_index")
@@ -527,18 +322,10 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                                 && b.role == Role::OpenSsl
                                 && a.algorithm == b.algorithm =>
                         {
-                            if ctx.knowledge.is_some() {
-                                ctx.knowledge_target(&format!(
-                                    "source.php.agreement_type:{}",
-                                    a.algorithm
-                                ))
-                            } else {
-                                match a.algorithm {
-                                    "DH" => Some("DH"),
-                                    "EC" => Some("ECDH"),
-                                    _ => None,
-                                }
-                            }
+                            ctx.knowledge_target(&format!(
+                                "source.php.agreement_type:{}",
+                                a.algorithm
+                            ))
                         }
                         _ => None,
                     };
@@ -587,13 +374,9 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                     names.mark_partial(PartialCause::OtherSourceUncertainty);
                     continue;
                 }
-                if (ctx.knowledge.is_some()
-                    && ctx
-                        .knowledge_values(&format!("source.php.opaque_static:{class}::{method}"))
-                        .is_some())
-                    || (ctx.knowledge.is_none()
-                        && class == "firebase\\jwt\\jwt"
-                        && matches!(method.as_str(), "decode" | "encode"))
+                if ctx
+                    .knowledge_values(&format!("source.php.opaque_static:{class}::{method}"))
+                    .is_some()
                 {
                     emit(
                         facts,
@@ -647,15 +430,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                         }
                     }
                     Some(ClassInfo::Reference(algorithm)) => {
-                        let id = if ctx.knowledge.is_some() {
-                            wrapper_id(ctx, &class)
-                        } else if algorithm == Some("SLH-DSA") {
-                            PQC
-                        } else if algorithm.is_some() {
-                            API
-                        } else {
-                            wrapper_id(ctx, &class)
-                        };
+                        let id = { wrapper_id(ctx, &class) };
                         emit(
                             facts,
                             rules,
@@ -693,15 +468,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &RuleSet)
                     if let Some(arguments) = n.child_by_field_name("arguments") {
                         facts.sensitive_ranges.push(arguments.byte_range());
                     }
-                    let id = if ctx.knowledge.is_some() {
-                        wrapper_id(ctx, &class)
-                    } else if algorithm == Some("SLH-DSA") {
-                        PQC
-                    } else if algorithm.is_some() {
-                        API
-                    } else {
-                        wrapper_id(ctx, &class)
-                    };
+                    let id = { wrapper_id(ctx, &class) };
                     emit(
                         facts,
                         rules,
@@ -816,15 +583,7 @@ fn emit_reference(
     class: &str,
     algorithm: Option<&str>,
 ) {
-    let id = if ctx.knowledge.is_some() {
-        wrapper_id(ctx, class)
-    } else {
-        match algorithm {
-            Some("SLH-DSA") => PQC,
-            Some(_) => API,
-            None => wrapper_id(ctx, class),
-        }
-    };
+    let id = { wrapper_id(ctx, class) };
     emit(
         facts,
         rules,
@@ -840,8 +599,8 @@ fn emit_reference(
     );
 }
 fn wrapper_id(ctx: &Context<'_, '_>, name: &str) -> &'static str {
-    if ctx.knowledge.is_some() {
-        return match ctx
+    {
+        match ctx
             .knowledge_values(&format!("source.php.class:{name}"))
             .and_then(|v| v.get("rule"))
             .map(String::as_str)
@@ -849,26 +608,14 @@ fn wrapper_id(ctx: &Context<'_, '_>, name: &str) -> &'static str {
             Some("PHP_CRYPTO_API") => API,
             Some("PHP_PQC_API") => PQC,
             _ => REFERENCE,
-        };
-    }
-    if matches!(name, "oqs_signature" | "oqs\\oqssig") {
-        API
-    } else {
-        REFERENCE
+        }
     }
 }
 fn wrapper_label<'k>(ctx: &'k Context<'_, '_>, name: &str) -> &'k str {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.php.class:{name}"))
+    {
+        ctx.knowledge_values(&format!("source.php.class:{name}"))
             .and_then(|v| v.get("label"))
             .map(String::as_str)
-            .unwrap_or("PHP library reference");
-    }
-
-    if name.starts_with("oqs\\") {
-        "mir-evgenii/liboqs-php FFI wrapper reference"
-    } else {
-        "Muzosh oqsphp wrapper reference"
+            .unwrap_or("PHP library reference")
     }
 }

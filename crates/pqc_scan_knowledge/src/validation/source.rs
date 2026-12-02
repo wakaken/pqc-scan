@@ -15,6 +15,19 @@ pub(super) fn binding(body: &Body) -> Result<()> {
     else {
         return Ok(());
     };
+    if adapter == "lookup.v1"
+        && key.starts_with("source.c.rule:")
+        && (channel != "source_api"
+            || language.is_some()
+            || target_ref.is_none()
+            || rule.is_some()
+            || values.len() != 1
+            || !values
+                .get("rule")
+                .is_some_and(|v| matches!(v.as_str(), "C_FAMILY_CRYPTO_API" | "C_FAMILY_PQC_API")))
+    {
+        return Err(Error::InvalidData);
+    }
     if adapter == "lookup.v1" && key.starts_with("advice.flag:") {
         let profile = values
             .get("field")
@@ -525,7 +538,13 @@ pub(super) fn binding(body: &Body) -> Result<()> {
                         | "xml_signature"
                 )
             );
-            values.len() == 2
+            values.len() == 2 + usize::from(values.contains_key("label"))
+                && values.get("label").is_none_or(|label| {
+                    reference_role
+                        && !label.is_empty()
+                        && label.len() <= 256
+                        && !label.chars().any(char::is_control)
+                })
                 && (algorithm_role || reference_role)
                 && (algorithm_role == target_ref.is_some())
                 && values.get("rule").is_some_and(|v| {

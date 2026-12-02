@@ -3,24 +3,13 @@ use super::{
     Facts,
 };
 use tree_sitter::Node;
-const LEGACY_CRATES: [&str; 3] = ["ml_kem", "ml_dsa", "slh_dsa"];
-static INCOMPLETE_USE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-    let crates = LEGACY_CRATES.map(regex::escape).join("|");
-    regex::Regex::new(&format!(r"^\s*use\s+({crates})::\s*$")).expect("known Rust crate names")
-});
 fn registered_crate(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
+    {
         ctx.knowledge_values(&format!("source.rust.crate:{name}"))
             .is_some()
-    } else {
-        LEGACY_CRATES.contains(&name)
     }
 }
 fn incomplete_crate<'s>(ctx: &Context<'_, '_>, raw: &'s str) -> Option<(&'s str, usize)> {
-    if ctx.knowledge.is_none() {
-        let matched = INCOMPLETE_USE.captures(raw)?.get(1)?;
-        return Some((matched.as_str(), matched.start()));
-    }
     let padding = raw.len() - raw.trim_start().len();
     let raw = raw.trim_start();
     let rest = raw.strip_prefix("use")?;
@@ -59,15 +48,9 @@ fn external(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
         && (ctx.source(node).starts_with("::") || ctx.lookup(node, &name).is_none())
 }
 fn known_type(ctx: &Context<'_, '_>, name: &str, krate: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_target(&format!("source.rust.type:{krate}::{name}"))
-            .is_some();
-    }
-    match krate {
-        "ml_kem" => matches!(name, "MlKem512" | "MlKem768" | "MlKem1024"),
-        "ml_dsa" => matches!(name, "MlDsa44" | "MlDsa65" | "MlDsa87"),
-        _ => false,
+    {
+        ctx.knowledge_target(&format!("source.rust.type:{krate}::{name}"))
+            .is_some()
     }
 }
 fn type_path(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Option<String> {
@@ -106,33 +89,9 @@ fn type_path(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Opt
     None
 }
 fn type_family(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Option<String> {
-    if ctx.knowledge.is_some() {
-        return type_path(ctx, node, wildcards)
-            .map(|path| path.split("::").next().unwrap().to_owned());
+    {
+        type_path(ctx, node, wildcards).map(|path| path.split("::").next().unwrap().to_owned())
     }
-    if matches!(node.kind(), "scoped_identifier" | "scoped_type_identifier") {
-        return external(ctx, node).then(|| root_name(ctx, node));
-    }
-    if !matches!(node.kind(), "identifier" | "type_identifier") {
-        return None;
-    }
-    let name = ctx.source(node);
-    if let Some(b) = ctx.lookup(node, name) {
-        let imported = ctx
-            .unchanged(b)
-            .then_some(b)?
-            .imported
-            .as_deref()?
-            .strip_prefix("rust:")?;
-        let krate = imported.split("::").next()?;
-        return registered_crate(ctx, krate).then(|| krate.to_owned());
-    }
-    LEGACY_CRATES
-        .into_iter()
-        .find(|krate| {
-            known_type(ctx, name, krate) && ctx.lookup(node, &format!("*{krate}")).is_some()
-        })
-        .map(str::to_owned)
 }
 fn reference(
     ctx: &Context<'_, '_>,
@@ -186,11 +145,9 @@ fn generation(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Op
     }
     let method = ctx.source(function.child_by_field_name("name")?);
     let krate = type_family(ctx, function.child_by_field_name("path")?, wildcards)?;
-    let selected = if ctx.knowledge.is_some() {
+    let selected = {
         ctx.knowledge_values(&format!("source.rust.generation:{krate}::{method}"))
             .is_some()
-    } else {
-        method == "generate"
     };
     selected.then_some(krate)
 }
@@ -216,21 +173,17 @@ fn role(
         return None;
     }
     if let Some(krate) = generation(ctx, value, wildcards) {
-        let tuple = if ctx.knowledge.is_some() {
+        let tuple = {
             ctx.knowledge_values(&format!("source.rust.crate:{krate}"))
                 .and_then(|v| v.get("tuple_keypair"))
                 .is_some_and(|v| v == "true")
-        } else {
-            krate == "ml_kem"
         };
         if tuple {
-            let path = if ctx.knowledge.is_some() {
+            let path = {
                 let typ = value
                     .child_by_field_name("function")?
                     .child_by_field_name("path")?;
                 type_path(ctx, typ, wildcards)?
-            } else {
-                krate.clone()
             };
             return Some((krate, b.projection.as_deref()?.parse().ok()?, path));
         }
@@ -321,7 +274,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
             continue;
         }
         let krate = root_name(ctx, argument);
-        if ctx.knowledge.is_some() {
+        {
             let path = if argument.kind() == "use_as_clause" || argument.kind() == "scoped_use_list"
             {
                 argument.child_by_field_name("path").unwrap_or(argument)
@@ -335,8 +288,6 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                 ctx.source(path).trim_start_matches("::"),
                 "explicit_rust_pqc_import",
             );
-        } else {
-            facts.node("PQC_RUST_API", argument, "explicit_rust_pqc_import");
         }
         if argument.kind() == "use_wildcard" {
             if !wildcards.contains(&krate) {
@@ -359,14 +310,12 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                 ctx.add_hoisted(
                     ctx.scope(*node),
                     ctx.source(alias),
-                    Some(if ctx.knowledge.is_some() {
+                    Some({
                         format!(
                             "rust:{}",
                             ctx.source(argument.child_by_field_name("path").unwrap_or(argument))
                                 .trim_start_matches("::")
                         )
-                    } else {
-                        format!("rust:{krate}")
                     }),
                     alias.id(),
                 );
@@ -375,11 +324,10 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
             ctx.add_hoisted(
                 ctx.scope(*node),
                 ctx.source(name),
-                Some(if ctx.knowledge.is_some() {
-                    format!("rust:{}", ctx.source(argument).trim_start_matches("::"))
-                } else {
-                    format!("rust:{krate}")
-                }),
+                Some(format!(
+                    "rust:{}",
+                    ctx.source(argument).trim_start_matches("::")
+                )),
                 name.id(),
             );
         } else if let Some(list) = argument.child_by_field_name("list") {
@@ -388,11 +336,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                     ctx.add_hoisted(
                         ctx.scope(*node),
                         ctx.source(name),
-                        Some(if ctx.knowledge.is_some() {
-                            format!("rust:{krate}::{}", ctx.source(name))
-                        } else {
-                            format!("rust:{krate}")
-                        }),
+                        Some(format!("rust:{krate}::{}", ctx.source(name))),
                         name.id(),
                     );
                 }
@@ -418,7 +362,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
             "call_expression" => {
                 examined += 1;
                 if generation(ctx, node, &wildcards).is_some() {
-                    if ctx.knowledge.is_some() {
+                    {
                         if let Some(path) = node
                             .child_by_field_name("function")
                             .and_then(|f| f.child_by_field_name("path"))
@@ -426,8 +370,6 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                         {
                             reference(ctx, facts, node, &path, "locally_imported_rust_type");
                         }
-                    } else {
-                        facts.callee("PQC_RUST_API", node, "locally_imported_rust_type");
                     }
                     continue;
                 }
@@ -443,20 +385,16 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                     };
                     let method = ctx.source(field);
                     let role = role(ctx, value, &wildcards, 0);
-                    let selected = if ctx.knowledge.is_some() {
+                    let selected = {
                         role.as_ref().is_some_and(|(krate, index, _)| {
                             ctx.knowledge_values(&format!("source.rust.receiver:{krate}::{method}"))
                                 .and_then(|v| v.get("tuple_index"))
                                 .and_then(|v| v.parse::<usize>().ok())
                                 == Some(*index)
                         })
-                    } else {
-                        (method == "encapsulate" && role.as_ref().is_some_and(|(_, i, _)| *i == 1))
-                            || (method == "decapsulate"
-                                && role.as_ref().is_some_and(|(_, i, _)| *i == 0))
                     };
                     if selected {
-                        if ctx.knowledge.is_some() {
+                        {
                             if let Some((_, _, path)) = &role {
                                 reference(
                                     ctx,
@@ -466,8 +404,6 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                                     "local_ml_kem_receiver_provenance",
                                 );
                             }
-                        } else {
-                            facts.callee("PQC_RUST_API", node, "local_ml_kem_receiver_provenance");
                         }
                     }
                 }
@@ -491,7 +427,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                     parent = p.parent();
                 }
                 if !in_import && !nested && external(ctx, node) {
-                    if ctx.knowledge.is_some() {
+                    {
                         reference(
                             ctx,
                             facts,
@@ -499,8 +435,6 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                             ctx.source(node).trim_start_matches("::"),
                             "explicit_rust_crate_symbol",
                         );
-                    } else {
-                        facts.node("PQC_RUST_API", node, "explicit_rust_crate_symbol");
                     }
                 }
             }
@@ -513,7 +447,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                 }
                 if let Some((name, offset)) = incomplete_crate(ctx, raw) {
                     if ctx.code_at(node.start_byte() + offset) && ctx.lookup(node, name).is_none() {
-                        if ctx.knowledge.is_some() {
+                        {
                             if let Some(target) =
                                 ctx.knowledge_target(&format!("source.rust.crate:{name}"))
                             {
@@ -525,13 +459,6 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                                     "Rust cryptographic crate reference",
                                 );
                             }
-                        } else {
-                            facts.push(
-                                "PQC_RUST_API",
-                                node.start_byte() + offset,
-                                node.end_byte(),
-                                "bounded_incomplete_rust_import",
-                            );
                         }
                     }
                 }

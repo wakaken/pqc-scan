@@ -4,6 +4,7 @@ use crate::assessment::{
     AlgorithmAssessment, AttackModel, ComponentAssessment, Purpose, QuantumExposure,
 };
 use pqc_scan_knowledge::{Body, FactValue, KnowledgeSnapshot, Premises, Record, Resolution};
+pub(crate) use presentation::action_from_message;
 pub use presentation::KnowledgePresentation;
 use std::collections::BTreeSet;
 
@@ -39,12 +40,16 @@ pub fn evaluate_inventory_with_knowledge_and_trace(
                 .flatten()
                 .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
                 .collect();
+            parameters.remove("observed_role");
             if let Some(extra) = extra {
                 if let Some(bits) = extra["key_bits"].as_u64().filter(|b| *b > 0 && *b <= 65536) {
                     parameters.insert("key_bits".into(), bits.to_string());
                 }
                 if let Some(oid) = extra["named_curve_oid"].as_str().filter(|s| s.len() <= 64) {
                     parameters.insert("named_curve_oid".into(), oid.into());
+                }
+                if extra["observed_role"] == "certificate_signature" {
+                    parameters.insert("observed_role".into(), "certificate_signature".into());
                 }
             }
             assess_algorithm_traced(

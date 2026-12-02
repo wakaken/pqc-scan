@@ -407,7 +407,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                         role: Role::XmlSignature,
                     })),
                     ClassInfo::Reference(Some(algorithm))
-                        if super::tracks_reference(self.names.ctx, &class, algorithm) =>
+                        if super::tracks_reference(self.names.ctx, &class) =>
                     {
                         Some(Value::Key(Key {
                             algorithm,
@@ -480,18 +480,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                     .child_by_field_name("right")
                     .and_then(|n| self.names.resolve(n, CLASS))
                     .is_some_and(|s| {
-                        if self.names.ctx.knowledge.is_some() {
-                            self.names
-                                .ctx
-                                .knowledge_values(&format!("source.php.guard_type:{s}"))
-                                .is_some()
-                        } else {
-                            matches!(
-                                s.as_str(),
-                                "phpseclib3\\crypt\\rsa\\privatekey"
-                                    | "phpseclib3\\crypt\\ec\\privatekey"
-                            )
-                        }
+                        self.names
+                            .ctx
+                            .knowledge_values(&format!("source.php.guard_type:{s}"))
+                            .is_some()
                     })
             {
                 checked = Some(node.end_byte());
@@ -556,18 +548,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 found = true;
                 let value = self.expression(values[1], 0)?;
                 let name = self.names.resolve(value, CONSTANT)?;
-                result = if self.names.ctx.knowledge.is_some() {
-                    self.names
-                        .ctx
-                        .knowledge_target(&format!("source.php.key_type:{name}"))
-                } else {
-                    match name.as_str() {
-                        "OPENSSL_KEYTYPE_RSA" => Some("RSA"),
-                        "OPENSSL_KEYTYPE_EC" => Some("EC"),
-                        "OPENSSL_KEYTYPE_DH" => Some("DH"),
-                        _ => None,
-                    }
-                };
+                result = self
+                    .names
+                    .ctx
+                    .knowledge_target(&format!("source.php.key_type:{name}"));
             }
         }
         result
@@ -578,36 +562,26 @@ pub(super) fn pair<'k>(
     algorithm: &'k str,
     descriptor: &str,
 ) -> Option<Value<'k>> {
-    if ctx.knowledge.is_some() {
-        let values = ctx.knowledge_values(descriptor)?;
-        let role = |field| match values.get(field)?.as_str() {
-            "sign" => Some(Role::Sign),
-            "verify" => Some(Role::Verify),
-            "encap" => Some(Role::Encap),
-            "decap" => Some(Role::Decap),
-            _ => None,
-        };
-        return Some(Value::Pair(
-            Key {
-                algorithm,
-                role: role("first_role")?,
-            },
-            Key {
-                algorithm,
-                role: role("second_role")?,
-            },
-        ));
-    }
-    let (a, b) = if algorithm.starts_with("ML-DSA") {
-        (Role::Sign, Role::Verify)
-    } else {
-        (Role::Decap, Role::Encap)
+    let values = ctx.knowledge_values(descriptor)?;
+    let role = |field| match values.get(field)?.as_str() {
+        "sign" => Some(Role::Sign),
+        "verify" => Some(Role::Verify),
+        "encap" => Some(Role::Encap),
+        "decap" => Some(Role::Decap),
+        _ => None,
     };
     Some(Value::Pair(
-        Key { algorithm, role: a },
-        Key { algorithm, role: b },
+        Key {
+            algorithm,
+            role: role("first_role")?,
+        },
+        Key {
+            algorithm,
+            role: role("second_role")?,
+        },
     ))
 }
+
 pub(super) fn args(node: Node<'_>) -> Vec<Node<'_>> {
     let arguments = node
         .child_by_field_name("arguments")

@@ -1,6 +1,6 @@
 use super::{
-    assess_primitive, bounded, target, Error, InputFormat, InputReference, ObservationFacts,
-    Result, SavedEvidence, ScanReference, SourceReference,
+    bounded, target, Error, InputFormat, InputReference, ObservationFacts, Result, SavedEvidence,
+    ScanReference, SourceReference,
 };
 use crate::{
     assessment::AlgorithmAssessment,
@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) fn project(
     value: Value,
     hash: String,
-    knowledge: Option<&super::knowledge::Evaluation<'_>>,
+    knowledge: &super::knowledge::Evaluation<'_>,
 ) -> Result<SavedEvidence> {
     // The published writer schema is closed; the published Native reader is
     // extension tolerant. Validate known shape without rejecting future fields.
@@ -177,16 +177,12 @@ pub(super) fn project(
             }
             for (role, algorithm, key) in roles {
                 let (mut assessment, encoding) = if let Some(a) = algorithm {
-                    facts(a, key, knowledge)?
+                    facts(a, key, role, knowledge)?
                 } else {
                     (AlgorithmAssessment::unknown(), "unknown")
                 };
                 if role == "certificate.signature_algorithm" {
                     use crate::assessment::Purpose;
-                    if knowledge.is_none() && matches!(assessment.identifier.as_str(), "RSA" | "EC")
-                    {
-                        assessment.purpose = Purpose::Signature;
-                    }
                     if !matches!(assessment.purpose, Purpose::Signature | Purpose::Unknown) {
                         assessment
                             .classical_concerns
@@ -338,6 +334,7 @@ pub(super) fn project(
     }
     Ok(SavedEvidence {
         knowledge: None,
+        reprojection: None,
         input,
         targets,
         scan_references,
@@ -563,20 +560,11 @@ fn related<'a>(
 fn facts(
     algorithm: &CryptoAsset,
     key: Option<&CryptoAsset>,
-    knowledge: Option<&super::knowledge::Evaluation<'_>>,
+    role: &str,
+    knowledge: &super::knowledge::Evaluation<'_>,
 ) -> Result<(AlgorithmAssessment, &'static str)> {
     let id = algorithm.attributes["identifier"].as_str().unwrap_or("");
     let namespace = algorithm.attributes["namespace"].as_str().unwrap_or("");
-    let numeric = id.contains('.') && id.bytes().all(|b| b.is_ascii_digit() || b == b'.');
-    let draft =
-        id.starts_with("Kyber") || id.starts_with("Dilithium") || id == "X25519Kyber768Draft00";
-    if knowledge.is_none()
-        && !((namespace == "oid" && numeric)
-            || (namespace == "draft" && draft)
-            || (namespace == "named" && !numeric && !draft))
-    {
-        return Ok((AlgorithmAssessment::unknown(), "unknown"));
-    }
     let mut parameters: BTreeMap<String, String> = algorithm.attributes["parameters"]
         .as_object()
         .into_iter()
@@ -611,16 +599,8 @@ fn facts(
         }
         if let Some(curve) = key.attributes["named_curve_oid"].as_str() {
             if let Some(original) = parameters.get("named_curve_oid") {
-                if knowledge.is_some() && original != curve {
+                if original != curve {
                     return Err(Error::ContradictorySavedFacts);
-                }
-                let known = ["1.2.840.10045.3.1.7", "1.3.132.0.34", "1.3.132.0.35"];
-                if known.contains(&original.as_str()) && known.contains(&curve) && original != curve
-                {
-                    return Err(Error::ContradictorySavedFacts);
-                }
-                if knowledge.is_none() && !known.contains(&original.as_str()) {
-                    parameters.insert("parameter_interpretation".into(), "not_available".into());
                 }
             }
             parameters.insert("named_curve_oid".into(), curve.into());
@@ -638,19 +618,16 @@ fn facts(
     } else {
         "unknown"
     };
-    if let Some(kb) = knowledge {
-        let assessment = kb.assess(namespace, id, &parameters);
-        if assessment
-            .classical_concerns
-            .iter()
-            .any(|c| c == "contradictory_parameters")
-        {
-            return Err(Error::ContradictorySavedFacts);
-        }
-        return Ok((assessment, encoding));
+    if role == "certificate.signature_algorithm" {
+        parameters.insert("observed_role".into(), "certificate_signature".into());
     }
-    if !super::technical::parameters_consistent(id, &parameters) {
+    let assessment = knowledge.assess(namespace, id, &parameters);
+    if assessment
+        .classical_concerns
+        .iter()
+        .any(|c| c == "contradictory_parameters")
+    {
         return Err(Error::ContradictorySavedFacts);
     }
-    Ok((assess_primitive(id, &parameters), encoding))
+    Ok((assessment, encoding))
 }

@@ -1,6 +1,5 @@
 //! YAML owns rule definitions; this registry owns only implemented analysis handlers.
 use pqc_scan_rules::Rule;
-use std::{collections::BTreeMap, sync::LazyLock};
 
 pub(super) use pqc_scan_knowledge::SourceHandler as Handler;
 
@@ -58,50 +57,10 @@ impl HandlerExt for Handler {
     }
 }
 
-// Build inputs, not a runtime read of mutable repository paths. A YAML edit
-// recompiles this crate; no copied pattern/scope/kind literals need updating.
-const SOURCES: [&str; 7] = [
-    include_str!("../../../../rules/default/pqc.yml"),
-    include_str!("../../../../rules/default/tree_sitter.yml"),
-    include_str!("../../../../rules/default/crypto_api.yml"),
-    include_str!("../../../../rules/default/php.yml"),
-    include_str!("../../../../rules/default/csharp.yml"),
-    include_str!("../../../../rules/default/c_family.yml"),
-    include_str!("../../../../rules/default/source_references.yml"),
-];
-static DEFAULTS: LazyLock<BTreeMap<String, Rule>> = LazyLock::new(|| {
-    let mut rules = BTreeMap::new();
-    for yaml in SOURCES {
-        let parsed: Vec<Rule> =
-            serde_yaml::from_str(yaml).expect("valid compiled-in default rule YAML");
-        for rule in parsed {
-            if Handler::ALL.iter().any(|h| h.id() == rule.id) {
-                assert!(
-                    rules.insert(rule.id.clone(), rule).is_none(),
-                    "unique compiled-in source rule"
-                );
-            }
-        }
-    }
-    rules
-});
-fn same_definition(rule: &Rule, reference: &Rule) -> bool {
-    rule.id == reference.id
-        && rule.pattern == reference.pattern
-        && rule.scope == reference.scope
-        && rule.kind == reference.kind
-}
+/// Matcher identity and semantics must match an admitted descriptor exactly.
 pub(super) fn handler(rule: &Rule, rules: &pqc_scan_rules::RuleSet) -> Option<Handler> {
-    if rules.shared_knowledge().is_some() {
-        let (handler, _) = rules.source_binding(rule)?;
-        return (handler.id() == rule.id).then_some(handler);
-    }
-    legacy_handler(rule)
-}
-
-fn legacy_handler(rule: &Rule) -> Option<Handler> {
-    let kind = Handler::ALL.into_iter().find(|h| h.id() == rule.id)?;
-    same_definition(rule, DEFAULTS.get(&rule.id)?).then_some(kind)
+    let (handler, _) = rules.source_binding(rule)?;
+    (handler.id() == rule.id).then_some(handler)
 }
 
 #[cfg(test)]

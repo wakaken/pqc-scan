@@ -96,7 +96,8 @@ pub(super) fn run(args: ServeArgs, stdout: &mut impl Write) -> Result<()> {
         .as_deref()
         .map(pqc_scan_knowledge::KnowledgeSnapshot::load)
         .transpose()?
-        .map(Arc::new);
+        .map(Arc::new)
+        .or_else(|| Some(pqc_scan_knowledge::bundled_shared()));
     let server = Server::http((std::net::Ipv4Addr::LOCALHOST, args.port))
         .map_err(|e| anyhow::anyhow!("could not start local server: {e}"))?;
     let origin = format!("http://{}", server.server_addr());

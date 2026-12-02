@@ -6,69 +6,32 @@ pub struct SourceConfigurationReference {
 }
 impl SourceConfigurationReference {
     pub fn provider(value: &str) -> Option<Self> {
-        Some(Self {
-            kind: "provider",
-            values: vec![match value {
-                "oqsprovider" => "oqsprovider",
-                "default" => "default",
-                "legacy" => "legacy",
-                _ => return None,
-            }
-            .to_owned()],
-        })
+        Self::from_knowledge(
+            "provider",
+            value,
+            pqc_scan_knowledge::bundled(),
+            "",
+            &mut Default::default(),
+        )
     }
     pub fn property(value: &str) -> Option<Self> {
-        Some(Self {
-            kind: "property",
-            values: vec![match value {
-                "provider=oqsprovider" => "provider=oqsprovider",
-                "provider=default" => "provider=default",
-                "provider=legacy" => "provider=legacy",
-                _ => return None,
-            }
-            .to_owned()],
-        })
+        Self::from_knowledge(
+            "property",
+            value,
+            pqc_scan_knowledge::bundled(),
+            "",
+            &mut Default::default(),
+        )
     }
-    /// Exact bare colon-list subset only. Provider extensions, grammar operators
-    /// and unknown names are not evaluated or silently dropped from the list.
+    /// Exact admitted colon-list subset only; unknown members invalidate it.
     pub fn tls_groups(value: &str) -> Option<Self> {
-        if value.len() > 512 {
-            return None;
-        }
-        let mut values = Vec::new();
-        for item in value.split(':') {
-            if values.len() == 16 {
-                return None;
-            }
-            values.push(
-                match item {
-                    "X25519MLKEM768" => "X25519MLKEM768",
-                    "SecP256r1MLKEM768" => "SecP256r1MLKEM768",
-                    "SecP384r1MLKEM1024" => "SecP384r1MLKEM1024",
-                    "MLKEM512" => "MLKEM512",
-                    "MLKEM768" => "MLKEM768",
-                    "MLKEM1024" => "MLKEM1024",
-                    "X25519Kyber768Draft00" => "X25519Kyber768Draft00",
-                    "X25519" => "X25519",
-                    "X448" => "X448",
-                    "P-256" => "P-256",
-                    "P-384" => "P-384",
-                    "P-521" => "P-521",
-                    "secp256r1" => "secp256r1",
-                    "secp384r1" => "secp384r1",
-                    "secp521r1" => "secp521r1",
-                    "ffdhe2048" => "ffdhe2048",
-                    "ffdhe3072" => "ffdhe3072",
-                    "ffdhe4096" => "ffdhe4096",
-                    _ => return None,
-                }
-                .to_owned(),
-            );
-        }
-        Some(Self {
-            kind: "tls_group",
-            values,
-        })
+        Self::from_knowledge(
+            "tls_group",
+            value,
+            pqc_scan_knowledge::bundled(),
+            "",
+            &mut Default::default(),
+        )
     }
     /// Interpret only admitted, literal public settings. Unknown list members
     /// invalidate the complete reference; no negotiation or activation is inferred.

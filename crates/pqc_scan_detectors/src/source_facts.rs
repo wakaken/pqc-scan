@@ -180,16 +180,6 @@ impl Facts {
             self.push(id, node.start_byte(), function.end_byte(), reason);
         }
     }
-    fn call(&mut self, id: &'static str, node: Node<'_>, reason: &'static str) {
-        let Some(function) = node.child_by_field_name("function") else {
-            return;
-        };
-        let end = node
-            .child_by_field_name("arguments")
-            .and_then(|args| context::children(args).first().copied())
-            .map_or(function.end_byte(), |arg| arg.end_byte());
-        self.push(id, node.start_byte(), end, reason);
-    }
     fn call_with_algorithm(
         &mut self,
         id: &'static str,

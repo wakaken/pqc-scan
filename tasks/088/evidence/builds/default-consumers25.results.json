@@ -1,0 +1,48 @@
+[
+  {
+    "name": "selected",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "pqc_scan_cli",
+      "--test",
+      "knowledge_data_updates",
+      "-p",
+      "pqc_scan_core",
+      "--test",
+      "knowledge_saved",
+      "--target-dir",
+      "target/kb-default"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "knowledge",
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "pqc_scan_knowledge",
+      "--lib",
+      "--target-dir",
+      "target/kb-default"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--target-dir",
+      "target/kb-default",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit": 0
+  }
+]

@@ -182,7 +182,7 @@ interoperability in a test environment before production deployment.
 | `cbom.json` | Every report format | Track the cryptographic findings by algorithm, location, risk and guidance |
 | `dependency-sbom.json` | Every report format | Track dependencies extracted from manifests, locks and supplied SBOMs |
 | `scan.inventory.v1.json` | `--inventory-json` | Keep typed observations, assets and links to legacy findings |
-| `scan.assessment.v1.json` | Inventory plus `--policy-profile migration-review-v1` | Review a separate local advisory assessment |
+| `scan.assessment.v2.json` | Inventory plus `--policy-profile migration-review-v2` | Review a separate local advisory assessment |
 | `diagnostics.json` | `--diagnostics` | Check inspection scope, coverage and safe failure reasons |
 | `cbom.cdx-1.7.json`, `dependency-sbom.cdx-1.7.json` | `--cyclonedx-17` | Exchange separate CycloneDX 1.7 cryptographic and software inventories |
 
@@ -281,8 +281,14 @@ HTML does not display advisory policy decisions. It focuses on inspection
 status, finding locations, checks and next steps. Explicitly requested policy
 results and reasons remain in assessment JSON and Markdown.
 
-`--inventory-json --policy-profile migration-review-v1` adds a separate
-`scan.assessment.v1.json` with quantum/classical concerns, observation certainty,
+
+For v0.6, assessment JSON is v2 and records the selected KB edition. Historical
+v1 observations remain inputs; historical assessment-v1 schemas do not describe
+the new output. Keep `scan.knowledge.v1.json` with the reports and follow
+[KB selection and replay](KNOWLEDGE.md) when updating or reproducing an assessment.
+
+`--inventory-json --policy-profile migration-review-v2` adds a separate
+`scan.assessment.v2.json` with quantum/classical concerns, observation certainty,
 usage, priority and purpose-specific candidate prerequisites. Existing reports,
 inventory JSON, severity and exit codes remain unchanged. This is local advisory
 migration review, not compliance or deployed-security assurance, with no deadlines.
@@ -290,7 +296,7 @@ Unknown/incomplete inspection cannot yield a clean pass; current inventory v1
 cannot yield aggregate Pass.
 
 ```bash
-pqc-scan scan . --inventory-json --policy-profile migration-review-v1 --rules-dir ./rules
+pqc-scan scan . --inventory-json --policy-profile migration-review-v2 --rules-dir ./rules
 ```
 
 Optional `--assessment-context ./context.json` supplies typed local context, e.g.
@@ -320,7 +326,7 @@ pqc-scan assess saved.inventory.v1.json --input-format inventory-v1 \
 Open `migration.assessment.html` in the output directory using a browser. This
 is generated directly by assess; no Markdown conversion, QA server or `serve`
 command is required. The browser does not open automatically. The command also
-writes `migration.assessment.md` and `migration.assessment.v1.json`. See the
+writes `migration.assessment.md` and `migration.assessment.v2.json`. See the
 [saved-input guide](SAVED-EVIDENCE.md) for formats and context preparation.
 
 For browser input through saving, follow the [eight illustrated steps](SCANNING.md#web-migration-walkthrough). The sections below explain the generated migration review.

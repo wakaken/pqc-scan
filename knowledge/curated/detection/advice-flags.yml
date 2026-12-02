@@ -705,5 +705,101 @@
       },
       "rule": null
     }
+  },
+  {
+    "id": "det:advice-flag-23",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "detect_middleware_targets_for_finding / RuntimeProfile dependency signals",
+        "scope": "Baseline compatibility reference classifier only; a raw package-name match is not installed support, runtime capability or a security assertion. Independent review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "configuration",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "advice.flag:23",
+      "target_ref": null,
+      "values": {
+        "fact": "reference.dependency.jwt_lib",
+        "field": "profile.dependency_name",
+        "operator": "contains",
+        "value": "jsonwebtoken",
+        "case": "ascii_insensitive"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:advice-flag-24",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "detect_middleware_targets_for_finding / RuntimeProfile dependency signals",
+        "scope": "Baseline compatibility reference classifier only; a raw package-name match is not installed support, runtime capability or a security assertion. Independent review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "configuration",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "advice.flag:24",
+      "target_ref": null,
+      "values": {
+        "fact": "reference.dependency.jwt_lib",
+        "field": "profile.dependency_name",
+        "operator": "equal",
+        "value": "jose",
+        "case": "ascii_insensitive"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:advice-flag-25",
+    "verification": "draft",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "evidence": [
+      {
+        "source_ref": "src:baseline-recommendation",
+        "locator": "detect_middleware_targets_for_finding / RuntimeProfile dependency signals",
+        "scope": "Baseline compatibility reference classifier only; a raw package-name match is not installed support, runtime capability or a security assertion. Independent review pending."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "configuration",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "advice.flag:25",
+      "target_ref": null,
+      "values": {
+        "fact": "reference.dependency.openssl",
+        "field": "profile.dependency_name",
+        "operator": "contains",
+        "value": "openssl",
+        "case": "ascii_insensitive"
+      },
+      "rule": null
+    }
   }
 ]

@@ -225,11 +225,12 @@ where
     }
 
     let dependency_sbom = build_dependency_sbom(&config.root, &detections);
-    let runtime_profile = recommendation::RuntimeProfile::from_repository_limited(
+    let runtime_profile = recommendation::RuntimeProfile::from_repository_with_knowledge_limited(
         &config.root,
         &files,
         &dependency_sbom,
         config.max_file_size_bytes,
+        rules.knowledge(),
     );
     let mut findings = normalize_findings(&config.root, detections, rules);
     let action_variants = if let Some(kb) = rules.shared_knowledge() {

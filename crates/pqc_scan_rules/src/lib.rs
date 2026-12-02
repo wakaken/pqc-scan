@@ -189,11 +189,21 @@ impl Rule {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct RuleSet {
     rules: Vec<Rule>,
     index_by_id: BTreeMap<String, usize>,
     knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+}
+
+impl Default for RuleSet {
+    fn default() -> Self {
+        Self {
+            rules: vec![],
+            index_by_id: BTreeMap::new(),
+            knowledge: Some(pqc_scan_knowledge::bundled_shared()),
+        }
+    }
 }
 
 impl RuleSet {
@@ -321,7 +331,7 @@ impl RuleSet {
         Ok(Self {
             rules,
             index_by_id,
-            knowledge: None,
+            knowledge: Some(pqc_scan_knowledge::bundled_shared()),
         })
     }
 

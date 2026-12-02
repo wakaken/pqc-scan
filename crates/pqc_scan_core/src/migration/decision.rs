@@ -211,7 +211,7 @@ impl MigrationAssessment {
         context: Option<&MigrationContext>,
     ) -> Result<()> {
         if self.knowledge.is_some() || evidence.knowledge.is_some() {
-            let expected = evaluate_with_knowledge(evidence, context, &self.as_of)?;
+            let expected = evaluate(evidence, context, &self.as_of)?;
             if serde_json::to_value(self).map_err(|_| Error::InvalidInput)?
                 != serde_json::to_value(expected).map_err(|_| Error::InvalidInput)?
             {
@@ -435,10 +435,12 @@ pub struct VersionSelection<'a> {
 impl Default for VersionSelection<'static> {
     fn default() -> Self {
         Self {
-            catalog_id: CATALOG_ID,
-            catalog_version: CATALOG_VERSION,
-            policy_id: POLICY_ID,
-            policy_version: POLICY_VERSION,
+            catalog_id: crate::knowledge::CATALOG_ID,
+            catalog_version: &pqc_scan_knowledge::bundled()
+                .manifest()
+                .assessment_catalog_version,
+            policy_id: KNOWLEDGE_POLICY_ID,
+            policy_version: KNOWLEDGE_POLICY_VERSION,
             model_id: MODEL_ID,
             model_version: MODEL_VERSION,
         }
@@ -449,7 +451,11 @@ pub fn evaluate(
     context: Option<&MigrationContext>,
     as_of: &str,
 ) -> Result<MigrationAssessment> {
-    evaluate_with_versions(evidence, context, as_of, VersionSelection::default())
+    if let Some(projected) = evidence.reproject_for_evaluation(as_of)? {
+        evaluate_with_knowledge(&projected, context, as_of)
+    } else {
+        evaluate_with_knowledge(evidence, context, as_of)
+    }
 }
 pub fn evaluate_with_versions(
     evidence: &SavedEvidence,
@@ -457,19 +463,20 @@ pub fn evaluate_with_versions(
     as_of: &str,
     versions: VersionSelection<'_>,
 ) -> Result<MigrationAssessment> {
-    if versions.catalog_id != CATALOG_ID
-        || versions.catalog_version != CATALOG_VERSION
-        || versions.policy_id != POLICY_ID
-        || versions.policy_version != POLICY_VERSION
+    let knowledge = evidence
+        .knowledge
+        .as_ref()
+        .ok_or(Error::UnsupportedVersion)?;
+    if versions.catalog_id != crate::knowledge::CATALOG_ID
+        || versions.catalog_version != knowledge.snapshot.manifest().assessment_catalog_version
+        || versions.policy_id != KNOWLEDGE_POLICY_ID
+        || versions.policy_version != KNOWLEDGE_POLICY_VERSION
         || versions.model_id != MODEL_ID
         || versions.model_version != MODEL_VERSION
     {
         return Err(Error::UnsupportedVersion);
     }
-    if evidence.knowledge.is_some() {
-        return Err(Error::UnsupportedVersion);
-    }
-    evaluate_selected(evidence, context, as_of, None)
+    evaluate(evidence, context, as_of)
 }
 
 /// Evaluate v1 saved inputs already projected with the exact selected KB/date.

@@ -59,6 +59,38 @@ fn package(records: Vec<Value>) -> BTreeMap<String, Vec<u8>> {
     );
     f
 }
+
+#[test]
+fn c_rule_routing_is_explicit_and_bound_to_the_canonical_target() {
+    let route = record(
+        "det:c-route-fixture",
+        json!({
+            "kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,
+            "key":"source.c.rule:ML-KEM-768","target_ref":"alg:test",
+            "values":{"rule":"C_FAMILY_PQC_API"},"rule":null
+        }),
+        false,
+    );
+    let mut rows = fixture();
+    rows.push(route.clone());
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    for (field, value, error) in [
+        ("key", json!("source.c.rule:RSA"), Error::Conflict),
+        ("target_ref", Value::Null, Error::InvalidData),
+        (
+            "values",
+            json!({"rule":"RUN_ARBITRARY_HANDLER"}),
+            Error::InvalidData,
+        ),
+    ] {
+        let mut changed = rows.clone();
+        changed.last_mut().unwrap()["body"][field] = value;
+        assert_eq!(
+            KnowledgeSnapshot::from_files(package(changed)).unwrap_err(),
+            error
+        );
+    }
+}
 fn claim(id: &str, value: &str, when: Value) -> Value {
     record(
         id,
@@ -66,6 +98,87 @@ fn claim(id: &str, value: &str, when: Value) -> Value {
         "value":{"type":"text","value":value},"when":when}),
         false,
     )
+}
+
+fn synthetic_candidate_snapshot() -> KnowledgeSnapshot {
+    let mut f = files();
+    let manifest: Manifest = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    for entry in manifest
+        .files
+        .iter()
+        .filter(|f| f.role == FileRole::Curated)
+    {
+        let mut records: Vec<Record> = serde_yaml::from_slice(&f[&entry.path]).unwrap();
+        for record in &mut records {
+            assert_ne!(record.verification, Verification::Rejected);
+            record.verification = Verification::Verified;
+            record.reviewed_by = Some("synthetic-date-test-NOT-production-admission".into());
+            record.reviewed_at = Some(manifest.reference_date.clone());
+            if let Body::Source {
+                authority,
+                publication_status,
+                ..
+            } = &mut record.body
+            {
+                *authority = SourceAuthority::SyntheticFixture;
+                *publication_status = "synthetic_test_only".into();
+            }
+        }
+        replace(&mut f, &entry.path, serde_json::to_vec(&records).unwrap());
+    }
+    KnowledgeSnapshot::from_files(f).unwrap()
+}
+
+#[test]
+fn initial_standardization_intervals_do_not_claim_future_or_unknown_transition_status() {
+    // Enable copies in memory only, retaining all actual record intervals. The
+    // resulting source authorities cannot pass publication admission.
+    let kb = synthetic_candidate_snapshot();
+    let facts = Premises::new();
+    for subject in ["alg:ml-kem-768", "alg:ml-dsa-65", "alg:slh-dsa-sha2-128s"] {
+        assert!(!matches!(
+            kb.assessment(subject, "standardization", &facts, "2024-08-12"),
+            Resolution::Known(_)
+        ));
+        assert!(
+            matches!(kb.assessment(subject, "standardization", &facts, "2024-08-13"), Resolution::Known(FactValue::Text(v)) if v == "nist_final")
+        );
+    }
+    for subject in [
+        "alg:x25519kyber768draft00",
+        "construction:tls-secp256r1-kyber768draft00",
+    ] {
+        assert!(
+            matches!(kb.assessment(subject, "standardization", &facts, "2026-07-31"), Resolution::Known(FactValue::Text(v)) if v == "draft")
+        );
+        assert!(!matches!(
+            kb.assessment(subject, "standardization", &facts, "2026-08-15"),
+            Resolution::Known(_)
+        ));
+        assert!(
+            matches!(kb.assessment(subject, "standardization", &facts, "2026-09-01"), Resolution::Known(FactValue::Text(v)) if v == "obsolete_pre_standard")
+        );
+        let Body::Algorithm { components, .. } = &kb.verified(subject).unwrap().body else {
+            panic!()
+        };
+        assert!(!components.is_empty());
+        assert!(components.iter().any(|component| matches!(
+            kb.assessment(&component.algorithm_ref, "quantum", &facts, "2026-08-15"),
+            Resolution::Known(_)
+        )));
+    }
+    for subject in [
+        "construction:tls-x25519mlkem768",
+        "construction:ssh-mlkem768x25519-sha256",
+    ] {
+        assert!(!matches!(
+            kb.assessment(subject, "standardization", &facts, "2026-08-01"),
+            Resolution::Known(_)
+        ));
+        assert!(
+            matches!(kb.assessment(subject, "standardization", &facts, "2026-09-01"), Resolution::Known(FactValue::Text(v)) if v == "rfc_specified")
+        );
+    }
 }
 
 #[test]

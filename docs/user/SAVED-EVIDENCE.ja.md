@@ -14,6 +14,12 @@
 | ブラウザから使う | 下の[画面付き4ステップ](#browser-save)へ進みます。初回のスキャンと用途入力は[SCANNING](SCANNING.ja.md#web-migration-walkthrough)を参照してください |
 | ターミナルから使う | [用途・利用状況を入力する](#context-template) → [保存した結果を再評価する](#reassess)へ進みます |
 
+新しい評価には、別のローカルKBを明示指定しない限り、固定した同梱KBを使います。
+出力は`migration.assessment.v2.json`で、v1の保存済み入力は引き続き読み込めます。
+再現用に正確なKBと`scan.knowledge.v1.json`を保存してください。
+詳しくは[KBの選択と再評価](KNOWLEDGE.ja.md)を参照してください。
+以下の過去の画面例は、この出力版の変更前の操作を示しています。
+
 <a id="browser-save"></a>
 
 ## ブラウザで保存・再評価するとき
@@ -159,7 +165,7 @@ pqc-scan assess saved.inventory.v1.json --input-format inventory-v1 \
 | `--input-format` | `inventory-v1`、`tls-v1`、`ssh-offers-v1`、`ssh-kex-v1` を明示します |
 | `--context` | 任意です。省略しても技術上の懸念は残りますが、業務への適用・緊急度・移行準備状況は不明になり得ます |
 | HTML | `migration.assessment.html`。スキャンレポートと共通のスタイルで、言語・ライト／ダークを選べます |
-| Markdown・JSON | `migration.assessment.md`・`migration.assessment.v1.json`。既存のスキャンレポートとは別に出力します |
+| Markdown・JSON | `migration.assessment.md`・`migration.assessment.v2.json`。既存のスキャンレポートとは別に出力します |
 | `--lang` | `en`（既定）または `ja` でHTMLの初期言語とMarkdownの言語を指定します。JSON・ID・事実・判断結果は共通です |
 | `--report-label` | HTMLの表示名だけを指定し、保存する評価JSONは変えません |
 

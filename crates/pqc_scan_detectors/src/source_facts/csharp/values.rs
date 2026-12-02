@@ -514,17 +514,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             .resolve(typ, true)
             .iter()
             .filter_map(|s| {
-                if self.names.ctx.knowledge.is_some() {
+                {
                     self.names
                         .ctx
                         .knowledge_target(&format!("source.csharp.generation_parameters:{s}"))
-                } else {
-                    match s.strip_prefix("Org.BouncyCastle.Crypto.Parameters.")? {
-                        "MLKemKeyGenerationParameters" => Some("ML-KEM"),
-                        "MLDsaKeyGenerationParameters" => Some("ML-DSA"),
-                        "SlhDsaKeyGenerationParameters" => Some("SLH-DSA"),
-                        _ => None,
-                    }
                 }
             })
             .collect();

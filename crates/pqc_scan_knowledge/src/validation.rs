@@ -628,18 +628,28 @@ pub(crate) fn records(
                                     key != "encoding"
                                         && key != "parameters"
                                         && key != "display_name"
+                                        && key != "legacy_scope"
                                 })))
                         || values.get("display_name").is_some_and(|name| {
                             name.is_empty()
                                 || name.len() > 256
                                 || name.chars().any(char::is_control)
                         })
+                        || values
+                            .get("legacy_scope")
+                            .is_some_and(|value| role != "der.signature" || value != "oid")
                     {
                         return Err(Error::UnsupportedCapability);
                     }
                 }
                 if let Some(target) = target_ref {
                     let target = reference(records, target, record, identity_kind)?;
+                    if adapter == "lookup.v1"
+                        && key.starts_with("source.c.rule:")
+                        && !matches!(&target.body, Body::Algorithm { legacy, .. } if key.strip_prefix("source.c.rule:") == Some(legacy.identifier.as_str()))
+                    {
+                        return Err(Error::Conflict);
+                    }
                     if adapter == "public-der.v1" && key.starts_with("der.curve:") {
                         if let Body::Algorithm {
                             upstream: Some(link),

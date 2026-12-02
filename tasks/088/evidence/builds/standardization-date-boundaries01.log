@@ -1,0 +1,23 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Finished `test` profile [unoptimized] target(s) in 3.79s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_knowledge-742abee7e1a13cf7)
+
+running 1 test
+test tests::initial_standardization_intervals_do_not_claim_future_or_unknown_transition_status ... FAILED
+
+failures:
+
+---- tests::initial_standardization_intervals_do_not_claim_future_or_unknown_transition_status stdout ----
+
+thread 'tests::initial_standardization_intervals_do_not_claim_future_or_unknown_transition_status' (46517530) panicked at crates/pqc_scan_knowledge/src/tests.rs:129:9:
+assertion failed: matches!(kb.assessment(subject, "quantum", &facts, "2026-08-15"),
+    Resolution::Known(_))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::initial_standardization_intervals_do_not_claim_future_or_unknown_transition_status
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.84s
+
+error: test failed, to rerun pass `-p pqc_scan_knowledge --lib`

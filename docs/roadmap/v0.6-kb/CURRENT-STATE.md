@@ -137,9 +137,9 @@ flat support claims cannot authorize a newly added alternative: exact selected
 parameters require verified family ancestry, and unscoped new proposals retain
 unknown prerequisites.
 
-The current authoring package has3,092 draft records in84 declared files:
-175 identities,1,515 detection bindings,370 assessments,254 capabilities,
-60 migration rows,132 advice recipes,380 messages and206 sources. The main agent
+The current authoring package has3,135 draft records in87 declared files:
+175 identities,1,552 detection bindings,374 assessments,254 capabilities,
+60 migration rows,132 advice recipes,380 messages and208 sources. The main agent
 has cross-checked C/C++ headers, C# and PHP bindings, normalization and shared
 library edition facts against pinned primary material. Raw documents, exact Git
 blob/SHA-256 receipts, scope limits and per-record cross-checks are under
@@ -164,3 +164,19 @@ evidence, not the required source-backed OSS precision/recall evaluation.
 See RESULTS for exact command evidence and failed-attempt dispositions. Default
 wrappers and independent legacy knowledge tables, formal data admission, complete
 baseline/policy/copy dispositions and final release verification remain open.
+
+The default consumer migration is now in progress. Primitive identification,
+assessment and advice wrappers use bundled knowledge rather than independent
+algorithm tables or recommendation prose. Loaded custom/default rules capture
+the bundled snapshot unless explicitly replaced. Default saved-input readers
+retain bounded redacted-in-Debug input bytes for reevaluation at the caller's
+explicit date using the same captured snapshot; explicit-snapshot readers remain
+date-bound. New evaluation output is v2; explicit retired v1 output selectors
+fail instead of falsely relabeling KB facts. Historical v1 input schemas remain.
+
+Source adapter fallback tables and public-DER OID/length tables are being removed
+after their selected-KB paths passed controlled integration checks. Detection
+routing for C references is now an explicit local-policy crosswalk; certificate
+composite input spelling is an explicit compatibility descriptor. These are
+local routing conventions, not scientific or capability facts. Final default
+consumer behavior and initial data are not yet independently admitted or verified.

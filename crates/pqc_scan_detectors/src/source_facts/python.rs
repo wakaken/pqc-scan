@@ -59,13 +59,7 @@ pub(super) fn inspect<'a>(
                     .knowledge_values(&format!("source.python.module:{module}"))
                     .and_then(|b| b.get("canonical_prefix"))
                     .cloned();
-                let trusted = if ctx.knowledge.is_some() {
-                    module_prefix.is_some()
-                } else {
-                    module == "cryptography.hazmat.primitives.asymmetric"
-                        || module == "cryptography.hazmat.primitives.asymmetric.mlkem"
-                        || module == "cryptography.hazmat.primitives.asymmetric.mldsa"
-                };
+                let trusted = { module_prefix.is_some() };
                 let mut recognized = false;
                 for name in children(*node).into_iter().filter(|n| {
                     n.start_byte() > node.child_by_field_name("module_name").unwrap().end_byte()
@@ -82,23 +76,15 @@ pub(super) fn inspect<'a>(
                         (name, name)
                     };
                     let original_name = ctx.source(original);
-                    let canonical = if ctx.knowledge.is_some() {
+                    let canonical = {
                         match module_prefix.as_deref() {
                             Some("") | None => original_name.into(),
                             Some(prefix) => format!("{prefix}.{original_name}"),
                         }
-                    } else if module.ends_with(".mlkem") {
-                        format!("mlkem.{original_name}")
-                    } else if module.ends_with(".mldsa") {
-                        format!("mldsa.{original_name}")
-                    } else {
-                        original_name.into()
                     };
-                    let namespace = if ctx.knowledge.is_some() {
+                    let namespace = {
                         ctx.knowledge_values(&format!("source.python.namespace:{canonical}"))
                             .is_some()
-                    } else {
-                        matches!(canonical.as_str(), "mlkem" | "mldsa")
                     };
                     let known = trusted
                         && (namespace || generation(&format!("{canonical}.generate"), pattern));
@@ -202,7 +188,7 @@ pub(super) fn inspect<'a>(
                 .and_then(|n| canonical(ctx, n, 0))
                 .filter(|name| generation(name, pattern))
             {
-                if ctx.knowledge.is_some() {
+                {
                     let algorithm =
                         ctx.knowledge_target(&format!("source.python.generation:{name}"));
                     let next = facts.hits.get("PQC_PYTHON_API").map_or(0, Vec::len);
@@ -231,12 +217,6 @@ pub(super) fn inspect<'a>(
                             hit.safe_preview = None;
                         }
                     }
-                } else {
-                    facts.node(
-                        "PQC_PYTHON_API",
-                        node,
-                        "explicit_python_generation_reference",
-                    );
                 }
             }
         } else {
@@ -250,7 +230,7 @@ pub(super) fn inspect<'a>(
                 let root = hit.as_str().split('.').next().unwrap_or("");
                 let shadowed = ctx.lookup(node, root).is_some_and(|b| b.imported.is_none());
                 if ctx.code_at(start) && !shadowed {
-                    if ctx.knowledge.is_some() {
+                    {
                         facts.sensitive_ranges.push(start..node.end_byte());
                     }
                     facts.push(

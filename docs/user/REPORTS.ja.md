@@ -182,7 +182,7 @@ ML-KEM（鍵共有）、ML-DSA・SLH-DSA（署名）の名前や、Kyber・Dilit
 | `cbom.json` | どの出力形式でも出力 | 暗号利用の検出結果を方式・位置・リスク・対処案ごとに確認する |
 | `dependency-sbom.json` | どの出力形式でも出力 | マニフェスト、ロック、入力SBOMから得た依存関係を確認する |
 | `scan.inventory.v1.json` | `--inventory-json` | 観測記録、暗号資産、従来の検出結果との対応を残す |
-| `scan.assessment.v1.json` | 棚卸しに加え `--policy-profile migration-review-v1` | 別ファイルのローカル評価を確認する |
+| `scan.assessment.v2.json` | 棚卸しに加え `--policy-profile migration-review-v2` | 別ファイルのローカル評価を確認する |
 | `diagnostics.json` | `--diagnostics` | 検査範囲、集計、安全な理由コードを確認する |
 | `cbom.cdx-1.7.json`、`dependency-sbom.cdx-1.7.json` | `--cyclonedx-17` | CycloneDX 1.7を扱うツールへ、暗号資産とソフトウェアの棚卸しを別々に渡す |
 
@@ -287,15 +287,21 @@ HTMLには評価方針による参考判定を表示しません。\
 HTMLは検査状況、検出した箇所、確認する内容と対応案を読むための画面です。\
 評価を明示的に求めた場合の判定・理由は、評価JSON・Markdownで確認してください。
 
-`--inventory-json --policy-profile migration-review-v1` を明示すると、量子リスク・従来型の弱点・
-検出の確かさ・用途・対応候補の前提条件を分けた `scan.assessment.v1.json` を追加します。\
+
+v0.6の評価JSONはv2で、選択したKBの版を記録します。
+過去のv1観測は入力として使えますが、過去のassessment-v1スキーマは新しい出力には適用できません。
+レポートと一緒に`scan.knowledge.v1.json`を保存し、更新や再現には
+[KBの選択と再評価](KNOWLEDGE.ja.md)の手順を使ってください。
+
+`--inventory-json --policy-profile migration-review-v2` を明示すると、量子リスク・従来型の弱点・
+検出の確かさ・用途・対応候補の前提条件を分けた `scan.assessment.v2.json` を追加します。\
 既存レポートと棚卸しJSONは維持し、評価によって従来の重大度や終了コードは変えません。\
 この方針は移行検討用で、規制適合や実稼働の安全性を保証するものではありません。\
 期限も設けません。\
 検査不完全・情報不足は合格にせず、現在の棚卸しでは全体のPassを出しません。
 
 ```bash
-pqc-scan scan . --inventory-json --policy-profile migration-review-v1 --rules-dir ./rules
+pqc-scan scan . --inventory-json --policy-profile migration-review-v2 --rules-dir ./rules
 ```
 
 任意の `--assessment-context ./context.json` で、用途や実行環境の対応状況を指定できます。\
@@ -329,7 +335,7 @@ pqc-scan assess saved.inventory.v1.json --input-format inventory-v1 \
 Markdownの変換、確認用サーバー、
 `serve`の起動は不要です。\
 自動ではブラウザーを開きません。\
-`migration.assessment.md`と`migration.assessment.v1.json`も同時に出力します。\
+`migration.assessment.md`と`migration.assessment.v2.json`も同時に出力します。\
 入力形式と前提情報の作成方法は[保存済み入力のガイド](SAVED-EVIDENCE.ja.md)を参照してください。
 
 ブラウザーでの入力から保存までは、[画面付きの8ステップ](SCANNING.ja.md#web-migration-walkthrough)を参照してください。\

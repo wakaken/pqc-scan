@@ -11,14 +11,12 @@ type Variables<'a> = HashMap<(usize, bool, usize, String), Vec<Node<'a>>>;
 type Methods<'a> = HashMap<(usize, bool, String), Vec<Node<'a>>>;
 
 fn cipher_class(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
+    {
         ctx.knowledge_values(&format!(
             "source.ruby.class:{}",
             name.trim_start_matches("::")
         ))
         .is_some()
-    } else {
-        matches!(name, "OpenSSL::Cipher" | "::OpenSSL::Cipher")
     }
 }
 fn shadows_namespace(ctx: &Context<'_, '_>, name: &str) -> bool {
@@ -27,11 +25,9 @@ fn shadows_namespace(ctx: &Context<'_, '_>, name: &str) -> bool {
         .split("::")
         .next()
         .unwrap_or("");
-    if ctx.knowledge.is_some() {
+    {
         ctx.knowledge_values(&format!("source.ruby.namespace:{root}"))
             .is_some()
-    } else {
-        root == "OpenSSL"
     }
 }
 fn cipher_constructor(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
@@ -45,15 +41,13 @@ fn cipher_constructor(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
     if !cipher_class(ctx, class) {
         return false;
     }
-    if ctx.knowledge.is_some() {
+    {
         ctx.knowledge_values(&format!(
             "source.ruby.constructor:{}:{}",
             class.trim_start_matches("::"),
             ctx.source(method)
         ))
         .is_some()
-    } else {
-        ctx.source(method) == "new"
     }
 }
 
@@ -126,7 +120,7 @@ impl<'a> Resolver<'a, '_, '_> {
         self.remaining -= 1;
         if let Some(value) = literal(self.ctx.text, node) {
             // Interpolated Ruby strings are not literal algorithm selections.
-            let allowed = if self.ctx.knowledge.is_some() {
+            let allowed = {
                 self.ctx
                     .knowledge_values(&format!("source.recognized:{value}"))
                     .is_some_and(|values| {
@@ -134,22 +128,6 @@ impl<'a> Resolver<'a, '_, '_> {
                             .get("selector.ruby_cipher")
                             .is_some_and(|v| v == "true")
                     })
-            } else {
-                matches!(
-                    value,
-                    "aes-128-gcm"
-                        | "aes-192-gcm"
-                        | "aes-256-gcm"
-                        | "aes-128-cbc"
-                        | "aes-192-cbc"
-                        | "aes-256-cbc"
-                        | "AES-128-GCM"
-                        | "AES-192-GCM"
-                        | "AES-256-GCM"
-                        | "AES-128-CBC"
-                        | "AES-192-CBC"
-                        | "AES-256-CBC"
-                )
             };
             if allowed {
                 out.push(value.to_owned());

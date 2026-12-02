@@ -260,13 +260,10 @@ impl CertificateDetector {
                 mark_partial(&mut status);
             }
             // Preserve composite input for legacy/custom scopes only.
-            let legacy_signature = if info.signature_algorithm.starts_with("ML-DSA")
-                || info.signature_algorithm.starts_with("SLH-DSA")
-            {
-                &info.signature_oid
-            } else {
-                &info.signature_algorithm
-            };
+            let legacy_signature = knowledge.as_ref().map_or_else(
+                || info.signature_algorithm.clone(),
+                |kb| kb.legacy_signature_scope(&info.signature_oid, &info.signature_algorithm),
+            );
             let key_bits = info
                 .public_key
                 .key_bits
@@ -664,28 +661,11 @@ fn pem_label<'a>(line: &'a [u8], prefix: &[u8]) -> Option<&'a [u8]> {
     (!label.is_empty()).then_some(label)
 }
 
+#[cfg(test)]
 fn signature_name(oid: &str) -> String {
-    match oid {
-        "1.2.840.113549.1.1.5" => "sha1WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.11" => "sha256WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.12" => "sha384WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.13" => "sha512WithRSAEncryption".to_string(),
-        "1.2.840.10045.4.3.2" => "ecdsa-with-SHA256".to_string(),
-        "1.2.840.10045.4.3.3" => "ecdsa-with-SHA384".to_string(),
-        "1.2.840.10045.4.3.4" => "ecdsa-with-SHA512".to_string(),
-        "2.16.840.1.101.3.4.3.17" => "ML-DSA-44".to_string(),
-        "2.16.840.1.101.3.4.3.18" => "ML-DSA-65".to_string(),
-        "2.16.840.1.101.3.4.3.19" => "ML-DSA-87".to_string(),
-        value
-            if value
-                .strip_prefix("2.16.840.1.101.3.4.3.")
-                .and_then(|v| v.parse::<u8>().ok())
-                .is_some_and(|v| (20..=31).contains(&v)) =>
-        {
-            format!("SLH-DSA ({value})")
-        }
-        _ => oid.to_string(),
-    }
+    knowledge::DerKnowledge::new(pqc_scan_knowledge::bundled())
+        .name("signature", oid)
+        .unwrap_or_else(|| oid.into())
 }
 
 fn known_non_certificate_pem(label: &[u8]) -> bool {

@@ -110,7 +110,7 @@ impl<'a, 's> Context<'a, 's> {
     ) -> Self {
         let max_nodes = budget.max_ast_nodes;
         let mut result = Self {
-            knowledge: None,
+            knowledge: Some(pqc_scan_knowledge::bundled_shared()),
             knowledge_record_ids: Default::default(),
             budget,
             nodes: Vec::new(),

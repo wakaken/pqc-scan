@@ -136,7 +136,7 @@ struct ScanArgs {
     #[arg(long)]
     inventory_json: bool,
 
-    /// Explicit offline advisory policy; v2 uses the selected cryptographic KB.
+    /// Offline KB advisory policy. New assessments require migration-review-v2.
     #[arg(long, value_parser = ["migration-review-v1", "migration-review-v2"], requires = "inventory_json")]
     policy_profile: Option<String>,
 
@@ -371,9 +371,8 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
 ) -> Result<ExitStatus> {
     anyhow::ensure!(
-        (args.kb_dir.is_none() && knowledge.is_none())
-            || args.policy_profile.as_deref() != Some("migration-review-v1"),
-        "knowledge_assessment_requires_v2_profile"
+        args.policy_profile.as_deref() != Some("migration-review-v1"),
+        "migration-review-v1 output is retired; use --policy-profile migration-review-v2; v1 saved input reading remains supported"
     );
     let assessment_context = if let Some(path) = &args.assessment_context {
         let file = std::fs::File::open(path)
@@ -400,8 +399,6 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         rules.with_knowledge(std::sync::Arc::new(
             pqc_scan_knowledge::KnowledgeSnapshot::load(path)?,
         ))
-    } else if args.policy_profile.as_deref() == Some("migration-review-v2") {
-        rules.with_knowledge(pqc_scan_knowledge::bundled_shared())
     } else {
         rules
     };

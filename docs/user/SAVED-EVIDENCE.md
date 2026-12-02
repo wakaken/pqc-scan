@@ -10,6 +10,12 @@ In the browser, choose files and records on screen. For terminal use,
 **`pqc-scan assess` is the command that evaluates saved detection results**.
 Neither reassessment path rescans source or contacts endpoints.
 
+New evaluations use the fixed bundled KB unless a local package is explicitly
+selected. Output is `migration.assessment.v2.json`; v1 saved-input formats remain
+readable. Keep the exact KB and `scan.knowledge.v1.json` for replay. See
+[KB selection and replay](KNOWLEDGE.md). The older screenshots below show the
+workflow before this output-version change.
+
 | Workflow | Start here |
 |---|---|
 | Browser | Follow the [four illustrated steps](#browser-save) below. For an initial scan and purpose input, see [SCANNING](SCANNING.md#web-migration-walkthrough) |
@@ -164,7 +170,7 @@ matching context again.
 | `--input-format` | Explicitly choose `inventory-v1`, `tls-v1`, `ssh-offers-v1` or `ssh-kex-v1` |
 | `--context` | Optional. Without it, technical concerns remain, but business applicability, urgency and readiness may be unknown |
 | HTML | `migration.assessment.html`, using scan-report styles and language/Light/Dark controls |
-| Markdown/JSON | `migration.assessment.md` and `migration.assessment.v1.json`, separate from existing scan reports |
+| Markdown/JSON | `migration.assessment.md` and `migration.assessment.v2.json`, separate from existing scan reports |
 | `--lang` | `en` (default) or `ja` sets initial HTML and Markdown language. JSON, IDs, facts and decisions are unchanged |
 | `--report-label` | Sets the HTML display name only; does not change saved assessment JSON |
 

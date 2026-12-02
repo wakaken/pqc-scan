@@ -74,6 +74,7 @@ File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCAN
 - Provides checks for migration to post-quantum cryptography (PQC), tailored to the language and runtime.
 - Writes HTML/Markdown for investigation and JSON/SARIF for integration with other tools.
 - Lists cryptographic scan results and software dependencies separately.
+- Uses a fixed offline [cryptographic knowledge base](docs/user/KNOWLEDGE.md), with explicit local package selection and recorded editions.
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
 v0.5.0 includes 139 built-in rules. See the [v0.5.0 release notes](docs/releases/v0.5.0.md)

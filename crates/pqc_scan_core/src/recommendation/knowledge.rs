@@ -70,14 +70,7 @@ pub(crate) fn annotate(
                 .and_then(|record| kb.render_message(record, date))
             {
                 applied = true;
-                let Body::Message {
-                    action_id,
-                    fields,
-                    steps,
-                    references,
-                    ..
-                } = &message.body
-                else {
+                let Body::Message { action_id, .. } = &message.body else {
                     unreachable!()
                 };
                 trace.extend(used);
@@ -88,26 +81,9 @@ pub(crate) fn annotate(
                         }
                     }
                 }
-                let mut action = RecommendedAction {
-                    action_id: fields["output_id"].clone(),
-                    title: fields["title"].clone(),
-                    priority: fields["priority"].clone(),
-                    rationale: fields["rationale"].clone(),
-                    steps: steps.clone(),
-                    references: references.clone(),
-                    code_examples: vec![],
+                let Some(action) = crate::knowledge::action_from_message(&message) else {
+                    continue;
                 };
-                if let (Some(language), Some(before), Some(after)) = (
-                    fields.get("example.language"),
-                    fields.get("example.before"),
-                    fields.get("example.after"),
-                ) {
-                    action.code_examples.push(CodeExample {
-                        language: language.clone(),
-                        before: before.clone(),
-                        after: after.clone(),
-                    });
-                }
                 if !finding
                     .recommended_actions
                     .iter()
@@ -138,7 +114,7 @@ fn merge_flag(facts: &mut Premises, fact: &str, matched: bool) {
     facts.insert(fact.into(), (previous || matched).to_string());
 }
 
-fn matches_flag(values: &BTreeMap<String, String>, input: &str) -> bool {
+pub(super) fn matches_flag(values: &BTreeMap<String, String>, input: &str) -> bool {
     let (input, expected) = if values["case"] == "ascii_insensitive" {
         (
             std::borrow::Cow::Owned(input.to_ascii_lowercase()),

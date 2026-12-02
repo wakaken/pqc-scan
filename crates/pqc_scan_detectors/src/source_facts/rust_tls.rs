@@ -6,18 +6,10 @@ use super::{
 use tree_sitter::Node;
 const ID: &str = "API_RUST_OPENSSL_TLS";
 fn recognized(ctx: &Context<'_, '_>, path: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.rust.tls_type:{path}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.rust.tls_type:{path}"))
+            .is_some()
     }
-    matches!(
-        path,
-        "openssl::ssl::SslConnector"
-            | "openssl::ssl::SslAcceptor"
-            | "openssl::ssl::SslContext"
-            | "openssl::ssl::SslMethod"
-    )
 }
 fn imports(ctx: &mut Context<'_, '_>, node: Node<'_>, prefix: &str, scope: usize, depth: usize) {
     if depth > MAX_DEPTH {
@@ -135,23 +127,9 @@ pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
             continue;
         };
         let method = ctx.source(name);
-        let selected = if ctx.knowledge.is_some() {
+        let selected = {
             ctx.knowledge_values(&format!("source.rust.tls_method:{path}::{method}"))
                 .is_some()
-        } else {
-            match path.as_str() {
-                "openssl::ssl::SslConnector" => method == "builder",
-                "openssl::ssl::SslAcceptor" => matches!(
-                    method,
-                    "mozilla_intermediate"
-                        | "mozilla_modern"
-                        | "mozilla_intermediate_v5"
-                        | "mozilla_modern_v5"
-                ),
-                "openssl::ssl::SslContext" => method == "builder",
-                "openssl::ssl::SslMethod" => matches!(method, "tls" | "tls_client" | "tls_server"),
-                _ => false,
-            }
         };
         if selected {
             facts.push(

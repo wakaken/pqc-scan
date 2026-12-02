@@ -261,19 +261,15 @@ fn evidence_at(state: &State, id: u64, as_of: Option<&str>) -> Result<SavedEvide
         .join(id.to_string())
         .join("scan.inventory.v1.json");
     Ok(if let Some(kb) = &state.knowledge {
-        // Scope previews inherit the input's explicit collection instant. Do
-        // not use midnight or the wall clock, which can predate a live scan.
-        let collection = if as_of.is_none() {
-            Some(SavedEvidence::read(&path, InputFormat::InventoryV1)?.collection_as_of()?)
+        if let Some(as_of) = as_of {
+            SavedEvidence::read_with_knowledge(&path, InputFormat::InventoryV1, kb.clone(), as_of)?
         } else {
-            None
-        };
-        SavedEvidence::read_with_knowledge(
-            &path,
-            InputFormat::InventoryV1,
-            kb.clone(),
-            as_of.or(collection.as_deref()).unwrap(),
-        )?
+            SavedEvidence::read_with_knowledge_at_collection(
+                &path,
+                InputFormat::InventoryV1,
+                kb.clone(),
+            )?
+        }
     } else {
         SavedEvidence::read(&path, InputFormat::InventoryV1)?
     })
@@ -487,13 +483,10 @@ fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Val
         bail!("invalid filename");
     }
     if let Some(kb) = &state.knowledge {
-        let collection =
-            SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?.collection_as_of()?;
-        SavedEvidence::from_bytes_with_knowledge(
+        SavedEvidence::from_bytes_with_knowledge_at_collection(
             &bytes,
             InputFormat::InventoryV1,
             kb.clone(),
-            &collection,
         )?;
     } else {
         SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?;

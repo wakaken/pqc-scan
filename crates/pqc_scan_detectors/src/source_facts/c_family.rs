@@ -11,11 +11,14 @@ use values::{Role, Values};
 const API: &str = "C_FAMILY_CRYPTO_API";
 const PQC: &str = "C_FAMILY_PQC_API";
 const TLS: &str = "C_FAMILY_TLS_REFERENCE";
-fn rule_id(algorithm: Option<&str>) -> &'static str {
-    if algorithm.is_some_and(|a| a.starts_with("ML-") || a.starts_with("SLH-")) {
-        PQC
-    } else {
-        API
+fn rule_id(ctx: &Context<'_, '_>, algorithm: Option<&str>) -> &'static str {
+    match algorithm
+        .and_then(|name| ctx.knowledge_values(&format!("source.c.rule:{name}")))
+        .and_then(|values| values.get("rule"))
+        .map(String::as_str)
+    {
+        Some("C_FAMILY_PQC_API") => PQC,
+        _ => API,
     }
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -39,61 +42,8 @@ impl SelectorKind {
         }
     }
 }
-fn exact_algorithm(value: &str) -> Option<String> {
-    let value = match value {
-        "ED25519" => "Ed25519",
-        value => value,
-    };
-    if !(matches!(value, "RSA" | "DSA" | "DH" | "EC")
-        || matches!(value, "Ed25519" | "X25519")
-        || value.starts_with("ML-KEM-")
-        || value.starts_with("ML-DSA-")
-        || value.starts_with("SLH-DSA-")
-        || value.starts_with("Kyber")
-        || value.starts_with("Dilithium"))
-    {
-        return None;
-    }
-    pqc_scan_core::observation::AlgorithmSpec::source_api(value, &Default::default())
-        .map(|_| value.into())
-}
-fn selected_literal(value: &str, kind: SelectorKind) -> Option<String> {
-    if kind == SelectorKind::EvpId {
-        return None;
-    }
-    let mapped = if kind == SelectorKind::OqsSig && value.starts_with("SLH_DSA_PURE_") {
-        let (hash, set) = value.strip_prefix("SLH_DSA_PURE_")?.split_once('_')?;
-        if !matches!(hash, "SHA2" | "SHAKE")
-            || !matches!(set, "128S" | "128F" | "192S" | "192F" | "256S" | "256F")
-        {
-            return None;
-        }
-        format!("SLH-DSA-{hash}-{}", set.to_ascii_lowercase())
-    } else {
-        if kind == SelectorKind::OqsSig && value.starts_with("SLH-DSA-") {
-            return None;
-        }
-        value.into()
-    };
-    let algorithm = exact_algorithm(&mapped)?;
-    match kind {
-        SelectorKind::OqsKem
-            if !algorithm.starts_with("ML-KEM-") && !algorithm.starts_with("Kyber") =>
-        {
-            None
-        }
-        SelectorKind::OqsSig
-            if !algorithm.starts_with("ML-DSA-")
-                && !algorithm.starts_with("SLH-DSA-")
-                && !algorithm.starts_with("Dilithium") =>
-        {
-            None
-        }
-        _ => Some(algorithm),
-    }
-}
 fn low_level<'c>(ctx: &'c Context<'_, '_>, name: &str) -> Option<&'c str> {
-    if ctx.knowledge.is_some() {
+    {
         let key = format!("source.c.api:{name}");
         if ctx
             .knowledge_values(&key)?
@@ -102,154 +52,29 @@ fn low_level<'c>(ctx: &'c Context<'_, '_>, name: &str) -> Option<&'c str> {
         {
             return None;
         }
-        return ctx.knowledge_target(&key);
+        ctx.knowledge_target(&key)
     }
-    Some(match name {
-        "RSA_new"
-        | "RSA_generate_key_ex"
-        | "RSA_public_encrypt"
-        | "RSA_private_decrypt"
-        | "RSA_private_encrypt"
-        | "RSA_public_decrypt"
-        | "RSA_sign"
-        | "RSA_verify" => "RSA",
-        "DSA_new"
-        | "DSA_generate_key"
-        | "DSA_generate_parameters_ex"
-        | "DSA_sign"
-        | "DSA_verify" => "DSA",
-        "DH_new" | "DH_generate_key" | "DH_generate_parameters_ex" | "DH_compute_key" => "DH",
-        "EC_KEY_new" | "EC_KEY_new_by_curve_name" | "EC_KEY_generate_key" => "EC",
-        "ECDSA_sign" | "ECDSA_verify" => "EC",
-        "ECDH_compute_key" => "ECDH",
-        "wc_MakeRsaKey"
-        | "wc_RsaSSL_Sign"
-        | "wc_RsaSSL_Verify"
-        | "wc_RsaPublicEncrypt"
-        | "wc_RsaPrivateDecrypt" => "RSA",
-        "secp256k1_ecdsa_sign" | "secp256k1_ecdsa_verify" => "ECDSA",
-        _ => return None,
-    })
 }
 fn context_constructor(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some_and(|v| v.get("role").is_some_and(|v| v == "context_constructor"));
+    {
+        ctx.knowledge_values(&format!("source.c.api:{name}"))
+            .is_some_and(|v| v.get("role").is_some_and(|v| v == "context_constructor"))
     }
-    matches!(
-        name,
-        "EVP_PKEY_CTX_new_id"
-            | "EVP_PKEY_CTX_new_from_name"
-            | "EVP_PKEY_CTX_new"
-            | "EVP_PKEY_CTX_new_from_pkey"
-            | "EVP_PKEY_CTX_dup"
-    )
-}
-fn raw_key_constructor(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some_and(|v| v.get("role").is_some_and(|v| v == "raw_key_constructor"));
-    }
-    matches!(
-        name,
-        "EVP_PKEY_new_raw_private_key"
-            | "EVP_PKEY_new_raw_public_key"
-            | "EVP_PKEY_new_raw_private_key_ex"
-            | "EVP_PKEY_new_raw_public_key_ex"
-    )
-}
-fn context_operation(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some_and(|v| v.get("role").is_some_and(|v| v == "context_operation"));
-    }
-    matches!(
-        name,
-        "EVP_PKEY_keygen_init"
-            | "EVP_PKEY_keygen"
-            | "EVP_PKEY_generate"
-            | "EVP_PKEY_paramgen_init"
-            | "EVP_PKEY_paramgen"
-            | "EVP_PKEY_encapsulate_init"
-            | "EVP_PKEY_encapsulate"
-            | "EVP_PKEY_decapsulate_init"
-            | "EVP_PKEY_decapsulate"
-            | "EVP_PKEY_sign_init"
-            | "EVP_PKEY_sign"
-            | "EVP_PKEY_verify_init"
-            | "EVP_PKEY_verify"
-            | "EVP_PKEY_encrypt_init"
-            | "EVP_PKEY_encrypt"
-            | "EVP_PKEY_decrypt_init"
-            | "EVP_PKEY_decrypt"
-            | "EVP_PKEY_derive_init"
-            | "EVP_PKEY_derive"
-    )
-}
-fn digest_operation(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some_and(|v| v.get("role").is_some_and(|v| v == "digest_operation"));
-    }
-    matches!(
-        name,
-        "EVP_DigestSignInit"
-            | "EVP_DigestVerifyInit"
-            | "EVP_DigestSignInit_ex"
-            | "EVP_DigestVerifyInit_ex"
-    )
 }
 fn configuration(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some_and(|v| v.get("role").is_some_and(|v| v == "configuration"));
+    {
+        ctx.knowledge_values(&format!("source.c.api:{name}"))
+            .is_some_and(|v| v.get("role").is_some_and(|v| v == "configuration"))
     }
-    matches!(
-        name,
-        "OSSL_PROVIDER_load"
-            | "OSSL_PROVIDER_load_ex"
-            | "EVP_set_default_properties"
-            | "SSL_CTX_set1_groups_list"
-            | "SSL_set1_groups_list"
-    )
 }
 fn known(ctx: &Context<'_, '_>, name: &str) -> bool {
-    if ctx.knowledge.is_some() {
-        return ctx
-            .knowledge_values(&format!("source.c.api:{name}"))
-            .is_some();
+    {
+        ctx.knowledge_values(&format!("source.c.api:{name}"))
+            .is_some()
     }
-    low_level(ctx, name).is_some()
-        || context_constructor(ctx, name)
-        || raw_key_constructor(ctx, name)
-        || context_operation(ctx, name)
-        || digest_operation(ctx, name)
-        || configuration(ctx, name)
-        || matches!(
-            name,
-            "X509_verify_cert" | "Botan::PK_Signer" | "Botan::PK_Verifier"
-        )
-        || matches!(
-            name,
-            "OQS_KEM_new"
-                | "OQS_SIG_new"
-                | "OQS_KEM_keypair"
-                | "OQS_KEM_encaps"
-                | "OQS_KEM_decaps"
-                | "OQS_SIG_keypair"
-                | "OQS_SIG_sign"
-                | "OQS_SIG_verify"
-                | "oqs::KeyEncapsulation"
-                | "oqs::Signature"
-        )
 }
 fn cpp_constructor_role(ctx: &Context<'_, '_>, name: &str) -> Option<Role> {
-    if ctx.knowledge.is_some() {
+    {
         ctx.knowledge_values(&format!(
             "source.c.constructor:{}",
             name.trim_start_matches("::")
@@ -257,29 +82,17 @@ fn cpp_constructor_role(ctx: &Context<'_, '_>, name: &str) -> Option<Role> {
         .and_then(|v| v.get("role"))
         .and_then(|v| Role::from_knowledge(v))
         .filter(|r| matches!(r, Role::CppKem | Role::CppSig))
-    } else {
-        match name {
-            "oqs::KeyEncapsulation" => Some(Role::CppKem),
-            "oqs::Signature" => Some(Role::CppSig),
-            _ => None,
-        }
     }
 }
 fn cpp_operation_allowed(ctx: &Context<'_, '_>, role: Role, method: &str) -> bool {
-    if ctx.knowledge.is_some() {
+    {
         let role = match role {
             Role::CppKem => "kem",
             Role::CppSig => "signature",
             _ => return false,
         };
-        return ctx
-            .knowledge_values(&format!("source.cpp.operation:{role}:{method}"))
-            .is_some();
-    }
-    match role {
-        Role::CppKem => matches!(method, "generate_keypair" | "encap_secret" | "decap_secret"),
-        Role::CppSig => matches!(method, "generate_keypair" | "sign" | "verify"),
-        _ => false,
+        ctx.knowledge_values(&format!("source.cpp.operation:{role}:{method}"))
+            .is_some()
     }
 }
 fn cpp_crypto_operation(ctx: &Context<'_, '_>, method: &str) -> bool {
@@ -632,32 +445,10 @@ pub(super) fn inspect(
         if node.kind() == "preproc_include" {
             if let Some(path) = node.child_by_field_name("path") {
                 let raw = ctx.bounded_source(path);
-                let label = if ctx.knowledge.is_some() {
+                let label = {
                     ctx.knowledge_values(&format!("source.c.include:{raw}"))
                         .and_then(|v| v.get("label"))
                         .map(String::as_str)
-                } else if matches!(
-                    raw,
-                    "<openssl/evp.h>"
-                        | "<openssl/rsa.h>"
-                        | "<openssl/dsa.h>"
-                        | "<openssl/dh.h>"
-                        | "<openssl/ec.h>"
-                        | "<openssl/ssl.h>"
-                        | "<openssl/provider.h>"
-                        | "<oqs/oqs.h>"
-                        | "<oqs_cpp.hpp>"
-                        | "\"oqs_cpp.hpp\""
-                ) {
-                    Some(if raw.contains("oqs_cpp") {
-                        "C/C++ liboqs-cpp include reference"
-                    } else if raw.contains("oqs/oqs") {
-                        "C/C++ liboqs include reference"
-                    } else {
-                        "C/C++ OpenSSL include reference"
-                    })
-                } else {
-                    None
                 };
                 if let Some(label) = label {
                     let before = facts.hits.get(TLS).map_or(0, Vec::len);
@@ -671,11 +462,7 @@ pub(super) fn inspect(
                     );
                     if let Some(hit) = facts.hits.get_mut(TLS).and_then(|h| h.get_mut(before)) {
                         hit.safe_preview = Some(label.into());
-                        hit.source_library = if ctx.knowledge.is_none() {
-                            pqc_scan_core::observation::SourceLibraryReference::from_label(label)
-                        } else {
-                            None
-                        };
+                        hit.source_library = None;
                     }
                 }
             }
@@ -692,7 +479,7 @@ pub(super) fn inspect(
                         facts,
                         rules,
                         call,
-                        rule_id(algorithm),
+                        rule_id(ctx, algorithm),
                         algorithm,
                         "cpp_unambiguous_nested_initializer_reference",
                     );
@@ -724,7 +511,7 @@ pub(super) fn inspect(
                             if conditional(*node) {
                                 facts.mark_partial(PartialCause::ConditionalSource);
                             }
-                            let id = rule_id(algorithm.as_deref());
+                            let id = rule_id(ctx, algorithm.as_deref());
                             if rules.get(id).is_some_and(|r| builtin(r, rules)) {
                                 let start = if i == 0 {
                                     ty.start_byte()
@@ -763,7 +550,7 @@ pub(super) fn inspect(
                     facts,
                     rules,
                     *node,
-                    rule_id(algorithm),
+                    rule_id(ctx, algorithm),
                     algorithm,
                     "qualified_cpp_new_reference_pointer_flow_unresolved",
                 );
@@ -785,7 +572,7 @@ pub(super) fn inspect(
                             facts,
                             rules,
                             *node,
-                            rule_id(Some(&key.algorithm)),
+                            rule_id(ctx, Some(&key.algorithm)),
                             Some(&key.algorithm),
                             "bounded_cpp_receiver",
                         );
@@ -852,24 +639,11 @@ pub(super) fn inspect(
                 .and_then(|n| values.literal(*n, node.start_byte(), 0))
                 .and_then(|v| {
                     use pqc_scan_core::observation::SourceConfigurationReference as C;
-                    if let Some(kb) = ctx.knowledge.as_deref() {
-                        let kind = ctx
-                            .knowledge_values(&format!("source.c.api:{name}"))?
-                            .get("configuration_kind")?;
-                        C::from_knowledge(
-                            kind,
-                            &v,
-                            kb,
-                            ctx.language,
-                            &mut facts.knowledge_record_ids,
-                        )
-                    } else if name.starts_with("OSSL_PROVIDER_") {
-                        C::provider(&v)
-                    } else if name == "EVP_set_default_properties" {
-                        C::property(&v)
-                    } else {
-                        C::tls_groups(&v)
-                    }
+                    let kb = ctx.knowledge.as_deref()?;
+                    let kind = ctx
+                        .knowledge_values(&format!("source.c.api:{name}"))?
+                        .get("configuration_kind")?;
+                    C::from_knowledge(kind, &v, kb, ctx.language, &mut facts.knowledge_record_ids)
                 });
             if reference.is_none() {
                 facts.mark_partial(PartialCause::OtherSourceUncertainty);
@@ -882,16 +656,9 @@ pub(super) fn inspect(
             }
             continue;
         }
-        let constructor = if ctx.knowledge.is_some() {
+        let constructor = {
             ctx.knowledge_values(&format!("source.c.constructor:{name}"))
                 .is_some()
-        } else {
-            context_constructor(ctx, name)
-                || raw_key_constructor(ctx, name)
-                || matches!(
-                    name,
-                    "OQS_KEM_new" | "OQS_SIG_new" | "oqs::KeyEncapsulation" | "oqs::Signature"
-                )
         };
         if constructor {
             let key = values.constructor(*node, 0);
@@ -903,18 +670,14 @@ pub(super) fn inspect(
                 facts,
                 rules,
                 *node,
-                rule_id(algorithm),
+                rule_id(ctx, algorithm),
                 algorithm,
                 "explicit_algorithm_or_unresolved_selector",
             );
             continue;
         }
-        let operation = if ctx.knowledge.is_some() {
-            ctx.knowledge_values(&format!("source.c.operation:{name}"))
-        } else {
-            None
-        };
-        let (key_node, role) = if ctx.knowledge.is_some() {
+        let operation = { ctx.knowledge_values(&format!("source.c.operation:{name}")) };
+        let (key_node, role) = {
             let Some(fields) = operation else {
                 continue;
             };
@@ -925,55 +688,33 @@ pub(super) fn inspect(
                 continue;
             };
             (arguments.get(index).copied(), role)
-        } else if digest_operation(ctx, name) {
-            (
-                arguments
-                    .get(if name.ends_with("_ex") { 5 } else { 4 })
-                    .copied(),
-                Role::Key,
-            )
-        } else if context_operation(ctx, name) {
-            (arguments.first().copied(), Role::Context)
-        } else {
-            (
-                arguments.first().copied(),
-                if name.starts_with("OQS_KEM_") {
-                    Role::OqsKem
-                } else {
-                    Role::OqsSig
-                },
-            )
         };
         let mut key = key_node
             .and_then(|n| values.key(n, node.start_byte(), 0))
             .filter(|k| k.role == role);
         if let Some(key) = &mut key {
-            if ctx.knowledge.is_some() {
+            {
                 if let Some(target) = ctx.knowledge_target(&format!(
                     "source.c.operation_target:{name}:{}",
                     key.algorithm
                 )) {
                     key.algorithm = target.into();
                 }
-            } else if name.starts_with("EVP_PKEY_derive") && key.algorithm == "EC" {
-                key.algorithm = "ECDH".into();
             }
         }
         if key.is_none() {
             facts.mark_partial(PartialCause::UnresolvedCryptoBinding);
         }
         let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
-        let unknown_pqc = if ctx.knowledge.is_some() {
+        let unknown_pqc = {
             operation
                 .and_then(|fields| fields.get("unknown_rule"))
                 .is_some_and(|v| v == "pqc")
-        } else {
-            name.starts_with("OQS_")
         };
         let id = if unknown_pqc && algorithm.is_none() {
             PQC
         } else {
-            rule_id(algorithm)
+            rule_id(ctx, algorithm)
         };
         emit(
             facts,

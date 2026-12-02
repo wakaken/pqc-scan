@@ -3,8 +3,8 @@
 This directory contains the single authored KB package. The initial seed is
 still under construction: all current records are draft candidates. Structural
 validation does not admit facts, and the publication gate must reject this seed.
-Default consumer migration, independent admission and release verification remain
-open in [task088](../tasks/088/task.yaml).
+Default consumer migration is in progress; independent admission and release
+verification remain open in [task088](../tasks/088/task.yaml).
 
 ## Package boundaries
 
@@ -75,6 +75,14 @@ Typed equality, inequality, numeric/version ranges and record dates have bounded
 semantics. Missing premises remain unknown, including inequality; missing is not
 evidence for a negative claim. Numeric declarations, unresolved constraints and
 missing hints are distinct and do not establish installed runtime support.
+
+Dated standardization status is separate from a version-scoped API description.
+Coverage intervals follow the cited edition, not an invented earliest algorithm
+publication date. When a source prints only a publication month, a conservative
+interval starts on the first UTC day after that month. An unknown transition day
+can leave an explicit historical gap; the status in that gap is unknown. FIPS
+final status is not applied before its published effective day. A missing status
+does not erase separately known component/risk facts or attest approval for use.
 
 Finding advice uses explicit structured anchors, order, typed conditions and an
 admitted action message. Terminal rules cannot overlap at the same order; unknown

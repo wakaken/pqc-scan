@@ -1,4 +1,4 @@
-//! Admitted display records captured with the rules that actually matched.
+//! Admitted display records tied to captured rules or exact caller-owned copy.
 use pqc_scan_knowledge::{Body, KnowledgeSnapshot, Record};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -13,6 +13,96 @@ pub struct KnowledgePresentation {
 }
 
 impl KnowledgePresentation {
+    /// Display-only bridge for callers holding a legacy result without matcher
+    /// provenance. Translate only exact admitted copy; never grant analysis.
+    pub fn from_result_with_knowledge(
+        result: &crate::ScanResult,
+        snapshot: Arc<KnowledgeSnapshot>,
+    ) -> Self {
+        let date = &snapshot.manifest().reference_date;
+        let mut rule_actions: BTreeMap<String, Option<String>> = BTreeMap::new();
+        let mut action_variants: BTreeMap<String, Option<String>> = BTreeMap::new();
+        let mut by_rule: BTreeMap<&str, Vec<&crate::Finding>> = BTreeMap::new();
+        for finding in &result.findings {
+            by_rule.entry(&finding.rule_id).or_default().push(finding);
+        }
+        for record in snapshot
+            .records()
+            .filter(|r| snapshot.verified_at(&r.id, date).is_some())
+        {
+            if let Body::Detection {
+                rule: Some(rule),
+                message_ref: Some(message),
+                ..
+            } = &record.body
+            {
+                let Some(findings) = by_rule.get(rule.id.as_str()) else {
+                    continue;
+                };
+                let Some((message, _)) = snapshot
+                    .verified_at(message, date)
+                    .and_then(|r| snapshot.render_message(r, date))
+                else {
+                    continue;
+                };
+                let Body::Message {
+                    action_id,
+                    language,
+                    fields,
+                    ..
+                } = &message.body
+                else {
+                    continue;
+                };
+                if language != "en"
+                    || !findings.iter().all(|finding| {
+                        fields.get("description") == Some(&finding.description)
+                            && fields.get("migration_hint") == Some(&finding.migration_hint)
+                    })
+                {
+                    continue;
+                }
+                let selected = rule_actions
+                    .entry(rule.id.clone())
+                    .or_insert_with(|| Some(action_id.clone()));
+                if selected.as_deref() != Some(action_id) {
+                    *selected = None;
+                }
+            }
+            let Body::Message {
+                action_id,
+                language,
+                ..
+            } = &record.body
+            else {
+                continue;
+            };
+            if language != "en" {
+                continue;
+            }
+            let Some((message, _)) = snapshot.render_message(record, date) else {
+                continue;
+            };
+            let Some(action) = action_from_message(&message) else {
+                continue;
+            };
+            let key = serde_json::to_string(&action).expect("serializable public action");
+            let selected = action_variants
+                .entry(key)
+                .or_insert_with(|| Some(action_id.clone()));
+            if selected.as_deref() != Some(action_id) {
+                *selected = None;
+            }
+        }
+        Self {
+            snapshot,
+            rule_actions: rule_actions
+                .into_iter()
+                .filter_map(|(id, action)| action.map(|a| (id, a)))
+                .collect(),
+            action_variants,
+        }
+    }
     pub(crate) fn capture(
         rules: &pqc_scan_rules::RuleSet,
         findings: &[crate::Finding],
@@ -112,7 +202,48 @@ impl KnowledgePresentation {
         match self.action_variants.get(&key) {
             Some(Some(identity)) => self.message(identity, language),
             Some(None) => None,
-            None => self.message(&action.action_id, language),
+            None => {
+                let english = self.message(&action.action_id, "en")?;
+                (action_from_message(&english)
+                    .and_then(|value| serde_json::to_string(&value).ok())
+                    .as_ref()
+                    == Some(&key))
+                .then(|| self.message(&action.action_id, language))
+                .flatten()
+            }
         }
     }
+}
+
+pub(crate) fn action_from_message(record: &Record) -> Option<crate::RecommendedAction> {
+    let Body::Message {
+        fields,
+        steps,
+        references,
+        ..
+    } = &record.body
+    else {
+        return None;
+    };
+    let mut action = crate::RecommendedAction {
+        action_id: fields.get("output_id")?.clone(),
+        title: fields.get("title")?.clone(),
+        priority: fields.get("priority")?.clone(),
+        rationale: fields.get("rationale")?.clone(),
+        steps: steps.clone(),
+        references: references.clone(),
+        code_examples: vec![],
+    };
+    if let (Some(language), Some(before), Some(after)) = (
+        fields.get("example.language"),
+        fields.get("example.before"),
+        fields.get("example.after"),
+    ) {
+        action.code_examples.push(crate::CodeExample {
+            language: language.clone(),
+            before: before.clone(),
+            after: after.clone(),
+        });
+    }
+    Some(action)
 }

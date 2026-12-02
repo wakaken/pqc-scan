@@ -40,11 +40,10 @@ fn text(
     lang: ReportLanguage,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
 ) -> Finding {
-    let Some(knowledge) = knowledge else {
-        return legacy_text(finding, lang);
-    };
     let mut display = finding.clone();
-    if let Some(record) = knowledge.rule_message(&finding.rule_id, label(lang, "en", "ja")) {
+    if let Some(record) =
+        knowledge.and_then(|kb| kb.rule_message(&finding.rule_id, label(lang, "en", "ja")))
+    {
         if let pqc_scan_knowledge::Body::Message { fields, .. } = &record.body {
             if let Some(value) = fields.get("description") {
                 display.description.clone_from(value);
@@ -57,29 +56,6 @@ fn text(
         display.description = format!("日本語の説明が未登録です。原文：{}", display.description);
         display.migration_hint =
             format!("ルール作成者の確認事項（原文）：{}", display.migration_hint);
-    }
-    display_reference(finding, &mut display, lang);
-    display
-}
-
-fn legacy_text(finding: &Finding, lang: ReportLanguage) -> Finding {
-    let mut display = if lang == ReportLanguage::Ja {
-        japanese::localize_finding(finding)
-    } else {
-        finding.clone()
-    };
-    if lang == ReportLanguage::En && finding.rule_id == "CERT_EXPIRY_2026_OR_BEFORE" {
-        display.description = "Parsed certificate expiry is at or before 2026.".into();
-        display.migration_hint = "This finding identifies certificates expiring before January 1, 2027 UTC. To determine whether a certificate was expired at scan time, check its expiry date and the CERT_EXPIRED findings.".into();
-    }
-    if lang == ReportLanguage::En && protocol_rule(&finding.rule_id) {
-        display.migration_hint = "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.".into();
-    }
-    if matches!(
-        finding.rule_id.as_str(),
-        "TLS_VERSION_1_0" | "TLS_VERSION_1_1" | "TS_TLS_LEGACY_VERSION_LITERAL"
-    ) {
-        display.migration_hint = format!("{} {}", label(lang, "First distinguish constants, comments and test references from effective configuration.", "まず定数・コメント・テストの参照と有効な設定を区別してください。"), display.migration_hint);
     }
     display_reference(finding, &mut display, lang);
     display
@@ -244,7 +220,14 @@ pub(crate) fn html_report_with_context(
     lang: ReportLanguage,
     context: Option<&crate::inspection::HumanContext<'_>>,
 ) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
-    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
+    let captured = context.and_then(|c| c.document.knowledge_presentation());
+    let default_presentation = captured.is_none().then(|| {
+        pqc_scan_core::knowledge::KnowledgePresentation::from_result_with_knowledge(
+            result,
+            pqc_scan_knowledge::bundled_shared(),
+        )
+    });
+    let knowledge = captured.or(default_presentation.as_ref());
     let guide_path = path.with_extension("rules.html");
     let guide_url = crate::presentation::filename_url(&guide_path);
     let report_url = crate::presentation::filename_url(path);
@@ -269,7 +252,14 @@ fn html_view(
     context: Option<&crate::inspection::HumanContext<'_>>,
     guide_url: &str,
 ) -> Result<String> {
-    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
+    let captured = context.and_then(|c| c.document.knowledge_presentation());
+    let default_presentation = captured.is_none().then(|| {
+        pqc_scan_core::knowledge::KnowledgePresentation::from_result_with_knowledge(
+            result,
+            pqc_scan_knowledge::bundled_shared(),
+        )
+    });
+    let knowledge = captured.or(default_presentation.as_ref());
     let raw = result;
     let view = crate::deduplicated::project(raw);
     let result = &view.result;
@@ -712,7 +702,14 @@ pub(crate) fn markdown_report_with_context(
     lang: ReportLanguage,
     context: Option<&crate::inspection::HumanContext<'_>>,
 ) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
-    let knowledge = context.and_then(|c| c.document.knowledge_presentation());
+    let captured = context.and_then(|c| c.document.knowledge_presentation());
+    let default_presentation = captured.is_none().then(|| {
+        pqc_scan_core::knowledge::KnowledgePresentation::from_result_with_knowledge(
+            result,
+            pqc_scan_knowledge::bundled_shared(),
+        )
+    });
+    let knowledge = captured.or(default_presentation.as_ref());
     let view = crate::deduplicated::project(result);
     let result = &view.result;
     let groups = groups(result);

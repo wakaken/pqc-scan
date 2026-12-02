@@ -129,6 +129,236 @@ fn evidence(kb: Arc<KnowledgeSnapshot>) -> SavedEvidence {
 }
 
 #[test]
+fn legacy_result_display_requires_exact_copy_and_rejects_ambiguous_action_variants() {
+    use pqc_scan_core::knowledge::KnowledgePresentation;
+    let mut rows = records();
+    for (id, language, description) in [
+        ("action:copy-rule-en", "en", "Exact English copy"),
+        ("action:copy-rule-ja", "ja", "照合済みの日本語表示"),
+    ] {
+        rows.push(record(id, json!({"kind":"message","action_id":"copy.rule","language":language,"fields":{"description":description,"migration_hint":"Exact review scope"},"steps":[],"references":[]})));
+    }
+    let mut rule = binding("det:copy-rule", "regex.v1", "COPY_RULE", None, json!({}));
+    rule["body"]["channel"] = json!("source_api");
+    rule["body"]["rule"] =
+        json!({"id":"COPY_RULE","kind":"regex","scope":"source","pattern":"copy"});
+    rule["body"]["message_ref"] = json!("action:copy-rule-en");
+    rows.push(rule);
+    let english_fields = json!({"output_id":"copy.action","title":"Review this exact claim","rationale":"Exact scope","priority":"planned"});
+    for (id, language, fields) in [
+        ("action:copy-advice-en", "en", english_fields.clone()),
+        (
+            "action:copy-advice-ja",
+            "ja",
+            json!({"output_id":"copy.action","title":"確認済みの案内","rationale":"適用範囲","priority":"planned"}),
+        ),
+    ] {
+        rows.push(record(id, json!({"kind":"message","action_id":"copy.action","language":language,"fields":fields,"steps":[],"references":[]})));
+    }
+    let action: pqc_scan_core::RecommendedAction = serde_json::from_value(json!({"action_id":"copy.action","title":"Review this exact claim","rationale":"Exact scope","priority":"planned"})).unwrap();
+    let finding: pqc_scan_core::Finding = serde_json::from_value(json!({"finding_id":"copy-finding","rule_id":"COPY_RULE","category":"test","severity":"info","risk":"quantum-uncertain","confidence":0.5,"description":"Exact English copy","migration_hint":"Exact review scope","location":{"file":"test.txt","line":1,"column":1},"evidence":{"type":"regex_match","match":"copy","snippet_preview":"copy","metadata":{}},"recommended_actions":[action]})).unwrap();
+    let mut result = pqc_scan_core::ScanResult {
+        generated_at: AS_OF.parse().unwrap(),
+        findings: vec![finding],
+        cbom: vec![],
+        dependency_sbom: vec![],
+        summary: Default::default(),
+    };
+    let kb = snapshot(rows.clone());
+    let display = KnowledgePresentation::from_result_with_knowledge(&result, kb.clone());
+    assert!(display.rule_message("COPY_RULE", "ja").is_some());
+    assert!(display.action_message(&action, "ja").is_some());
+    let mut custom = action.clone();
+    custom.title = "Custom author scope must survive".into();
+    assert!(display.action_message(&custom, "ja").is_none());
+    result.findings[0].description = "Custom author copy".into();
+    let custom_display = KnowledgePresentation::from_result_with_knowledge(&result, kb);
+    assert!(custom_display.rule_message("COPY_RULE", "ja").is_none());
+    let mut duplicate = rows
+        .iter()
+        .find(|r| r["id"] == "action:copy-advice-en")
+        .unwrap()
+        .clone();
+    duplicate["id"] = json!("action:copy-advice-alternative");
+    duplicate["body"]["action_id"] = json!("copy.other-meaning");
+    rows.push(duplicate);
+    let ambiguous = KnowledgePresentation::from_result_with_knowledge(&result, snapshot(rows));
+    assert!(ambiguous.action_message(&action, "ja").is_none());
+}
+
+#[test]
+fn default_wrappers_read_v1_replay_explicit_dates_and_emit_truthful_v2() {
+    let mut input = fixture::inventory("UnregisteredDefaultFamily");
+    input["future_extension"] = json!("PRIVATE_REPROJECTION_BYTES_088");
+    let bytes = serde_json::to_vec(&input).unwrap();
+    let saved = SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1).unwrap();
+    assert!(!format!("{saved:?}").contains("PRIVATE_REPROJECTION_BYTES_088"));
+    assert_eq!(
+        saved.knowledge().unwrap().sha256,
+        pqc_scan_knowledge::bundled().digest()
+    );
+    // A time before the fixed KB reference date is an explicit replay, not an
+    // implicit evaluation at the current clock or at the bundled reference date.
+    for date in ["2026-11-17T00:00:00Z", "2026-12-03T00:00:00Z"] {
+        let report = migration::evaluate(&saved, None, date).unwrap();
+        report.validate_for(&saved, None).unwrap();
+        let json = serde_json::to_value(&report).unwrap();
+        assert_eq!(json["version"], 2);
+        assert_eq!(json["as_of"], date);
+        assert_eq!(json["input"]["sha256"], pqc_scan_knowledge::sha256(&bytes));
+        assert_eq!(
+            report.targets()[0].technical.algorithm.identifier,
+            "unknown"
+        );
+    }
+    assert!(migration::evaluate(&saved, None, "2026-11-16T23:59:59Z").is_err());
+    let legacy = migration::VersionSelection {
+        catalog_id: migration::CATALOG_ID,
+        catalog_version: migration::CATALOG_VERSION,
+        ..Default::default()
+    };
+    assert!(matches!(
+        migration::evaluate_with_versions(&saved, None, AS_OF, legacy),
+        Err(migration::Error::UnsupportedVersion)
+    ));
+}
+
+#[test]
+fn certificate_signature_role_is_conditional_data_and_never_supplied_by_asset_parameters() {
+    use pqc_scan_core::{assessment::Purpose, identity::native_id, inventory::NativeScan};
+    let mut rows = records();
+    rows.push(algorithm("alg:fixture-future", "FutureAmbiguous"));
+    for (id, key) in [
+        ("det:future-name", "named:FutureAmbiguous"),
+        ("det:future-oid", "oid:1.3.6.1.4.1.55555.99"),
+    ] {
+        rows.push(binding(
+            id,
+            "identity.v1",
+            key,
+            Some("alg:fixture-future"),
+            json!({}),
+        ));
+    }
+    let mut input = fixture::inventory("FutureAmbiguous");
+    // Saved arbitrary parameters cannot manufacture an observed certificate role.
+    input["assets"][0]["attributes"]["parameters"] =
+        json!({"observed_role":"certificate_signature"});
+    let alg_id = input["assets"][0]["id"].clone();
+    let cert_id = native_id("asset", &["future-certificate"]);
+    input["assets"].as_array_mut().unwrap().push(json!({
+        "id":cert_id,"kind":"certificate","identity_basis":"public_certificate_der_sha256",
+        "attributes":{"certificate_sha256":"a".repeat(64),"not_before_unix":1700000000,"not_after_unix":1900000000},
+        "relations":[{"relationship":"signature_algorithm","target":alg_id}],
+        "uncertainty":["trust_and_signature_not_verified"]
+    }));
+    input["observations"][0]["asset_ids"] = json!([alg_id, cert_id]);
+    let native: NativeScan = serde_json::from_value(input.clone()).unwrap();
+    let a = snapshot(rows.clone());
+    let mut purpose = claim(
+        "claim:future-certificate-purpose",
+        "alg:fixture-future",
+        "purpose",
+        json!({"type":"text","value":"signature"}),
+    );
+    purpose["body"]["when"] =
+        json!([{"operator":"equal","field":"observed_role","value":"certificate_signature"}]);
+    rows.push(purpose);
+    let b = snapshot(rows.clone());
+    let evaluate = |kb: &KnowledgeSnapshot| {
+        pqc_scan_core::knowledge::evaluate_inventory_with_knowledge(&native, kb, "2026-12-02")
+            .unwrap()
+    };
+    let before = evaluate(&a);
+    let after = evaluate(&b);
+    let component = |results: &[pqc_scan_core::assessment::AssetAssessment]| {
+        results
+            .iter()
+            .find(|a| a.asset_id == cert_id)
+            .unwrap()
+            .algorithm
+            .components[0]
+            .assessment
+            .clone()
+    };
+    assert_eq!(component(&before).purpose, Purpose::Unknown);
+    assert_eq!(component(&after).purpose, Purpose::Signature);
+    assert_eq!(
+        before
+            .iter()
+            .find(|a| a.asset_id == alg_id)
+            .unwrap()
+            .algorithm
+            .purpose,
+        Purpose::Unknown
+    );
+    assert_eq!(
+        after
+            .iter()
+            .find(|a| a.asset_id == alg_id)
+            .unwrap()
+            .algorithm
+            .purpose,
+        Purpose::Unknown
+    );
+    assert_eq!(
+        serde_json::to_value(&before[0].observations).unwrap(),
+        serde_json::to_value(&after[0].observations).unwrap()
+    );
+    for kb in [a.clone(), b.clone()] {
+        let saved = SavedEvidence::from_bytes_with_knowledge(
+            &serde_json::to_vec(&input).unwrap(),
+            InputFormat::InventoryV1,
+            kb.clone(),
+            AS_OF,
+        )
+        .unwrap();
+        let target = saved
+            .targets()
+            .iter()
+            .find(|t| t.source_ref.role == "certificate.signature_algorithm")
+            .unwrap();
+        assert_eq!(
+            target.technical.algorithm.purpose,
+            if Arc::ptr_eq(&kb, &a) {
+                Purpose::Unknown
+            } else {
+                Purpose::Signature
+            }
+        );
+        let mut tls = fixture::tls();
+        tls["details"]["peer_certificates"][0]["signature_oid"] = json!("1.3.6.1.4.1.55555.99");
+        let saved = SavedEvidence::from_bytes_with_knowledge(
+            &serde_json::to_vec(&tls).unwrap(),
+            InputFormat::TlsV1,
+            kb.clone(),
+            AS_OF,
+        )
+        .unwrap();
+        let target = saved
+            .targets()
+            .iter()
+            .find(|t| t.source_ref.role == "certificate_signature")
+            .unwrap();
+        assert_eq!(
+            target.technical.algorithm.purpose,
+            if Arc::ptr_eq(&kb, &a) {
+                Purpose::Unknown
+            } else {
+                Purpose::Signature
+            }
+        );
+    }
+    rows.last_mut().unwrap()["body"]["value"]["value"] = json!("key_establishment");
+    let mismatch = evaluate(&snapshot(rows));
+    assert!(component(&mismatch)
+        .classical_concerns
+        .iter()
+        .any(|c| c == "certificate_signature_purpose_mismatch"));
+    assert!(!component(&mismatch).parameters_known);
+}
+
+#[test]
 fn support_claims_for_one_configuration_never_authorize_an_added_alternative() {
     let mut rows = records();
     for (id, name) in [
@@ -283,7 +513,10 @@ fn historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible
     assert!(rb.knowledge_record_ids().contains("migration:fixture"));
     assert_ne!(ra.decisions()[0].id, rb.decisions()[0].id);
     assert!(rb.validate_for(&a, Some(&c)).is_err());
-    assert!(migration::evaluate(&b, Some(&c), AS_OF).is_err());
+    assert_eq!(
+        serde_json::to_value(migration::evaluate(&b, Some(&c), AS_OF).unwrap()).unwrap(),
+        serde_json::to_value(&rb).unwrap()
+    );
     assert!(migration::evaluate_with_knowledge(&b, Some(&c), "2026-12-03T00:00:00Z").is_err());
     let schema: Value = serde_json::from_str(include_str!(
         "../../../schemas/migration-assessment-v2.schema.json"
@@ -342,7 +575,7 @@ fn historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible
     assert_eq!(
         serde_json::to_value(migration::evaluate(&legacy, None, AS_OF).unwrap()).unwrap()
             ["version"],
-        1
+        2
     );
 }
 

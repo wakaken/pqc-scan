@@ -167,55 +167,16 @@ fn prerequisites(purpose: Purpose, c: &AssessmentContext) -> Vec<Prerequisite> {
         .collect()
 }
 pub fn candidates(a: &AlgorithmAssessment, c: &AssessmentContext) -> Vec<MigrationCandidate> {
-    if a.identifier == "unknown" {
-        return vec![];
-    }
-    let desired = c.input.use_case.purpose();
-    if desired != Purpose::Unknown && a.purpose != Purpose::Unknown && desired != a.purpose {
-        return vec![];
-    }
-    let purposes = if a.purpose == Purpose::Unknown {
-        if matches!(desired, Purpose::Signature | Purpose::KeyEstablishment) {
-            vec![desired]
-        } else if desired == Purpose::Unknown && a.quantum == QuantumExposure::Vulnerable {
-            vec![Purpose::KeyEstablishment, Purpose::Signature]
-        } else {
-            vec![]
-        }
-    } else {
-        vec![a.purpose]
-    };
-    purposes
-        .into_iter()
-        .filter_map(|purpose| {
-            let (id, source) = match purpose {
-                Purpose::KeyEstablishment => ("ML-KEM", "S203"),
-                Purpose::Signature => ("ML-DSA", "S204"),
-                Purpose::Hash => ("SHA-256", "S131A2"),
-                Purpose::Encryption => ("AES", "NIST-PQ-FAQ"),
-                Purpose::Unknown => return None,
-            };
-            Some(MigrationCandidate {
-                identifier: id.into(),
-                purpose,
-                status: "candidate_primitive_integration_unverified".into(),
-                parameter_selection: "explicit_parameter_selection_required".into(),
-                prerequisites: prerequisites(purpose, c),
-                validation_steps: vec![
-                    "confirm_actual_use_and_required_purpose".into(),
-                    "verify_exact_parameters_and_protocol_encoding".into(),
-                    "test_runtime_provider_peer_and_rollout".into(),
-                    "validate_implementation_and_interoperability_separately".into(),
-                ],
-                source_ids: if c.input.use_case == UseCase::Jwt && purpose == Purpose::Signature {
-                    vec![source.into(), "R8725".into(), "LOCAL026".into()]
-                } else {
-                    vec![source.into(), "LOCAL026".into()]
-                },
-            })
-        })
-        .collect()
+    let kb = pqc_scan_knowledge::bundled();
+    candidates_with_knowledge(
+        a,
+        c,
+        kb,
+        &kb.manifest().reference_date,
+        &mut std::collections::BTreeSet::new(),
+    )
 }
+
 fn record(decision: Decision, reasons: &[&str]) -> DecisionRecord {
     DecisionRecord {
         decision,
@@ -649,7 +610,9 @@ pub fn evaluate(
     context: &AssessmentContext,
     profile: &str,
 ) -> anyhow::Result<AssessmentReport> {
-    evaluate_using(native, context, profile, None, None)
+    let kb = pqc_scan_knowledge::bundled_shared();
+    let date = kb.manifest().reference_date.clone();
+    evaluate_with_knowledge(native, context, profile, kb, &date)
 }
 
 pub fn evaluate_with_knowledge(

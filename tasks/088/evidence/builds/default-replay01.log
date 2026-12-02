@@ -1,0 +1,13 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+error[E0609]: no field `content_sha256` on type `KnowledgeReference`
+   --> crates/pqc_scan_core/tests/knowledge_saved.rs:139:36
+    |
+139 |         saved.knowledge().unwrap().content_sha256,
+    |                                    ^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `data_version`, `sha256`, `reference_date`, `catalog_id`, `catalog_version`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `pqc_scan_core` (test "knowledge_saved") due to 1 previous error

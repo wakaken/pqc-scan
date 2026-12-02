@@ -167,13 +167,7 @@ impl Resolver<'_> {
         Some(file)
     }
     fn signer(&mut self, from: &Path, relative: &str, name: &str) -> Option<Option<String>> {
-        let file = self.discover(from, relative)?;
-        // Supported wrappers must directly import jsonwebtoken. This is only
-        // an exclusion preflight: a substring match never establishes a fact.
-        // Constants and module-initialization validation do not use this gate.
-        if self.knowledge.is_none() && !file.text.as_deref()?.contains("jsonwebtoken") {
-            return None;
-        }
+        self.discover(from, relative)?;
         match self.export(from, relative, name)? {
             Export::Signer(value) => Some(value),
             _ => None,
@@ -410,9 +404,6 @@ impl Resolver<'_> {
                         return None;
                     }
                     let algorithm = self.algorithm(&ctx, &file.path, &import_map, args[2]);
-                    if self.knowledge.is_none() && algorithm.is_none() {
-                        return None;
-                    }
                     result = Some(Export::Signer(algorithm));
                 }
             }
@@ -552,7 +543,7 @@ pub(super) fn inspect(
                         }
                     });
             if let Some(algorithm) = signer {
-                if ctx.knowledge.is_some() {
+                {
                     facts.sensitive_ranges.push(args.byte_range());
                 }
                 algorithm
@@ -563,7 +554,7 @@ pub(super) fn inspect(
             None
         };
         if let Some(name) = name {
-            if ctx.knowledge.is_some() {
+            {
                 facts.sensitive_ranges.push(args.byte_range());
             }
             // Literal same-file signing is already emitted by jwt::inspect.

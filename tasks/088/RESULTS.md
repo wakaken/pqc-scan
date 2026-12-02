@@ -3,8 +3,17 @@
 Status: in progress. This record does not claim v0.6 completion or release readiness.
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad`.
 Branch: `codex/v0.6-kb-roadmap` in the independent v06-kb worktree.
-The only committed checkpoint is `5dd51d67`; product changes remain uncommitted.
+Documentation checkpoint: `5dd51d67`. Product WIP checkpoint: `1c51996c573e00b44d52b99ccc52d21df1a40ed4`; subsequent temporal/role changes remain uncommitted.
 No other worktree's v0.6 material or skill is an implementation input.
+
+## Current development checkpoint (default-consumer migration)
+
+The current package contains3,135 draft records in87 declared files:175 identities,
+1,552 detections,374 assessments,254 capabilities,60 migration rows,132 advice
+recipes,380 messages and208 sources. No production record has been promoted.
+Default consumers now use bundled knowledge; the prior positive default-catalog
+regressions still need admitted data and final verification. Structural loading,
+controlled synthetic checks and compilation do not establish a usable released seed.
 
 ## Adopted human decision
 
@@ -1129,3 +1138,133 @@ not rewritten to satisfy formatting: their recorded hashes are authoritative.
 The scoped authored-source check excludes knowledge/upstream and raw task
 evidence, and exits0. This is a formatting disposition, not a validation waiver.
 The checkpoint remains WIP with every original unmet release criterion above.
+
+## First immutable product checkpoint and temporal status audit
+
+The first local product checkpoint is1c51996c573e00b44d52b99ccc52d21df1a40ed4
+(WIP, not release completion). The existing catalog-policy snapshot URI is now
+pinned to the exact captured file in that local Git commit. Its bytes/hash and
+draft status are unchanged; local-policy-pin01 explicitly asserts neither a
+remote fetch nor remote publication. The original worktree was not changed.
+
+The temporal audit found63 undated standardization claims. FIPS final states
+now start on the printed2024-08-13 effective/publication day. Other dated coverage
+uses the cited primary edition, with conservative next-month bounds where the
+publication day is absent. These are supported coverage intervals, not invented
+first-publication dates or operational approval. The first authoring guard
+stopped on FIPS205's colon in "Published:" before changing data; the corrected
+header checks are recorded in standardization-date-cross-check01.
+
+RFC10024 Section7.4 explicitly obsoletes groups25497 and25498. Both identities
+retain a pre-obsolescence draft interval, an unknown August2026 transition gap,
+and obsolete_pre_standard from2026-09-01. Two scoped history/obsolete rows were
+added. Final RFC-specified hybrid status likewise is not asserted before the
+RFC publication-month coverage bound. Identity/component facts are separate.
+The package now has3,094 draft records, including372 assessment rows; other
+counts above are unchanged.
+
+standardization-date-boundaries01 initially expected a direct quantum assertion
+on hybrid identities, but those identities derive quantum assessment from
+component records. The corrected test checks the actual component facts while
+the parent standardization status is unavailable. boundaries02 passes FIPS
+before/after, draft/unknown/obsolete and RFC boundaries against memory-only
+synthetic copies of the actual candidates. No source is promoted or written by
+that helper. Broader final-source checks and independent admission remain open.
+
+## Conditional certificate signature role (development)
+
+The shared inventory evaluator now reports the fixed observed certificate-signature
+role to its algorithm callback. The explicit KB bridge removes any role from
+arbitrary asset parameters and adds it only for that observed relation. Native
+and TLS saved-input KB projections use the same fixed premise. The old RSA/EC
+assignment remains confined to the legacy callback/path pending default migration;
+selected snapshots do not use it. Two draft conditional claims preserve the broad
+family role interpretation, citing RFC5280 field semantics and the baseline
+implementation separately. They do not validate a signature OID or signature.
+
+`certificate-role03.log` passes a synthetic future-family A/B test through public
+primitive inventory, saved Native v1 and saved TLS v1 APIs, plus nonsignature
+purpose mismatch. Arbitrary parameters do not create a signature role. Attempts01
+and02 are retained: the first passed a timestamp where the primitive Knowledge API
+requires a date; the second omitted required certificate validity times in the
+saved-input fixture. Both fixture mistakes were corrected without weakening readers.
+The earlier `standardization-date-all03.log` passed all 41 KB tests. Neither check
+is final-source completion evidence or production knowledge admission.
+
+## Bundled consumer migration and retained input contracts
+
+Unversioned primitive assessment, normalization, public configuration and advice
+entry points now use the fixed bundled snapshot. Loaded rule sets capture it
+unless explicitly replaced. Default CLI scans, saved reassessments and web
+sessions capture KB selection; explicit invalid packages do not fall back.
+The current implementation rejects explicitly retired v1 evaluation profiles
+and catalogs, while retaining v1 observation input formats and truthful v2
+assessment envelopes. Existing public Rust function signatures remain.
+
+Default saved-input wrappers retain format-bounded bytes in a private buffer
+whose Debug exposes only byte count, enabling replay at an explicit requested
+date with the same snapshot. Explicit KB/date readers remain date-bound. Web
+collection previews now use their selected KB directly, avoiding a bundled-KB
+semantic preflight merely to obtain collection time. The decision-table model
+remains1.0.0; KB catalog and assessment policy editions are separate.
+
+Removed independently authored legacy algorithm/alias/parameter/threshold tables
+from core assessment, normalization and public source configuration; removed
+Rust recommendation prose and its language module. Data now supplies RuntimeProfile
+reference classifiers with the actual captured snapshot. AST fallback tables
+were removed across C/C++, C#, JS/TS, PHP, Python, Ruby and Rust; compiled default
+YAML handler binding copies are gone. The one-time AST migration tool skipped
+files its pinned grammar could not fully parse; remaining branches there were
+handled manually. It is development evidence, not runtime code. Existing parsing,
+scoping, assignment/write barriers and privacy checks remain required.
+
+Public DER entry points use bundled knowledge; old OID/key-size/signature-length
+tables are removed. The static-lifetime public curve-name field is populated from
+the immutable bundled curve record by default wrappers; selected-KB detector
+metadata uses its captured dynamic display data. C rule routing and certificate
+composite scope spelling are explicit local compatibility descriptors, with
+baseline implementation evidence separate from primary cryptographic citations.
+Frozen v1 collector wire consistency checks retain their original numeric TLS
+constraints independently of KB availability; they supply no evaluation facts.
+Historical TechnicalSource descriptors remain compatibility metadata for existing
+local policy/input source codes, rather than live algorithm classification.
+
+Legacy-result report writers now obtain admitted display copy from the bundled
+KB using exact English copy. Captured-scan writers retain their selected KB.
+Custom copy and ambiguous same-English/different-identity action variants do not
+borrow a translation by ID. The duplicate Japanese crypto/version tables and
+English TLS/calendar overrides were removed from report logic. The paired new
+KB guide and affected scan/report/saved-input docs describe v2 output migration
+and exact-package replay. Actual report quality/browser acceptance remains open.
+
+## Additional source intake and coverage correction
+
+Removing runtime lookup copies exposed two baseline suite IDs absent from the
+candidate KB:0xcca8 and0xcca9. Both were added as draft bindings. Eleven provider
+version/suite spellings were checked against retained official rustls0.23.46
+enums (Git blob817c933e5bb22fea1046a7f8c67523ba7eed0879; bytes verified) and the
+fixed IANA-TLS XML. TLS13_* aliases are explicitly collector spellings, separate
+from IANA names. See tls-collector-alias-cross-check01.json. No suite reference
+is treated as key exchange, authentication or negotiated support.
+
+## Current development evidence
+
+- default-consumers25-selected.log:29 fixed-executable data-update CLI cases and
+  12 saved-input/display tests, passed. The new tests cover conditional certificate
+  purposes, default v1-input/v2-output replay, raw-byte Debug redaction, custom
+  display copy and ambiguous action identity.
+- default-consumers25-knowledge.log:42 KB tests passed, including canonical C
+  routing/target consistency and temporal coverage boundaries.
+- default-consumers25-clippy.log:workspace/all-targets Clippy with warnings denied,
+  passed. Commands/exits are in default-consumers25.results.json and source/data
+  hashes in default-consumers25.source.json. These checks precede later user-doc
+  edits only; neither doc validation nor the final completion gates is inferred.
+- Earlier failed development attempts are retained. They include fixture shape/
+  date errors, a missing equality implementation in the first display bridge
+  attempt (corrected by comparing canonical serialized copy), lint cleanup and
+  compiler-detected missing fields during the label migration. No input validator
+  or publication gate was weakened to make them pass.
+
+Initial admission, full baseline dispositions, final generated default rules,
+source-backed OSS quality comparison, real admitted packaging, optional-feature
+checks, browser checks and both independent review stages remain unfinished.
