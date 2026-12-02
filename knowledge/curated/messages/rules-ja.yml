@@ -1,9 +1,9 @@
 [
   {
     "id": "action:rule-c-family-crypto-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -19,8 +19,8 @@
       "action_id": "rule.C_FAMILY_CRYPTO_API",
       "language": "ja",
       "fields": {
-        "description": "C/C++\u306e\u6697\u53f7API\u307e\u305f\u306f\u8a2d\u5b9a\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u65b9\u5f0f\u3001\u9375\u306e\u5f79\u5272\u3001\u30ea\u30f3\u30af\u3059\u308b\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3068\u30d3\u30eb\u30c9\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3084TLS\u30b0\u30eb\u30fc\u30d7\u306e\u6307\u5b9a\u3060\u3051\u3067\u306f\u3001\u5b9f\u884c\u6642\u306e\u6709\u52b9\u6027\u3084\u901a\u4fe1\u3067\u306e\u5408\u610f\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "C/C++の暗号APIまたは設定の参照が見つかりました。",
+        "migration_hint": "方式、鍵の役割、リンクするプロバイダーとビルド設定を確認してください。プロバイダーやTLSグループの指定だけでは、実行時の有効性や通信での合意を判断できません。"
       },
       "steps": [],
       "references": []
@@ -28,9 +28,9 @@
   },
   {
     "id": "action:rule-c-family-pqc-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -46,8 +46,8 @@
       "action_id": "rule.C_FAMILY_PQC_API",
       "language": "ja",
       "fields": {
-        "description": "C/C++\u306ePQC\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6a19\u6e96\u3068\u30c9\u30e9\u30d5\u30c8\u306e\u65b9\u5f0f\u540d\u30fb\u30d1\u30e9\u30e1\u30fc\u30bf\u30fc\u3001OQS\u3084OpenSSL\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u30d3\u30eb\u30c9\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u65b9\u5f0f\u306e\u6307\u5b9a\u3060\u3051\u3067\u3001\u6709\u52b9\u5316\u6e08\u307f\u30fb\u79fb\u884c\u5b8c\u4e86\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "C/C++のPQC方式の参照が見つかりました。",
+        "migration_hint": "標準とドラフトの方式名・パラメーター、OQSやOpenSSLのバージョンとビルド設定を確認してください。方式の指定だけで、有効化済み・移行完了とは判断できません。"
       },
       "steps": [],
       "references": []
@@ -55,9 +55,9 @@
   },
   {
     "id": "action:rule-c-family-tls-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -73,8 +73,8 @@
       "action_id": "rule.C_FAMILY_TLS_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "C/C++\u306e\u6697\u53f7\u30e9\u30a4\u30d6\u30e9\u30ea\u3092include\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "OpenSSL\u30fbliboqs\u30fbliboqs-cpp\u3092\u533a\u5225\u3057\u3001\u30ea\u30f3\u30af\u5148\u3084TLS\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002include\u3060\u3051\u3067\u306f\u3001\u5c0e\u5165\u6e08\u307f\u306e\u5b9f\u88c5\u3084\u65b9\u5f0f\u306e\u6709\u52b9\u6027\u3001\u901a\u4fe1\u3067\u306e\u5408\u610f\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "C/C++の暗号ライブラリをincludeする記述が見つかりました。",
+        "migration_hint": "OpenSSL・liboqs・liboqs-cppを区別し、リンク先やTLS設定を確認してください。includeだけでは、導入済みの実装や方式の有効性、通信での合意を判断できません。"
       },
       "steps": [],
       "references": []
@@ -82,9 +82,9 @@
   },
   {
     "id": "action:rule-cert-rsa-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -100,8 +100,8 @@
       "action_id": "rule.CERT_RSA_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306eRSA\u7cfb\u7f72\u540d\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8a8d\u8a3c\u5c40\u30fb\u691c\u8a3c\u5074\u30fb\u9375\u5f62\u5f0f\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3001\u6a19\u6e96\u5316\u3055\u308c\u305fPQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u5019\u88dc\u3092\u8a55\u4fa1\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書のRSA系署名方式が見つかりました。",
+        "migration_hint": "認証局・検証側・鍵形式の対応を確認し、標準化されたPQC署名への移行候補を評価してください。"
       },
       "steps": [],
       "references": []
@@ -109,9 +109,9 @@
   },
   {
     "id": "action:rule-cert-sha1-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -127,8 +127,8 @@
       "action_id": "rule.CERT_SHA1_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306eSHA-1\u7f72\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "SHA-256\u4ee5\u964d\u3092\u4f7f\u3046\u7f72\u540d\u65b9\u5f0f\u3067\u306e\u8a3c\u660e\u66f8\u66f4\u65b0\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書のSHA-1署名が見つかりました。",
+        "migration_hint": "SHA-256以降を使う署名方式での証明書更新を検討してください。"
       },
       "steps": [],
       "references": []
@@ -136,9 +136,9 @@
   },
   {
     "id": "action:rule-cert-rsa-1024-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -154,8 +154,8 @@
       "action_id": "rule.CERT_RSA_1024",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u516c\u958b\u9375\u306b1024\u30d3\u30c3\u30c8RSA\u304c\u4f7f\u308f\u308c\u3066\u3044\u307e\u3059\u3002",
-        "migration_hint": "\u5229\u7528\u4e2d\u304b\u78ba\u8a8d\u3057\u3001\u5f31\u3044\u9375\u306e\u66f4\u65b0\u3068\u7528\u9014\u306b\u5fdc\u3058\u305fPQC\u79fb\u884c\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u8a8d\u8a3c\u5c40\u3068\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3082\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の公開鍵に1024ビットRSAが使われています。",
+        "migration_hint": "利用中か確認し、弱い鍵の更新と用途に応じたPQC移行を計画してください。認証局と検証側の対応も確認してください。"
       },
       "steps": [],
       "references": []
@@ -163,9 +163,9 @@
   },
   {
     "id": "action:rule-cert-rsa-2048-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -181,8 +181,8 @@
       "action_id": "rule.CERT_RSA_2048",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u516c\u958b\u9375\u306b2048\u30d3\u30c3\u30c8RSA\u304c\u4f7f\u308f\u308c\u3066\u3044\u307e\u3059\u3002",
-        "migration_hint": "\u8a8d\u8a3c\u5c40\u3068\u691c\u8a3c\u5074\u304c\u5bfe\u5fdc\u3059\u308bPQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u5f93\u6765\u578b\u306e\u9375\u3092\u5927\u304d\u304f\u3059\u308b\u3060\u3051\u3067\u306f\u91cf\u5b50\u8106\u5f31\u6027\u306f\u89e3\u6d88\u3057\u307e\u305b\u3093\u3002"
+        "description": "証明書の公開鍵に2048ビットRSAが使われています。",
+        "migration_hint": "認証局と検証側が対応するPQC署名への移行を計画してください。従来型の鍵を大きくするだけでは量子脆弱性は解消しません。"
       },
       "steps": [],
       "references": []
@@ -190,9 +190,9 @@
   },
   {
     "id": "action:rule-cert-rsa-3072-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -208,8 +208,8 @@
       "action_id": "rule.CERT_RSA_3072",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u516c\u958b\u9375\u306b3072\u30d3\u30c3\u30c8RSA\u304c\u4f7f\u308f\u308c\u3066\u3044\u307e\u3059\u3002",
-        "migration_hint": "\u8a8d\u8a3c\u5c40\u3068\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3001\u6a19\u6e96\u5316\u3055\u308c\u305fPQC\u7f72\u540d\u306e\u4e92\u63db\u6027\u3092\u691c\u8a3c\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の公開鍵に3072ビットRSAが使われています。",
+        "migration_hint": "認証局と検証側の対応を確認し、標準化されたPQC署名の互換性を検証してください。"
       },
       "steps": [],
       "references": []
@@ -217,9 +217,9 @@
   },
   {
     "id": "action:rule-cert-ecdsa-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -235,8 +235,8 @@
       "action_id": "rule.CERT_ECDSA_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306eECDSA\u7f72\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "ML-DSA\u3084SLH-DSA\u306a\u3069\u306e\u4ee3\u66ff\u5019\u88dc\u3068\u3001\u8a8d\u8a3c\u5c40\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書のECDSA署名が見つかりました。",
+        "migration_hint": "ML-DSAやSLH-DSAなどの代替候補と、認証局・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -244,9 +244,9 @@
   },
   {
     "id": "action:rule-cert-dsa-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -262,8 +262,8 @@
       "action_id": "rule.CERT_DSA_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306bDSA\u304c\u4f7f\u308f\u308c\u3066\u3044\u307e\u3059\u3002",
-        "migration_hint": "DSA\u7f72\u540d\u306e\u7f6e\u304d\u63db\u3048\u3092\u8a08\u753b\u3057\u3001\u904e\u53bb\u306e\u7f72\u540d\u3092\u691c\u8a3c\u3059\u308b\u4e92\u63db\u6027\u3082\u5225\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の署名方式にDSAが使われています。",
+        "migration_hint": "DSA署名の置き換えを計画し、過去の署名を検証する互換性も別に確認してください。"
       },
       "steps": [],
       "references": []
@@ -271,9 +271,9 @@
   },
   {
     "id": "action:rule-cert-md5-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -289,8 +289,8 @@
       "action_id": "rule.CERT_MD5_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306eMD5\u7f72\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5bfe\u8c61\u306e\u8a3c\u660e\u66f8\u3092\u901f\u3084\u304b\u306b\u518d\u767a\u884c\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書のMD5署名が見つかりました。",
+        "migration_hint": "対象の証明書を速やかに再発行してください。"
       },
       "steps": [],
       "references": []
@@ -298,9 +298,9 @@
   },
   {
     "id": "action:rule-cert-p12-container-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -316,8 +316,8 @@
       "action_id": "rule.CERT_P12_CONTAINER",
       "language": "ja",
       "fields": {
-        "description": "PKCS#12\u30fbPFX\u5f62\u5f0f\u3092\u793a\u3059\u62e1\u5f35\u5b50\u306e\u30d5\u30a1\u30a4\u30eb\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u683c\u7d0d\u5185\u5bb9\u3084\u8a3c\u660e\u66f8\u306e\u5b58\u5728\u306f\u3001\u3053\u306e\u691c\u51fa\u3060\u3051\u3067\u306f\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "PKCS#12\u30fbPFX\u5f62\u5f0f\u306e\u5185\u5bb9\u304c\u3042\u308b\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u8a3c\u660e\u66f8\u304c\u542b\u307e\u308c\u308b\u5834\u5408\u306f\u6697\u53f7\u65b9\u5f0f\u3092\u8abf\u3079\u3001\u672a\u5bfe\u5fdc\u307e\u305f\u306f\u6697\u53f7\u5316\u3055\u308c\u305f\u5185\u5bb9\u306f\u672a\u78ba\u8a8d\u3068\u3057\u3066\u6271\u3063\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "PKCS#12・PFX形式を示す拡張子のファイルが見つかりました。格納内容や証明書の存在は、この検出だけでは確認できません。",
+        "migration_hint": "PKCS#12・PFX形式の内容があるか確認してください。証明書が含まれる場合は暗号方式を調べ、未対応または暗号化された内容は未確認として扱ってください。"
       },
       "steps": [],
       "references": []
@@ -325,9 +325,9 @@
   },
   {
     "id": "action:rule-cert-pem-container-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -343,8 +343,8 @@
       "action_id": "rule.CERT_PEM_CONTAINER",
       "language": "ja",
       "fields": {
-        "description": "PEM\u30fbDER\u306a\u3069\u306e\u5f62\u5f0f\u3092\u793a\u3059\u62e1\u5f35\u5b50\u306e\u30d5\u30a1\u30a4\u30eb\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u683c\u7d0d\u5185\u5bb9\u3084\u8a3c\u660e\u66f8\u306e\u5b58\u5728\u306f\u3001\u3053\u306e\u691c\u51fa\u3060\u3051\u3067\u306f\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u30d5\u30a1\u30a4\u30eb\u306e\u5185\u5bb9\u3068\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\u306e\u7a2e\u985e\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u8a3c\u660e\u66f8\u3092\u542b\u3080\u5834\u5408\u306f\u7f72\u540d\u65b9\u5f0f\u3068\u516c\u958b\u9375\u65b9\u5f0f\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u30d5\u30a1\u30a4\u30eb\u540d\u3060\u3051\u3067\u306f\u8a3c\u660e\u66f8\u306e\u5b58\u5728\u3092\u65ad\u5b9a\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "PEM・DERなどの形式を示す拡張子のファイルが見つかりました。格納内容や証明書の存在は、この検出だけでは確認できません。",
+        "migration_hint": "ファイルの内容とオブジェクトの種類を確認してください。証明書を含む場合は署名方式と公開鍵方式を調べてください。ファイル名だけでは証明書の存在を断定できません。"
       },
       "steps": [],
       "references": []
@@ -352,9 +352,9 @@
   },
   {
     "id": "action:rule-cert-expiry-2026-or-before-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -370,8 +370,8 @@
       "action_id": "rule.CERT_EXPIRY_2026_OR_BEFORE",
       "language": "ja",
       "fields": {
-        "description": "\u89e3\u6790\u3057\u305f\u8a3c\u660e\u66f8\u306e\u6709\u52b9\u671f\u9650\u304c2026\u5e74\u4ee5\u524d\u3067\u3059\u3002",
-        "migration_hint": "\u3053\u306e\u691c\u51fa\u306f\u3001\u6709\u52b9\u671f\u9650\u304c2027\u5e741\u67081\u65e5UTC\u3088\u308a\u524d\u306e\u8a3c\u660e\u66f8\u3092\u793a\u3057\u307e\u3059\u3002\u30b9\u30ad\u30e3\u30f3\u6642\u70b9\u3067\u671f\u9650\u5207\u308c\u304b\u3069\u3046\u304b\u306f\u3001\u8a3c\u660e\u66f8\u306e\u6709\u52b9\u671f\u9650\u3068\u300c\u5224\u5b9a\u6642\u523b\u3067\u8a3c\u660e\u66f8\u306e\u6709\u52b9\u671f\u9650\u304c\u5207\u308c\u3066\u3044\u307e\u3059\u300d\u306e\u691c\u51fa\u7d50\u679c\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "解析した証明書の有効期限が2026年以前です。",
+        "migration_hint": "この検出は、有効期限が2027年1月1日UTCより前の証明書を示します。スキャン時点で期限切れかどうかは、証明書の有効期限と「判定時刻で証明書の有効期限が切れています」の検出結果を確認してください。"
       },
       "steps": [],
       "references": []
@@ -379,9 +379,9 @@
   },
   {
     "id": "action:rule-cert-oid-rsa-pss-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -397,8 +397,8 @@
       "action_id": "rule.CERT_OID_RSA_PSS",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306eRSA\u7cfb\u7f72\u540d\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8a8d\u8a3c\u5c40\u30fb\u691c\u8a3c\u5074\u30fb\u9375\u5f62\u5f0f\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3001\u6a19\u6e96\u5316\u3055\u308c\u305fPQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u5019\u88dc\u3092\u8a55\u4fa1\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書のRSA系署名方式が見つかりました。",
+        "migration_hint": "認証局・検証側・鍵形式の対応を確認し、標準化されたPQC署名への移行候補を評価してください。"
       },
       "steps": [],
       "references": []
@@ -406,9 +406,9 @@
   },
   {
     "id": "action:rule-cert-expired-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -424,8 +424,8 @@
       "action_id": "rule.CERT_EXPIRED",
       "language": "ja",
       "fields": {
-        "description": "\u5224\u5b9a\u6642\u523b\u3067\u8a3c\u660e\u66f8\u306e\u6709\u52b9\u671f\u9650\u304c\u5207\u308c\u3066\u3044\u307e\u3059\u3002",
-        "migration_hint": "\u5229\u7528\u4e2d\u304b\u78ba\u8a8d\u3057\u3001\u5fc5\u8981\u306a\u3089\u8a8d\u8a3c\u5c40\u3068\u691c\u8a3c\u5074\u306e\u4e92\u63db\u6027\u3092\u78ba\u8a8d\u3057\u3066\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "判定時刻で証明書の有効期限が切れています。",
+        "migration_hint": "利用中か確認し、必要なら認証局と検証側の互換性を確認して更新してください。"
       },
       "steps": [],
       "references": []
@@ -433,9 +433,9 @@
   },
   {
     "id": "action:rule-cert-not-yet-valid-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -451,8 +451,8 @@
       "action_id": "rule.CERT_NOT_YET_VALID",
       "language": "ja",
       "fields": {
-        "description": "\u5224\u5b9a\u6642\u523b\u3067\u306f\u3001\u8a3c\u660e\u66f8\u306e\u6709\u52b9\u671f\u9593\u304c\u59cb\u307e\u3063\u3066\u3044\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u5229\u7528\u958b\u59cb\u306e\u4e88\u5b9a\u3068\u30b7\u30b9\u30c6\u30e0\u6642\u523b\u3092\u78ba\u8a8d\u3057\u3001\u5fc5\u8981\u306b\u5fdc\u3058\u3066\u73fe\u5728\u6709\u52b9\u306a\u8a3c\u660e\u66f8\u3092\u4f7f\u3063\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "判定時刻では、証明書の有効期間が始まっていません。",
+        "migration_hint": "利用開始の予定とシステム時刻を確認し、必要に応じて現在有効な証明書を使ってください。"
       },
       "steps": [],
       "references": []
@@ -460,9 +460,9 @@
   },
   {
     "id": "action:rule-api-rsa-keypair-generator-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -478,8 +478,8 @@
       "action_id": "rule.API_RSA_KEYPAIR_GENERATOR",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eRSA\u9375\u751f\u6210\u30fb\u9375\u51e6\u7406API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001ML-KEM\u3084ML-DSA\u306a\u3069\u3001\u76ee\u7684\u306b\u5408\u3063\u305fPQC\u5bfe\u5fdcAPI\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -487,9 +487,9 @@
   },
   {
     "id": "action:rule-api-signature-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -505,8 +505,8 @@
       "action_id": "rule.API_SIGNATURE_RSA",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eRSA\u7f72\u540dAPI\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "ML-DSA\u306a\u3069\u306ePQC\u7f72\u540d\u3092\u5019\u88dc\u306b\u3001\u9375\u5f62\u5f0f\u3068\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JavaのRSA署名APIの参照が見つかりました。",
+        "migration_hint": "ML-DSAなどのPQC署名を候補に、鍵形式と検証側の対応を確認してください。"
       },
       "steps": [],
       "references": []
@@ -514,9 +514,9 @@
   },
   {
     "id": "action:rule-api-cipher-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -532,8 +532,8 @@
       "action_id": "rule.API_CIPHER_RSA",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eRSA\u6697\u53f7\u5316API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u65e2\u5b58\u306ePQC\u3068\u306e\u8907\u5408\u69cb\u6210\u3084\u9375\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001\u5fc5\u8981\u306a\u5909\u66f4\u3068\u4e92\u63db\u6027\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JavaのRSA暗号化APIの参照が見つかりました。",
+        "migration_hint": "既存のPQCとの複合構成や鍵の用途を確認し、必要な変更と互換性を検討してください。"
       },
       "steps": [],
       "references": []
@@ -541,9 +541,9 @@
   },
   {
     "id": "action:rule-api-openssl-rsa-new-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -559,8 +559,8 @@
       "action_id": "rule.API_OPENSSL_RSA_NEW",
       "language": "ja",
       "fields": {
-        "description": "OpenSSL\u306e\u4f4e\u6c34\u6e96RSA API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6697\u53f7\u65b9\u5f0f\u306e\u5909\u66f4\u306b\u5099\u3048\u3001EVP\u306a\u3069\u306e\u9ad8\u6c34\u6e96API\u3092\u4f7f\u3046\u69cb\u6210\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "OpenSSLの低水準RSA APIの参照が見つかりました。",
+        "migration_hint": "暗号方式の変更に備え、EVPなどの高水準APIを使う構成を検討してください。"
       },
       "steps": [],
       "references": []
@@ -568,9 +568,9 @@
   },
   {
     "id": "action:rule-api-evp-pkey-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -586,8 +586,8 @@
       "action_id": "rule.API_EVP_PKEY_RSA",
       "language": "ja",
       "fields": {
-        "description": "RSA\u306b\u95a2\u4fc2\u3059\u308bEVP_PKEY\u306e\u8b58\u5225\u5b50\u306b\u4e00\u81f4\u3059\u308b\u6587\u5b57\u5217\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u9375\u306e\u8a2d\u5b9a\u5185\u5bb9\u306f\u3001\u3053\u306e\u4e00\u81f4\u3060\u3051\u3067\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u5b9f\u969b\u306e\u9375\u306e\u8a2d\u5b9a\u3084\u5229\u7528\u306b\u95a2\u4fc2\u3059\u308b\u8b58\u5225\u5b50\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u95a2\u4fc2\u3059\u308b\u5834\u5408\u306f\u3001PQC\u79fb\u884c\u306b\u5411\u3051\u305f\u9375\u306e\u7a2e\u985e\u306e\u5207\u66ff\u3048\u3068\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u306e\u5bfe\u5fdc\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSAに関係するEVP_PKEYの識別子に一致する文字列が見つかりました。鍵の設定内容は、この一致だけでは判断できません。",
+        "migration_hint": "実際の鍵の設定や利用に関係する識別子か確認してください。関係する場合は、PQC移行に向けた鍵の種類の切替えとプロバイダーの対応を検討してください。"
       },
       "steps": [],
       "references": []
@@ -613,8 +613,8 @@
       "action_id": "rule.API_GO_CRYPTO_RSA",
       "language": "ja",
       "fields": {
-        "description": "Go\u306ecrypto/rsa\u30d1\u30c3\u30b1\u30fc\u30b8\u306eimport\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "crypto/rsa\u306e\u5b9f\u969b\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001\u305d\u306e\u7528\u9014\u306b\u5408\u3046PQC\u79fb\u884c\u5019\u88dc\u3068\u30d7\u30ed\u30c8\u30b3\u30eb\u30fb\u4e92\u63db\u6027\u306e\u6761\u4ef6\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Goのcrypto/rsaパッケージのimportが見つかりました。",
+        "migration_hint": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
       },
       "steps": [],
       "references": []
@@ -622,9 +622,9 @@
   },
   {
     "id": "action:rule-api-node-crypto-sign-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -645,8 +645,8 @@
       "action_id": "rule.API_NODE_CRYPTO_SIGN_RSA",
       "language": "ja",
       "fields": {
-        "description": "Node.js\u306e\u7f72\u540dAPI\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u30c0\u30a4\u30b8\u30a7\u30b9\u30c8\u306e\u5225\u540d\u3060\u3051\u3067\u306f\u9375\u306e\u578b\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u30c0\u30a4\u30b8\u30a7\u30b9\u30c8\u306e\u6307\u5b9a\u3001\u5b9f\u969b\u306e\u9375\u306e\u578b\u3001\u64cd\u4f5c\u3092\u5225\u3005\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u65b9\u5f0f\u306e\u8a55\u4fa1\u306b\u306f\u8ffd\u8de1\u3067\u304d\u305f\u9375\u306e\u6839\u62e0\u3092\u4f7f\u3044\u3001\u7f72\u540d\u65b9\u5f0f\u540d\u306e\u5225\u540d\u3060\u3051\u3067RSA\u9375\u306e\u5229\u7528\u3092\u5224\u65ad\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002"
+        "description": "Node.jsの署名APIの参照が見つかりました。ダイジェストの別名だけでは鍵の型を判断できません。",
+        "migration_hint": "ダイジェストの指定、実際の鍵の型、操作を別々に確認してください。方式の評価には追跡できた鍵の根拠を使い、署名方式名の別名だけでRSA鍵の利用を判断しないでください。"
       },
       "steps": [],
       "references": []
@@ -654,9 +654,9 @@
   },
   {
     "id": "action:rule-api-py-rsa-module-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -672,8 +672,8 @@
       "action_id": "rule.API_PY_RSA_MODULE",
       "language": "ja",
       "fields": {
-        "description": "Python\u306eRSA\u95a2\u9023API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6697\u53f7\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u5b9f\u88c5\u3092\u78ba\u8a8d\u3057\u3001\u7f72\u540d\u30fb\u9375\u5171\u6709\u305d\u308c\u305e\u308c\u306ePQC\u79fb\u884c\u5019\u88dc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "PythonのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "暗号ライブラリのバージョンと実装を確認し、署名・鍵共有それぞれのPQC移行候補を調べてください。"
       },
       "steps": [],
       "references": []
@@ -681,9 +681,9 @@
   },
   {
     "id": "action:rule-api-jose-rsa-alg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -699,8 +699,8 @@
       "action_id": "rule.API_JOSE_RSA_ALG",
       "language": "ja",
       "fields": {
-        "description": "RSA\u7cfb\u306eJWT\u30fbJOSE\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u3092\u767a\u884c\u3059\u308b\u5074\u3068\u691c\u8a3c\u3059\u308b\u5074\u306e\u30e9\u30a4\u30d6\u30e9\u30ea\u3001\u9375\u5f62\u5f0f\u3001\u5bfe\u5fdc\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u624b\u9806\u3092\u6c7a\u3081\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSA系のJWT・JOSE方式識別子の参照が見つかりました。",
+        "migration_hint": "移行先を選ぶ前に、JOSEの方式識別子、鍵の符号化、JWT・JOSEライブラリと全検証側の対応を確認してください。PQCプリミティブの対応だけで互換性は確定しません。"
       },
       "steps": [],
       "references": []
@@ -708,9 +708,9 @@
   },
   {
     "id": "action:rule-api-bc-rsa-engine-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -726,8 +726,8 @@
       "action_id": "rule.API_BC_RSA_ENGINE",
       "language": "ja",
       "fields": {
-        "description": "BouncyCastle\u306eRSA\u51e6\u7406\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u4e2d\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3092\u78ba\u8a8d\u3057\u3001PQC\u5bfe\u5fdcAPI\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "BouncyCastleのRSA処理が見つかりました。",
+        "migration_hint": "利用中のバージョンとプロバイダーを確認し、PQC対応APIへの移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -735,9 +735,9 @@
   },
   {
     "id": "action:rule-dep-pycryptodome-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -753,8 +753,8 @@
       "action_id": "rule.DEP_PYCRYPTODOME",
       "language": "ja",
       "fields": {
-        "description": "pycryptodome\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "pycryptodomeへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -762,9 +762,9 @@
   },
   {
     "id": "action:rule-dep-pyca-cryptography-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -780,8 +780,8 @@
       "action_id": "rule.DEP_PYCA_CRYPTOGRAPHY",
       "language": "ja",
       "fields": {
-        "description": "Python cryptography\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Python cryptographyへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -789,9 +789,9 @@
   },
   {
     "id": "action:rule-dep-go-jose-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -807,8 +807,8 @@
       "action_id": "rule.DEP_GO_JOSE",
       "language": "ja",
       "fields": {
-        "description": "go-jose\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "go-joseへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -816,9 +816,9 @@
   },
   {
     "id": "action:rule-dep-java-bouncycastle-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -834,8 +834,8 @@
       "action_id": "rule.DEP_JAVA_BOUNCYCASTLE",
       "language": "ja",
       "fields": {
-        "description": "Java Bouncy Castle\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Java Bouncy Castleへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -843,9 +843,9 @@
   },
   {
     "id": "action:rule-dep-rust-openssl-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -861,8 +861,8 @@
       "action_id": "rule.DEP_RUST_OPENSSL",
       "language": "ja",
       "fields": {
-        "description": "Rust openssl\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "RustのTLS・暗号ライブラリへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -888,8 +888,8 @@
       "action_id": "rule.DEP_RUST_RSA_CRATE",
       "language": "ja",
       "fields": {
-        "description": "Rust\u306ersa\u307e\u305f\u306fjsonwebtoken\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Rustのrsaまたはjsonwebtokenへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -897,9 +897,9 @@
   },
   {
     "id": "action:rule-dep-ruby-openssl-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -915,8 +915,8 @@
       "action_id": "rule.DEP_RUBY_OPENSSL",
       "language": "ja",
       "fields": {
-        "description": "Ruby openssl\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Ruby opensslへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -942,8 +942,8 @@
       "action_id": "rule.DEP_RUBY_JWT",
       "language": "ja",
       "fields": {
-        "description": "Ruby jwt\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Ruby jwtへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -951,9 +951,9 @@
   },
   {
     "id": "action:rule-api-ruby-openssl-cipher-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -969,8 +969,8 @@
       "action_id": "rule.API_RUBY_OPENSSL_CIPHER",
       "language": "ja",
       "fields": {
-        "description": "Ruby\u306eOpenSSL\u6697\u53f7API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u65b9\u5f0f\u306e\u5019\u88dc\u3068\u5b9f\u969b\u306e\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u52d5\u7684\u306a\u4e0a\u66f8\u304d\u3084\u5b9f\u74b0\u5883\u3067\u306e\u5229\u7528\u306f\u3001\u3053\u306e\u53c2\u7167\u3060\u3051\u3067\u306f\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "RubyのOpenSSL暗号APIの参照が見つかりました。",
+        "migration_hint": "方式の候補と実際の設定を確認してください。動的な上書きや実環境での利用は、この参照だけでは確認できません。"
       },
       "steps": [],
       "references": []
@@ -978,9 +978,9 @@
   },
   {
     "id": "action:rule-api-rust-openssl-tls-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -996,8 +996,8 @@
       "action_id": "rule.API_RUST_OPENSSL_TLS",
       "language": "ja",
       "fields": {
-        "description": "Rust\u306eOpenSSL\u306b\u3088\u308bTLS\u69cb\u7bc9\u51e6\u7406\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6709\u52b9\u306aTLS\u8a2d\u5b9a\u3001\u9375\u5171\u6709\u65b9\u5f0f\u3001\u901a\u4fe1\u76f8\u624b\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u63a5\u7d9a\u6642\u306b\u9078\u3070\u308c\u308b\u65b9\u5f0f\u306f\u3001\u3053\u306e\u53c2\u7167\u3060\u3051\u3067\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "RustのOpenSSLによるTLS構築処理が見つかりました。",
+        "migration_hint": "有効なTLS設定、鍵共有方式、通信相手の対応を確認してください。接続時に選ばれる方式は、この参照だけでは判断できません。"
       },
       "steps": [],
       "references": []
@@ -1005,9 +1005,9 @@
   },
   {
     "id": "action:rule-csharp-crypto-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1023,8 +1023,8 @@
       "action_id": "rule.CSHARP_CRYPTO_API",
       "language": "ja",
       "fields": {
-        "description": "C#\u306e\u6697\u53f7API\u307e\u305f\u306f\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u578b\u3068\u7528\u9014\u3001\u9375\u3092\u751f\u6210\u3059\u308b\u5074\u3068\u5229\u7528\u3059\u308b\u5074\u306e\u5bfe\u5fdc\u3001OS\u3068\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30bd\u30fc\u30b9\u306e\u53c2\u7167\u3060\u3051\u3067\u306f\u5b9f\u884c\u6642\u306e\u6709\u52b9\u6027\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "C#の暗号APIまたはライブラリの参照が見つかりました。",
+        "migration_hint": "型と用途、鍵を生成する側と利用する側の対応、OSとプロバイダーを確認してください。ソースの参照だけでは実行時の有効性を判断できません。"
       },
       "steps": [],
       "references": []
@@ -1032,9 +1032,9 @@
   },
   {
     "id": "action:rule-csharp-pqc-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1050,8 +1050,8 @@
       "action_id": "rule.CSHARP_PQC_API",
       "language": "ja",
       "fields": {
-        "description": "C#\u306ePQC\u65b9\u5f0f\u307e\u305f\u306f\u8907\u5408\u65b9\u5f0f\u30fbHPKE\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6b63\u78ba\u306a\u65b9\u5f0f\u3068\u30d1\u30e9\u30e1\u30fc\u30bf\u30fc\u3001.NET\u3084Bouncy Castle\u306e\u5b9f\u88c5\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u8907\u5408\u65b9\u5f0f\u3084\u6c4e\u7528\u306eHPKE\u3092\u5358\u72ec\u306ePQC\u65b9\u5f0f\u3068\u540c\u4e00\u8996\u305b\u305a\u3001\u69cb\u6210\u3068\u5b9f\u884c\u74b0\u5883\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "C#のPQC方式または複合方式・HPKEの参照が見つかりました。",
+        "migration_hint": "正確な方式とパラメーター、.NETやBouncy Castleの実装とバージョンを確認してください。複合方式や汎用のHPKEを単独のPQC方式と同一視せず、構成と実行環境を確認してください。"
       },
       "steps": [],
       "references": []
@@ -1059,9 +1059,9 @@
   },
   {
     "id": "action:rule-csharp-crypto-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1077,8 +1077,8 @@
       "action_id": "rule.CSHARP_CRYPTO_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "C#\u306eTLS\u30e9\u30a4\u30d6\u30e9\u30ea\u307e\u305f\u306fOQS\u30e9\u30c3\u30d1\u30fc\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Bouncy Castle\u306eTLS\u3001\u5ec3\u6b62\u6e08\u307f\u306e\u516c\u5f0fdotnetOQS\u3001\u72ec\u7acb\u3057\u305fOpenForge\u3092\u533a\u5225\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u901a\u4fe1\u8a2d\u5b9a\u3084native\u30e9\u30a4\u30d6\u30e9\u30ea\u3001\u65b9\u5f0f\u306e\u6709\u52b9\u6027\u306f\u5225\u9014\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "C#のTLSライブラリまたはOQSラッパーの参照が見つかりました。",
+        "migration_hint": "TLSライブラリやラッパーのプロジェクトとパッケージを特定してください。評価日時点の保守状況、native依存、通信設定と選択した方式はそれぞれ確認してください。"
       },
       "steps": [],
       "references": []
@@ -1086,9 +1086,9 @@
   },
   {
     "id": "action:rule-jwt-rs256-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1104,8 +1104,8 @@
       "action_id": "rule.JWT_RS256",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306eRS256\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのRS256署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1113,9 +1113,9 @@
   },
   {
     "id": "action:rule-jwt-rs384-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1131,8 +1131,8 @@
       "action_id": "rule.JWT_RS384",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306eRS384\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのRS384署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1140,9 +1140,9 @@
   },
   {
     "id": "action:rule-jwt-rs512-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1158,8 +1158,8 @@
       "action_id": "rule.JWT_RS512",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306eRS512\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのRS512署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1167,9 +1167,9 @@
   },
   {
     "id": "action:rule-jwt-ps256-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1185,8 +1185,8 @@
       "action_id": "rule.JWT_PS256",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306ePS256\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのPS256署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1194,9 +1194,9 @@
   },
   {
     "id": "action:rule-jwt-ps384-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1212,8 +1212,8 @@
       "action_id": "rule.JWT_PS384",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306ePS384\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのPS384署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1221,9 +1221,9 @@
   },
   {
     "id": "action:rule-jwt-ps512-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1239,8 +1239,8 @@
       "action_id": "rule.JWT_PS512",
       "language": "ja",
       "fields": {
-        "description": "JWT\u30fbJOSE\u306ePS512\u7f72\u540d\u65b9\u5f0f\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u7f72\u540d\u51e6\u7406\u3067\u4f7f\u308f\u308c\u308b\u304b\u306f\u672a\u78ba\u8a8d\u3067\u3059\u3002",
-        "migration_hint": "\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u30c6\u30b9\u30c8\u306e\u3069\u306e\u8a18\u8ff0\u304b\u3092\u78ba\u8a8d\u3057\u3001JOSE\u5f62\u5f0f\u3068\u5229\u7528\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JWT・JOSEのPS512署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1248,9 +1248,9 @@
   },
   {
     "id": "action:rule-jwt-es256-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1266,8 +1266,8 @@
       "action_id": "rule.JWT_ES256",
       "language": "ja",
       "fields": {
-        "description": "ECDSA\u7cfb\u306eJWT\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "ECDSA\u304b\u3089PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u5019\u88dc\u3092\u8abf\u3079\u3001\u691c\u8a3c\u5074\u3068\u306e\u4e92\u63db\u6027\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ECDSA系のJWT署名方式の参照が見つかりました。",
+        "migration_hint": "ECDSAからPQC署名への移行候補を調べ、検証側との互換性を確認してください。"
       },
       "steps": [],
       "references": []
@@ -1275,9 +1275,9 @@
   },
   {
     "id": "action:rule-jwt-lib-jsonwebtoken-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1293,8 +1293,8 @@
       "action_id": "rule.JWT_LIB_JSONWEBTOKEN",
       "language": "ja",
       "fields": {
-        "description": "jsonwebtoken\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u3057\u3066\u3044\u308b\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u7f72\u540d\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u4e88\u5b9a\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "jsonwebtokenへの依存が見つかりました。",
+        "migration_hint": "利用しているバージョンと署名方式を確認し、PQC署名への対応予定を調べてください。"
       },
       "steps": [],
       "references": []
@@ -1302,9 +1302,9 @@
   },
   {
     "id": "action:rule-jwt-lib-jose-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1320,8 +1320,8 @@
       "action_id": "rule.JWT_LIB_JOSE",
       "language": "ja",
       "fields": {
-        "description": "JOSE\u30e9\u30a4\u30d6\u30e9\u30ea\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u3057\u3066\u3044\u308bJOSE\u5b9f\u88c5\u3067\u3001PQC\u7f72\u540d\u306e\u65b9\u5f0f\u540d\u3068\u9375\u5f62\u5f0f\u306b\u5bfe\u5fdc\u3057\u3066\u3044\u308b\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JOSEライブラリへの依存が見つかりました。",
+        "migration_hint": "利用しているJOSE実装で、PQC署名の方式名と鍵形式に対応しているか確認してください。"
       },
       "steps": [],
       "references": []
@@ -1329,9 +1329,9 @@
   },
   {
     "id": "action:rule-jwt-kid-header-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1347,8 +1347,8 @@
       "action_id": "rule.JWT_KID_HEADER",
       "language": "ja",
       "fields": {
-        "description": "kid\u3068\u3044\u3046\u30e1\u30f3\u30d0\u30fc\u540d\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u9375\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\u304bJWT\u30d8\u30c3\u30c0\u30fc\u304b\u306f\u3001\u3053\u306e\u4e00\u81f4\u3060\u3051\u3067\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u30e1\u30f3\u30d0\u30fc\u306e\u6240\u5c5e\u5148\u3068\u5b9f\u969b\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u7f72\u540d\u3084\u691c\u8a3c\u306e\u9375\u9078\u629e\u306b\u4f7f\u308f\u308c\u308b\u5834\u5408\u306f\u3001JOSE\u5f62\u5f0f\u3068\u691c\u8a3c\u5074\u30fb\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066PQC\u7528\u306e\u9375\u66f4\u65b0\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "kidというメンバー名の参照が見つかりました。鍵オブジェクトかJWTヘッダーかは、この一致だけでは判断できません。",
+        "migration_hint": "メンバーの所属先と実際の用途を確認してください。署名や検証の鍵選択に使われる場合は、JOSE形式と検証側・ライブラリの対応を確認してPQC用の鍵更新を計画してください。"
       },
       "steps": [],
       "references": []
@@ -1356,9 +1356,9 @@
   },
   {
     "id": "action:rule-jwk-rsa-key-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1374,8 +1374,8 @@
       "action_id": "rule.JWK_RSA_KEY",
       "language": "ja",
       "fields": {
-        "description": "RSA\u306eJWK\u9375\u3092\u793a\u3059\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "PQC\u7528\u306e\u9375\u5f62\u5f0f\u3068\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3001\u9375\u306e\u66f4\u65b0\u8a08\u753b\u3092\u7acb\u3066\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSAのJWK鍵を示す記述が見つかりました。",
+        "migration_hint": "PQC用の鍵形式と検証側の対応を確認し、鍵の更新計画を立ててください。"
       },
       "steps": [],
       "references": []
@@ -1383,9 +1383,9 @@
   },
   {
     "id": "action:rule-jwt-signing-method-rs-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1401,8 +1401,8 @@
       "action_id": "rule.JWT_SIGNING_METHOD_RS",
       "language": "ja",
       "fields": {
-        "description": "RSA\u7cfb\u306eJWT\u30fbJOSE\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u3092\u767a\u884c\u3059\u308b\u5074\u3068\u691c\u8a3c\u3059\u308b\u5074\u306e\u30e9\u30a4\u30d6\u30e9\u30ea\u3001\u9375\u5f62\u5f0f\u3001\u5bfe\u5fdc\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u624b\u9806\u3092\u6c7a\u3081\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSA系のJWT・JOSE署名方式の参照が見つかりました。",
+        "migration_hint": "署名を発行する側と検証する側のライブラリ、鍵形式、対応方式を確認し、PQC署名への移行手順を決めてください。"
       },
       "steps": [],
       "references": []
@@ -1410,9 +1410,9 @@
   },
   {
     "id": "action:rule-oidc-id-token-sigalg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1428,8 +1428,8 @@
       "action_id": "rule.OIDC_ID_TOKEN_SIGALG",
       "language": "ja",
       "fields": {
-        "description": "OIDC\u306eID\u30c8\u30fc\u30af\u30f3\u7f72\u540d\u65b9\u5f0f\u306e\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8a8d\u8a3c\u57fa\u76e4\u3068\u30af\u30e9\u30a4\u30a2\u30f3\u30c8\u304c\u5bfe\u5fdc\u3059\u308b\u7f72\u540d\u65b9\u5f0f\u3092\u8abf\u3079\u3001PQC\u3078\u306e\u79fb\u884c\u6642\u306b\u8a8d\u8a3c\u3092\u7d99\u7d9a\u3067\u304d\u308b\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "OIDCのIDトークン署名方式の設定が見つかりました。",
+        "migration_hint": "認証基盤とクライアントが対応する署名方式を調べ、PQCへの移行時に認証を継続できるか確認してください。"
       },
       "steps": [],
       "references": []
@@ -1437,9 +1437,9 @@
   },
   {
     "id": "action:rule-dep-php-crypto-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1455,8 +1455,8 @@
       "action_id": "rule.DEP_PHP_CRYPTO",
       "language": "ja",
       "fields": {
-        "description": "PHP\u306e\u6697\u53f7\u30e9\u30a4\u30d6\u30e9\u30ea\u3084\u62e1\u5f35\u6a5f\u80fd\u3078\u306e\u4f9d\u5b58\u5ba3\u8a00\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Composer\u306e\u5ba3\u8a00\u3001\u5b9f\u969b\u306b\u30ed\u30fc\u30c9\u3059\u308b\u62e1\u5f35\u6a5f\u80fd\u3001\u30cd\u30a4\u30c6\u30a3\u30d6\u30e9\u30a4\u30d6\u30e9\u30ea\u3092\u5225\u3005\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002platform\u306e\u30a8\u30df\u30e5\u30ec\u30fc\u30c8\u8a2d\u5b9a\u306f\u3001\u914d\u5099\u5148\u306e\u74b0\u5883\u3092\u793a\u3057\u307e\u305b\u3093\u3002"
+        "description": "PHPの暗号ライブラリや拡張機能への依存宣言が見つかりました。",
+        "migration_hint": "Composerの宣言、実際にロードする拡張機能、ネイティブライブラリを別々に確認してください。platformのエミュレート設定は、配備先の環境を示しません。"
       },
       "steps": [],
       "references": []
@@ -1464,9 +1464,9 @@
   },
   {
     "id": "action:rule-dep-nuget-crypto-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1482,8 +1482,8 @@
       "action_id": "rule.DEP_NUGET_CRYPTO",
       "language": "ja",
       "fields": {
-        "description": "NuGet\u306e\u6697\u53f7\u30d1\u30c3\u30b1\u30fc\u30b8\u306b\u95a2\u3059\u308b\u8a18\u9332\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6b63\u78ba\u306a\u30d1\u30c3\u30b1\u30fc\u30b8\u3001\u5bfe\u8c61\u30d5\u30ec\u30fc\u30e0\u30ef\u30fc\u30af\u3001\u5b9f\u884c\u74b0\u5883\u3001OS\u3068\u30cd\u30a4\u30c6\u30a3\u30d6\u30d0\u30c3\u30af\u30a8\u30f3\u30c9\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30ed\u30c3\u30af\u306e\u8a18\u9332\u306f\u3001\u5c0e\u5165\u6e08\u307f\u74b0\u5883\u3084TLS\u306e\u6709\u52b9\u5316\u3092\u793a\u3057\u307e\u305b\u3093\u3002"
+        "description": "NuGetの暗号パッケージに関する記録が見つかりました。",
+        "migration_hint": "正確なパッケージ、対象フレームワーク、実行環境、OSとネイティブバックエンドを確認してください。ロックの記録は、導入済み環境やTLSの有効化を示しません。"
       },
       "steps": [],
       "references": []
@@ -1491,9 +1491,9 @@
   },
   {
     "id": "action:rule-dep-native-crypto-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -1509,8 +1509,8 @@
       "action_id": "rule.DEP_NATIVE_CRYPTO",
       "language": "ja",
       "fields": {
-        "description": "C/C++\u306e\u6697\u53f7\u30e9\u30a4\u30d6\u30e9\u30ea\u3078\u306e\u4f9d\u5b58\u3084\u30d3\u30eb\u30c9\u8a2d\u5b9a\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u30cd\u30a4\u30c6\u30a3\u30d6\u30e9\u30a4\u30d6\u30e9\u30ea\u3001\u30d3\u30eb\u30c9\u8a2d\u5b9a\u3001\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002vcpkg\u30fbConan\u30fbCMake\u306e\u5ba3\u8a00\u3060\u3051\u3067\u306f\u3001\u5c0e\u5165\u6e08\u307f\u30fb\u65b9\u5f0f\u306e\u9078\u629e\u6e08\u307f\u30fbTLS\u306e\u5408\u610f\u6e08\u307f\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "C/C++の暗号ライブラリへの依存やビルド設定の参照が見つかりました。",
+        "migration_hint": "ネイティブライブラリ、ビルド設定、プロバイダーを確認してください。vcpkg・Conan・CMakeの宣言だけでは、導入済み・方式の選択済み・TLSの合意済みとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -1546,8 +1546,8 @@
       "action_id": "rule.K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "Ingress\u306essl-protocols\u5f62\u5f0f\u306e\u30a2\u30ce\u30c6\u30fc\u30b7\u30e7\u30f3\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4f7f\u7528\u3059\u308b\u30b3\u30f3\u30c8\u30ed\u30fc\u30e9\u30fc\u304c\u3053\u306e\u30a2\u30ce\u30c6\u30fc\u30b7\u30e7\u30f3\u3092\u8a8d\u8b58\u3059\u308b\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002ingress-nginx\u3067\u306fssl-protocols\u306fConfigMap\u306e\u8a2d\u5b9a\u3068\u3057\u3066\u8a18\u8f09\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "Ingressのssl-protocols形式のアノテーションにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "使用するコントローラーがこのアノテーションを認識するか確認してください。ingress-nginxではssl-protocolsはConfigMapの設定として記載されています。実際に有効なプロトコルを調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1584,8 +1584,8 @@
       "action_id": "rule.K8S_INGRESS_RSA_CIPHERS",
       "language": "ja",
       "fields": {
-        "description": "Ingress\u306essl-ciphers\u30a2\u30ce\u30c6\u30fc\u30b7\u30e7\u30f3\u306bRSA\u307e\u305f\u306f\u65e7\u6765\u306e\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4e00\u81f4\u3057\u305f\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u304c\u5b9f\u969b\u306b\u6709\u52b9\u304b\u3001RSA\u304c\u8a8d\u8a3c\u3068\u9375\u5171\u6709\u306e\u3069\u3061\u3089\u3092\u62c5\u3046\u304b\u78ba\u8a8d\u3057\u3001\u5f79\u5272\u3054\u3068\u306b\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Ingressのssl-ciphersアノテーションにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -1616,8 +1616,8 @@
       "action_id": "rule.K8S_GATEWAYAPI_TLSV1",
       "language": "ja",
       "fields": {
-        "description": "minVersion\u30d5\u30a3\u30fc\u30eb\u30c9\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u5bfe\u8c61\u306e\u8a2d\u5b9a\u4ed5\u69d8\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "minVersionフィールドにTLSv1.0・1.1への参照が見つかりました。対象の設定仕様を確認してください。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1654,8 +1654,8 @@
       "action_id": "rule.NGINX_SSL_PROTOCOLS_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "ssl_protocols\u30c7\u30a3\u30ec\u30af\u30c6\u30a3\u30d6\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1692,8 +1692,8 @@
       "action_id": "rule.NGINX_SSL_CIPHERS_RSA",
       "language": "ja",
       "fields": {
-        "description": "ssl_ciphers\u30c7\u30a3\u30ec\u30af\u30c6\u30a3\u30d6\u306bRSA\u307e\u305f\u306f\u65e7\u6765\u306e\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4e00\u81f4\u3057\u305f\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u304c\u5b9f\u969b\u306b\u6709\u52b9\u304b\u3001RSA\u304c\u8a8d\u8a3c\u3068\u9375\u5171\u6709\u306e\u3069\u3061\u3089\u3092\u62c5\u3046\u304b\u78ba\u8a8d\u3057\u3001\u5f79\u5272\u3054\u3068\u306b\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ssl_ciphersディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -1729,8 +1729,8 @@
       "action_id": "rule.NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
       "language": "ja",
       "fields": {
-        "description": "ssl_prefer_server_ciphers off\u306e\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u3068\u9078\u629e\u65b9\u91dd\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u3053\u306e\u512a\u5148\u8a2d\u5b9a\u3060\u3051\u3067\u306f\u6697\u53f7\u306e\u5b89\u5168\u6027\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "ssl_prefer_server_ciphers offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
       },
       "steps": [],
       "references": []
@@ -1766,8 +1766,8 @@
       "action_id": "rule.NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "proxy_ssl_protocols\u30c7\u30a3\u30ec\u30af\u30c6\u30a3\u30d6\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "proxy_ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1804,8 +1804,8 @@
       "action_id": "rule.HTTPD_SSLPROTOCOL_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "SSLProtocol\u30c7\u30a3\u30ec\u30af\u30c6\u30a3\u30d6\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "SSLProtocolディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1842,8 +1842,8 @@
       "action_id": "rule.HTTPD_SSLCIPHERSUITE_RSA",
       "language": "ja",
       "fields": {
-        "description": "SSLCipherSuite\u30c7\u30a3\u30ec\u30af\u30c6\u30a3\u30d6\u306bRSA\u307e\u305f\u306f\u65e7\u6765\u306e\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4e00\u81f4\u3057\u305f\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u304c\u5b9f\u969b\u306b\u6709\u52b9\u304b\u3001RSA\u304c\u8a8d\u8a3c\u3068\u9375\u5171\u6709\u306e\u3069\u3061\u3089\u3092\u62c5\u3046\u304b\u78ba\u8a8d\u3057\u3001\u5f79\u5272\u3054\u3068\u306b\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SSLCipherSuiteディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -1879,8 +1879,8 @@
       "action_id": "rule.HTTPD_SSLHONORCIPHERORDER_OFF",
       "language": "ja",
       "fields": {
-        "description": "SSLHonorCipherOrder off\u306e\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u3068\u9078\u629e\u65b9\u91dd\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u3053\u306e\u512a\u5148\u8a2d\u5b9a\u3060\u3051\u3067\u306f\u6697\u53f7\u306e\u5b89\u5168\u6027\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "SSLHonorCipherOrder offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
       },
       "steps": [],
       "references": []
@@ -1916,8 +1916,8 @@
       "action_id": "rule.ENVOY_TLS_MIN_VERSION_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "tls_minimum_protocol_version\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "tls_minimum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1954,8 +1954,8 @@
       "action_id": "rule.ENVOY_TLS_MAX_VERSION_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "tls_maximum_protocol_version\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "tls_maximum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -1992,8 +1992,8 @@
       "action_id": "rule.ENVOY_CIPHER_SUITES_RSA",
       "language": "ja",
       "fields": {
-        "description": "cipher_suites\u8a2d\u5b9a\u306bRSA\u307e\u305f\u306f\u65e7\u6765\u306e\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4e00\u81f4\u3057\u305f\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u304c\u5b9f\u969b\u306b\u6709\u52b9\u304b\u3001RSA\u304c\u8a8d\u8a3c\u3068\u9375\u5171\u6709\u306e\u3069\u3061\u3089\u3092\u62c5\u3046\u304b\u78ba\u8a8d\u3057\u3001\u5f79\u5272\u3054\u3068\u306b\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "cipher_suites設定にRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -2029,8 +2029,8 @@
       "action_id": "rule.ENVOY_SIGNATURE_ALGORITHMS_RSA",
       "language": "ja",
       "fields": {
-        "description": "signature_algorithms\u8a2d\u5b9a\u306bRSA\u7f72\u540d\u306e\u540d\u524d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u30ea\u30b9\u30c8\u3092\u5909\u66f4\u3059\u308b\u524d\u306b\u3001\u8a8d\u8a3c\u30fb\u7f72\u540d\u306e\u4e92\u63db\u6027\u3092\u9375\u5171\u6709\u30b0\u30eb\u30fc\u30d7\u3068\u306f\u5206\u3051\u3066\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "signature_algorithms設定にRSA署名の名前が見つかりました。",
+        "migration_hint": "署名リストを変更する前に、認証・署名の互換性を鍵共有グループとは分けて確認してください。"
       },
       "steps": [],
       "references": []
@@ -2066,8 +2066,8 @@
       "action_id": "rule.ISTIO_DESTINATIONRULE_TLSV1",
       "language": "ja",
       "fields": {
-        "description": "minProtocolVersion\u30d5\u30a3\u30fc\u30eb\u30c9\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2104,8 +2104,8 @@
       "action_id": "rule.ISTIO_DESTINATIONRULE_RSA_CIPHERS",
       "language": "ja",
       "fields": {
-        "description": "ciphers\u5f62\u5f0f\u306e\u8a2d\u5b9a\u30d5\u30a3\u30fc\u30eb\u30c9\u306bRSA\u307e\u305f\u306f\u65e7\u6765\u306e\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5bfe\u8c61\u306e\u88fd\u54c1\u3068\u8a2d\u5b9a\u4ed5\u69d8\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30ea\u30b9\u30c8\u306e\u6f14\u7b97\u5b50\u3001\u5b9f\u969b\u306b\u6709\u52b9\u306a\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u3068\u6697\u53f7\u4e0a\u306e\u5f79\u5272\u3092\u8abf\u3079\u3066\u304b\u3089\u79fb\u884c\u5019\u88dc\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002"
+        "description": "ciphers形式の設定フィールドにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "対象の製品と設定仕様を確認してください。リストの演算子、実際に有効な暗号スイートと暗号上の役割を調べてから移行候補を選んでください。"
       },
       "steps": [],
       "references": []
@@ -2141,8 +2141,8 @@
       "action_id": "rule.ISTIO_GATEWAY_TLSV1",
       "language": "ja",
       "fields": {
-        "description": "minProtocolVersion\u30d5\u30a3\u30fc\u30eb\u30c9\u306bTLSv1.0\u30fb1.1\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2179,8 +2179,8 @@
       "action_id": "rule.HAPROXY_BIND_TLSV1",
       "language": "ja",
       "fields": {
-        "description": "SSL\u306ebind\u884c\u306bTLSv1.0\u30fb1.1\u3092\u5236\u5fa1\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "no-\u3084force-\u306e\u30aa\u30d7\u30b7\u30e7\u30f3\u3068\u914d\u5099\u5148\u306eHAProxy\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u8a2d\u5b9a\u3092\u5909\u66f4\u3059\u308b\u524d\u306b\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "SSLのbind行にTLSv1.0・1.1を制御する記述が見つかりました。",
+        "migration_hint": "no-やforce-のオプションと配備先のHAProxyバージョンを確認し、設定を変更する前に実際に有効なプロトコルを調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2217,8 +2217,8 @@
       "action_id": "rule.TRAEFIK_TLS_OPTIONS_LEGACY",
       "language": "ja",
       "fields": {
-        "description": "minVersion\u30d5\u30a3\u30fc\u30eb\u30c9\u306bVersionTLS10\u307e\u305f\u306fVersionTLS11\u3078\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u6709\u52b9\u306a\u30d7\u30ed\u30c8\u30b3\u30eb\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u8981\u4ef6\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u7248\u3068\u3001PQC\u306e\u9375\u5171\u6709\u30fb\u7f72\u540d\u3078\u306e\u5bfe\u5fdc\u306f\u5206\u3051\u3066\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "minVersionフィールドにVersionTLS10またはVersionTLS11への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2227,9 +2227,9 @@
   },
   {
     "id": "action:rule-php-crypto-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2245,8 +2245,8 @@
       "action_id": "rule.PHP_CRYPTO_API",
       "language": "ja",
       "fields": {
-        "description": "PHP\u306e\u6697\u53f7API\u307e\u305f\u306f\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u691c\u51fa\u3055\u308c\u305f\u65b9\u5f0f\u3068\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u6c4e\u7528\u306e\u7f72\u540d\u51e6\u7406\u3084\u5916\u90e8\u304b\u3089\u8aad\u307f\u8fbc\u3080\u9375\u3001OQS\u30e9\u30c3\u30d1\u30fc\u306e\u53c2\u7167\u3060\u3051\u3067\u306f\u3001\u65b9\u5f0f\u3084\u5b9f\u884c\u6642\u306e\u6709\u52b9\u6027\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "PHPの暗号APIまたはライブラリの参照が見つかりました。",
+        "migration_hint": "検出された方式と用途を確認してください。汎用の署名処理や外部から読み込む鍵、OQSラッパーの参照だけでは、方式や実行時の有効性を判断できません。"
       },
       "steps": [],
       "references": []
@@ -2254,9 +2254,9 @@
   },
   {
     "id": "action:rule-php-pqc-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2272,8 +2272,8 @@
       "action_id": "rule.PHP_PQC_API",
       "language": "ja",
       "fields": {
-        "description": "PHP\u306ePQC\u65b9\u5f0f\u307e\u305f\u306fX-Wing\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u65b9\u5f0f\u540d\u3068\u30d1\u30e9\u30e1\u30fc\u30bf\u30fc\u3001Sodium\u30fbParagonIE\u306e\u5b9f\u88c5\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002X-Wing\u306f\u5358\u72ec\u306eML-KEM\u3084TLS\u306e\u8907\u5408\u65b9\u5f0f\u3068\u533a\u5225\u3057\u3001\u5b9f\u884c\u74b0\u5883\u3067\u5229\u7528\u3067\u304d\u308b\u304b\u3082\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "PHPのPQC方式またはX-Wingの参照が見つかりました。",
+        "migration_hint": "方式名とパラメーター、Sodium・ParagonIEの実装とバージョンを確認してください。X-Wingは単独のML-KEMやTLSの複合方式と区別し、実行環境で利用できるかも確認してください。"
       },
       "steps": [],
       "references": []
@@ -2281,9 +2281,9 @@
   },
   {
     "id": "action:rule-php-crypto-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2299,8 +2299,8 @@
       "action_id": "rule.PHP_CRYPTO_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "PHP\u306eOQS\u9375\u30ab\u30d7\u30bb\u30eb\u5316\u30e9\u30c3\u30d1\u30fc\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "native oqsphp\u3068Composer/FFI\u306e\u30e9\u30c3\u30d1\u30fc\u3092\u533a\u5225\u3057\u3001\u5bfe\u8c61\u306e\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u3068native\u30e9\u30a4\u30d6\u30e9\u30ea\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u53c2\u7167\u3060\u3051\u3067\u306f\u5c0e\u5165\u6e08\u307f\u30fb\u6709\u52b9\u30fb\u65b9\u5f0f\u9078\u629e\u6e08\u307f\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "PHPのOQS鍵カプセル化ラッパーの参照が見つかりました。",
+        "migration_hint": "native oqsphpとComposer/FFIのラッパーを区別し、対象のプロジェクトとnativeライブラリを確認してください。参照だけでは導入済み・有効・方式選択済みとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -2336,8 +2336,8 @@
       "action_id": "rule.PQC_JAVA_API",
       "language": "ja",
       "fields": {
-        "description": "Java\u3067PQC\u306e\u6697\u53f7\u65b9\u5f0f\u3092\u6307\u5b9a\u3059\u308bAPI\u547c\u51fa\u3057\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "OpenJDK\u3067\u306fJDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}}\u3067ML-KEM\u3001JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}\u3067ML-DSA\u304c\u5c0e\u5165\u3055\u308c\u307e\u3057\u305f\u3002\u4f7f\u7528\u3059\u308b\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3068\u30d7\u30ed\u30c8\u30b3\u30eb\u306e\u5bfe\u5fdc\u306f\u500b\u5225\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "JavaでPQCの暗号方式を指定するAPI呼出しが見つかりました。",
+        "migration_hint": "OpenJDKではJDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}}でML-KEM、JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}でML-DSAが導入されました。使用するプロバイダーとプロトコルの対応は個別に確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2374,8 +2374,8 @@
       "action_id": "rule.PQC_GO_API",
       "language": "ja",
       "fields": {
-        "description": "Go\u6a19\u6e96\u306ePQC\u30d1\u30c3\u30b1\u30fc\u30b8\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Go\u3067\u306f{{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}\u3067crypto/mlkem\u3001{{kb:cap:go127-ml-dsa-signature#version_min}}\u3067crypto/mldsa\u304c\u5c0e\u5165\u3055\u308c\u307e\u3057\u305f\u3002\u5b9f\u969b\u306e\u5229\u7528\u7b87\u6240\u3068\u914d\u5099\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "Go標準のPQCパッケージの参照が見つかりました。",
+        "migration_hint": "Goでは{{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}でcrypto/mlkem、{{kb:cap:go127-ml-dsa-signature#version_min}}でcrypto/mldsaが導入されました。実際の利用箇所と配備先のバージョンを確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2407,8 +2407,8 @@
       "action_id": "rule.PQC_NODE_API",
       "language": "ja",
       "fields": {
-        "description": "Node.js\u5f62\u5f0f\u306ePQC\u9375\u751f\u6210\u306e\u547c\u51fa\u3057\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Node.js crypto\u3067\u306fML-DSA\u304c{{kb:cap:node-keygen-ml-dsa-65#version_min}}\u3001ML-KEM\u304c{{kb:cap:node-keygen-ml-kem-768#version_min}}\u3001SLH-DSA\u304c{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}\u3067\u5c0e\u5165\u3055\u308c\u307e\u3057\u305f\u3002\u3053\u308c\u3089\u306eAPI\u306b\u306fOpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}}\u4ee5\u964d\u304c\u5fc5\u8981\u3067\u3059\u3002\u5b9f\u969b\u306e\u30d3\u30eb\u30c9\u3068\u5b9f\u884c\u74b0\u5883\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "Node.js形式のPQC鍵生成の呼出しが見つかりました。",
+        "migration_hint": "Node.js cryptoではML-DSAが{{kb:cap:node-keygen-ml-dsa-65#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で導入されました。これらのAPIにはOpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実際のビルドと実行環境の対応を確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2440,8 +2440,8 @@
       "action_id": "rule.PQC_WEBCRYPTO_API",
       "language": "ja",
       "fields": {
-        "description": "WebCrypto\u5f62\u5f0f\u306ePQC\u9375\u751f\u6210\u306e\u547c\u51fa\u3057\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Node.js\u306eWebCrypto\u3067\u306f{{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}\u3067ML-KEM\u3068ML-DSA\u304c\u5c0e\u5165\u3055\u308c\u3001OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}}\u4ee5\u964d\u304c\u5fc5\u8981\u3067\u3059\u3002\u5b9f\u884c\u74b0\u5883\u3068\u30d6\u30e9\u30a6\u30b6\u30fc\u306e\u5bfe\u5fdc\u306f\u500b\u5225\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "WebCrypto形式のPQC鍵生成の呼出しが見つかりました。",
+        "migration_hint": "Node.jsのWebCryptoでは{{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}でML-KEMとML-DSAが導入され、OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実行環境とブラウザーの対応は個別に確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2478,8 +2478,8 @@
       "action_id": "rule.PQC_PYTHON_API",
       "language": "ja",
       "fields": {
-        "description": "Python\u306ePQC\u9375\u751f\u6210API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "cryptography\u3067\u306f{{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}\u3067ML-KEM\u3068ML-DSA\u304c\u5c0e\u5165\u3055\u308c\u3001\u5f53\u521d\u306fAWS-LC\u304bBoringSSL\u304c\u5bfe\u8c61\u3067\u3057\u305f\u3002{{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}\u3067OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}\u4ee5\u964d\u3078\u306e\u5bfe\u5fdc\u304c\u8ffd\u52a0\u3055\u308c\u307e\u3057\u305f\u3002\u4f7f\u7528\u3059\u308b\u30d0\u30c3\u30af\u30a8\u30f3\u30c9\u3068\u30d3\u30eb\u30c9\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "PythonのPQC鍵生成APIの参照が見つかりました。",
+        "migration_hint": "cryptographyでは{{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}でML-KEMとML-DSAが導入され、当初はAWS-LCかBoringSSLが対象でした。{{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}でOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降への対応が追加されました。使用するバックエンドとビルドを確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2488,9 +2488,9 @@
   },
   {
     "id": "action:rule-pqc-rust-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2506,8 +2506,8 @@
       "action_id": "rule.PQC_RUST_API",
       "language": "ja",
       "fields": {
-        "description": "Rust\u306ePQC\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u8b58\u5225\u5b50\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u30af\u30ec\u30fc\u30c8\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3001features\u3001\u6697\u53f7\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002PQC\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u53c2\u7167\u3060\u3051\u3067\u306fTLS\u3067\u306e\u5229\u7528\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
+        "description": "RustのPQCライブラリの識別子が見つかりました。",
+        "migration_hint": "クレートのバージョン、features、暗号プロバイダーを確認してください。PQCライブラリの参照だけではTLSでの利用を判断できません。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2516,9 +2516,9 @@
   },
   {
     "id": "action:rule-pqc-ruby-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2534,8 +2534,8 @@
       "action_id": "rule.PQC_RUBY_API",
       "language": "ja",
       "fields": {
-        "description": "Ruby\u3067PQC\u306e\u6697\u53f7\u65b9\u5f0f\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Ruby\u672c\u4f53\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3060\u3051\u3067\u306a\u304f\u3001openssl gem\u3068\u30ea\u30f3\u30af\u5148\u30e9\u30a4\u30d6\u30e9\u30ea\u30fb\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u304c\u5bfe\u8c61\u65b9\u5f0f\u306b\u5bfe\u5fdc\u3057\u3066\u3044\u308b\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "RubyでPQCの暗号方式名が見つかりました。",
+        "migration_hint": "Ruby本体のバージョンだけでなく、openssl gemとリンク先ライブラリ・プロバイダーが対象方式に対応しているか確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2567,8 +2567,8 @@
       "action_id": "rule.PQC_GO_TLS_DISABLED",
       "language": "ja",
       "fields": {
-        "description": "Go\u306e\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u9375\u5171\u6709\u3092\u7121\u52b9\u306b\u3059\u308b\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "Go\u3067\u306f{{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}\u3067X25519MLKEM768\u306e\u65e2\u5b9a\u63d0\u793a\u304c\u5c0e\u5165\u3055\u308c\u307e\u3057\u305f\u3002\u8a2d\u5b9a\u3092\u5909\u66f4\u3059\u308b\u524d\u306btlsmlkem=0\u3001CurvePreferences\u3001\u914d\u5099\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u63a5\u7d9a\u76f8\u624b\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "Goのハイブリッド鍵共有を無効にする設定が見つかりました。",
+        "migration_hint": "Goでは{{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}でX25519MLKEM768の既定提示が導入されました。設定を変更する前にtlsmlkem=0、CurvePreferences、配備先のバージョンと接続相手を確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2577,9 +2577,9 @@
   },
   {
     "id": "action:rule-pqc-java-classical-groups-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2595,8 +2595,8 @@
       "action_id": "rule.PQC_JAVA_CLASSICAL_GROUPS",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eTLS\u9375\u5171\u6709\u65b9\u5f0f\u3092\u53e4\u5178\u6697\u53f7\u3060\u3051\u306b\u9650\u5b9a\u3059\u308b\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "jdk.tls.namedGroups\u306e\u6307\u5b9a\u3068\u5229\u7528\u4e2d\u306eJSSE\u306e\u5bfe\u5fdc\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001\u63a5\u7d9a\u76f8\u624b\u306b\u5408\u3046\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u65b9\u5f0f\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "JavaのTLS鍵共有方式を古典暗号だけに限定する設定が見つかりました。",
+        "migration_hint": "jdk.tls.namedGroupsの指定と利用中のJSSEの対応方式を確認し、接続相手に合うハイブリッド方式を検討してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2605,9 +2605,9 @@
   },
   {
     "id": "action:rule-pqc-ruby-classical-groups-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2623,8 +2623,8 @@
       "action_id": "rule.PQC_RUBY_CLASSICAL_GROUPS",
       "language": "ja",
       "fields": {
-        "description": "Ruby\u5f62\u5f0f\u306eTLS\u8a2d\u5b9a\u3067\u3001\u9375\u5171\u6709\u65b9\u5f0f\u3092\u53e4\u5178\u6697\u53f7\u3060\u3051\u306b\u9650\u5b9a\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "groups=\u30fbecdh_curves=\u306e\u6307\u5b9a\u3068\u30ea\u30f3\u30af\u5148\u30e9\u30a4\u30d6\u30e9\u30ea\u3092\u78ba\u8a8d\u3057\u3001\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u65b9\u5f0f\u3067\u63a5\u7d9a\u3067\u304d\u308b\u304b\u8a66\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "Ruby形式のTLS設定で、鍵共有方式を古典暗号だけに限定する記述が見つかりました。",
+        "migration_hint": "groups=・ecdh_curves=の指定とリンク先ライブラリを確認し、ハイブリッド方式で接続できるか試してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2671,8 +2671,8 @@
       "action_id": "rule.DEP_PQC_CAPABLE_LIBRARY",
       "language": "ja",
       "fields": {
-        "description": "\u30d0\u30fc\u30b8\u30e7\u30f3\u3084\u8a2d\u5b9a\u306b\u3088\u3063\u3066PQC\u306b\u5bfe\u5fdc\u3059\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u89e3\u6c7a\u6e08\u307f\u30d0\u30fc\u30b8\u30e7\u30f3\u3001features\u3068\u30d0\u30c3\u30af\u30a8\u30f3\u30c9\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002rustls {{kb:cap:rustls27-hybrid-preferred#version_min}}\u3067\u306f\u975eFIPS\u306eaws-lc-rs\u65e2\u5b9a\u69cb\u6210\u3067\u512a\u5148\u3059\u308b\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u7fa4\u304c\u3001cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}\u3067\u306fOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}\u4ee5\u964d\u3092\u7528\u3044\u305fPQC\u5bfe\u5fdc\u304c\u8a18\u8f09\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u306f\u6709\u52b9\u5316\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "バージョンや設定によってPQCに対応するライブラリが見つかりました。",
+        "migration_hint": "解決済みバージョン、featuresとバックエンドを確認してください。rustls {{kb:cap:rustls27-hybrid-preferred#version_min}}では非FIPSのaws-lc-rs既定構成で優先するハイブリッド群が、cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}ではOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降を用いたPQC対応が記載されています。依存しているだけでは有効化を判断できません。"
       },
       "steps": [],
       "references": []
@@ -2680,9 +2680,9 @@
   },
   {
     "id": "action:rule-pqc-draft-algorithm-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2698,8 +2698,8 @@
       "action_id": "rule.PQC_DRAFT_ALGORITHM",
       "language": "ja",
       "fields": {
-        "description": "\u6a19\u6e96\u5316\u524d\u306eKyber\u30fbDilithium\u7cfb\u306e\u65b9\u5f0f\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6b63\u78ba\u306a\u5b9f\u88c5\u3068\u901a\u4fe1\u5f62\u5f0f\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u65e7\u65b9\u5f0f\u540d\u3060\u3051\u3067\u3001\u6700\u7d42\u6a19\u6e96\u306eML-KEM\u30fbML-DSA\u306b\u6e96\u62e0\u3057\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
+        "description": "標準化前のKyber・Dilithium系の方式名が見つかりました。",
+        "migration_hint": "正確な実装と通信形式を確認してください。旧方式名だけで、最終標準のML-KEM・ML-DSAに準拠しているとは判断できません。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2708,9 +2708,9 @@
   },
   {
     "id": "action:rule-cert-ml-dsa-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2726,8 +2726,8 @@
       "action_id": "rule.CERT_ML_DSA_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306bML-DSA\u306eOID\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u65b9\u5f0f\u306e\u5ba3\u8a00\u3092\u8aad\u307f\u53d6\u3063\u305f\u7d50\u679c\u3067\u3059\u3002\u7f72\u540d\u306e\u6b63\u3057\u3055\u3001\u4fe1\u983c\u30c1\u30a7\u30fc\u30f3\u3001\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u306f\u5225\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の署名方式にML-DSAのOIDが見つかりました。",
+        "migration_hint": "署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。"
       },
       "steps": [],
       "references": []
@@ -2735,9 +2735,9 @@
   },
   {
     "id": "action:rule-cert-ml-dsa-public-key-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2753,8 +2753,8 @@
       "action_id": "rule.CERT_ML_DSA_PUBLIC_KEY",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u516c\u958b\u9375\u65b9\u5f0f\u306bML-DSA\u306eOID\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u516c\u958b\u9375\u65b9\u5f0f\u3068\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306f\u5225\u306e\u60c5\u5831\u3067\u3059\u3002\u7f72\u540d\u3068\u4fe1\u983c\u30c1\u30a7\u30fc\u30f3\u3082\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の公開鍵方式にML-DSAのOIDが見つかりました。",
+        "migration_hint": "公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。"
       },
       "steps": [],
       "references": []
@@ -2762,9 +2762,9 @@
   },
   {
     "id": "action:rule-cert-slh-dsa-signature-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2780,8 +2780,8 @@
       "action_id": "rule.CERT_SLH_DSA_SIGNATURE",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306bSLH-DSA\u306eOID\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u65b9\u5f0f\u306e\u5ba3\u8a00\u3092\u8aad\u307f\u53d6\u3063\u305f\u7d50\u679c\u3067\u3059\u3002\u7f72\u540d\u306e\u6b63\u3057\u3055\u3001\u4fe1\u983c\u30c1\u30a7\u30fc\u30f3\u3001\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u306f\u5225\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の署名方式にSLH-DSAのOIDが見つかりました。",
+        "migration_hint": "署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。"
       },
       "steps": [],
       "references": []
@@ -2789,9 +2789,9 @@
   },
   {
     "id": "action:rule-cert-slh-dsa-public-key-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2807,8 +2807,8 @@
       "action_id": "rule.CERT_SLH_DSA_PUBLIC_KEY",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u516c\u958b\u9375\u65b9\u5f0f\u306bSLH-DSA\u306eOID\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u516c\u958b\u9375\u65b9\u5f0f\u3068\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306f\u5225\u306e\u60c5\u5831\u3067\u3059\u3002\u7f72\u540d\u3068\u4fe1\u983c\u30c1\u30a7\u30fc\u30f3\u3082\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の公開鍵方式にSLH-DSAのOIDが見つかりました。",
+        "migration_hint": "公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。"
       },
       "steps": [],
       "references": []
@@ -2816,9 +2816,9 @@
   },
   {
     "id": "action:rule-pqc-standard-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2834,8 +2834,8 @@
       "action_id": "rule.PQC_STANDARD_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "\u6a19\u6e96PQC\u65b9\u5f0f\u540d\u307e\u305f\u306f\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u30b0\u30eb\u30fc\u30d7\u540d\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6587\u5b57\u5217\u30fb\u8b58\u5225\u5b50\u30fb\u767b\u9332\u30fb\u547c\u51fa\u3057\u306e\u6587\u8108\u3068\u5b9f\u88c5\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u5b9f\u884c\u6210\u529f\u3001\u6709\u52b9\u5316\u3001FIPS\u9069\u5408\u3084\u88fd\u54c1\u5168\u4f53\u306e\u5b89\u5168\u6027\u306f\u4fdd\u8a3c\u3057\u307e\u305b\u3093\u3002",
+        "description": "標準PQC方式名またはハイブリッドグループ名の参照が見つかりました。",
+        "migration_hint": "文字列・識別子・登録・呼出しの文脈と実装を確認してください。実行成功、有効化、FIPS適合や製品全体の安全性は保証しません。",
         "next_step": "hint"
       },
       "steps": [],
@@ -2844,9 +2844,9 @@
   },
   {
     "id": "action:rule-source-implementation-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2862,8 +2862,8 @@
       "action_id": "rule.SOURCE_IMPLEMENTATION_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "\u6697\u53f7\u5b9f\u88c5\u306e\u5165\u53e3\u3068\u306a\u308b\u95a2\u6570\u5b9a\u7fa9\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u88c5\u306e\u63d0\u4f9b\u5143\u3001\u547c\u3073\u51fa\u3057\u5143\u3001\u30d3\u30eb\u30c9\u3078\u306e\u7d44\u8fbc\u307f\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u95a2\u6570\u306e\u5b9a\u7fa9\u3060\u3051\u3067\u306f\u3001\u4ed5\u69d8\u3078\u306e\u9069\u5408\u3084\u5b9f\u884c\u3001\u79fb\u884c\u5b8c\u4e86\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "暗号実装の入口となる関数定義が見つかりました。",
+        "migration_hint": "実装の提供元、呼び出し元、ビルドへの組込みを確認してください。関数の定義だけでは、仕様への適合や実行、移行完了を判断できません。"
       },
       "steps": [],
       "references": []
@@ -2871,9 +2871,9 @@
   },
   {
     "id": "action:rule-source-construction-reference-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2889,8 +2889,8 @@
       "action_id": "rule.SOURCE_CONSTRUCTION_REFERENCE",
       "language": "ja",
       "fields": {
-        "description": "\u6761\u4ef6\u4ed8\u304d\u306e\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u65b9\u5f0f\u3001\u307e\u305f\u306f\u8907\u5408\u65b9\u5f0f\u306e\u5b9f\u88c5\u8981\u7d20\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u4e21\u65b9\u306e\u69cb\u6210\u8981\u7d20\u3001\u6b63\u78ba\u306a\u69cb\u6210\u3001\u30d3\u30eb\u30c9\u6761\u4ef6\u3001\u7d50\u5408\u51e6\u7406\u3092\u5225\u3005\u306b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u69cb\u6210\u8981\u7d20\u3084\u6761\u4ef6\u306e\u8a18\u8ff0\u3060\u3051\u3067\u306f\u3001\u901a\u4fe1\u3067\u306e\u5408\u610f\u3084\u69cb\u6210\u5168\u4f53\u306e\u5b89\u5168\u6027\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "条件付きのハイブリッド方式、または複合方式の実装要素の参照が見つかりました。",
+        "migration_hint": "両方の構成要素、正確な構成、ビルド条件、結合処理を別々に確認してください。構成要素や条件の記述だけでは、通信での合意や構成全体の安全性を判断できません。"
       },
       "steps": [],
       "references": []
@@ -2898,9 +2898,9 @@
   },
   {
     "id": "action:rule-ssh-rsa-algo-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2916,8 +2916,8 @@
       "action_id": "rule.SSH_RSA_ALGO",
       "language": "ja",
       "fields": {
-        "description": "SSH\u306eRSA\u95a2\u9023\u8a2d\u5b9a\u30fb\u65b9\u5f0f\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u30db\u30b9\u30c8\u8a8d\u8a3c\u306ePQC\u5bfe\u5fdc\u3068\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u9375\u5171\u6709\u3092\u5206\u3051\u3066\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002ssh-ed25519\u3082\u53e4\u5178\u6697\u53f7\u306e\u7f72\u540d\u65b9\u5f0f\u3067\u3059\u3002"
+        "description": "SSHのRSA関連設定・方式名が見つかりました。",
+        "migration_hint": "ホスト認証のPQC対応とハイブリッド鍵共有を分けて計画してください。ssh-ed25519も古典暗号の署名方式です。"
       },
       "steps": [],
       "references": []
@@ -2925,9 +2925,9 @@
   },
   {
     "id": "action:rule-ssh-rsa-sha2-sigalg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2943,8 +2943,8 @@
       "action_id": "rule.SSH_RSA_SHA2_SIGALG",
       "language": "ja",
       "fields": {
-        "description": "SSH\u306eRSA-SHA2\u7f72\u540d\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u691c\u8a3c\u5074\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u8a08\u753b\u3092\u7acb\u3066\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SSHのRSA-SHA2署名方式が見つかりました。",
+        "migration_hint": "検証側の対応を確認し、PQC署名への移行計画を立ててください。"
       },
       "steps": [],
       "references": []
@@ -2952,14 +2952,19 @@
   },
   {
     "id": "action:rule-ssh-dss-sigalg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
         "locator": "rule_text / SSH_DSS_SIGALG",
         "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:reference-r4253",
+        "locator": "Section6.6; ssh-dss key format and signature",
+        "scope": "DSA/SHA-1 identifier only; no timeless universal lifecycle or deployed-use assertion."
       }
     ],
     "valid_from": null,
@@ -2970,8 +2975,8 @@
       "action_id": "rule.SSH_DSS_SIGALG",
       "language": "ja",
       "fields": {
-        "description": "\u5ec3\u6b62\u3055\u308c\u305fSSH\u306essh-dss\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "ssh-dss\u3092\u7121\u52b9\u306b\u3057\u3001\u63a5\u7d9a\u5148\u3068\u5408\u610f\u3067\u304d\u308b\u65b9\u5f0f\u3078\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ssh-dss（DSA・SHA-1系）の署名方式名の参照が見つかりました。実際の利用は未確認です。",
+        "migration_hint": "利用している場合は、サーバー・クライアントのビルドと方針を確認し、互換性のある対応方式と検証側の更新を計画してください。"
       },
       "steps": [],
       "references": []
@@ -2979,9 +2984,9 @@
   },
   {
     "id": "action:rule-ssh-dh-group1-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -2997,8 +3002,8 @@
       "action_id": "rule.SSH_DH_GROUP1",
       "language": "ja",
       "fields": {
-        "description": "SSH\u306e\u5f31\u3044group1\u9375\u5171\u6709\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "group14\u4ee5\u964d\u306a\u3069\u306e\u65b9\u5f0f\u3078\u66f4\u65b0\u3057\u3001\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u9375\u5171\u6709\u3078\u306e\u5bfe\u5fdc\u3082\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SSHの弱いgroup1鍵共有方式が見つかりました。",
+        "migration_hint": "group14以降などの方式へ更新し、ハイブリッド鍵共有への対応も確認してください。"
       },
       "steps": [],
       "references": []
@@ -3006,9 +3011,9 @@
   },
   {
     "id": "action:rule-ssh-dh-group14-sha1-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3024,8 +3029,8 @@
       "action_id": "rule.SSH_DH_GROUP14_SHA1",
       "language": "ja",
       "fields": {
-        "description": "SHA-1\u306b\u4f9d\u5b58\u3059\u308bSSH\u9375\u5171\u6709\u65b9\u5f0f\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "SHA-1\u306b\u4f9d\u5b58\u3057\u306a\u3044\u65b9\u5f0f\u3078\u306e\u66f4\u65b0\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SHA-1に依存するSSH鍵共有方式が見つかりました。",
+        "migration_hint": "SHA-1に依存しない方式への更新を計画してください。"
       },
       "steps": [],
       "references": []
@@ -3033,9 +3038,9 @@
   },
   {
     "id": "action:rule-ssh-config-hostkey-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3051,8 +3056,8 @@
       "action_id": "rule.SSH_CONFIG_HOSTKEY_RSA",
       "language": "ja",
       "fields": {
-        "description": "SSH\u306eRSA\u30db\u30b9\u30c8\u9375\u3092\u6307\u5b9a\u3059\u308b\u8a2d\u5b9a\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u30db\u30b9\u30c8\u9375\u306e\u66f4\u65b0\u8a08\u753b\u306bPQC\u5bfe\u5fdc\u3068\u63a5\u7d9a\u30af\u30e9\u30a4\u30a2\u30f3\u30c8\u306e\u4e92\u63db\u6027\u78ba\u8a8d\u3092\u542b\u3081\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SSHのHostKey指定にssh_host_rsa_keyを含むパス参照が見つかりました。実鍵の種類は未確認です。",
+        "migration_hint": "参照先のファイル、実鍵の種類、有効なSSH設定と接続クライアントを確認してから、鍵の更新を計画してください。"
       },
       "steps": [],
       "references": []
@@ -3060,9 +3065,9 @@
   },
   {
     "id": "action:rule-ssh-authorized-keys-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3078,8 +3083,8 @@
       "action_id": "rule.SSH_AUTHORIZED_KEYS_RSA",
       "language": "ja",
       "fields": {
-        "description": "authorized_keys\u306eRSA\u516c\u958b\u9375\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u8005\u3068\u63a5\u7d9a\u5143\u3092\u78ba\u8a8d\u3057\u3001RSA\u9375\u306e\u6bb5\u968e\u7684\u306a\u66f4\u65b0\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ssh-rsaというトークンで始まる行が見つかりました。ファイルの用途と鍵本体の妥当性は未確認です。",
+        "migration_hint": "ファイルと用途を特定し、公開鍵の妥当性と必要なアクセスを確認してから、更新を計画してください。"
       },
       "steps": [],
       "references": []
@@ -3087,9 +3092,9 @@
   },
   {
     "id": "action:rule-private-key-rsa-header-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3105,8 +3110,8 @@
       "action_id": "rule.PRIVATE_KEY_RSA_HEADER",
       "language": "ja",
       "fields": {
-        "description": "RSA\u79d8\u5bc6\u9375\u306e\u30d8\u30c3\u30c0\u30fc\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u30d8\u30c3\u30c0\u30fc\u306e\u53c2\u7167\u3001\u30c6\u30b9\u30c8\u7528\u306e\u9375\u3001\u904b\u7528\u4e2d\u306e\u9375\u3092\u533a\u5225\u3057\u3001\u904b\u7528\u4e2d\u306e\u9375\u304c\u9732\u51fa\u3057\u3066\u3044\u308c\u3070\u5931\u52b9\u30fb\u518d\u767a\u884c\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u9375\u672c\u4f53\u306f\u30ec\u30dd\u30fc\u30c8\u306b\u51fa\u529b\u3057\u3066\u3044\u307e\u305b\u3093\u3002"
+        "description": "RSA秘密鍵のヘッダーが見つかりました。",
+        "migration_hint": "ヘッダーの参照、テスト用の鍵、運用中の鍵を区別し、運用中の鍵が露出していれば失効・再発行してください。鍵本体はレポートに出力していません。"
       },
       "steps": [],
       "references": []
@@ -3114,9 +3119,9 @@
   },
   {
     "id": "action:rule-private-key-pkcs8-header-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3132,8 +3137,8 @@
       "action_id": "rule.PRIVATE_KEY_PKCS8_HEADER",
       "language": "ja",
       "fields": {
-        "description": "PKCS#8\u79d8\u5bc6\u9375\u306e\u30d8\u30c3\u30c0\u30fc\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u53c2\u7167\u3084\u30c6\u30b9\u30c8\u7528\u306e\u9375\u304b\u3001\u904b\u7528\u4e2d\u306e\u9375\u304b\u3092\u78ba\u8a8d\u3057\u3001\u904b\u7528\u4e2d\u306e\u9375\u304c\u9732\u51fa\u3057\u3066\u3044\u308c\u3070\u9375\u30fb\u8a8d\u8a3c\u60c5\u5831\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "PKCS#8秘密鍵のヘッダーが見つかりました。",
+        "migration_hint": "参照やテスト用の鍵か、運用中の鍵かを確認し、運用中の鍵が露出していれば鍵・認証情報を更新してください。"
       },
       "steps": [],
       "references": []
@@ -3141,9 +3146,9 @@
   },
   {
     "id": "action:rule-private-key-openssh-header-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3159,8 +3164,8 @@
       "action_id": "rule.PRIVATE_KEY_OPENSSH_HEADER",
       "language": "ja",
       "fields": {
-        "description": "OpenSSH\u79d8\u5bc6\u9375\u306e\u30d8\u30c3\u30c0\u30fc\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u53c2\u7167\u3084\u30c6\u30b9\u30c8\u7528\u306e\u9375\u304b\u3001\u904b\u7528\u4e2d\u306e\u9375\u304b\u3092\u78ba\u8a8d\u3057\u3001\u904b\u7528\u4e2d\u306e\u9375\u304c\u9732\u51fa\u3057\u3066\u3044\u308c\u3070\u5931\u52b9\u30fb\u66f4\u65b0\u3068\u4fdd\u7ba1\u65b9\u6cd5\u306e\u898b\u76f4\u3057\u3092\u884c\u3063\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "OpenSSH秘密鍵のヘッダーが見つかりました。",
+        "migration_hint": "参照やテスト用の鍵か、運用中の鍵かを確認し、運用中の鍵が露出していれば失効・更新と保管方法の見直しを行ってください。"
       },
       "steps": [],
       "references": []
@@ -3168,9 +3173,9 @@
   },
   {
     "id": "action:rule-dep-libssh-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3186,8 +3191,8 @@
       "action_id": "rule.DEP_LIBSSH",
       "language": "ja",
       "fields": {
-        "description": "libssh\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "libsshへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -3195,9 +3200,9 @@
   },
   {
     "id": "action:rule-dep-paramiko-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3213,8 +3218,8 @@
       "action_id": "rule.DEP_PARAMIKO",
       "language": "ja",
       "fields": {
-        "description": "paramiko\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "paramikoへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -3222,9 +3227,9 @@
   },
   {
     "id": "action:rule-tls-rsa-key-exchange-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3240,8 +3245,8 @@
       "action_id": "rule.TLS_RSA_KEY_EXCHANGE",
       "language": "ja",
       "fields": {
-        "description": "RSA\u9375\u4ea4\u63db\u3092\u4f7f\u3046TLS\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6709\u52b9\u306a\u8a2d\u5b9a\u3068\u5b9f\u969b\u306e\u5229\u7528\u3092\u78ba\u8a8d\u3057\u3001\u63a5\u7d9a\u76f8\u624b\u3068\u306e\u4e92\u63db\u6027\u3092\u78ba\u304b\u3081\u3066\u9375\u5171\u6709\u65b9\u5f0f\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSA鍵交換を使うTLS暗号スイートの参照が見つかりました。",
+        "migration_hint": "有効な設定と実際の利用を確認し、接続相手との互換性を確かめて鍵共有方式を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3249,9 +3254,9 @@
   },
   {
     "id": "action:rule-tls-ecdhe-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3267,8 +3272,8 @@
       "action_id": "rule.TLS_ECDHE_RSA",
       "language": "ja",
       "fields": {
-        "description": "ECDHE-RSA\u3092\u4f7f\u3046TLS\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u306e\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u5171\u6709\u3068RSA\u7f72\u540d\u3092\u5206\u3051\u3066\u78ba\u8a8d\u3057\u3001\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u9375\u5171\u6709\u3068PQC\u8a8d\u8a3c\u306e\u79fb\u884c\u8a08\u753b\u3092\u7acb\u3066\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ECDHE-RSAを使うTLS暗号スイートの記述が見つかりました。",
+        "migration_hint": "鍵共有とRSA署名を分けて確認し、ハイブリッド鍵共有とPQC認証の移行計画を立ててください。"
       },
       "steps": [],
       "references": []
@@ -3276,9 +3281,9 @@
   },
   {
     "id": "action:rule-tls-version-1-0-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3294,8 +3299,8 @@
       "action_id": "rule.TLS_VERSION_1_0",
       "language": "ja",
       "fields": {
-        "description": "TLS 1.0\u3092\u793a\u3059\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "TLS 1.0\u30fb1.1\u3092\u5ec3\u6b62\u3057\u3001TLS 1.3\u3092\u512a\u5148\u3057\u3066\u304f\u3060\u3055\u3044\u3002TLS 1.2\u306f\u63a5\u7d9a\u76f8\u624b\u3068\u306e\u4e92\u63db\u6027\u304c\u5fc5\u8981\u306a\u5834\u5408\u306b\u9650\u308a\u3001\u5b89\u5168\u306a\u8a2d\u5b9a\u3067\u6b8b\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "TLS 1.0を示す記述が見つかりました。",
+        "migration_hint": "TLS 1.0・1.1を廃止し、TLS 1.3を優先してください。TLS 1.2は接続相手との互換性が必要な場合に限り、安全な設定で残してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -3304,9 +3309,9 @@
   },
   {
     "id": "action:rule-tls-version-1-1-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3322,8 +3327,8 @@
       "action_id": "rule.TLS_VERSION_1_1",
       "language": "ja",
       "fields": {
-        "description": "TLS 1.1\u3092\u793a\u3059\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "TLS 1.0\u30fb1.1\u3092\u5ec3\u6b62\u3057\u3001TLS 1.3\u3092\u512a\u5148\u3057\u3066\u304f\u3060\u3055\u3044\u3002TLS 1.2\u306f\u63a5\u7d9a\u76f8\u624b\u3068\u306e\u4e92\u63db\u6027\u304c\u5fc5\u8981\u306a\u5834\u5408\u306b\u9650\u308a\u3001\u5b89\u5168\u306a\u8a2d\u5b9a\u3067\u6b8b\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "TLS 1.1を示す記述が見つかりました。",
+        "migration_hint": "TLS 1.0・1.1を廃止し、TLS 1.3を優先してください。TLS 1.2は接続相手との互換性が必要な場合に限り、安全な設定で残してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -3332,9 +3337,9 @@
   },
   {
     "id": "action:rule-tls-rsa-cipher-suite-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3350,8 +3355,8 @@
       "action_id": "rule.TLS_RSA_CIPHER_SUITE",
       "language": "ja",
       "fields": {
-        "description": "RSA\u3092\u4f7f\u3046TLS\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "RSA\u9375\u4ea4\u63db\u3068ECDHE_RSA\u30fbDHE_RSA\u306eRSA\u8a8d\u8a3c\u3092\u533a\u5225\u3057\u3001\u5b9f\u969b\u306e\u8a2d\u5b9a\u3068\u63a5\u7d9a\u76f8\u624b\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSAを使うTLS暗号スイートの参照が見つかりました。",
+        "migration_hint": "RSA鍵交換とECDHE_RSA・DHE_RSAのRSA認証を区別し、実際の設定と接続相手の対応を確認してください。"
       },
       "steps": [],
       "references": []
@@ -3359,9 +3364,9 @@
   },
   {
     "id": "action:rule-openssl-rsa-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3377,8 +3382,8 @@
       "action_id": "rule.OPENSSL_RSA_API",
       "language": "ja",
       "fields": {
-        "description": "OpenSSL\u306eRSA API\u540d\u306b\u4e00\u81f4\u3059\u308b\u6587\u5b57\u5217\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002\u547c\u3073\u51fa\u3057\u306e\u6709\u7121\u306f\u3001\u3053\u306e\u4e00\u81f4\u3060\u3051\u3067\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002",
-        "migration_hint": "\u5b9f\u969b\u306b\u4f7f\u3046RSA\u306e\u51e6\u7406\u306b\u95a2\u4fc2\u3059\u308b\u540d\u524d\u304b\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u95a2\u4fc2\u3059\u308b\u5834\u5408\u306f\u3001EVP_PKEY\u3092\u4f7f\u3046\u5b9f\u88c5\u3068\u79fb\u884c\u306b\u5fc5\u8981\u306a\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u306e\u5bfe\u5fdc\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "OpenSSLのRSA API名に一致する文字列が見つかりました。呼び出しの有無は、この一致だけでは判断できません。",
+        "migration_hint": "実際に使うRSAの処理に関係する名前か確認してください。関係する場合は、EVP_PKEYを使う実装と移行に必要なプロバイダーの対応を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3404,8 +3409,8 @@
       "action_id": "rule.GO_TLS_RSA_IMPORT",
       "language": "ja",
       "fields": {
-        "description": "Go\u306ecrypto/rsa\u30d1\u30c3\u30b1\u30fc\u30b8\u306eimport\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "crypto/rsa\u306e\u5b9f\u969b\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001\u305d\u306e\u7528\u9014\u306b\u5408\u3046PQC\u79fb\u884c\u5019\u88dc\u3068\u30d7\u30ed\u30c8\u30b3\u30eb\u30fb\u4e92\u63db\u6027\u306e\u6761\u4ef6\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Goのcrypto/rsaパッケージのimportが見つかりました。",
+        "migration_hint": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
       },
       "steps": [],
       "references": []
@@ -3413,9 +3418,9 @@
   },
   {
     "id": "action:rule-java-keyfactory-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3431,8 +3436,8 @@
       "action_id": "rule.JAVA_KEYFACTORY_RSA",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eRSA\u9375\u751f\u6210\u30fb\u9375\u51e6\u7406API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001ML-KEM\u3084ML-DSA\u306a\u3069\u3001\u76ee\u7684\u306b\u5408\u3063\u305fPQC\u5bfe\u5fdcAPI\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3440,9 +3445,9 @@
   },
   {
     "id": "action:rule-node-tls-min-version-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3458,8 +3463,8 @@
       "action_id": "rule.NODE_TLS_MIN_VERSION",
       "language": "ja",
       "fields": {
-        "description": "\u53e4\u3044TLS\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u8a31\u53ef\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "TLS 1.3\u3092\u512a\u5148\u3057\u3001\u63a5\u7d9a\u76f8\u624b\u304c\u3059\u3079\u3066\u5bfe\u5fdc\u3057\u3066\u3044\u308c\u30701.3\u306b\u9650\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002TLS 1.2\u3092\u6b8b\u3059\u5834\u5408\u306f\u4e92\u63db\u6027\u306e\u7406\u7531\u3068\u5b89\u5168\u306a\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "古いTLSバージョンを許可する記述が見つかりました。",
+        "migration_hint": "TLS 1.3を優先し、接続相手がすべて対応していれば1.3に限定してください。TLS 1.2を残す場合は互換性の理由と安全な設定を確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -3468,9 +3473,9 @@
   },
   {
     "id": "action:rule-dep-openssl-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3486,8 +3491,8 @@
       "action_id": "rule.DEP_OPENSSL",
       "language": "ja",
       "fields": {
-        "description": "OpenSSL\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "OpenSSLへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -3495,9 +3500,9 @@
   },
   {
     "id": "action:rule-dep-bouncycastle-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3513,8 +3518,8 @@
       "action_id": "rule.DEP_BOUNCYCASTLE",
       "language": "ja",
       "fields": {
-        "description": "Bouncy Castle\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "Bouncy Castleへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -3522,9 +3527,9 @@
   },
   {
     "id": "action:rule-dep-boringssl-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3540,8 +3545,8 @@
       "action_id": "rule.DEP_BORINGSSL",
       "language": "ja",
       "fields": {
-        "description": "BoringSSL\u3078\u306e\u4f9d\u5b58\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8868\u306b\u3042\u308b\u30e9\u30a4\u30d6\u30e9\u30ea\u540d\u3068\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u8a8d\u3057\u3001\u5b9f\u969b\u306b\u4f7f\u3046\u6697\u53f7\u65b9\u5f0f\u3068PQC\u5bfe\u5fdc\u72b6\u6cc1\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002\u4f9d\u5b58\u3057\u3066\u3044\u308b\u3060\u3051\u3067\u3001\u7279\u5b9a\u306e\u65b9\u5f0f\u3092\u4f7f\u3063\u3066\u3044\u308b\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "BoringSSLへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
       },
       "steps": [],
       "references": []
@@ -3549,9 +3554,9 @@
   },
   {
     "id": "action:rule-tls-cert-pin-rsa-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3567,8 +3572,8 @@
       "action_id": "rule.TLS_CERT_PIN_RSA",
       "language": "ja",
       "fields": {
-        "description": "RSA\u8a3c\u660e\u66f8\u306e\u56fa\u5b9a\u8a2d\u5b9a\u3092\u793a\u3059\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u8a3c\u660e\u66f8\u3092\u66f4\u65b0\u3059\u308b\u3068\u304d\u306b\u901a\u4fe1\u304c\u6b62\u307e\u3089\u306a\u3044\u3088\u3046\u3001\u56fa\u5b9a\u8a2d\u5b9a\u3068PQC\u79fb\u884c\u3092\u3042\u308f\u305b\u3066\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "pinとRSAに関連する文字列参照が見つかりました。証明書の固定設定かどうかは未確認です。",
+        "migration_hint": "有効な固定設定に使う記述かを確認し、対象と接続クライアントを特定して、移行時の互換性を調べてください。"
       },
       "steps": [],
       "references": []
@@ -3576,9 +3581,9 @@
   },
   {
     "id": "action:rule-ts-jwt-rsa-algs-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3594,8 +3599,8 @@
       "action_id": "rule.TS_JWT_RSA_ALGS",
       "language": "ja",
       "fields": {
-        "description": "RSA\u7cfb\u306eJWT\u30fbJOSE\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u3092\u767a\u884c\u3059\u308b\u5074\u3068\u691c\u8a3c\u3059\u308b\u5074\u306e\u30e9\u30a4\u30d6\u30e9\u30ea\u3001\u9375\u5f62\u5f0f\u3001\u5bfe\u5fdc\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u624b\u9806\u3092\u6c7a\u3081\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSA系のJWT・JOSE署名方式の参照が見つかりました。",
+        "migration_hint": "署名を発行する側と検証する側のライブラリ、鍵形式、対応方式を確認し、PQC署名への移行手順を決めてください。"
       },
       "steps": [],
       "references": []
@@ -3603,9 +3608,9 @@
   },
   {
     "id": "action:rule-ts-jwt-es-alg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3621,8 +3626,8 @@
       "action_id": "rule.TS_JWT_ES_ALG",
       "language": "ja",
       "fields": {
-        "description": "ECDSA\u7cfb\u306eJWT\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "ECDSA\u304b\u3089PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u5019\u88dc\u3092\u8abf\u3079\u3001\u691c\u8a3c\u5074\u3068\u306e\u4e92\u63db\u6027\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "ECDSA系のJWT署名方式の参照が見つかりました。",
+        "migration_hint": "ECDSAからPQC署名への移行候補を調べ、検証側との互換性を確認してください。"
       },
       "steps": [],
       "references": []
@@ -3630,9 +3635,9 @@
   },
   {
     "id": "action:rule-ts-java-rsa-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3648,8 +3653,8 @@
       "action_id": "rule.TS_JAVA_RSA_API",
       "language": "ja",
       "fields": {
-        "description": "Java\u306eRSA\u9375\u751f\u6210\u30fb\u9375\u51e6\u7406API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001ML-KEM\u3084ML-DSA\u306a\u3069\u3001\u76ee\u7684\u306b\u5408\u3063\u305fPQC\u5bfe\u5fdcAPI\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3675,8 +3680,8 @@
       "action_id": "rule.TS_GO_RSA_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Go\u306e\u69cb\u6587\u4e2d\u306bRSA\u95a2\u9023\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6697\u53f7\u51e6\u7406\u306e\u7a2e\u985e\u3068\u5b9f\u969b\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001\u305d\u306e\u7528\u9014\u306b\u5408\u3046PQC\u79fb\u884c\u5019\u88dc\u3068\u4e92\u63db\u6027\u306e\u6761\u4ef6\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Goの構文中にRSA関連の参照が見つかりました。",
+        "migration_hint": "暗号処理の種類と実際の用途を確認し、その用途に合うPQC移行候補と互換性の条件を調べてください。"
       },
       "steps": [],
       "references": []
@@ -3684,9 +3689,9 @@
   },
   {
     "id": "action:rule-ts-node-rsa-usage-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3702,8 +3707,8 @@
       "action_id": "rule.TS_NODE_RSA_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Node.js\u306eRSA\u95a2\u9023API\u30fb\u65b9\u5f0f\u540d\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u751f\u6210\u30fb\u7f72\u540d\u30fb\u691c\u8a3c\u30fb\u6697\u53f7\u5316\u306e\u3069\u306e\u7528\u9014\u304b\u78ba\u8a8d\u3057\u3001\u5b9f\u884c\u74b0\u5883\u3068\u901a\u4fe1\u76f8\u624b\u304c\u5bfe\u5fdc\u3059\u308b\u79fb\u884c\u65b9\u6cd5\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Node.jsのRSA関連API・方式名の参照が見つかりました。",
+        "migration_hint": "鍵生成・署名・検証・暗号化のどの用途か確認し、実行環境と通信相手が対応する移行方法を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3711,9 +3716,9 @@
   },
   {
     "id": "action:rule-ts-node-jose-usage-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3729,8 +3734,8 @@
       "action_id": "rule.TS_NODE_JOSE_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Node.js\u306eJOSE\u95a2\u9023\u51e6\u7406\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u3057\u3066\u3044\u308b\u7f72\u540d\u65b9\u5f0f\u3068JOSE\u5b9f\u88c5\u306e\u5bfe\u5fdc\u7bc4\u56f2\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "Node.jsのJOSE関連処理が見つかりました。",
+        "migration_hint": "利用している署名方式とJOSE実装の対応範囲を確認してください。"
       },
       "steps": [],
       "references": []
@@ -3738,9 +3743,9 @@
   },
   {
     "id": "action:rule-ts-py-rsa-usage-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3756,8 +3761,8 @@
       "action_id": "rule.TS_PY_RSA_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Python\u306eRSA\u95a2\u9023API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u6697\u53f7\u30e9\u30a4\u30d6\u30e9\u30ea\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3068\u5b9f\u88c5\u3092\u78ba\u8a8d\u3057\u3001\u7f72\u540d\u30fb\u9375\u5171\u6709\u305d\u308c\u305e\u308c\u306ePQC\u79fb\u884c\u5019\u88dc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "PythonのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "暗号ライブラリのバージョンと実装を確認し、署名・鍵共有それぞれのPQC移行候補を調べてください。"
       },
       "steps": [],
       "references": []
@@ -3765,9 +3770,9 @@
   },
   {
     "id": "action:rule-ts-rust-rsa-usage-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3783,8 +3788,8 @@
       "action_id": "rule.TS_RUST_RSA_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Rust\u306eRSA\u95a2\u9023API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u7f72\u540d\u3068\u9375\u5171\u6709\u306e\u51e6\u7406\u3092\u6574\u7406\u3057\u3001PQC\u5bfe\u5fdc\u5b9f\u88c5\u3092\u5207\u308a\u66ff\u3048\u3089\u308c\u308b\u69cb\u6210\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RustのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "署名と鍵共有の処理を整理し、PQC対応実装を切り替えられる構成を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3792,9 +3797,9 @@
   },
   {
     "id": "action:rule-ts-ruby-rsa-usage-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3810,8 +3815,8 @@
       "action_id": "rule.TS_RUBY_RSA_USAGE",
       "language": "ja",
       "fields": {
-        "description": "Ruby\u306eRSA\u95a2\u9023API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5229\u7528\u4e2d\u306eOpenSSL\u3068\u7f72\u540d\u65b9\u5f0f\u3092\u78ba\u8a8d\u3057\u3001PQC\u79fb\u884c\u6642\u306e\u9375\u66f4\u65b0\u30fb\u691c\u8a3c\u624b\u9806\u3092\u6c7a\u3081\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RubyのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "利用中のOpenSSLと署名方式を確認し、PQC移行時の鍵更新・検証手順を決めてください。"
       },
       "steps": [],
       "references": []
@@ -3837,8 +3842,8 @@
       "action_id": "rule.TS_SSH_RSA_STRING",
       "language": "ja",
       "fields": {
-        "description": "SSH\u306eRSA\u95a2\u9023\u8a2d\u5b9a\u30fb\u65b9\u5f0f\u540d\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "RSA\u7f72\u540d\u540d\u304c\u30db\u30b9\u30c8\u8a8d\u8a3c\u3068\u5229\u7528\u8005\u8a8d\u8a3c\u306e\u3069\u3061\u3089\u3067\u4f7f\u308f\u308c\u308b\u304b\u78ba\u8a8d\u3057\u3001\u5bfe\u5fdc\u3059\u308b\u7f72\u540d\u65b9\u5f0f\u306e\u79fb\u884c\u3092SSH\u306e\u9375\u5171\u6709\u3068\u306f\u5206\u3051\u3066\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "SSHのRSA関連設定・方式名が見つかりました。",
+        "migration_hint": "RSA署名名がホスト認証と利用者認証のどちらで使われるか確認し、対応する署名方式の移行をSSHの鍵共有とは分けて検討してください。"
       },
       "steps": [],
       "references": []
@@ -3846,9 +3851,9 @@
   },
   {
     "id": "action:rule-ts-tls-rsa-cipher-literal-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3864,8 +3869,8 @@
       "action_id": "rule.TS_TLS_RSA_CIPHER_LITERAL",
       "language": "ja",
       "fields": {
-        "description": "\u30b3\u30fc\u30c9\u306e\u69cb\u6587\u304b\u3089RSA\u7cfbTLS\u6697\u53f7\u30b9\u30a4\u30fc\u30c8\u306e\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "RSA_WITH\u306eRSA\u9375\u4ea4\u63db\u3068\u3001ECDHE_RSA\u30fbDHE_RSA\u306eRSA\u8a8d\u8a3c\u3092\u533a\u5225\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u5b9f\u969b\u306e\u5229\u7528\u3092\u78ba\u8a8d\u3057\u3001\u30cf\u30a4\u30d6\u30ea\u30c3\u30c9\u9375\u5171\u6709\u3068PQC\u8a8d\u8a3c\u3092\u5225\u3005\u306b\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "コードの構文からRSA系TLS暗号スイートの記述が見つかりました。",
+        "migration_hint": "RSA_WITHのRSA鍵交換と、ECDHE_RSA・DHE_RSAのRSA認証を区別してください。実際の利用を確認し、ハイブリッド鍵共有とPQC認証を別々に検討してください。"
       },
       "steps": [],
       "references": []
@@ -3873,9 +3878,9 @@
   },
   {
     "id": "action:rule-ts-tls-legacy-version-literal-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3891,8 +3896,8 @@
       "action_id": "rule.TS_TLS_LEGACY_VERSION_LITERAL",
       "language": "ja",
       "fields": {
-        "description": "\u53e4\u3044TLS\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u8a31\u53ef\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "TLS 1.3\u3092\u512a\u5148\u3057\u3001\u63a5\u7d9a\u76f8\u624b\u304c\u3059\u3079\u3066\u5bfe\u5fdc\u3057\u3066\u3044\u308c\u30701.3\u306b\u9650\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002TLS 1.2\u3092\u6b8b\u3059\u5834\u5408\u306f\u4e92\u63db\u6027\u306e\u7406\u7531\u3068\u5b89\u5168\u306a\u8a2d\u5b9a\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "description": "古いTLSバージョンを許可する記述が見つかりました。",
+        "migration_hint": "TLS 1.3を優先し、接続相手がすべて対応していれば1.3に限定してください。TLS 1.2を残す場合は互換性の理由と安全な設定を確認してください。",
         "next_step": "hint"
       },
       "steps": [],
@@ -3901,9 +3906,9 @@
   },
   {
     "id": "action:rule-ts-rsa-key-size-literal-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3919,8 +3924,8 @@
       "action_id": "rule.TS_RSA_KEY_SIZE_LITERAL",
       "language": "ja",
       "fields": {
-        "description": "RSA\u306e\u9375\u9577\u306b\u95a2\u3059\u308b\u6570\u5024\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u3053\u306e\u6570\u5024\u304c\u5b9f\u969b\u306eRSA\u9375\u751f\u6210\u306b\u4f7f\u308f\u308c\u3066\u3044\u308b\u304b\u3001\u5468\u8fba\u306e\u30b3\u30fc\u30c9\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "RSAの鍵長に関する数値が見つかりました。",
+        "migration_hint": "この数値が実際のRSA鍵生成に使われているか、周辺のコードを確認してください。"
       },
       "steps": [],
       "references": []
@@ -3928,9 +3933,9 @@
   },
   {
     "id": "action:rule-ts-cert-sigalg-literal-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3946,8 +3951,8 @@
       "action_id": "rule.TS_CERT_SIGALG_LITERAL",
       "language": "ja",
       "fields": {
-        "description": "\u8a3c\u660e\u66f8\u306e\u7f72\u540d\u65b9\u5f0f\u306b\u95a2\u3059\u308b\u8a18\u8ff0\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u5b9f\u969b\u306e\u8a3c\u660e\u66f8\u3068\u767a\u884c\u624b\u9806\u3092\u78ba\u8a8d\u3057\u3001PQC\u7f72\u540d\u3078\u306e\u79fb\u884c\u5019\u88dc\u3092\u8abf\u3079\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "証明書の署名方式に関する記述が見つかりました。",
+        "migration_hint": "実際の証明書と発行手順を確認し、PQC署名への移行候補を調べてください。"
       },
       "steps": [],
       "references": []
@@ -3955,9 +3960,9 @@
   },
   {
     "id": "action:rule-ts-classical-ec-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -3973,8 +3978,8 @@
       "action_id": "rule.TS_CLASSICAL_EC_API",
       "language": "ja",
       "fields": {
-        "description": "\u53e4\u5178\u6697\u53f7\u306e\u6955\u5186\u66f2\u7ddaAPI\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u5171\u6709\u3068\u7f72\u540d\u306e\u7528\u9014\u3092\u78ba\u8a8d\u3057\u3001\u63a5\u7d9a\u76f8\u624b\u3084\u691c\u8a3c\u5074\u3068\u5408\u308f\u305b\u3066PQC\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "古典暗号の楕円曲線APIの参照が見つかりました。",
+        "migration_hint": "鍵共有と署名の用途を確認し、接続相手や検証側と合わせてPQCへの移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -3982,9 +3987,9 @@
   },
   {
     "id": "action:rule-ts-classical-eddsa-api-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -4000,8 +4005,8 @@
       "action_id": "rule.TS_CLASSICAL_EDDSA_API",
       "language": "ja",
       "fields": {
-        "description": "EdDSA\u30fbX25519\u7cfb\u306e\u53e4\u5178\u6697\u53f7API\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u9375\u5171\u6709\u3068\u7f72\u540d\u3092\u5206\u3051\u3066\u78ba\u8a8d\u3057\u3001\u305d\u308c\u305e\u308c\u306b\u9069\u3057\u305fPQC\u65b9\u5f0f\u3078\u306e\u79fb\u884c\u3092\u691c\u8a0e\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+        "description": "EdDSA・X25519系の古典暗号APIの参照が見つかりました。",
+        "migration_hint": "鍵共有と署名を分けて確認し、それぞれに適したPQC方式への移行を検討してください。"
       },
       "steps": [],
       "references": []
@@ -4009,9 +4014,9 @@
   },
   {
     "id": "action:rule-ts-jwt-eddsa-alg-ja",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-japanese-copy",
@@ -4027,8 +4032,8 @@
       "action_id": "rule.TS_JWT_EDDSA_ALG",
       "language": "ja",
       "fields": {
-        "description": "EdDSA\u7f72\u540d\u65b9\u5f0f\u306e\u53c2\u7167\u304c\u898b\u3064\u304b\u308a\u307e\u3057\u305f\u3002",
-        "migration_hint": "\u53c2\u7167\u5148\u306e\u7528\u9014\u3068\u901a\u4fe1\u898f\u7d04\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002\u540d\u79f0\u3060\u3051\u3067\u306fJWT\u306e\u5229\u7528\u3084\u7f72\u540d\u306e\u5b9f\u884c\u3092\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+        "description": "EdDSA署名方式の参照が見つかりました。",
+        "migration_hint": "参照先の用途と通信規約を確認してください。名称だけではJWTの利用や署名の実行を判断できません。"
       },
       "steps": [],
       "references": []

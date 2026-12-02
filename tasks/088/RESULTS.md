@@ -1452,3 +1452,99 @@ checked against the actual bundle before normalization.
 A `go-import.v1` required capability now gates regex literal-import selection.
 It is not a new adapter or parser. An older executable must reject the package
 instead of silently interpreting a registered import rule as a generic regex.
+
+## Development checks and fixed baseline quality preparation
+
+Authoring unit checks46 passed6 tests; distribution unit checks46 passed11.
+Workspace Clippy48 passed all targets with warnings denied. These are development
+checks and require final-source applicability confirmation. Workspace tests47
+stopped at CLI binary tests:23 passed4 failed; the exact source map and failure
+dispositions are retained. Three expectations omitted the specified KB sidecar;
+their counts now include it and explicitly check its presence. The unchanged
+Japanese wording still awaits generated-rule synchronization; it is not replaced
+with an unlocalized fallback expectation.
+
+The exact develop047 binary is built and bound by build28. A quality-only35-project
+run is in progress under the task-specific frozen protocol; no performance
+collection is enabled. The inherited protocol JSON referred to a missing
+PROTOCOL-98.md in this baseline, causing preparation44 to fail before any scan.
+Preparation45 instead binds the explicit task088 quality protocol without
+changing the coordinator or historical evidence.
+
+The same baseline binary also completed two repeatable scans of each existing
+controlled57-unit corpus and12 source-backed OSS token intervals. Input/source
+bytes, prior truth and annotation records remain unchanged. The baseline is not
+perfect on the controlled corpus; preserve its actual per-family counts and
+limitations. This scoped evidence cannot establish whole-project or general
+precision/recall. Exact artifact references are in quality49-baseline-index.json.
+The corresponding final KB executable has not yet been measured.
+
+Wrapper-source follow-up retains exact official repository commits, Git blob
+checks and SHA-256 bytes in wrapper-acquisition15.json. Source metadata and linked
+records remain draft pending independent review. The original dotnetOQS label
+refers only to the published project name; OpenQuantumSafe is the actual source
+namespace. No new namespace/matcher coverage is added. Deprecation wording has a
+conservative2025-01-06 lower date bound from the retained deprecation commit.
+
+## API-source closure, incorrect baseline combinations and return shapes
+
+Exact additional .NET public source/reference contracts, ParagonIE extension and
+compatibility implementation, XMLSecurityDSig and JWT sources were acquired and
+Git-blob verified. Receipts16–18 retain immutable locations and raw bytes. The old
+Firebase repository path failed; primary search located googleapis/php-jwt, then
+the connector captured its exact source commit. No target code was executed.
+
+Batch14's first activation failed loader50:32 target-bearing C-routing rows had
+only ImplementationEvidence. The main agent's reference-only preflight missed
+this separate authority constraint. The records returned to draft, preserving
+exact approval history. A distinct dispatch-only LocalPolicy source received
+independent batch16 confirmation; the original extraction source was not relabeled.
+Loader52 then passed. Future admission preflight checks both closure and authority.
+
+Batch15 admitted220 exact records; batch17 admitted185. Source-backed17 API
+retirements preserve complete originals and hashes, independently confirmed by
+the same reviewer. They distinguish ECDsa/DSA methods, certificate versus key PEM
+factories, extension versus compatibility fromBytes methods, and static versus
+instance ML-DSA generation. Additional original/default positive and negative
+regressions are authored but not yet run with a complete seed.
+
+Compat ML-DSA keygen returns a named array. Its corrected descriptor retains only
+operation:keygen, preserving call/primitive references and leaving returns unknown.
+No parser or associative-array state tracking was added. The capability boundary
+and malformed partial-pair controls pass unit53. Isolated same-executable A/B55
+retains three call references and ML-DSA identity without propagating fabricated
+numeric or named key positions. Attempt54 failed because the newly authored
+fixture omitted required rule display metadata; adding that metadata corrected
+the fixture, without weakening product validation.
+
+Seventeen unreferenced draft intake-source metadata records are now retained only
+in source-dispositions21 and raw task evidence. No knowledge consumer referenced
+them; they were not promoted to satisfy publication. The independently approved
+unused MLKemTrait source remains. Current runtime package:3,157 records,2,581
+verified and576 draft in91 manifest files. Full KB tests56 passed48 tests before
+this last removal of unreferenced draft intake; final-source checks remain pending.
+
+## Full initial-data admission and generated defaults (development68)
+
+Batches18–20 complete independent content admission and reference closure.
+Batch20 admits199 remaining paired messages/protocol sources; it separately
+activates139 unchanged batch05 matchers and102 unchanged batch19 recipes after
+their exact canonical hashes and all references are checked. The package now
+contains3,161 verified records, zero draft/rejected records, in93 declared files.
+The historical counts above describe earlier checkpoints. RFC8446/RFC8422/JSSE
+are first admitted in batch20; the reviewer's earlier existing-admission statement
+was withdrawn. Formal content admission is not global implementation acceptance.
+
+Authoring67 refreshed declared bytes and the compiled139-rule digest, then the
+runtime structural validator passed. Export68 generated all13 default files;
+none was hand-edited. Before/after byte hashes are retained in generated-rules68.
+Scoped compatibility fixes pass original4 source_api_capture tests59 and2 added
+selected-KB/unknown tests60. Broad final-source checks remain required.
+
+The original35-row develop baseline invocation admitted10 executions and left25
+NotRun because historical input roots were partial. Restoration attempts63–65
+preserve failures and exact manifest verification. All25 missing populations now
+match their original frozen bytes/modes/link targets. A derived registry changes
+only25 root paths, preserving commits, manifest hashes and scopes. The resumed
+baseline66 uses the same binary/protocol and disables all performance collection.
+It is still running; no35-repository quality result is claimed here.

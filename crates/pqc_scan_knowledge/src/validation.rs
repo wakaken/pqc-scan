@@ -8,6 +8,7 @@ const CAPABILITIES: &[&str] = &[
     "identity.v1",
     "lookup.v1",
     "message-capability.v1",
+    "php-reference-only-keygen.v1",
     "regex.v1",
     "source-facts.v1",
     "integer-range.v1",
@@ -502,6 +503,16 @@ pub(crate) fn records(
                     }
                 }
                 source::binding(&record.body)?;
+                if key.starts_with("source.php.compat:")
+                    && values.get("operation").is_some_and(|v| v == "keygen")
+                    && values.len() == 1
+                    && !m
+                        .required_capabilities
+                        .iter()
+                        .any(|c| c == "php-reference-only-keygen.v1")
+                {
+                    return Err(Error::UnsupportedCapability);
+                }
                 if adapter == "regex.v1"
                     && values.get("selector").is_some_and(|v| v == "go_import")
                     && !m.required_capabilities.iter().any(|c| c == "go-import.v1")

@@ -1,6 +1,8 @@
 //! Finite source-API facts. This does not change legacy lexical normalization.
 use super::{AlgorithmSpec, ObservationDraft};
 use std::collections::BTreeMap;
+#[cfg(test)]
+mod tests;
 /// Finite project references, never an installation or runtime-capability claim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SourceLibraryReference {
@@ -15,16 +17,31 @@ pub enum SourceLibraryReference {
 }
 impl SourceLibraryReference {
     pub fn label(self) -> &'static str {
-        match self {
-            Self::PhpOqsNative => "Muzosh oqsphp wrapper reference",
-            Self::PhpOqsFfi => "mir-evgenii/liboqs-php FFI wrapper reference",
-            Self::CSharpOqsOfficial => "C# obsolete official dotnetOQS wrapper reference",
-            Self::CSharpOqsCommunity => "C# OpenForge community OQS wrapper reference",
-            Self::CSharpBcTls => "C# Bouncy Castle TLS library reference",
-            Self::COpenSslInclude => "C/C++ OpenSSL include reference",
-            Self::CLibOqsInclude => "C/C++ liboqs include reference",
-            Self::CppLibOqsInclude => "C/C++ liboqs-cpp include reference",
-        }
+        self.binding(pqc_scan_knowledge::bundled())
+            .map(|(_, label)| label)
+            .unwrap_or("Unknown library reference")
+    }
+    fn binding(
+        self,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Option<(&pqc_scan_knowledge::Record, &str)> {
+        let mut choices = knowledge
+            .detections_with_prefix(
+                "lookup.v1",
+                "source.library:",
+                &knowledge.manifest().reference_date,
+            )
+            .filter_map(|record| {
+                let pqc_scan_knowledge::Body::Detection { key, values, .. } = &record.body else {
+                    return None;
+                };
+                if values.get("marker").map(String::as_str) != Some(self.marker()) {
+                    return None;
+                }
+                Some((record, key.strip_prefix("source.library:")?))
+            });
+        let first = choices.next()?;
+        choices.next().is_none().then_some(first)
     }
     pub fn marker(self) -> &'static str {
         match self {
@@ -38,8 +55,17 @@ impl SourceLibraryReference {
             Self::CppLibOqsInclude => "library_ref_cpp_liboqs_include",
         }
     }
-    /// Matches code-owned fixed labels only; no scanned value is retained.
+    /// Resolve an admitted bundled label to a compatibility marker.
     pub fn from_label(label: &str) -> Option<Self> {
+        if label.is_empty() || label.len() > 256 {
+            return None;
+        }
+        let record = pqc_scan_knowledge::bundled()
+            .detection("lookup.v1", &format!("source.library:{label}"))?;
+        let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
+            return None;
+        };
+        let marker = values.get("marker")?;
         [
             Self::PhpOqsNative,
             Self::PhpOqsFfi,
@@ -51,7 +77,7 @@ impl SourceLibraryReference {
             Self::CppLibOqsInclude,
         ]
         .into_iter()
-        .find(|v| v.label() == label)
+        .find(|v| v.marker() == marker)
     }
 }
 impl AlgorithmSpec {
@@ -174,10 +200,12 @@ impl AlgorithmSpec {
         Some(value)
     }
 
-    /// A canonical source-selected family and explicit public parameters only.
+    /// Compatibility entry point: reject parameters that cannot be interpreted.
+    /// The explicit-snapshot API can retain a known identity with uncertainty.
     /// No backend, execution success, active usage or signing purpose is inferred.
     pub fn source_api(name: &str, parameters: &BTreeMap<String, String>) -> Option<Self> {
         Self::source_api_with_knowledge(name, parameters, pqc_scan_knowledge::bundled())
+            .filter(|value| !value.parameters.contains_key("parameter_interpretation"))
     }
 }
 
@@ -263,10 +291,16 @@ impl ObservationDraft {
             && self.usage == "referenced"
             && self.algorithms.is_empty()
         {
-            self.source_configuration = None;
-            self.source_library_name = None;
-            self.source_library = Some(reference);
-            self.evidence.marker_kind = Some(reference.marker().into());
+            let knowledge = self
+                .knowledge
+                .clone()
+                .unwrap_or_else(pqc_scan_knowledge::bundled_shared);
+            let Some((_, label)) = reference.binding(&knowledge) else {
+                return self;
+            };
+            let label = label.to_owned();
+            self.knowledge = Some(knowledge);
+            return self.with_source_library_name(&label);
         }
         self
     }
@@ -382,7 +416,17 @@ impl ObservationDraft {
     pub(crate) fn public_source_label(&self) -> Option<String> {
         self.source_library_name
             .clone()
-            .or_else(|| self.source_library.map(|r| r.label().to_owned()))
+            .or_else(|| {
+                self.source_library.and_then(|reference| {
+                    reference
+                        .binding(
+                            self.knowledge
+                                .as_deref()
+                                .unwrap_or_else(|| pqc_scan_knowledge::bundled()),
+                        )
+                        .map(|(_, label)| label.to_owned())
+                })
+            })
             .or_else(|| self.source_configuration.as_ref().map(|r| r.label()))
             .or_else(|| self.source_api_display.clone())
     }

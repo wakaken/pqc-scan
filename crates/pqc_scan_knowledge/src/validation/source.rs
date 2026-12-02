@@ -483,7 +483,7 @@ pub(super) fn binding(body: &Body) -> Result<()> {
         } else if key.starts_with("source.php.compat:") {
             target_ref.is_some()
                 && match values.get("operation").map(String::as_str) {
-                    Some("keygen") => values.len() == 3 && pair(),
+                    Some("keygen") => values.len() == 1 || (values.len() == 3 && pair()),
                     Some("sign" | "verify" | "encaps" | "decaps") => values.len() == 1,
                     _ => false,
                 }

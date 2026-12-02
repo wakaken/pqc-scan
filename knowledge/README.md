@@ -1,12 +1,10 @@
 # Cryptographic knowledge authoring
 
-This directory contains the single authored KB package. The initial seed is
-still under construction. 1,725 independently reviewed records are admitted;1,422 candidates remain draft.
-Exact approval/admission sets and retained primary-source receipts are recorded
-in task088. Capability, API and advisory coverage remains unfinished. Structural
-validation does not admit facts, and the publication gate must reject this seed.
-Default consumer migration is in progress; independent admission and release
-verification remain open in [task088](../tasks/088/task.yaml).
+This directory contains the single authored KB package. The initial seed contains3,161 independently admitted records in93 declared files.
+Exact content approvals, deferred-reference closure, retirement originals and
+retained primary sources are recorded in task088. Structural and publication
+validation pass; final regression and release reviews remain unfinished.
+See [task088](../tasks/088/task.yaml) for the open acceptance gates.
 
 ## Package boundaries
 
@@ -117,7 +115,7 @@ paired copy. A maximum applicability bound is not necessarily a deprecation date
 Node crypto/WebCrypto and OpenJDK key-generation boundaries are independently
 admitted, along with the remaining254 library capability records. Admission
 confirms the cited, bounded descriptions; deployment support still depends on
-provider, build, operation and environment conditions. Unadmitted API and advisory
+provider, build, operation and environment conditions. Future unadmitted API and advisory
 records remain excluded from formal queries.
 
 Advisory `recommendation.when` can use `version_baseline` with `field`,

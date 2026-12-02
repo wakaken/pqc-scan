@@ -1,0 +1,434 @@
+{
+  "verification_promotion": false,
+  "status": "Main-agent corrections pending same-reviewer confirmation",
+  "changes": [
+    {
+      "id": "action:rule-csharp-crypto-reference-en",
+      "before_fields": {
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": "0.6",
+        "migration_hint": "Distinguish Bouncy Castle TLS, the obsolete official dotnetOQS wrapper and the independent OpenForge project; verify protocol settings, maintenance, native library and selected algorithms separately.",
+        "description": "C# TLS library or OQS wrapper reference; identity and runtime capability require separate checks."
+      },
+      "after_fields": {
+        "category": "CryptoAPI",
+        "severity": "info",
+        "risk": "quantum-uncertain",
+        "confidence": "0.6",
+        "migration_hint": "Distinguish the exact TLS library or wrapper project and package identity. Check maintenance status for the evaluation date, native dependencies, protocol settings and selected algorithms separately.",
+        "description": "C# TLS library or OQS wrapper reference; identity and runtime capability require separate checks."
+      },
+      "reason": "Neutral shared copy; deprecation belongs only to dated project-specific knowledge and advice."
+    },
+    {
+      "id": "action:rule-dep-rust-openssl-ja",
+      "before_fields": {
+        "description": "Rust opensslへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "after_fields": {
+        "description": "RustのTLS・暗号ライブラリへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "reason": "Matcher includes openssl, openssl-sys and rustls. Do not identify rustls-only dependencies as OpenSSL."
+    },
+    {
+      "id": "action:rule-csharp-crypto-reference-ja",
+      "before_fields": {
+        "description": "C#のTLSライブラリまたはOQSラッパーの参照が見つかりました。",
+        "migration_hint": "Bouncy CastleのTLS、廃止済みの公式dotnetOQS、独立したOpenForgeを区別してください。通信設定やnativeライブラリ、方式の有効性は別途確認してください。"
+      },
+      "after_fields": {
+        "description": "C#のTLSライブラリまたはOQSラッパーの参照が見つかりました。",
+        "migration_hint": "TLSライブラリやラッパーのプロジェクトとパッケージを特定してください。評価日時点の保守状況、native依存、通信設定と選択した方式はそれぞれ確認してください。"
+      },
+      "reason": "Neutral shared copy; deprecation belongs only to dated project-specific knowledge and advice."
+    },
+    {
+      "id": "action:legacy-advice-18-en",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-18",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+          "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+          "priority": "near-term",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-18",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+          "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+          "priority": "near-term",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
+          "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-18-ja",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-18",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+          "priority": "near-term",
+          "priority_label": "早めに対応",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-18",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+          "priority": "near-term",
+          "priority_label": "早めに対応",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
+          "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-19-en",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-19",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+          "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+          "priority": "planned",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-19",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+          "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+          "priority": "planned",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
+          "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-19-ja",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-19",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+          "priority": "planned",
+          "priority_label": "計画して対応",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-19",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+          "priority": "planned",
+          "priority_label": "計画して対応",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "javascript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
+          "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-20-en",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-20",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+          "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+          "priority": "near-term",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-20",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Check Node.js minor version and WebCrypto PQC capabilities",
+          "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+          "priority": "near-term",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
+          "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-20-ja",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-20",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+          "priority": "near-term",
+          "priority_label": "早めに対応",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-20",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+          "priority": "near-term",
+          "priority_label": "早めに対応",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
+          "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-21-en",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-21",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+          "rationale": "Node.js runtime level determines whether built-in PQC APIs are available for direct migration.",
+          "priority": "planned",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-21",
+        "language": "en",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
+          "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+          "priority": "planned",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
+          "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
+          "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    },
+    {
+      "id": "action:legacy-advice-21-ja",
+      "before_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-21",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+          "priority": "planned",
+          "priority_label": "計画して対応",
+          "example.after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "after_body": {
+        "kind": "message",
+        "action_id": "advice.node.webcrypto.pqc.variant-21",
+        "language": "ja",
+        "fields": {
+          "output_id": "node.webcrypto.pqc",
+          "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
+          "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+          "priority": "planned",
+          "priority_label": "計画して対応",
+          "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
+          "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+          "example.language": "typescript"
+        },
+        "steps": [
+          "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
+          "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
+          "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        ],
+        "references": [
+          "https://nodejs.org/api/webcrypto.html"
+        ]
+      },
+      "reason": "Separate primitive support from JOSE/JWT migration; explicitly mark application placeholder rather than imply an available API or compatible token."
+    }
+  ]
+}

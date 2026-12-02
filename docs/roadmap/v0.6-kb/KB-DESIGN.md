@@ -732,3 +732,16 @@ deployment prerequisites remain unknown. The initial catalog does not return a
 replacement for an already-PQC ML-DSA signature or for AES encryption. V2 golden
 coverage preserves this boundary rather than restoring the v1 generic candidate
 list. This candidate difference is independent of seed admission status.
+
+### PHP references with untracked return shapes
+
+The `php-reference-only-keygen.v1` capability allows a Compat key-generation
+descriptor to contain only `operation: keygen`. It still identifies the admitted
+call and algorithm. Without both pair roles, the existing value extractor returns
+unknown and propagates no key type through numeric or named destructuring/indexing.
+This is used for Compat ML-DSA's named `signingKey`/`verificationKey` arrays. It
+does not implement associative-array state tracking. The extension's documented
+numeric pairs keep their complete, validated role declarations. A partial pair or
+unknown role remains invalid; an executable without the capability rejects the
+package. Extension and Compat method names and return shapes are independently
+verified rather than inferred from similar class names.

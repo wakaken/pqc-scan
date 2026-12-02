@@ -1,0 +1,79 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_probe_ssh v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_ssh)
+   Compiling pqc_scan_probe_tls v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_tls)
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 14.60s
+     Running unittests src/main.rs (target/kb-default/debug/deps/pqc_scan-5262f480f4216b8d)
+
+running 27 tests
+test serve::tests::request_paths_decode_once_and_reject_invalid_utf8_and_escapes ... ok
+test serve::tests::scan_options_decode_path_once_and_reject_ambiguous_flags ... ok
+test tests::no_scope_note_when_population_is_enumerated ... ok
+test serve::tests::picker_rejects_traversal_absolute_files_and_links_and_lists_only_directories ... ok
+test tests::report_language_defaults_to_english_and_rejects_unknown_values ... ok
+test serve::failure_test::scan_failure_is_recorded_and_releases_the_busy_state ... ok
+test serve::tests::directory_listing_reports_the_exact_thousand_entry_boundary ... ok
+test diff_command::tests::malformed_or_wrong_scope_input_creates_no_output_directory ... ok
+test diff_command::tests::missing_input_and_output_failure_propagate ... ok
+test diff_command::tests::valid_inputs_write_only_separate_diff_artifacts ... ok
+test tests::diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json ... FAILED
+test tests::scan_command_errors_for_missing_rules_dir ... ok
+test diff_command::tests::oversized_input_is_rejected_before_output ... ok
+test tests::require_complete_rejects_broken_ignore_policy_even_with_no_selected_files ... ok
+test tests::ignored_crypto_warns_about_scope_without_changing_strict_exit ... ok
+test tests::explicit_regular_file_scan_retains_findings_and_strict_success ... ok
+test tests::require_complete_returns_three_before_finding_threshold_and_keeps_reports ... ok
+test tests::pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate ... FAILED
+test tests::rules_list_command_prints_summary_and_rules ... ok
+test tests::rules_show_command_prints_single_rule_details ... ok
+test tests::rules_show_command_errors_for_missing_rule_id ... ok
+test tests::scan_command_returns_fail_on_threshold_exit_code ... ok
+test tests::scan_command_writes_requested_report ... ok
+test tests::synthetic_scan_acceptance_checks_all_reports ... FAILED
+test tests::scan_japanese_language_localizes_human_reports ... FAILED
+test serve::failure_test::completed_jobs_retain_scope_for_success_failure_and_both_choices ... ok
+test tests::require_complete_accepts_empty_scope_and_operational_errors_stay_errors ... ok
+
+failures:
+
+---- tests::diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json stdout ----
+
+thread 'tests::diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json' (46825778) panicked at crates/pqc_scan_cli/src/main.rs:743:9:
+assertion `left == right` failed
+  left: 8
+ right: 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate stdout ----
+
+thread 'tests::pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate' (46825782) panicked at crates/pqc_scan_cli/src/main.rs:947:9:
+assertion `left == right` failed
+  left: 8
+ right: 7
+
+---- tests::synthetic_scan_acceptance_checks_all_reports stdout ----
+
+thread 'tests::synthetic_scan_acceptance_checks_all_reports' (46825878) panicked at crates/pqc_scan_cli/src/main.rs:1011:9:
+assertion `left == right` failed
+  left: 8
+ right: 7
+
+---- tests::scan_japanese_language_localizes_human_reports stdout ----
+
+thread 'tests::scan_japanese_language_localizes_human_reports' (46825877) panicked at crates/pqc_scan_cli/src/main.rs:900:9:
+assertion failed: html.contains("Goのハイブリッド鍵共有を無効にする設定")
+
+
+failures:
+    tests::diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json
+    tests::pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate
+    tests::scan_japanese_language_localizes_human_reports
+    tests::synthetic_scan_acceptance_checks_all_reports
+
+test result: FAILED. 23 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --bin pqc-scan`

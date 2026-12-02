@@ -1,0 +1,37 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 3.97s
+     Running tests/source_api_capture.rs (target/kb-default/debug/deps/source_api_capture-1e87d4fecc23bfa4)
+
+running 4 tests
+test opaque_header_equivalence_requires_identical_public_project_and_configuration_facts ... ok
+test header_equivalence_requires_the_same_span_and_exact_algorithm_facts ... FAILED
+test source_vocabulary_is_finite_and_does_not_change_legacy_lexical_meaning ... FAILED
+test typed_source_capture_omits_arguments_and_stays_a_syntactic_reference ... ok
+
+failures:
+
+---- header_equivalence_requires_the_same_span_and_exact_algorithm_facts stdout ----
+
+thread 'header_equivalence_requires_the_same_span_and_exact_algorithm_facts' (46867920) panicked at crates/pqc_scan_core/tests/source_api_capture.rs:221:5:
+assertion failed: AlgorithmSpec::source_api("EC",
+        &BTreeMap::from([("key_bits".into(), "384".into()),
+                        ("named_curve_oid".into(),
+                            "1.2.840.10045.3.1.7".into())])).is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_vocabulary_is_finite_and_does_not_change_legacy_lexical_meaning stdout ----
+
+thread 'source_vocabulary_is_finite_and_does_not_change_legacy_lexical_meaning' (46867922) panicked at crates/pqc_scan_core/tests/source_api_capture.rs:61:5:
+assertion failed: AlgorithmSpec::source_api("ML-KEM-768",
+        &BTreeMap::from([("key_bits".into(), "1024".into())])).is_none()
+
+
+failures:
+    header_equivalence_requires_the_same_span_and_exact_algorithm_facts
+    source_vocabulary_is_finite_and_does_not_change_legacy_lexical_meaning
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test source_api_capture`

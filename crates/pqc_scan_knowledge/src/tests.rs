@@ -172,6 +172,46 @@ fn regex_source_selectors_cannot_request_new_parsers_or_languages() {
         );
     }
 }
+
+#[test]
+fn reference_only_php_keygen_requires_a_declared_capability_and_no_partial_pair() {
+    let mut rows = fixture();
+    rows.push(record(
+        "det:reference-only-keygen",
+        json!({
+            "kind":"detection","channel":"source_api","adapter":"lookup.v1",
+            "language":"php","key":"source.php.compat:fixture_keygen",
+            "target_ref":"alg:test","values":{"operation":"keygen"},"rule":null
+        }),
+        false,
+    ));
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    let mut undeclared = package(rows.clone());
+    let mut manifest: Value = serde_json::from_slice(&undeclared["manifest.json"]).unwrap();
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|c| c != "php-reference-only-keygen.v1");
+    undeclared.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    assert_eq!(
+        KnowledgeSnapshot::from_files(undeclared).unwrap_err(),
+        Error::UnsupportedCapability
+    );
+    for values in [
+        json!({"operation":"keygen","first_role":"sign"}),
+        json!({"operation":"keygen","first_role":"sign","second_role":"arbitrary"}),
+        json!({"operation":"keygen","return_tracking":"evaluate"}),
+    ] {
+        rows.last_mut().unwrap()["body"]["values"] = values;
+        assert_eq!(
+            KnowledgeSnapshot::from_files(package(rows.clone())).unwrap_err(),
+            Error::InvalidData
+        );
+    }
+}
 fn claim(id: &str, value: &str, when: Value) -> Value {
     record(
         id,

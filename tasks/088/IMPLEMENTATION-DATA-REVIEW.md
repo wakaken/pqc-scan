@@ -373,3 +373,62 @@ closure; three batch10 PHP capabilities waited for the batch13 X-Wing identity.
   }
 ]
 ```
+
+## Batches14–17 and additional API corrections
+
+The same implementation reviewer independently admitted exact bounded sets:
+
+- Batch14:427 C/configuration/JOSE/include descriptors and23 sources.
+- Batch15:170 C#/PHP/wrapper/advice descriptors and50 sources.
+- Batch16:32 dispatch records with a distinct local-policy source, after the
+  authoritative loader rejected implementation-only authority. The original
+  source keeps ImplementationEvidence; no validator guard was weakened.
+- Batch17:146 remaining C#/PHP descriptors and39 sources. Three Compat ML-DSA
+  keygen projections remain outside that approval.
+
+Each immutable receipt records exact IDs, file/canonical hashes, scope and
+pre-admission record bytes. The reviewer also independently confirmed the17
+retirement originals and dispositions in api-record-retirements19.json.
+
+Original finding excerpts:
+
+> C#の4 operationがECとDSAのAPIを混同しています。今回の承認集合には含めません。
+
+> CompatのML-DSA keygen戻り値を数値位置の鍵ペアとして扱えません。
+
+The first issue, two incorrect classical PEM factories, eight nonexistent
+ParagonIE key imports and three nonexistent ParagonIE static generation methods
+are removed from runtime data with complete originals retained. Their real
+extension/Compat counterparts remain. The second issue is corrected to an
+explicit reference-only keygen shape, gated by a required capability; it preserves
+the known call and primitive while suppressing unsupported return-state tracking.
+The reviewer has sent scoped confirmation, with explicit admission receipt still
+pending. Unit53 and isolated same-binary CLI55 pass;54's failed synthetic fixture
+metadata is retained separately. Default regressions await complete seed admission.
+
+Global changes_requested and R1 remain open. These content approvals do not
+replace final-source required checks or the independent test-review stage.
+
+## Batches18–20 and closure
+
+Same reviewer /root/implementation_review_088 content-approved bounded sets18–20;
+immutable receipts preserve exact IDs, pre-admission canonical hashes and scope.
+Batch20's199-record canonical SHA256 is
+54f6053d9d4988c645ce5c436d4d5f6f546ce2acd51a74ad364b59558d5a49b0.
+It first admits RFC8446, RFC8422 and Java25 JSSE primary-source records; the earlier
+claim that these sources were already admitted was explicitly withdrawn.
+
+The unchanged139 matcher records retain batch05 approval; the unchanged102 recipe
+records retain batch19 approval. Batch20 activates both only after all paired
+messages and source references become admitted. Runtime authoring67 validation
+passes. All3,161 runtime records are now verified, but R1's default behavior,
+final regressions and the required test review remain open.
+
+The reviewer also scoped-confirmed source_api.rs SHA256
+d66ec70ae02cabfdb6a941a4dd238b3ca40fa7034307997164ec2a379af56c71 and
+source_api/tests.rs SHA256
+3bf5886a4736245047b75bf9dc625ff25f2ef40274997c3face30177bb7eefa6.
+The public enum/signatures/markers remain; selected-KB labels replace8 literals,
+unknown/ambiguous bindings remain unknown, and strict legacy parameter rejection
+is restored. Existing4 and added2 tests pass in59/60. This is scoped acceptance;
+global changes_requested and both final-stage completion gates remain open.
