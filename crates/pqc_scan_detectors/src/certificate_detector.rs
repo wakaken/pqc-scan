@@ -224,9 +224,13 @@ impl CertificateDetector {
                 ));
             }
         }
+        let fallback = knowledge::DerKnowledge::new(rules.knowledge());
+        let parameter_knowledge = knowledge.as_ref().unwrap_or(&fallback);
         let missing_dsa_parameters = objects.iter().any(|o| {
-            o.attributes.public_key.algorithm == "DSA"
-                && matches!(o.attributes.public_key.parameters_kind, "absent" | "null")
+            parameter_knowledge.integer_parameters_missing(
+                &o.attributes.public_key.algorithm_oid,
+                o.attributes.public_key.parameters_kind,
+            )
         });
         let mut out = container_detections;
         let mut observations = Vec::new();
@@ -828,6 +832,56 @@ YaIFrdcmPh3KlSLTCZod7SfAVUCY\n\
                 oid
             );
         }
+    }
+
+    #[test]
+    fn missing_integer_parameter_diagnostic_does_not_depend_on_display_name() {
+        use serde_json::Value;
+        use std::collections::BTreeMap;
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../knowledge");
+        let mut manifest: Value =
+            serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+        let mut files: BTreeMap<String, Vec<u8>> = manifest["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let path = f["path"].as_str().unwrap();
+                (path.to_owned(), std::fs::read(root.join(path)).unwrap())
+            })
+            .collect();
+        let path = "curated/detection/public-der.yml";
+        let mut records: Value = serde_json::from_slice(&files[path]).unwrap();
+        let oid = "1.2.840.10040.4.1";
+        let record = records
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|r| r["body"]["key"] == format!("der.public_key:{oid}"))
+            .unwrap();
+        record["body"]["values"]["display_name"] =
+            Value::String("Alternate compatibility label".into());
+        let bytes = serde_json::to_vec(&records).unwrap();
+        for f in manifest["files"].as_array_mut().unwrap() {
+            if f["path"] == path {
+                f["sha256"] = Value::String(pqc_scan_knowledge::sha256(&bytes));
+            }
+        }
+        files.insert(path.into(), bytes);
+        files.insert(
+            "manifest.json".into(),
+            serde_json::to_vec(&manifest).unwrap(),
+        );
+        let snapshot = pqc_scan_knowledge::KnowledgeSnapshot::from_files(files).unwrap();
+        let kb = knowledge::DerKnowledge::new(&snapshot);
+        assert_eq!(
+            kb.name("public_key", oid).as_deref(),
+            Some("Alternate compatibility label")
+        );
+        assert!(kb.integer_parameters_missing(oid, "absent"));
+        assert!(kb.integer_parameters_missing(oid, "null"));
+        assert!(!kb.integer_parameters_missing(oid, "other"));
+        assert!(!kb.integer_parameters_missing("1.2.840.113549.1.1.1", "absent"));
     }
 
     #[test]

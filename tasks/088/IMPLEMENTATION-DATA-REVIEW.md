@@ -507,3 +507,16 @@ Original reviewer decision excerpt:
 
 > exact25件の内容を承認します。baseline表示を保持するローカル互換性変更として妥当です。
 > これは正式な方式名・評価を汎用名へ戻す承認ではありません。
+
+
+## Batch27 exact display-text policies and retained sources
+
+The retained implementation reviewer independently approved22 local presentation
+records and2 sources, canonical SHA256
+`b2f888448c63f9881a2fe6133843b78dd5b387555da8d8131d151b1d404ab037`.
+All21 tokens exactly match baseline047; the TLS suite grammar and original
+prefilter spelling are retained. The source raw bytes match both original Git
+files and their recorded hashes. These records classify text only; they do not
+identify algorithm use, runtime support or safety. The128-record guard and3
+consumer fixes received scoped static confirmation. Full final execution and
+overall acceptance were explicitly excluded from that confirmation.

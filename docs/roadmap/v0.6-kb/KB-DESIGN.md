@@ -775,3 +775,26 @@ The helper's final boolean participates in the actual decision. Leaf names,
 foreign namespaces and case variants of C functions cannot borrow a shape. New
 unreviewed argument layouts retain conservative literal masking; nearby ordinary
 statements remain readable. These rules never establish cryptographic support.
+
+
+## Display-text membership and parameter diagnostics
+
+The finite `display-text.v1` capability enables `lookup.v1` records keyed by
+`display.token:<ASCII-UPPERCASE-TOKEN>` (one `spelling` value) or the single
+`display.shape:tls_suite` shape (no values). Both are local presentation policy,
+not algorithm identities or safety assertions. Language, target, rule and message
+references are prohibited. At most128 display records, including dated editions,
+are accepted per package. The loader rejects larger sets before scanning sources.
+
+The same selected snapshot supplies AST lexical prefilters and exact-token
+membership to the core display-range projection. Syntax, shadowing, scope, exact
+span validation, the bounded TLS identifier grammar and privacy remain Rust
+responsibilities. Classification records contribute consulted IDs. A data update
+can add a token without changing its parser or downgrading live API requests.
+The existing21 exact tokens and TLS shape are independently admitted from the
+pinned baseline; the two original Rust word lists are removed.
+
+Missing integer-domain parameters are diagnosed from the selected public DER
+binding's existing `dsa_sequence` parser strategy and observed parameter kind.
+Display-name compatibility overrides cannot choose this diagnostic. The strategy
+executes the existing ASN.1 parser; no new algorithm-specific parser is introduced.

@@ -68,6 +68,17 @@ impl<'a> DerKnowledge<'a> {
             .map_or_else(|| display_name.to_owned(), |_| oid.to_owned())
     }
 
+    pub fn integer_parameters_missing(&self, oid: &str, parameters_kind: &str) -> bool {
+        matches!(parameters_kind, "absent" | "null")
+            && self
+                .binding("public_key", oid)
+                .filter(|b| self.target(b).is_some())
+                .is_some_and(|b| {
+                    matches!(&b.body, Body::Detection { values, .. }
+                if values.get("parameters").is_some_and(|v| v == "dsa_sequence"))
+                })
+    }
+
     pub fn integer(&self, target: &Record, property: &str) -> Option<usize> {
         let premises = Premises::new();
         let date = &self.snapshot.manifest().reference_date;

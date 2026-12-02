@@ -740,9 +740,15 @@ fn decorate_source_outcome(
         ),
         None => source_privacy::ranges(file, budget.max_ast_nodes),
     };
+    let display_ranges = display_references::ranges_with_knowledge(
+        file,
+        budget.max_ast_nodes,
+        rules.knowledge(),
+        &mut consulted,
+    );
     outcome
         .with_knowledge_records(consulted)
-        .with_display_ranges(display_references::ranges(file, budget.max_ast_nodes))
+        .with_display_ranges(display_ranges)
         .with_sensitive_ranges(ranges)
         .with_typed_source_references_only(source_privacy::typed_only(file, rules))
 }

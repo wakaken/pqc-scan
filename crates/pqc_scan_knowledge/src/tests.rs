@@ -2001,3 +2001,74 @@ fn definition_and_inventory_descriptors_require_finite_shapes_and_capabilities()
         Error::Conflict
     );
 }
+
+#[test]
+fn display_text_descriptors_are_closed_and_do_not_infer_algorithm_identity() {
+    let body = json!({"kind":"detection","channel":"lexical","adapter":"lookup.v1","language":null,"key":"display.token:ED448","target_ref":null,"values":{"spelling":"Ed448"},"rule":null});
+    let base = fixture();
+    let empty = KnowledgeSnapshot::from_files(package(base.clone())).unwrap();
+    assert!(empty.display_reference("Ed448").is_none());
+    let mut rows = base;
+    rows.push(record("det:display-test", body.clone(), false));
+    let kb = KnowledgeSnapshot::from_files(package(rows.clone())).unwrap();
+    assert_eq!(
+        kb.display_reference("ed448").unwrap().id,
+        "det:display-test"
+    );
+    assert_eq!(kb.display_reference_prefilters("// Ed448").len(), 1);
+    assert!(kb.display_reference_prefilters("// Other").is_empty());
+    assert!(matches!(
+        kb.identify("named", "Ed448"),
+        Resolution::Unknown(_)
+    ));
+    assert!(kb.display_reference(&"A".repeat(129)).is_none());
+    assert!(kb.display_reference("Ed448()").is_none());
+    for (key, value) in [
+        ("language", json!("java")),
+        ("target_ref", json!("alg:test")),
+        (
+            "rule",
+            json!({"id":"X","kind":"regex","scope":"code","pattern":"X"}),
+        ),
+        ("message_ref", json!("action:missing")),
+        ("values", json!({"spelling":"OTHER"})),
+        ("values", json!({"spelling":"Ed448","execute":"code"})),
+        ("key", json!("display.token:ed448")),
+        ("key", json!("display.shape:arbitrary")),
+    ] {
+        let mut invalid = rows.clone();
+        invalid.last_mut().unwrap()["body"][key] = value;
+        assert!(
+            KnowledgeSnapshot::from_files(package(invalid)).is_err(),
+            "{key}"
+        );
+    }
+    let mut without = package(rows);
+    let mut manifest: Value = serde_json::from_slice(&without["manifest.json"]).unwrap();
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|x| x != "display-text.v1");
+    without.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    assert_eq!(
+        KnowledgeSnapshot::from_files(without).unwrap_err(),
+        Error::UnsupportedCapability
+    );
+}
+
+#[test]
+fn display_prefilter_registration_budget_is_enforced_before_source_scanning() {
+    let mut rows = fixture();
+    for n in 0..128 {
+        rows.push(record(&format!("det:display-{n}"),json!({"kind":"detection","channel":"lexical","adapter":"lookup.v1","language":null,"key":format!("display.token:ALG{n}"),"target_ref":null,"values":{"spelling":format!("ALG{n}")},"rule":null}),false));
+    }
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    rows.push(record("det:display-over-budget",json!({"kind":"detection","channel":"lexical","adapter":"lookup.v1","language":null,"key":"display.token:EXTRA","target_ref":null,"values":{"spelling":"EXTRA"},"rule":null}),false));
+    assert_eq!(
+        KnowledgeSnapshot::from_files(package(rows)).unwrap_err(),
+        Error::ResourceLimit
+    );
+}

@@ -1,5 +1,26 @@
 # Task 088 implementation record
 
+## Residual display knowledge checkpoint178 (acceptance remains open)
+
+Final163workspace build/test/fmt/Clippy and164TLS build/test passed for32dd.
+The final static audit then found two remaining display word lists and the
+DSA-display-name diagnostic. Main stopped the unfinished SSH/KEX and35OSS runs
+(exit130, preserved), rather than labeling their partial results final. The
+completed final158 cohort comparison remains historical; all35 inputs remain
+required after the correction.
+
+Batch27 independently admits22 local display descriptors and2 pinned-source
+records. The shared query/preflight now replaces both word lists; new namespace
+capability/shape constraints and a128-record package limit are enforced. The
+certificate diagnostic selects the existing integer-parameter parser strategy,
+not a display string. Validator176, fixed-binary display A/B178 and alternate
+certificate-label diagnostic178 pass. Compilation failure177 due to a test-module
+path is retained;178 uses the corrected explicit path. The seed contains3217
+verified records in102declared files. No other formal data changed.
+
+Final source/full regressions, complete35OSS differences, overall implementation
+acceptance and independent test review are still required.
+
 ## Certificate compatibility checkpoint162 (acceptance remains open)
 
 The complete35-project paired comparison158 is Comparable for27primary and

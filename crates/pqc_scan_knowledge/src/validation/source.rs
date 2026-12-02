@@ -10,11 +10,38 @@ pub(super) fn binding(body: &Body) -> Result<()> {
         values,
         target_ref,
         rule,
+        message_ref,
         ..
     } = body
     else {
         return Ok(());
     };
+    if key.starts_with("display.") {
+        if adapter != "lookup.v1"
+            || channel != "lexical"
+            || language.is_some()
+            || target_ref.is_some()
+            || rule.is_some()
+            || message_ref.is_some()
+        {
+            return Err(Error::InvalidData);
+        }
+        if let Some(token) = key.strip_prefix("display.token:") {
+            let spelling = values.get("spelling").ok_or(Error::InvalidData)?;
+            if token.is_empty()
+                || token.len() > 128
+                || values.len() != 1
+                || !token
+                    .bytes()
+                    .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b"-_.".contains(&b))
+                || spelling.to_ascii_uppercase() != token
+            {
+                return Err(Error::InvalidData);
+            }
+        } else if key != "display.shape:tls_suite" || !values.is_empty() {
+            return Err(Error::UnsupportedCapability);
+        }
+    }
     if adapter == "regex.v1"
         && values.contains_key("selector")
         && (values.get("selector").is_none_or(|v| v != "go_import")

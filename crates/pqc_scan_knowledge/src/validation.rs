@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const CAPABILITIES: &[&str] = &[
     "source-definitions.v1",
+    "display-text.v1",
     "inventory-identity.v1",
     "report-equivalence.v1",
     "hybrid-monitor.v1",
@@ -267,6 +268,14 @@ pub(crate) fn records(
         .sha256;
     let mut claims: BTreeMap<(&str, &str), Vec<&Record>> = BTreeMap::new();
     let mut capabilities: BTreeMap<(&str, &str, &str), Vec<&Record>> = BTreeMap::new();
+    if records
+        .values()
+        .filter(|r| matches!(&r.body, Body::Detection { key, .. } if key.starts_with("display.")))
+        .count()
+        > 128
+    {
+        return Err(Error::ResourceLimit);
+    }
     for record in records.values() {
         if !token(&record.id)
             || !record.id.contains(':')
@@ -511,6 +520,8 @@ pub(crate) fn records(
                     || key.starts_with("source.c.conditional:")
                 {
                     Some("source-definitions.v1")
+                } else if key.starts_with("display.") {
+                    Some("display-text.v1")
                 } else if key.starts_with("inventory.identity:") {
                     Some("inventory-identity.v1")
                 } else {

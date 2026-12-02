@@ -783,7 +783,13 @@ fn inspect_file(
         }
     }
     let privacy = (!source_privacy.is_empty()).then(|| (relative.to_owned(), source_privacy));
-    mark_display_references(&mut detections, file, &display_ranges);
+    mark_display_references(
+        &mut detections,
+        file,
+        &display_ranges,
+        rules.knowledge(),
+        &mut knowledge_record_ids,
+    );
     let usable = complete || !detections.is_empty();
     let disposition = if partial || ((failed || unsupported) && usable) {
         FileDisposition::Partial
@@ -813,6 +819,8 @@ fn mark_display_references(
     detections: &mut [Detection],
     file: &ScannableFile,
     ranges: &[std::ops::Range<usize>],
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut BTreeSet<String>,
 ) {
     let Some(text) = file.text.as_deref() else {
         return;
@@ -878,40 +886,8 @@ fn mark_display_references(
                     token
                 };
                 let token = raw.trim_matches(['\'', '"']).to_ascii_uppercase();
-                let suite = token.starts_with("TLS_")
-                    && token.contains("_WITH_")
-                    && token.len() <= 128
-                    && token
-                        .bytes()
-                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_');
-                if !suite
-                    && !matches!(
-                        token.as_str(),
-                        "RSA"
-                            | "RS256"
-                            | "RS384"
-                            | "RS512"
-                            | "ES256"
-                            | "ES384"
-                            | "ES512"
-                            | "EDDSA"
-                            | "AES"
-                            | "AES-128-GCM"
-                            | "AES-192-GCM"
-                            | "AES-256-GCM"
-                            | "AES-128-CBC"
-                            | "AES-192-CBC"
-                            | "AES-256-CBC"
-                            | "TLS1.0"
-                            | "TLS1.1"
-                            | "TLSV1"
-                            | "TLSV1.0"
-                            | "TLSV1.1"
-                            | "TLS_ECDHE_RSA"
-                    )
-                {
-                    return None;
-                }
+                let classification = knowledge.display_reference(&token)?;
+                consulted.insert(classification.id.clone());
                 Some(start..start.checked_add(raw.len())?)
             })
             .peekable();

@@ -78,3 +78,26 @@ were explicitly left open. No new reviewer identity was used.
 Exact approved file hashes are preserved in `evidence/builds/final115.delta.json`.
 The main agent subsequently completed the affected checks/package/browser
 acceptance described in RESULTS; those execution results are not reviewer runs.
+
+
+## Final static audit32dd and correction173–178
+
+The same reviewer retained changes_requested at32dd: the core/AST display-token
+lists were still active knowledge, and a missing-parameter diagnostic compared
+the public-key display name with DSA. Main confirmed these were not frozen
+boundaries and corrected all three consumers. The reviewer additionally required
+a small registration limit before source prefiltering;128 succeeds and129 fails.
+
+The reviewer independently approved exact24 display records/sources (batch27),
+canonical SHA256 `b2f888448c63f9881a2fe6133843b78dd5b387555da8d8131d151b1d404ab037`.
+It statically confirmed the selected-snapshot/consulted-ID integration, closed
+shape/capability validation,128-record resource guard, retained parser/scope/
+privacy conditions and display-independent DER strategy. No new formal assertion
+was admitted outside that exact set. Runtime176/178 subsequently passed; the
+reviewer did not execute them. Final closure, regression and acceptance remain open.
+
+Earlier scoped confirmations from the same reviewer also cover b07's exactRuby
+sibling-class correction (ruby.rs7fb056d...,semantic_repairs8382f6...,count4ae851...),
+8ca's public Rust syntax projection (rust.rsaa028f5e...,CLI testb8dc6c27...,fixture
+fa80e2bf...), and32dd's test-only certificate display/count assertions
+(75224621...,aca6e80f...). No new reviewer identities were introduced.

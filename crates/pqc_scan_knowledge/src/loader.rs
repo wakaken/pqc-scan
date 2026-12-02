@@ -409,6 +409,37 @@ impl KnowledgeSnapshot {
             .take_while(move |((a, key), _)| valid && a == &adapter && key.starts_with(&prefix))
             .filter_map(move |((adapter, key), _)| self.detection_at(adapter, key, as_of))
     }
+    /// Bounded public-token membership for the existing display-text parser.
+    pub fn display_reference(&self, token: &str) -> Option<&Record> {
+        if token.len() > 128 {
+            return None;
+        }
+        let normalized = token.to_ascii_uppercase();
+        self.detection("lookup.v1", &format!("display.token:{normalized}"))
+            .or_else(|| {
+                (normalized.starts_with("TLS_")
+                    && normalized.contains("_WITH_")
+                    && normalized
+                        .bytes()
+                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_'))
+                .then(|| self.detection("lookup.v1", "display.shape:tls_suite"))
+                .flatten()
+            })
+    }
+
+    /// A lexical optimization only; syntax/scope must independently establish a display range.
+    pub fn display_reference_prefilters<'a>(&'a self, text: &str) -> Vec<&'a Record> {
+        self.detections_with_prefix("lookup.v1", "display.", &self.manifest.reference_date)
+            .filter(|r| match &r.body {
+                Body::Detection { key, values, .. } => {
+                    values.get("spelling").is_some_and(|s| text.contains(s))
+                        || (key == "display.shape:tls_suite" && text.contains("TLS"))
+                }
+                _ => false,
+            })
+            .collect()
+    }
+
     pub fn identify(&self, namespace: &str, identifier: &str) -> Resolution<&Record> {
         self.identify_at(namespace, identifier, &self.manifest.reference_date)
     }
