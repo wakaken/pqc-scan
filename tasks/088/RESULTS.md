@@ -1,5 +1,60 @@
 # Task 088 implementation record
 
+## Final product48665789 verification checkpoint200 (reviews pending)
+
+Product code, KB and generated rules remain exactly48665789. Final180 workspace
+build/test/fmt/Clippy pass (1187 tests,126 targets;3 ignored worker entrypoints
+are the existing supervisor-only helpers). Final182 TLS/SSH/SSH-KEX builds and
+full applicable tests pass in separate targets. Final194 additionally builds and
+exercises the exact combined network configuration from VARIANT_FEATURES.
+
+All35 final183 scans succeed on immutable executable
+2ea2ee5781ba7cc3bcc35bc68c312767e57bc713f4f7c2bbc957cf5af524a595.
+Final189 verifies35 Comparable pairs:27primary,8comparison; no inspection-state
+change. Source-backed199 explains two real .NET ML-DSA import additions and three
+unsupported RSA digest/key inferences removed, three rule-risk corrections
+(11occurrences), reviewed advisory facts/copy, stricter masks and recorded clocks.
+No existing algorithm asset is removed or mutated, and there is no unexplained
+finding-ID churn. All35 new knowledge sidecars bind the exact package. Earlier
+Ruby/Rust/certificate ID regressions are corrected in these final runs.
+
+The3217 verified records/102 declared files produce KB content digest
+a7518ebe652a2af3d016f50bf216383215d1d765021cbde9effcdea5da807687.
+All default rule snapshots/139pattern controls pass; review-status/date/scope prose
+was refreshed after these checks. Delta196 proves that snapshots, axes, sources,
+limits and controls are unchanged, and reruns the metadata target. This is the
+only1095-file source-receipt delta; product execution evidence remains applicable.
+
+Actual static186 and full-network195 archives reproduce byte-for-byte, include
+191/316 resolved dependency notices with none missing/review-required, and install
+and scan under deny-network. The partial-feature binary192 omitted independent
+probe-ssh; installed command validation193 correctly rejected it. Corrected194/195
+use the authoritative three-feature distribution contract. No product fix or
+feature waiver was used. Explicit-KB scan and actual0.5 saved-v1-to-v2 reassessment
+187 pass. Authoring6/distribution27/UI60 tests pass. Documentation191 checks75links.
+
+Final184 repeats the frozen57 nominal-reference and12 annotated-token scopes twice;
+confusion counts equal the baseline and outputs are stable. This does not establish
+whole-project runtime/safety accuracy or new holdout independence. All35 corpora
+remain exposed/tuning in the separate ledger. Performance collection stays disabled.
+
+Final185 regenerates6 reports. Reuse proof188 confirms unchanged renderer sources,
+all visible static text, scan semantics and complete candidate/decision fields
+under an explicit ID bijection; only catalog/KB-scoped IDs/digests differ. Actual170
+browser captures remain applicable for EN/JA,390px page/dialog overflow, five
+mandatory steps, unknown/unverified distinctions, Escape/focus and offline controls.
+This is explicit scoped reuse, not a claim of new browser interactions.
+
+Original failed/mid-run evidence remains preserved, including setup-path failure181
+and comparison-audit assumptions197/198. The latter were corrected to recognize
+recorded clock text and12 bounded240-character previews ending inside an existing
+redaction marker; full source snippets retain the mask. No application change was
+needed. Final199 classifies every changed field and binds every source/artifact.
+
+Final implementation evidence confirmation and independent test review remain
+required. Task088 is not done. See evidence/builds/final200-verification-summary.json
+for exact command receipts, counts, archive hashes and the late prose-only delta.
+
 ## Residual display knowledge checkpoint178 (acceptance remains open)
 
 Final163workspace build/test/fmt/Clippy and164TLS build/test passed for32dd.

@@ -101,3 +101,37 @@ sibling-class correction (ruby.rs7fb056d...,semantic_repairs8382f6...,count4ae85
 8ca's public Rust syntax projection (rust.rsaa028f5e...,CLI testb8dc6c27...,fixture
 fa80e2bf...), and32dd's test-only certificate display/count assertions
 (75224621...,aca6e80f...). No new reviewer identities were introduced.
+
+
+## Combined static acceptance at48665789
+
+The same reviewer/model accepted the integrated static implementation at
+`48665789155da3df8738825dca9ca31c8c97981d`, with no new actionable implementation
+findings. It matched all1095 final180 source hashes, all102 manifest members and
+manifest SHA256 `98802d06a6da327e013d83175996c97af8baf8f95a61a3996b1f996469804c33`.
+The3217 verified records rely on27 exact content admissions, not schema validity.
+It confirmed closure179, the preserved closure135, current7-file hash closure,
+128-record resource bound, display/DER fixes and176/178 evidence. Existing R2–R5,
+privacy, public API/identity/custom-copy boundaries had no additional blockers.
+
+The reviewer explicitly deferred comprehensive R1 usability, release/task
+acceptance and quality/test gates until final workspace/features/35OSS differences,
+package/browser evidence and independent test review. This static acceptance does
+not mark the task complete. The reviewer did not rerun broad suites.
+
+
+## Final implementation-stage acceptance after checkpoint200
+
+Same reviewer `/root/implementation_review_088`, `gpt-6.1-sol / medium`, accepts
+the implementation stage for product source48665789155da3df8738825dca9ca31c8c97981d
+plus196 review-annotation-only metadata delta. R1 usable seed/baseline knowledge
+closure/default cutover and R2–R5/additional findings are resolved. No major
+implementation findings remain. It confirmed final workspace/features/log hashes,
+combined network evidence, all35Comparable pairs/27primary+8comparison/no failures
+or predecessor current-output reuse, five source-backed finding deltas,35sidecar
+KB bindings and both actual archive hashes/repeatability. Limited accuracy and
+browser reuse remain limited to their recorded scopes.
+
+The reviewer did not rerun tests. It explicitly distinguishes implementation
+stage acceptance from independent test review, task completion, release approval
+and a general accuracy/safety certification. Independent test review is next.
