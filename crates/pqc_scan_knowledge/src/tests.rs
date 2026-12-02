@@ -145,9 +145,24 @@ fn regex_source_selectors_cannot_request_new_parsers_or_languages() {
     let mut rows = fixture();
     rows.push(row.clone());
     assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    let mut undeclared = package(rows.clone());
+    let mut manifest: Value = serde_json::from_slice(&undeclared["manifest.json"]).unwrap();
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|c| c != "go-import.v1");
+    undeclared.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    assert_eq!(
+        KnowledgeSnapshot::from_files(undeclared).unwrap_err(),
+        Error::UnsupportedCapability
+    );
     for (field, value) in [
         ("values", json!({"selector":"evaluate_source"})),
         ("language", json!("java")),
+        ("adapter", json!("go-import.v1")),
     ] {
         row["body"][field] = value;
         *rows.last_mut().unwrap() = row.clone();
@@ -193,6 +208,79 @@ fn synthetic_candidate_snapshot() -> KnowledgeSnapshot {
         replace(&mut f, &entry.path, serde_json::to_vec(&records).unwrap());
     }
     KnowledgeSnapshot::from_files(f).unwrap()
+}
+
+#[test]
+fn candidate_rustls_defaults_require_explicit_non_fips_builds() {
+    let kb = synthetic_candidate_snapshot();
+    for (version, operation) in [
+        ("0.23.22", "tls_offer"),
+        ("0.23.27", "tls_offer"),
+        ("0.23.27", "preferred_tls_offer"),
+    ] {
+        let mut premises = Premises::from([
+            ("library.version".into(), version.into()),
+            ("provider".into(), "aws-lc-rs".into()),
+            ("groups".into(), "provider_defaults".into()),
+            ("feature.prefer-post-quantum".into(), "enabled".into()),
+        ]);
+        let query = |p: &Premises| {
+            kb.capabilities(
+                "library:rustls",
+                operation,
+                "construction:tls-x25519mlkem768",
+                p,
+                "2026-12-02",
+            )
+        };
+        assert!(
+            matches!(query(&premises), Resolution::Unknown(_)),
+            "{version}/{operation}"
+        );
+        premises.insert("feature.fips".into(), "enabled".into());
+        assert!(matches!(query(&premises), Resolution::NotApplicable));
+        premises.insert("feature.fips".into(), "disabled".into());
+        assert!(matches!(query(&premises), Resolution::Known(_)));
+    }
+}
+
+#[test]
+fn candidate_ruby_operations_require_the_specific_wrapper_method() {
+    let kb = synthetic_candidate_snapshot();
+    for (operation, target, field) in [
+        (
+            "configure_groups",
+            "construction:tls-x25519mlkem768",
+            "wrapper.groups_setter_available",
+        ),
+        (
+            "configure_signature_algorithms",
+            "family:ml-dsa",
+            "wrapper.sigalgs_setter_available",
+        ),
+        (
+            "inspect_negotiated_group",
+            "construction:tls-x25519mlkem768",
+            "wrapper.group_getter_available",
+        ),
+    ] {
+        let mut premises = Premises::from([
+            ("library.version".into(), "4.0.0".into()),
+            ("backend.algorithm_available".into(), "true".into()),
+            ("wrapper.unrelated_method_available".into(), "true".into()),
+        ]);
+        let query = |p: &Premises| {
+            kb.capabilities("library:ruby-openssl", operation, target, p, "2026-12-02")
+        };
+        assert!(
+            matches!(query(&premises), Resolution::Unknown(_)),
+            "{operation}"
+        );
+        premises.insert(field.into(), "false".into());
+        assert!(matches!(query(&premises), Resolution::NotApplicable));
+        premises.insert(field.into(), "true".into());
+        assert!(matches!(query(&premises), Resolution::Known(_)));
+    }
 }
 
 #[test]
@@ -426,9 +514,23 @@ fn actual_bundled_bytes_validate_and_drafts_remain_excluded() {
 #[test]
 fn data_cannot_forge_engine_uncertainty_or_standard_category_markers() {
     for prefix in ["knowledge_unknown:", "standards_restriction:"] {
-        let mut rows = fixture();
-        rows.push(record("claim:forged-category", json!({"kind":"assessment","subject_ref":"alg:test","property":"classical_concerns","value":{"type":"texts","value":[format!("{prefix}hide_a_known_concern")]},"when":[]}), false));
-        assert!(KnowledgeSnapshot::from_files(package(rows)).is_err());
+        for property in [
+            "classical_concerns",
+            "standards_restrictions",
+            "parameter_rule",
+        ] {
+            let mut rows = fixture();
+            let value = if property == "parameter_rule" {
+                json!({"type":"fields","value":{"min_key_bits":"2048","below_minimum_concern":format!("{prefix}hide_a_known_concern")}})
+            } else {
+                json!({"type":"texts","value":[format!("{prefix}hide_a_known_concern")]})
+            };
+            rows.push(record("claim:forged-category", json!({"kind":"assessment","subject_ref":"alg:test","property":property,"value":value,"when":[]}), false));
+            assert!(
+                KnowledgeSnapshot::from_files(package(rows)).is_err(),
+                "{property}: {prefix}"
+            );
+        }
     }
 }
 

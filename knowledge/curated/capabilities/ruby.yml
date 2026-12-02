@@ -1,9 +1,9 @@
 [
   {
     "id": "cap:ruby-openssl4-configure-groups",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-ruby-openssl4-history",
@@ -12,8 +12,8 @@
       },
       {
         "source_ref": "src:library-history-ruby-openssl4-ssl",
-        "locator": "method registration; groups=",
-        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+        "locator": "rb_define_method(cSSLContext, groups=); ecdh_curves= alias",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
       }
     ],
     "valid_from": null,
@@ -35,6 +35,11 @@
           "operator": "equal",
           "field": "backend.algorithm_available",
           "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.groups_setter_available",
+          "value": "true"
         }
       ],
       "support": "supported",
@@ -46,9 +51,9 @@
   },
   {
     "id": "cap:ruby-openssl4-configure-signature-algorithms",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-ruby-openssl4-history",
@@ -57,8 +62,8 @@
       },
       {
         "source_ref": "src:library-history-ruby-openssl4-ssl",
-        "locator": "method registration; sigalgs=",
-        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+        "locator": "HAVE_SSL_CTX_SET1_SIGALGS_LIST; rb_define_method(cSSLContext, sigalgs=)",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
       }
     ],
     "valid_from": null,
@@ -80,6 +85,11 @@
           "operator": "equal",
           "field": "backend.algorithm_available",
           "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.sigalgs_setter_available",
+          "value": "true"
         }
       ],
       "support": "supported",
@@ -91,9 +101,9 @@
   },
   {
     "id": "cap:ruby-openssl4-inspect-negotiated-group",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-ruby-openssl4-history",
@@ -102,8 +112,8 @@
       },
       {
         "source_ref": "src:library-history-ruby-openssl4-ssl",
-        "locator": "method registration; group",
-        "scope": "Backend algorithm support is an explicit separate premise; inspection requires an actual completed connection."
+        "locator": "HAVE_SSL_GET0_GROUP_NAME; rb_define_method(cSSLSocket, group)",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
       }
     ],
     "valid_from": null,
@@ -124,6 +134,11 @@
         {
           "operator": "equal",
           "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.group_getter_available",
           "value": "true"
         }
       ],

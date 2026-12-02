@@ -4,6 +4,7 @@ use crate::{conditions, Body, Condition, Error, FileRole, Manifest, Record, Resu
 use std::collections::{BTreeMap, BTreeSet};
 
 const CAPABILITIES: &[&str] = &[
+    "go-import.v1",
     "identity.v1",
     "lookup.v1",
     "message-capability.v1",
@@ -501,6 +502,12 @@ pub(crate) fn records(
                     }
                 }
                 source::binding(&record.body)?;
+                if adapter == "regex.v1"
+                    && values.get("selector").is_some_and(|v| v == "go_import")
+                    && !m.required_capabilities.iter().any(|c| c == "go-import.v1")
+                {
+                    return Err(Error::UnsupportedCapability);
+                }
                 if adapter == "saved-protocol.v1" {
                     let (namespace, identifier) = key.split_once(':').ok_or(Error::InvalidData)?;
                     if channel != "protocol_identifier"
@@ -1115,6 +1122,9 @@ pub(crate) fn records(
 
 fn fact(property: &str, value: &crate::FactValue) -> Result<()> {
     use crate::FactValue;
+    let concern_token = |v: &str| {
+        token(v) && !v.starts_with("standards_restriction:") && !v.starts_with("knowledge_unknown:")
+    };
     let valid = match (property, value) {
         ("purpose", FactValue::Text(v)) => [
             "key_establishment",
@@ -1136,12 +1146,7 @@ fn fact(property: &str, value: &crate::FactValue) -> Result<()> {
         }
         ("parameters_known", FactValue::Boolean(_)) => true,
         ("classical_concerns" | "standards_restrictions", FactValue::Texts(v)) => {
-            v.len() <= 16
-                && v.iter().all(|v| {
-                    token(v)
-                        && !v.starts_with("standards_restriction:")
-                        && !v.starts_with("knowledge_unknown:")
-                })
+            v.len() <= 16 && v.iter().all(|v| concern_token(v))
         }
         ("field_bits", FactValue::Integer(v)) => *v > 0 && *v <= 32768,
         ("public_key_bytes" | "signature_bytes", FactValue::Integer(v)) => {
@@ -1154,7 +1159,7 @@ fn fact(property: &str, value: &crate::FactValue) -> Result<()> {
                 }
                 "interpret_key_bits" | "interpret_named_curve" => v == "true" || v == "false",
                 "parameters_kind" => v == "absent",
-                "below_minimum_concern" => token(v),
+                "below_minimum_concern" => concern_token(v),
                 _ => false,
             })
         }

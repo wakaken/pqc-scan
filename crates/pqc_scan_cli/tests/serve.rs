@@ -376,7 +376,7 @@ fn actual_web_generation_preview_confirm_and_cli_share_exact_output_without_resc
     assert_eq!(
         serde_json::from_str::<Value>(&actual).unwrap(),
         serde_json::from_slice::<Value>(
-            &fs::read(cli.join("migration.assessment.v1.json")).unwrap()
+            &fs::read(cli.join("migration.assessment.v2.json")).unwrap()
         )
         .unwrap()
     );
@@ -761,7 +761,7 @@ fn grouped_scope_configuration_export_and_cli_evaluation_agree() {
     assert_eq!(
         serde_json::from_str::<Value>(&json).unwrap(),
         serde_json::from_slice::<Value>(
-            &fs::read(out.join("migration.assessment.v1.json")).unwrap()
+            &fs::read(out.join("migration.assessment.v2.json")).unwrap()
         )
         .unwrap()
     );

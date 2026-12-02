@@ -35,10 +35,10 @@
   severity: medium
   risk: quantum-vulnerable
   confidence: 0.62
-  migration_hint: Migrate Go crypto/rsa usage to a PQC-hybrid design.
+  migration_hint: "Identify the cryptographic operation and actual use. Review PQC migration candidates and compatibility for that purpose."
   pattern: "(?i)(\\bcrypto/rsa\\b|\\brsa\\.(SignPKCS1v15|VerifyPKCS1v15|DecryptOAEP|EncryptOAEP|GenerateKey)\\b|\\b(Sign|Verify)(PKCS1v15|PSS)\\b)"
   scope: go
-  description: RSA-related usage detected from Go AST.
+  description: "RSA-related source references found in Go syntax."
 
 - id: TS_NODE_RSA_USAGE
   kind: tree_sitter
@@ -100,7 +100,7 @@
   severity: high
   risk: quantum-vulnerable
   confidence: 0.70
-  migration_hint: Plan phased retirement of ssh-rsa with hybrid key operations.
+  migration_hint: "Confirm whether the RSA signature name is used for host or user authentication. Review compatible signature migration separately from SSH key exchange."
   pattern: "(?i)ssh-rsa|rsa-sha2-(256|512)"
   scope: "java,javascript,typescript,python,go,rust,ruby"
   description: SSH RSA-family algorithm strings detected in AST nodes.

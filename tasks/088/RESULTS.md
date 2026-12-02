@@ -1384,3 +1384,71 @@ the test exercises the shipped handler. The first CLI run after R4 still asserte
 the standard note in the old classical field; it now asserts the separate field
 and absence from classical concerns. review-corrections13-cli.log passes31 cases.
 These are development checks; final full/feature/browser/OSS gates remain open.
+
+## V2 regression caller migration and additional review boundary fix
+
+Checkpoint db7c2820554622b4fec29e9830c68e1037dd121a preserves the first
+review corrections and591 admitted records. R2-R5 remain subject to the same
+reviewer's confirmation. The checkpoint retains the original reviewer Markdown
+hard-break whitespace; authored source diff checks exclude that historical record
+and exact raw evidence. No historical review formatting is silently rewritten.
+
+Existing positive regression callers still selected retired v1 output. Eighteen
+Rust test files now select the adopted v2 profile, generated names and output
+schemas. The replacement receipt is test-contract-migration01.json; it does not
+alter scientific expectations, truth labels, old schema files or historical
+fixtures. An explicit CLI regression checks actionable rejection of v1 output
+and validates the preserved v1 golden after restoring its documented run-scoped
+ID placeholders (review-v2-callers20-retired.log, passed). The separate v2 full
+golden still needs to be produced and reconciled with source-backed changes.
+
+The existing assessment_policy suite currently has4 passes and5 failures
+(review-v2-callers17-policy.log): draft/hybrid identity, classical OID aliases,
+and migration candidates remain unadmitted. Expected facts have not been erased
+or replaced with Unknown to make that suite pass. R1 remains a release blocker.
+
+Scoped review found a second R2/R4 prefix injection path: parameter_rule's
+below_minimum_concern could encode an engine metadata marker. A shared concern
+validator now rejects both reserved prefixes in Texts and parameter-rule Fields.
+The regression covers both prefixes through all three properties
+(review-r2-r4-parameter18.log, passed). Same-reviewer confirmation is pending.
+The legacy SSH @libssh.org alias citation now includes RFC8731 Introduction,
+which explicitly states the equivalence, and remains draft pending confirmation.
+
+## Admission batches05–13 and conditional closure
+
+Exact reviewed IDs, pre-promotion hashes, source sets and file hashes are in
+`evidence/primary-sources/review-approved-content-batch05.json` through
+`review-approved-content-batch13.json`. The same implementation reviewer confirmed
+all254 capability descriptions,60 primitive migration records and the remaining
+identity/assessment closure; the139 matcher definitions have content approval but
+remain draft until their paired messages are admitted. These are scoped content
+approvals, not acceptance of R1 or of the complete implementation.
+
+The main agent prematurely activated three content-approved PHP X-Wing
+capabilities before their identity closure was admitted. The authoritative loader
+rejected their verified-to-draft references in admission37/38. The records were
+returned to draft, preserving their original approval receipt in batch10 and the
+explicit deferral receipt12. Tests39/40 confirmed the repaired closure. Batch13
+independently admitted the thin X-Wing identity and source, allowing those same
+three approved capability bodies to activate after exact hash and closure checks.
+No draft identity was implicitly approved. Current totals are3,147 authored
+records:1,725 active verified and1,422 draft. The authoritative loader must pass
+after each admission.
+
+During review, proposed Python generation/alias findings were withdrawn after the
+reviewer reread the unchanged pinned source bodies. No corrective body change was
+made for those findings; their scoped admission is recorded in batch06.
+
+The main agent's initial explanation of the v2 golden candidate difference was
+incorrect: it attributed missing candidates solely to unadmitted data. The
+catalog deliberately requires a declared classical use case and does not propose
+self-replacement for an already-PQC ML-DSA signature. The new v2 golden preserves
+that boundary; the original v1 golden remains unchanged. The declared-RSA-signature
+positive and unknown-purpose/AES/PQC negative test, and the schema-valid v2 CLI
+golden, both pass in review-golden42. Knowledge and source-edition metadata are
+checked against the actual bundle before normalization.
+
+A `go-import.v1` required capability now gates regex literal-import selection.
+It is not a new adapter or parser. An older executable must reject the package
+instead of silently interpreting a registered import rule as a generic regex.

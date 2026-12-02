@@ -44,7 +44,7 @@ fn private_bodies_and_inline_credentials_never_survive_cli_report_paths() {
                 "--repository-scope",
                 "synthetic/privacy",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--lang",
                 lang,
                 "--rules-dir",
@@ -93,7 +93,7 @@ fn private_bodies_and_inline_credentials_never_survive_cli_report_paths() {
             .iter()
             .all(|a| !a["observation_ids"].as_array().unwrap().is_empty()));
         let mut assessment: Value =
-            serde_json::from_slice(&fs::read(out.join("scan.assessment.v1.json")).unwrap())
+            serde_json::from_slice(&fs::read(out.join("scan.assessment.v2.json")).unwrap())
                 .unwrap();
         for (i, a) in assessment["assessments"]
             .as_array()
@@ -113,7 +113,7 @@ fn private_bodies_and_inline_credentials_never_survive_cli_report_paths() {
             ),
             (
                 &assessment,
-                include_str!("../../../schemas/assessment-v1.schema.json"),
+                include_str!("../../../schemas/assessment-v2.schema.json"),
             ),
         ] {
             let schema: Value = serde_json::from_str(schema).unwrap();

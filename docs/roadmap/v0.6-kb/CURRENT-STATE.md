@@ -137,14 +137,15 @@ flat support claims cannot authorize a newly added alternative: exact selected
 parameters require verified family ancestry, and unscoped new proposals retain
 unknown prerequisites.
 
-The current authoring package has3,137 records in87 declared files (591 independently admitted records;2,546 draft candidates):
-175 identities,1,552 detection bindings,374 assessments,254 capabilities,
-60 migration rows,132 advice recipes,380 messages and210 sources. The main agent
+The current authoring package has3,147 records in88 declared files (1,725 independently admitted records;1,422 draft candidates):
+175 identities,1,550 detection bindings,374 assessments,254 capabilities,
+60 migration rows,132 advice recipes,380 messages and222 sources. The main agent
 has cross-checked C/C++ headers, C# and PHP bindings, normalization and shared
 library edition facts against pinned primary material. Raw documents, exact Git
 blob/SHA-256 receipts, scope limits and per-record cross-checks are under
-task088/evidence. These transcriptions are not independent admission; 591 precisely scoped source, identity, assessment, identifier and display records are admitted.
-The remaining API, library, migration and advice coverage still requires independent admission.
+task088/evidence. These transcriptions are not independent admission; 1,725 precisely scoped source, identity, assessment, identifier, capability, migration and display records are admitted.
+All254 capability records and60 primitive migration rows are admitted. Remaining
+API, rule-message and advice coverage still requires independent admission.
 
 Bounded capability references now supply edition text in EN/JA. Advisory version
 comparisons use the same minimum through a recommendation-only condition. Actual

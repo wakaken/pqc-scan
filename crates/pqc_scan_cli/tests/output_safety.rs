@@ -35,7 +35,7 @@ impl Fixture {
                 "--diagnostics",
                 "--cyclonedx-17",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--threads",
                 "1",
                 "--rules-dir",

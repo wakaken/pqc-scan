@@ -1,0 +1,33 @@
+{
+  "verification_promotion": false,
+  "status": "Main-agent clarification pending same-reviewer confirmation",
+  "changes": [
+    {
+      "id": "cap:ruby-openssl4-configure-groups",
+      "added_when": {
+        "operator": "equal",
+        "field": "wrapper.groups_setter_available",
+        "value": "true"
+      },
+      "method_locator": "rb_define_method(cSSLContext, groups=); ecdh_curves= alias"
+    },
+    {
+      "id": "cap:ruby-openssl4-configure-signature-algorithms",
+      "added_when": {
+        "operator": "equal",
+        "field": "wrapper.sigalgs_setter_available",
+        "value": "true"
+      },
+      "method_locator": "HAVE_SSL_CTX_SET1_SIGALGS_LIST; rb_define_method(cSSLContext, sigalgs=)"
+    },
+    {
+      "id": "cap:ruby-openssl4-inspect-negotiated-group",
+      "added_when": {
+        "operator": "equal",
+        "field": "wrapper.group_getter_available",
+        "value": "true"
+      },
+      "method_locator": "HAVE_SSL_GET0_GROUP_NAME; rb_define_method(cSSLSocket, group)"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 [
   {
     "id": "cap:rustls22-hybrid-offer",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-rustls22-cargo",
@@ -12,8 +12,8 @@
       },
       {
         "source_ref": "src:library-history-rustls22-provider",
-        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum)",
-        "scope": "Availability/default priority applies only to aws-lc-rs with unmodified provider groups; no negotiated peer or authentication support inferred."
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
       }
     ],
     "valid_from": null,
@@ -40,6 +40,11 @@
           "operator": "equal",
           "field": "groups",
           "value": "provider_defaults"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
         }
       ],
       "support": "supported",
@@ -51,9 +56,9 @@
   },
   {
     "id": "cap:rustls27-hybrid-offer",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-rustls27-cargo",
@@ -62,8 +67,8 @@
       },
       {
         "source_ref": "src:library-history-rustls27-provider",
-        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum)",
-        "scope": "Availability/default priority applies only to aws-lc-rs with unmodified provider groups; no negotiated peer or authentication support inferred."
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
       }
     ],
     "valid_from": null,
@@ -90,6 +95,11 @@
           "operator": "equal",
           "field": "groups",
           "value": "provider_defaults"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
         }
       ],
       "support": "supported",
@@ -101,9 +111,9 @@
   },
   {
     "id": "cap:rustls27-hybrid-preferred",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:library-history-rustls27-cargo",
@@ -112,8 +122,8 @@
       },
       {
         "source_ref": "src:library-history-rustls27-provider",
-        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum)",
-        "scope": "Availability/default priority applies only to aws-lc-rs with unmodified provider groups; no negotiated peer or authentication support inferred."
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
       }
     ],
     "valid_from": null,
@@ -145,6 +155,11 @@
           "operator": "equal",
           "field": "feature.prefer-post-quantum",
           "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
         }
       ],
       "support": "supported",

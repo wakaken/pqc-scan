@@ -151,7 +151,7 @@ fn observe(case: &Value) -> Value {
             .unwrap()
         }
         "inventory" => {
-            match policy::evaluate(&native(input), &context(input), "migration-review-v1") {
+            match policy::evaluate(&native(input), &context(input), "migration-review-v2") {
                 Ok(result) => serde_json::to_value(result).unwrap(),
                 Err(_) => json!({"error":"synthetic inventory evaluation rejected"}),
             }

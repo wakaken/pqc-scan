@@ -33,7 +33,7 @@ fn configuration_roundtrip_and_evidence_keep_exact_operator_choice_without_verif
     result.validate_for(&e, Some(&c)).unwrap();
     assert_eq!(result.decisions()[0].readiness, Readiness::Ready);
     let json = serde_json::to_value(&result).unwrap();
-    assert!(schema("migration-assessment-v1.schema.json").is_valid(&json));
+    assert!(schema("migration-assessment-v2.schema.json").is_valid(&json));
     assert!(json["claims"]
         .as_array()
         .unwrap()
@@ -138,7 +138,7 @@ fn planning_goal_month_is_lossless_provenanced_and_does_not_change_policy() {
         let report = evaluate(&e, Some(&c), ctx::AS_OF).unwrap();
         report.validate_for(&e, Some(&c)).unwrap();
         let after = serde_json::to_value(&report).unwrap();
-        assert!(schema("migration-assessment-v1.schema.json").is_valid(&after));
+        assert!(schema("migration-assessment-v2.schema.json").is_valid(&after));
         for key in [
             "urgency",
             "information",

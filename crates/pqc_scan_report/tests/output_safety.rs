@@ -52,7 +52,7 @@ fn every_static_export_rejects_a_final_link_and_preserves_the_external_file() {
     let assessment = pqc_scan_core::policy::evaluate(
         document.native().unwrap(),
         &Default::default(),
-        pqc_scan_core::policy::PROFILE_ID,
+        pqc_scan_core::policy::KNOWLEDGE_PROFILE_ID,
     )
     .unwrap();
     for language in [ReportLanguage::En, ReportLanguage::Ja] {
@@ -67,7 +67,7 @@ fn every_static_export_rejects_a_final_link_and_preserves_the_external_file() {
             "diagnostics.json",
             "scan.inventory.v1.json",
             "scan.native.v1.json",
-            "scan.assessment.v1.json",
+            "scan.assessment.v2.json",
             "cbom.cdx-1.7.json",
             "dependency-sbom.cdx-1.7.json",
         ] {
@@ -80,7 +80,7 @@ fn every_static_export_rejects_a_final_link_and_preserves_the_external_file() {
                 "diagnostics.json" => write_diagnostics(&document, &root).map(|_| ()),
                 "scan.inventory.v1.json" => write_inventory_json(&document, &root).map(|_| ()),
                 "scan.native.v1.json" => write_native_json(&document, &root).map(|_| ()),
-                "scan.assessment.v1.json" => write_assessment_json(&assessment, &root).map(|_| ()),
+                "scan.assessment.v2.json" => write_assessment_json(&assessment, &root).map(|_| ()),
                 "cbom.cdx-1.7.json" | "dependency-sbom.cdx-1.7.json" => {
                     write_cyclonedx_17(&document, &root).map(|_| ())
                 }

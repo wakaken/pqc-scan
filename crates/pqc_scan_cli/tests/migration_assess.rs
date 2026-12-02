@@ -56,7 +56,7 @@ fn rsa() -> Value {
     v
 }
 fn report(out: &Path) -> Value {
-    serde_json::from_slice(&std::fs::read(out.join("migration.assessment.v1.json")).unwrap())
+    serde_json::from_slice(&std::fs::read(out.join("migration.assessment.v2.json")).unwrap())
         .unwrap()
 }
 fn assert_ok(output: &Output) {
@@ -101,7 +101,7 @@ fn actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_sche
         assert_eq!(value["decisions"][0]["action"]["kind"], action);
         assert_eq!(value["input"]["sha256"], evidence.input().sha256);
         let schema: Value = serde_json::from_str(include_str!(
-            "../../../schemas/migration-assessment-v1.schema.json"
+            "../../../schemas/migration-assessment-v2.schema.json"
         ))
         .unwrap();
         let validator = jsonschema::validator_for(&schema).unwrap();
@@ -201,7 +201,7 @@ fn input_context_and_hardlink_aliases_are_rejected_without_mutation() {
     let f = Files::new();
     let out = f.0.join("alias");
     std::fs::create_dir_all(&out).unwrap();
-    let input = out.join("migration.assessment.v1.json");
+    let input = out.join("migration.assessment.v2.json");
     let bytes = serde_json::to_vec(&rsa()).unwrap();
     std::fs::write(&input, &bytes).unwrap();
     assert_error(
@@ -211,7 +211,7 @@ fn input_context_and_hardlink_aliases_are_rejected_without_mutation() {
     assert_eq!(std::fs::read(&input).unwrap(), bytes);
     let input = f.put("input.json", &rsa());
     let e = SavedEvidence::read(&input, InputFormat::InventoryV1).unwrap();
-    let context = out.join("migration.assessment.v1.json");
+    let context = out.join("migration.assessment.v2.json");
     let context_bytes = serde_json::to_vec(&ctx::context(&e, ctx::critical_signing())).unwrap();
     std::fs::write(&context, &context_bytes).unwrap();
     assert_error(
@@ -270,7 +270,7 @@ fn no_endpoint_connection_no_input_execution_and_no_raw_metadata_output() {
     let output = f.run(&input, "inventory-v1", None, &out, ctx::AS_OF);
     assert_ok(&output);
     for name in [
-        "migration.assessment.v1.json",
+        "migration.assessment.v2.json",
         "migration.assessment.md",
         "migration.assessment.html",
     ] {
@@ -365,7 +365,7 @@ fn markdown_input_and_context_aliases_reject_before_either_report_write() {
         "unsafe_output",
     );
     assert_eq!(std::fs::read(&input).unwrap(), bytes);
-    assert!(!out.join("migration.assessment.v1.json").exists());
+    assert!(!out.join("migration.assessment.v2.json").exists());
     let input = f.put("normal070.json", &rsa());
     let e = SavedEvidence::read(&input, InputFormat::InventoryV1).unwrap();
     let context = out.join("migration.assessment.md");
@@ -376,7 +376,7 @@ fn markdown_input_and_context_aliases_reject_before_either_report_write() {
         "unsafe_output",
     );
     assert_eq!(std::fs::read(&context).unwrap(), bytes);
-    assert!(!out.join("migration.assessment.v1.json").exists());
+    assert!(!out.join("migration.assessment.v2.json").exists());
     std::fs::remove_file(&context).unwrap();
     std::fs::hard_link(&input, &context).unwrap();
     assert_error(
@@ -387,7 +387,7 @@ fn markdown_input_and_context_aliases_reject_before_either_report_write() {
         std::fs::read(&input).unwrap(),
         std::fs::read(&context).unwrap()
     );
-    assert!(!out.join("migration.assessment.v1.json").exists());
+    assert!(!out.join("migration.assessment.v2.json").exists());
 }
 
 #[test]
@@ -414,7 +414,7 @@ fn assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases()
     );
     assert_eq!(std::fs::read(&saved).unwrap(), bytes);
     assert!(!alias.join("migration.assessment.md").exists());
-    assert!(!alias.join("migration.assessment.v1.json").exists());
+    assert!(!alias.join("migration.assessment.v2.json").exists());
     let e = SavedEvidence::read(&input, InputFormat::InventoryV1).unwrap();
     let bytes = serde_json::to_vec(&ctx::context(&e, ctx::critical_signing())).unwrap();
     std::fs::write(&saved, &bytes).unwrap();
@@ -423,7 +423,7 @@ fn assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases()
         "unsafe_output",
     );
     assert_eq!(std::fs::read(&saved).unwrap(), bytes);
-    assert!(!alias.join("migration.assessment.v1.json").exists());
+    assert!(!alias.join("migration.assessment.v2.json").exists());
     std::fs::remove_file(&saved).unwrap();
     std::fs::hard_link(&input, &saved).unwrap();
     assert_error(
@@ -434,5 +434,5 @@ fn assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases()
         std::fs::read(&input).unwrap(),
         std::fs::read(&saved).unwrap()
     );
-    assert!(!alias.join("migration.assessment.v1.json").exists());
+    assert!(!alias.join("migration.assessment.v2.json").exists());
 }

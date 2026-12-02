@@ -1,0 +1,71 @@
+{
+  "status": "Main-agent non-admission disposition; same-reviewer confirmation pending. Never formally admitted.",
+  "records": [
+    {
+      "id": "det:rust-4",
+      "disposition": "not_admitted_unverified_external_api",
+      "candidate_record": {
+        "id": "det:rust-4",
+        "verification": "draft",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "evidence": [
+          {
+            "source_ref": "src:baseline-rust-source",
+            "locator": "CRATES; known_type; generation; role; inspect",
+            "scope": "Baseline finite interpretation only; not an installed version or execution claim. Official method/version cross-check and independent admission pending."
+          }
+        ],
+        "valid_from": null,
+        "valid_until": null,
+        "supersedes": [],
+        "body": {
+          "kind": "detection",
+          "channel": "source_api",
+          "adapter": "lookup.v1",
+          "language": "rust",
+          "key": "source.rust.generation:ml_dsa::generate",
+          "target_ref": null,
+          "values": {},
+          "rule": null
+        }
+      },
+      "candidate_canonical_sha256": "86082e9c2e2c41f00c6ad6d2e56ab667b88b2340a384fbee943d86108a4e70ec",
+      "reason": "Pinned primary sources do not establish this generate spelling as the external API. Do not formally encode an unsupported API fact from the baseline heuristic. Crate/type references remain available; parsing is unchanged.",
+      "confirmed_alternative": "det:rust-28 (ML-DSA key_gen)"
+    },
+    {
+      "id": "det:rust-6",
+      "disposition": "not_admitted_unverified_external_api",
+      "candidate_record": {
+        "id": "det:rust-6",
+        "verification": "draft",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "evidence": [
+          {
+            "source_ref": "src:baseline-rust-source",
+            "locator": "CRATES; known_type; generation; role; inspect",
+            "scope": "Baseline finite interpretation only; not an installed version or execution claim. Official method/version cross-check and independent admission pending."
+          }
+        ],
+        "valid_from": null,
+        "valid_until": null,
+        "supersedes": [],
+        "body": {
+          "kind": "detection",
+          "channel": "source_api",
+          "adapter": "lookup.v1",
+          "language": "rust",
+          "key": "source.rust.generation:slh_dsa::generate",
+          "target_ref": null,
+          "values": {},
+          "rule": null
+        }
+      },
+      "candidate_canonical_sha256": "c052b4d419828dfd1ee2d3baf8a2b455bbb8a90671da7d2c5c0c4ce0ba628c6f",
+      "reason": "Pinned primary sources do not establish this generate spelling as the external API. Do not formally encode an unsupported API fact from the baseline heuristic. Crate/type references remain available; parsing is unchanged.",
+      "confirmed_alternative": "SLH primary source shows SigningKey::<...>::new; no new analysis capability or generation claim is introduced here."
+    }
+  ]
+}

@@ -59,10 +59,10 @@
   severity: medium
   risk: quantum-vulnerable
   confidence: 0.52
-  migration_hint: Introduce hybrid PQC key sharing in Go services.
+  migration_hint: "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation."
   pattern: "\\bcrypto/rsa\\b"
   scope: code
-  description: Go crypto/rsa usage detected.
+  description: "Go crypto/rsa import reference detected."
 
 - id: API_NODE_CRYPTO_SIGN_RSA
   kind: regex
@@ -167,9 +167,9 @@
   kind: dependency
   category: CryptoAPI
   severity: medium
-  risk: quantum-vulnerable
+  risk: quantum-uncertain
   confidence: 0.50
-  migration_hint: Plan migration away from classical RSA crates in Rust workloads.
+  migration_hint: "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
   pattern: "(?i)(?:^|\\s)pkg:cargo/(?:rsa|jsonwebtoken)(?:@[^\\s/?#]+)?\\z"
   scope: dependency
   description: Rust RSA/JWT dependency detected.
@@ -189,9 +189,9 @@
   kind: dependency
   category: CryptoAPI
   severity: medium
-  risk: quantum-vulnerable
+  risk: quantum-uncertain
   confidence: 0.48
-  migration_hint: Replace RSA-based JWT signing in Ruby with PQC-ready options.
+  migration_hint: "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
   pattern: "(?i)pkg:gem/[^\\s]*jwt"
   scope: dependency
   description: Ruby JWT dependency detected.

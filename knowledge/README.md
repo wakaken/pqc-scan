@@ -1,7 +1,7 @@
 # Cryptographic knowledge authoring
 
 This directory contains the single authored KB package. The initial seed is
-still under construction. 591 independently reviewed records are admitted;2,546 candidates remain draft.
+still under construction. 1,725 independently reviewed records are admitted;1,422 candidates remain draft.
 Exact approval/admission sets and retained primary-source receipts are recorded
 in task088. Capability, API and advisory coverage remains unfinished. Structural
 validation does not admit facts, and the publication gate must reject this seed.
@@ -114,10 +114,11 @@ factual dependencies and `kb diff` reports their direct message impact.
 Rendering a catalog boundary does not apply its deployment conditions or prove
 installed support. Keep provider/build/operation qualifications explicit in the
 paired copy. A maximum applicability bound is not necessarily a deprecation date.
-Node crypto/WebCrypto key-generation history now has draft shared boundaries;
-OpenJDK primitive history also has draft shared boundaries. All candidates remain
-unadmitted, and other baseline version prose still requires conversion and
-primary-source confirmation.
+Node crypto/WebCrypto and OpenJDK key-generation boundaries are independently
+admitted, along with the remaining254 library capability records. Admission
+confirms the cited, bounded descriptions; deployment support still depends on
+provider, build, operation and environment conditions. Unadmitted API and advisory
+records remain excluded from formal queries.
 
 Advisory `recommendation.when` can use `version_baseline` with `field`,
 `capability_ref` and `comparison` (`before` or `at_least`). Declare

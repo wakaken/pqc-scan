@@ -20,7 +20,7 @@ fn documented_examples_complete_supported_inspection_and_keep_all_requested_repo
             "--repository-scope",
             "pqc-scan/examples",
             "--policy-profile",
-            "migration-review-v1",
+            "migration-review-v2",
             "--rules-dir",
         ])
         .arg(root.join("rules"))
@@ -38,8 +38,8 @@ fn documented_examples_complete_supported_inspection_and_keep_all_requested_repo
             jsonschema::Draft::Draft7,
         ),
         (
-            "scan.assessment.v1.json",
-            include_str!("../../../schemas/assessment-v1.schema.json"),
+            "scan.assessment.v2.json",
+            include_str!("../../../schemas/assessment-v2.schema.json"),
             jsonschema::Draft::Draft7,
         ),
         (

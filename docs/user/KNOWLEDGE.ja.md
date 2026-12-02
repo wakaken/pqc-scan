@@ -52,6 +52,11 @@ v1の棚卸し・TLS・SSH入力は引き続き読み込めます。
 廃止したv1の評価プロファイルやカタログを明示指定するとエラーになります。
 新しいスキャン評価には`migration-review-v2`を指定します。
 
+移行候補は宣言された用途に応じて表示します。用途不明のRSA参照から署名の
+置換先は選びません。RSA署名の用途が明示されている場合はML-DSAやSLH-DSAを
+候補にできますが、配備の前提条件は別途確認が必要です。初期カタログは、既存の
+PQC署名やAES暗号化を検出しただけで置換を提案しません。
+
 ```bash
 pqc-scan assess ./scan.inventory.v1.json --input-format inventory-v1 \
   --as-of 2026-12-03T00:00:00Z --kb-dir ./updated-knowledge --out-dir ./reassessment

@@ -683,9 +683,9 @@
   },
   {
     "id": "action:rule-api-go-crypto-rsa-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-crypto_api",
@@ -705,8 +705,8 @@
         "severity": "medium",
         "risk": "quantum-vulnerable",
         "confidence": "0.52",
-        "migration_hint": "Introduce hybrid PQC key sharing in Go services.",
-        "description": "Go crypto/rsa usage detected."
+        "migration_hint": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation.",
+        "description": "Go crypto/rsa import reference detected."
       },
       "steps": [],
       "references": []
@@ -998,9 +998,9 @@
   },
   {
     "id": "action:rule-dep-rust-rsa-crate-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-crypto_api",
@@ -1018,9 +1018,9 @@
       "fields": {
         "category": "CryptoAPI",
         "severity": "medium",
-        "risk": "quantum-vulnerable",
+        "risk": "quantum-uncertain",
         "confidence": "0.5",
-        "migration_hint": "Plan migration away from classical RSA crates in Rust workloads.",
+        "migration_hint": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations.",
         "description": "Rust RSA/JWT dependency detected."
       },
       "steps": [],
@@ -1060,9 +1060,9 @@
   },
   {
     "id": "action:rule-dep-ruby-jwt-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-crypto_api",
@@ -1080,9 +1080,9 @@
       "fields": {
         "category": "CryptoAPI",
         "severity": "medium",
-        "risk": "quantum-vulnerable",
+        "risk": "quantum-uncertain",
         "confidence": "0.48",
-        "migration_hint": "Replace RSA-based JWT signing in Ruby with PQC-ready options.",
+        "migration_hint": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations.",
         "description": "Ruby JWT dependency detected."
       },
       "steps": [],
@@ -1742,14 +1742,24 @@
   },
   {
     "id": "action:rule-k8s-ingress-ssl-protocols-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 1",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-ingress-configmap-20261202",
+        "locator": "ssl-protocols; compare the annotations reference",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1764,8 +1774,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.8",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Legacy TLS is enabled in a Kubernetes Ingress annotation.",
+        "migration_hint": "Verify whether the controller recognizes this annotation. ingress-nginx documents ssl-protocols as a ConfigMap setting; inspect the effective protocol list.",
+        "description": "An ssl-protocols-style Ingress annotation references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -1774,14 +1784,24 @@
   },
   {
     "id": "action:rule-k8s-ingress-rsa-ciphers-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 12",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-ingress-annotations-20261202",
+        "locator": "SSL Ciphers; nginx.ingress.kubernetes.io/ssl-ciphers",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1796,8 +1816,8 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.7",
-        "migration_hint": "Remove RSA key-exchange dependency from Ingress cipher suites.",
-        "description": "RSA or weak cipher suites are configured in a Kubernetes Ingress annotation."
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An Ingress ssl-ciphers annotation contains an RSA or legacy-cipher name."
       },
       "steps": [],
       "references": []
@@ -1805,14 +1825,19 @@
   },
   {
     "id": "action:rule-k8s-gatewayapi-tlsv1-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 23",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5; generic literal reference, not a standard Gateway API field assertion",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
       }
     ],
     "valid_from": null,
@@ -1827,8 +1852,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.65",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "TLSv1.x is configured in Kubernetes Gateway settings.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minVersion field references TLSv1.0/1.1; identify its configuration schema.",
         "next_step": "hint"
       },
       "steps": [],
@@ -1837,14 +1862,24 @@
   },
   {
     "id": "action:rule-nginx-ssl-protocols-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 34",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_protocols",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1859,8 +1894,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.85",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Legacy TLSv1.x is enabled in nginx configuration.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "An ssl_protocols directive references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -1869,14 +1904,24 @@
   },
   {
     "id": "action:rule-nginx-ssl-ciphers-rsa-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 45",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_ciphers",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1891,8 +1936,8 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.74",
-        "migration_hint": "Refresh nginx cipher suites for PQC-hybrid migration readiness.",
-        "description": "RSA or weak cipher suites detected in nginx configuration."
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An ssl_ciphers directive contains an RSA or legacy-cipher name."
       },
       "steps": [],
       "references": []
@@ -1900,14 +1945,24 @@
   },
   {
     "id": "action:rule-nginx-ssl-prefer-server-ciphers-off-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 56",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_prefer_server_ciphers; documented off default",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1922,8 +1977,8 @@
         "severity": "medium",
         "risk": "non-quantum-risk",
         "confidence": "0.6",
-        "migration_hint": "Enable server-side cipher preference.",
-        "description": "Server-side cipher preference is disabled in nginx."
+        "migration_hint": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography.",
+        "description": "An ssl_prefer_server_ciphers off setting was found."
       },
       "steps": [],
       "references": []
@@ -1931,14 +1986,24 @@
   },
   {
     "id": "action:rule-nginx-proxy-ssl-protocols-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 67",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-nginx-proxy-20261202",
+        "locator": "proxy_ssl_protocols",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1953,8 +2018,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.72",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Legacy TLS protocols are enabled for nginx upstream TLS.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A proxy_ssl_protocols directive references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -1963,14 +2028,24 @@
   },
   {
     "id": "action:rule-httpd-sslprotocol-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 78",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLProtocol; plus/minus operators",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -1985,8 +2060,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.84",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Legacy TLSv1.x is enabled in Apache httpd configuration.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "An SSLProtocol directive references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -1995,14 +2070,24 @@
   },
   {
     "id": "action:rule-httpd-sslciphersuite-rsa-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 89",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLCipherSuite; key-exchange/authentication attributes and operators",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2017,8 +2102,8 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.72",
-        "migration_hint": "Reduce RSA key-exchange dependency in Apache cipher suites.",
-        "description": "RSA or weak cipher suites detected in Apache httpd configuration."
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An SSLCipherSuite directive contains an RSA or legacy-cipher name."
       },
       "steps": [],
       "references": []
@@ -2026,14 +2111,24 @@
   },
   {
     "id": "action:rule-httpd-sslhonorcipherorder-off-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 100",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLHonorCipherOrder; documented off default",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2048,8 +2143,8 @@
         "severity": "medium",
         "risk": "non-quantum-risk",
         "confidence": "0.58",
-        "migration_hint": "Set SSLHonorCipherOrder to On.",
-        "description": "Server-side cipher ordering is disabled in Apache."
+        "migration_hint": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography.",
+        "description": "An SSLHonorCipherOrder off setting was found."
       },
       "steps": [],
       "references": []
@@ -2057,14 +2152,24 @@
   },
   {
     "id": "action:rule-envoy-tls-min-version-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 111",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.tls_minimum_protocol_version",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2079,8 +2184,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.8",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Envoy configuration allows TLSv1.0/1.1.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A tls_minimum_protocol_version field references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2089,14 +2194,24 @@
   },
   {
     "id": "action:rule-envoy-tls-max-version-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 122",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.tls_maximum_protocol_version",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2111,8 +2226,8 @@
         "severity": "medium",
         "risk": "non-quantum-risk",
         "confidence": "0.55",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Envoy maximum TLS version is pinned too low.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A tls_maximum_protocol_version field references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2121,14 +2236,24 @@
   },
   {
     "id": "action:rule-envoy-cipher-suites-rsa-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 133",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.cipher_suites",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2143,8 +2268,8 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.68",
-        "migration_hint": "Remove RSA-dependent suites from Envoy cipher_suites.",
-        "description": "Envoy TLS cipher suites include RSA or weak ciphers."
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "A cipher_suites setting contains an RSA or legacy-cipher name."
       },
       "steps": [],
       "references": []
@@ -2152,14 +2277,24 @@
   },
   {
     "id": "action:rule-envoy-signature-algorithms-rsa-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 144",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.signature_algorithms",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2174,8 +2309,8 @@
         "severity": "medium",
         "risk": "quantum-vulnerable",
         "confidence": "0.62",
-        "migration_hint": "Reflect PQC migration plans in Envoy signature algorithm settings.",
-        "description": "RSA signature algorithms are explicitly configured in Envoy."
+        "migration_hint": "Review authentication/signature compatibility separately from key-exchange groups before changing the signature list.",
+        "description": "A signature_algorithms setting contains an RSA signature name."
       },
       "steps": [],
       "references": []
@@ -2183,14 +2318,24 @@
   },
   {
     "id": "action:rule-istio-destinationrule-tlsv1-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 155",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.minProtocolVersion; historical rule ID does not establish DestinationRule context",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2205,8 +2350,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.74",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Istio configuration permits TLSv1.0/1.1.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minProtocolVersion field references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2215,14 +2360,24 @@
   },
   {
     "id": "action:rule-istio-destinationrule-rsa-ciphers-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 166",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.cipherSuites; generic legacy ciphers matcher is not asserted as a DestinationRule field",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2237,8 +2392,8 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.66",
-        "migration_hint": "Reduce RSA dependency in Istio cipher configuration.",
-        "description": "RSA or weak cipher suites detected in Istio configuration."
+        "migration_hint": "Identify the actual component and configuration schema. Review list operators, effective cipher use and cryptographic roles before choosing replacements.",
+        "description": "A ciphers-style configuration field contains an RSA or legacy-cipher name."
       },
       "steps": [],
       "references": []
@@ -2246,14 +2401,24 @@
   },
   {
     "id": "action:rule-istio-gateway-tlsv1-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 177",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.minProtocolVersion",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2268,8 +2433,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.7",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "TLSv1.0/1.1 setting detected in Istio Gateway configuration.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minProtocolVersion field references TLSv1.0/1.1.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2278,14 +2443,24 @@
   },
   {
     "id": "action:rule-haproxy-bind-tlsv1-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 188",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-haproxy18-config",
+        "locator": "Section5.1 Bind options: force-tlsv10/11 versus no-tlsv10/11",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2300,8 +2475,8 @@
         "severity": "high",
         "risk": "non-quantum-risk",
         "confidence": "0.65",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "HAProxy configuration explicitly enables TLSv1.0/1.1.",
+        "migration_hint": "Review no- and force- options and the deployed HAProxy version. Confirm the effective protocols before changing settings.",
+        "description": "An SSL bind line references TLSv1.0/1.1 control text.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2310,14 +2485,24 @@
   },
   {
     "id": "action:rule-traefik-tls-options-legacy-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-middleware",
         "locator": "Line 199",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:middleware-traefik-tls-20261202",
+        "locator": "Minimum TLS Version; minVersion examples",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
       }
     ],
     "valid_from": null,
@@ -2332,8 +2517,8 @@
         "severity": "medium",
         "risk": "non-quantum-risk",
         "confidence": "0.58",
-        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
-        "description": "Traefik configuration contains a low minimum TLS version.",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minVersion field references VersionTLS10 or VersionTLS11.",
         "next_step": "hint"
       },
       "steps": [],
@@ -2435,14 +2620,24 @@
   },
   {
     "id": "action:rule-pqc-java-api-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 1",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description (new standard algorithm names and APIs)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description (new standard algorithm names and APIs)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2457,7 +2652,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "JDK 24+ provides ML-KEM and ML-DSA; verify provider and protocol support independently.",
+        "migration_hint": "OpenJDK introduced ML-KEM in JDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}} and ML-DSA in JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}. Verify the selected provider and protocol separately.",
         "description": "Standard PQC algorithm requested through Java APIs; runtime success is not established.",
         "next_step": "hint"
       },
@@ -2467,14 +2662,24 @@
   },
   {
     "id": "action:rule-pqc-go-api-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 12",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "New crypto/mlkem package",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2489,7 +2694,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "crypto/mlkem requires Go 1.24+; crypto/mldsa requires Go 1.27+. Verify actual call sites.",
+        "migration_hint": "Go introduced crypto/mlkem in {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}} and crypto/mldsa in {{kb:cap:go127-ml-dsa-signature#version_min}}. Verify actual call sites and the deployed version.",
         "description": "Standard Go PQC package imported; import alone does not prove negotiated protection.",
         "next_step": "hint"
       },
@@ -2499,14 +2704,19 @@
   },
   {
     "id": "action:rule-pqc-node-api-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 23",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2521,7 +2731,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "Node crypto requires 24.6+ for ML-DSA, 24.7+ for ML-KEM, and 24.8+ for SLH-DSA. Check runtime support.",
+        "migration_hint": "Node crypto introduced ML-DSA in {{kb:cap:node-keygen-ml-dsa-65#version_min}}, ML-KEM in {{kb:cap:node-keygen-ml-kem-768#version_min}} and SLH-DSA in {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. These documented APIs require OpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}} or later; confirm build and runtime support.",
         "description": "Node-style PQC key generation call; bindings and actual execution require confirmation.",
         "next_step": "hint"
       },
@@ -2531,14 +2741,19 @@
   },
   {
     "id": "action:rule-pqc-webcrypto-api-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 34",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history v24.7.0; modern algorithm list; Key Management APIs matrix; OpenSSL 3.5 footnote",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2553,7 +2768,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.75",
-        "migration_hint": "Node WebCrypto supports ML-KEM and ML-DSA from 24.7; browser support must be checked separately.",
+        "migration_hint": "Node WebCrypto introduced ML-KEM and ML-DSA in {{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}, requiring OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}} or later. Check the exact runtime and browser support separately.",
         "description": "WebCrypto-style PQC algorithm request; this is not proof of browser support.",
         "next_step": "hint"
       },
@@ -2563,14 +2778,24 @@
   },
   {
     "id": "action:rule-pqc-python-api-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 45",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2585,7 +2810,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "cryptography 47 added ML-KEM and ML-DSA; 48 adds OpenSSL 3.5+ support. Confirm backend capability.",
+        "migration_hint": "cryptography introduced ML-KEM and ML-DSA in {{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}, initially with AWS-LC or BoringSSL. OpenSSL support was added in {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later; verify the selected backend and build.",
         "description": "Python PQC key generation reference; backend support is not established.",
         "next_step": "hint"
       },
@@ -2659,14 +2884,19 @@
   },
   {
     "id": "action:rule-pqc-go-tls-disabled-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 78",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "crypto/tls; X25519MLKEM768; Config.CurvePreferences; tlsmlkem",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2681,7 +2911,7 @@
         "severity": "medium",
         "risk": "quantum-uncertain",
         "confidence": "0.8",
-        "migration_hint": "Review why tlsmlkem=0 is set; Go 1.24+ enables hybrid ML-KEM TLS by default. Test peers before removing overrides.",
+        "migration_hint": "Go introduced default X25519MLKEM768 offers in {{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.",
         "description": "Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides.",
         "next_step": "hint"
       },
@@ -2755,14 +2985,34 @@
   },
   {
     "id": "action:rule-dep-pqc-capable-library-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 111",
         "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "features; default; prefer-post-quantum",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
       }
     ],
     "valid_from": null,
@@ -2777,7 +3027,7 @@
         "severity": "info",
         "risk": "quantum-uncertain",
         "confidence": "0.6",
-        "migration_hint": "Inspect resolved version, features and backend. rustls 0.23.27 prefers hybrid TLS with aws-lc-rs; cryptography 48+ supports OpenSSL 3.5+ PQC. Presence alone proves no protection.",
+        "migration_hint": "Check resolved versions, features and backend. rustls {{kb:cap:rustls27-hybrid-preferred#version_min}} documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} added OpenSSL PQC support with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later. Dependency presence does not prove enabled protection.",
         "description": "Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding."
       },
       "steps": [],
@@ -3596,9 +3846,9 @@
   },
   {
     "id": "action:rule-go-tls-rsa-import-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-tls",
@@ -3618,8 +3868,8 @@
         "severity": "medium",
         "risk": "quantum-vulnerable",
         "confidence": "0.5",
-        "migration_hint": "Adopt hybrid key agreement in Go implementations.",
-        "description": "Go crypto/rsa usage detected."
+        "migration_hint": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation.",
+        "description": "Go crypto/rsa import reference detected."
       },
       "steps": [],
       "references": []
@@ -3907,9 +4157,9 @@
   },
   {
     "id": "action:rule-ts-go-rsa-usage-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-tree_sitter",
@@ -3929,8 +4179,8 @@
         "severity": "medium",
         "risk": "quantum-vulnerable",
         "confidence": "0.62",
-        "migration_hint": "Migrate Go crypto/rsa usage to a PQC-hybrid design.",
-        "description": "RSA-related usage detected from Go AST."
+        "migration_hint": "Identify the cryptographic operation and actual use. Review PQC migration candidates and compatibility for that purpose.",
+        "description": "RSA-related source references found in Go syntax."
       },
       "steps": [],
       "references": []
@@ -4093,9 +4343,9 @@
   },
   {
     "id": "action:rule-ts-ssh-rsa-string-en",
-    "verification": "draft",
-    "reviewed_by": null,
-    "reviewed_at": null,
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
     "evidence": [
       {
         "source_ref": "src:baseline-tree_sitter",
@@ -4115,7 +4365,7 @@
         "severity": "high",
         "risk": "quantum-vulnerable",
         "confidence": "0.7",
-        "migration_hint": "Plan phased retirement of ssh-rsa with hybrid key operations.",
+        "migration_hint": "Confirm whether the RSA signature name is used for host or user authentication. Review compatible signature migration separately from SSH key exchange.",
         "description": "SSH RSA-family algorithm strings detected in AST nodes."
       },
       "steps": [],

@@ -1,0 +1,309 @@
+{
+  "command": [
+    "target/kb-default/debug/pqc-scan",
+    "scan",
+    "target/kb-v2-golden35/input",
+    "--format",
+    "all",
+    "--threads",
+    "1",
+    "--out-dir",
+    "target/kb-v2-golden35/out",
+    "--rules-dir",
+    "target/kb-v2-golden35/rules",
+    "--inventory-json",
+    "--policy-profile",
+    "migration-review-v2",
+    "--repository-scope",
+    "golden"
+  ],
+  "exit": 0,
+  "binary_sha256": "e97a7da01f8d03977cbff00967ecd98a9bcef72e6b1ae7423bb22c199ebf0932",
+  "differences": [
+    {
+      "path": "/assessments",
+      "before": [
+        {
+          "id": "ASSESSMENT-0",
+          "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+          "asset_kind": "algorithm",
+          "algorithm": {
+            "identifier": "ML-DSA-65",
+            "construction": "post_quantum",
+            "standardization": "nist_final",
+            "quantum": "designed_resistant",
+            "purpose": "signature",
+            "parameters_known": true,
+            "classical_concerns": [],
+            "attack_models": [],
+            "components": [],
+            "combiner_assessment": null,
+            "source_ids": [
+              "LOCAL026",
+              "S204"
+            ]
+          },
+          "certainty": "uncalibrated_static_evidence",
+          "observations": [
+            {
+              "id": "OBSERVATION-0",
+              "method": "lexical_match",
+              "assurance": "lexical",
+              "usage": "referenced"
+            }
+          ],
+          "limitations": [
+            "references_do_not_prove_active_use",
+            "not_a_full_classical_security_review",
+            "trust_signatures_and_implementation_not_verified"
+          ]
+        },
+        {
+          "id": "ASSESSMENT-1",
+          "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+          "asset_kind": "usage",
+          "algorithm": {
+            "identifier": "unknown",
+            "construction": "unknown",
+            "standardization": "unknown",
+            "quantum": "unknown",
+            "purpose": "unknown",
+            "parameters_known": false,
+            "classical_concerns": [],
+            "attack_models": [],
+            "components": [],
+            "combiner_assessment": null,
+            "source_ids": [
+              "LOCAL026"
+            ]
+          },
+          "certainty": "uncalibrated_static_evidence",
+          "observations": [
+            {
+              "id": "OBSERVATION-0",
+              "method": "lexical_match",
+              "assurance": "lexical",
+              "usage": "referenced"
+            }
+          ],
+          "limitations": [
+            "references_do_not_prove_active_use",
+            "not_a_full_classical_security_review",
+            "trust_signatures_and_implementation_not_verified"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "ASSESSMENT-0",
+          "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+          "asset_kind": "algorithm",
+          "algorithm": {
+            "identifier": "ML-DSA-65",
+            "construction": "post_quantum",
+            "standardization": "nist_final",
+            "quantum": "designed_resistant",
+            "purpose": "signature",
+            "parameters_known": true,
+            "classical_concerns": [],
+            "attack_models": [],
+            "components": [],
+            "combiner_assessment": null,
+            "source_ids": [
+              "src:baseline-assessment",
+              "src:fips204-2024",
+              "src:reference-r9881",
+              "src:reference-s204-errata"
+            ]
+          },
+          "certainty": "uncalibrated_static_evidence",
+          "observations": [
+            {
+              "id": "OBSERVATION-0",
+              "method": "lexical_match",
+              "assurance": "lexical",
+              "usage": "referenced"
+            }
+          ],
+          "limitations": [
+            "references_do_not_prove_active_use",
+            "not_a_full_classical_security_review",
+            "trust_signatures_and_implementation_not_verified"
+          ]
+        },
+        {
+          "id": "ASSESSMENT-1",
+          "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+          "asset_kind": "usage",
+          "algorithm": {
+            "identifier": "unknown",
+            "construction": "unknown",
+            "standardization": "unknown",
+            "quantum": "unknown",
+            "purpose": "unknown",
+            "parameters_known": false,
+            "classical_concerns": [],
+            "attack_models": [],
+            "components": [],
+            "combiner_assessment": null,
+            "source_ids": [
+              "LOCAL026"
+            ]
+          },
+          "certainty": "uncalibrated_static_evidence",
+          "observations": [
+            {
+              "id": "OBSERVATION-0",
+              "method": "lexical_match",
+              "assurance": "lexical",
+              "usage": "referenced"
+            }
+          ],
+          "limitations": [
+            "references_do_not_prove_active_use",
+            "not_a_full_classical_security_review",
+            "trust_signatures_and_implementation_not_verified"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/asset_policies",
+      "before": [
+        {
+          "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+          "decision": "indeterminate",
+          "reasons": [
+            "use_case_unknown_or_purpose_mismatch"
+          ],
+          "priority": "review",
+          "candidates": [
+            {
+              "identifier": "ML-DSA",
+              "purpose": "signature",
+              "status": "candidate_primitive_integration_unverified",
+              "parameter_selection": "explicit_parameter_selection_required",
+              "prerequisites": [
+                {
+                  "name": "runtime_api",
+                  "claimed_support": null,
+                  "provenance": "not_applicable_to_declared_use_case"
+                },
+                {
+                  "name": "provider_implementation",
+                  "claimed_support": null,
+                  "provenance": "not_applicable_to_declared_use_case"
+                },
+                {
+                  "name": "parameter_agreement",
+                  "claimed_support": null,
+                  "provenance": "not_applicable_to_declared_use_case"
+                },
+                {
+                  "name": "peer_capability",
+                  "claimed_support": null,
+                  "provenance": "not_applicable_to_declared_use_case"
+                },
+                {
+                  "name": "protocol_binding",
+                  "claimed_support": null,
+                  "provenance": "not_applicable_to_declared_use_case"
+                }
+              ],
+              "validation_steps": [
+                "confirm_actual_use_and_required_purpose",
+                "verify_exact_parameters_and_protocol_encoding",
+                "test_runtime_provider_peer_and_rollout",
+                "validate_implementation_and_interoperability_separately"
+              ],
+              "source_ids": [
+                "S204",
+                "LOCAL026"
+              ]
+            }
+          ]
+        },
+        {
+          "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+          "decision": "not_applicable",
+          "reasons": [
+            "not_a_primitive_policy_target"
+          ],
+          "priority": "review",
+          "candidates": []
+        }
+      ],
+      "after": [
+        {
+          "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+          "decision": "indeterminate",
+          "reasons": [
+            "use_case_unknown_or_purpose_mismatch"
+          ],
+          "priority": "review",
+          "candidates": []
+        },
+        {
+          "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+          "decision": "not_applicable",
+          "reasons": [
+            "not_a_primitive_policy_target"
+          ],
+          "priority": "review",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "path": "/catalog_version",
+      "before": "local-assessment-1",
+      "after": "2.0.0"
+    },
+    {
+      "path": "/knowledge",
+      "before": null,
+      "after": {
+        "data_version": "0.6.0",
+        "sha256": "KB_SHA256",
+        "reference_date": "2026-12-02",
+        "catalog_id": "cryptographic-knowledge",
+        "catalog_version": "2.0.0"
+      }
+    },
+    {
+      "path": "/profile/id",
+      "before": "migration-review-v1",
+      "after": "migration-review-v2"
+    },
+    {
+      "path": "/profile/source_editions",
+      "before": [
+        "LOCAL026:1.0.0",
+        "FIPS203:2024-08-13",
+        "FIPS204:2024-08-13",
+        "FIPS205:2024-08-13",
+        "SP800-131A:Rev2:2019",
+        "RFC8725:2020",
+        "RFC6151:2011",
+        "RFC4055:2005",
+        "NIST-PQ-FAQ:reviewed-2026-11-10",
+        "BHT1997:v1",
+        "CSOR:reviewed-2026-11-10"
+      ],
+      "after": [
+        "KB_SOURCE_EDITIONS"
+      ]
+    },
+    {
+      "path": "/profile/version",
+      "before": "1.0.0",
+      "after": "2.0.0"
+    },
+    {
+      "path": "/schema_version",
+      "before": 1,
+      "after": 2
+    }
+  ],
+  "status": "Main-agent semantic review: primitive properties, asset IDs, observation method/assurance/usage and decisions remain unchanged. Source identities and v2 envelope change as designed. Unknown use case suppresses candidates; initial catalog has classical migration subjects only. Prior attribution to unadmitted data alone was incorrect. Separate positive RSA/signature and negative unknown/current-PQC/symmetric cases verify this boundary."
+}

@@ -718,3 +718,17 @@ actual literal Go import paths once per file, then applies each exact admitted
 regex to the whole path. It contains no cryptographic package-name table. Unknown
 selector names are rejected. Comments, ordinary strings and non-Go files cannot
 supply import evidence. Unregistered custom rules retain generic regex semantics.
+Packages using this selector must declare `go-import.v1` in addition to
+`regex.v1`. The selector is not a separate adapter. This prevents an executable
+without literal-import selection from accepting the package with generic regex
+semantics.
+
+### V2 candidate boundary
+
+Purpose-specific migration candidates require a declared classical use case.
+An unknown-purpose RSA reference does not select a signature replacement. RSA
+with declared signature use can expose ML-DSA and SLH-DSA candidates while their
+deployment prerequisites remain unknown. The initial catalog does not return a
+replacement for an already-PQC ML-DSA signature or for AES encryption. V2 golden
+coverage preserves this boundary rather than restoring the v1 generic candidate
+list. This candidate difference is independent of seed admission status.

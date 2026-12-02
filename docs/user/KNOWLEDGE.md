@@ -50,6 +50,12 @@ v2 output: `scan.assessment.v2.json` for scan policy, and
 read assessment JSON. An explicit retired v1 evaluation profile or catalog is
 rejected; use `migration-review-v2` for new scan assessments.
 
+Migration candidates depend on the declared purpose. An RSA reference with an
+unknown purpose does not select a signature replacement. Declared RSA signature
+use can list ML-DSA and SLH-DSA, with deployment prerequisites still unresolved.
+The initial catalog does not propose replacing an already-PQC signature or AES
+encryption merely because it was detected.
+
 ```bash
 pqc-scan assess ./scan.inventory.v1.json --input-format inventory-v1 \
   --as-of 2026-12-03T00:00:00Z --kb-dir ./updated-knowledge --out-dir ./reassessment
