@@ -1,6 +1,6 @@
 # v0.6 Cryptographic Knowledge Base
 
-Status: implementation in progress; full v0.6 acceptance remains open.
+Status: implementation complete; original v0.6 acceptance and both independent review stages passed. See [task088 results](../../../tasks/088/RESULTS.md).
 Owner: task [088](../../../tasks/088/task.yaml).
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad` (develop).
 

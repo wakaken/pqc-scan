@@ -8,7 +8,7 @@ The user approved the overall architecture, offline data replacement and
 source-backed correction policy. The version contract conflict discovered
 below was not represented in the original plan. The user explicitly selected
 v2 KB assessment outputs with retained v1 input reading on 2026-12-02.
-This document records the adoption; implementation and verification remain open.
+This document records the adopted design. Implementation, verification and both independent review stages are complete; see [task088 results](../../../tasks/088/RESULTS.md).
 
 ## Package and immutable loading
 
