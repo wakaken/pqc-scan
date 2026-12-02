@@ -3,8 +3,10 @@
 This directory contains the single authored KB package. The initial seed contains 3,217 independently admitted records in 102 declared files.
 Exact content approvals, deferred-reference closure, retirement originals and
 retained primary sources are recorded in task088. Structural and publication
-validation pass; final regression and release reviews remain unfinished.
-See [task088](../tasks/088/task.yaml) for the open acceptance gates.
+validation, final regressions and both independent implementation/test reviews
+pass. See [task088 results](../tasks/088/RESULTS.md) for the completed acceptance
+criteria and the limits of the recorded accuracy evidence. Release publication
+is a separate operation.
 
 ## Package boundaries
 

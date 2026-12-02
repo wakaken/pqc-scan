@@ -1,5 +1,48 @@
 # Task 088 implementation record
 
+## Completed implementation and final acceptance
+
+Main-agent completion decision: done. Both independent stages accept the complete
+request: `/root/implementation_review_088` and `/root/test_review_088`, each
+`gpt-6.1-sol / medium`. No unresolved required findings or deferred original
+criteria remain. Historical failures, earlier partial checkpoints and reviewer
+responses below are preserved and superseded by this decision, not rewritten.
+
+Tested product source:48665789155da3df8738825dca9ca31c8c97981d. The later196 metadata
+review annotations do not change facts or executable inputs and have a targeted
+passing rerun. Subsequent completion edits affect task/review/roadmap/KB-authoring
+prose only; final source/delta and link checks are recorded separately. The user
+approved assessment v2 output/catalog2.0.0 while retaining actual saved v1 inputs;
+existing assessment-output integrations require the documented version update.
+
+| Original criterion | Implemented and verified evidence |
+| --- | --- |
+| Immutable file KB and full upstream | Independent knowledge crate; exact CycloneDX commit/schema/license/provenance,99families/172patterns/246curves; loader/publication tests and184validate. |
+| Usable full initial knowledge |3217verified,0draft/rejected,102files;27 exact independent admissions, original-item dispositions/retirements and closures135/179; all139rules/20handlers/nested mappings and downstream inputs covered. |
+| Source-backed formal facts and honest unknowns | Primary edition/locator/hash/status evidence, independent admissions, conditional/version/date/conflict/unknown/independent-concern tests; no unverified record in formal seed. |
+| Shared API and knowledge/logic separation | Immutable selected snapshot, finite adapters/strategies, migrated consumer tables; R1–R5 and residual display/DER issues resolved and independently accepted. Syntax, binding, privacy and cryptographic execution remain Rust. |
+| Compatibility and report quality | Public/API/custom-copy/identity/privacy/saved-v1 tests; authorized v2 contract; final35source-backed diff audit199, no unexplained ID churn or old algorithm-asset mutation/removal; scoped EN/JA browser proof170/188. |
+| Same executable plus changed data |37fixed-binary cases through detection/normalization/assessment/display/trace, existing-adapter additions and unsupported-capability refusal; separate immutable-binary55certificate-ID restoration162. |
+| Offline selection, provenance and operations | ExplicitKB/validate/info/diff/export commands; documented reviewed update/admission workflow;385 actual output hashes and35 trace/source bindings201; actual static/network packages/offline installed scans. |
+| Final-source testing and evaluation |180workspace1187/fmt/Clippy/build;182TLS485/SSH483/KEX492;194combined network; ancillary6/27/60;189all35Comparable/27primary+8comparison;199source dispositions;184scoped repeated accuracy;191links. |
+| Required independent review | Implementation final acceptance and TEST-REVIEW.md acceptance; exactly two authorized identities, no delegation of main-agent work. |
+| Scope boundaries | No new agility assessment/graph/protocol parser/online KB platform/full automation; no skills/other-worktree v0.6 reuse, held performance or disabled CI activation. |
+
+The35 paired scans all succeed. Material count differences are2real .NET ML-DSA
+imports retained and3unsupported RSA-key inferences from digest aliases removed.
+Three admitted risk corrections affect11occurrences. Version/limitation advice,
+source masks and collection clocks explain the remaining field differences. This
+is not a claim of general precision, runtime safety, new holdout independence or
+performance; the57existing nominal labels and12annotated intervals retain their
+baseline confusion scores and explicit limitations. No acceptance criterion has
+been replaced by an artifact list or transferred elsewhere.
+
+The local prepared static/network archives repeat exactly and pass actual offline
+installation. Their build and source provenance identify the tested product and
+captured assets; publication/signing/release operations are separate from this
+implementation request. Final200 summarizes execution evidence,199/201 bind the
+quality and provenance checks, and both independent review records are retained.
+
 ## Final product48665789 verification checkpoint200 (reviews pending)
 
 Product code, KB and generated rules remain exactly48665789. Final180 workspace
