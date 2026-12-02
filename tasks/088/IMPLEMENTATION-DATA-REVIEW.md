@@ -488,3 +488,22 @@ The reviewer's scoped conclusion was:
 
 This is a scoped content/implementation confirmation;it is not final quality
 acceptance or a test-stage review. Reviewer identity/model and budget are unchanged.
+
+
+## Checkpoint160 exact DER display admission (batch26)
+
+Reviewer `/root/implementation_review_088`, assigned `gpt-6.1-sol / medium`,
+independently approved the exact25 draft records whose ID-sorted canonical SHA256
+is `2f8fdfde97bfdfc51160629cc7dc1f0313ba001710867dc132c336243323e26e`.
+The reviewer directly compared the retained certificate detector with baseline047;
+its SHA256 is recorded in the admitted local-policy source. The24body changes
+add only `display_name`; target, encoding, parameter conditions and legacy scope
+are unchanged. The source explicitly governs legacy output projection only.
+Admission is recorded in `evidence/primary-sources/review-approved-content-batch26.json`.
+This scoped approval does not cover final ID-restoration evidence, full-source
+regression, overall implementation acceptance or independent test review.
+
+Original reviewer decision excerpt:
+
+> exact25件の内容を承認します。baseline表示を保持するローカル互換性変更として妥当です。
+> これは正式な方式名・評価を汎用名へ戻す承認ではありません。

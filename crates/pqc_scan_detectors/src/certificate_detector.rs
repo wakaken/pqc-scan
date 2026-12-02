@@ -810,6 +810,27 @@ YaIFrdcmPh3KlSLTCZod7SfAVUCY\n\
     }
 
     #[test]
+    fn legacy_certificate_display_preserves_precise_slh_identity() {
+        let kb = knowledge::DerKnowledge::new(pqc_scan_knowledge::bundled());
+        for last in 20..=31 {
+            let oid = format!("2.16.840.1.101.3.4.3.{last}");
+            for role in ["signature", "public_key"] {
+                assert_eq!(kb.name(role, &oid), Some(format!("SLH-DSA ({oid})")));
+                let target = kb.target(kb.binding(role, &oid).unwrap()).unwrap();
+                let pqc_scan_knowledge::Body::Algorithm { name, .. } = &target.body else {
+                    panic!("certificate target must retain its algorithm identity");
+                };
+                assert!(name.starts_with("SLH-DSA-SHA"));
+                assert_ne!(Some(name.clone()), kb.name(role, &oid));
+            }
+            assert_eq!(
+                kb.legacy_signature_scope(&oid, &kb.name("signature", &oid).unwrap()),
+                oid
+            );
+        }
+    }
+
+    #[test]
     fn falls_back_to_container_match_for_unparseable_pem() {
         let detector = CertificateDetector;
         let rules = RuleSet::load_from_dir(&rules_dir()).expect("load rules");

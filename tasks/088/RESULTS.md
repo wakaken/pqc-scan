@@ -1,5 +1,68 @@
 # Task 088 implementation record
 
+## Certificate compatibility checkpoint162 (acceptance remains open)
+
+The complete35-project paired comparison158 is Comparable for27primary and
+8comparison inputs. Difference audit159 exposed55 unnecessary SLH-DSA certificate
+finding-ID changes (3OpenSSL,52wolfSSL), caused only by a more specific display
+name. Batch26 independently admits exact24 existing DER bindings plus1local
+output-policy source; the scientific target, encoding and assessment stay precise.
+The seed now contains3193verified records in100declared files.
+
+Final162 uses the unchanged immutable8ca executable SHA256
+80fa1c1d7f9b50531aca24a484a43d3b140b09dcdb6bbaddf373603c83cab3d7
+and changes only the selected KB. All55 finding IDs, match and evidence metadata
+return to exact047baseline values; algorithm assets are identical before/after.
+The24-role/OID unit regression161 passes. Final146workspace and147/155optional
+checks remain historical evidence; the updated data will receive fresh full
+checks and all35OSS scans. The single KEX Web connection-refused failure147 is
+retained; both isolated153 and complete36-case sequential155 pass without source
+changes. No specific environmental cause is asserted.
+
+Overall implementation/R1 acceptance, source-backed final differences,
+independent test review and completion reconciliation remain open.
+
+## Final8ca source checkpoint157 (acceptance remains open)
+
+Current source8ca6b240 retains3192verified records in99declared files,KB digest
+16f53ae467652693fb5091c4e0e92e90dc6c3a70863a23bbcc027f8abc294c6c.
+The immutable executable is SHA256
+80fa1c1d7f9b50531aca24a484a43d3b140b09dcdb6bbaddf373603c83cab3d7.
+
+Final139workspace build/test/fmt/Clippy and140TLS/SSH/KEX build/test allpassed
+after the exactRuby class-vs-mutation correction. Main then found publicRust
+reference captions changing findingIDs unnecessarily. Bounded publicsyntax
+projection restores original IDs,with exact047baseline CLI fixture coverage;
+the same implementation reviewer approved the3exact files. Final146 workspace
+build/test/fmt/Clippy allpass for8ca. Final147TLS/SSH builds/tests pass;KEX build
+passes,with one connection-refused failure in the Web snapshot test. Its isolated
+serial rerun153passes. Full36-case serial target155is running;the original
+failure is preserved and its cause is not asserted. No product retry hides it.
+
+Current quality results form3explicit applicability cohorts:22inputs without
+Ruby or registeredRust carriers reuse immutable68results;9Ruby inputs rerun on
+b07 (unchanged othercode/KB,and no registeredRust carriers);4Rust carrier inputs
+rerun on8ca. Casefolded extensions,complete frozen manifests,per-file hashes and
+registered-root absence are bound by ruby-applicability139/rust-applicability145.
+The reviewer accepted that conditional reuse boundary. The cohort decision does
+not reduce any of35inputs,27primary+8comparison,or the matchedprotocols. Node
+still uses the3600second recovery bound on bothversions. Main must finish paired
+receipt validation and all material difference dispositions before acceptance.
+
+Package152a/b match byte-for-byte,SHA256
+130567f4a392b123cea5268d7938c574b95d8b38ea6701d77cf517ad573fc865,with191
+resolved dependency notices. Final154actual unpackedpackage validation,explicit
+KB scan and actual0.5v1input-to-v2reassessment pass under deny-network sandbox.
+Final150generated6EN/JA reports using8ca. Final156records7new real-browser
+captures:publicRust spelling,paired candidate requiredsteps,390px page/dialog
+overflow checks,Escape/focus,and loaded-page language/details/keyboard operation
+with the ownedserver stopped. Server restored at127.0.0.1:8767;the finalJapanese
+candidate tab is retained. The earlier121browser session remains historical.
+
+Open:full sequential155 outcome,completed35-project final comparison anddiff
+dispositions,overall implementation/R1acceptance,independent test review and
+completion reconciliation. Source/data are frozen while finalruns execute.
+
 ## R1 closure correction125 (final checks restarting)
 
 The retained implementation reviewer found two remaining active tables: C/C++
