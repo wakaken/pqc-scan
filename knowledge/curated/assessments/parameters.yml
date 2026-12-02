@@ -912,5 +912,113 @@
       },
       "when": []
     }
+  },
+  {
+    "id": "claim:dsa-parameter-rule",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-s131a2",
+        "locator": "Sections 3 and 5",
+        "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+      },
+      {
+        "source_ref": "src:baseline-assessment",
+        "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+        "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "assessment",
+      "subject_ref": "alg:dsa",
+      "property": "parameter_rule",
+      "value": {
+        "type": "fields",
+        "value": {
+          "interpret_key_bits": "false",
+          "max_key_bits": "65536",
+          "min_key_bits": "2048",
+          "below_minimum_concern": "public_key_below_local_minimum"
+        }
+      },
+      "when": []
+    }
+  },
+  {
+    "id": "claim:dsa-sha1-parameter-rule",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-s131a2",
+        "locator": "Sections 3 and 5",
+        "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+      },
+      {
+        "source_ref": "src:baseline-assessment",
+        "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+        "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "assessment",
+      "subject_ref": "alg:dsa-sha1",
+      "property": "parameter_rule",
+      "value": {
+        "type": "fields",
+        "value": {
+          "interpret_key_bits": "false",
+          "max_key_bits": "65536",
+          "min_key_bits": "2048",
+          "below_minimum_concern": "public_key_below_local_minimum"
+        }
+      },
+      "when": []
+    }
+  },
+  {
+    "id": "claim:dh-parameter-rule",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-s131a2",
+        "locator": "Sections 3 and 5",
+        "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+      },
+      {
+        "source_ref": "src:baseline-assessment",
+        "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+        "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "assessment",
+      "subject_ref": "alg:dh",
+      "property": "parameter_rule",
+      "value": {
+        "type": "fields",
+        "value": {
+          "interpret_key_bits": "false",
+          "max_key_bits": "65536",
+          "min_key_bits": "2048",
+          "below_minimum_concern": "public_key_below_local_minimum"
+        }
+      },
+      "when": []
+    }
   }
 ]

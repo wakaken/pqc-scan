@@ -469,9 +469,23 @@ fn public_api_name(name: &str) -> Option<&'static str> {
         return None;
     }
     let kb = pqc_scan_knowledge::bundled();
-    let record = kb.detection("lookup.v1", &format!("source.display_api:{name}"))
-        .or_else(|| kb.detection("lookup.v1", &format!("source.display_api:{}", name.to_ascii_lowercase()))
-            .filter(|record| matches!(&record.body, pqc_scan_knowledge::Body::Detection { language: Some(language), .. } if language == "php")))?;
+    let record = kb
+        .detection("lookup.v1", &format!("source.display_api:{name}"))
+        .or_else(|| {
+            // The legacy public constructor accepted ASCII case variants of
+            // its finite display vocabulary. Explicit-KB paths separately
+            // enforce the parser's language before admitting a spelling.
+            let mut matches = kb.records().filter(|record| {
+                kb.verified(&record.id).is_some()
+                    && matches!(&record.body, pqc_scan_knowledge::Body::Detection {
+                        adapter, key, values, ..
+                    } if adapter == "lookup.v1"
+                        && key.starts_with("source.display_api:")
+                        && values.get("name").is_some_and(|value| value.eq_ignore_ascii_case(name)))
+            });
+            let first = matches.next()?;
+            matches.next().is_none().then_some(first)
+        })?;
     let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
         return None;
     };

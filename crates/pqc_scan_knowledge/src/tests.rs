@@ -101,6 +101,38 @@ fn c_rule_routing_is_explicit_and_bound_to_the_canonical_target() {
 }
 
 #[test]
+fn hybrid_monitor_policy_requires_boolean_and_declared_capability() {
+    let mut rows = fixture();
+    rows.push(record(
+        "claim:monitor-control",
+        json!({"kind":"assessment",
+        "subject_ref":"alg:test","property":"negotiated_hybrid_monitor",
+        "value":{"type":"boolean","value":true},"when":[]}),
+        false,
+    ));
+    assert!(KnowledgeSnapshot::from_files(package(rows.clone())).is_ok());
+    let mut files = package(rows.clone());
+    let mut manifest: Value = serde_json::from_slice(&files["manifest.json"]).unwrap();
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|value| value != "hybrid-monitor.v1");
+    files.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    assert_eq!(
+        KnowledgeSnapshot::from_files(files).unwrap_err(),
+        Error::UnsupportedCapability
+    );
+    rows.last_mut().unwrap()["body"]["value"] = json!({"type":"text","value":"true"});
+    assert_eq!(
+        KnowledgeSnapshot::from_files(package(rows)).unwrap_err(),
+        Error::InvalidData
+    );
+}
+
+#[test]
 fn source_rule_registration_count_is_bounded_even_for_drafts() {
     let mut rows = fixture();
     for i in 0..128 {

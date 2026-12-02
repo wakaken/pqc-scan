@@ -88,8 +88,9 @@ fn a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_
     assert!(r.decisions()[0].missing_inputs.is_empty());
     assert!(r.claims().iter().all(|c| !matches!(
         c.field.as_str(),
-        "confidential" | "deadline" | "support.jose" | "support.verifiers" | "support.pki"
+        "confidential" | "deadline" | "support.jose" | "support.pki"
     )));
+    assert!(r.claims().iter().any(|c| c.field == "support.verifiers"));
     claims["support"]["peer"] = ctx::claim(json!(false));
     let r = assessed(&rsa(), InputFormat::InventoryV1, Some(claims.clone()));
     result(

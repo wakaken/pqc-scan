@@ -21,13 +21,9 @@ pub fn write_migration_assessment_json(
     context: Option<&MigrationContext>,
     out_dir: &Path,
 ) -> anyhow::Result<PathBuf> {
-    anyhow::ensure!(
-        report.knowledge().is_none(),
-        "knowledge_assessment_requires_v2_writer"
-    );
     report.validate_for(evidence, context)?;
     let bytes = migration_json_bytes(report)?;
-    let path = out_dir.join(MIGRATION_JSON);
+    let path = out_dir.join(report.json_file_name());
     evidence.validate_output_paths(context, std::slice::from_ref(&path))?;
     pqc_scan_core::safe_output::create_dir_all(out_dir)
         .map_err(|_| anyhow::anyhow!("output_unavailable"))?;
@@ -108,10 +104,6 @@ pub fn write_migration_assessment_reports_with_label_and_progress(
     label: Option<&str>,
     progress: impl FnMut(MigrationReportProgress),
 ) -> anyhow::Result<Vec<PathBuf>> {
-    anyhow::ensure!(
-        report.knowledge().is_none(),
-        "knowledge_assessment_requires_v2_writer"
-    );
     Ok(write_selected_reports(
         report, evidence, context, out_dir, language, label, progress,
     )?

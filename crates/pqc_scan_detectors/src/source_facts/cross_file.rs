@@ -167,7 +167,42 @@ impl Resolver<'_> {
         Some(file)
     }
     fn signer(&mut self, from: &Path, relative: &str, name: &str) -> Option<Option<String>> {
-        self.discover(from, relative)?;
+        let file = self.discover(from, relative)?;
+        let text = file.text.as_deref()?;
+        let knowledge = self.knowledge.as_ref()?;
+        // Exclude unrelated modules before spending cryptographic parse/read
+        // budgets. Presence of a registered module name never establishes a
+        // signer; export_inner still validates imports, scope and call shape.
+        let possible = knowledge.records().any(|record| {
+            let pqc_scan_knowledge::Body::Detection {
+                adapter,
+                key,
+                language,
+                ..
+            } = &record.body
+            else {
+                return false;
+            };
+            let Some(module) = key.strip_prefix("source.jose.module:") else {
+                return false;
+            };
+            if adapter != "lookup.v1"
+                || module.is_empty()
+                || language
+                    .as_deref()
+                    .is_some_and(|v| !matches!(v, "javascript" | "typescript"))
+                || knowledge.verified(&record.id).is_none()
+            {
+                return false;
+            }
+            self.knowledge_record_ids
+                .borrow_mut()
+                .insert(record.id.clone());
+            text.contains(module)
+        });
+        if !possible {
+            return None;
+        }
         match self.export(from, relative, name)? {
             Export::Signer(value) => Some(value),
             _ => None,

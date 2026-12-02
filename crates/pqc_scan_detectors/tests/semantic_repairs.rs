@@ -695,10 +695,11 @@ fn pqc_signed_certificate(oid: u8, signature_size: usize, parameters: &[u8]) -> 
 #[test]
 fn pqc_certificate_signature_shapes_have_positive_and_adjacent_negative_controls() {
     use pqc_scan_detectors::certificate_detector::parse_certificate_der;
-    // RFC9881 ML-DSA and RFC9909 SLH/HashSLH signature encodings; no trust validation claim.
+    // Checked pure ML-DSA/SLH-DSA identities only. HashML/HashSLH are separate
+    // namespaces and cannot inherit the baseline modulo-six length assumption.
     for (oid, size) in [(17, 2420), (18, 3309), (19, 4627)]
         .into_iter()
-        .chain((20..=43).map(|oid| {
+        .chain((20..=31).map(|oid| {
             (
                 oid,
                 [7856, 17088, 16224, 35664, 29792, 49856][usize::from((oid - 20) % 6)],
@@ -726,6 +727,17 @@ fn pqc_certificate_signature_shapes_have_positive_and_adjacent_negative_controls
             DetectorStatus::Partial,
             "params {oid}"
         );
+    }
+    for oid in 32..=43 {
+        let size = [7856, 17088, 16224, 35664, 29792, 49856][usize::from((oid - 20) % 6)];
+        let parsed = parse_certificate_der(&pqc_signed_certificate(oid, size, &[])).unwrap();
+        assert_eq!(
+            parsed.status,
+            DetectorStatus::Partial,
+            "unadmitted prehash namespace {oid}"
+        );
+        assert_eq!(parsed.signature_oid, format!("2.16.840.1.101.3.4.3.{oid}"));
+        assert_eq!(parsed.public_key.algorithm, "RSA");
     }
 }
 #[test]

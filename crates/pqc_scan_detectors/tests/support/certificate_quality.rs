@@ -186,7 +186,7 @@ fn curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts() {
     assert!(parsed.parameters_oid.is_none());
     assert!(parsed.named_curve_oid.is_none());
     assert!(parsed.key_bits.is_none());
-    assert_eq!(parsed.status, DetectorStatus::Unsupported);
+    assert_eq!(parsed.status, DetectorStatus::Partial);
 }
 
 #[test]

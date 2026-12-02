@@ -1,5 +1,60 @@
 # Task 088 implementation record
 
+## Current checkpoint after regression corrections (not release acceptance)
+
+The current authoring package contains3,177 verified records in97 manifest files,
+with zero draft/rejected runtime records. Batches21–24 independently admit exact
+bounded regression corrections; earlier counts and failures below are historical
+checkpoints. The task remains in progress. No final workspace/feature/browser/OSS
+or test-review acceptance is claimed.
+
+Workspace69 failed32 targets. Main-owned investigation separates intentional
+v2/sidecar/admission contracts, corrected unsupported baseline facts, and actual
+integration defects. CLI83's10 integration targets pass after explicit artifact
+and schema-negative updates, including all privacy canary checks. Saved86 passes
+16 selected-KB cases and7 configuration cases, including mandatory procedure vs
+unknown support and paired-step provenance. It still failed the old RFC status
+label and an assertion excluding a newly required signature verifier claim; those
+are corrected with preserved scope, pending rerun. Source89 passes7 language and
+21 PHP targets after exact frozen-source dispositions; its two selector-unit
+failures are being corrected to provide explicit synthetic matcher authorization.
+These development checks precede later edits and do not replace final checks.
+
+Actual integration fixes include: strict legacy case-folded public display tokens;
+selected privacy only for exact existing language/global call shapes, with unknown
+new shapes conservatively protected; existing bounded relative-module exclusion
+using admitted module data; compatible public writers choosing the report's v2
+filename; a shared KB source resolver; data-driven report-equivalence families;
+and dated local bounded-monitor facts instead of active status-label allowlists.
+The original private-data assertions remain, and same-binary namesake negatives
+are added. Scoped final privacy confirmation remains outstanding.
+
+DSA/DH below-minimum size concern and legacy DSA OID recognition are restored from
+retained primary material. Mandatory implementation validation is retained as a
+constraint/required action before deployment, rather than an unrepresentable
+context-v1 support boolean. Unknown added requirements still prevent readiness.
+Paired candidate steps are captured from the same snapshot; Markdown now displays
+required candidate validation as well as HTML. Machine steps remain canonical.
+
+Original frozen task076 inputs and labels are unchanged. Nine nonexistent static
+polyfill-generation cases have exact source-hash/original-label dispositions in
+v06-frozen-source-dispositions.json, backed by the independently reviewed API
+retirements. Unknown downstream roles stay partial; unsupported calls do not
+create keys. Named constructions now retain known identity while quantum and
+parameter details stay unknown. Pure/prehash namespace controls no longer
+transfer the invalid baseline modulo-six signature-size assumption.
+
+The complete develop35 invocation finished34 Succeeded and1 TimedOut (Node.js).
+Its failed600-second attempt is preserved. Node recovery95 uses the same source,
+full original input, executable and selection, with a3600-second operational bound
+that will also apply to v0.6. Other34 comparisons retain600 seconds. No performance
+metrics or target-code execution is authorized or collected. Recovery is running.
+
+Rule-quality companion refresh90 preserves its original edition/source bindings
+and all40 definition diffs, with explicit pending current-review status. Pattern
+controls91 pass, and remain separate from detector/population accuracy claims.
+
+
 Status: in progress. This record does not claim v0.6 completion or release readiness.
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad`.
 Branch: `codex/v0.6-kb-roadmap` in the independent v06-kb worktree.

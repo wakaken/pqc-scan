@@ -1,0 +1,2598 @@
+{
+  "baseline_metadata_sha256": "4511592b1325d4cf2834463640354940ac04ef9683bbea80c5486d1ff1b8fb19",
+  "current_metadata_sha256": "2b9a84f950804fb826e65a36bbe8900b4448acf4e932a275342a9213443b388b",
+  "runtime_rule_export_sha256": "1878f8a80ed254779e31d7e203661325766b2fd0a5bb1c6132aeef12ec47443e",
+  "unchanged_rule_ids": [
+    "API_BC_RSA_ENGINE",
+    "API_CIPHER_RSA",
+    "API_EVP_PKEY_RSA",
+    "API_OPENSSL_RSA_NEW",
+    "API_PY_RSA_MODULE",
+    "API_RSA_KEYPAIR_GENERATOR",
+    "API_RUBY_OPENSSL_CIPHER",
+    "API_RUST_OPENSSL_TLS",
+    "API_SIGNATURE_RSA",
+    "CERT_DSA_SIGNATURE",
+    "CERT_ECDSA_SIGNATURE",
+    "CERT_EXPIRED",
+    "CERT_EXPIRY_2026_OR_BEFORE",
+    "CERT_MD5_SIGNATURE",
+    "CERT_ML_DSA_PUBLIC_KEY",
+    "CERT_ML_DSA_SIGNATURE",
+    "CERT_NOT_YET_VALID",
+    "CERT_OID_RSA_PSS",
+    "CERT_P12_CONTAINER",
+    "CERT_PEM_CONTAINER",
+    "CERT_RSA_1024",
+    "CERT_RSA_2048",
+    "CERT_RSA_3072",
+    "CERT_RSA_SIGNATURE",
+    "CERT_SHA1_SIGNATURE",
+    "CERT_SLH_DSA_PUBLIC_KEY",
+    "CERT_SLH_DSA_SIGNATURE",
+    "CSHARP_CRYPTO_API",
+    "CSHARP_PQC_API",
+    "C_FAMILY_CRYPTO_API",
+    "C_FAMILY_PQC_API",
+    "C_FAMILY_TLS_REFERENCE",
+    "DEP_BORINGSSL",
+    "DEP_BOUNCYCASTLE",
+    "DEP_GO_JOSE",
+    "DEP_JAVA_BOUNCYCASTLE",
+    "DEP_LIBSSH",
+    "DEP_NATIVE_CRYPTO",
+    "DEP_NUGET_CRYPTO",
+    "DEP_OPENSSL",
+    "DEP_PARAMIKO",
+    "DEP_PHP_CRYPTO",
+    "DEP_PYCA_CRYPTOGRAPHY",
+    "DEP_PYCRYPTODOME",
+    "DEP_RUBY_OPENSSL",
+    "DEP_RUST_OPENSSL",
+    "JAVA_KEYFACTORY_RSA",
+    "JWK_RSA_KEY",
+    "JWT_ES256",
+    "JWT_KID_HEADER",
+    "JWT_LIB_JOSE",
+    "JWT_LIB_JSONWEBTOKEN",
+    "JWT_PS256",
+    "JWT_PS384",
+    "JWT_PS512",
+    "JWT_RS256",
+    "JWT_RS384",
+    "JWT_RS512",
+    "JWT_SIGNING_METHOD_RS",
+    "NODE_TLS_MIN_VERSION",
+    "OIDC_ID_TOKEN_SIGALG",
+    "OPENSSL_RSA_API",
+    "PHP_CRYPTO_API",
+    "PHP_CRYPTO_REFERENCE",
+    "PHP_PQC_API",
+    "PQC_DRAFT_ALGORITHM",
+    "PQC_JAVA_CLASSICAL_GROUPS",
+    "PQC_RUBY_API",
+    "PQC_RUBY_CLASSICAL_GROUPS",
+    "PQC_RUST_API",
+    "PQC_STANDARD_REFERENCE",
+    "PRIVATE_KEY_OPENSSH_HEADER",
+    "PRIVATE_KEY_PKCS8_HEADER",
+    "PRIVATE_KEY_RSA_HEADER",
+    "SOURCE_CONSTRUCTION_REFERENCE",
+    "SOURCE_IMPLEMENTATION_REFERENCE",
+    "SSH_DH_GROUP1",
+    "SSH_DH_GROUP14_SHA1",
+    "SSH_RSA_ALGO",
+    "SSH_RSA_SHA2_SIGALG",
+    "TLS_ECDHE_RSA",
+    "TLS_RSA_CIPHER_SUITE",
+    "TLS_RSA_KEY_EXCHANGE",
+    "TLS_VERSION_1_0",
+    "TLS_VERSION_1_1",
+    "TS_CERT_SIGALG_LITERAL",
+    "TS_CLASSICAL_EC_API",
+    "TS_CLASSICAL_EDDSA_API",
+    "TS_JAVA_RSA_API",
+    "TS_JWT_EDDSA_ALG",
+    "TS_JWT_ES_ALG",
+    "TS_JWT_RSA_ALGS",
+    "TS_NODE_JOSE_USAGE",
+    "TS_PY_RSA_USAGE",
+    "TS_RSA_KEY_SIZE_LITERAL",
+    "TS_RUBY_RSA_USAGE",
+    "TS_RUST_RSA_USAGE",
+    "TS_TLS_LEGACY_VERSION_LITERAL",
+    "TS_TLS_RSA_CIPHER_LITERAL"
+  ],
+  "changed_definitions": [
+    {
+      "id": "API_GO_CRYPTO_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Introduce hybrid PQC key sharing in Go services.",
+          "after": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation."
+        },
+        "description": {
+          "before": "Go crypto/rsa usage detected.",
+          "after": "Go crypto/rsa import reference detected."
+        }
+      },
+      "prior_row": {
+        "id": "API_GO_CRYPTO_RSA",
+        "rule_snapshot": {
+          "id": "API_GO_CRYPTO_RSA",
+          "kind": "regex",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.52,
+          "migration_hint": "Introduce hybrid PQC key sharing in Go services.",
+          "pattern": "\\bcrypto/rsa\\b",
+          "scope": "code",
+          "description": "Go crypto/rsa usage detected."
+        },
+        "purpose": "library_import_reference",
+        "algorithm_families": [
+          "RSA_hint"
+        ],
+        "quantum": "vulnerable_family_if_rsa_use_confirmed",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "crypto/rsa import alone does not prove TLS, signature/encryption purpose or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "crypto/rsa",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "crypto/mlkem",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "API_JOSE_RSA_ALG",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Update JOSE algorithms to PQC-ready alternatives.",
+          "after": "Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility."
+        },
+        "description": {
+          "before": "RSA-family JOSE algorithm detected.",
+          "after": "An RSA-family JOSE algorithm identifier reference was found."
+        }
+      },
+      "prior_row": {
+        "id": "API_JOSE_RSA_ALG",
+        "rule_snapshot": {
+          "id": "API_JOSE_RSA_ALG",
+          "kind": "regex",
+          "category": "CryptoAPI",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.63,
+          "migration_hint": "Update JOSE algorithms to PQC-ready alternatives.",
+          "pattern": "\\b(RS256|RS384|RS512|PS256|PS384|PS512)\\b",
+          "scope": "code",
+          "description": "RSA-family JOSE algorithm detected."
+        },
+        "purpose": "signature_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "RFC7518",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Known API/name heuristic; aliases, wrappers, parameters and execution are not resolved."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "RS256",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "HS256",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "API_NODE_CRYPTO_SIGN_RSA",
+      "changed_fields": {
+        "risk": {
+          "before": "quantum-vulnerable",
+          "after": "quantum-uncertain"
+        },
+        "migration_hint": {
+          "before": "Plan PQC replacement for node:crypto RSA operations.",
+          "after": "Check the selected digest, actual key type and operation separately. Use tracked key evidence for algorithm assessment; a signature-name alias does not establish RSA key usage."
+        },
+        "description": {
+          "before": "Node.js RSA signing API usage detected.",
+          "after": "Node.js signature API reference; digest aliases alone do not identify the key type."
+        }
+      },
+      "prior_row": {
+        "id": "API_NODE_CRYPTO_SIGN_RSA",
+        "rule_snapshot": {
+          "id": "API_NODE_CRYPTO_SIGN_RSA",
+          "kind": "regex",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.5,
+          "migration_hint": "Plan PQC replacement for node:crypto RSA operations.",
+          "pattern": "create(Sign|Verify)\\(\\s*['\"]RSA",
+          "scope": "code",
+          "description": "Node.js RSA signing API usage detected."
+        },
+        "purpose": "signature_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Known API/name heuristic; aliases, wrappers, parameters and execution are not resolved."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "createSign(\"RSA-SHA256\")",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "createSign(\"SHA256\")",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "DEP_PQC_CAPABLE_LIBRARY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Inspect resolved version, features and backend. rustls 0.23.27 prefers hybrid TLS with aws-lc-rs; cryptography 48+ supports OpenSSL 3.5+ PQC. Presence alone proves no protection.",
+          "after": "Check resolved versions, features and backend. rustls 0.23.27 documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography 48.0.0 added OpenSSL PQC support with OpenSSL 3.5.0 or later. Dependency presence does not prove enabled protection."
+        }
+      },
+      "prior_row": {
+        "id": "DEP_PQC_CAPABLE_LIBRARY",
+        "rule_snapshot": {
+          "id": "DEP_PQC_CAPABLE_LIBRARY",
+          "kind": "dependency",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-uncertain",
+          "confidence": 0.6,
+          "migration_hint": "Inspect resolved version, features and backend. rustls 0.23.27 prefers hybrid TLS with aws-lc-rs; cryptography 48+ supports OpenSSL 3.5+ PQC. Presence alone proves no protection.",
+          "pattern": "^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\\s+\\S+\\s+cargo\\b|@noble/post-quantum\\s+\\S+\\s+npm\\b|cryptography\\s+\\S+\\s+pypi\\b|openssl\\s+\\S+\\s+(?:gem|generic|unknown)\\b|org\\.bouncycastle:bcprov-jdk18on\\s+\\S+\\s+maven\\b|github\\.com/cloudflare/circl\\s+\\S+\\s+golang\\b)",
+          "scope": "dependency",
+          "description": "Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding."
+        },
+        "purpose": "library_inventory",
+        "algorithm_families": [
+          "unknown_from_package_presence"
+        ],
+        "quantum": "unknown_from_dependency_presence",
+        "classical": "not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Pattern runs on safe projected name/version/ecosystem/purl text.",
+          "Presence or a lock record does not prove deployment, selected algorithm or enabled PQC features.",
+          "No network resolution, cross-file graph or provider/peer capability inference."
+        ],
+        "known_gaps": [
+          "Legacy risk tags cannot establish the selected algorithm from package presence."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ml-kem 0.2 cargo pkg:cargo/ml-kem",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "utility 1.0 cargo pkg:cargo/utility",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "last_pattern_review": "TASK-043/2026-11-12; existing hand-labelled controls retained"
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "DEP_RUBY_JWT",
+      "changed_fields": {
+        "risk": {
+          "before": "quantum-vulnerable",
+          "after": "quantum-uncertain"
+        },
+        "migration_hint": {
+          "before": "Replace RSA-based JWT signing in Ruby with PQC-ready options.",
+          "after": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
+        }
+      },
+      "prior_row": {
+        "id": "DEP_RUBY_JWT",
+        "rule_snapshot": {
+          "id": "DEP_RUBY_JWT",
+          "kind": "dependency",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.48,
+          "migration_hint": "Replace RSA-based JWT signing in Ruby with PQC-ready options.",
+          "pattern": "(?i)pkg:gem/[^\\s]*jwt",
+          "scope": "dependency",
+          "description": "Ruby JWT dependency detected."
+        },
+        "purpose": "library_inventory",
+        "algorithm_families": [
+          "unknown_from_package_presence"
+        ],
+        "quantum": "unknown_from_dependency_presence",
+        "classical": "not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Pattern runs on safe projected name/version/ecosystem/purl text.",
+          "Presence or a lock record does not prove deployment, selected algorithm or enabled PQC features.",
+          "No network resolution, cross-file graph or provider/peer capability inference."
+        ],
+        "known_gaps": [
+          "Legacy risk tags cannot establish the selected algorithm from package presence."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "jwt 2.0 gem pkg:gem/jwt",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "rake 1.0 gem pkg:gem/rake",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "DEP_RUST_RSA_CRATE",
+      "changed_fields": {
+        "risk": {
+          "before": "quantum-vulnerable",
+          "after": "quantum-uncertain"
+        },
+        "migration_hint": {
+          "before": "Plan migration away from classical RSA crates in Rust workloads.",
+          "after": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
+        }
+      },
+      "prior_row": {
+        "id": "DEP_RUST_RSA_CRATE",
+        "rule_snapshot": {
+          "id": "DEP_RUST_RSA_CRATE",
+          "kind": "dependency",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.5,
+          "migration_hint": "Plan migration away from classical RSA crates in Rust workloads.",
+          "pattern": "(?i)(?:^|\\s)pkg:cargo/(?:rsa|jsonwebtoken)(?:@[^\\s/?#]+)?\\z",
+          "scope": "dependency",
+          "description": "Rust RSA/JWT dependency detected."
+        },
+        "purpose": "library_inventory",
+        "algorithm_families": [
+          "unknown_from_package_presence"
+        ],
+        "quantum": "unknown_from_dependency_presence",
+        "classical": "not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Pattern runs on safe projected name/version/ecosystem/purl text.",
+          "Presence or a lock record does not prove deployment, selected algorithm or enabled PQC features.",
+          "No network resolution, cross-file graph or provider/peer capability inference.",
+          "Cargo package component is exactly rsa or jsonwebtoken (case-insensitive); canonical purl must terminate the projected target. Query/subpath inputs remain unsupported by the existing parser."
+        ],
+        "known_gaps": [
+          "Legacy risk tags cannot establish the selected algorithm from package presence."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "rsa 0.9 cargo pkg:cargo/rsa",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "serde 1.0 cargo pkg:cargo/serde",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "universal-hash 0.6.1 cargo pkg:cargo/universal-hash@0.6.1",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "rsa-helper 1.0 cargo pkg:cargo/rsa-helper@1.0.0",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "jsonwebtoken 9.3.1 cargo pkg:cargo/jsonwebtoken@9.3.1",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ENVOY_CIPHER_SUITES_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Remove RSA-dependent suites from Envoy cipher_suites.",
+          "after": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role."
+        },
+        "description": {
+          "before": "Envoy TLS cipher suites include RSA or weak ciphers.",
+          "after": "A cipher_suites setting contains an RSA or legacy-cipher name."
+        }
+      },
+      "prior_row": {
+        "id": "ENVOY_CIPHER_SUITES_RSA",
+        "rule_snapshot": {
+          "id": "ENVOY_CIPHER_SUITES_RSA",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.68,
+          "migration_hint": "Remove RSA-dependent suites from Envoy cipher_suites.",
+          "pattern": "cipher_suites\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)",
+          "scope": "config",
+          "description": "Envoy TLS cipher suites include RSA or weak ciphers."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA",
+          "3DES",
+          "RC4"
+        ],
+        "quantum": "conditional_public_key_and_symmetric_components",
+        "classical": "weak_symmetric_branches_possible",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use.",
+          "Legacy single risk tag conflates RSA and weak symmetric alternatives."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "cipher_suites: [RSA]",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "cipher_suites: [AESGCM]",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Reflect PQC migration plans in Envoy signature algorithm settings.",
+          "after": "Review authentication/signature compatibility separately from key-exchange groups before changing the signature list."
+        },
+        "description": {
+          "before": "RSA signature algorithms are explicitly configured in Envoy.",
+          "after": "A signature_algorithms setting contains an RSA signature name."
+        }
+      },
+      "prior_row": {
+        "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+        "rule_snapshot": {
+          "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.62,
+          "migration_hint": "Reflect PQC migration plans in Envoy signature algorithm settings.",
+          "pattern": "signature_algorithms\\s*:\\s*\\[[^\\]]*rsa",
+          "scope": "config",
+          "description": "RSA signature algorithms are explicitly configured in Envoy."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "signature_algorithms: [rsa_pss_rsae_sha256]",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "signature_algorithms: [ecdsa_secp256r1_sha256]",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Envoy maximum TLS version is pinned too low.",
+          "after": "A tls_maximum_protocol_version field references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+        "rule_snapshot": {
+          "id": "ENVOY_TLS_MAX_VERSION_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "medium",
+          "risk": "non-quantum-risk",
+          "confidence": 0.55,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "tls_maximum_protocol_version\\s*:\\s*TLSv1_[01]",
+          "scope": "config",
+          "description": "Envoy maximum TLS version is pinned too low."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "tls_maximum_protocol_version: TLSv1_1",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "tls_maximum_protocol_version: TLSv1_3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Envoy configuration allows TLSv1.0/1.1.",
+          "after": "A tls_minimum_protocol_version field references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+        "rule_snapshot": {
+          "id": "ENVOY_TLS_MIN_VERSION_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.8,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "tls_minimum_protocol_version\\s*:\\s*TLSv1_[01]",
+          "scope": "config",
+          "description": "Envoy configuration allows TLSv1.0/1.1."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "tls_minimum_protocol_version: TLSv1_0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "tls_minimum_protocol_version: TLSv1_3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "GO_TLS_RSA_IMPORT",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Adopt hybrid key agreement in Go implementations.",
+          "after": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation."
+        },
+        "description": {
+          "before": "Go crypto/rsa usage detected.",
+          "after": "Go crypto/rsa import reference detected."
+        }
+      },
+      "prior_row": {
+        "id": "GO_TLS_RSA_IMPORT",
+        "rule_snapshot": {
+          "id": "GO_TLS_RSA_IMPORT",
+          "kind": "regex",
+          "category": "TLS",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.5,
+          "migration_hint": "Adopt hybrid key agreement in Go implementations.",
+          "pattern": "\\bcrypto/rsa\\b",
+          "scope": "code",
+          "description": "Go crypto/rsa usage detected."
+        },
+        "purpose": "library_import_reference",
+        "algorithm_families": [
+          "RSA_hint"
+        ],
+        "quantum": "vulnerable_family_if_rsa_use_confirmed",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "crypto/rsa import alone does not prove TLS, signature/encryption purpose or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "crypto/rsa",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "crypto/mlkem",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "HAPROXY_BIND_TLSV1",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Review no- and force- options and the deployed HAProxy version. Confirm the effective protocols before changing settings."
+        },
+        "description": {
+          "before": "HAProxy configuration explicitly enables TLSv1.0/1.1.",
+          "after": "An SSL bind line references TLSv1.0/1.1 control text."
+        }
+      },
+      "prior_row": {
+        "id": "HAPROXY_BIND_TLSV1",
+        "rule_snapshot": {
+          "id": "HAPROXY_BIND_TLSV1",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.65,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?m)^\\s*bind\\s+[^\\n]*\\bssl\\b[^\\n]*(tlsv10|tlsv11)",
+          "scope": "config",
+          "description": "HAProxy configuration explicitly enables TLSv1.0/1.1."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "bind :443 ssl tlsv10",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "bind :443 ssl force-tlsv13",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "HTTPD_SSLCIPHERSUITE_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Reduce RSA key-exchange dependency in Apache cipher suites.",
+          "after": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role."
+        },
+        "description": {
+          "before": "RSA or weak cipher suites detected in Apache httpd configuration.",
+          "after": "An SSLCipherSuite directive contains an RSA or legacy-cipher name."
+        }
+      },
+      "prior_row": {
+        "id": "HTTPD_SSLCIPHERSUITE_RSA",
+        "rule_snapshot": {
+          "id": "HTTPD_SSLCIPHERSUITE_RSA",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.72,
+          "migration_hint": "Reduce RSA key-exchange dependency in Apache cipher suites.",
+          "pattern": "(?m)^\\s*SSLCipherSuite\\s+.*(RSA|3DES|RC4|DES)",
+          "scope": "config",
+          "description": "RSA or weak cipher suites detected in Apache httpd configuration."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA",
+          "3DES",
+          "RC4",
+          "DES"
+        ],
+        "quantum": "conditional_public_key_and_symmetric_components",
+        "classical": "weak_symmetric_branches_possible",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use.",
+          "Legacy single risk tag conflates RSA and weak symmetric alternatives.",
+          "OpenSSL cipher-list exclusion tokens such as !RSA/!3DES/!RC4 are not interpreted as exclusions."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "SSLCipherSuite RSA",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "SSLCipherSuite AESGCM",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "SSLCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:!RSA:!3DES:!RC4:!DES",
+            "desired_positive": false,
+            "expected_pattern_match": true,
+            "known_gap": "Excluded RSA/weak-cipher operands are not enabled selections; no claim that ECDSA is quantum resistant."
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Set SSLHonorCipherOrder to On.",
+          "after": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography."
+        },
+        "description": {
+          "before": "Server-side cipher ordering is disabled in Apache.",
+          "after": "An SSLHonorCipherOrder off setting was found."
+        }
+      },
+      "prior_row": {
+        "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+        "rule_snapshot": {
+          "id": "HTTPD_SSLHONORCIPHERORDER_OFF",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "medium",
+          "risk": "non-quantum-risk",
+          "confidence": 0.58,
+          "migration_hint": "Set SSLHonorCipherOrder to On.",
+          "pattern": "(?m)^\\s*SSLHonorCipherOrder\\s+off",
+          "scope": "config",
+          "description": "Server-side cipher ordering is disabled in Apache."
+        },
+        "purpose": "cipher_order_configuration_hint",
+        "algorithm_families": [
+          "unknown"
+        ],
+        "quantum": "unknown_without_ciphers",
+        "classical": "context_dependent_server_policy",
+        "reference_ids": [
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Cipher ordering alone is not universally insecure; TLS version and peer policy matter."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "SSLHonorCipherOrder off",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "SSLHonorCipherOrder on",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "HTTPD_SSLPROTOCOL_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Legacy TLSv1.x is enabled in Apache httpd configuration.",
+          "after": "An SSLProtocol directive references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "HTTPD_SSLPROTOCOL_LEGACY",
+        "rule_snapshot": {
+          "id": "HTTPD_SSLPROTOCOL_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.84,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?m)^\\s*SSLProtocol\\s+.*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+          "scope": "config",
+          "description": "Legacy TLSv1.x is enabled in Apache httpd configuration."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security.",
+          "Enable/disable +/- modifiers are not parsed; explicitly disabled legacy versions can match."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "SSLProtocol TLSv1.0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "SSLProtocol TLSv1.3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "SSLProtocol -all +TLSv1.2 +TLSv1.3 -TLSv1 -TLSv1.1",
+            "desired_positive": false,
+            "expected_pattern_match": true,
+            "known_gap": "Explicitly disabled legacy protocol operands still match."
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Reduce RSA dependency in Istio cipher configuration.",
+          "after": "Identify the actual component and configuration schema. Review list operators, effective cipher use and cryptographic roles before choosing replacements."
+        },
+        "description": {
+          "before": "RSA or weak cipher suites detected in Istio configuration.",
+          "after": "A ciphers-style configuration field contains an RSA or legacy-cipher name."
+        }
+      },
+      "prior_row": {
+        "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+        "rule_snapshot": {
+          "id": "ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.66,
+          "migration_hint": "Reduce RSA dependency in Istio cipher configuration.",
+          "pattern": "ciphers\\s*:\\s*\\[[^\\]]*(RSA|3DES|RC4)",
+          "scope": "config",
+          "description": "RSA or weak cipher suites detected in Istio configuration."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA",
+          "3DES",
+          "RC4"
+        ],
+        "quantum": "conditional_public_key_and_symmetric_components",
+        "classical": "weak_symmetric_branches_possible",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use.",
+          "Legacy single risk tag conflates RSA and weak symmetric alternatives."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ciphers: [RSA]",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ciphers: [AESGCM]",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ISTIO_DESTINATIONRULE_TLSV1",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Istio configuration permits TLSv1.0/1.1.",
+          "after": "A minProtocolVersion field references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "ISTIO_DESTINATIONRULE_TLSV1",
+        "rule_snapshot": {
+          "id": "ISTIO_DESTINATIONRULE_TLSV1",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.74,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "minProtocolVersion\\s*:\\s*TLSV1_[01]",
+          "scope": "config",
+          "description": "Istio configuration permits TLSv1.0/1.1."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "minProtocolVersion: TLSV1_0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "minProtocolVersion: TLSV1_3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "ISTIO_GATEWAY_TLSV1",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "TLSv1.0/1.1 setting detected in Istio Gateway configuration.",
+          "after": "A minProtocolVersion field references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "ISTIO_GATEWAY_TLSV1",
+        "rule_snapshot": {
+          "id": "ISTIO_GATEWAY_TLSV1",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.7,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?s)minProtocolVersion\\s*:\\s*TLSV1_[01]",
+          "scope": "config",
+          "description": "TLSv1.0/1.1 setting detected in Istio Gateway configuration."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "minProtocolVersion: TLSV1_1",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "minProtocolVersion: TLSV1_3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "K8S_GATEWAYAPI_TLSV1",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "TLSv1.x is configured in Kubernetes Gateway settings.",
+          "after": "A minVersion field references TLSv1.0/1.1; identify its configuration schema."
+        }
+      },
+      "prior_row": {
+        "id": "K8S_GATEWAYAPI_TLSV1",
+        "rule_snapshot": {
+          "id": "K8S_GATEWAYAPI_TLSV1",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.65,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "minVersion\\s*:\\s*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])",
+          "scope": "config",
+          "description": "TLSv1.x is configured in Kubernetes Gateway settings."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "minVersion: TLSv1.0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "minVersion: TLSv1.3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "K8S_INGRESS_RSA_CIPHERS",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Remove RSA key-exchange dependency from Ingress cipher suites.",
+          "after": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role."
+        },
+        "description": {
+          "before": "RSA or weak cipher suites are configured in a Kubernetes Ingress annotation.",
+          "after": "An Ingress ssl-ciphers annotation contains an RSA or legacy-cipher name."
+        }
+      },
+      "prior_row": {
+        "id": "K8S_INGRESS_RSA_CIPHERS",
+        "rule_snapshot": {
+          "id": "K8S_INGRESS_RSA_CIPHERS",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.7,
+          "migration_hint": "Remove RSA key-exchange dependency from Ingress cipher suites.",
+          "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-ciphers\\s*:\\s*['\"]?[^\\n\"]*(RSA|DES-CBC3-SHA|3DES|RC4)",
+          "scope": "config",
+          "description": "RSA or weak cipher suites are configured in a Kubernetes Ingress annotation."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA",
+          "3DES",
+          "RC4"
+        ],
+        "quantum": "conditional_public_key_and_symmetric_components",
+        "classical": "weak_symmetric_branches_possible",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use.",
+          "Legacy single risk tag conflates RSA and weak symmetric alternatives.",
+          "OpenSSL cipher-list exclusion tokens such as !RSA/!3DES/!RC4 are not interpreted as exclusions."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "nginx.ingress.kubernetes.io/ssl-ciphers: RSA",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "nginx.ingress.kubernetes.io/ssl-ciphers: AESGCM",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "nginx.ingress.kubernetes.io/ssl-ciphers: ECDHE-ECDSA-AES128-GCM-SHA256:!RSA:!3DES:!RC4",
+            "desired_positive": false,
+            "expected_pattern_match": true,
+            "known_gap": "Annotation cipher exclusions are not enabled RSA/weak-cipher selections; ECDSA is not claimed quantum resistant."
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Verify whether the controller recognizes this annotation. ingress-nginx documents ssl-protocols as a ConfigMap setting; inspect the effective protocol list."
+        },
+        "description": {
+          "before": "Legacy TLS is enabled in a Kubernetes Ingress annotation.",
+          "after": "An ssl-protocols-style Ingress annotation references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+        "rule_snapshot": {
+          "id": "K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.8,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "nginx\\.ingress\\.kubernetes\\.io/ssl-protocols\\s*:\\s*['\"]?[^\\n\"]*TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.])",
+          "scope": "config",
+          "description": "Legacy TLS is enabled in a Kubernetes Ingress annotation."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "nginx.ingress.kubernetes.io/ssl-protocols: TLSv1.0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "nginx.ingress.kubernetes.io/ssl-protocols: TLSv1.3",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Legacy TLS protocols are enabled for nginx upstream TLS.",
+          "after": "A proxy_ssl_protocols directive references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+        "rule_snapshot": {
+          "id": "NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.72,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?m)^\\s*proxy_ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+          "scope": "config",
+          "description": "Legacy TLS protocols are enabled for nginx upstream TLS."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "proxy_ssl_protocols TLSv1.0;",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "proxy_ssl_protocols TLSv1.3;",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "NGINX_SSL_CIPHERS_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Refresh nginx cipher suites for PQC-hybrid migration readiness.",
+          "after": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role."
+        },
+        "description": {
+          "before": "RSA or weak cipher suites detected in nginx configuration.",
+          "after": "An ssl_ciphers directive contains an RSA or legacy-cipher name."
+        }
+      },
+      "prior_row": {
+        "id": "NGINX_SSL_CIPHERS_RSA",
+        "rule_snapshot": {
+          "id": "NGINX_SSL_CIPHERS_RSA",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.74,
+          "migration_hint": "Refresh nginx cipher suites for PQC-hybrid migration readiness.",
+          "pattern": "(?m)^\\s*ssl_ciphers\\s+[^;]*(RSA|DES-CBC3-SHA|3DES|RC4)",
+          "scope": "config",
+          "description": "RSA or weak cipher suites detected in nginx configuration."
+        },
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA",
+          "3DES",
+          "RC4"
+        ],
+        "quantum": "conditional_public_key_and_symmetric_components",
+        "classical": "weak_symmetric_branches_possible",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "RSA authentication and RSA key transport are distinct; text does not establish negotiated use.",
+          "Legacy single risk tag conflates RSA and weak symmetric alternatives.",
+          "OpenSSL cipher-list exclusion tokens such as !RSA/!3DES/!RC4 are not interpreted as exclusions."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ssl_ciphers RSA;",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssl_ciphers AESGCM;",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:!RSA:!3DES:!RC4;",
+            "desired_positive": false,
+            "expected_pattern_match": true,
+            "known_gap": "Excluded operands are not enabled RSA/weak-cipher selections; ECDSA is not claimed quantum resistant."
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Enable server-side cipher preference.",
+          "after": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography."
+        },
+        "description": {
+          "before": "Server-side cipher preference is disabled in nginx.",
+          "after": "An ssl_prefer_server_ciphers off setting was found."
+        }
+      },
+      "prior_row": {
+        "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+        "rule_snapshot": {
+          "id": "NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "medium",
+          "risk": "non-quantum-risk",
+          "confidence": 0.6,
+          "migration_hint": "Enable server-side cipher preference.",
+          "pattern": "(?m)^\\s*ssl_prefer_server_ciphers\\s+off\\s*;",
+          "scope": "config",
+          "description": "Server-side cipher preference is disabled in nginx."
+        },
+        "purpose": "cipher_order_configuration_hint",
+        "algorithm_families": [
+          "unknown"
+        ],
+        "quantum": "unknown_without_ciphers",
+        "classical": "context_dependent_server_policy",
+        "reference_ids": [
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Cipher ordering alone is not universally insecure; TLS version and peer policy matter."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ssl_prefer_server_ciphers off;",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssl_prefer_server_ciphers on;",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Legacy TLSv1.x is enabled in nginx configuration.",
+          "after": "An ssl_protocols directive references TLSv1.0/1.1."
+        }
+      },
+      "prior_row": {
+        "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+        "rule_snapshot": {
+          "id": "NGINX_SSL_PROTOCOLS_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.85,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?m)^\\s*ssl_protocols\\s+[^;]*(TLSv1(?:\\.0|\\.1)?(?:$|[^0-9.]))",
+          "scope": "config",
+          "description": "Legacy TLSv1.x is enabled in nginx configuration."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ssl_protocols TLSv1.0;",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssl_protocols TLSv1.3;",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_GO_API",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "crypto/mlkem requires Go 1.24+; crypto/mldsa requires Go 1.27+. Verify actual call sites.",
+          "after": "Go introduced crypto/mlkem in 1.24.0 and crypto/mldsa in 1.27.0. Verify actual call sites and the deployed version."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_GO_API",
+        "rule_snapshot": {
+          "id": "PQC_GO_API",
+          "kind": "tree_sitter",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-safe",
+          "confidence": 0.8,
+          "migration_hint": "crypto/mlkem requires Go 1.24+; crypto/mldsa requires Go 1.27+. Verify actual call sites.",
+          "pattern": "\"crypto/(?:mlkem|mldsa)\"",
+          "scope": "go",
+          "description": "Standard Go PQC package imported; import alone does not prove negotiated protection."
+        },
+        "purpose": "kem_or_signature_reference",
+        "algorithm_families": [
+          "ML-KEM",
+          "ML-DSA"
+        ],
+        "quantum": "post_quantum_primitive_reference",
+        "classical": "implementation_not_assessed",
+        "reference_ids": [
+          "FIPS203",
+          "FIPS204"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "API spelling does not verify provider/version, symbol identity or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "\"crypto/mlkem\"",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "\"crypto/rand\"",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_GO_TLS_DISABLED",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Review why tlsmlkem=0 is set; Go 1.24+ enables hybrid ML-KEM TLS by default. Test peers before removing overrides.",
+          "after": "Go introduced default X25519MLKEM768 offers in 1.24.0. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_GO_TLS_DISABLED",
+        "rule_snapshot": {
+          "id": "PQC_GO_TLS_DISABLED",
+          "kind": "regex",
+          "category": "TLS",
+          "severity": "medium",
+          "risk": "quantum-uncertain",
+          "confidence": 0.8,
+          "migration_hint": "Review why tlsmlkem=0 is set; Go 1.24+ enables hybrid ML-KEM TLS by default. Test peers before removing overrides.",
+          "pattern": "(?m)^\\s*(?:export\\s+)?GODEBUG\\s*=\\s*['\"]?[^\\n]*\\btlsmlkem=0(?:[,'\"\\s]|$)",
+          "scope": "config",
+          "description": "Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides."
+        },
+        "purpose": "key_establishment_configuration_hint",
+        "algorithm_families": [
+          "ML-KEM_disabled_hint"
+        ],
+        "quantum": "configured_classical_only_or_disabled_hint",
+        "classical": "no_new_classical_weakness_inferred",
+        "reference_ids": [
+          "FIPS203",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Only explicit recognized static settings; no effective/negotiated state or custom group resolution."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "GODEBUG=tlsmlkem=0",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "GODEBUG=tlsmlkem=1",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_JAVA_API",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "JDK 24+ provides ML-KEM and ML-DSA; verify provider and protocol support independently.",
+          "after": "OpenJDK introduced ML-KEM in JDK 24.0.0 and ML-DSA in JDK 24.0.0. Verify the selected provider and protocol separately."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_JAVA_API",
+        "rule_snapshot": {
+          "id": "PQC_JAVA_API",
+          "kind": "tree_sitter",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-safe",
+          "confidence": 0.8,
+          "migration_hint": "JDK 24+ provides ML-KEM and ML-DSA; verify provider and protocol support independently.",
+          "pattern": "\\b(?:KEM|Signature|KeyPairGenerator)\\s*\\.\\s*getInstance\\(\\s*\"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])\"",
+          "scope": "java",
+          "description": "Standard PQC algorithm requested through Java APIs; runtime success is not established."
+        },
+        "purpose": "kem_or_signature_reference",
+        "algorithm_families": [
+          "ML-KEM",
+          "ML-DSA"
+        ],
+        "quantum": "post_quantum_primitive_reference",
+        "classical": "implementation_not_assessed",
+        "reference_ids": [
+          "FIPS203",
+          "FIPS204"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Default detector may supplement the pattern with bounded local AST/import/key provenance. These fixtures validate only the compiled pattern target, not the complete detector.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives.",
+          "TASK-043: no execution, general module resolution or unbounded data flow; custom changed patterns retain generic matching."
+        ],
+        "known_gaps": [
+          "API spelling does not verify provider/version, symbol identity or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "KEM.getInstance(\"ML-KEM-768\")",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "KEM.getInstance(\"OTHER\")",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "last_pattern_review": "TASK-043/2026-11-12; existing hand-labelled controls retained"
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_NODE_API",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Node crypto requires 24.6+ for ML-DSA, 24.7+ for ML-KEM, and 24.8+ for SLH-DSA. Check runtime support.",
+          "after": "Node crypto introduced ML-DSA in 24.6.0, ML-KEM in 24.7.0 and SLH-DSA in 24.8.0. These documented APIs require OpenSSL 3.5.0 or later; confirm build and runtime support."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_NODE_API",
+        "rule_snapshot": {
+          "id": "PQC_NODE_API",
+          "kind": "tree_sitter",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-safe",
+          "confidence": 0.8,
+          "migration_hint": "Node crypto requires 24.6+ for ML-DSA, 24.7+ for ML-KEM, and 24.8+ for SLH-DSA. Check runtime support.",
+          "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*['\"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['\"]",
+          "scope": "javascript,typescript",
+          "description": "Node-style PQC key generation call; bindings and actual execution require confirmation."
+        },
+        "purpose": "kem_or_signature_reference",
+        "algorithm_families": [
+          "ML-KEM",
+          "ML-DSA",
+          "SLH-DSA"
+        ],
+        "quantum": "post_quantum_primitive_reference",
+        "classical": "implementation_not_assessed",
+        "reference_ids": [
+          "FIPS203",
+          "FIPS204",
+          "FIPS205"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "API spelling does not verify provider/version, symbol identity or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "generateKeyPairSync(\"ml-dsa-65\")",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "generateKeyPairSync(\"ed25519\")",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_PYTHON_API",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "cryptography 47 added ML-KEM and ML-DSA; 48 adds OpenSSL 3.5+ support. Confirm backend capability.",
+          "after": "cryptography introduced ML-KEM and ML-DSA in 47.0.0, initially with AWS-LC or BoringSSL. OpenSSL support was added in 48.0.0 with OpenSSL 3.5.0 or later; verify the selected backend and build."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_PYTHON_API",
+        "rule_snapshot": {
+          "id": "PQC_PYTHON_API",
+          "kind": "tree_sitter",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-safe",
+          "confidence": 0.8,
+          "migration_hint": "cryptography 47 added ML-KEM and ML-DSA; 48 adds OpenSSL 3.5+ support. Confirm backend capability.",
+          "pattern": "\\b(?:mlkem\\.)?MLKEM(?:768|1024)PrivateKey\\.generate\\(|\\b(?:mldsa\\.)?MLDSA(?:44|65|87)PrivateKey\\.generate\\(",
+          "scope": "python",
+          "description": "Python PQC key generation reference; backend support is not established."
+        },
+        "purpose": "kem_or_signature_reference",
+        "algorithm_families": [
+          "ML-KEM",
+          "ML-DSA"
+        ],
+        "quantum": "post_quantum_primitive_reference",
+        "classical": "implementation_not_assessed",
+        "reference_ids": [
+          "FIPS203",
+          "FIPS204"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "API spelling does not verify provider/version, symbol identity or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "MLKEM768PrivateKey.generate()",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "OtherPrivateKey.generate()",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "PQC_WEBCRYPTO_API",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Node WebCrypto supports ML-KEM and ML-DSA from 24.7; browser support must be checked separately.",
+          "after": "Node WebCrypto introduced ML-KEM and ML-DSA in 24.7.0, requiring OpenSSL 3.5.0 or later. Check the exact runtime and browser support separately."
+        }
+      },
+      "prior_row": {
+        "id": "PQC_WEBCRYPTO_API",
+        "rule_snapshot": {
+          "id": "PQC_WEBCRYPTO_API",
+          "kind": "tree_sitter",
+          "category": "PQC",
+          "severity": "info",
+          "risk": "quantum-safe",
+          "confidence": 0.75,
+          "migration_hint": "Node WebCrypto supports ML-KEM and ML-DSA from 24.7; browser support must be checked separately.",
+          "pattern": "\\bgenerateKey\\(\\s*\\{\\s*name\\s*:\\s*['\"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['\"]",
+          "scope": "javascript,typescript",
+          "description": "WebCrypto-style PQC algorithm request; this is not proof of browser support."
+        },
+        "purpose": "kem_or_signature_reference",
+        "algorithm_families": [
+          "ML-KEM",
+          "ML-DSA"
+        ],
+        "quantum": "post_quantum_primitive_reference",
+        "classical": "implementation_not_assessed",
+        "reference_ids": [
+          "FIPS203",
+          "FIPS204"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "API spelling does not verify provider/version, symbol identity or active use."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "generateKey({name: \"ML-KEM-768\"})",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "generateKey({name: \"AES-GCM\"})",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "SSH_AUTHORIZED_KEYS_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Gradually rotate RSA keys in authorized_keys.",
+          "after": "Identify the file and use, then validate the public key and access requirements before planning rotation."
+        },
+        "description": {
+          "before": "RSA public key detected in authorized_keys.",
+          "after": "A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified."
+        }
+      },
+      "prior_row": {
+        "id": "SSH_AUTHORIZED_KEYS_RSA",
+        "rule_snapshot": {
+          "id": "SSH_AUTHORIZED_KEYS_RSA",
+          "kind": "regex",
+          "category": "SSH",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.57,
+          "migration_hint": "Gradually rotate RSA keys in authorized_keys.",
+          "pattern": "(?m)^ssh-rsa\\s+",
+          "scope": "code",
+          "description": "RSA public key detected in authorized_keys."
+        },
+        "purpose": "ssh_authentication_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "key_format_alone_not_sha1_signature",
+        "reference_ids": [
+          "RFC8332",
+          "RFC9142",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Static names are not negotiated algorithms or host trust."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ssh-rsa SYNTHETIC_PUBLIC_PLACEHOLDER",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssh-ed25519 SYNTHETIC_PUBLIC_PLACEHOLDER",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "SSH_CONFIG_HOSTKEY_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Include PQC planning in host key rotation.",
+          "after": "Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation."
+        },
+        "description": {
+          "before": "RSA host key file configured in SSH settings.",
+          "after": "SSH HostKey text references a path containing ssh_host_rsa_key; the actual key type is unverified."
+        }
+      },
+      "prior_row": {
+        "id": "SSH_CONFIG_HOSTKEY_RSA",
+        "rule_snapshot": {
+          "id": "SSH_CONFIG_HOSTKEY_RSA",
+          "kind": "regex",
+          "category": "SSH",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.58,
+          "migration_hint": "Include PQC planning in host key rotation.",
+          "pattern": "HostKey\\s+.*ssh_host_rsa_key",
+          "scope": "code",
+          "description": "RSA host key file configured in SSH settings."
+        },
+        "purpose": "ssh_authentication_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_if_rsa_key_confirmed",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "RFC8332",
+          "RFC9142",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Static names are not negotiated algorithms or host trust.",
+          "Key filename is not parsed key identity."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "HostKey /synthetic/ssh_host_rsa_key",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "HostKey /synthetic/ssh_host_ed25519_key",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "SSH_DSS_SIGALG",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Disable ssh-dss.",
+          "after": "If used, confirm the server/client builds and policy, then plan a compatible supported signature method and verifier rollout."
+        },
+        "description": {
+          "before": "Deprecated ssh-dss usage detected.",
+          "after": "An ssh-dss (DSA/SHA-1) signature identifier reference was found; effective use is unverified."
+        }
+      },
+      "prior_row": {
+        "id": "SSH_DSS_SIGALG",
+        "rule_snapshot": {
+          "id": "SSH_DSS_SIGALG",
+          "kind": "regex",
+          "category": "SSH",
+          "severity": "high",
+          "risk": "non-quantum-risk",
+          "confidence": 0.8,
+          "migration_hint": "Disable ssh-dss.",
+          "pattern": "\\bssh-dss\\b",
+          "scope": "code",
+          "description": "Deprecated ssh-dss usage detected."
+        },
+        "purpose": "ssh_authentication_reference",
+        "algorithm_families": [
+          "DSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "legacy_dsa_sha1_signature",
+        "reference_ids": [
+          "RFC8332",
+          "RFC9142",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Static names are not negotiated algorithms or host trust.",
+          "Legacy non-quantum-risk does not remove DSA quantum exposure."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "ssh-dss",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssh-ed25519",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "TLS_CERT_PIN_RSA",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Plan PQC migration for certificate pinning targets.",
+          "after": "Check whether the text belongs to an effective pinning configuration, identify its target and clients, and review migration compatibility."
+        },
+        "description": {
+          "before": "RSA certificate pinning configuration detected.",
+          "after": "A pin/RSA-related text reference was found; certificate pinning configuration is unverified."
+        }
+      },
+      "prior_row": {
+        "id": "TLS_CERT_PIN_RSA",
+        "rule_snapshot": {
+          "id": "TLS_CERT_PIN_RSA",
+          "kind": "regex",
+          "category": "TLS",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.42,
+          "migration_hint": "Plan PQC migration for certificate pinning targets.",
+          "pattern": "pin-.*rsa|rsa-pin",
+          "scope": "code",
+          "description": "RSA certificate pinning configuration detected."
+        },
+        "purpose": "certificate_pinning_text_hint",
+        "algorithm_families": [
+          "RSA_hint"
+        ],
+        "quantum": "vulnerable_family_if_rsa_key_confirmed",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "RFC5280",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Pin-name text is not parsed certificate identity, active pin enforcement or trust validation."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "rsa-pin",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "public-pin",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "after": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately."
+        },
+        "description": {
+          "before": "Traefik configuration contains a low minimum TLS version.",
+          "after": "A minVersion field references VersionTLS10 or VersionTLS11."
+        }
+      },
+      "prior_row": {
+        "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+        "rule_snapshot": {
+          "id": "TRAEFIK_TLS_OPTIONS_LEGACY",
+          "kind": "regex",
+          "category": "Middleware",
+          "severity": "medium",
+          "risk": "non-quantum-risk",
+          "confidence": 0.58,
+          "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+          "pattern": "(?i)minversion\\s*:\\s*versiontls1(0|1)",
+          "scope": "config",
+          "description": "Traefik configuration contains a low minimum TLS version."
+        },
+        "purpose": "transport_configuration_reference",
+        "algorithm_families": [
+          "TLS_protocol_version"
+        ],
+        "quantum": "not_determined_by_protocol_version",
+        "classical": "legacy_protocol_hint",
+        "reference_ids": [
+          "RFC8996",
+          "RFC9325"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Textual pattern/reference, not symbol binding, active use or effective configuration.",
+          "Comment filtering is heuristic; strings/data/generated text can match.",
+          "Per-rule output/candidate budgets and unsupported syntax can limit capture."
+        ],
+        "known_gaps": [
+          "Version strings do not establish a live listener or negotiated security."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "minversion: versiontls10",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "minversion: versiontls13",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "TS_GO_RSA_USAGE",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Migrate Go crypto/rsa usage to a PQC-hybrid design.",
+          "after": "Identify the cryptographic operation and actual use. Review PQC migration candidates and compatibility for that purpose."
+        },
+        "description": {
+          "before": "RSA-related usage detected from Go AST.",
+          "after": "RSA-related source references found in Go syntax."
+        }
+      },
+      "prior_row": {
+        "id": "TS_GO_RSA_USAGE",
+        "rule_snapshot": {
+          "id": "TS_GO_RSA_USAGE",
+          "kind": "tree_sitter",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.62,
+          "migration_hint": "Migrate Go crypto/rsa usage to a PQC-hybrid design.",
+          "pattern": "(?i)(\\bcrypto/rsa\\b|\\brsa\\.(SignPKCS1v15|VerifyPKCS1v15|DecryptOAEP|EncryptOAEP|GenerateKey)\\b|\\b(Sign|Verify)(PKCS1v15|PSS)\\b)",
+          "scope": "go",
+          "description": "RSA-related usage detected from Go AST."
+        },
+        "purpose": "signature_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "Known API/name heuristic; aliases, wrappers, parameters and execution are not resolved."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "rsa.GenerateKey()",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "mlkem.GenerateKey()",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "TS_NODE_RSA_USAGE",
+      "changed_fields": {
+        "pattern": {
+          "before": "(?i)(\\b(createSign|createVerify)\\s*\\(\\s*['\"]RSA|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]rsa(?:-pss)?['\"]|\\b(privateEncrypt|publicDecrypt)\\s*\\(|\\b(RS|PS)(256|384|512)\\b)",
+          "after": "(?i)(\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]rsa(?:-pss)?['\"]|\\b(privateEncrypt|publicDecrypt)\\s*\\(|\\b(RS|PS)(256|384|512)\\b)"
+        }
+      },
+      "prior_row": {
+        "id": "TS_NODE_RSA_USAGE",
+        "rule_snapshot": {
+          "id": "TS_NODE_RSA_USAGE",
+          "kind": "tree_sitter",
+          "category": "CryptoAPI",
+          "severity": "medium",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.59,
+          "migration_hint": "Review the RSA reference and its purpose (key generation, signing, verification or encryption); confirm active use and compatible PQC or hybrid options.",
+          "pattern": "(?i)(\\b(createSign|createVerify)\\s*\\(\\s*['\"]RSA|\\bgenerateKeyPair(?:Sync)?\\s*\\(\\s*['\"]rsa(?:-pss)?['\"]|\\b(privateEncrypt|publicDecrypt)\\s*\\(|\\b(RS|PS)(256|384|512)\\b)",
+          "scope": "javascript,typescript",
+          "description": "RSA-related API symbols detected from JavaScript/TypeScript AST."
+        },
+        "purpose": "signature_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives.",
+          "2026-11-12: default-rule integration is tested in semantic_repairs.rs; pattern-only fixtures do not bypass detector language/applicability checks.",
+          "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
+        ],
+        "known_gaps": [
+          "Known API/name heuristic; aliases, wrappers, parameters and execution are not resolved."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "createSign(\"RSA-SHA256\")",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "generateKeyPairSync(\"ed25519\")",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          },
+          {
+            "target": "crypto.generateKeyPairSync('rsa', { modulusLength: 4096 })",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "TS_SSH_RSA_STRING",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Plan phased retirement of ssh-rsa with hybrid key operations.",
+          "after": "Confirm whether the RSA signature name is used for host or user authentication. Review compatible signature migration separately from SSH key exchange."
+        }
+      },
+      "prior_row": {
+        "id": "TS_SSH_RSA_STRING",
+        "rule_snapshot": {
+          "id": "TS_SSH_RSA_STRING",
+          "kind": "tree_sitter",
+          "category": "SSH",
+          "severity": "high",
+          "risk": "quantum-vulnerable",
+          "confidence": 0.7,
+          "migration_hint": "Plan phased retirement of ssh-rsa with hybrid key operations.",
+          "pattern": "(?i)ssh-rsa|rsa-sha2-(256|512)",
+          "scope": "java,javascript,typescript,python,go,rust,ruby",
+          "description": "SSH RSA-family algorithm strings detected in AST nodes."
+        },
+        "purpose": "ssh_authentication_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_ids": [
+          "RFC8332",
+          "RFC9142",
+          "NIST-PQ-FAQ"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Regex over eligible AST nodes, not semantic binding, call reachability or data flow.",
+          "Seven-language heuristic scopes; TypeScript/TSX use dedicated grammars. Syntax errors can still yield partial inspection.",
+          "Aliases, shadowing, computed names and same-named APIs can cause misses/false positives."
+        ],
+        "known_gaps": [
+          "Static names are not negotiated algorithms or host trust."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "rsa-sha2-256",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "ssh-ed25519",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    },
+    {
+      "id": "CSHARP_CRYPTO_REFERENCE",
+      "changed_fields": {
+        "migration_hint": {
+          "before": "Distinguish Bouncy Castle TLS, the obsolete official dotnetOQS wrapper and the independent OpenForge project; verify protocol settings, maintenance, native library and selected algorithms separately.",
+          "after": "Distinguish the exact TLS library or wrapper project and package identity. Check maintenance status for the evaluation date, native dependencies, protocol settings and selected algorithms separately."
+        }
+      },
+      "prior_row": {
+        "id": "CSHARP_CRYPTO_REFERENCE",
+        "rule_snapshot": {
+          "id": "CSHARP_CRYPTO_REFERENCE",
+          "kind": "tree_sitter",
+          "category": "CryptoAPI",
+          "severity": "info",
+          "risk": "quantum-uncertain",
+          "confidence": 0.6,
+          "migration_hint": "Distinguish Bouncy Castle TLS, the obsolete official dotnetOQS wrapper and the independent OpenForge project; verify protocol settings, maintenance, native library and selected algorithms separately.",
+          "pattern": "\\b(?:dotnetOQS|OpenForge\\.Cryptography\\.LibOqs|Org\\.BouncyCastle\\.Tls)(?:\\.[A-Za-z_][A-Za-z0-9_]*)*\\b",
+          "scope": "csharp",
+          "description": "C# TLS library or OQS wrapper reference; identity and runtime capability require separate checks."
+        },
+        "purpose": "opaque_wrapper_or_tls_library_reference",
+        "algorithm_families": [],
+        "quantum": "resolved_classical_or_pqc_family_only; generic_HPKE_and_composites_unresolved",
+        "classical": "not_a_runtime_key_or_classical_security_assessment",
+        "reference_ids": [
+          "CSHARP-dotnet",
+          "CSHARP-bc-csharp",
+          "CSHARP-oqs-dotnet-old",
+          "CSHARP-oqs-dotnet"
+        ],
+        "reference_application": "Exact file-local qualified identities and finite pure parameter symbols. .NET PQC types are independent IDisposable classes. Official obsolete OQS differs from OpenForge; BC TLS does not imply a negotiated protocol. Legacy confidence0.80/0.60 weights are uncalibrated conventions. The mixed PQC/construction rule intentionally retains quantum-uncertain because HPKE need not be post-quantum.",
+        "method_limits": [
+          "No Roslyn/dotnet/MSBuild/NuGet execution, external/global-using traversal, reflection or generator evaluation.",
+          "No AsymmetricAlgorithm inheritance assumption, opaque argument-to-primitive guessing, generic HPKE-to-KEM coercion, or pure/prehash parameter conflation.",
+          "Qualified type/using references and calls remain syntactic/referenced, not successful operations. Custom definitions use generic matching.",
+          "Bounded local scopes/source order/writes and immutable selector symbols; unmodeled fields/inheritance/dynamic values stay unresolved. OID overloads are outside the finite selector table.",
+          "Source context/match/metadata protection and opaque algorithm quarantine reuse task078; explicit finite API identities survive."
+        ],
+        "known_gaps": [
+          "Project-wide overload resolution, assemblies, conditional compilation selection, partial/generated types and cross-file aliases remain unresolved.",
+          "Synthetic frozen detector cohort and compiled regex targets are separate layers, not an independently labeled accuracy population."
+        ],
+        "review_status": "source_classification_review_not_accuracy_certification",
+        "fixtures": [
+          {
+            "target": "dotnetOQS",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "unrelated(value)",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ]
+      },
+      "reason": "Exact independently admitted KB message/risk projection, or the separately reviewed Node digest-selector matcher correction; no automatic accuracy claim."
+    }
+  ],
+  "status": "Exact current snapshot prepared; pattern regression and final independent review pending",
+  "historical_sources_preserved": "Git baseline and previous_edition; no past task/review evidence edited"
+}

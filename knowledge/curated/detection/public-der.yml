@@ -1551,5 +1551,39 @@
       },
       "rule": null
     }
+  },
+  {
+    "id": "det:der-public_key-1-3-14-3-2-12",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_dsa_2/LN_dsa_2/OBJ_dsa_2, lines2266-2269; OBJ_algorithm ancestry",
+        "scope": "OpenSSL identifies the legacy OIW DSA public-key OID. This is identity/encoding recognition, not current approval or parameter validation."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "EVP_PKEY_DSA1, line67",
+        "scope": "Legacy DSA public-key identity in the cited OpenSSL release."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.14.3.2.12",
+      "target_ref": "alg:dsa",
+      "values": {
+        "encoding": "dsa_integers",
+        "parameters": "dsa_sequence"
+      },
+      "rule": null
+    }
   }
 ]

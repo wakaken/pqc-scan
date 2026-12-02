@@ -1,6 +1,6 @@
 # Cryptographic knowledge authoring
 
-This directory contains the single authored KB package. The initial seed contains3,161 independently admitted records in93 declared files.
+This directory contains the single authored KB package. The initial seed contains3,177 independently admitted records in97 declared files.
 Exact content approvals, deferred-reference closure, retirement originals and
 retained primary sources are recorded in task088. Structural and publication
 validation pass; final regression and release reviews remain unfinished.

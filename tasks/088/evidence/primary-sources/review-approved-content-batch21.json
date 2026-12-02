@@ -1,0 +1,184 @@
+{
+  "status": "Content independently approved; exact records formally activated",
+  "records": [
+    {
+      "id": "claim:dsa-parameter-rule",
+      "verification": "draft",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "evidence": [
+        {
+          "source_ref": "src:reference-s131a2",
+          "locator": "Sections 3 and 5",
+          "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+        },
+        {
+          "source_ref": "src:baseline-assessment",
+          "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+          "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+        }
+      ],
+      "valid_from": null,
+      "valid_until": null,
+      "supersedes": [],
+      "body": {
+        "kind": "assessment",
+        "subject_ref": "alg:dsa",
+        "property": "parameter_rule",
+        "value": {
+          "type": "fields",
+          "value": {
+            "interpret_key_bits": "false",
+            "max_key_bits": "65536",
+            "min_key_bits": "2048",
+            "below_minimum_concern": "public_key_below_local_minimum"
+          }
+        },
+        "when": []
+      }
+    },
+    {
+      "id": "claim:dsa-sha1-parameter-rule",
+      "verification": "draft",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "evidence": [
+        {
+          "source_ref": "src:reference-s131a2",
+          "locator": "Sections 3 and 5",
+          "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+        },
+        {
+          "source_ref": "src:baseline-assessment",
+          "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+          "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+        }
+      ],
+      "valid_from": null,
+      "valid_until": null,
+      "supersedes": [],
+      "body": {
+        "kind": "assessment",
+        "subject_ref": "alg:dsa-sha1",
+        "property": "parameter_rule",
+        "value": {
+          "type": "fields",
+          "value": {
+            "interpret_key_bits": "false",
+            "max_key_bits": "65536",
+            "min_key_bits": "2048",
+            "below_minimum_concern": "public_key_below_local_minimum"
+          }
+        },
+        "when": []
+      }
+    },
+    {
+      "id": "claim:dh-parameter-rule",
+      "verification": "draft",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "evidence": [
+        {
+          "source_ref": "src:reference-s131a2",
+          "locator": "Sections 3 and 5",
+          "scope": "Reported finite-field modulus size below the existing local2048-bit reference minimum is an independent concern; missing subgroup/parameter validation remains unknown. Not a universal prohibition or deployment-compliance decision."
+        },
+        {
+          "source_ref": "src:baseline-assessment",
+          "locator": "develop04719d48 migration/technical.rs::assess_primitive, lines63-73",
+          "scope": "Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required."
+        }
+      ],
+      "valid_from": null,
+      "valid_until": null,
+      "supersedes": [],
+      "body": {
+        "kind": "assessment",
+        "subject_ref": "alg:dh",
+        "property": "parameter_rule",
+        "value": {
+          "type": "fields",
+          "value": {
+            "interpret_key_bits": "false",
+            "max_key_bits": "65536",
+            "min_key_bits": "2048",
+            "below_minimum_concern": "public_key_below_local_minimum"
+          }
+        },
+        "when": []
+      }
+    },
+    {
+      "id": "det:der-public_key-1-3-14-3-2-12",
+      "verification": "draft",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "evidence": [
+        {
+          "source_ref": "src:c-header-openssl35-object-macros",
+          "locator": "SN_dsa_2/LN_dsa_2/OBJ_dsa_2, lines2266-2269; OBJ_algorithm ancestry",
+          "scope": "OpenSSL identifies the legacy OIW DSA public-key OID. This is identity/encoding recognition, not current approval or parameter validation."
+        },
+        {
+          "source_ref": "src:c-header-openssl35-evp-header",
+          "locator": "EVP_PKEY_DSA1, line67",
+          "scope": "Legacy DSA public-key identity in the cited OpenSSL release."
+        }
+      ],
+      "valid_from": null,
+      "valid_until": null,
+      "supersedes": [],
+      "body": {
+        "kind": "detection",
+        "channel": "public_identifier",
+        "adapter": "public-der.v1",
+        "language": null,
+        "key": "der.public_key:1.3.14.3.2.12",
+        "target_ref": "alg:dsa",
+        "values": {
+          "encoding": "dsa_integers",
+          "parameters": "dsa_sequence"
+        },
+        "rule": null
+      }
+    },
+    {
+      "id": "det:assessment-1-3-14-3-2-12",
+      "verification": "draft",
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "evidence": [
+        {
+          "source_ref": "src:c-header-openssl35-object-macros",
+          "locator": "SN_dsa_2/LN_dsa_2/OBJ_dsa_2, lines2266-2269; OBJ_algorithm ancestry",
+          "scope": "OpenSSL identifies the legacy OIW DSA public-key OID. This is identity/encoding recognition, not current approval or parameter validation."
+        },
+        {
+          "source_ref": "src:c-header-openssl35-evp-header",
+          "locator": "EVP_PKEY_DSA1, line67",
+          "scope": "Legacy DSA public-key identity in the cited OpenSSL release."
+        }
+      ],
+      "valid_from": null,
+      "valid_until": null,
+      "supersedes": [],
+      "body": {
+        "kind": "detection",
+        "channel": "public_identifier",
+        "adapter": "identity.v1",
+        "language": null,
+        "key": "oid:1.3.14.3.2.12",
+        "target_ref": "alg:dsa",
+        "values": {},
+        "rule": null
+      }
+    }
+  ],
+  "canonical_sha256": "090d42bb64aad624728a2d9bdb14f36717b77cd4a838c6cc7add28e1fd3cc7de",
+  "reason": "Restore independent bounded size concern and source-backed legacy DSA OID recognition without inventing parameter validation",
+  "new_record_count": 5,
+  "reviewer": "/root/implementation_review_088",
+  "scope": "Five exact source-backed regression corrections only; no overall acceptance",
+  "admitted_at": "2026-12-02"
+}

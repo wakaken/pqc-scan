@@ -261,7 +261,7 @@ fn html_view(
     });
     let knowledge = captured.or(default_presentation.as_ref());
     let raw = result;
-    let view = crate::deduplicated::project(raw);
+    let view = crate::deduplicated::project_with_knowledge(raw, knowledge);
     let result = &view.result;
     let guide_groups = groups(raw);
     let groups = groups(result);
@@ -570,7 +570,7 @@ fn rule_guide(
     let mut out = String::new();
     writeln!(out, "<main class=\"container rule-guide\" data-report-view lang=\"{}\"><header class=\"top\"><div><p class=\"eyebrow\">pqc-scan / {}</p><h1>{}</h1></div><a href=\"{report_url}?lang={}\">{}</a></header><p>{}</p>",label(lang,"en","ja"),label(lang,"Reference","解説"),label(lang,"Rule explanations","ルールの説明"),label(lang,"en","ja"),label(lang,"Back to report","レポートに戻る"),label(lang,"Rules found in this report. Findings identify references to investigate, not confirmed vulnerabilities or runtime use.","このレポートで検出されたルールを説明します。所見は調査の手掛かりであり、脆弱性や稼働時の利用を確定するものではありません。"))?;
     writeln!(out,"<section class=\"rule-guide-intro\"><h2>{}</h2><p>{}</p><p>{}</p></section>",label(lang,"How to read the labels","表示の読み方"),label(lang,"Severity prioritizes investigation; it is not a count of confirmed vulnerabilities. Risk describes the matched cryptographic signal. Informational PQC references do not establish migration completion.","重大度は調査の優先順位です。確認済みの脆弱性の数ではありません。リスクは一致した暗号の手掛かりを分類します。PQC方式の参照も移行完了を保証しません。"),label(lang,"Review the file role (product, test, fixture or documentation), source context and actual deployment before applying the suggested action.","推奨対応を適用する前に、製品・テスト・fixture・文書のどこにある記述か、周辺コードと実際の稼働環境を確認してください。"))?;
-    let projection = crate::deduplicated::project(result);
+    let projection = crate::deduplicated::project_with_knowledge(result, knowledge);
     let projected_groups = groups(&projection.result);
     let groups = groups(result);
     if groups.is_empty() {
@@ -710,7 +710,7 @@ pub(crate) fn markdown_report_with_context(
         )
     });
     let knowledge = captured.or(default_presentation.as_ref());
-    let view = crate::deduplicated::project(result);
+    let view = crate::deduplicated::project_with_knowledge(result, knowledge);
     let result = &view.result;
     let groups = groups(result);
     let mut out = String::new();

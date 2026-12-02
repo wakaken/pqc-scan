@@ -15,6 +15,24 @@ pub struct TechnicalSource {
     pub scope_limit: &'static str,
 }
 pub fn source(id: &str) -> Option<TechnicalSource> {
+    if let Some(record) = pqc_scan_knowledge::bundled().verified(id) {
+        if let pqc_scan_knowledge::Body::Source {
+            edition,
+            document,
+            uri,
+            ..
+        } = &record.body
+        {
+            return Some(TechnicalSource {
+                id: &record.id,
+                edition,
+                clause: document,
+                uri,
+                scope_limit:
+                    "Scoped knowledge record evidence; not deployment or cryptographic verification",
+            });
+        }
+    }
     let (id, edition, clause, uri, scope_limit) = match id {
         "LOCAL026" => ("LOCAL026", "local-assessment-1", "finite vocabulary and evidence limits", "docs/architecture/LOCAL-ASSESSMENT-V1.md", "advisory facts; no deployment or cryptographic verification"),
         "S203" => ("S203", "FIPS203 Final 2024-08-13", "1.1; 3.1; 7; 8 Table2", "https://csrc.nist.gov/pubs/fips/203/final", "KEM parameter names/purpose only"),

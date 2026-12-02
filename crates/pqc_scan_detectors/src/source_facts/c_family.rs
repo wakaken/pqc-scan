@@ -483,7 +483,25 @@ pub(super) fn inspect(
                         algorithm,
                         "cpp_unambiguous_nested_initializer_reference",
                     );
-                    facts.sensitive_ranges.push(call.byte_range());
+                    // Recovery already identified the factory and its bounded
+                    // parameter list. Protect that uninspected argument list,
+                    // retaining the public factory name in the source excerpt.
+                    if let Some(parameters) = call
+                        .child_by_field_name("declarator")
+                        .and_then(|d| d.child_by_field_name("parameters"))
+                    {
+                        let mut range = parameters.byte_range();
+                        if ctx.bounded_source(parameters).starts_with('(')
+                            && ctx.bounded_source(parameters).ends_with(')')
+                            && range.end - range.start >= 2
+                        {
+                            range.start += 1;
+                            range.end -= 1;
+                        }
+                        if range.start < range.end {
+                            facts.sensitive_ranges.push(range);
+                        }
+                    }
                     facts.mark_partial(PartialCause::OtherSourceUncertainty);
                 }
             }

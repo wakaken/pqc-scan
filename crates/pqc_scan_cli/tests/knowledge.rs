@@ -29,25 +29,75 @@ fn bundled_and_explicit_data_have_identical_validated_identity() {
     let e: serde_json::Value = serde_json::from_slice(&explicit.stdout).unwrap();
     assert_eq!(b, e);
     assert_eq!(b["structural_validation"], "passed");
-    assert_eq!(b["publication_admission"], "incomplete");
-    assert_eq!(b["records"]["verified"], 0);
-    assert!(b["records"]["draft"].as_u64().unwrap() >= 139);
+    assert_eq!(b["publication_admission"], "verified");
+    assert_eq!(b["records"]["verified"], 3177);
+    assert_eq!(b["records"]["draft"], 0);
+    assert_eq!(b["records"]["rejected"], 0);
 }
 
 #[test]
-fn structural_validation_is_not_publication_admission() {
-    let structural = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
-        .args(["kb", "validate"])
-        .arg(knowledge())
+fn admitted_seed_passes_publication_but_structurally_valid_draft_does_not() {
+    let run = |root: &std::path::Path, publishable: bool| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pqc-scan"));
+        command.args(["kb", "validate"]).arg(root);
+        if publishable {
+            command.arg("--publishable");
+        }
+        command.output().unwrap()
+    };
+    assert!(run(&knowledge(), true).status.success());
+    let root = std::env::temp_dir().join(format!("pqc-kb-draft-admission-{}", std::process::id()));
+    assert!(!root.exists());
+    std::fs::create_dir(&root).unwrap();
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(knowledge().join("manifest.json")).unwrap()).unwrap();
+    for file in manifest["files"].as_array().unwrap() {
+        let path = file["path"].as_str().unwrap();
+        let dest = root.join(path);
+        std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
+        std::fs::copy(knowledge().join(path), dest).unwrap();
+    }
+    // Add an unreferenced draft display record, preserving all admitted data,
+    // references and generated-rule digests. Refresh bytes, never verification.
+    let path = "curated/messages/status.yml";
+    let path = if root.join(path).exists() {
+        path.to_string()
+    } else {
+        manifest["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find_map(|f| {
+                let p = f["path"].as_str()?;
+                p.starts_with("curated/messages/").then(|| p.to_string())
+            })
+            .unwrap()
+    };
+    let mut records: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(root.join(&path)).unwrap()).unwrap();
+    let mut draft = records[0].clone();
+    draft["id"] = "action:unadmitted-publication-control".into();
+    draft["body"]["action_id"] = "unadmitted.publication.control".into();
+    draft["verification"] = "draft".into();
+    draft["reviewed_by"] = serde_json::Value::Null;
+    draft["reviewed_at"] = serde_json::Value::Null;
+    records.push(draft);
+    std::fs::write(root.join(&path), serde_json::to_vec(&records).unwrap()).unwrap();
+    std::fs::write(
+        root.join("manifest.json"),
+        serde_json::to_vec(&manifest).unwrap(),
+    )
+    .unwrap();
+    let refreshed = Command::new("python3")
+        .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scripts/knowledge.py"))
+        .arg("refresh-manifest")
+        .arg(&root)
         .output()
         .unwrap();
-    assert!(structural.status.success());
-    let release = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
-        .args(["kb", "validate"])
-        .arg(knowledge())
-        .arg("--publishable")
-        .output()
-        .unwrap();
+    assert!(refreshed.status.success());
+    assert!(run(&root, false).status.success());
+    let release = run(&root, true);
+    std::fs::remove_dir_all(root).unwrap();
     assert_eq!(release.status.code(), Some(1));
     assert!(release.stdout.is_empty());
     assert!(String::from_utf8_lossy(&release.stderr).contains("knowledge_admission_incomplete"));

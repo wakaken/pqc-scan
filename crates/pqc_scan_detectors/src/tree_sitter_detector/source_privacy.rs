@@ -206,7 +206,10 @@ pub(super) fn ranges_with_knowledge(
                     } else {
                         raw
                     };
-                    let secret = if data_registered
+                    let known_shape = registered_secret_argument_shape(
+                        name, raw, index, qualified, knowledge, consulted,
+                    );
+                    let secret = if (data_registered && known_shape.is_none())
                         || oversized
                         || name_limited
                         || raw == "?unresolved-function-import"
@@ -671,10 +674,112 @@ fn secret_named_argument(name: &str, parameter: &str, qualified: &str) -> bool {
 }
 
 fn secret_argument(name: &str, index: usize, qualified: &str) -> bool {
-    if qualified.len() > 512 {
-        return true;
+    secret_argument_shape(name, index, qualified).unwrap_or(false)
+}
+
+fn registered_secret_argument_shape(
+    language: &str,
+    callee: &str,
+    index: usize,
+    qualified: &str,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+) -> Option<bool> {
+    let callee = match language {
+        "php" => callee.trim_start_matches('\\'),
+        "c" | "cpp" => callee.strip_prefix("::").unwrap_or(callee),
+        _ => return None,
+    };
+    if language == "php" {
+        if let Some((class, method)) = callee.rsplit_once("::") {
+            // The finite static-import adapter takes the imported key at slot0.
+            // Only an exact admitted class+operation declaring a public-key
+            // role can exempt that slot; other arguments remain protected.
+            if method.eq_ignore_ascii_case("fromBytes") {
+                let kb = knowledge?;
+                let class = class.to_ascii_lowercase();
+                let owner = kb.detection("lookup.v1", &format!("source.php.class:{class}"))?;
+                let operation = kb.detection(
+                    "lookup.v1",
+                    &format!("source.php.static:{class}::frombytes"),
+                )?;
+                let field_is = |record: &pqc_scan_knowledge::Record,
+                                field: &str,
+                                allowed: &[&str]| match &record.body
+                {
+                    pqc_scan_knowledge::Body::Detection {
+                        values, language, ..
+                    } if language.as_deref().is_none_or(|v| v == "php") => values
+                        .get(field)
+                        .is_some_and(|v| allowed.contains(&v.as_str())),
+                    _ => false,
+                };
+                if field_is(owner, "role", &["encap", "verify"])
+                    && field_is(operation, "operation", &["import"])
+                {
+                    consulted.extend([owner.id.clone(), operation.id.clone()]);
+                    return Some(index != 0);
+                }
+            }
+            return None;
+        }
     }
-    match name {
+    // Only the original global-function privacy shapes apply. Namespace and
+    // member functions with a matching leaf cannot inherit their positions.
+    if !callee
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        return None;
+    }
+    let name = callee.to_ascii_lowercase();
+    let php = ["openssl_", "sodium_crypto_", "mlkem", "mldsa", "xwing_"];
+    let eligible = match language {
+        "php" => php.iter().any(|prefix| name.starts_with(prefix)),
+        "c" | "cpp" => matches!(
+            callee,
+            "EVP_PKEY_CTX_new_from_name"
+                | "EVP_PKEY_CTX_new_id"
+                | "SSL_set1_groups_list"
+                | "SSL_CTX_set1_groups_list"
+                | "EVP_PKEY_new_raw_private_key"
+                | "EVP_PKEY_new_raw_private_key_ex"
+                | "OQS_KEM_decaps"
+                | "OQS_SIG_sign"
+                | "secp256k1_ecdsa_sign"
+                | "RSA_sign"
+                | "DSA_sign"
+                | "ECDSA_sign"
+                | "wc_MakeRsaKey"
+                | "wc_RsaSSL_Sign"
+                | "wc_RsaPrivateDecrypt"
+                | "RSA_private_encrypt"
+                | "RSA_private_decrypt"
+                | "DH_compute_key"
+                | "ECDH_compute_key"
+                | "EVP_DigestSignInit"
+                | "EVP_DigestSignInit_ex"
+        ),
+        _ => false,
+    };
+    eligible
+        .then(|| secret_argument_shape(&name, index, qualified))
+        .flatten()
+}
+
+// Preserve the existing selective privacy handler for its known call shapes.
+// Data-added shapes without such a handler keep the conservative all-literal
+// protection above. This classification never establishes cryptographic facts.
+fn secret_argument_shape(name: &str, index: usize, qualified: &str) -> Option<bool> {
+    if qualified.len() > 512 {
+        return Some(true);
+    }
+    Some(match name {
+        "openssl_verify"
+        | "evp_pkey_ctx_new_from_name"
+        | "evp_pkey_ctx_new_id"
+        | "ssl_set1_groups_list"
+        | "ssl_ctx_set1_groups_list" => false,
         "openssl_sign" => index == 2,
         "mldsa44_sign"
         | "mldsa65_sign"
@@ -764,6 +869,6 @@ fn secret_argument(name: &str, index: usize, qualified: &str) -> bool {
             true
         }
         n if n.starts_with("sodium_crypto_kem") && n.ends_with("_dec") => index == 1,
-        _ => false,
-    }
+        _ => return None,
+    })
 }

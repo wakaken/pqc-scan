@@ -189,3 +189,82 @@ fn c_preserve_bindings(data: &mut Vec<Value>) {
     }).collect();
     data.extend(additions);
 }
+
+#[test]
+fn same_executable_does_not_lend_privacy_positions_to_cross_language_or_namespace_namesakes() {
+    let fixture = Fixture::new();
+    let root = &fixture.0;
+    let input = root.join("input");
+    let rules = root.join("rules");
+    std::fs::create_dir(&input).unwrap();
+    std::fs::create_dir(&rules).unwrap();
+    for (file, source) in [
+        (
+            "php-name.c",
+            r#"void f(){openssl_verify("SYNTH_PRIVACY_NAMESAKE_A",0,"SYNTH_PRIVACY_NAMESAKE_B");}"#,
+        ),
+        (
+            "case.c",
+            r#"void f(){rsa_sign("SYNTH_PRIVACY_NAMESAKE_A",0,"SYNTH_PRIVACY_NAMESAKE_B");}"#,
+        ),
+        (
+            "namespace.cpp",
+            r#"void f(){other::sign("SYNTH_PRIVACY_NAMESAKE_A",0,"SYNTH_PRIVACY_NAMESAKE_B");}"#,
+        ),
+    ] {
+        std::fs::write(input.join(file), source).unwrap();
+    }
+    let pattern = "synthetic_privacy_no_pattern_match";
+    let scope = "c,cpp";
+    let metadata = json!({"category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":"0.5","migration_hint":"Review the reference.","description":"Synthetic privacy boundary."});
+    std::fs::write(rules.join("test.yml"), serde_json::to_vec(&json!([{
+        "id":"C_FAMILY_CRYPTO_API","kind":"tree_sitter","category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":0.5,
+        "migration_hint":"Review the reference.","description":"Synthetic privacy boundary.","pattern":pattern,"scope":scope
+    }])).unwrap()).unwrap();
+    let mut data = records();
+    let mut values = metadata;
+    values["file"] = "c.yml".into();
+    values["handler"] = "CFamilyClassical".into();
+    data.push(record("det:privacy-handler", json!({"kind":"detection","channel":"source_api","adapter":"source-facts.v1","language":null,"key":"C_FAMILY_CRYPTO_API","target_ref":null,"values":values,"rule":{"id":"C_FAMILY_CRYPTO_API","kind":"tree_sitter","scope":scope,"pattern":pattern}}), false));
+    package(&root.join("a-kb"), data.clone());
+    for (index, name) in ["openssl_verify", "rsa_sign", "other::sign"]
+        .into_iter()
+        .enumerate()
+    {
+        for (suffix, key, values) in [
+            (
+                "api",
+                format!("source.c.api:{name}"),
+                json!({"role":"context_operation"}),
+            ),
+            (
+                "operation",
+                format!("source.c.operation:{name}"),
+                json!({"role":"key","index":"0","unknown_rule":"api"}),
+            ),
+        ] {
+            data.push(record(&format!("det:privacy-{index}-{suffix}"), json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,"key":key,"target_ref":null,"values":values,"rule":null}), false));
+        }
+    }
+    package(&root.join("b-kb"), data);
+    let binary = Path::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let hash = pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap());
+    for variant in ["a", "b"] {
+        let out = root.join(format!("{variant}-out"));
+        scan(&input, &root.join(format!("{variant}-kb")), &rules, &out);
+        let report: Value =
+            serde_json::from_slice(&std::fs::read(out.join("report.json")).unwrap()).unwrap();
+        assert_eq!(
+            report["findings"].as_array().unwrap().len(),
+            if variant == "a" { 0 } else { 3 }
+        );
+        for entry in std::fs::read_dir(out).unwrap() {
+            let bytes = std::fs::read(entry.unwrap().path()).unwrap();
+            assert!(!String::from_utf8_lossy(&bytes).contains("SYNTH_PRIVACY_NAMESAKE_"));
+        }
+    }
+    assert_eq!(
+        hash,
+        pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap())
+    );
+}

@@ -137,7 +137,7 @@ flat support claims cannot authorize a newly added alternative: exact selected
 parameters require verified family ancestry, and unscoped new proposals retain
 unknown prerequisites.
 
-The current authoring package has3,161 independently admitted records in93 declared files (no remaining draft candidates):
+The current authoring package has3,177 independently admitted records in97 declared files (no remaining draft candidates):
 175 identities,1,533 detection bindings,374 assessments,254 capabilities,
 60 migration rows,132 advice recipes,380 messages and249 sources. The main agent
 has cross-checked C/C++ headers, C# and PHP bindings, normalization and shared

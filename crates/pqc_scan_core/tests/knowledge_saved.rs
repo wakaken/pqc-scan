@@ -138,6 +138,193 @@ fn evidence(kb: Arc<KnowledgeSnapshot>) -> SavedEvidence {
 }
 
 #[test]
+fn changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure() {
+    let mut rows = records();
+    let mut hybrid = algorithm("construction:fixture-monitor", "SyntheticHybrid");
+    hybrid["body"]["legacy"]["namespace"] = "construction".into();
+    hybrid["body"]["components"] = json!([
+        {"role":"classical_component","algorithm_ref":"alg:fixture-rsa"},
+        {"role":"post_quantum_component","algorithm_ref":"alg:fixture-ml-dsa"}
+    ]);
+    rows.push(hybrid);
+    for (property, value) in [
+        ("construction", json!({"type":"text","value":"hybrid"})),
+        (
+            "purpose",
+            json!({"type":"text","value":"key_establishment"}),
+        ),
+        ("parameters_known", json!({"type":"boolean","value":true})),
+        // Arbitrary display vocabulary cannot authorize the monitor branch.
+        (
+            "standardization",
+            json!({"type":"text","value":"fixture_status"}),
+        ),
+    ] {
+        rows.push(claim(
+            &format!("claim:monitor-{property}"),
+            "construction:fixture-monitor",
+            property,
+            value,
+        ));
+    }
+    rows.push(binding(
+        "det:monitor-group",
+        "saved-protocol.v1",
+        "tls.group:4588",
+        Some("construction:fixture-monitor"),
+        json!({"registry_name":"X25519MLKEM768","classification":"hybrid"}),
+    ));
+    for variant in ["absent", "false", "true", "draft", "unknown", "expired"] {
+        let mut data = rows.clone();
+        if variant != "absent" {
+            let mut policy = claim(
+                "claim:monitor-policy",
+                "construction:fixture-monitor",
+                "negotiated_hybrid_monitor",
+                json!({"type":"boolean","value":variant != "false"}),
+            );
+            if variant == "draft" {
+                policy["verification"] = "draft".into();
+            }
+            if variant == "unknown" {
+                policy["body"]["when"] =
+                    json!([{"operator":"equal","field":"environment.validated","value":"yes"}]);
+            }
+            if variant == "expired" {
+                policy["valid_until"] = "2026-12-01".into();
+            }
+            data.push(policy);
+        }
+        let kb = snapshot(data);
+        let saved = SavedEvidence::from_bytes_with_knowledge(
+            &serde_json::to_vec(&fixture::tls()).unwrap(),
+            InputFormat::TlsV1,
+            kb.clone(),
+            AS_OF,
+        )
+        .unwrap();
+        let claims = json!({"applicability":context::claim(json!("applicable")),
+            "use_case":context::claim(json!("key_establishment"))});
+        let context = context::parse(&context::context(&saved, claims));
+        let report = migration::evaluate_with_knowledge(&saved, Some(&context), AS_OF).unwrap();
+        assert_eq!(
+            report.decisions()[0].action.kind == ActionKind::Monitor,
+            variant == "true",
+            "{variant}"
+        );
+        assert_eq!(
+            serde_json::to_value(report.targets()[0].technical.algorithm.quantum).unwrap(),
+            "unknown"
+        );
+        if variant == "true" {
+            assert!(report
+                .knowledge_record_ids()
+                .contains("claim:monitor-policy"));
+            let mut input = fixture::tls();
+            input["details"]["handshake_kind"] = "resumed".into();
+            assert!(
+                SavedEvidence::from_bytes_with_knowledge(
+                    &serde_json::to_vec(&input).unwrap(),
+                    InputFormat::TlsV1,
+                    kb,
+                    AS_OF
+                )
+                .is_err(),
+                "a resumed handshake cannot impersonate a verified full exchange"
+            );
+        }
+    }
+}
+
+#[test]
+fn mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown() {
+    let mut rows = records();
+    rows.push(algorithm("family:fixture-mldsa", "ML-DSA"));
+    rows.iter_mut()
+        .find(|r| r["id"] == "alg:fixture-ml-dsa")
+        .unwrap()["body"]["family_ref"] = "family:fixture-mldsa".into();
+    let mut candidate = migration();
+    candidate["body"]["constraints"] = json!(["implementation_validation"]);
+    rows.push(candidate);
+    rows.push(record("action:fixture-ja", json!({"kind":"message","action_id":"fixture.migration",
+        "language":"ja","fields":{},"steps":["検証側の互換性を検証してください。"],"references":[]})));
+    for (lang, description) in [
+        (
+            "en",
+            "Validate the selected implementation before deployment.",
+        ),
+        ("ja", "切替え前に、選んだ実装を検証してください。"),
+    ] {
+        rows.push(record(
+            &format!("action:procedure-{lang}"),
+            json!({"kind":"message",
+            "action_id":"status.implementation_validation","language":lang,
+            "fields":{"description":description},"steps":[],"references":[]}),
+        ));
+    }
+    for extra_requirement in [false, true] {
+        let mut data = rows.clone();
+        if extra_requirement {
+            data.iter_mut()
+                .find(|r| r["id"] == "migration:fixture")
+                .unwrap()["body"]["requirements"]
+                .as_array_mut()
+                .unwrap()
+                .push("fixture_future_attestation".into());
+        }
+        let saved = evidence(snapshot(data));
+        let mut claims = context::critical_signing();
+        claims["support"] = context::support();
+        claims["migration_target"] = context::claim(json!({"use_case":"signature",
+            "algorithm":"ML-DSA","parameters":"ML-DSA-65"}));
+        let context = context::parse(&context::context(&saved, claims));
+        let report = migration::evaluate_with_knowledge(&saved, Some(&context), AS_OF).unwrap();
+        report.validate_for(&saved, Some(&context)).unwrap();
+        let decision = &report.decisions()[0];
+        assert_eq!(decision.readiness == Readiness::Ready, !extra_requirement);
+        assert_eq!(
+            decision.action.kind == ActionKind::Migrate,
+            !extra_requirement
+        );
+        assert_eq!(
+            decision
+                .missing_inputs
+                .contains(&"support.fixture_future_attestation".to_owned()),
+            extra_requirement
+        );
+        let candidate = &report.candidates()[0];
+        assert!(candidate
+            .validation_steps
+            .contains(&"implementation_validation".to_owned()));
+        assert!(!candidate
+            .prerequisites
+            .iter()
+            .any(|p| p.name == "implementation_validation"));
+        assert!(!report
+            .claims()
+            .iter()
+            .any(|c| c.field == "support.implementation_validation"));
+        assert_eq!(
+            report.knowledge_words()["implementation_validation"]["ja"],
+            "切替え前に、選んだ実装を検証してください。"
+        );
+        assert_eq!(
+            report.knowledge_words()["test_verifier_compatibility"]["ja"],
+            "検証側の互換性を検証してください。"
+        );
+        assert!(report.knowledge_record_ids().contains("action:fixture-ja"));
+        assert!(report
+            .knowledge_record_ids()
+            .contains("action:procedure-ja"));
+        assert_eq!(
+            serde_json::to_value(&report).unwrap()["targets"][0]["technical"]["quantum"],
+            "vulnerable"
+        );
+        assert!(!serde_json::to_string(&report).unwrap().contains("切替え前"));
+    }
+}
+
+#[test]
 fn migration_steps_render_factual_dependencies_and_do_not_fall_back_when_expired() {
     let mut rows = records();
     rows.push(migration());

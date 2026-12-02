@@ -604,6 +604,7 @@ fn evaluate_selected(
             .targets()
             .iter()
             .flat_map(|t| &t.technical.algorithm.classical_concerns)
+            .chain(candidates.iter().flat_map(|c| &c.validation_steps))
             .collect();
         for code in codes {
             if code.starts_with("knowledge_unknown:") {
@@ -636,6 +637,77 @@ fn evaluate_selected(
             }
             if !words.is_empty() {
                 knowledge_words.insert(code.to_owned(), words);
+            }
+        }
+        // Canonical candidate steps stay in the machine report. Human reports
+        // may use the paired message from this same captured snapshot, only
+        // when the complete ordered step lists have matching cardinality.
+        let candidate_steps: BTreeSet<_> = candidates
+            .iter()
+            .flat_map(|c| c.validation_steps.iter().map(String::as_str))
+            .collect();
+        let mut ambiguous = BTreeSet::new();
+        for id in trace.clone() {
+            let Some(record) = kb.verified_at(&id, &as_of[..10]) else {
+                continue;
+            };
+            let pqc_scan_knowledge::Body::Message {
+                action_id,
+                language,
+                ..
+            } = &record.body
+            else {
+                continue;
+            };
+            if language != "en" {
+                continue;
+            }
+            let Some((english, en_used)) = kb.render_message(record, &as_of[..10]) else {
+                continue;
+            };
+            let Some((japanese, ja_used)) = kb
+                .message_at(action_id, "ja", &as_of[..10])
+                .and_then(|r| kb.render_message(r, &as_of[..10]))
+            else {
+                continue;
+            };
+            let (
+                pqc_scan_knowledge::Body::Message { steps: en, .. },
+                pqc_scan_knowledge::Body::Message { steps: ja, .. },
+            ) = (&english.body, &japanese.body)
+            else {
+                continue;
+            };
+            if en.len() != ja.len() {
+                continue;
+            }
+            let mut used = false;
+            for (en, ja) in en.iter().zip(ja) {
+                if !candidate_steps.contains(en.as_str()) || ambiguous.contains(en) {
+                    continue;
+                }
+                let words =
+                    BTreeMap::from([("en".to_owned(), en.clone()), ("ja".to_owned(), ja.clone())]);
+                if knowledge_words
+                    .get(en)
+                    .is_some_and(|previous| previous != &words)
+                {
+                    knowledge_words.remove(en);
+                    ambiguous.insert(en.clone());
+                } else {
+                    knowledge_words.insert(en.clone(), words);
+                }
+                used = true;
+            }
+            if used {
+                for id in en_used.into_iter().chain(ja_used) {
+                    trace.insert(id.clone());
+                    if let Some(record) = kb.verified_at(&id, &as_of[..10]) {
+                        for evidence in &record.evidence {
+                            add_source_selected(&evidence.source_ref, &mut sources, snapshot)?;
+                        }
+                    }
+                }
             }
         }
     }
@@ -793,7 +865,12 @@ fn adequate_use(t: &Target, c: Option<&TargetContext>) -> bool {
         && t.observation.assurance == "collector_reported_verified_session"
         || matches!(text(c, "usage_state"), Some("active" | "planned"))
 }
-fn bounded_no_concern(t: &Target) -> bool {
+fn bounded_no_concern(
+    t: &Target,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    date: &str,
+    trace: &mut BTreeSet<String>,
+) -> bool {
     let a = &t.technical.algorithm;
     if !a.parameters_known
         || a.identifier == "unknown"
@@ -805,6 +882,37 @@ fn bounded_no_concern(t: &Target) -> bool {
     if t.source_ref.role == "negotiated_key_establishment"
         && t.observation.assurance == "collector_reported_verified_session"
     {
+        if let Some(kb) = knowledge {
+            if a.quantum != QuantumExposure::Unknown {
+                return true;
+            }
+            if a.construction != "hybrid" {
+                return false;
+            }
+            let pqc_scan_knowledge::Resolution::Known(record) =
+                kb.identify_at("construction", &a.identifier, date)
+            else {
+                return false;
+            };
+            trace.insert(record.id.clone());
+            for (claim, _) in kb.claims_for(&record.id, &BTreeMap::new(), date) {
+                if matches!(&claim.body, pqc_scan_knowledge::Body::Assessment { property, .. }
+                    if property == "negotiated_hybrid_monitor")
+                {
+                    trace.insert(claim.id.clone());
+                }
+            }
+            return matches!(
+                kb.assessment(
+                    &record.id,
+                    "negotiated_hybrid_monitor",
+                    &BTreeMap::new(),
+                    date
+                ),
+                pqc_scan_knowledge::Resolution::Known(pqc_scan_knowledge::FactValue::Boolean(true))
+            );
+        }
+        // Frozen v1 validation retains its original local policy vocabulary.
         return a.quantum != QuantumExposure::Unknown
             || a.construction == "hybrid"
                 && matches!(
@@ -959,7 +1067,11 @@ fn decide(
                 "known_concern_plan",
                 vec!["applicability", "use_case", "business_critical", "deadline"],
             )
-        } else if !concern && applicable && use_known && adequate_use(t, c) && bounded_no_concern(t)
+        } else if !concern
+            && applicable
+            && use_known
+            && adequate_use(t, c)
+            && bounded_no_concern(t, knowledge, &as_of[..10], trace)
         {
             (
                 7,
@@ -1584,7 +1696,7 @@ mod tests {
         peer.claimed_support = Some(true);
         assert!(bad.validate_for(&e, Some(&c)).is_err());
         let mut bad = valid;
-        bad.policy.version = "2.0.0".into();
+        bad.policy.version = "invalid-version".into();
         assert!(bad.validate_for(&e, Some(&c)).is_err());
     }
 }

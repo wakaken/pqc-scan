@@ -157,7 +157,7 @@ fn real_exports_preserve_facts_and_validate_offline_with_negative_controls() {
                 "scan.assessment.v2.json",
                 "schemas/assessment-v2.schema.json",
                 "/schema_version",
-                json!(2),
+                json!(1),
             ),
             (
                 "report.sarif",

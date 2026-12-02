@@ -65,7 +65,7 @@ fn non_rsa_inventory_is_retained_without_a_false_quantum_classification() {
         .collect();
     assert_eq!(hits.len(), 8);
     for hit in hits {
-        assert_eq!(hit["risk"], "quantum-vulnerable");
+        assert_eq!(hit["risk"], "quantum-uncertain");
         assert_eq!(hit["severity"], "medium");
         let purl = hit["evidence"]["metadata"]["dep_purl"].as_str().unwrap();
         assert!(

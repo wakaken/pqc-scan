@@ -4,6 +4,8 @@ use crate::{conditions, Body, Condition, Error, FileRole, Manifest, Record, Resu
 use std::collections::{BTreeMap, BTreeSet};
 
 const CAPABILITIES: &[&str] = &[
+    "report-equivalence.v1",
+    "hybrid-monitor.v1",
     "go-import.v1",
     "identity.v1",
     "lookup.v1",
@@ -814,6 +816,14 @@ pub(crate) fn records(
                     return Err(Error::InvalidData);
                 }
                 fact(property, value)?;
+                if property == "negotiated_hybrid_monitor"
+                    && !m
+                        .required_capabilities
+                        .iter()
+                        .any(|c| c == "hybrid-monitor.v1")
+                {
+                    return Err(Error::UnsupportedCapability);
+                }
                 if record.verification == Verification::Verified {
                     claims
                         .entry((subject_ref, property))
@@ -964,6 +974,22 @@ pub(crate) fn records(
                 ..
             } => {
                 crate::messages::validate_references(record, records)?;
+                if let Some(group) = fields.get("equivalence_group") {
+                    if !m
+                        .required_capabilities
+                        .iter()
+                        .any(|c| c == "report-equivalence.v1")
+                    {
+                        return Err(Error::UnsupportedCapability);
+                    }
+                    if language != "en"
+                        || !action_id.starts_with("rule.")
+                        || !token(group)
+                        || group.len() > 128
+                    {
+                        return Err(Error::InvalidData);
+                    }
+                }
                 if !crate::message_dependencies(record)?.is_empty()
                     && !m
                         .required_capabilities
@@ -1155,7 +1181,7 @@ fn fact(property: &str, value: &crate::FactValue) -> Result<()> {
         ("construction" | "standardization" | "combiner_assessment", FactValue::Text(v)) => {
             token(v)
         }
-        ("parameters_known", FactValue::Boolean(_)) => true,
+        ("parameters_known" | "negotiated_hybrid_monitor", FactValue::Boolean(_)) => true,
         ("classical_concerns" | "standards_restrictions", FactValue::Texts(v)) => {
             v.len() <= 16 && v.iter().all(|v| concern_token(v))
         }

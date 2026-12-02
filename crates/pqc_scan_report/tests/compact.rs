@@ -200,14 +200,15 @@ fn compact_reports_keep_all_locations_and_only_share_identical_actions() {
     tls.findings[0].recommended_actions[0].action_id = "tls.signature-readiness-note".into();
     tls.findings[0].recommended_actions[0].title = "Signature readiness note".into();
     for (name, lang, expected) in [
-        ("tls-en", ReportLanguage::En, "Prefer TLS 1.3"),
-        ("tls-ja", ReportLanguage::Ja, "TLSv1_3"),
+        ("tls-en", ReportLanguage::En, "Signature readiness note"),
+        ("tls-ja", ReportLanguage::Ja, "Signature readiness note"),
     ] {
         write_reports_with_language(&tls, &root.join(name), ReportFormat::All, lang).unwrap();
         for filename in ["report.html", "report.md"] {
             let report = fs::read_to_string(root.join(name).join(filename)).unwrap();
             assert!(report.contains(expected));
-            assert!(!report.contains("Use TLS 1.2 or later"));
+            assert!(report.contains("Use TLS 1.2 or later"));
+            assert!(!report.contains("Prefer TLS 1.3"));
         }
     }
     fs::remove_dir_all(root).unwrap();
@@ -353,7 +354,7 @@ fn bilingual_report_and_companion_explain_rules_without_changing_machine_data() 
 }
 
 #[test]
-fn tree_uses_all_occurrences_escapes_paths_and_clarifies_certificate_cutoff_only_for_people() {
+fn tree_uses_all_occurrences_escapes_paths_and_preserves_custom_certificate_copy() {
     let root = std::env::temp_dir().join(format!(
         "pqc-tree-{}-{}",
         std::process::id(),
@@ -379,9 +380,9 @@ fn tree_uses_all_occurrences_escapes_paths_and_clarifies_certificate_cutoff_only
     assert!(!active.contains("data-toggle-tree"));
     assert!(active.contains("<details id=\"report-file-tree\""));
     assert!(!html.contains("従来の固定基準"));
-    assert!(html.contains("解析した証明書の有効期限が2026年以前です。"));
-    assert!(html.contains("2027年1月1日UTCより前"));
-    assert!(html.contains("January 1, 2027 UTC"));
+    assert!(html.contains("Original fixed-cutoff machine description"));
+    assert!(html.contains("Original machine hint"));
+    assert!(!html.contains("解析した証明書の有効期限が2026年以前です。"));
     let machine: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("report.json")).unwrap()).unwrap();
     assert_eq!(

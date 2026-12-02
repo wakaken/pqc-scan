@@ -412,6 +412,32 @@ pub fn migration_markdown_bytes(
             )?;
         }
         writeln!(out)?;
+        if !v.validation_steps.is_empty() {
+            writeln!(
+                out,
+                "{}:\n",
+                c.pick(
+                    "Required validation before deployment",
+                    "切替え前に必要な検証"
+                )
+            )?;
+            for step in &v.validation_steps {
+                let text = r
+                    .knowledge_words()
+                    .get(step)
+                    .and_then(|words| {
+                        words.get(if language == ReportLanguage::Ja {
+                            "ja"
+                        } else {
+                            "en"
+                        })
+                    })
+                    .map(String::as_str)
+                    .unwrap_or_else(|| c.code(step));
+                writeln!(out, "- {}", code(text))?;
+            }
+            writeln!(out)?;
+        }
     }
     writeln!(out,"## {}\n\n{}\n",c.pick("Declared context and provenance","判断に使った申告と由来"),c.pick("These are unverified declarations, including those labeled external review. Readiness describes active declarations, not verified deployment.","外部レビュー由来のものを含め、申告は未検証です。移行準備の表示は有効な申告に基づき、配備の検証結果ではありません。"))?;
     for (i, v) in r.claims().iter().enumerate() {

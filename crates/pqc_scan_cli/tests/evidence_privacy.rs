@@ -71,7 +71,7 @@ fn private_bodies_and_inline_credentials_never_survive_cli_report_paths() {
             assert!(!text.contains("MID029"), "middle canary fragment survived");
             count += 1;
         }
-        assert_eq!(count, 10);
+        assert_eq!(count, 11);
         let mut native: Value =
             serde_json::from_slice(&fs::read(out.join("scan.inventory.v1.json")).unwrap()).unwrap();
         let mut map: BTreeMap<String, String> = std::iter::once((
@@ -235,7 +235,7 @@ fn structured_private_sources_are_masked_in_every_cli_export() {
         assert!(!text.contains("12836712836712836"));
         count += 1;
     }
-    assert_eq!(count, 9);
+    assert_eq!(count, 10);
     let report: Value =
         serde_json::from_slice(&fs::read(root.join("out/report.json")).unwrap()).unwrap();
     assert_eq!(report["findings"].as_array().unwrap().len(), 7);
@@ -310,7 +310,7 @@ fn serialized_jwk_and_other_prime_values_are_masked_in_both_languages() {
             assert!(!text.contains("SYNTH_V7_CLI_PRIVATE"));
             count += 1;
         }
-        assert_eq!(count, 9);
+        assert_eq!(count, 10);
         let report: Value =
             serde_json::from_slice(&fs::read(out.join("report.json")).unwrap()).unwrap();
         let findings = report["findings"].as_array().unwrap();
@@ -471,7 +471,7 @@ fn ruby_private_scalar_aliases_are_masked_before_clipping_in_all_exports() {
                 }
                 count += 1;
             }
-            assert_eq!(count, 11);
+            assert_eq!(count, 12);
             let report: Value =
                 serde_json::from_slice(&fs::read(out.join("report.json")).unwrap()).unwrap();
             assert_eq!(report["findings"].as_array().unwrap().len(), 1);
@@ -606,7 +606,7 @@ end
                 }
                 count += 1;
             }
-            assert_eq!(count, 11);
+            assert_eq!(count, 12);
             let report = fs::read_to_string(out.join("report.json")).unwrap();
             for control in ["PUBLIC_CURVE", "PUBLIC_BN", "PUBLIC_POINT", "16"] {
                 assert!(report.contains(control), "missing public control {control}");
@@ -699,7 +699,7 @@ fn ruby_long_receiver_and_multiline_material_names_are_masked_in_all_exports() {
                     }
                     count += 1;
                 }
-                assert_eq!(count, 11);
+                assert_eq!(count, 12);
                 let report = fs::read_to_string(out.join("report.json")).unwrap();
                 for control in ["PUBLIC_CURVE", "PUBLIC_POINT", "PUBLIC_BN", "16"] {
                     assert!(report.contains(control), "missing public control {control}");

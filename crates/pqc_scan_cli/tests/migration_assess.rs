@@ -98,7 +98,7 @@ fn actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_sche
         assert_ok(&f.run(&input, "inventory-v1", Some(context), &out, ctx::AS_OF));
         let value = report(&out);
         assert_eq!(value["decisions"][0]["urgency"], urgency);
-        assert_eq!(value["decisions"][0]["action"]["kind"], action);
+        assert_eq!(value["decisions"][0]["action"]["kind"], action, "{value:#}");
         assert_eq!(value["input"]["sha256"], evidence.input().sha256);
         let schema: Value = serde_json::from_str(include_str!(
             "../../../schemas/migration-assessment-v2.schema.json"
@@ -117,7 +117,7 @@ fn actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_sche
         bad["decisions"][0]["readiness"] = "verified_safe".into();
         assert!(!validator.is_valid(&bad));
         let mut bad = value.clone();
-        bad["policy"]["version"] = "2.0.0".into();
+        bad["policy"]["version"] = "invalid-version".into();
         assert!(!validator.is_valid(&bad));
         let mut bad = value;
         bad["claims"][0]["SECRET_CANARY_069"] = true.into();

@@ -432,3 +432,30 @@ The public enum/signatures/markers remain; selected-KB labels replace8 literals,
 unknown/ambiguous bindings remain unknown, and strict legacy parameter rejection
 is restored. Existing4 and added2 tests pass in59/60. This is scoped acceptance;
 global changes_requested and both final-stage completion gates remain open.
+
+## Regression admissions21–24
+
+The same implementation reviewer content-approved exact canonical sets:
+
+- Batch21: five bounded size/OIW-DSA corrections; canonical
+  090d42bb64aad624728a2d9bdb14f36717b77cd4a838c6cc7add28e1fd3cc7de.
+- Batch22: six dated hybrid monitor local-policy facts and one scoped source;
+  canonical77861cc72fb85d0eb81d4897b2462f36dd4fc5ad252b91ec946e82c11cb9d2bc.
+- Batch23:10 English rule-message grouping annotations and one scoped local
+  source; canonicald0d27edddcf13f5276903683bc451728605a44b8342313a0c9dd85f8f1d0c9fe.
+- Batch24:60 requirements-to-procedures classifications, two paired procedure
+  messages and one local source; canonical
+  977d972f8ef27b804cbff46826013941538ef2b4cc95fe653f45b6dde5e094d3.
+
+All receipts preserve pre-admission complete records, source hashes, scope and
+review identity. No arbitrary unknown requirement is treated as true. The
+mandatory implementation-validation constraint remains in canonical candidate
+steps and human presentation; it does not claim the work is complete. Content
+admission does not accept final-source runtime, privacy, corpus or release gates.
+
+The same reviewer identified a P1 in the first selective-privacy correction:
+leaf-only matching could borrow another language/namespace's key positions. That
+intermediate patch is not accepted. The main agent restricts existing global
+shapes by language/full canonical spelling and preserves conservative unknown
+shape handling, adds same-executable namesake controls and exact KB public-key
+static-import role checks. Final scoped confirmation remains required.

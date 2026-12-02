@@ -1,3 +1,5 @@
+#[path = "support/kb_dispositions.rs"]
+mod kb_dispositions;
 use pqc_scan_core::{
     scan_repository_native, Detector, DetectorStatus, NativeOptions, ScanConfig, ScannableFile,
 };
@@ -230,7 +232,7 @@ fn algorithm_names(native: &Value, observation: &Value) -> Vec<String> {
         .collect()
 }
 #[test]
-fn every_frozen_php_case_matches_its_original_focal_expectation() {
+fn frozen_php_sources_apply_only_exact_reviewed_focal_corrections() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let corpus: Value = serde_json::from_slice(
         &std::fs::read(root.join("tasks/076/evidence/CORPUS-CASES.json")).unwrap(),
@@ -251,7 +253,8 @@ fn every_frozen_php_case_matches_its_original_focal_expectation() {
         let o = TreeSitterDetector
             .detect_observed(&input, &f.rules)
             .unwrap();
-        let e = &c["expectation"];
+        let expected = kb_dispositions::expectation(c, source.as_bytes());
+        let e = &expected;
         let expected_status = if e["status"] == "partial" {
             DetectorStatus::Partial
         } else {
@@ -481,7 +484,7 @@ fn php_sensitive_arguments_protect_all_detector_context_and_wide_source() {
         "SECRET078_WITH_LONG_KEY_MATERIAL_abcdefghijklmnopqrstuvwxyz0123456789",
     ] {
         let source = format!(
-            r"<?php /* 日本語 */ $key=\PQCrypto\MLDSA44\SigningKey::fromBytes('{canary}'); $key->sign('public');"
+            r"<?php /* 日本語 */ $key=\PQCrypto\MLDSA44\SigningKey::fromBytes('{canary}'); $key->sign('public'); $public_neighbor=7;"
         );
         for wide in [false, true] {
             let bytes = if wide {
@@ -523,9 +526,11 @@ fn php_sensitive_arguments_protect_all_detector_context_and_wide_source() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|finding| finding["source_snippet"]
-                    .to_string()
-                    .contains("sign('public')")));
+                .any(|finding| finding["source_snippet"].to_string().contains("->sign(")));
+            assert!(legacy.to_string().contains("public_neighbor=7"));
+            // Data-selected receiver methods retain their conservative payload
+            // envelope while the call and unrelated statements remain readable.
+            assert!(!legacy.to_string().contains("sign('public')"));
         }
     }
 }
