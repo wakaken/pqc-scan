@@ -459,3 +459,13 @@ intermediate patch is not accepted. The main agent restricts existing global
 shapes by language/full canonical spelling and preserves conservative unknown
 shape handling, adds same-executable namesake controls and exact KB public-key
 static-import role checks. Final scoped confirmation remains required.
+
+## Implementation follow-up at61fc
+
+The same reviewer retained changes_requested for a P1 discarded boolean in
+static-public-import privacy and P2 classification copy in four current quality
+rows. Source101's498 hashes and139 snapshots/40 changed definitions were confirmed;
+original076 nine-case source-backed corrections were accepted in scope. CPP
+recovery, finite module preflight, v2 writers and paired step rendering had no new
+static blockers. Main's boolean/named-slot fix and103 negative proof are prepared;
+final scoped confirmation and all completion gates remain open.

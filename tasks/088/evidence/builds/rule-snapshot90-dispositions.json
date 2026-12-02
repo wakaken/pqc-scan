@@ -1,6 +1,6 @@
 {
   "baseline_metadata_sha256": "4511592b1325d4cf2834463640354940ac04ef9683bbea80c5486d1ff1b8fb19",
-  "current_metadata_sha256": "2b9a84f950804fb826e65a36bbe8900b4448acf4e932a275342a9213443b388b",
+  "current_metadata_sha256": "07e347034cf251ec9d2a4f11f1ad7cbf4f4f2b01d4083640f7dd123f6948dde4",
   "runtime_rule_export_sha256": "1878f8a80ed254779e31d7e203661325766b2fd0a5bb1c6132aeef12ec47443e",
   "unchanged_rule_ids": [
     "API_BC_RSA_ENGINE",
@@ -2594,5 +2594,122 @@
     }
   ],
   "status": "Exact current snapshot prepared; pattern regression and final independent review pending",
-  "historical_sources_preserved": "Git baseline and previous_edition; no past task/review evidence edited"
+  "historical_sources_preserved": "Git baseline and previous_edition; no past task/review evidence edited",
+  "review_classification_corrections": [
+    {
+      "id": "ENVOY_SIGNATURE_ALGORITHMS_RSA",
+      "before": {
+        "purpose": "tls_authentication_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ]
+      },
+      "after": {
+        "purpose": "tls_authentication_signature_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "RFC9325",
+          "NIST-PQ-FAQ"
+        ]
+      }
+    },
+    {
+      "id": "TS_GO_RSA_USAGE",
+      "before": {
+        "purpose": "signature_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ]
+      },
+      "after": {
+        "purpose": "rsa_api_or_name_reference_purpose_unresolved",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ]
+      }
+    },
+    {
+      "id": "TS_NODE_RSA_USAGE",
+      "before": {
+        "purpose": "signature_or_key_establishment_reference",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ]
+      },
+      "after": {
+        "purpose": "rsa_api_or_name_reference_purpose_unresolved",
+        "algorithm_families": [
+          "RSA"
+        ],
+        "quantum": "vulnerable_family_reference_not_active_use",
+        "classical": "parameters_and_implementation_not_assessed",
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "reference_ids": [
+          "NIST-PQ-FAQ",
+          "S131A2"
+        ]
+      }
+    },
+    {
+      "id": "CSHARP_CRYPTO_REFERENCE",
+      "before": {
+        "purpose": "opaque_wrapper_or_tls_library_reference",
+        "algorithm_families": [],
+        "quantum": "resolved_classical_or_pqc_family_only; generic_HPKE_and_composites_unresolved",
+        "classical": "not_a_runtime_key_or_classical_security_assessment",
+        "reference_application": "Exact file-local qualified identities and finite pure parameter symbols. .NET PQC types are independent IDisposable classes. Official obsolete OQS differs from OpenForge; BC TLS does not imply a negotiated protocol. Legacy confidence0.80/0.60 weights are uncalibrated conventions. The mixed PQC/construction rule intentionally retains quantum-uncertain because HPKE need not be post-quantum.",
+        "reference_ids": [
+          "CSHARP-dotnet",
+          "CSHARP-bc-csharp",
+          "CSHARP-oqs-dotnet-old",
+          "CSHARP-oqs-dotnet"
+        ]
+      },
+      "after": {
+        "purpose": "library_or_wrapper_reference",
+        "algorithm_families": [
+          "unknown_from_library_reference"
+        ],
+        "quantum": "unknown_from_wrapper_reference",
+        "classical": "not_assessed",
+        "reference_application": "Published project/library names only; namespace, installed package, selected primitive, effective TLS settings and quantum exposure are not established.",
+        "reference_ids": [
+          "LOCAL028"
+        ]
+      }
+    }
+  ]
 }

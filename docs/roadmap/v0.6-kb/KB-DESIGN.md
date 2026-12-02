@@ -745,3 +745,33 @@ numeric pairs keep their complete, validated role declarations. A partial pair o
 unknown role remains invalid; an executable without the capability rejects the
 package. Extension and Compat method names and return shapes are independently
 verified rather than inferred from similar class names.
+
+## Bounded policy and human projection capabilities
+
+`hybrid-monitor.v1` declares the boolean `negotiated_hybrid_monitor` local-policy
+fact. The engine preserves known parameters, concern/unknown guards, exact role,
+verified-session assurance and applicable known use before consulting it. Missing,
+false, draft, expired or conditionally unknown values cannot authorize Monitor.
+Quantum exposure remains unknown where the combiner implementation is unverified.
+The old status-token vocabulary remains only in frozen v1 validation.
+
+`report-equivalence.v1` permits a bounded `equivalence_group` on admitted English
+rule messages. Human projection requires exact captured category/description/hint
+and preserves evidence, position, risk and missing/redacted isolation boundaries.
+Different selected snapshots and caller-owned copy cannot borrow another group's
+metadata. Machine records and identities remain separate and unchanged.
+
+Migration `requirements` describe support premises; `constraints` and the action's
+ordered steps retain mandatory validation work. Implementation validation is a
+required pre-deployment action, not an invented context-v1 support boolean.
+Unknown new requirements still block readiness. Paired candidate messages use the
+same captured snapshot and trace, retain canonical machine steps and fall back on
+unavailable or ambiguous translations. Markdown and HTML expose required checks.
+
+Selective privacy can reuse only an existing language-qualified global call
+shape, or an exact admitted PHP public-key static import role. The latter exposes
+only positional slot0; additional and all unmapped named slots remain protected.
+The helper's final boolean participates in the actual decision. Leaf names,
+foreign namespaces and case variants of C functions cannot borrow a shape. New
+unreviewed argument layouts retain conservative literal masking; nearby ordinary
+statements remain readable. These rules never establish cryptographic support.

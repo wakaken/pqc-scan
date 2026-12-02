@@ -84,3 +84,10 @@ In v2, `classical_concerns`, `standards_restrictions` and
 `knowledge_uncertainty` are separate categories. A standard's scope note does not
 establish a classical weakness or a project violation. Unresolved applicability
 blocks a clean Pass while preserving independent known risks and parameters.
+
+
+Migration candidates distinguish declared support from work required before
+cutover. Implementation and interoperability validation remains a required step
+in the human reports and canonical candidate data. Readiness describes the
+applicable declarations; it does not report that those checks or deployment have
+already succeeded.

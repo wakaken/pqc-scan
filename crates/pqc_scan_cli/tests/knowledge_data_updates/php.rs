@@ -1,6 +1,102 @@
 use super::*;
 
 #[test]
+fn same_executable_protects_extra_and_named_slots_of_a_registered_public_key_import() {
+    let fixture = Fixture::new();
+    let root = &fixture.0;
+    let input = root.join("input");
+    let rules = root.join("rules");
+    for path in [&input, &rules] {
+        std::fs::create_dir(path).unwrap();
+    }
+    for (file, expression) in [
+        (
+            "ordinary.php",
+            r#"VK::fromBytes("PUBLIC_STATIC_IMPORT_SLOT")"#,
+        ),
+        (
+            "extra.php",
+            r#"VK::fromBytes("PUBLIC_STATIC_IMPORT_SLOT", "PQC_KB_IMPORT_EXTRA_PRIVATE")"#,
+        ),
+        (
+            "named.php",
+            r#"VK::fromBytes(extra:"PQC_KB_IMPORT_NAMED_PRIVATE")"#,
+        ),
+        (
+            "mixed.php",
+            r#"VK::fromBytes(bytes:"PQC_KB_IMPORT_NAMED_BYTES_PRIVATE", extra:"PQC_KB_IMPORT_NAMED_EXTRA_PRIVATE")"#,
+        ),
+    ] {
+        std::fs::write(
+            input.join(file),
+            format!("<?php use Fixture\\PublicKey as VK; $key={expression};\n"),
+        )
+        .unwrap();
+    }
+    let pattern = r"\bfromBytes\b";
+    std::fs::write(rules.join("test.yml"), serde_json::to_vec(&json!([{
+        "id":"PHP_PQC_API","kind":"tree_sitter","category":"PQC","severity":"info",
+        "risk":"quantum-uncertain","confidence":0.8,"migration_hint":"Review the imported public key.",
+        "pattern":pattern,"scope":"php","description":"Synthetic public-key import boundary."
+    }])).unwrap()).unwrap();
+    let mut data = records();
+    data.push(record("det:public-import-handler", json!({"kind":"detection","channel":"source_api",
+        "adapter":"source-facts.v1","language":null,"key":"PHP_PQC_API","target_ref":null,
+        "values":{"file":"php.yml","handler":"PhpPqc","category":"PQC","severity":"info",
+            "risk":"quantum-uncertain","confidence":"0.8","migration_hint":"Review the imported public key.",
+            "description":"Synthetic public-key import boundary."},
+        "rule":{"id":"PHP_PQC_API","kind":"tree_sitter","scope":"php","pattern":pattern}}), false));
+    package(&root.join("a-kb"), data.clone());
+    for (id, key, target, values) in [
+        (
+            "class",
+            r"source.php.class:fixture\publickey",
+            Some("alg:synthetic-ed448"),
+            json!({"role":"verify","rule":"PHP_PQC_API","label":"Synthetic public key import"}),
+        ),
+        (
+            "method",
+            r"source.php.static:fixture\publickey::frombytes",
+            None,
+            json!({"operation":"import"}),
+        ),
+        (
+            "normalization",
+            "source.source_api:Ed448",
+            Some("alg:synthetic-ed448"),
+            json!({}),
+        ),
+    ] {
+        data.push(record(&format!("det:public-import-{id}"), json!({"kind":"detection","channel":"source_api",
+            "adapter":"lookup.v1","language":"php","key":key,"target_ref":target,"values":values,"rule":null}), false));
+    }
+    package(&root.join("b-kb"), data);
+    let binary = Path::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let hash = pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap());
+    for variant in ["a", "b"] {
+        let out = root.join(format!("{variant}-out"));
+        scan(&input, &root.join(format!("{variant}-kb")), &rules, &out);
+        let report: Value =
+            serde_json::from_slice(&std::fs::read(out.join("report.json")).unwrap()).unwrap();
+        assert_eq!(
+            report["findings"].as_array().unwrap().len(),
+            if variant == "a" { 0 } else { 4 }
+        );
+        if variant == "b" {
+            assert!(report.to_string().contains("PUBLIC_STATIC_IMPORT_SLOT"));
+        }
+        for entry in std::fs::read_dir(out).unwrap() {
+            let bytes = std::fs::read(entry.unwrap().path()).unwrap();
+            assert!(!String::from_utf8_lossy(&bytes).contains("PQC_KB_IMPORT_"));
+        }
+    }
+    assert_eq!(
+        hash,
+        pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap())
+    );
+}
+
+#[test]
 fn same_executable_retains_compat_keygen_reference_without_fabricating_key_positions() {
     let fixture = Fixture::new();
     let root = &fixture.0;

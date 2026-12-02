@@ -2351,7 +2351,7 @@
         "scope": "config",
         "description": "A signature_algorithms setting contains an RSA signature name."
       },
-      "purpose": "tls_authentication_or_key_establishment_reference",
+      "purpose": "tls_authentication_signature_reference",
       "algorithm_families": [
         "RSA"
       ],
@@ -5569,7 +5569,7 @@
         "scope": "go",
         "description": "RSA-related source references found in Go syntax."
       },
-      "purpose": "signature_or_key_establishment_reference",
+      "purpose": "rsa_api_or_name_reference_purpose_unresolved",
       "algorithm_families": [
         "RSA"
       ],
@@ -5859,7 +5859,7 @@
         "scope": "javascript,typescript",
         "description": "RSA-related API symbols detected from JavaScript/TypeScript AST."
       },
-      "purpose": "signature_or_key_establishment_reference",
+      "purpose": "rsa_api_or_name_reference_purpose_unresolved",
       "algorithm_families": [
         "RSA"
       ],
@@ -6824,27 +6824,23 @@
         "scope": "csharp",
         "description": "C# TLS library or OQS wrapper reference; identity and runtime capability require separate checks."
       },
-      "purpose": "opaque_wrapper_or_tls_library_reference",
-      "algorithm_families": [],
-      "quantum": "resolved_classical_or_pqc_family_only; generic_HPKE_and_composites_unresolved",
-      "classical": "not_a_runtime_key_or_classical_security_assessment",
-      "reference_ids": [
-        "CSHARP-dotnet",
-        "CSHARP-bc-csharp",
-        "CSHARP-oqs-dotnet-old",
-        "CSHARP-oqs-dotnet"
+      "purpose": "library_or_wrapper_reference",
+      "algorithm_families": [
+        "unknown_from_library_reference"
       ],
-      "reference_application": "Exact file-local qualified identities and finite pure parameter symbols. .NET PQC types are independent IDisposable classes. Official obsolete OQS differs from OpenForge; BC TLS does not imply a negotiated protocol. Legacy confidence0.80/0.60 weights are uncalibrated conventions. The mixed PQC/construction rule intentionally retains quantum-uncertain because HPKE need not be post-quantum.",
+      "quantum": "unknown_from_wrapper_reference",
+      "classical": "not_assessed",
+      "reference_ids": [
+        "LOCAL028"
+      ],
+      "reference_application": "Published project/library names only; namespace, installed package, selected primitive, effective TLS settings and quantum exposure are not established.",
       "method_limits": [
-        "No Roslyn/dotnet/MSBuild/NuGet execution, external/global-using traversal, reflection or generator evaluation.",
-        "No AsymmetricAlgorithm inheritance assumption, opaque argument-to-primitive guessing, generic HPKE-to-KEM coercion, or pure/prehash parameter conflation.",
-        "Qualified type/using references and calls remain syntactic/referenced, not successful operations. Custom definitions use generic matching.",
-        "Bounded local scopes/source order/writes and immutable selector symbols; unmodeled fields/inheritance/dynamic values stay unresolved. OID overloads are outside the finite selector table.",
-        "Source context/match/metadata protection and opaque algorithm quarantine reuse task078; explicit finite API identities survive."
+        "Bounded qualified library, project-name and TLS-library references only.",
+        "A reference does not establish an installed package, valid source binding, selected primitive, effective TLS setting or deployment support.",
+        "Per-rule parser/source budgets and unsupported syntax can limit capture."
       ],
       "known_gaps": [
-        "Project-wide overload resolution, assemblies, conditional compilation selection, partial/generated types and cross-file aliases remain unresolved.",
-        "Synthetic frozen detector cohort and compiled regex targets are separate layers, not an independently labeled accuracy population."
+        "Published project names and actual namespaces can differ; nominal references do not resolve cryptographic family or quantum exposure."
       ],
       "review_status": "independently_admitted_kb_content_current_regression_pending",
       "fixtures": [

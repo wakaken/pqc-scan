@@ -207,7 +207,13 @@ pub(super) fn ranges_with_knowledge(
                         raw
                     };
                     let known_shape = registered_secret_argument_shape(
-                        name, raw, index, qualified, knowledge, consulted,
+                        name,
+                        raw,
+                        index,
+                        named.as_deref(),
+                        qualified,
+                        knowledge,
+                        consulted,
                     );
                     let secret = if (data_registered && known_shape.is_none())
                         || oversized
@@ -216,6 +222,8 @@ pub(super) fn ranges_with_knowledge(
                         || (name == "php" && leaf == "frombytes" && canonical.is_none())
                     {
                         true
+                    } else if let Some(secret) = known_shape {
+                        secret
                     } else if let Some(named) = named.as_deref() {
                         secret_named_argument(&leaf, named, qualified)
                     } else {
@@ -681,10 +689,14 @@ fn registered_secret_argument_shape(
     language: &str,
     callee: &str,
     index: usize,
+    named: Option<&str>,
     qualified: &str,
     knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
     consulted: &mut BTreeSet<String>,
 ) -> Option<bool> {
+    if callee.len() > 512 || qualified.len() > 512 {
+        return None;
+    }
     let callee = match language {
         "php" => callee.trim_start_matches('\\'),
         "c" | "cpp" => callee.strip_prefix("::").unwrap_or(callee),
@@ -718,7 +730,10 @@ fn registered_secret_argument_shape(
                     && field_is(operation, "operation", &["import"])
                 {
                     consulted.extend([owner.id.clone(), operation.id.clone()]);
-                    return Some(index != 0);
+                    // Named arguments have no admitted parameter-name mapping
+                    // for this adapter. Extra or unknown named slots remain
+                    // protected rather than borrowing positional slot0.
+                    return Some(named.is_some() || index != 0);
                 }
             }
             return None;
@@ -762,9 +777,13 @@ fn registered_secret_argument_shape(
         ),
         _ => false,
     };
-    eligible
-        .then(|| secret_argument_shape(&name, index, qualified))
-        .flatten()
+    if !eligible {
+        return None;
+    }
+    let positional = secret_argument_shape(&name, index, qualified)?;
+    Some(named.map_or(positional, |parameter| {
+        secret_named_argument(&name, parameter, qualified)
+    }))
 }
 
 // Preserve the existing selective privacy handler for its known call shapes.

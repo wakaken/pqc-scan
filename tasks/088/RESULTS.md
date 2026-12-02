@@ -1622,3 +1622,21 @@ changed and no remote dependency changes. The historical native-v1 fixture stays
 unchanged; its emitted scanner-version assertion now binds the actual build.
 Full final-source checks, optional configurations, packaging, corpus/browser and
 both review stages remain unfinished.
+
+## Final implementation follow-up findings and corrections
+
+The retained implementation reviewer found a second P1 in61fc: the static-public
+import helper returned a positional protection boolean, but its caller used only
+presence and discarded that boolean. The main agent now uses the final boolean,
+resolves reordered known global named arguments within that helper, protects all
+unmapped named static-import slots and bounds its inputs. Same-binary103 passes
+four actual added-import cases, retaining ordinary public slot0 while excluding
+all extra/named private canaries from every export. Final-source full privacy and
+same-reviewer confirmation remain required.
+
+The review also identified four current quality-companion classification rows.
+Envoy signature settings now describe authentication only; Go/Node RSA names/APIs
+leave actual purpose unresolved; C# wrapper/library references leave family and
+quantum exposure unknown. The historical quality edition is preserved, and the
+current correction ledger/source hash is refreshed. These edits do not change
+runtime KB facts or claim population accuracy.
