@@ -469,3 +469,22 @@ original076 nine-case source-backed corrections were accepted in scope. CPP
 recovery, finite module preflight, v2 writers and paired step rendering had no new
 static blockers. Main's boolean/named-slot fix and103 negative proof are prepared;
 final scoped confirmation and all completion gates remain open.
+
+
+## Batch25: residual source definitions and inventory identity
+
+The same independent reviewer approved exact15 records, canonical SHA256
+`3b3ac2f76e15c60f6db77d5ade67836dd6957a26b74d90ccff54036f3369d199`.
+The12 detection descriptors and3 sources, complete pre-admission records,
+acquisition bindings and unsupported ML-KEM-512 internal-symbol disposition are
+preserved in `evidence/primary-sources/review-approved-content-batch25.json`.
+All15 were then activated and the manifest refreshed,bringing the total to3192.
+
+The reviewer's scoped conclusion was:
+
+> exact15件の内容を承認します。指摘した2箇所と隣接する条件付き構成mappingは、静的確認上、正式lookupへ移行しています。新たな阻害事項はありません。
+>
+> 今回のR1追加指摘は実装上解消しています。ただし、正式登録後の閉包・生成整合・既定回帰と必須最終検証が残るため、R1全体・最終受入・test reviewの承認には拡張しません。
+
+This is a scoped content/implementation confirmation;it is not final quality
+acceptance or a test-stage review. Reviewer identity/model and budget are unchanged.

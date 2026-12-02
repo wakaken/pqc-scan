@@ -1946,3 +1946,58 @@ fn advice_flags_only_classify_bounded_public_references() {
         );
     }
 }
+
+#[test]
+fn definition_and_inventory_descriptors_require_finite_shapes_and_capabilities() {
+    for (key, values, cap) in [
+        (
+            "source.c.definition:VendorGenerate",
+            json!({"top_level":"required","binding":"required"}),
+            "source-definitions.v1",
+        ),
+        (
+            "source.c.conditional:VENDOR_KEX",
+            json!({}),
+            "source-definitions.v1",
+        ),
+        (
+            "inventory.identity:named:ML-KEM-768",
+            json!({"parameters":"uninterpreted"}),
+            "inventory-identity.v1",
+        ),
+    ] {
+        let body = json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,"key":key,"target_ref":"alg:test","values":values,"rule":null});
+        let mut rows = fixture();
+        rows.push(record("det:projection", body.clone(), false));
+        KnowledgeSnapshot::from_files(package(rows.clone())).unwrap();
+        let mut without = package(rows.clone());
+        let mut manifest: Value = serde_json::from_slice(&without["manifest.json"]).unwrap();
+        manifest["required_capabilities"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|x| x != cap);
+        without.insert(
+            "manifest.json".into(),
+            serde_json::to_vec(&manifest).unwrap(),
+        );
+        assert_eq!(
+            KnowledgeSnapshot::from_files(without).unwrap_err(),
+            Error::UnsupportedCapability
+        );
+        for (field, value) in [
+            ("language", json!("java")),
+            ("target_ref", Value::Null),
+            ("values", json!({"execute":"arbitrary"})),
+        ] {
+            let mut invalid = rows.clone();
+            invalid.last_mut().unwrap()["body"][field] = value;
+            assert!(KnowledgeSnapshot::from_files(package(invalid)).is_err());
+        }
+    }
+    let mut rows = fixture();
+    rows.push(record("det:projection",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,"key":"inventory.identity:named:Other","target_ref":"alg:test","values":{"parameters":"uninterpreted"},"rule":null}),false));
+    assert_eq!(
+        KnowledgeSnapshot::from_files(package(rows)).unwrap_err(),
+        Error::Conflict
+    );
+}

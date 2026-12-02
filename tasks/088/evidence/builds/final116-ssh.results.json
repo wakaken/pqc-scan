@@ -1,0 +1,32 @@
+{
+  "variant": "ssh",
+  "source_receipt": "final115.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "pqc_scan_core",
+        "--test",
+        "recommendation056",
+        "--features",
+        "pqc_scan_cli/probe-ssh",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-ssh"
+      ],
+      "exit_code": 101,
+      "source_unchanged": true,
+      "log": "final116-ssh-test.log",
+      "log_sha256": "e5bcf1df285371f73f7cd293a62b39966892a0ccca9894930a8385b1faa30788"
+    }
+  ]
+}

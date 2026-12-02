@@ -1,5 +1,88 @@
 # Task 088 implementation record
 
+## R1 closure correction125 (final checks restarting)
+
+The retained implementation reviewer found two remaining active tables: C/C++
+function-definition identities and native inventory parameter-identity projection.
+Main moved both, plus the adjacent conditional-macro construction mapping, to
+finite validated lookups. Scope/binding/AST limits and serialized asset IDs remain
+unchanged; the native projection also contributes consulted IDs to the sidecar.
+
+Exact15 new records were independently approved in batch25 against retained
+pinned BoringSSL/OpenSSH bytes, already-admitted API declarations and the original
+local inventory policy. The official pinned header does not establish the old
+ML-KEM-512 internal symbol; that unsupported baseline inference is excluded with
+an explicit disposition,without asserting absence across all releases.
+
+Current package:3192verified,0draft/rejected,99declared files. New same-executable
+definition/inventory proof passes; the KB crate51tests and workspace all-target
+Clippy pass. Full required workspace/feature regressions, publication/export,
+archive/browser/currentaccuracy and35-project comparisons are restarting for this
+source/data. The prior111current OSS runs were interrupted and preserved rather
+than misrepresented as final-source evidence. Baseline measurements remain fixed.
+R1 code defects are scoped resolved; overall acceptance and test review stay open.
+
+## Final verification checkpoint121 (acceptance remains open)
+
+Product executable inputs remain exactly checkpoint2e09db56699c7f2d80834c7b22a900589700872f.
+The later4-file delta corrects two regression assertions and includes the paired
+KB guides in distribution assets/tests. The implementation reviewer independently
+accepted those exact dirty hashes; it does not admit new knowledge or change
+product scanning/evaluation behavior.
+
+- `evidence/builds/final106.source.json` binds the complete source inputs.
+  Workspace build passed. The workspace test run completed126 targets with1176
+  passing tests and2 failing assertions. All unchanged passing targets remain
+  applicable. `final115.delta.json` binds the4 changed files; `final115` reruns
+  the two affected targets (40 tests), fmt and workspace all-target Clippy with
+  warnings denied, all exit0. Product,KB,rules,dependencies and other tests are
+  unchanged. This is explicit final-source evidence reuse under VERIFICATION.md,
+  not a claim that the original failed invocation passed.
+- `final107-{tls,ssh,ssh-kex}` builds and full selected-package tests completed;
+  each had only the same recommendation056 assertion failure. `final118-*`
+  reruns that affected target (5 tests each), all exit0 with unchanged source.
+  `final116-*` was an invalid feature-selection command and is retained as a
+  failed attempt; it is not successful evidence.
+- Authoring6, distribution27 and report navigation60 tests passed. The changed
+  distribution tests explicitly require both KNOWLEDGE guides in archive entries
+  and follow their README links, retaining broken-link rejection.
+- `kb validate knowledge --publishable` passes:3177 verified,0draft/rejected,
+  schema1,data0.6.0,catalog2.0.0,KB SHA256
+  `5b33d9e9ae66f9a8785af4ea1ff6d51c7fdfa6c1b1974617daed322702fc976a`.
+  Generated139 default definitions match the manifest semantic digest.
+- Package119a/b have identical SHA256
+  `890ef0491566fcf095ee9022d69defb3aab0c24bbc584923fc58056c03db1dc5`.
+  Both use the same frozen executable/source/tool metadata; this is archive
+  repeatability, not cross-host reproducible compilation. All191 resolved
+  dependencies have captured notices. Actual clean-prefix installation passes
+  help/version/rules and positive/negative scanning under macOS deny-network
+  sandbox. Package114's missing-guide failure remains preserved.
+- Nine real-browser captures and observations are in `evidence/browser/`.
+  EN/JA scan and candidate reports were checked at1280px and390px; no horizontal
+  overflow, search/Tab, dialog Escape/focus restoration and loaded-page operation
+  with the dedicated server stopped were observed. Required implementation/build/
+  interoperability validation remains visible in both candidate languages.
+  The report does not claim executed validation or known exact parameters.
+  The dedicated server is restored at127.0.0.1:8766; only generated reports are
+  served. The Japanese candidate tab is retained.
+- An actual0.5 baseline executable produced a fresh version1 inventory; the
+  frozen0.6 executable read it and produced version2 migration reports in both
+  languages. The normalized golden uses placeholder IDs/time and is not a valid
+  standalone saved input; its rejected ad-hoc invocation is not a regression.
+- Scoped accuracy reference57 has identical per-group confusion counts before/
+  after; external12 has an exactly identical scored result. Both repeats are
+  semantically stable. These frozen, previously exposed labels do not establish
+  whole-repository or new independent holdout accuracy. No performance study is
+  collected. The35-project current OSS invocation is still running; material
+  differences and complete outcomes remain to be reviewed.
+
+Open: final baseline-knowledge closure/combined implementation acceptance,
+completed35-project difference dispositions, independent test review and final
+completion reconciliation. The task remains in-progress.
+
+All sections below preserve earlier chronological checkpoints. Their historical
+"current", pending counts and remaining-work statements are not the latest state.
+
 ## Current checkpoint after regression corrections (not release acceptance)
 
 The current authoring package contains3,177 verified records in97 manifest files,

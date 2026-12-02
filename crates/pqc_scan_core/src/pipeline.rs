@@ -419,6 +419,9 @@ where
             serde_json::to_value(document.diagnostics_report())?,
             &document.legacy().generated_at.to_rfc3339(),
         );
+        document
+            .knowledge_record_ids
+            .extend(native.knowledge_record_ids.iter().cloned());
         document = document.with_native(native);
     }
     let display_reference_ids: HashSet<_> = document

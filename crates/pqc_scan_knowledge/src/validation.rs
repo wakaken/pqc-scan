@@ -4,6 +4,8 @@ use crate::{conditions, Body, Condition, Error, FileRole, Manifest, Record, Resu
 use std::collections::{BTreeMap, BTreeSet};
 
 const CAPABILITIES: &[&str] = &[
+    "source-definitions.v1",
+    "inventory-identity.v1",
     "report-equivalence.v1",
     "hybrid-monitor.v1",
     "go-import.v1",
@@ -505,6 +507,19 @@ pub(crate) fn records(
                     }
                 }
                 source::binding(&record.body)?;
+                let required = if key.starts_with("source.c.definition:")
+                    || key.starts_with("source.c.conditional:")
+                {
+                    Some("source-definitions.v1")
+                } else if key.starts_with("inventory.identity:") {
+                    Some("inventory-identity.v1")
+                } else {
+                    None
+                };
+                if required.is_some_and(|cap| !m.required_capabilities.iter().any(|v| v == cap)) {
+                    return Err(Error::UnsupportedCapability);
+                }
+
                 if key.starts_with("source.php.compat:")
                     && values.get("operation").is_some_and(|v| v == "keygen")
                     && values.len() == 1
@@ -676,6 +691,11 @@ pub(crate) fn records(
                 }
                 if let Some(target) = target_ref {
                     let target = reference(records, target, record, identity_kind)?;
+                    if key.starts_with("inventory.identity:")
+                        && !matches!(&target.body, Body::Algorithm { legacy, .. } if key == &format!("inventory.identity:{}:{}", legacy.namespace, legacy.identifier))
+                    {
+                        return Err(Error::Conflict);
+                    }
                     if adapter == "lookup.v1"
                         && key.starts_with("source.c.rule:")
                         && !matches!(&target.body, Body::Algorithm { legacy, .. } if key.strip_prefix("source.c.rule:") == Some(legacy.identifier.as_str()))

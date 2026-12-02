@@ -1,6 +1,6 @@
 # Cryptographic knowledge authoring
 
-This directory contains the single authored KB package. The initial seed contains3,177 independently admitted records in97 declared files.
+This directory contains the single authored KB package. The initial seed contains3,192 independently admitted records in99 declared files.
 Exact content approvals, deferred-reference closure, retirement originals and
 retained primary sources are recorded in task088. Structural and publication
 validation pass; final regression and release reviews remain unfinished.
@@ -133,3 +133,14 @@ See the adopted [data contract](../docs/roadmap/v0.6-kb/KB-DESIGN.md) and
 [roadmap](../docs/roadmap/v0.6-kb/ROADMAP.md) for the full compatibility and release
 criteria. Completion requires usable admitted seed data and removal of superseded
 authored knowledge tables, in addition to the loader and API.
+
+
+Function-definition and conditional-macro spellings use bounded `lookup.v1`
+descriptors under `source.c.definition:` and `source.c.conditional:`, requiring
+`source-definitions.v1`. Optional top-level, macro-binding and qualified-scope
+constraints restrict the existing parser; they do not implement a preprocessor
+or prove library provenance/execution. Native identity projection uses
+`inventory.identity:<namespace>:<identifier>` with `inventory-identity.v1`.
+These local uncertainty descriptors do not change serialized algorithm attributes
+or asset keys. Missing explicit interpretation does not establish parameter or
+cryptographic validity. Their consultation is retained in the scan sidecar.

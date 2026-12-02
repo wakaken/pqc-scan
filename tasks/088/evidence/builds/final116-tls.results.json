@@ -1,0 +1,32 @@
+{
+  "variant": "tls",
+  "source_receipt": "final115.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "pqc_scan_core",
+        "--test",
+        "recommendation056",
+        "--features",
+        "pqc_scan_cli/probe-tls,pqc_scan_probe_tls/test-fixtures",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-tls"
+      ],
+      "exit_code": 101,
+      "source_unchanged": true,
+      "log": "final116-tls-test.log",
+      "log_sha256": "80c18a447fad28bb7a82b97f0461cda21ce12a229055a8b8a5c4abd28a3cea6a"
+    }
+  ]
+}

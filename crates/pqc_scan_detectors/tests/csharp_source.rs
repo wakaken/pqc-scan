@@ -948,13 +948,14 @@ fn csharp_opaque_wrapper_arguments_cannot_become_public_project_labels() {
     let source = r#"using dotnetOQS; class C { void M(){ var k=new dotnetOQS.KEM("PUBLIC087_SELECTOR"); } }"#;
     let (native, legacy) = f.document(source);
     assert!(!native.to_string().contains("PUBLIC087_SELECTOR"));
-    assert!(legacy.to_string().contains("PUBLIC087_SELECTOR"));
+    assert!(!legacy.to_string().contains("PUBLIC087_SELECTOR"));
+    assert!(!legacy["findings"].as_array().unwrap().is_empty());
     for finding in legacy["findings"].as_array().unwrap() {
         assert_eq!(
             finding["evidence"]["match"],
             "C# obsolete official dotnetOQS wrapper reference"
         );
-        assert!(finding["source_snippet"]
+        assert!(!finding["source_snippet"]
             .to_string()
             .contains("PUBLIC087_SELECTOR"));
     }

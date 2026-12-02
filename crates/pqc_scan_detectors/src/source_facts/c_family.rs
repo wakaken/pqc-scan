@@ -370,64 +370,63 @@ pub(super) fn inspect(
             break;
         }
         if node.kind() == "function_definition" {
-            if let Some(name) = node
+            if let Some(declarator) = node
                 .child_by_field_name("declarator")
                 .and_then(|d| d.child_by_field_name("declarator"))
-                .and_then(|d| {
-                    if d.kind() == "qualified_identifier" {
-                        let scope = d.child_by_field_name("scope")?;
-                        let name = d.child_by_field_name("name")?;
-                        (ctx.bounded_source(scope) == "bssl"
-                            && ctx.bounded_source(name).starts_with("BCM_"))
-                        .then_some(name)
-                    } else {
-                        Some(d)
-                    }
-                })
-                .filter(|n| n.kind() == "identifier")
             {
-                let algorithm = match ctx.bounded_source(name) {
-                    "wc_MakeRsaKey" => Some("RSA"),
-                    "ECDSA_sign" => Some("ECDSA"),
-                    "BCM_mlkem512_generate_key" => Some("ML-KEM-512"),
-                    "BCM_mlkem768_generate_key" => Some("ML-KEM-768"),
-                    "BCM_mlkem1024_generate_key" => Some("ML-KEM-1024"),
-                    "BCM_mldsa44_generate_key" => Some("ML-DSA-44"),
-                    "BCM_mldsa65_generate_key" => Some("ML-DSA-65"),
-                    "BCM_mldsa87_generate_key" => Some("ML-DSA-87"),
-                    _ => None,
+                let (name, scope) = if declarator.kind() == "qualified_identifier" {
+                    (
+                        declarator.child_by_field_name("name"),
+                        declarator.child_by_field_name("scope"),
+                    )
+                } else {
+                    (Some(declarator), None)
                 };
-                if let Some(algorithm) = algorithm.filter(|_| {
-                    ctx.source(name) != "wc_MakeRsaKey"
-                        || (node
-                            .parent()
-                            .is_some_and(|p| p.kind() == "translation_unit")
-                            && values.implementation_available("wc_MakeRsaKey"))
-                }) {
-                    emit(
-                        facts,
-                        rules,
-                        name,
-                        "SOURCE_IMPLEMENTATION_REFERENCE",
-                        Some(algorithm),
-                        "implementation_definition_not_api_call",
-                    );
+                if let Some(name) = name.filter(|n| n.kind() == "identifier") {
+                    let spelling = ctx.bounded_source(name);
+                    let key = format!("source.c.definition:{spelling}");
+                    if let Some(descriptor) = ctx.knowledge_values(&key) {
+                        let scope_matches = scope.is_none_or(|scope| {
+                            descriptor
+                                .get("qualified_scope")
+                                .is_some_and(|v| v == ctx.bounded_source(scope))
+                        });
+                        let top_level = descriptor.get("top_level").is_none_or(|v| v != "required")
+                            || node
+                                .parent()
+                                .is_some_and(|p| p.kind() == "translation_unit");
+                        let binding_available =
+                            descriptor.get("binding").is_none_or(|v| v != "required")
+                                || values.implementation_available(spelling);
+                        if scope_matches && top_level && binding_available {
+                            if let Some(algorithm) = ctx.knowledge_target(&key) {
+                                emit(
+                                    facts,
+                                    rules,
+                                    name,
+                                    "SOURCE_IMPLEMENTATION_REFERENCE",
+                                    Some(algorithm),
+                                    "implementation_definition_not_api_call",
+                                );
+                            }
+                        }
+                    }
                 }
             }
         }
         if node.kind() == "preproc_ifdef" {
-            if let Some(name) = node
-                .child_by_field_name("name")
-                .filter(|n| ctx.bounded_source(*n) == "USE_SNTRUP761X25519")
-            {
-                emit(
-                    facts,
-                    rules,
-                    name,
-                    "SOURCE_CONSTRUCTION_REFERENCE",
-                    Some("sntrup761x25519-sha512"),
-                    "conditional_hybrid_reference_not_enabled_or_negotiated",
-                );
+            if let Some(name) = node.child_by_field_name("name") {
+                let key = format!("source.c.conditional:{}", ctx.bounded_source(name));
+                if let Some(algorithm) = ctx.knowledge_target(&key) {
+                    emit(
+                        facts,
+                        rules,
+                        name,
+                        "SOURCE_CONSTRUCTION_REFERENCE",
+                        Some(algorithm),
+                        "conditional_hybrid_reference_not_enabled_or_negotiated",
+                    );
+                }
             }
         }
         if node.kind().starts_with("preproc_")

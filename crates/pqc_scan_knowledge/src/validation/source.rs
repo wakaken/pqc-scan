@@ -24,6 +24,58 @@ pub(super) fn binding(body: &Body) -> Result<()> {
     {
         return Err(Error::UnsupportedCapability);
     }
+    if key.starts_with("source.c.definition:")
+        || key.starts_with("source.c.conditional:")
+        || key.starts_with("inventory.identity:")
+    {
+        if adapter != "lookup.v1"
+            || channel != "source_api"
+            || language.is_some()
+            || target_ref.is_none()
+            || rule.is_some()
+        {
+            return Err(Error::InvalidData);
+        }
+        if let Some(name) = key
+            .strip_prefix("source.c.definition:")
+            .or_else(|| key.strip_prefix("source.c.conditional:"))
+        {
+            if name.is_empty()
+                || name.len() > 256
+                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            {
+                return Err(Error::InvalidData);
+            }
+        }
+        if key.starts_with("source.c.definition:") {
+            for (field, value) in values {
+                let valid = match field.as_str() {
+                    "top_level" | "binding" => value == "required",
+                    "qualified_scope" => {
+                        !value.is_empty()
+                            && value.len() <= 128
+                            && value
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    }
+                    _ => false,
+                };
+                if !valid {
+                    return Err(Error::InvalidData);
+                }
+            }
+        } else if key.starts_with("source.c.conditional:") {
+            if !values.is_empty() {
+                return Err(Error::InvalidData);
+            }
+        } else if values.len() != 1
+            || values
+                .get("parameters")
+                .is_none_or(|v| v != "uninterpreted")
+        {
+            return Err(Error::InvalidData);
+        }
+    }
     if adapter == "lookup.v1"
         && key.starts_with("source.c.rule:")
         && (channel != "source_api"

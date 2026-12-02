@@ -117,7 +117,7 @@ class PackageTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             required = ['LICENSE', 'SECURITY.md', 'SECURITY.ja.md', 'README.md', 'README.ja.md', 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/DISTRIBUTION.md',
                         'docs/user/DISTRIBUTION.ja.md', 'docs/user/PROBING.md',
-                        'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/releases/v0.2.0.md', 'docs/releases/v0.2.0.ja.md', 'Cargo.lock', 'rust-toolchain.toml',
+                        'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md', 'docs/releases/v0.2.0.md', 'docs/releases/v0.2.0.ja.md', 'Cargo.lock', 'rust-toolchain.toml',
                         'third_party/notices/manifest.json', 'third_party/notices/README.md', 'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/web-01-folders-en.jpg', 'docs/images/v0.4/CAPTURES.json']
             for name in required:
                 path = root/name
@@ -155,7 +155,7 @@ class PackageTests(unittest.TestCase):
                 names = tar.getnames()
                 self.assertTrue(any(n.endswith('/docs/releases/v0.2.0.md') for n in names))
                 self.assertTrue(any(n.endswith('/docs/releases/v0.2.0.ja.md') for n in names))
-                for guide in ['SCANNING.md', 'SCANNING.ja.md', 'REPORTS.md', 'REPORTS.ja.md', 'SAVED-EVIDENCE.md', 'SAVED-EVIDENCE.ja.md']:
+                for guide in ['SCANNING.md', 'SCANNING.ja.md', 'REPORTS.md', 'REPORTS.ja.md', 'SAVED-EVIDENCE.md', 'SAVED-EVIDENCE.ja.md', 'KNOWLEDGE.md', 'KNOWLEDGE.ja.md']:
                     self.assertTrue(any(n.endswith('/docs/user/'+guide) for n in names), guide)
                     member = next(n for n in names if n.endswith('/docs/user/'+guide))
                     self.assertEqual(tar.extractfile(member).read(), b'fixture')
@@ -189,7 +189,7 @@ class PackageTests(unittest.TestCase):
             'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md',
             'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md',
             'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md',
-            'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md',
+            'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md',
             'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/CAPTURES.json',
             'Cargo.lock', 'rust-toolchain.toml', 'third_party/notices/manifest.json',
             'third_party/notices/README.md',
@@ -200,8 +200,8 @@ class PackageTests(unittest.TestCase):
                 path = root/name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('fixture')
-            (root/'README.md').write_text('[Scan](docs/user/SCANNING.md)')
-            (root/'README.ja.md').write_text('[Security](SECURITY.ja.md)')
+            (root/'README.md').write_text('[Scan](docs/user/SCANNING.md) [Knowledge](docs/user/KNOWLEDGE.md)')
+            (root/'README.ja.md').write_text('[Security](SECURITY.ja.md) [Knowledge](docs/user/KNOWLEDGE.ja.md)')
             guide = root/'docs/user/SCANNING.md'
             guide.write_text('[Coverage](COVERAGE.md#source-limits) [Home](../../README.md) '
                              '[Online](https://example.invalid/remote) [Here](#local)')
@@ -224,7 +224,7 @@ class PackageTests(unittest.TestCase):
                 with tarfile.open(archive) as tar:
                     prefix = archive.name.removesuffix('.tar.gz')
                     for name in ['README.md', 'README.ja.md', 'SECURITY.ja.md',
-                                 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md']:
+                                 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md']:
                         self.assertIn(prefix+'/'+name, tar.getnames(), name)
                         self.assertEqual(tar.extractfile(prefix+'/'+name).read(), (root/name).read_bytes())
                 for index, link in enumerate(['missing.md', '../../../outside.md',

@@ -56,3 +56,25 @@ File/line links refer to that historical checkpoint.
 Main-agent note: the response's count of3,131 remaining records is an arithmetic
 slip. The reviewed total3,135 less the three approved records leaves3,132; the
 approved scope and original wording above are otherwise retained unchanged.
+
+
+## Scoped correction confirmation after checkpoint2e09
+
+Same reviewer identity/model, read-only scope: conservative argument privacy,
+139rule quality metadata, and then the4-file final115 correction delta.
+The latest original response is retained below; overall R1 and final acceptance
+were explicitly left open. No new reviewer identity was used.
+
+> 指定4ファイルのdirty差分を限定承認します。新たな指摘はありません。
+>
+> BCの期待値は承認済み文面に合わせた訂正です。provider・鍵・署名APIの確認を保持し、過去版をインストール推奨としない確認も追加しています。
+>
+> C#は未知の引数配置を保護する承認済みprivacy境界と整合します。markerの非露出と、wrapper findingの保持を確認しています。
+>
+> 配布処理は日英KNOWLEDGEガイドを明示的に収録し、fixture・archive内容・READMEリンクの確認を追加しています。既存の壊れたリンクの拒否確認も維持されています。
+>
+> 実行はしていません。修正後の再検証、実配布物の確認、R1・全体受入・test reviewは引き続き未完です。
+
+Exact approved file hashes are preserved in `evidence/builds/final115.delta.json`.
+The main agent subsequently completed the affected checks/package/browser
+acceptance described in RESULTS; those execution results are not reviewer runs.

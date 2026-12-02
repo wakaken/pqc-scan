@@ -268,3 +268,90 @@ fn same_executable_does_not_lend_privacy_positions_to_cross_language_or_namespac
         pqc_scan_knowledge::sha256(&std::fs::read(binary).unwrap())
     );
 }
+
+#[test]
+fn same_executable_changes_definition_identity_and_inventory_interpretation_from_data() {
+    let f = Fixture::new();
+    let root = &f.0;
+    let input = root.join("input");
+    let rules = root.join("rules");
+    std::fs::create_dir(&input).unwrap();
+    std::fs::create_dir(&rules).unwrap();
+    std::fs::write(input.join("definition.cpp"), "int VendorGenerate(int n){return n;}\nint other::VendorGenerate(int n){return n;}\nvoid f(){VendorGenerate(1);}\n// VendorGenerate\n").unwrap();
+    let pattern = r"\bVendorGenerate\b";
+    std::fs::write(rules.join("test.yml"), serde_json::to_vec(&json!([{"id":"SOURCE_IMPLEMENTATION_REFERENCE","kind":"tree_sitter","category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":0.5,"migration_hint":"Inspect the definition.","description":"Synthetic implementation reference.","scope":"c,cpp","pattern":pattern}])).unwrap()).unwrap();
+    let mut data = records();
+    data.push(record("det:synthetic-definition-handler",json!({"kind":"detection","channel":"source_api","adapter":"source-facts.v1","language":null,"key":"SOURCE_IMPLEMENTATION_REFERENCE","target_ref":null,"values":{"file":"definition.yml","handler":"ImplementationReference","category":"CryptoAPI","severity":"medium","risk":"quantum-uncertain","confidence":"0.5","migration_hint":"Inspect the definition.","description":"Synthetic implementation reference."},"rule":{"id":"SOURCE_IMPLEMENTATION_REFERENCE","kind":"tree_sitter","scope":"c,cpp","pattern":pattern}}),false));
+    package(&root.join("a"), data.clone());
+    data.push(record("det:synthetic-definition",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,"key":"source.c.definition:VendorGenerate","target_ref":"alg:synthetic-ed448","values":{},"rule":null}),false));
+    package(&root.join("b"), data.clone());
+    data.push(record("det:synthetic-inventory",json!({"kind":"detection","channel":"source_api","adapter":"lookup.v1","language":null,"key":"inventory.identity:named:Ed448","target_ref":"alg:synthetic-ed448","values":{"parameters":"uninterpreted"},"rule":null}),false));
+    package(&root.join("c"), data);
+    let executable = Path::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let hash = pqc_scan_knowledge::sha256(&std::fs::read(executable).unwrap());
+    for edition in ["a", "b", "c"] {
+        scan(
+            &input,
+            &root.join(edition),
+            &rules,
+            &root.join(format!("out-{edition}")),
+        );
+    }
+    assert_eq!(
+        hash,
+        pqc_scan_knowledge::sha256(&std::fs::read(executable).unwrap())
+    );
+    let read = |edition: &str, name: &str| {
+        serde_json::from_slice::<Value>(
+            &std::fs::read(root.join(format!("out-{edition}/{name}"))).unwrap(),
+        )
+        .unwrap()
+    };
+    let algorithms = |v: &Value| {
+        v["assets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|a| a["kind"] == "algorithm")
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert!(algorithms(&read("a", "scan.inventory.v1.json")).is_empty());
+    let b = read("b", "scan.inventory.v1.json");
+    let c = read("c", "scan.inventory.v1.json");
+    let b_alg = algorithms(&b);
+    let c_alg = algorithms(&c);
+    assert_eq!(b_alg.len(), 1);
+    assert_eq!(c_alg.len(), 1);
+    assert_eq!(b_alg[0]["id"], c_alg[0]["id"]);
+    assert_eq!(b_alg[0]["attributes"], c_alg[0]["attributes"]);
+    assert_eq!(
+        b_alg[0]["identity_basis"],
+        "normalized_identifier_and_reported_parameters"
+    );
+    assert_eq!(
+        c_alg[0]["identity_basis"],
+        "identifier_only_parameters_not_fully_interpreted"
+    );
+    let resolved: Vec<_> = c["observations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|o| o["asset_ids"].as_array().unwrap().contains(&c_alg[0]["id"]))
+        .collect();
+    assert_eq!(
+        resolved.len(),
+        1,
+        "calls,comments and foreign qualified definitions must not inherit the mapping"
+    );
+    assert_eq!(resolved[0]["target"]["byte_start"], 4);
+    assert_eq!(resolved[0]["usage"], "referenced");
+    let provenance = read("c", "scan.knowledge.v1.json");
+    for id in ["det:synthetic-definition", "det:synthetic-inventory"] {
+        assert!(provenance["trace"]["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["id"] == id));
+    }
+}
