@@ -220,3 +220,27 @@ and review adequacy Partial. The optional result.criteria map records distinct
 outcomes for the declared requirements; an unverified hosted CI requirement
 stays Partial even when local validation succeeds. Neither field changes
 baseline-only behavior or the full emitted catalog digest.
+
+## Canonical local cache for the 35-project OSS comparison
+
+Use `~/.cache/pqc-scan-oss-validation/` as the canonical local input store for
+future comparisons of the existing 35-project cohort. Its `registry.json` lists
+exactly 27 primary and eight comparison projects, with their frozen commits,
+scopes, limitations and input-manifest hashes. Select that registry explicitly
+in the existing OSS harness; this does not change CI or default quality commands.
+Keep the primary and comparison populations separate when reporting results.
+
+`repos/` contains the actual source trees and `manifests/` contains byte-preserved
+acquisition manifests. `protocol.json` retains the comparison protocol;
+`provenance/relocation.json` maps old roots to new roots, and
+`provenance/validation.json` records input integrity checks. See the cache's
+`README.md` for local retention details. New paired runs must both use the same
+new registry; do not rewrite historical invocation receipts or compare their
+old absolute-path bindings as if no relocation occurred.
+
+The old input roots remain compatibility links to the canonical trees. Other
+old-cache contents are not removed by this relocation. Preserve the canonical
+store for reruns and keep generated reports outside its scan inputs. Existing
+exposure/label limitations remain unchanged. Expanding the corpus to 90 projects
+is a future proposal and requires a separate explicit instruction; do not fetch,
+add or automatically select those extra projects.
