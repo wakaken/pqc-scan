@@ -426,10 +426,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 }
             }
             "class" | "module" => {
-                if node
-                    .child_by_field_name("name")
-                    .is_some_and(|n| shadows_namespace(ctx, ctx.source(n)))
-                {
+                if node.child_by_field_name("name").is_some_and(|n| {
+                    let name = ctx.source(n).trim_start_matches("::");
+                    cipher_class(ctx, name)
+                        || ctx
+                            .knowledge_values(&format!("source.ruby.namespace:{name}"))
+                            .is_some()
+                }) {
                     shadowed = true;
                 }
             }

@@ -797,3 +797,28 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
         assert_eq!(o.status(), DetectorStatus::Partial);
     }
 }
+
+#[test]
+fn ruby_sibling_classes_do_not_shadow_cipher_but_actual_redefinitions_do() {
+    for owner in ["OpenSSL::TestCipher", "OpenSSL::CipherSuite"] {
+        has(
+            "cipher.rb",
+            &format!("class {owner}\n def run\n OpenSSL::Cipher.new('aes-128-cbc')\n end\nend"),
+            "API_RUBY_OPENSSL_CIPHER",
+        );
+    }
+    for source in [
+        "class OpenSSL::Cipher; end\nOpenSSL::Cipher.new('aes-128-cbc')",
+        "module OpenSSL; end\nOpenSSL::Cipher.new('aes-128-cbc')",
+        "OpenSSL::TestCipher = Object\nOpenSSL::Cipher.new('aes-128-cbc')",
+    ] {
+        let result = ast("cipher.rb", source);
+        assert!(
+            result
+                .detections()
+                .iter()
+                .all(|d| d.rule_id != "API_RUBY_OPENSSL_CIPHER"),
+            "{source}"
+        );
+    }
+}
