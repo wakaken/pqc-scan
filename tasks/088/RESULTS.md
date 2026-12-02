@@ -1,5 +1,33 @@
 # Task 088 implementation record
 
+Current documentation: [design](../../docs/roadmap/v0.6/KB-DESIGN.md),
+[roadmap](../../docs/roadmap/v0.6/ROADMAP.md). Historical review requests,
+source receipts and quoted paths retain their original locations/revisions.
+
+## Documentation follow-up, 2026-12-03
+
+At the user's request, current roadmap documents moved from `docs/roadmap/v0.6-kb`
+to `docs/roadmap/v0.6`. Full Japanese design and roadmap editions retain the
+English originals and were edited with the explicitly requested humanizer-jp
+skill. This is a user-authorized Japanese exception for these developer documents.
+Current task and KB-authoring navigation points to the new directory; historical
+review requests and raw receipts retain their original paths and revisions.
+The original adoption link is pinned to its historical Git commit.
+
+The English/Japanese roadmaps now expose the actual35-repository regression
+matrix and its limits. This follow-up checked all35 successful baseline/final
+pairs,27primary/8comparison populations,4Complete/31Partial unchanged inspections,
+the immutable final executable hash, and all table values against the existing
+source-bound receipts. The35 sidecars bind385 artifacts. Local document links,
+translation technical literals and documentation-only applicability were checked;
+no product code, executable KB data, generated rules or tests changed. No OSS scan
+or Rust suite was rerun for this prose-only change. Prior execution evidence and
+both accepted reviews remain scoped to the tested implementation.
+
+The user also requested commit/push and a fresh-session prompt. The handoff skill
+requires that prompt outside the repository in the OS temporary directory; its
+actual location and Git publication result are reported in the user response.
+
 ## Completed implementation and final acceptance
 
 Main-agent completion decision: done. Both independent stages accept the complete
@@ -338,7 +366,7 @@ controlled synthetic checks and compilation do not establish a usable released s
 ## Adopted human decision
 
 The user approved v2 KB assessment outputs while retaining v1 input reading.
-See the adoption record in [KB-DESIGN](../../docs/roadmap/v0.6-kb/KB-DESIGN.md).
+See the adoption record in [KB-DESIGN](https://github.com/wakaken/pqc-scan/blob/df1dbba785077d6da7f0542a406336888fa51c1a/docs/roadmap/v0.6-kb/KB-DESIGN.md).
 There is no pending approval request for that amendment.
 
 ## Implemented work so far

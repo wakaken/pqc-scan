@@ -131,8 +131,8 @@ Receipts and semantic diffs include these direct dependencies. Complementary
 comparisons of one field against one reference are disjoint; different references
 do not automatically resolve overlapping advice.
 
-See the adopted [data contract](../docs/roadmap/v0.6-kb/KB-DESIGN.md) and
-[roadmap](../docs/roadmap/v0.6-kb/ROADMAP.md) for the full compatibility and release
+See the adopted [data contract](../docs/roadmap/v0.6/KB-DESIGN.md) and
+[roadmap](../docs/roadmap/v0.6/ROADMAP.md) for the full compatibility and release
 criteria. Completion requires usable admitted seed data and removal of superseded
 authored knowledge tables, in addition to the loader and API.
 

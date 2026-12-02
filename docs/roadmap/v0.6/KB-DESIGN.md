@@ -1,5 +1,7 @@
 # Cryptographic Knowledge Base contract
 
+[日本語](KB-DESIGN.ja.md) · [Roadmap](ROADMAP.md)
+
 Status: adopted architecture and v2 assessment amendment, 2026-12-02.
 Scope and original acceptance: [ROADMAP](ROADMAP.md), task088.
 Baseline: `04719d48d811e305d7ff37d8ae861515271bd2ad`.
@@ -24,6 +26,7 @@ The manifest has exactly these fields:
 | --- | --- |
 | `schema_version` | Integer, exactly1 |
 | `data_version` | Three-component release version; initially0.6.0 |
+| `assessment_catalog_version` | Required canonical three-component assessment data edition; initially2.0.0 |
 | `reference_date` | Explicit UTC calendar date used only where the query has no existing evaluation time |
 | `required_capabilities` | Unique sorted adapter/condition/extractor capability IDs |
 | `files` | Sorted objects containing `path`, `sha256`, `role` |
@@ -324,7 +327,13 @@ including the concrete KB schema/read boundary described above. V1 source
 input formats and historical schemas remain retained. No claim of completed
 implementation or independent source verification follows from this adoption.
 
-## Current wire representation and integration status
+## Wire representation and intermediate integration notes
+
+This section and the public-object boundary notes below retain intermediate
+implementation checkpoints. Statements about draft data, transitional wrappers
+and open migration work describe those earlier checkpoints, not the completed
+package. The final default-wrapper boundary above and [task088 results](../../../tasks/088/RESULTS.md)
+describe the accepted implementation.
 
 The v1 KB record schema is in `knowledge/schemas/records-v1.schema.json` and
 its Rust counterpart is `pqc_scan_knowledge::Body`. Algorithm records use the
@@ -559,6 +568,9 @@ old wording require primary-source review before seed admission.
 
 ## Assessment catalog interpretation policy (candidate v1)
 
+The lifecycle/integration status in this historical candidate note was superseded
+by the completed source-scoped standards integration recorded in task088.
+
 `classical_standard` is the compatibility catalog's category for a published
 classical scheme specification. It is not a current approval, conformance,
 implementation validation or recommendation. In particular, DSA's restriction to
@@ -586,7 +598,7 @@ admits a whole-construction quantum-resistance verdict.
 
 ## Conditional advice and locale projection
 
-The unpublished schema-1 draft now distinguishes local finding advice from
+During the intermediate schema-1 implementation, the model distinguished local finding advice from
 primitive migration candidates. `recommendation` records contain `match_field`,
 `match_value`, typed `when`, bounded `order`, `terminal` and optional `action_ref`.
 Anchors are finite structured finding/language fields. No raw program, source
