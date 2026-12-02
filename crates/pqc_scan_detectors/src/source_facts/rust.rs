@@ -117,13 +117,21 @@ fn reference(
             &[target],
             "Rust cryptographic API reference",
         );
-        // An exact admitted type spelling in a plain import is public syntax.
-        // Other imports and calls keep the bounded generic presentation.
-        if reason == "explicit_rust_pqc_import"
-            && ctx.source(node) == path
-            && ctx
-                .knowledge_values(&format!("source.rust.type:{path}"))
-                .is_some()
+        // Preserve legacy public import/path spelling without admitting values,
+        // comments, generic expressions or call arguments into the match.
+        let public_syntax = matches!(
+            reason,
+            "explicit_rust_pqc_import" | "explicit_rust_crate_symbol"
+        ) && ctx.source(node).len() <= 512
+            && ctx.source(node).bytes().all(|b| {
+                b.is_ascii_alphanumeric() || b.is_ascii_whitespace() || b"_:{}*,".contains(&b)
+            });
+        if public_syntax
+            || (reason == "explicit_rust_pqc_import"
+                && ctx.source(node) == path
+                && ctx
+                    .knowledge_values(&format!("source.rust.type:{path}"))
+                    .is_some())
         {
             if let Some(hit) = facts
                 .hits

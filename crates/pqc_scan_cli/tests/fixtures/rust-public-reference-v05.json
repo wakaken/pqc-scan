@@ -1,0 +1,35 @@
+{
+  "baseline": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+  "binary_sha256": "a569d81b0f521112d9d6320ee015c04f518bba24f986557773ce73f668c92884",
+  "source": "use ml_kem::{Kem, Ciphertext};\nuse ml_kem::SharedKey as Key;\nfn inspect(_: ml_kem::SharedKey) {}\n",
+  "source_sha256": "397b4bd7088adc5c96c8a32a42f22d941b9ee5041484a25d391c3cd5f744144c",
+  "expected_findings": [
+    {
+      "finding_id": "finding-v1-ac963ae87505d73e839e1e539ba2222d6affada2c68dd3cbdf626f57085093b2",
+      "location": {
+        "file": "api.rs",
+        "line": 1,
+        "column": 5
+      },
+      "match": "ml_kem::***rtext}"
+    },
+    {
+      "finding_id": "finding-v1-a7cf191daeeb6dccd8b08ec1b23778c8c979af7814d28b808e2328b204e98ae3",
+      "location": {
+        "file": "api.rs",
+        "line": 2,
+        "column": 5
+      },
+      "match": "ml_kem::SharedKey"
+    },
+    {
+      "finding_id": "finding-v1-d4a31dea09c7de6527f0832b23797c4cca1e3e421bd933734ede454816e31200",
+      "location": {
+        "file": "api.rs",
+        "line": 3,
+        "column": 15
+      },
+      "match": "ml_kem::SharedKey"
+    }
+  ]
+}

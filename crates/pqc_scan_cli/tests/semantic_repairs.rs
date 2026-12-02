@@ -216,3 +216,32 @@ fn malformed_source_retains_findings_without_claiming_completed_analysis() {
         }
     }
 }
+
+#[test]
+fn rust_public_reference_spelling_retains_baseline_finding_ids() {
+    let baseline: Value =
+        serde_json::from_str(include_str!("fixtures/rust-public-reference-v05.json")).unwrap();
+    let f = Fixture(std::env::temp_dir().join(format!("pqc-rust-public-{}", std::process::id())));
+    let input = f.0.join("input");
+    std::fs::create_dir_all(&input).unwrap();
+    std::fs::write(input.join("api.rs"), baseline["source"].as_str().unwrap()).unwrap();
+    let output = f.0.join("output");
+    let result = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
+        .arg("scan")
+        .arg(&input)
+        .args(["--format", "json", "--rules-dir"])
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules"))
+        .arg("--out-dir")
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let report: Value =
+        serde_json::from_slice(&std::fs::read(output.join("report.json")).unwrap()).unwrap();
+    let actual:Vec<_>=report["findings"].as_array().unwrap().iter().filter(|x|x["rule_id"]=="PQC_RUST_API").map(|x|serde_json::json!({"finding_id":x["finding_id"],"location":x["location"],"match":x["evidence"]["match"]})).collect();
+    assert_eq!(serde_json::json!(actual), baseline["expected_findings"]);
+}
