@@ -5,22 +5,25 @@ members = [
   "crates/pqc_scan_rules",
   "crates/pqc_scan_detectors",
   "crates/pqc_scan_report",
+  "crates/pqc_scan_probe_tls",
+  "crates/pqc_scan_probe_ssh",
 ]
 resolver = "2"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.5.0"
 edition = "2021"
 license = "MIT"
 authors = ["pqc-scan contributors"]
 
 [workspace.dependencies]
-anyhow = "1.0.102"
+anyhow = "1.0.103"
 thiserror = "2.0.18"
 clap = { version = "4.5.60", features = ["derive"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-serde_yaml = "0.9.34"
+# Preserve the serde_yaml import/API while using the maintained YAML organization fork.
+serde_yaml = { package = "yaml_serde", version = "=0.10.7" }
 regex = "1.12.3"
 aho-corasick = "1.1.4"
 rayon = "1.11.0"
@@ -39,3 +42,14 @@ tree-sitter-javascript = "0.25.0"
 tree-sitter-python = "0.25.0"
 tree-sitter-rust = "0.24.0"
 tree-sitter-ruby = "0.23.1"
+tree-sitter-typescript = "=0.23.2"
+tree-sitter-php = "=0.25.1"
+tree-sitter-c-sharp = "=0.24.0"
+tree-sitter-c = "=0.24.2"
+tree-sitter-cpp = "=0.23.4"
+
+# Parse-only, pinned local dependency metadata parser; never resolves packages.
+toml = { version = "=0.8.23", default-features = false, features = ["parse"] }
+
+# Local bounded XML parsing; DTD/external entities are not resolved.
+roxmltree = "=0.20.0"

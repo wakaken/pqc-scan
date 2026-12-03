@@ -26,7 +26,7 @@
   severity: high
   risk: quantum-vulnerable
   confidence: 0.64
-  migration_hint: Migrate to hybrid KEM+AEAD cryptographic design.
+  migration_hint: Review the purpose of this RSA reference and whether it is already a classical component of a hybrid design; assess compatible KEM and AEAD choices.
   pattern: "Cipher\\.getInstance\\(\\s*\"RSA"
   scope: code
   description: RSA cipher API usage detected.
@@ -48,10 +48,10 @@
   severity: medium
   risk: quantum-vulnerable
   confidence: 0.54
-  migration_hint: Use EVP_PKEY abstraction to prepare key-type replacement for PQC.
+  migration_hint: Confirm whether this identifier belongs to active key configuration or use. If so, assess key-type replacement and provider support for PQC migration.
   pattern: "EVP_PKEY_(RSA|set1_RSA)"
   scope: code
-  description: EVP_PKEY configured for RSA detected.
+  description: Text matching an RSA-related EVP_PKEY identifier was found. This match does not establish a configured key.
 
 - id: API_GO_CRYPTO_RSA
   kind: regex
@@ -170,7 +170,7 @@
   risk: quantum-vulnerable
   confidence: 0.50
   migration_hint: Plan migration away from classical RSA crates in Rust workloads.
-  pattern: "(?i)pkg:cargo/[^\\s]*(rsa|jsonwebtoken)"
+  pattern: "(?i)(?:^|\\s)pkg:cargo/(?:rsa|jsonwebtoken)(?:@[^\\s/?#]+)?\\z"
   scope: dependency
   description: Rust RSA/JWT dependency detected.
 
@@ -195,3 +195,25 @@
   pattern: "(?i)pkg:gem/[^\\s]*jwt"
   scope: dependency
   description: Ruby JWT dependency detected.
+
+- id: API_RUBY_OPENSSL_CIPHER
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: info
+  risk: quantum-uncertain
+  confidence: 0.55
+  migration_hint: Review the referenced cipher candidates and actual runtime configuration; this is not proof of active encryption or completed migration.
+  pattern: 'OpenSSL::Cipher\.new'
+  scope: ruby
+  description: Ruby OpenSSL cipher construction with bounded same-class candidate references; runtime overrides remain unknown.
+
+- id: API_RUST_OPENSSL_TLS
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: info
+  risk: quantum-uncertain
+  confidence: 0.55
+  migration_hint: Verify effective TLS versions, groups and peer support; construction alone does not establish negotiated algorithms or PQC readiness.
+  pattern: '(?:SslConnector|SslAcceptor|SslContext|SslMethod)::(?:builder|new|mozilla_intermediate|mozilla_modern|tls|tls_client|tls_server)'
+  scope: rust
+  description: Rust OpenSSL TLS construction reference; negotiated algorithms remain unknown.

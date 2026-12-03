@@ -144,10 +144,16 @@ pub struct ScannableFile {
 
 impl ScannableFile {
     pub fn from_bytes(path: PathBuf, bytes: Vec<u8>) -> Self {
-        let text = if is_probably_binary(&bytes) {
+        // PKCS#12 is an opaque container even when hostile or malformed bytes
+        // happen to look like text; never feed key-bag contents to text detectors.
+        let opaque = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("p12") || e.eq_ignore_ascii_case("pfx"));
+        let text = if opaque {
             None
         } else {
-            Some(String::from_utf8_lossy(&bytes).into_owned())
+            crate::text_encoding::decode(&bytes)
         };
 
         Self {
@@ -156,6 +162,14 @@ impl ScannableFile {
             bytes,
             text,
         }
+    }
+
+    /// Map decoded UTF-8 character boundaries to original file byte offsets.
+    /// None means ordinary UTF-8 needs no remapping, or there is no decoded text.
+    pub fn decoded_source_offsets(&self) -> Option<Vec<(usize, usize)>> {
+        self.text
+            .as_deref()
+            .and_then(|text| crate::text_encoding::source_offsets(&self.bytes, text))
     }
 
     pub fn ext(&self) -> Option<&str> {
@@ -225,11 +239,6 @@ pub fn mask_preview(raw: &str) -> String {
     format!("{}***{}", head, tail)
 }
 
-fn is_probably_binary(bytes: &[u8]) -> bool {
-    let sample_len = usize::min(1024, bytes.len());
-    bytes[..sample_len].contains(&0)
-}
-
 fn floor_char_boundary(text: &str, mut idx: usize) -> usize {
     idx = usize::min(idx, text.len());
     while idx > 0 && !text.is_char_boundary(idx) {
@@ -244,4 +253,129 @@ fn ceil_char_boundary(text: &str, mut idx: usize) -> usize {
         idx += 1;
     }
     idx
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn mask_preview_masks_private_key_markers() {
+        assert_eq!(
+            mask_preview("-----BEGIN PRIVATE KEY-----"),
+            "[masked-private-key]"
+        );
+    }
+
+    #[test]
+    fn mask_preview_truncates_long_text() {
+        assert_eq!(
+            mask_preview("abcdefghijklmnopqrstuvwxyz"),
+            "abcdefgh***uvwxyz"
+        );
+    }
+
+    #[test]
+    fn line_col_for_offset_handles_multiline_text() {
+        let text = "alpha\nbeta\ngamma";
+        let offset = text.find("gamma").expect("gamma");
+        assert_eq!(line_col_for_offset(text, offset), (3, 1));
+    }
+
+    #[test]
+    fn snippet_around_clips_and_masks_sensitive_content() {
+        let text = "prefix -----BEGIN PRIVATE KEY----- suffix";
+        let start = text.find("PRIVATE").expect("private");
+        let end = start + "PRIVATE KEY".len();
+        assert_eq!(snippet_around(text, start, end, 10), "[masked-private-key]");
+    }
+
+    #[test]
+    fn scannable_file_detects_binary_and_relative_paths() {
+        let file =
+            ScannableFile::from_bytes(PathBuf::from("/repo/src/app.bin"), vec![0, 159, 146, 150]);
+        assert!(file.text.is_none());
+        assert_eq!(
+            file.as_relative_path(std::path::Path::new("/repo")),
+            "src/app.bin"
+        );
+    }
+}
+
+#[cfg(test)]
+mod opaque_container_tests {
+    use super::*;
+    #[test]
+    fn pkcs12_payloads_are_never_exposed_as_source_text() {
+        for ext in ["p12", "pfx", "P12", "PFX"] {
+            let file = ScannableFile::from_bytes(
+                PathBuf::from(format!("container.{ext}")),
+                b"opaque synthetic container payload without NUL".to_vec(),
+            );
+            assert!(file.text.is_none());
+        }
+    }
+}
+
+#[cfg(test)]
+mod wide_text_repairs {
+    use super::*;
+    #[test]
+    fn utf16_source_is_decoded_with_and_without_bom() {
+        let source = "const key = 'RS256';\n";
+        for bom in [true, false] {
+            for little in [true, false] {
+                let mut bytes = if bom {
+                    if little {
+                        vec![0xff, 0xfe]
+                    } else {
+                        vec![0xfe, 0xff]
+                    }
+                } else {
+                    vec![]
+                };
+                for c in source.encode_utf16() {
+                    bytes.extend(if little {
+                        c.to_le_bytes()
+                    } else {
+                        c.to_be_bytes()
+                    });
+                }
+                let file = ScannableFile::from_bytes("code.js".into(), bytes);
+                assert_eq!(file.text.as_deref(), Some(source));
+            }
+        }
+    }
+    #[test]
+    fn utf32_source_is_decoded_with_and_without_bom() {
+        let source = "const 日 = 'RS256';\n";
+        for bom in [true, false] {
+            for little in [true, false] {
+                let mut bytes = if bom {
+                    if little {
+                        vec![0xff, 0xfe, 0, 0]
+                    } else {
+                        vec![0, 0, 0xfe, 0xff]
+                    }
+                } else {
+                    vec![]
+                };
+                for c in source.chars() {
+                    bytes.extend(if little {
+                        (c as u32).to_le_bytes()
+                    } else {
+                        (c as u32).to_be_bytes()
+                    });
+                }
+                let file = ScannableFile::from_bytes("code.js".into(), bytes);
+                assert_eq!(file.text.as_deref(), Some(source));
+            }
+        }
+    }
+    #[test]
+    fn encrypted_containers_stay_opaque_even_with_unicode_bom() {
+        let f = ScannableFile::from_bytes("opaque.p12".into(), vec![0xff, 0xfe, b'a', 0]);
+        assert!(f.text.is_none());
+    }
 }

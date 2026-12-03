@@ -1,14 +1,96 @@
+mod compact;
+pub mod cyclonedx;
+mod deduplicated;
+pub use cyclonedx::write_cyclonedx_17;
+mod file_tree;
 mod grouping;
 mod html_report;
+mod inspection;
+mod presentation;
+mod probe_report;
+pub use probe_report::write_probe_reports;
+mod japanese;
 mod json_report;
 mod markdown_report;
+mod migration_copy;
+mod migration_html;
+mod migration_view;
+pub use migration_html::{migration_html_bytes, MIGRATION_HTML};
+pub use migration_view::{
+    migration_location, migration_location_label, migration_overview, migration_scope_key,
+};
+/// Identical offline/served report renderer; contains no policy engine.
+pub fn migration_view_script() -> &'static str {
+    include_str!("migration.js")
+}
+pub fn migration_view_styles() -> &'static str {
+    include_str!("migration.css")
+}
+/// Share saved-role terminology with optional local workflow selectors.
+pub fn migration_role_label(role: &str, language: ReportLanguage) -> &str {
+    migration_copy::Labels(language).token(role)
+}
+mod migration_markdown;
+mod migration_report;
+pub use migration_markdown::{migration_markdown_bytes, MIGRATION_MARKDOWN};
+pub use migration_report::{
+    migration_json_bytes, write_migration_assessment_json, write_migration_assessment_reports,
+    write_migration_assessment_reports_with_label_and_progress,
+    write_migration_assessment_reports_with_progress, MigrationReportProgress,
+    MAX_MIGRATION_REPORT_BYTES, MIGRATION_JSON,
+};
 mod sarif_report;
 
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
-use pqc_scan_core::ScanResult;
+use pqc_scan_core::{ScanDocument, ScanResult};
+
+/// Write only the explicitly requested, versioned inspection diagnostics artifact.
+pub fn write_diagnostics(document: &ScanDocument, out_dir: &Path) -> Result<PathBuf> {
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
+    let path = out_dir.join("diagnostics.json");
+    json_report::write_diagnostics(document, &path)?;
+    Ok(path)
+}
+
+/// Write a separately selected local assessment without changing inventory v1.
+pub fn write_assessment_json(
+    report: &pqc_scan_core::policy::AssessmentReport,
+    out_dir: &Path,
+) -> Result<PathBuf> {
+    report.validate()?;
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
+    let path = out_dir.join("scan.assessment.v1.json");
+    pqc_scan_core::safe_output::write(&path, serde_json::to_string_pretty(report)?)?;
+    Ok(path)
+}
+
+/// Write the explicitly captured Cryptographic Inventory and Evidence Report.
+/// Default legacy writer expansion remains unchanged.
+pub fn write_inventory_json(document: &ScanDocument, out_dir: &Path) -> Result<PathBuf> {
+    write_observation_json(document, out_dir, "scan.inventory.v1.json")
+}
+
+/// Compatibility entrypoint retaining the original scan.native.v1.json filename.
+pub fn write_native_json(document: &ScanDocument, out_dir: &Path) -> Result<PathBuf> {
+    write_observation_json(document, out_dir, "scan.native.v1.json")
+}
+
+fn write_observation_json(
+    document: &ScanDocument,
+    out_dir: &Path,
+    filename: &str,
+) -> Result<PathBuf> {
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
+    let native = document.native().ok_or_else(|| {
+        anyhow::anyhow!("native observations were not captured; use scan_repository_native")
+    })?;
+    let path = out_dir.join(filename);
+    json_report::write_native_json(native, &path)?;
+    Ok(path)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReportFormat {
@@ -17,6 +99,13 @@ pub enum ReportFormat {
     Markdown,
     Sarif,
     All,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ReportLanguage {
+    #[default]
+    En,
+    Ja,
 }
 
 impl ReportFormat {
@@ -38,7 +127,46 @@ pub fn write_reports(
     out_dir: &Path,
     format: ReportFormat,
 ) -> Result<Vec<PathBuf>> {
-    std::fs::create_dir_all(out_dir)?;
+    write_reports_with_language(result, out_dir, format, ReportLanguage::En)
+}
+
+/// Localize human-facing reports only; machine outputs retain their stable content.
+pub fn write_reports_with_language(
+    result: &ScanResult,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+) -> Result<Vec<PathBuf>> {
+    write_reports_context(result, out_dir, format, language, None)
+}
+
+/// Render scope-limited human diagnostics and an optional existing assessment.
+/// Machine artifacts and legacy writer entrypoints keep their contracts.
+pub fn write_document_reports(
+    document: &ScanDocument,
+    assessment: Option<&pqc_scan_core::policy::AssessmentReport>,
+    diagnostics: bool,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+) -> Result<Vec<PathBuf>> {
+    let context = inspection::HumanContext {
+        document,
+        assessment,
+        diagnostics,
+    };
+    context.validate()?;
+    write_reports_context(document.legacy(), out_dir, format, language, Some(&context))
+}
+
+fn write_reports_context(
+    result: &ScanResult,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+    context: Option<&inspection::HumanContext<'_>>,
+) -> Result<Vec<PathBuf>> {
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
     let mut sanitized = result.clone();
     sanitize_scan_result(&mut sanitized);
 
@@ -52,12 +180,30 @@ pub fn write_reports(
             }
             ReportFormat::Html => {
                 let path = out_dir.join("report.html");
-                html_report::write_html_report(&sanitized, &path)?;
+                if let Some(context) = context {
+                    compact::html_report_with_context(&sanitized, &path, language, Some(context))?;
+                } else if language == ReportLanguage::Ja {
+                    japanese::write_html(&sanitized, &path)?;
+                } else {
+                    html_report::write_html_report(&sanitized, &path)?;
+                }
+                outputs.push(out_dir.join("report.rules.html"));
                 path
             }
             ReportFormat::Markdown => {
                 let path = out_dir.join("report.md");
-                markdown_report::write_markdown_report(&sanitized, &path)?;
+                if let Some(context) = context {
+                    compact::markdown_report_with_context(
+                        &sanitized,
+                        &path,
+                        language,
+                        Some(context),
+                    )?;
+                } else if language == ReportLanguage::Ja {
+                    japanese::write_markdown(&sanitized, &path)?;
+                } else {
+                    markdown_report::write_markdown_report(&sanitized, &path)?;
+                }
                 path
             }
             ReportFormat::Sarif => {
@@ -82,48 +228,7 @@ pub fn write_reports(
 }
 
 fn sanitize_scan_result(result: &mut ScanResult) {
-    for finding in &mut result.findings {
-        finding.evidence.r#match = sanitize_text_fragment(&finding.evidence.r#match);
-        finding.evidence.snippet_preview =
-            sanitize_text_fragment(&finding.evidence.snippet_preview);
-
-        if let Some(snippet) = finding.source_snippet.as_mut() {
-            for line in &mut snippet.lines {
-                line.text = sanitize_text_fragment(&line.text);
-            }
-        }
-    }
-}
-
-fn sanitize_text_fragment(input: &str) -> String {
-    if looks_like_private_key_text(input) {
-        return "[masked-private-key-material]".to_string();
-    }
-    if looks_like_base64_secret(input) {
-        return "[masked-sensitive-content]".to_string();
-    }
-    input.to_string()
-}
-
-fn looks_like_private_key_text(text: &str) -> bool {
-    let upper = text.to_ascii_uppercase();
-    upper.contains("PRIVATE KEY")
-}
-
-fn looks_like_base64_secret(text: &str) -> bool {
-    let trimmed = text.trim();
-    if trimmed.len() < 64 || trimmed.chars().any(char::is_whitespace) {
-        return false;
-    }
-
-    if !trimmed
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '/' | '=' | '-' | '_'))
-    {
-        return false;
-    }
-
-    trimmed.starts_with("MII") || trimmed.ends_with('=')
+    pqc_scan_core::privacy::sanitize_scan_result(result);
 }
 
 #[cfg(test)]
@@ -131,8 +236,8 @@ mod tests {
     use super::*;
     use chrono::Utc;
     use pqc_scan_core::{
-        CbomEntry, Evidence, Finding, Location, ScanResult, ScanSummary, SourceSnippet,
-        SourceSnippetLine,
+        CbomEntry, DependencySbomEntry, Evidence, Finding, Location, ScanResult, ScanSummary,
+        SourceSnippet, SourceSnippetLine,
     };
     use pqc_scan_rules::{Risk, Severity};
     use serde_json::Value;
@@ -197,7 +302,14 @@ mod tests {
                 quantum_risk: Risk::QuantumVulnerable,
                 migration_hint: "remove rsa".to_string(),
             }],
-            dependency_sbom: Vec::new(),
+            dependency_sbom: vec![DependencySbomEntry {
+                name: "openssl".to_string(),
+                version: "1.1.1".to_string(),
+                ecosystem: "system".to_string(),
+                source_file: "Dockerfile".to_string(),
+                source_type: "manifest".to_string(),
+                purl: "pkg:generic/openssl@1.1.1".to_string(),
+            }],
             summary: ScanSummary {
                 total_findings: 1,
                 by_severity: BTreeMap::from([("high".to_string(), 1)]),
@@ -222,6 +334,36 @@ mod tests {
         assert!(!json_report.contains(LONG_BASE64_SECRET));
         assert!(!html_report.contains(LONG_BASE64_SECRET));
         assert!(json_report.contains("[masked-private-key-material]"));
+    }
+
+    #[test]
+    fn write_reports_preserves_json_inventory_contracts() {
+        let out_dir = temp_dir("report-json-contract");
+        let result = sample_result();
+        write_reports(&result, &out_dir, ReportFormat::Json).expect("write json reports");
+
+        let json_report =
+            fs::read_to_string(out_dir.join("report.json")).expect("read report.json");
+        let cbom = fs::read_to_string(out_dir.join("cbom.json")).expect("read cbom.json");
+        let dependency_sbom = fs::read_to_string(out_dir.join("dependency-sbom.json"))
+            .expect("read dependency-sbom.json");
+
+        let json_value: Value = serde_json::from_str(&json_report).expect("parse report.json");
+        let cbom_value: Value = serde_json::from_str(&cbom).expect("parse cbom.json");
+        let dependency_value: Value =
+            serde_json::from_str(&dependency_sbom).expect("parse dependency-sbom.json");
+
+        assert_eq!(
+            json_value["findings"][0]["evidence"]["match"],
+            "[masked-private-key-material]"
+        );
+        assert_eq!(
+            json_value["findings"][0]["evidence"]["snippet_preview"],
+            "[masked-sensitive-content]"
+        );
+        assert_eq!(cbom_value[0]["algorithm"], "TLS_RSA");
+        assert_eq!(dependency_value[0]["source_file"], "Dockerfile");
+        assert!(dependency_value[0].get("sourceFile").is_none());
     }
 
     #[test]

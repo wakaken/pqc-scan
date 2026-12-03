@@ -2,6 +2,10 @@
 
 This list focuses on OSS products/applications (not crypto libraries), so findings are closer to real migration work.
 
+The separate [cryptography corpus results](quality/oss-corpus/README.md)
+cover 27 primary cryptographic projects and eight comparison projects.
+Finding counts are not accuracy measurements.
+
 ## Verified targets (scanned with this repository's pqc-scan)
 
 | Alias | Repository | Primary language(s) | Why useful for PQC migration test | Example findings (current run) |

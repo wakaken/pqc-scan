@@ -1,354 +1,12 @@
-use std::fmt::Write;
+use anyhow::Result;
+use pqc_scan_core::ScanResult;
 use std::path::Path;
 
-use anyhow::{Context, Result};
-
-use crate::grouping::{group_findings, summarize_lines, GroupedFinding};
-use pqc_scan_core::Finding;
-use pqc_scan_core::ScanResult;
-
 pub fn write_html_report(result: &ScanResult, path: &Path) -> Result<()> {
-    let mut out = String::new();
-    let groups = group_findings(&result.findings);
-
-    writeln!(&mut out, "<!doctype html>")?;
-    writeln!(&mut out, "<html lang=\"en\">")?;
-    writeln!(&mut out, "<head>")?;
-    writeln!(&mut out, "  <meta charset=\"utf-8\" />")?;
-    writeln!(
-        &mut out,
-        "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />"
-    )?;
-    writeln!(&mut out, "  <title>PQC Migration Scan Report</title>")?;
-    writeln!(&mut out, "  <style>{}</style>", css())?;
-    writeln!(&mut out, "</head>")?;
-    writeln!(&mut out, "<body>")?;
-
-    writeln!(&mut out, "<main class=\"container\">")?;
-    writeln!(&mut out, "  <header class=\"top\">")?;
-    writeln!(&mut out, "    <h1>PQC Migration Scan Report</h1>")?;
-    writeln!(
-        &mut out,
-        "    <p class=\"meta\">Generated at {}</p>",
-        escape_html(&result.generated_at.to_string())
-    )?;
-    writeln!(&mut out, "  </header>")?;
-
-    writeln!(&mut out, "  <section class=\"summary\">")?;
-    write_metric(
-        &mut out,
-        "Total Findings",
-        &result.summary.total_findings.to_string(),
-    )?;
-    write_metric(&mut out, "Grouped Findings", &groups.len().to_string())?;
-    write_metric(
-        &mut out,
-        "Scanned Files",
-        &result.summary.scanned_files.to_string(),
-    )?;
-    write_metric(
-        &mut out,
-        "Skipped Files",
-        &result.summary.skipped_files.to_string(),
-    )?;
-    write_metric(
-        &mut out,
-        "Dependency SBOM",
-        &result.dependency_sbom.len().to_string(),
-    )?;
-    writeln!(&mut out, "  </section>")?;
-
-    writeln!(&mut out, "  <section>")?;
-    writeln!(&mut out, "    <h2>Findings (Grouped by Rule)</h2>")?;
-
-    for group in &groups {
-        write_finding_group(&mut out, group)?;
-    }
-
-    writeln!(&mut out, "  </section>")?;
-    writeln!(&mut out, "</main>")?;
-    writeln!(&mut out, "<script>{}</script>", js())?;
-    writeln!(&mut out, "</body>")?;
-    writeln!(&mut out, "</html>")?;
-
-    std::fs::write(path, out).with_context(|| format!("failed to write {}", path.display()))?;
-    Ok(())
+    crate::compact::html_report(result, path, crate::ReportLanguage::En)
 }
 
-fn write_metric(out: &mut String, label: &str, value: &str) -> Result<()> {
-    writeln!(out, "    <div class=\"metric\">")?;
-    writeln!(
-        out,
-        "      <div class=\"metric-label\">{}</div>",
-        escape_html(label)
-    )?;
-    writeln!(
-        out,
-        "      <div class=\"metric-value\">{}</div>",
-        escape_html(value)
-    )?;
-    writeln!(out, "    </div>")?;
-    Ok(())
-}
-
-fn write_finding_group(out: &mut String, group: &GroupedFinding<'_>) -> Result<()> {
-    if group.files.is_empty() {
-        return Ok(());
-    }
-
-    writeln!(out, "    <article class=\"finding\">")?;
-    writeln!(
-        out,
-        "      <h3>{} <span class=\"sev {}\">{}</span> <span class=\"count\">{} hits</span></h3>",
-        escape_html(group.rule_id),
-        escape_html(&group.severity),
-        escape_html(&group.severity),
-        group.total_hits
-    )?;
-    writeln!(
-        out,
-        "      <p class=\"desc\">{}</p>",
-        escape_html(group.description)
-    )?;
-    writeln!(out, "      <ul class=\"kv\">")?;
-    writeln!(
-        out,
-        "        <li><b>Category:</b> {}</li>",
-        escape_html(group.category)
-    )?;
-    writeln!(
-        out,
-        "        <li><b>Risk:</b> {}</li>",
-        escape_html(&group.risk)
-    )?;
-    writeln!(
-        out,
-        "        <li><b>Affected files:</b> {}</li>",
-        group.files.len()
-    )?;
-    writeln!(
-        out,
-        "        <li><b>Migration hint:</b> {}</li>",
-        escape_html(group.migration_hint)
-    )?;
-    writeln!(out, "      </ul>")?;
-
-    write_sample_evidence(out, &group.sample_evidence)?;
-    write_occurrence_table(out, group)?;
-
-    if !group.recommended_actions.is_empty() {
-        writeln!(out, "      <div class=\"actions\">")?;
-        writeln!(out, "        <h4>Recommended Actions</h4>")?;
-        for action in &group.recommended_actions {
-            writeln!(out, "        <div class=\"action\">")?;
-            writeln!(
-                out,
-                "          <div class=\"action-title\">{} <span class=\"badge\">{}</span></div>",
-                escape_html(&action.title),
-                escape_html(&action.priority)
-            )?;
-            writeln!(out, "          <p>{}</p>", escape_html(&action.rationale))?;
-
-            if !action.steps.is_empty() {
-                writeln!(out, "          <ol>")?;
-                for step in &action.steps {
-                    writeln!(out, "            <li>{}</li>", escape_html(step))?;
-                }
-                writeln!(out, "          </ol>")?;
-            }
-
-            if !action.references.is_empty() {
-                writeln!(out, "          <ul class=\"refs\">")?;
-                for reference in &action.references {
-                    let safe = escape_html(reference);
-                    writeln!(
-                        out,
-                        "            <li><a href=\"{0}\" target=\"_blank\" rel=\"noopener noreferrer\">{0}</a></li>",
-                        safe
-                    )?;
-                }
-                writeln!(out, "          </ul>")?;
-            }
-
-            if !action.code_examples.is_empty() {
-                for example in &action.code_examples {
-                    writeln!(
-                        out,
-                        "          <div class=\"code-example\"><div class=\"code-label\">Before ({})</div><pre><code>{}</code></pre></div>",
-                        escape_html(&example.language),
-                        escape_html(&example.before)
-                    )?;
-                    writeln!(
-                        out,
-                        "          <div class=\"code-example\"><div class=\"code-label\">After ({})</div><pre><code>{}</code></pre></div>",
-                        escape_html(&example.language),
-                        escape_html(&example.after)
-                    )?;
-                }
-            }
-
-            writeln!(out, "        </div>")?;
-        }
-        writeln!(out, "      </div>")?;
-    }
-
-    writeln!(out, "    </article>")?;
-    Ok(())
-}
-
-fn write_sample_evidence(out: &mut String, examples: &[&str]) -> Result<()> {
-    if examples.is_empty() {
-        return Ok(());
-    }
-    writeln!(out, "      <div class=\"evidence-list\">")?;
-    writeln!(
-        out,
-        "        <div class=\"snippet-title\">Sample evidence</div>"
-    )?;
-    writeln!(out, "        <ul class=\"kv\">")?;
-    for evidence in examples.iter().take(3) {
-        writeln!(
-            out,
-            "          <li><code>{}</code></li>",
-            escape_html(evidence)
-        )?;
-    }
-    writeln!(out, "        </ul>")?;
-    writeln!(out, "      </div>")?;
-    Ok(())
-}
-
-fn write_occurrence_table(out: &mut String, group: &GroupedFinding<'_>) -> Result<()> {
-    writeln!(out, "      <div class=\"occurrence-wrap\">")?;
-    writeln!(
-        out,
-        "        <div class=\"snippet-title\">Occurrences</div>"
-    )?;
-    writeln!(out, "        <div class=\"occurrence-scroll\">")?;
-    writeln!(out, "        <table class=\"occ-table\">")?;
-    writeln!(
-        out,
-        "          <thead><tr><th>File</th><th>Hits</th><th>Lines</th><th>Sample Evidence</th></tr></thead>"
-    )?;
-    writeln!(out, "          <tbody>")?;
-    for (idx, file) in group.files.iter().enumerate() {
-        let panel_id = format!("occ-{}-{}", dom_id(group.rule_id), idx);
-        let file_cell = if file.sample_findings.is_empty() {
-            format!("<code>{}</code>", escape_html(file.file))
-        } else {
-            format!(
-                "<button class=\"file-toggle\" type=\"button\" data-target=\"{}\"><code>{}</code></button>",
-                panel_id,
-                escape_html(file.file)
-            )
-        };
-        let sample = file
-            .sample_evidence
-            .first()
-            .map(|v| escape_html(v))
-            .unwrap_or_else(|| "-".to_string());
-        writeln!(
-            out,
-            "            <tr><td>{}</td><td>{}</td><td>{}</td><td><code>{}</code></td></tr>",
-            file_cell,
-            file.hits,
-            escape_html(&summarize_lines(&file.lines, 16)),
-            sample
-        )?;
-
-        if !file.sample_findings.is_empty() {
-            writeln!(
-                out,
-                "            <tr id=\"{}\" class=\"occ-snippet-row hidden\"><td colspan=\"4\"><div class=\"occ-snippet-inline\">",
-                escape_html(&panel_id)
-            )?;
-            writeln!(
-                out,
-                "              <div class=\"snippet-title\">Source snippets: {}</div>",
-                escape_html(file.file)
-            )?;
-            for finding in file.sample_findings.iter().take(3) {
-                write_snippet(out, finding)?;
-            }
-            writeln!(out, "            </div></td></tr>")?;
-        }
-    }
-    writeln!(out, "          </tbody>")?;
-    writeln!(out, "        </table>")?;
-    writeln!(out, "        </div>")?;
-    writeln!(out, "      </div>")?;
-    Ok(())
-}
-
-fn write_snippet(out: &mut String, finding: &Finding) -> Result<()> {
-    if let Some(snippet) = &finding.source_snippet {
-        writeln!(out, "      <div class=\"snippet-wrap\">")?;
-        writeln!(
-            out,
-            "        <div class=\"snippet-title\">Source snippet (line {}:{})</div>",
-            finding.location.line, finding.location.column
-        )?;
-        writeln!(out, "        <div class=\"code-lines\">")?;
-        for line in &snippet.lines {
-            let class = if line.highlighted { "line hl" } else { "line" };
-            writeln!(
-                out,
-                "          <span class=\"{}\"><span class=\"ln\">{}</span><span class=\"tx\">{}</span></span>",
-                class,
-                line.line,
-                escape_html(&line.text)
-            )?;
-        }
-        writeln!(out, "        </div>")?;
-        writeln!(out, "      </div>")?;
-    }
-    Ok(())
-}
-
-fn escape_html(input: &str) -> String {
-    input
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#39;")
-}
-
-fn dom_id(input: &str) -> String {
-    let mut out = String::new();
-    for ch in input.chars() {
-        if ch.is_ascii_alphanumeric() {
-            out.push(ch.to_ascii_lowercase());
-        } else {
-            out.push('-');
-        }
-    }
-    while out.contains("--") {
-        out = out.replace("--", "-");
-    }
-    let trimmed = out.trim_matches('-');
-    if trimmed.is_empty() {
-        "group".to_string()
-    } else {
-        trimmed.to_string()
-    }
-}
-
-fn js() -> &'static str {
-    r#"
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('.file-toggle');
-  if (!button) return;
-  const id = button.getAttribute('data-target');
-  if (!id) return;
-  const panel = document.getElementById(id);
-  if (!panel) return;
-  panel.classList.toggle('hidden');
-});
-"#
-}
-
-fn css() -> &'static str {
+pub(crate) fn css() -> &'static str {
     r#"
 :root {
   --bg: #f5f7fb;
@@ -628,4 +286,182 @@ pre code {
   }
 }
 "#
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::{TimeZone, Utc};
+    use pqc_scan_core::{
+        CbomEntry, CodeExample, Evidence, Finding, Location, RecommendedAction, ScanResult,
+        ScanSummary, SourceSnippet, SourceSnippetLine,
+    };
+    use pqc_scan_rules::{Risk, Severity};
+    use std::collections::BTreeMap;
+    use std::fs;
+    use std::path::PathBuf;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_file(prefix: &str, extension: &str) -> PathBuf {
+        let mut path = std::env::temp_dir();
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock drift")
+            .as_nanos();
+        path.push(format!(
+            "pqc-scan-{prefix}-{}-{nanos}.{extension}",
+            std::process::id()
+        ));
+        path
+    }
+
+    fn sample_result() -> ScanResult {
+        let action = RecommendedAction {
+            action_id: "tls-migrate-1".to_string(),
+            title: "Adopt <ML-KEM> & rotate".to_string(),
+            priority: "p1".to_string(),
+            rationale: "Replace \"RSA\" <soon> & avoid fallback".to_string(),
+            steps: vec![
+                "Set policy <strict>".to_string(),
+                "Roll keys & certs".to_string(),
+            ],
+            references: vec!["https://example.com/guide?mode=html&v=1".to_string()],
+            code_examples: vec![CodeExample {
+                language: "rust".to_string(),
+                before: "let alg = \"rsa<legacy>\";".to_string(),
+                after: "let alg = \"ml-kem\" && ready;".to_string(),
+            }],
+        };
+
+        let finding = |id: &str, file: &str, line: usize, evidence: &str, snippet: &str| Finding {
+            finding_id: id.to_string(),
+            rule_id: "TLS_RSA_DEPRECATED".to_string(),
+            category: "TLS".to_string(),
+            risk: Risk::QuantumVulnerable,
+            severity: Severity::High,
+            confidence: 0.91,
+            description: "TLS <RSA> & fallback".to_string(),
+            migration_hint: "Switch to <ML-KEM> & rotate".to_string(),
+            location: Location {
+                file: file.to_string(),
+                line,
+                column: 7,
+            },
+            evidence: Evidence {
+                r#type: "regex_match".to_string(),
+                r#match: evidence.to_string(),
+                snippet_preview: snippet.to_string(),
+                metadata: BTreeMap::new(),
+            },
+            recommended_actions: vec![action.clone()],
+            source_snippet: Some(SourceSnippet {
+                lines: vec![SourceSnippetLine {
+                    line,
+                    text: snippet.to_string(),
+                    highlighted: true,
+                }],
+            }),
+        };
+
+        ScanResult {
+            generated_at: Utc
+                .with_ymd_and_hms(2025, 1, 2, 3, 4, 5)
+                .single()
+                .expect("valid timestamp"),
+            findings: vec![
+                finding(
+                    "f1",
+                    "service<prod>.yaml",
+                    12,
+                    "[masked-private-key-material] <sensitive>",
+                    "cipher <rsa> & fallback",
+                ),
+                finding(
+                    "f2",
+                    "gateway&edge.yaml",
+                    40,
+                    "[masked-sensitive-content] & sample",
+                    "allow <legacy> & log",
+                ),
+            ],
+            cbom: vec![CbomEntry {
+                component: "service<prod>.yaml".to_string(),
+                algorithm: "TLS_RSA".to_string(),
+                usage_type: "TLS".to_string(),
+                location: "service<prod>.yaml:12".to_string(),
+                quantum_risk: Risk::QuantumVulnerable,
+                migration_hint: "Switch to <ML-KEM> & rotate".to_string(),
+            }],
+            dependency_sbom: Vec::new(),
+            summary: ScanSummary {
+                total_findings: 2,
+                by_severity: BTreeMap::from([("high".to_string(), 2)]),
+                by_risk: BTreeMap::from([("quantum-vulnerable".to_string(), 2)]),
+                scanned_files: 2,
+                skipped_files: 0,
+            },
+        }
+    }
+
+    #[test]
+    fn html_report_escapes_grouped_findings_and_renders_actions() {
+        let path = temp_file("html-report-contract", "html");
+        let result = sample_result();
+
+        write_html_report(&result, &path).expect("write html report");
+
+        let rendered = fs::read_to_string(&path).expect("read html report");
+
+        assert!(rendered.contains("TLS_RSA_DEPRECATED"));
+        assert!(rendered.contains("<span class=\"count\">2 hits</span>"));
+        assert!(rendered.contains("TLS &lt;RSA&gt; &amp; fallback"));
+        assert!(rendered.contains("service&lt;prod&gt;.yaml"));
+        assert!(rendered.contains("gateway&amp;edge.yaml"));
+        assert!(rendered.contains("[masked-private-key-material] &lt;sensitive&gt;"));
+        assert!(rendered.contains("[masked-sensitive-content] &amp; sample"));
+        assert!(rendered.contains("Recommended Actions"));
+        assert!(rendered.contains("Adopt &lt;ML-KEM&gt; &amp; rotate"));
+        assert!(rendered.contains("Replace &quot;RSA&quot; &lt;soon&gt; &amp; avoid fallback"));
+        assert!(rendered.contains("https://example.com/guide?mode=html&amp;v=1"));
+        assert!(rendered.contains("cipher &lt;rsa&gt; &amp; fallback"));
+        assert!(rendered.contains("allow &lt;legacy&gt; &amp; log"));
+
+        let _ = fs::remove_file(path);
+    }
+    #[test]
+    fn concise_header_keeps_all_certificate_facts_and_unknown_locations() {
+        let mut result = sample_result();
+        let mut attribute = result.findings[0].clone();
+        attribute.finding_id = "attribute".into();
+        attribute.rule_id = "CERT_SHA1_SIGNATURE".into();
+        let mut unknown_line = attribute.clone();
+        unknown_line.finding_id = "unknown-line".into();
+        unknown_line.location.line = 0;
+        let mut unknown_column = attribute.clone();
+        unknown_column.finding_id = "unknown-column".into();
+        unknown_column.location.column = 0;
+        let mut info = attribute.clone();
+        info.finding_id = "info".into();
+        info.severity = Severity::Info;
+        info.risk = Risk::QuantumSafe;
+        info.location.line = 99;
+        result
+            .findings
+            .extend([attribute, unknown_line, unknown_column, info]);
+        let path = temp_file("position-summary", "html");
+        write_html_report(&result, &path).unwrap();
+        let html = fs::read_to_string(&path).unwrap();
+        assert!(!html.contains("data-candidate-locations="));
+        assert!(!html.contains("Candidate findings with unknown positions"));
+        assert_eq!(
+            html.split("<template")
+                .next()
+                .unwrap()
+                .matches("data-finding-id=")
+                .count(),
+            6
+        );
+        assert!(html.contains("CERT_SHA1_SIGNATURE"));
+        fs::remove_file(path).unwrap();
+    }
 }

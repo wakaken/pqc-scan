@@ -1,251 +1,344 @@
-# pqc-scan - Post Quantum Cryptography Scan Tool
+<!-- README hero -->
+<p align="center">
+  <img src="docs/images/pqc-scan-banner.webp" alt="pqc-scan / Post-Quantum Cryptography Migration Scanner" width="100%">
+</p>
 
-Japanese version: [README.ja.md](README.ja.md)
+<p align="center">
+  <a href="https://github.com/wakaken/pqc-scan/actions/workflows/pqc-scan.yml"><img alt="CI" src="https://github.com/wakaken/pqc-scan/actions/workflows/pqc-scan.yml/badge.svg?branch=develop"></a>
+  <a href="https://github.com/wakaken/pqc-scan/releases"><img alt="Release" src="https://img.shields.io/github/v/release/wakaken/pqc-scan?display_name=tag"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Rust" src="https://img.shields.io/badge/built%20with-Rust-CE422B?logo=rust&logoColor=white">
+</p>
 
-`pqc-scan` is a Rust CLI that helps teams prepare for post-quantum cryptography (PQC) migration.
-It scans repositories for cryptographic usage patterns, identifies quantum-relevant risk signals, and generates actionable migration reports for engineering and security teams.
+<p align="center"><strong>Discover cryptographic references. Investigate migration risks. Prepare for the post-quantum era.</strong></p>
 
-## Why This Tool
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#report-preview">Report preview</a> ·
+  <a href="docs/user/COVERAGE.md">Coverage & limits</a> ·
+  <a href="README.ja.md">日本語</a>
+</p>
 
-Many organizations already use SBOMs for software supply-chain visibility, but PQC migration also requires visibility into **cryptographic usage in code and configuration**.
-`pqc-scan` provides that visibility with practical outputs for triage, planning, and CI automation.
+| Discover | Investigate | Report |
+| :--- | :--- | :--- |
+| Identify supported cryptographic references in local source, config, certificates, and manifests. | Review locations, migration guidance, and inspection completeness. | Read results in HTML/Markdown and share JSON/SARIF with other tools. |
 
-## Quick Start
+<!-- /README hero -->
 
-Scan your product repository (recommended real-world usage):
+# pqc-scan
 
-```bash
-pqc-scan scan /path/to/your-product --format all --out-dir /path/to/your-product/pqc-report --rules-dir /path/to/pqc-scan/rules
-```
+[日本語](README.ja.md)
 
-Generated files:
+`pqc-scan` is a Rust command-line tool for investigating migration to post-quantum cryptography (PQC).
+It reads local project files, finds references to cryptographic algorithms and libraries, and reports the locations and suggested follow-up work.
+Use it to decide what to investigate before changing JWT, TLS, PKI, SSH or other cryptographic components.
 
-- `/path/to/your-product/pqc-report/report.json`
-- `/path/to/your-product/pqc-report/report.html`
-- `/path/to/your-product/pqc-report/report.md`
-- `/path/to/your-product/pqc-report/report.sarif`
-- `/path/to/your-product/pqc-report/cbom.json`
-- `/path/to/your-product/pqc-report/dependency-sbom.json`
+`pqc-scan` is local-first: scanning and report generation run entirely in your local environment. During these operations, it does not connect to external services over the internet. It does not automatically connect to external AI services or LLMs, and it does not send the scanned source code to external services.
 
-## Installation
+## Contents
 
-### Option A: Install as `pqc-scan` command (recommended)
+- [What can I scan?](#targets)
+- [What does it do?](#features)
+- [Run your first scan](#quick-start)
+- [Scan in your browser](#web-scan)
+- [Report preview](#report-preview)
+- [Read the results](#results)
+- [Use migration review](#migration-review)
+- [Inspect TLS/SSH endpoints](#endpoint-probing)
+- [User guides](#guides)
+- [Limits and privacy](#limits)
+- [License](#license)
+
+<a id="targets"></a>
+
+## What can I scan?
+
+Point the scanner at a local repository. It inspects the following artifacts within its supported patterns and formats:
+
+| Artifact | Languages or file examples | What the scanner looks for |
+|---|---|---|
+| Source code | Java, Go, JavaScript, TypeScript/TSX, Python, Rust, Ruby, PHP, C#, C, C++ | Cryptographic APIs, algorithm names and related usage patterns |
+| Middleware configuration files | Kubernetes/Ingress, nginx, Apache httpd, Envoy, Istio, HAProxy, Traefik | TLS/cipher/group settings and other cryptographic configuration signals |
+| Certificate files | `.pem`, `.crt`, `.cer`, `.der` | Signature and subject-key algorithms, supported key sizes/curves, validity periods and public fingerprints |
+| Private-key headers | RSA, generic PKCS#8 and OpenSSH private-key headers | The presence of supported headers; no decryption or private-key validation |
+| Dependency manifests and locks | `Cargo.toml`, `Cargo.lock`, `package.json`, npm/pnpm locks, Python/Ruby/Java/Go files, Composer, NuGet/MSBuild, vcpkg, Conan and literal CMake references | Relevant libraries, declared version constraints and supported resolution records |
+| SBOM files | CycloneDX JSON and SPDX JSON | SBOMs used for the scanned project, describing its dependency components and packages |
+
+File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCANNING.md#file-size-limit).
+
+<a id="features"></a>
+
+## What does it do?
+
+- Locates cryptographic references and attaches severity, risk labels and source context.
+- Provides checks for migration to post-quantum cryptography (PQC), tailored to the language and runtime.
+- Writes HTML/Markdown for investigation and JSON/SARIF for integration with other tools.
+- Lists cryptographic scan results and software dependencies separately.
+- Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
+
+v0.5.0 includes 139 built-in rules. See the [v0.5.0 release notes](docs/releases/v0.5.0.md)
+for changes. Use the scanner and rules from the same version.
+
+Reports retain ordinary arguments and surrounding code while masking recognized
+secret values. See [source excerpts](docs/user/REPORTS.md#source-excerpts).
+
+A reference to a PQC algorithm is useful evidence, but it does not establish that the application uses it successfully. The [report guide](docs/user/REPORTS.md#pqc-findings) explains these findings with examples.
+
+<a id="quick-start"></a>
+
+## Run your first scan
+
+Choose one of three ways to run the tool.
+
+| Method | Requirements and instructions |
+|---|---|
+| Install from source | Requires Rust. Follow the installation and scan steps below |
+| Use a macOS Apple Silicon binary | No Rust installation is required. Follow the [installation guide](docs/user/DISTRIBUTION.md) to download and extract a published archive |
+| Run from source without installing | Requires Rust. Use `cargo run` to build and run instead of `cargo install`. See the [instructions](docs/user/SCANNING.md#from-source) |
+
+The following steps cover **installing from source and running a scan**.
+
+### 1. Install
+
+Obtain this repository and install with the following commands:
 
 ```bash
 cd /path/to/pqc-scan
-cargo install --path crates/pqc_scan_cli
+cargo install --locked --path crates/pqc_scan_cli
 ```
 
-Then run from your product repository:
+Keep this checkout's `rules` directory after installation; the scan needs it.
+Check the installation with `pqc-scan --help` or `pqc-scan --version`.
+If the command is not found, check that `~/.cargo/bin` is in `PATH`.
+
+### 2. Scan
+
+Use the `pqc-scan` command installed above. Replace these paths for your environment:
+
+- `/path/to/your-product`: the project folder to inspect
+- `/path/to/pqc-scan/rules`: the absolute path to the rules directory you retained
+- `/path/to/reports/product-scan`: a new report directory outside the scanned project
 
 ```bash
-pqc-scan scan . --format all --out-dir ./pqc-report --rules-dir /path/to/pqc-scan/rules
+pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
 ```
 
-If `pqc-scan: command not found` appears after installation, ensure `~/.cargo/bin` is in your `PATH`.
+Add `--lang ja` to produce Japanese HTML and Markdown.
 
-### Option B: Run without installing (source checkout)
+### 3. Open the report
 
-If you do not want to install yet, you can run directly from source:
+Open `report.html` from the output directory in your browser to review the results.
+Keep `report.rules.html` alongside it when moving the HTML report elsewhere.
+Use `report.md` to read or share a text version.
+
+See the [scanning guide](docs/user/SCANNING.md) for output formats, input selection
+and output paths, and the [report guide](docs/user/REPORTS.md) for interpretation.
+To select folders and scan in your browser, continue with the next section.
+
+<a id="web-scan"></a>
+
+## Scan in your browser
+
+After installing from source, start the local server with the command below. For a binary archive, see the [installation guide](docs/user/DISTRIBUTION.md#use-the-browser-interface).
 
 ```bash
-cargo run --manifest-path /path/to/pqc-scan/crates/pqc_scan_cli/Cargo.toml --bin pqc-scan -- scan /path/to/your-product --format all --out-dir /path/to/your-product/pqc-report --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 ```
 
-## Core Capabilities
+1. The default browser opens the start page. If it does not, copy the complete `http://127.0.0.1:8787/<session>/` URL printed in the terminal into your browser.
+2. Select one or more folders within `--root` using the rows or checkboxes, then choose **Scan selected folders**. Double-click to open a folder; use Back/Forward or the path above the list to navigate. You cannot move outside the root, and symbolic links are not shown.
+3. Folders are scanned in selection order, and each keeps its own results. For multiple folders, use each folder's result to open its scan report or continue to migration review when available. Browser Back lets you scan another folder.
+4. Stop the server with **Ctrl+C** in the terminal where you started it. Reports remain in the printed `pqc-scan-web-*` directory. Keep `report.html` and `report.rules.html` together for offline reading.
 
-- Hybrid detection pipeline: `tree-sitter` + `regex`
-- Rule-driven findings with severity, confidence, and quantum risk tags
-- Migration guidance per finding (runtime/language-aware recommended actions)
-- Rule and severity reference: [docs/rules-reference.md](docs/rules-reference.md)
-- Source snippet extraction with highlighted matched line (HTML + JSON)
-- CBOM export (`cbom.json`)
-- Dependency inventory export (`dependency-sbom.json`)
-- CI/CD-friendly outputs including SARIF for GitHub Code Scanning
+The server listens only on `127.0.0.1` and runs the same static scan as the CLI.
+Scanning stays on the machine running the server, without sending source code or
+reports to external services. See [local web scanning](docs/user/SCANNING.md#local-web-scanning)
+for constraints and options.
 
-## CBOM vs SBOM
+<a id="report-preview"></a>
 
-| Artifact | Purpose | Main Question |
-|---|---|---|
-| `dependency-sbom.json` | Software dependency inventory | "What packages/libraries are present?" |
-| `cbom.json` | Cryptographic usage inventory | "What algorithms and crypto usages are present, and what is their quantum risk?" |
+## Report preview
 
-In practice:
+The scan HTML report includes a severity summary, rule groups, search/filters, and a file tree with finding counts. Expand findings for locations, source evidence and recommended checks; follow the rule guide for explanations. Language (English/Japanese), light/dark theme and browser-local time display work offline.
 
-- Use SBOM data to track component and package exposure.
-- Use CBOM data to prioritize cryptographic migration work (JWT/TLS/PKI/SSH/etc.).
-- Use both together for end-to-end PQC migration planning.
+![Light HTML report with inspection status, file tree and grouped findings](docs/images/v0.4/scan-light-en.jpg)
 
-## Detection Coverage
+<details>
+<summary>Dark theme</summary>
 
-### Detector Modules
+![Dark HTML report](docs/images/v0.4/scan-dark-en.jpg)
 
-- `tree_sitter_detector`
-- `regex_detector`
-- `dependency_detector`
-- `certificate_detector`
-- `key_detector`
+</details>
 
-### Tree-sitter Language Support
+The screenshots above show a scan of [Keycloak](https://github.com/keycloak/keycloak).
 
-- Java
-- Go
-- JavaScript
-- TypeScript
-- Python
-- Rust
-- Ruby
+<a id="results"></a>
 
-### Dependency and Manifest Support
+## Read the results
 
-- `Cargo.toml`, `Cargo.lock`
-- `Gemfile`, `Gemfile.lock`, `gems.rb`, `gems.locked`, `*.gemspec`
-- `pom.xml`, `build.gradle`, `build.gradle.kts`, `gradle.lockfile`
-- `go.mod`
-- `package.json`, `package-lock.json`, `pnpm-lock.yaml`
-- `requirements.txt`, `Pipfile.lock`, `poetry.lock`
+Open `report.html` in your browser and review it in this order:
 
-### SBOM Ingestion Support
+1. Check **Inspection scope and completion** to see what was inspected and which files need follow-up.
+2. Open a finding and review its file location, surrounding code and suggested checks. Investigate its actual use before deciding whether to make a change.
+3. Use search and filters for repeated findings. Follow the report's rule explanations to understand a matched rule.
 
-- CycloneDX JSON (`*.cdx.json`, `*bom*.json`)
-- SPDX JSON (`*.spdx.json`, `*sbom*.json`)
+With `--format all`, the CLI saves these files:
 
-### Certificate and Key Support
+| File | Purpose |
+|---|---|
+| `report.html` | Review findings and inspection status in a browser |
+| `report.rules.html` | Read matched rule explanations; keep it alongside `report.html` |
+| `report.md` | Read or share findings and inspection status as text |
+| `report.json` | Use findings with other tools |
+| `report.sarif` | Pass findings to SARIF-compatible tools |
+| `cbom.json` | Review the cryptographic findings inventory |
+| `dependency-sbom.json` | Review the software dependency inventory |
 
-- Certificate files: `.pem`, `.crt`, `.cer`, `.der`, `.p12`, `.pfx`
-- Private key markers:
-  - `BEGIN RSA PRIVATE KEY`
-  - `BEGIN PRIVATE KEY`
-  - `BEGIN OPENSSH PRIVATE KEY`
+HTML and Markdown combine equivalent findings at the same location and retain
+matched rules in the details. Inspection totals count files.
 
-### Middleware/Config Coverage
+See the [report guide](docs/user/REPORTS.md) for additional inventory, assessment
+and diagnostic output, CycloneDX 1.7 exports (`--cyclonedx-17`) and inventory
+comparison (`diff`).
 
-- Kubernetes / Ingress
-- nginx
-- Apache httpd
-- Envoy
-- Istio
-- HAProxy
-- Traefik
+Test code is included by default. See [scanning](docs/user/SCANNING.md#exclude-test-code)
+for `--exclude-tests`, the **Exclude test code** option and custom `.pqcignore` paths.
 
-### Built-in Rule Set
+<a id="migration-review"></a>
 
-- Default rules live under `rules/default/`
-- Current built-in rules: **100+**
-- Full reference (all rule IDs + severity definitions): [docs/rules-reference.md](docs/rules-reference.md)
+## Use migration review
 
-## CLI
+Enter the purpose and usage of detected cryptography to see what to do for
+migration to PQC and when to proceed. After installing from source, start it with:
 
 ```bash
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--out-dir ./pqc-report] [--rules-dir ./rules] [--fail-on high|critical] [--threads N]
-pqc-scan rules list [--rules-dir ./rules]
+pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 ```
 
-### Recommended usage from your product repository
+1. Select folders in the opened page and scan them, then choose **Review migration**.
+   For multiple folders or history, check the target name before selecting its card.
+   **Open scan report ↗** opens the original findings.
+2. Enter the purpose and usage of cryptography, then choose **Prepare review items**.
+3. Check the evaluation time and schedule, starting with urgent investigations.
+   Read each decision's **What to do** and **When to proceed**, then use
+   **View detection locations** to inspect its evidence.
 
-When running `pqc-scan` inside your own product repository (not inside the `pqc-scan` repo), use an **absolute path** for `--rules-dir`.
+Normally, leave **When to evaluate** at **Current time when preparing items**.
+Choose **a specific time** to review a past situation.
+The page warns when an assertion is later than the evaluation time and will not apply to that assessment.
+
+Choose the save action for the content you need:
+
+| Action | Saved content |
+|---|---|
+| Save report (HTML) | The migration review report for later reading |
+| Save input (JSON) | Purpose, usage and other input for reassessment |
+| Save assessment data | The complete evaluation; separate from the input JSON used for reassessment |
+
+**Save input (JSON)** shows retrieval status.
+After the download starts, check your browser’s download location for `migration-context.json`.
+If it fails, follow the message and try again from the current result.
+
+Follow the [eight illustrated steps](docs/user/SCANNING.md#web-migration-walkthrough)
+for the workflow and [reading the migration report](docs/user/REPORTS.md#saved-assessment)
+for decision meanings. See [input and reassessment](docs/user/SCANNING.md#optional-migration-context-and-reassessment)
+and [saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) to reuse saved input.
+
+<a id="endpoint-probing"></a>
+
+## Inspect TLS/SSH endpoints
+
+Endpoint diagnostics (`probe`) connect to an authorized endpoint to inspect the cryptographic algorithms used by TLS or SSH.
+
+### 1. Get the diagnostic commands
+
+For a binary installation, choose `network` in the [installation guide](docs/user/DISTRIBUTION.md).
+Replace `pqc-scan` below with the path to `bin/pqc-scan` in the extracted bundle.
+
+For a source installation, run this from the repository root:
 
 ```bash
-pqc-scan scan . --format all --out-dir ./pqc-report --rules-dir /path/to/pqc-scan/rules
+cargo install --locked --path crates/pqc_scan_cli --features probe-tls,probe-ssh,probe-ssh-kex
 ```
 
-### Common Commands
+### 2. Inspect an authorized endpoint
+
+Replace `service.example` and the port with an endpoint whose administrator has authorized the inspection.
+Use a new report directory for each diagnostic run.
+
+Establish a TLS connection and inspect the selected version, algorithms and public certificates:
 
 ```bash
-# Full report set
-pqc-scan scan . --format all --out-dir ./pqc-report --rules-dir /path/to/pqc-scan/rules
-
-# SARIF only (for GitHub Code Scanning)
-pqc-scan scan . --format sarif --out-dir ./pqc-report --rules-dir /path/to/pqc-scan/rules
-
-# CI failure gate
-pqc-scan scan . --fail-on high --rules-dir /path/to/pqc-scan/rules
+pqc-scan probe tls service.example --port 443 --out-dir /path/to/reports/tls
 ```
 
-## Report Outputs
+Collect the algorithms advertised by an SSH server. This command performs no key exchange or login:
 
-### `report.json`
+```bash
+pqc-scan probe ssh service.example --port 22 --out-dir /path/to/reports/ssh
+```
 
-Machine-readable full scan result including findings, metadata, recommended actions, and source snippets.
+To check SSH hybrid ML-KEM768+X25519 key exchange, supply a trusted Ed25519 public host key.
+Obtain it from the administrator or another independently trusted channel. Do not supply a private key.
 
-### `report.html`
+```bash
+pqc-scan probe ssh-kex service.example --port 22 --host-key-file /path/to/trusted-host.pub --out-dir /path/to/reports/ssh-kex
+```
 
-Human-friendly triage report with:
+`ssh-kex` verifies the public host key and key exchange, then disconnects without user authentication or login.
 
-- severity badges
-- finding metadata
-- highlighted source snippets
-- recommended migration actions
+### 3. Open the report
 
-#### HTML Report Preview
+Open `report.html` in the chosen output directory to inspect the result and reasons for failure or incomplete inspection.
+Use `report.md` for text, or the JSON in the same directory for other tools.
 
-The screenshot below shows a real `report.html` example with grouped findings, an occurrences table, highlighted source snippets, and recommended actions.
+TLS verifies the certificate and endpoint name. `probe ssh` records unauthenticated advertisements.
+None of these checks certifies the safety or completed PQC migration of the entire server.
+See the [TLS/SSH guide](docs/user/PROBING.md) for internal/local endpoint authorization, public CA selection, supported algorithms and diagnostic limits.
 
-![HTML report example](docs/html-report-exmaple.jpg)
+<a id="guides"></a>
 
-### `report.md`
+## User guides
 
-Portable text report for audit notes, pull requests, and artifact storage.
+| Guide | What you can learn |
+|---|---|
+| [Installation and local packages](docs/user/DISTRIBUTION.md) | Install a binary or build from source, upgrade, and return to an earlier version |
+| [Scanning repositories](docs/user/SCANNING.md) | Select folders, run scans, choose an output directory, and check files that could not be fully inspected |
+| [Understanding reports](docs/user/REPORTS.md) | Interpret findings and migration decisions, and choose the right output files |
+| [Supported inputs and inspection limits](docs/user/COVERAGE.md) | Check supported languages and files, excluded inputs, and what to review before sharing reports |
+| [Saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) | Save and reuse purpose and usage input, set its expiry, and reassess saved findings |
+| [Explicit TLS/SSH diagnostics](docs/user/PROBING.md) | Use the `network` variant to inspect an authorized endpoint over TLS or SSH |
 
-### `report.sarif`
+<a id="limits"></a>
 
-SARIF output for code scanning platforms (including GitHub Code Scanning).
+## Limits and privacy
 
-### `cbom.json`
+### When interpreting findings
 
-Cryptographic Bill of Materials with algorithm/location/risk/migration inventory.
+Findings identify algorithm references and places to investigate; they do not establish runtime use.
+False positives and missed references are possible, so check the actual purpose before deciding what to change.
+Zero findings do not establish safety or completed PQC migration.
 
-### `dependency-sbom.json`
+Artifact scans do not contact endpoints, install dependencies or validate certificate trust chains.
+Invoke `probe` explicitly for endpoint diagnostics as shown above.
 
-Dependency inventory extracted from manifests and SBOM files.
+### When choosing scan inputs
 
-## Security and Privacy Controls
+The scanner reads regular files within the configured size limit. Git-ignore rules, excluded directories and known binary formats limit the selected scope.
+If parsing stops partway through a file, available findings are retained. Check **Inspection scope and completion** in the report for unfinished inspection.
 
-- Full private key material is never emitted.
-- Sensitive snippet output is masked.
-- `.gitignore` is respected during repository walking.
-- Default excludes: `.git`, `node_modules`, `target`, `dist`, `docs/`, `*.md`.
-- Files larger than 2 MB are skipped.
+See [supported inputs and inspection limits](docs/user/COVERAGE.md) for languages, formats and bounds,
+and [inspection status](docs/user/SCANNING.md#diagnostics) for ways to investigate incomplete checks.
 
-## Accuracy and Disclaimer
+### Before sharing reports
 
-`pqc-scan` performs **best-effort static analysis** using rules and heuristics.
-It is designed to accelerate triage and migration planning, but it is **not a formal proof tool** and does **not guarantee 100% detection accuracy**.
+Supported private-key and credential syntax is masked, but this is not a universal secret detector.
+Unknown or obfuscated content, and information in paths or identifiers, can remain visible.
+Inspect the report before sharing and review the [privacy and scan-scope limits](docs/user/COVERAGE.md#privacy).
 
-Please assume the following:
-
-- False positives can occur.
-- False negatives can occur.
-- Findings should be validated in your environment before making production or compliance decisions.
-
-By using this tool, you acknowledge that scan results are advisory and must be combined with expert review, architecture context, and runtime/security testing.
-
-## Known Limitations
-
-- Static scanning cannot fully infer runtime crypto negotiation paths.
-- Library-specific behavior may differ by version and configuration.
-- Some parser-less formats are detected heuristically and may require custom rules.
-
-## Architecture
-
-Workspace crates:
-
-- `pqc_scan_cli`: CLI parsing and command dispatch
-- `pqc_scan_core`: scan pipeline, risk engine, deduplication, recommendation enrichment
-- `pqc_scan_rules`: YAML rule loading and regex compilation
-- `pqc_scan_detectors`: detector implementations
-- `pqc_scan_report`: JSON/HTML/Markdown/SARIF/CBOM writers
-
-See [docs/architecture.md](docs/architecture.md) for details.
-
-## GitHub Actions
-
-Example workflow:
-
-- `.github/workflows/pqc-scan.yml`
-
-This workflow builds the scanner, runs SARIF scan output, uploads SARIF to GitHub Code Scanning, and uploads `dependency-sbom.json` as an artifact.
+<a id="license"></a>
 
 ## License
 
-MIT
+[MIT](LICENSE). Bundled dependencies have their own licenses; see the archive’s
+`DEPENDENCY-LICENSES.json` and `licenses/` directory.
