@@ -6,6 +6,7 @@ on:
   # the entire workflow, which would leave required checks pending.
   push:
     branches:
+      - main
       - develop
     paths-ignore:
       - 'README.md'
@@ -243,7 +244,7 @@ jobs:
             target/quality-task043-assessment/
 
   scan:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
