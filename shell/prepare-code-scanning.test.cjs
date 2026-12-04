@@ -242,31 +242,33 @@ test('actual scanner still detects identical fixture and product inputs; only th
   const root = fixture(t), repository = path.resolve(__dirname, '..');
   const input = path.join(root, 'input'), output = path.join(root, 'output');
   fs.mkdirSync(input); fs.mkdirSync(output);
-  const text = '-----BEGIN PRIVATE KEY-----\nSYNTHETIC_CI_CANARY\n-----END PRIVATE KEY-----\n';
-  for (const name of ['fixture.txt', 'product.txt']) fs.writeFileSync(path.join(input, name), text);
+  const text = 'ALGORITHM = "RS256"\nPASSWORD = "SYNTHETIC_CI_CANARY"\n';
+  for (const name of ['fixture.py', 'product.py']) fs.writeFileSync(path.join(input, name), text);
   const scan = spawnSync('cargo', ['run', '--offline', '--manifest-path', path.join(repository, 'Cargo.toml'),
     '--bin', 'pqc-scan', '--', 'scan', input, '--format', 'sarif', '--out-dir', output,
     '--rules-dir', path.join(repository, 'rules')], { cwd: repository, encoding: 'utf8' });
   assert.equal(scan.status, 0, scan.stderr);
   const rawPath = path.join(output, 'report.sarif'), rawBytes = fs.readFileSync(rawPath);
   const raw = JSON.parse(rawBytes), results = raw.runs[0].results;
-  assert.equal(results.length, 2);
-  assert(results.every(r => r.ruleId === 'PRIVATE_KEY_PKCS8_HEADER' && r.level === 'error'));
-  const expected = results.find(r => r.locations[0].physicalLocation.artifactLocation.uri === 'fixture.txt');
-  assert(expected);
-  const region = expected.locations[0].physicalLocation.region;
-  const reviewed = { version: 1, files: [{ path: 'fixture.txt',
-    sha256: createHash('sha256').update(fs.readFileSync(path.join(input, 'fixture.txt'))).digest('hex'),
-    reason: 'Explicit synthetic end-to-end scanner fixture.', results: [{ ruleId: expected.ruleId,
-      line: region.startLine, column: region.startColumn, sha256: digest(expected), count: 1 }] }] };
+  assert.equal(results.length, 6);
+  assert(results.every(r => r.level === 'error'));
+  const expected = results.filter(r => r.locations[0].physicalLocation.artifactLocation.uri === 'fixture.py');
+  assert.deepEqual(expected.map(r => r.ruleId).sort(), ['API_JOSE_RSA_ALG', 'JWT_RS256', 'TS_JWT_RSA_ALGS']);
+  const reviewed = { version: 1, files: [{ path: 'fixture.py',
+    sha256: createHash('sha256').update(fs.readFileSync(path.join(input, 'fixture.py'))).digest('hex'),
+    reason: 'Explicit synthetic end-to-end scanner fixture.', results: expected.map(row => {
+      const region = row.locations[0].physicalLocation.region;
+      return { ruleId: row.ruleId, line: region.startLine, column: region.startColumn,
+        sha256: digest(row), count: 1 };
+    }) }] };
   const policyPath = path.join(output, 'policy.json'); fs.writeFileSync(policyPath, JSON.stringify(reviewed));
   const projection = invoke(root, { '--input': rawPath, '--expectations': policyPath, '--root': input });
   assert.equal(projection.status, 0, projection.stderr);
   assert.deepEqual(fs.readFileSync(rawPath), rawBytes);
   const retained = JSON.parse(fs.readFileSync(path.join(root, 'upload.sarif'))).runs[0].results;
-  assert.equal(retained.length, 1);
-  assert.equal(retained[0].locations[0].physicalLocation.artifactLocation.uri, 'product.txt');
-  assert.equal(retained[0].level, 'error');
+  assert.equal(retained.length, 3);
+  assert.deepEqual(retained, results.filter(r => r.locations[0].physicalLocation.artifactLocation.uri === 'product.py'));
+  assert(retained.every(r => r.level === 'error'));
   assert(!rawBytes.includes(Buffer.from('SYNTHETIC_CI_CANARY')));
 });
 

@@ -15,7 +15,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-ALLOWED_DIRS = {'crates', 'rules', 'schemas', 'tests', 'tasks', 'shell', 'examples'}
+ALLOWED_DIRS = {'crates', 'knowledge', 'rules', 'schemas', 'tests', 'tasks', 'shell', 'examples'}
 ALLOWED_FILES = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.gitignore', 'README.md', 'README.ja.md', 'LICENSE', 'docs/quality/rules/RULE-QUALITY-METADATA.json'}
 # These frozen synthetic JSON inputs are consumed by migration071_shapes.rs;
 # preserve all other historical task evidence exclusions.
