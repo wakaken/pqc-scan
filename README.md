@@ -10,8 +10,6 @@
   <img alt="Rust" src="https://img.shields.io/badge/built%20with-Rust-CE422B?logo=rust&logoColor=white">
 </p>
 
-<p align="center"><strong>Discover cryptographic references. Investigate migration risks. Prepare for the post-quantum era.</strong></p>
-
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#report-preview">Report preview</a> ·
@@ -63,8 +61,6 @@ Point the scanner at a local repository. It inspects the following artifacts wit
 | Private-key headers | RSA, generic PKCS#8 and OpenSSH private-key headers | The presence of supported headers; no decryption or private-key validation |
 | Dependency manifests and locks | `Cargo.toml`, `Cargo.lock`, `package.json`, npm/pnpm locks, Python/Ruby/Java/Go files, Composer, NuGet/MSBuild, vcpkg, Conan and literal CMake references | Relevant libraries, declared version constraints and supported resolution records |
 | SBOM files | CycloneDX JSON and SPDX JSON | SBOMs used for the scanned project, describing its dependency components and packages |
-
-Ruby PQC API findings require a literal algorithm argument in an explicit `OpenSSL::PKey` generation or raw-key import call. Printing an algorithm name alone is not an API reference. Python imports remain static references even when unused.
 
 File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCANNING.md#file-size-limit).
 

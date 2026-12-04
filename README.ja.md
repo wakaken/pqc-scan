@@ -10,8 +10,6 @@
   <img alt="Rust" src="https://img.shields.io/badge/built%20with-Rust-CE422B?logo=rust&logoColor=white">
 </p>
 
-<p align="center"><strong>暗号利用の手掛かりを見つけ、移行リスクを調査し、耐量子暗号時代に備える。</strong></p>
-
 <p align="center">
   <a href="#quick-start">クイックスタート</a> ·
   <a href="#report-preview">レポート画面</a> ·
@@ -33,7 +31,8 @@
 ローカルのプロジェクトを解析し、暗号方式やライブラリへの参照、その位置、確認すべき点をレポートにまとめます。\
 JWT、TLS、PKI、SSHなどの暗号処理を変更する前に、調査する箇所を絞り込むために使います。
 
-スキャンとレポート生成はローカルで完結し、AI・LLMを含む外部サービスへの接続や、ソースコードの送信は行いません。
+スキャンとレポート生成はローカルで完結します。\
+AI・LLMを含む外部サービスへの接続やソースコードの外部送信などは一切行いません。
 
 ## 目次
 
@@ -64,8 +63,6 @@ JWT、TLS、PKI、SSHなどの暗号処理を変更する前に、調査する�
 | 秘密鍵ヘッダー | RSA、汎用PKCS#8、OpenSSHの秘密鍵ヘッダー | 対応するヘッダーの存在（復号や秘密鍵の妥当性確認は行いません） |
 | 依存関係の定義・ロックファイル | `Cargo.toml`、`Cargo.lock`、`package.json`、npm／pnpmのロック、Python・Ruby・Java・Goのファイル、Composer、NuGet／MSBuild、vcpkg、Conan、CMakeの静的な参照 | 関連ライブラリ、指定されたバージョン条件、対応する解決済みの依存関係の記録 |
 | SBOM | CycloneDX JSON、SPDX JSON | スキャン対象の成果物で利用しているSBOM（依存コンポーネントやパッケージ） |
-
-RubyのPQC API検出は、`OpenSSL::PKey` による鍵の生成やraw形式の鍵のインポートを明示的に呼び出し、方式名を文字列引数で指定している場合を対象とします。方式名を表示するだけの文字列はAPI参照に含めません。Pythonのインポートは、未使用でも静的参照として扱います。
 
 ファイルのサイズ上限はデフォルトで2MiBです。\
 詳しくは[ファイルサイズの上限](docs/user/SCANNING.ja.md#ファイルサイズの上限)を参照してください。
