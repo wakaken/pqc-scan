@@ -102,6 +102,20 @@ test('actual dependency graph runs shared checks once and gates every required s
   assert.notEqual(workflow.jobs['rust-all-features'].env.CARGO_TARGET_DIR, workflow.jobs['rust-default'].env.CARGO_TARGET_DIR);
 });
 
+test('self-scan uploads actionable results before enforcing review and always retains evidence', () => {
+  const steps = workflow.jobs.scan.steps;
+  const upload = steps.findIndex(s => s.name === 'Upload SARIF');
+  const gate = steps.findIndex(s => s.run?.includes('node scripts/check-self-scan-review.cjs'));
+  const evidence = steps.findIndex(s => s.name === 'Preserve full self-scan evidence');
+  assert.ok(upload >= 0 && gate > upload && evidence > gate);
+  assert.equal(steps[gate].if, undefined);
+  assert.equal(steps[gate]['continue-on-error'], undefined);
+  assert.equal(steps[evidence].if, 'always()');
+  for (const filename of ['report.sarif', 'code-scanning.sarif', 'code-scanning-audit.json']) {
+    assert.ok(steps[evidence].with.path.includes(filename));
+  }
+});
+
 test('cancellation groups isolate each PR and never displace protected/manual evidence', () => {
   const concurrency = workflow.concurrency;
   function group(github) {
