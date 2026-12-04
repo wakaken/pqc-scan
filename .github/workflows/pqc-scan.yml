@@ -6,6 +6,7 @@ on:
   # the entire workflow, which would leave required checks pending.
   push:
     branches:
+      - main
       - develop
     paths-ignore:
       - 'README.md'
@@ -16,63 +17,129 @@ on:
       - 'prompts/**/*.md'
       - 'tasks/README.md'
   pull_request:
-    paths-ignore:
-      - 'README.md'
-      - 'README.ja.md'
-      - 'AGENTS.md'
-      - 'SECURITY.md'
-      - 'docs/**/*.md'
-      - 'prompts/**/*.md'
-      - 'tasks/README.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Non-PR runs have unique groups: even pending protected-branch/manual
+# evidence cannot be displaced by another run in the default concurrency queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_INCREMENTAL: '0'
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  quality:
+  preflight:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CARGO_TARGET_DIR: target/ci-preflight
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Setup Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          python-version: "3.12"
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable (explicit toolchain below)
+          persist-credentials: false
+      - uses: ./.github/actions/quality-setup
         with:
-          toolchain: 1.93.1
-          components: rustfmt, clippy
-
+          configuration: default-native-preflight
+      - name: Check source controls and frozen evidence before long validation
+        run: bash scripts/ci-preflight.sh 2>&1 | tee target/ci-evidence/preflight.log
       - name: Check formatting
         run: cargo fmt --all --check
-
-      - name: Run tests
-        run: cargo test --workspace --locked
-
-      - name: Run clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-
-      - name: Test report navigation and self-scan preparation
-        run: node --test shell/*.test.cjs tests/report-ui/*.test.cjs
-
-      - name: Install source-only audit dependencies
-        run: python3 -m pip install -r benchmark/audit-requirements.txt
-
-      - name: Test performance hold selector controls
-        run: python3 -I -B tests/ci/test_quality_performance_hold.py
-
-      - name: Test temporal witness with product libraries
+      - name: Test Linux native temporal witness early
         run: |
           cargo fetch --locked
-          python3 benchmark/temporal_reassessment/ci.py
+          python3 benchmark/temporal_reassessment/ci.py 2>&1 | tee target/ci-evidence/temporal.log
+      - name: Build source-bound default scanner for Node integration controls
+        run: cargo build --workspace --locked
+      - name: Test report navigation and self-scan preparation
+        run: node --test shell/*.test.cjs tests/report-ui/*.test.cjs 2>&1 | tee target/ci-evidence/node.log
+      - name: Test distribution safety
+        run: python3 -m unittest discover -s tests/distribution -v 2>&1 | tee target/ci-evidence/distribution.log
+      - name: Preserve preflight evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pqc-quality-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: target/ci-evidence/
 
-      - name: Test quality consumers with performance held
+  rust-default:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_TARGET_DIR: target/ci-rust-default
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/quality-setup
+        with:
+          configuration: rust-default
+      - name: Run tests
+        run: cargo test --workspace --locked 2>&1 | tee target/ci-evidence/tests.log
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings 2>&1 | tee target/ci-evidence/clippy.log
+      - name: Preserve rust-default evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pqc-quality-rust-default-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: target/ci-evidence/
+
+  rust-all-features:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_TARGET_DIR: target/ci-rust-all-features
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/quality-setup
+        with:
+          configuration: rust-all-features
+      - name: Run tests
+        run: cargo test --workspace --locked --all-features 2>&1 | tee target/ci-evidence/tests.log
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --locked --all-features -- -D warnings 2>&1 | tee target/ci-evidence/clippy.log
+      - name: Preserve rust-all-features evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pqc-quality-rust-all-features-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: target/ci-evidence/
+
+  python-checks:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/quality-setup
+        with:
+          configuration: python-consumers
+      - name: Test quality consumers with explicit performance hold
         run: |
           python3 -I - <<'PYTHON'
           import os
@@ -84,27 +151,54 @@ jobs:
           environment['PYTHONDONTWRITEBYTECODE'] = '1'
           os.execve(sys.executable, [
               sys.executable, '-B', 'scripts/quality-with-performance-held.py',
-              '--repo', '.', '--out-dir', 'target/quality-performance-held',
+              '--repo', '.', '--out-dir', 'target/ci-evidence/quality-performance-held',
           ], environment)
           PYTHON
+      - name: Preserve python-checks evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pqc-quality-python-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: target/ci-evidence/
 
+  quality:
+    needs: [preflight, rust-default, rust-all-features, python-checks, scan]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Require every event-specific job result
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p target/ci-evidence
+          printf '%s\n' "$NEEDS_JSON" > target/ci-evidence/job-results.json
+          node scripts/ci-quality-gate.cjs
       - name: Aggregate all-axis evidence offline
         if: always()
         timeout-minutes: 2
         run: |
           python3 tests/quality/report.py --evidence-catalog docs/quality/EVIDENCE-CATALOG.json --out-dir target/quality-integrated
           cp docs/quality/CI-MEASUREMENT-PLAN.md target/quality-integrated/ci-measurement-plan.md
-
       - name: Preserve integrated evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: pqc-quality-integrated-pr
+          name: pqc-quality-integrated-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 30
           path: |
             target/quality-integrated/
-            target/quality-performance-held/
+            target/ci-evidence/
 
   protocols:
     # Temporarily paused during development, including manual workflow runs.
@@ -243,7 +337,7 @@ jobs:
             target/quality-task043-assessment/
 
   scan:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
