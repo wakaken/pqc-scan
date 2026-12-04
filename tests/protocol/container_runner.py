@@ -16,7 +16,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_DIRS = {'crates', 'knowledge', 'rules', 'schemas', 'tests', 'tasks', 'shell', 'examples'}
-ALLOWED_FILES = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.gitignore', 'README.md', 'README.ja.md', 'LICENSE', 'docs/quality/rules/RULE-QUALITY-METADATA.json'}
+ALLOWED_FILES = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.gitignore', 'README.md', 'README.ja.md', 'LICENSE', 'docs/quality/rules/RULE-QUALITY-METADATA.json', 'scripts/knowledge.py'}
 # Frozen synthetic inputs consumed by integration tests; unrelated historical
 # task evidence stays excluded.
 STUDY_SHAPE_FIXTURES = {'tasks/071/evidence/study-v2/manifest.json'} | {

@@ -56,7 +56,7 @@ fn admitted_seed_passes_publication_but_structurally_valid_draft_does_not() {
         let path = file["path"].as_str().unwrap();
         let dest = root.join(path);
         std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
-        std::fs::copy(knowledge().join(path), dest).unwrap();
+        std::fs::write(dest, std::fs::read(knowledge().join(path)).unwrap()).unwrap();
     }
     // Add an unreferenced draft display record, preserving all admitted data,
     // references and generated-rule digests. Refresh bytes, never verification.

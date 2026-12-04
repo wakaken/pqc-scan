@@ -61,9 +61,9 @@ class HostBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp); root = base/'repository'; root.mkdir()
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
-            names = set(runner.FROZEN_SOURCE_FILES) | {
+            names = set(runner.FROZEN_SOURCE_FILES) | {'scripts/knowledge.py'} | {
                 prefix+'case.json' for prefix in runner.FROZEN_SOURCE_DIRS}
-            excluded = {'tasks/076/evidence/unrelated/report.json',
+            excluded = {'scripts/unrelated.py', 'tasks/076/evidence/unrelated/report.json',
                         'tasks/080/evidence/review1-reproduction/other.c',
                         'tasks/076/evidence/corpus/.env'}
             for name in names | excluded:
