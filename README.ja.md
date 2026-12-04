@@ -79,12 +79,12 @@ v0.6から秘密鍵ファイルのスキャンと秘密鍵ヘッダーの検出�
 - 耐量子暗号（PQC）への移行に向け、言語や実行環境に応じた確認事項を提示します。
 - 調査用のHTML・Markdownと、他のツールとの連携に使えるJSON・SARIFを出力します。
 - 暗号利用の検出結果とソフトウェアの依存関係を、別々の一覧にまとめます。
-- バージョンを固定したオフラインの[暗号知識ベース](docs/user/KNOWLEDGE.ja.md)を使い、別のローカルKBを選択したり、使用したバージョンを記録したりできます。
+- バージョンを固定したオフラインの[暗号知識ベース](docs/user/KNOWLEDGE.ja.md)を使い、別のローカル暗号知識ベースを選択したり、使用したバージョンを記録したりできます。
 - 暗号の用途・利用状況を入力し、PQCへの移行に必要な確認事項を整理できます。
 
 v0.6.0は組み込み135ルールを備えています。\
 変更点は[v0.6.0のリリースノート](docs/releases/v0.6.0.ja.md)を参照してください。\
-スキャナー・ルール・KBは同じ配布物のものを使い、別のKBを選ぶ場合は[KBの更新手順](docs/user/KNOWLEDGE.ja.md)に従ってください。
+スキャナー・ルール・暗号知識ベースは同じ配布物のものを使い、別の暗号知識ベースを選ぶ場合は[暗号知識ベースの更新手順](docs/user/KNOWLEDGE.ja.md)に従ってください。
 
 レポートでは通常の引数と前後のコードを表示し、認識できた秘密情報をマスクします。\
 詳しくは[コード抜粋の表示と保護](docs/user/REPORTS.ja.md#source-excerpts)を参照してください。
@@ -184,9 +184,47 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 検出結果を展開すると、検出箇所、根拠となるコード、推奨する確認事項が表示されます。ルールの意味は解説ページで確認できます。\
 日本語・英語の切り替え、ライト・ダーク表示、閲覧環境のタイムゾーンでの時刻表示もオフラインで利用できます。
 
-![検査状況、ファイルツリー、ルールごとの検出一覧を表示したライトモード](docs/images/v0.6/report-01-overview-ja.jpg)
+過去に実施したKeycloak、Kubernetes、OpenSSLのスキャン結果です。\
+検出箇所と前後のソースコードを開いています。
 
-画面はv0.6.0で公開サンプル `examples/python` をスキャンした例です。
+### Keycloak
+
+`KeyUtils.java`のRSA鍵処理（70行目）を開いた例です。
+
+![Keycloakの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-keycloak-light-ja.jpg)
+
+<details>
+<summary>ダークモードを見る</summary>
+
+![Keycloakの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-keycloak-dark-ja.jpg)
+
+</details>
+
+### Kubernetes
+
+`pki_helpers.go`のRSA鍵生成（597行目）を開いた例です。
+
+![Kubernetesの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-kubernetes-light-ja.jpg)
+
+<details>
+<summary>ダークモードを見る</summary>
+
+![Kubernetesの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-kubernetes-dark-ja.jpg)
+
+</details>
+
+### OpenSSL
+
+`rsa_gen.c`のRSA鍵生成APIの定義（42行目）を開いた例です。
+
+![OpenSSLの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-openssl-light-ja.jpg)
+
+<details>
+<summary>ダークモードを見る</summary>
+
+![OpenSSLの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-openssl-dark-ja.jpg)
+
+</details>
 
 <a id="results"></a>
 
@@ -211,7 +249,7 @@ CLIで `--format all` を指定すると、次のファイルを保存します�
 | `report.sarif` | SARIF対応ツールへ検出結果を渡す |
 | `cbom.json` | 暗号利用の検出結果を一覧で確認する |
 | `dependency-sbom.json` | ソフトウェアの依存関係を一覧で確認する |
-| `scan.knowledge.v1.json` | 使用したKBの版・出典と、出力ファイルのハッシュを保存する |
+| `scan.knowledge.v1.json` | 使用した暗号知識ベースの版・出典と、出力ファイルのハッシュを保存する |
 
 HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、より具体的に一致したルールを残します。\
 検査対象の件数はファイル数です。
@@ -255,7 +293,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 | レポートを保存（HTML） | 後から閲覧するための移行確認レポート |
 | 入力内容を保存（JSON） | 用途・利用状況など、再評価に使う入力内容 |
 | 評価データを保存 | 全件の評価結果。<br>再評価用の入力JSONとは別のファイルです。 |
-| KBの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v1.json` |
+| 暗号知識ベースの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v1.json` |
 
 「入力内容を保存（JSON）」を押すとダウンロードの状況を表示します。\
 保存開始のメッセージが表示されたら、ブラウザの保存先で `migration-context.json` を確認してください。\
@@ -334,7 +372,7 @@ TLSは証明書と接続先の名前を検証します。\
 | [対応する入力と検査範囲](docs/user/COVERAGE.ja.md) | 対応する言語・ファイル、検査対象から外れるもの、レポートを共有する際の注意点 |
 | [保存済み入力と申告](docs/user/SAVED-EVIDENCE.ja.md) | 用途・利用状況の入力を保存・再利用する方法、有効期限の設定、保存した検出結果の再評価 |
 | [TLS・SSH接続先の診断](docs/user/PROBING.ja.md) | `network` 版を使い、許可された接続先をTLS・SSHで調べる方法 |
-| [暗号知識の選択と保存](docs/user/KNOWLEDGE.ja.md) | KBを確認・選択・更新し、評価の再現に必要な情報を保管する |
+| [暗号知識の選択と保存](docs/user/KNOWLEDGE.ja.md) | 暗号知識ベースを確認・選択・更新し、評価の再現に必要な情報を保管する |
 
 
 <a id="limits"></a>

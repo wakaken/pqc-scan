@@ -29,7 +29,7 @@ For example, download these two files for `static`:
 - `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz`
 - `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz.sha256`
 
-Endpoint diagnostics require the administrator's authorization; follow the [TLS/SSH guide](PROBING.md).
+For endpoint diagnostics, follow the [TLS/SSH guide](PROBING.md).
 Binaries for other operating systems or CPUs and installation through crates.io are outside this scope.
 
 <a id="install-an-archive"></a>

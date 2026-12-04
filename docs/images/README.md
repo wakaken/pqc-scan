@@ -1,6 +1,24 @@
+# README OSS report captures — 2026-12-04
+
+The English and Japanese READMEs show saved Keycloak, Kubernetes and OpenSSL
+scan results with a finding expanded to its source snippet. Each product has a
+visible light-mode image and a dark-mode image inside a closed `details` block.
+The twelve `v0.6/oss-*.jpg` files total 1,502,765 bytes (about 1.50 MB).
+[CAPTURES-oss-20261204.json](v0.6/CAPTURES-oss-20261204.json) binds the source
+revisions, native finding IDs, original and rendered report hashes, selected
+source lines, image hashes, dimensions and actual controls used.
+
+These are new browser captures of previously saved scans, using the independently
+verified report-tree controller. They are not new scans or a new scanner build.
+The browser viewport remains 1280×720; each image is a 1232×1000 document clip
+at x24/y493. Language and theme were switched using the report controls. JPEGs
+are saved directly from the browser without color conversion, resizing or
+annotations. Full reports, raw outputs and detailed evidence stay outside Git.
+Earlier captures and their provenance below remain available.
+
 # v0.6 documentation captures — 2026-12-04
 
-The current README and SCANNING/REPORTS walkthroughs use selected light-mode
+The SCANNING/REPORTS walkthroughs use selected light-mode
 captures under `v0.6/`. [CAPTURES.json](v0.6/CAPTURES.json) records the exact
 binary/KB hashes, public sample inputs, browser, image hashes, dimensions and
 sizes. These are real browser captures; the folder-picker crop excludes the

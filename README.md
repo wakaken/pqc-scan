@@ -80,7 +80,7 @@ See [excluded secret files and limits](docs/user/SCANNING.md#secret-files).
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
 v0.6.0 includes 135 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
-for changes. Use the scanner, rules and KB from the same bundle; follow the [KB update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
+for changes. Use the scanner, rules and cryptographic knowledge base from the same bundle; follow the [cryptographic knowledge base update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
 
 Reports retain ordinary arguments and surrounding code while masking recognized
 secret values. See [source excerpts](docs/user/REPORTS.md#source-excerpts).
@@ -164,9 +164,46 @@ for constraints and options.
 
 The scan HTML report includes a severity summary, rule groups, search/filters, and a file tree with finding counts. Expand findings for locations, source evidence and recommended checks; follow the rule guide for explanations. Language (English/Japanese), light/dark theme and browser-local time display work offline.
 
-![Light HTML report with inspection status, file tree and grouped findings](docs/images/v0.6/report-01-overview-en.jpg)
+These are saved scan results for Keycloak, Kubernetes and OpenSSL, with findings expanded to show the matching source lines and surrounding code.
 
-The screenshot shows v0.6.0 scanning the public `examples/python` sample.
+### Keycloak
+
+RSA key handling in `KeyUtils.java`, line 70.
+
+![Keycloak finding and source code in light mode](docs/images/v0.6/oss-keycloak-light-en.jpg)
+
+<details>
+<summary>Show dark mode</summary>
+
+![Keycloak finding and source code in dark mode](docs/images/v0.6/oss-keycloak-dark-en.jpg)
+
+</details>
+
+### Kubernetes
+
+RSA key generation in `pki_helpers.go`, line 597.
+
+![Kubernetes finding and source code in light mode](docs/images/v0.6/oss-kubernetes-light-en.jpg)
+
+<details>
+<summary>Show dark mode</summary>
+
+![Kubernetes finding and source code in dark mode](docs/images/v0.6/oss-kubernetes-dark-en.jpg)
+
+</details>
+
+### OpenSSL
+
+RSA key-generation API definition in `rsa_gen.c`, line 42.
+
+![OpenSSL finding and source code in light mode](docs/images/v0.6/oss-openssl-light-en.jpg)
+
+<details>
+<summary>Show dark mode</summary>
+
+![OpenSSL finding and source code in dark mode](docs/images/v0.6/oss-openssl-dark-en.jpg)
+
+</details>
 
 <a id="results"></a>
 
@@ -189,7 +226,7 @@ With `--format all`, the CLI saves these files:
 | `report.sarif` | Pass findings to SARIF-compatible tools |
 | `cbom.json` | Review the cryptographic findings inventory |
 | `dependency-sbom.json` | Review the software dependency inventory |
-| `scan.knowledge.v1.json` | Retain the KB edition, sources and output hashes |
+| `scan.knowledge.v1.json` | Retain the cryptographic knowledge base edition, sources and output hashes |
 
 HTML and Markdown combine equivalent findings at the same location and retain
 matched rules in the details. Inspection totals count files.
@@ -231,7 +268,7 @@ Choose the save action for the content you need:
 | Save report (HTML) | The migration review report for later reading |
 | Save input (JSON) | Purpose, usage and other input for reassessment |
 | Save assessment data | The complete evaluation; separate from the input JSON used for reassessment |
-| Save KB version and sources | `scan.knowledge.v1.json` for retaining the assessment basis |
+| Save cryptographic knowledge base version and sources | `scan.knowledge.v1.json` for retaining the assessment basis |
 
 **Save input (JSON)** shows retrieval status.
 After the download starts, check your browser’s download location for `migration-context.json`.
@@ -308,7 +345,7 @@ See the [ten-provider TLS observations](docs/user/PROBING.md#cloud-tls-observati
 | [Supported inputs and inspection limits](docs/user/COVERAGE.md) | Check supported languages and files, excluded inputs, and what to review before sharing reports |
 | [Saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) | Save and reuse purpose and usage input, set its expiry, and reassess saved findings |
 | [TLS/SSH diagnostics](docs/user/PROBING.md) | Use the `network` variant to inspect an authorized endpoint over TLS or SSH |
-| [Cryptographic knowledge](docs/user/KNOWLEDGE.md) | Validate/select a local KB and retain the basis for replay |
+| [Cryptographic knowledge](docs/user/KNOWLEDGE.md) | Validate/select a local cryptographic knowledge base and retain the basis for replay |
 
 
 <a id="limits"></a>
