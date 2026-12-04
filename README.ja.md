@@ -67,6 +67,8 @@ JWT、TLS、PKI、SSHなどの暗号処理を変更する前に、調査する�
 | 依存関係の定義・ロックファイル | `Cargo.toml`、`Cargo.lock`、`package.json`、npm／pnpmのロック、Python・Ruby・Java・Goのファイル、Composer、NuGet／MSBuild、vcpkg、Conan、CMakeの静的な参照 | 関連ライブラリ、指定されたバージョン条件、対応する解決済みレコード |
 | SBOM | CycloneDX JSON、SPDX JSON | スキャン対象の成果物で利用しているSBOM（依存コンポーネントやパッケージ） |
 
+RubyのPQC API検出は、明示的な `OpenSSL::PKey` の生成・raw鍵インポート呼び出しで、方式名が文字列引数に指定された場合を対象とします。方式名を表示するだけの文字列はAPI参照に含めません。Pythonのインポートは、未使用でも静的参照として扱います。
+
 ファイルのサイズ上限はデフォルトで2MiBです。\
 詳しくは[ファイルサイズの上限](docs/user/SCANNING.ja.md#ファイルサイズの上限)を参照してください。
 

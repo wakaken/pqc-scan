@@ -7,11 +7,13 @@ use pqc_scan_detectors::{
 use pqc_scan_rules::RuleSet;
 use std::{fs, path::PathBuf};
 struct Pack(PathBuf);
+static NEXT_PACK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 impl Pack {
     fn new(kind: &str, scope: &str, pattern: &str) -> Self {
         let root = std::env::temp_dir().join(format!(
-            "pqc028-scope-{}-{kind}-{:x}",
+            "pqc028-scope-{}-{kind}-{}-{:x}",
             std::process::id(),
+            NEXT_PACK.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             scope
                 .bytes()
                 .fold(0u64, |n, b| n.wrapping_mul(31).wrapping_add(b as u64))
@@ -115,4 +117,54 @@ fn key_and_dependency_custom_scopes_remain_nonfiltering() {
             r#"{"dependencies":{"openssl":"^1.2.3"}}"#
         ));
     }
+}
+
+#[test]
+fn key_rules_are_not_gated_by_an_independent_marker_table() {
+    let p = Pack::new("key", "code", "TEST_SECRET_CANARY");
+    assert!(hit(
+        &KeyDetector::default(),
+        &p,
+        "fixture.txt",
+        "TEST_SECRET_CANARY"
+    ));
+    assert!(!hit(
+        &KeyDetector::default(),
+        &p,
+        "fixture.txt",
+        "-----BEGIN TEST PUBLIC KEY-----"
+    ));
+    let hits = KeyDetector::default()
+        .detect(
+            &ScannableFile::from_bytes(
+                PathBuf::from("fixture.txt"),
+                b"TEST_SECRET_CANARY".to_vec(),
+            ),
+            &p.rules(),
+        )
+        .unwrap();
+    assert_eq!(
+        hits[0].evidence.snippet_preview,
+        "[masked-private-key-material]"
+    );
+}
+
+#[test]
+fn arbitrary_key_rule_matches_never_publish_matched_material() {
+    let p = Pack::new("key", "code", "TEST_SECRET_CANARY");
+    let hits = KeyDetector::default()
+        .detect(
+            &ScannableFile::from_bytes(
+                PathBuf::from("fixture.txt"),
+                b"TEST_SECRET_CANARY".to_vec(),
+            ),
+            &p.rules(),
+        )
+        .unwrap();
+    assert_eq!(hits.len(), 1);
+    assert!(!hits[0].evidence.r#match.contains("TEST_SECRET_CANARY"));
+    assert!(!hits[0]
+        .evidence
+        .snippet_preview
+        .contains("TEST_SECRET_CANARY"));
 }

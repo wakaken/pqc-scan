@@ -1,0 +1,28 @@
+[
+  {
+    "id": "det:java-rsa-parameter-constructor",
+    "verification": "verified",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:remediation-java-constructor",
+        "locator": "collect_candidate_nodes constructor eligibility",
+        "scope": "Preserves the existing nominal Java parameter constructor spelling; no library binding, execution or key size validity is inferred by this descriptor."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.java.parameter_constructor:RSAKeyGenParameterSpec",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  }
+]

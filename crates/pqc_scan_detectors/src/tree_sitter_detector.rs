@@ -166,13 +166,40 @@ impl TreeSitterDetector {
             && rules
                 .get("TS_RSA_KEY_SIZE_LITERAL")
                 .is_some_and(|r| r.kind == RuleKind::TreeSitter && scope_matches(&r.scope, "java"));
+        let mut alias_knowledge = std::collections::BTreeSet::new();
+        let constructor_types: std::collections::BTreeSet<_> = if rsa_constructors {
+            rules
+                .knowledge()
+                .detections_with_prefix(
+                    "lookup.v1",
+                    "source.java.parameter_constructor:",
+                    &rules.knowledge().manifest().reference_date,
+                )
+                .filter_map(|record| {
+                    let pqc_scan_knowledge::Body::Detection { key, language, .. } = &record.body
+                    else {
+                        return None;
+                    };
+                    alias_knowledge.insert(record.id.clone());
+                    if language
+                        .as_deref()
+                        .is_some_and(|language| language != "java")
+                    {
+                        return None;
+                    }
+                    key.strip_prefix("source.java.parameter_constructor:")
+                })
+                .collect()
+        } else {
+            Default::default()
+        };
         let positions = is_new_language(language_name)
             .then(|| positions::Positions::new(text, budget.max_ast_nodes));
         let (mut candidates, mut status, mut constructors) = collect_candidate_nodes(
             text,
             &tree,
             budget,
-            rsa_constructors,
+            &constructor_types,
             language_name,
             file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
             positions.as_ref(),
@@ -185,7 +212,7 @@ impl TreeSitterDetector {
                 text,
                 &original_tree,
                 budget,
-                rsa_constructors,
+                &constructor_types,
                 language_name,
                 file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
                 positions.as_ref(),
@@ -221,7 +248,6 @@ impl TreeSitterDetector {
         if positions.as_ref().is_some_and(|p| !p.complete) {
             status = DetectorStatus::Truncated;
         }
-        let mut alias_knowledge = std::collections::BTreeSet::new();
         let (resolved_calls, binding_limited) = source_api::aliases(
             text,
             &tree,
@@ -341,6 +367,20 @@ impl TreeSitterDetector {
                     continue;
                 }
 
+                // The Ruby adapter filters argument spans; the legacy matcher
+                // retains exact locations, evidence and observation identity.
+                let ruby_pqc = rules.source_binding(rule).is_some_and(|(handler, _)| {
+                    handler == pqc_scan_knowledge::SourceHandler::RubyPqc
+                });
+                let ruby_arguments: std::collections::BTreeSet<_> = if ruby_pqc {
+                    facts
+                        .rule_matches(rule, rules)
+                        .iter()
+                        .map(|hit| (hit.start + 1, hit.end - 1))
+                        .collect()
+                } else {
+                    Default::default()
+                };
                 let regex = match rule.compiled_pattern() {
                     Some(v) => v,
                     None => {
@@ -452,6 +492,9 @@ impl TreeSitterDetector {
                             status = DetectorStatus::Truncated;
                             continue;
                         };
+                        if ruby_pqc && !ruby_arguments.contains(&(source_start, source_end)) {
+                            continue;
+                        }
                         let dedup_key = (source_start, source_end);
                         if dedup.contains(&dedup_key) {
                             continue;
@@ -546,7 +589,7 @@ impl TreeSitterDetector {
                 for found in facts
                     .rule_matches(rule, rules)
                     .iter()
-                    .filter(|_| !constructor_pass)
+                    .filter(|_| !constructor_pass && !ruby_pqc)
                 {
                     if dedup.iter().any(|&(start, end)| {
                         if is_new_language(language_name) {
@@ -730,6 +773,7 @@ fn decorate_source_outcome(
                             | "php"
                             | "c"
                             | "cpp"
+                            | "ruby"
                     )
                 })
             {
@@ -757,7 +801,7 @@ fn collect_candidate_nodes<'a>(
     text: &'a str,
     tree: &tree_sitter::Tree,
     budget: crate::DetectorBudget,
-    rsa_constructors: bool,
+    constructor_types: &std::collections::BTreeSet<&str>,
     language: &str,
     ambiguous_cpp: bool,
     positions: Option<&positions::Positions>,
@@ -831,12 +875,16 @@ fn collect_candidate_nodes<'a>(
             // must not resolve the header's configured language.
             status = DetectorStatus::Partial;
         }
-        let constructor = rsa_constructors
+        let constructor = !constructor_types.is_empty()
             && kind == "object_creation_expression"
             && node
                 .child_by_field_name("type")
                 .and_then(|n| n.utf8_text(text.as_bytes()).ok())
-                .is_some_and(|name| name.rsplit('.').next() == Some("RSAKeyGenParameterSpec"));
+                .is_some_and(|name| {
+                    name.rsplit('.')
+                        .next()
+                        .is_some_and(|name| constructor_types.contains(name))
+                });
         if !is_semantic_node_kind(kind) && !new_semantic_node(language, kind) && !constructor {
             continue;
         }

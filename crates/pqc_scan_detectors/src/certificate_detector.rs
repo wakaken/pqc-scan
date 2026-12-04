@@ -3,7 +3,8 @@ mod knowledge;
 mod pkcs12;
 
 pub use attributes::{
-    parse_certificate_der, parse_certificate_der_with_knowledge, parse_public_key_der,
+    parse_certificate_der, parse_certificate_der_with_knowledge,
+    parse_certificate_der_with_knowledge_traced, parse_public_key_der,
     parse_public_key_der_with_knowledge, CertificateAttributes, PublicDerParseError,
     PublicKeyAttributes,
 };
@@ -290,11 +291,9 @@ impl CertificateDetector {
                     "signature_oid" => &info.signature_oid,
                     "public_key_oid" => &info.public_key.algorithm_oid,
                     "rsa_modulus_bits" => {
-                        if !matches!(
-                            info.public_key.algorithm_oid.as_str(),
-                            "1.2.840.113549.1.1.1" | "1.2.840.113549.1.1.10"
-                        ) || info.public_key.key_size_kind != "rsa_modulus"
-                        {
+                        // Only the admitted DER descriptor's successful integer
+                        // decoder can produce this semantic size kind.
+                        if info.public_key.key_size_kind != "rsa_modulus" {
                             continue;
                         }
                         let Some(bits) = info.public_key.key_bits else {

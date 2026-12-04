@@ -132,7 +132,6 @@
     const importRule = (rule) => rule === "GO_TLS_RSA_IMPORT";
     const orderLocation = (a, b) => a.localeCompare(b, "en", { numeric: true });
     const unbindable = new Set(payload.unbindable || []);
-    const relatedSourceRules = new Map();
     const allDeclarations = new Map();
     const groupAlgorithms = [],
       groupFacts = [];
@@ -171,13 +170,6 @@
         const rule = observationId === null ? null : scanReference(value(observationId))?.rule;
         if (rule) rules.add(rule);
         if (isSource && importRule(rule)) libraryReferences++;
-        const systemRef = child(decisions[i], "system_id");
-        const system = systemRef === null ? null : value(systemRef);
-        if (system && isSource && rule) {
-          const key = JSON.stringify([system, sourcePath]);
-          if (!relatedSourceRules.has(key)) relatedSourceRules.set(key, new Set());
-          relatedSourceRules.get(key).add(rule);
-        }
         if (provenance !== null && ["manifest_dev_declared", "platform_dev_required", "dev_path_dependency_unresolved", "dev_git_dependency_unresolved", "dev_archive_dependency_unresolved", "dev_lock_record_unverified", "dev_source_unresolved"].includes(value(provenance))) developmentDeclarations++;
         for (const key of ["path", "detail_path"]) {
           const id = child(source, key);
@@ -400,8 +392,6 @@
       const uses = new Set(facts.declarations.filter(c => c.field === "use_case").map(c => c.value));
       const jwt = uses.size === 1 && uses.has("jwt") && facts.sourceFiles.size > 0;
       const checks = [];
-      const hasRelatedRule = rule => facts.rules.has(rule) || Boolean(d.system_id &&
-        [...facts.sourceFiles].some(path => relatedSourceRules.get(JSON.stringify([d.system_id, path]))?.has(rule)));
       if (d.action.kind === "none") {
         checks.push(t("Reassess when a caller starts using this reference to choose a live cryptographic operation, or when its use enters the declared scope.", "呼び出し元がこの参照を使って実処理の暗号方式を選ぶようになったときや、利用が申告対象に入ったときに再評価する。"));
       } else if (d.action.kind === "monitor") {
@@ -414,8 +404,6 @@
           checks.push(libraryCheck);
         } else if (jwt && facts.sourceFiles.size > 1) {
           checks.push(t("Locate the signer and any JWT header validation in the listed files. Compare the signer's alg with the verifier's accepted values for the same token flow.", "下記のファイルから署名処理とヘッダー検証を探し、同じトークン経路で、署名時の alg と検証側の許可値を照合する。"));
-        } else if (jwt && ["API_PY_RSA_MODULE", "TS_PY_RSA_USAGE"].some(hasRelatedRule)) {
-          checks.push(t("Trace the configured signing key to the algorithm selection. Distinguish key generation from the signing path actually used.", "設定される署名鍵の種類から方式を選ぶ処理をたどり、鍵生成の補助処理と実際に署名する経路を区別する。"));
         } else if (jwt && names.filter(name => name !== "unknown").length > 1) {
           checks.push(t("Follow these alg references to the signing provider and compare the enabled signing algorithms with the verifier's accepted values.", "方式名の参照から署名プロバイダーの選択をたどり、有効な署名方式と検証側の許可値を照合する。"));
         } else if (jwt) {
@@ -425,10 +413,7 @@
           checks.push(libraryCheck);
         }
         if (d.missing_inputs.includes("technical.identity") || d.missing_inputs.includes("technical.parameters")) {
-          const rsa = names.some(name => /^(RSA(?:-|$)|(?:RS|PS)\d)/.test(name));
-          checks.push(rsa
-            ? t("Check the key actually configured for this operation. For RSA, record the public key size.", "この処理に設定される鍵を確認し、RSA なら公開鍵のビット数を記録する。")
-            : t("Check the effective algorithm and parameters in this environment.", "この環境で実際に使う方式とパラメーターを確認する。"));
+          checks.push(t("Check the effective algorithm and parameters in this environment.", "この環境で実際に使う方式とパラメーターを確認する。"));
         }
       }
       return checks.map((text, index) => ({

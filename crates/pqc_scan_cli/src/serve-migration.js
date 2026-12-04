@@ -80,9 +80,8 @@
       "lead-anchor",
       "deadline-reason", "deadline-issuer", "deadline-document", "deadline-edition", "deadline-clause",
     ];
-    // Standard names only, not deployment or compatibility recommendations.
-    let parameterSets = PqcContext.parameterSets,
-      candidateChoices = null;
+    let parameterSets = {},
+      candidateChoices = {};
     let targets = [],
       roleLabels = {};
     const targetById = new Map(),
@@ -108,10 +107,7 @@
       )
         .toISOString()
         .slice(0, 19);
-    const candidateFor = (purpose) =>
-      candidateChoices
-        ? candidateChoices[purpose]?.[0] || ""
-        : PqcContext.familyFor(purpose);
+    const candidateFor = (purpose) => candidateChoices[purpose]?.[0] || "";
     const currentGroup = () => groups.find((g) => g.id === groupId);
     const owner = (id) => groups.find((g) => g.ids.includes(id));
     const draftKey = () =>
@@ -1770,8 +1766,8 @@
           throw new Error("input_binding_mismatch");
         }
         input = data.input;
-        candidateChoices = data.context_choices?.candidates || null;
-        parameterSets = data.context_choices?.parameters || PqcContext.parameterSets;
+        candidateChoices = data.context_choices?.candidates || {};
+        parameterSets = data.context_choices?.parameters || {};
         total = data.total;
         allTotal = data.all_total;
         page = data.page;

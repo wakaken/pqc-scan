@@ -16,6 +16,73 @@ pub(super) fn binding(body: &Body) -> Result<()> {
     else {
         return Ok(());
     };
+    if key.starts_with("probe.identity:") || key.starts_with("provenance.") {
+        if adapter != "lookup.v1"
+            || language.is_some()
+            || target_ref.is_some()
+            || rule.is_some()
+            || message_ref.is_some()
+        {
+            return Err(Error::InvalidData);
+        }
+        if let Some(key) = key.strip_prefix("probe.identity:") {
+            let (namespace, name) = key.split_once(':').ok_or(Error::InvalidData)?;
+            if channel != "protocol_identifier"
+                || !matches!(namespace, "ssh.kex" | "ssh.host_signature")
+                || name.is_empty()
+                || name.len() > 128
+                || !name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_.@".contains(&b))
+                || values.len() != 2
+                || values.get("provenance").is_none_or(|v| {
+                    !matches!(
+                        v.as_str(),
+                        "rfc_defined"
+                            | "rfc_informational"
+                            | "openssh_defined"
+                            | "vendor_defined"
+                            | "unknown"
+                    )
+                })
+                || values.get("reference").is_none_or(|v| {
+                    !v.starts_with("https://")
+                        || v.len() > 2048
+                        || v.chars().any(|c| c.is_control() || c.is_whitespace())
+                })
+            {
+                return Err(Error::InvalidData);
+            }
+        } else {
+            let id = key
+                .strip_prefix("provenance.source:")
+                .or_else(|| key.strip_prefix("provenance.legacy_source:"))
+                .ok_or(Error::UnsupportedCapability)?;
+            if matches!(id, "LOCAL026" | "F12" | "F13" | "F14") {
+                return Err(Error::UnsupportedCapability);
+            }
+            if channel != "source_reference"
+                || id.is_empty()
+                || id.len() > 64
+                || !id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b))
+                || values.len() != 4
+                || !["edition", "clause", "uri", "scope_limit"]
+                    .into_iter()
+                    .all(|k| {
+                        values.get(k).is_some_and(|v| {
+                            !v.trim().is_empty()
+                                && v.len() <= 4096
+                                && !v.chars().any(char::is_control)
+                        })
+                    })
+                || values.get("uri").is_none_or(|u| !u.starts_with("https://"))
+            {
+                return Err(Error::InvalidData);
+            }
+        }
+    }
     if key.starts_with("display.") {
         if adapter != "lookup.v1"
             || channel != "lexical"
@@ -429,6 +496,9 @@ pub(super) fn binding(body: &Body) -> Result<()> {
             class(name)
         } else if let Some(name) = key.strip_prefix("source.ruby.constructor:") {
             name.rsplit_once(':')
+                .is_some_and(|(c, m)| class(c) && identifier(m))
+        } else if let Some(name) = key.strip_prefix("source.ruby.pqc_call:") {
+            name.rsplit_once('.')
                 .is_some_and(|(c, m)| class(c) && identifier(m))
         } else {
             false

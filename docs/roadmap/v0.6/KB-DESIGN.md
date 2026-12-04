@@ -534,3 +534,34 @@ Reassessment performs no handshake or network access.
 | `hybrid-monitor.v1` / `negotiated_hybrid_monitor` | Local boolean consulted only after parameter, concern/unknown, exact role, verified-session assurance and known-use checks; missing/false/draft/expired/unknown cannot authorize Monitor; unverified combiners retain unknown exposure; old status tokens stay only in frozen v1 validation |
 | `report-equivalence.v1` / `equivalence_group` | Group human presentation only when captured category/description/hint match exactly; preserve evidence, location, risk and missing/redacted boundaries; no sharing across snapshots/custom copy; machine records/IDs stay separate |
 | `display-text.v1` with `lookup.v1` | `display.token:<ASCII-UPPERCASE-TOKEN>` has one `spelling`; `display.shape:tls_suite` has no values; no language/target/rule/message references; presentation policy, not identity/safety; the same snapshot feeds AST prefilters and core token membership; token additions cannot downgrade live API requests; syntax, shadowing, exact spans, bounded TLS grammar and privacy remain Rust |
+
+## Appendix E. Protocol identity and source projections
+
+`probe-identity.v1` adds `lookup.v1` descriptors keyed by
+`probe.identity:ssh.kex:<name>` or `probe.identity:ssh.host_signature:<name>`.
+They contain only the existing public provenance vocabulary and a bounded HTTPS
+reference. The canonical `saved-protocol.v1` binding owns identity. Construction
+comes from the shared conditional `construction` assessment, not another named
+probe table. Missing/conditional/contradictory construction stays unknown;
+`classical_public_key` projects to the existing wire word `classical`. TLS group
+classification and exact registry-name agreement use the same saved-protocol
+descriptor. None of these descriptions authorizes a handshake or raises assurance.
+
+`source-provenance.v1` adds bounded `lookup.v1` descriptors with channel
+`source_reference`, no language/target/rule/message, and exactly `edition`,
+`clause`, `uri` and `scope_limit`. `provenance.source:<legacy-id>` supplies current
+selected saved-evaluation provenance. `provenance.legacy_source:<legacy-id>` is
+frozen public API text backed by implementation evidence, not scientific admission;
+it is never an implicit fallback for current evaluation. Current source/probe
+descriptions require primary or explicitly synthetic-fixture authority. Each of
+the three prefixes (`probe.identity:`, `provenance.source:`, and
+`provenance.legacy_source:`) is limited to 128 records, including drafts. Local model IDs
+LOCAL026/F12/F13/F14 are reserved, remain code-owned and require no bundled lookup.
+
+Legacy public static-returning APIs borrow the immutable bundled snapshot. New
+explicit APIs borrow or retain the supplied snapshot without leaking allocations.
+Selected SSH observation views serialize the unchanged v1 fields; TLS captures
+the same snapshot for group and public certificate interpretation. Live
+`probe tls --kb-dir` and `probe ssh --kb-dir` publish a standard knowledge receipt with actual
+writer-captured redacted bytes and no invented rule/policy provenance. The fixed
+SSH-KEX implementation remains a concrete supported-profile contract.

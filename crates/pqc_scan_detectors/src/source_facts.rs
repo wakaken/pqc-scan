@@ -433,7 +433,10 @@ fn inspect_source_view(
                 rust_tls::inspect(&mut context, &mut facts);
             }
         }
-        "ruby" => ruby::inspect(&context, &mut facts),
+        "ruby" => {
+            ruby::inspect(&context, &mut facts);
+            ruby::inspect_pqc(&context, &mut facts, rules);
+        }
         "java" => {
             if let Some(rule) = rules.get("PQC_JAVA_API").filter(|r| builtin(r, rules)) {
                 for node in &context.nodes {

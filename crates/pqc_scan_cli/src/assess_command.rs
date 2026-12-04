@@ -34,13 +34,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         _ => return Err(anyhow::anyhow!("unsupported_language")),
     };
     let format: InputFormat = args.input_format.parse()?;
-    let snapshot = args
-        .kb_dir
-        .as_deref()
-        .map(pqc_scan_knowledge::KnowledgeSnapshot::load)
-        .transpose()?
-        .map(std::sync::Arc::new)
-        .unwrap_or_else(pqc_scan_knowledge::bundled_shared);
+    let snapshot = crate::knowledge_cache::load(args.kb_dir.as_deref(), None)?;
     let evidence =
         SavedEvidence::read_with_knowledge(&args.input, format, snapshot.clone(), &args.as_of)?;
     let context = args

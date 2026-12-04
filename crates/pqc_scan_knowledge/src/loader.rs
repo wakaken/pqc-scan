@@ -27,55 +27,75 @@ pub struct KnowledgeSnapshot {
 
 impl KnowledgeSnapshot {
     pub fn load(root: &Path) -> Result<Self> {
-        let root = Dir::open_ambient_dir(root, cap_std::ambient_authority())
-            .map_err(|_| Error::InputUnavailable)?;
-        if !root
-            .dir_metadata()
-            .map_err(|_| Error::InputUnavailable)?
-            .is_dir()
-        {
-            return Err(Error::InvalidData);
-        }
-        let manifest_bytes = read_at(&root, "manifest.json")?;
-        let manifest: Manifest = parse(&manifest_bytes, false)?;
-        validation::manifest(&manifest)?;
-        let mut files = BTreeMap::from([("manifest.json".to_owned(), manifest_bytes)]);
-        let mut total = files["manifest.json"].len();
-        for entry in &manifest.files {
-            let bytes = read_at(&root, &entry.path)?;
-            total = total.checked_add(bytes.len()).ok_or(Error::ResourceLimit)?;
-            if total > PACKAGE_LIMIT {
-                return Err(Error::ResourceLimit);
+        Self::from_files(capture_files(root)?)
+    }
+
+    /// Capture and hash original files on every call; cache failures use full validation.
+    pub fn load_cached(root: &Path, cache_dir: &Path) -> Result<Self> {
+        Self::from_files_cached(capture_files(root)?, cache_dir)
+    }
+
+    pub(crate) fn from_files_cached(
+        files: BTreeMap<String, Vec<u8>>,
+        cache_dir: &Path,
+    ) -> Result<Self> {
+        let (manifest, digest) = package_identity(&files)?;
+        let cache = crate::cache::Cache::open(cache_dir);
+        if let Some(bytes) = cache.as_ref().and_then(|c| c.read(&digest)) {
+            let cached = strict_cache_value(&bytes).and_then(|v| {
+                serde_json::from_value::<CachedRecords>(v).map_err(|_| Error::InvalidData)
+            });
+            if let Ok(cached) = cached {
+                if validation::records(&manifest, &cached.records, &cached.upstream).is_ok() {
+                    if let Ok(snapshot) = Self::index_records(
+                        manifest.clone(),
+                        digest.clone(),
+                        cached.records,
+                        cached.upstream,
+                    ) {
+                        return Ok(snapshot);
+                    }
+                }
             }
-            files.insert(entry.path.clone(), bytes);
         }
-        Self::from_files(files)
+        let snapshot = Self::parse_package(files, manifest, digest)?;
+        if let Some(cache) = cache {
+            #[derive(serde::Serialize)]
+            struct Payload<'a> {
+                records: &'a BTreeMap<String, Record>,
+                upstream: &'a serde_json::Value,
+            }
+            if let Some(bytes) = crate::cache::encode(&Payload {
+                records: &snapshot.records,
+                upstream: &snapshot.upstream,
+            }) {
+                // Cache only lossless codec round trips, including unusual floating
+                // representations in upstream data. Decode limits also bound writes.
+                let round_trip = strict_cache_value(&bytes)
+                    .and_then(|v| {
+                        serde_json::from_value::<CachedRecords>(v).map_err(|_| Error::InvalidData)
+                    })
+                    .ok()
+                    .and_then(|v| crate::cache::encode(&v));
+                if round_trip.as_deref() == Some(bytes.as_slice()) {
+                    cache.write(snapshot.digest(), &bytes);
+                }
+            }
+        }
+        Ok(snapshot)
     }
 
     /// Validates a complete package from already captured bytes; no filesystem/network reads.
     pub fn from_files(files: BTreeMap<String, Vec<u8>>) -> Result<Self> {
-        if files.values().any(|v| v.len() > FILE_LIMIT)
-            || files.values().map(Vec::len).sum::<usize>() > PACKAGE_LIMIT
-        {
-            return Err(Error::ResourceLimit);
-        }
-        let bytes = files.get("manifest.json").ok_or(Error::InvalidData)?;
-        let manifest: Manifest = parse(bytes, false)?;
-        validation::manifest(&manifest)?;
-        if files.len() != manifest.files.len() + 1 {
-            return Err(Error::InvalidData);
-        }
-        let mut hasher = Sha256::new();
-        frame(&mut hasher, b"pqc-scan-knowledge-v1");
-        frame(&mut hasher, bytes);
-        for entry in &manifest.files {
-            let bytes = files.get(&entry.path).ok_or(Error::InvalidReference)?;
-            if crate::sha256(bytes) != entry.sha256 {
-                return Err(Error::DigestMismatch);
-            }
-            frame(&mut hasher, entry.path.as_bytes());
-            frame(&mut hasher, entry.sha256.as_bytes());
-        }
+        let (manifest, digest) = package_identity(&files)?;
+        Self::parse_package(files, manifest, digest)
+    }
+
+    fn parse_package(
+        files: BTreeMap<String, Vec<u8>>,
+        manifest: Manifest,
+        digest: String,
+    ) -> Result<Self> {
         let get = |path: &str| files.get(path).ok_or(Error::InvalidReference);
         let upstream = strict_value(get(&manifest.upstream.data_path)?, false)?;
         let upstream_schema = strict_value(get(&manifest.upstream.schema_path)?, false)?;
@@ -126,6 +146,15 @@ impl KnowledgeSnapshot {
             }
         }
         validation::records(&manifest, &records, &upstream)?;
+        Self::index_records(manifest, digest, records, upstream)
+    }
+
+    fn index_records(
+        manifest: Manifest,
+        digest: String,
+        records: BTreeMap<String, Record>,
+        upstream: serde_json::Value,
+    ) -> Result<Self> {
         let mut lookups: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
         let mut canonical: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
         let mut subjects: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -313,7 +342,7 @@ impl KnowledgeSnapshot {
         }
         Ok(Self {
             manifest,
-            digest: hex::encode(hasher.finalize()),
+            digest,
             records,
             lookups,
             canonical,
@@ -750,6 +779,13 @@ fn strict_value(bytes: &[u8], yaml: bool) -> Result<serde_json::Value> {
     use serde::de::DeserializeSeed;
     if yaml {
         crate::validate_yaml(text)?;
+        if matches!(text.trim_start().as_bytes().first(), Some(b'[' | b'{')) {
+            if let Ok(value) = strict_value(bytes, false) {
+                if json_has_yaml_semantics(text) {
+                    return Ok(value);
+                }
+            }
+        }
         let mut documents = serde_yaml::Deserializer::from_str(text);
         let value = seed
             .deserialize(documents.next().ok_or(Error::InvalidData)?)
@@ -887,4 +923,221 @@ fn read_at(root: &Dir, path: &str) -> Result<Vec<u8>> {
         return Err(Error::ResourceLimit);
     }
     Ok(bytes)
+}
+
+fn capture_files(root: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
+    let root = Dir::open_ambient_dir(root, cap_std::ambient_authority())
+        .map_err(|_| Error::InputUnavailable)?;
+    if !root
+        .dir_metadata()
+        .map_err(|_| Error::InputUnavailable)?
+        .is_dir()
+    {
+        return Err(Error::InvalidData);
+    }
+    let manifest_bytes = read_at(&root, "manifest.json")?;
+    let manifest: Manifest = parse(&manifest_bytes, false)?;
+    validation::manifest(&manifest)?;
+    let mut files = BTreeMap::from([("manifest.json".to_owned(), manifest_bytes)]);
+    let mut total = files["manifest.json"].len();
+    for entry in &manifest.files {
+        let bytes = read_at(&root, &entry.path)?;
+        total = total.checked_add(bytes.len()).ok_or(Error::ResourceLimit)?;
+        if total > PACKAGE_LIMIT {
+            return Err(Error::ResourceLimit);
+        }
+        files.insert(entry.path.clone(), bytes);
+    }
+    Ok(files)
+}
+
+fn package_identity(files: &BTreeMap<String, Vec<u8>>) -> Result<(Manifest, String)> {
+    if files.values().any(|v| v.len() > FILE_LIMIT)
+        || files.values().map(Vec::len).sum::<usize>() > PACKAGE_LIMIT
+    {
+        return Err(Error::ResourceLimit);
+    }
+    let bytes = files.get("manifest.json").ok_or(Error::InvalidData)?;
+    let manifest: Manifest = parse(bytes, false)?;
+    validation::manifest(&manifest)?;
+    if files.len() != manifest.files.len() + 1 {
+        return Err(Error::InvalidData);
+    }
+    let mut hasher = Sha256::new();
+    frame(&mut hasher, b"pqc-scan-knowledge-v1");
+    frame(&mut hasher, bytes);
+    for entry in &manifest.files {
+        let bytes = files.get(&entry.path).ok_or(Error::InvalidReference)?;
+        if crate::sha256(bytes) != entry.sha256 {
+            return Err(Error::DigestMismatch);
+        }
+        frame(&mut hasher, entry.path.as_bytes());
+        frame(&mut hasher, entry.sha256.as_bytes());
+    }
+    Ok((manifest, hex::encode(hasher.finalize())))
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct CachedRecords {
+    records: BTreeMap<String, Record>,
+    upstream: serde_json::Value,
+}
+
+fn strict_cache_value(bytes: &[u8]) -> Result<serde_json::Value> {
+    use serde::de::DeserializeSeed;
+    let mut budget = 1_000_000;
+    let mut de = serde_json::Deserializer::from_slice(bytes);
+    let value = ValueSeed {
+        depth: 0,
+        budget: &mut budget,
+    }
+    .deserialize(&mut de)
+    .map_err(|_| Error::InvalidData)?;
+    de.end().map_err(|_| Error::InvalidData)?;
+    Ok(value)
+}
+
+// JSON is a YAML subset, but the deserializers differ on numeric representations
+// (notably -0 and large integers), Unicode escapes and YAML line-break characters.
+// Compare only the potentially different scalar spellings, without reparsing
+// the entire mapping/sequence. Unusual or excessive scalars use the legacy path.
+fn json_has_yaml_semantics(text: &str) -> bool {
+    if text.chars().any(|c| {
+        matches!(
+            c,
+            '\u{7f}'..='\u{9f}' | '\u{2028}' | '\u{2029}' | '\u{feff}' | '\u{fffe}' | '\u{ffff}'
+        )
+    }) {
+        return false;
+    }
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    let mut compared = std::collections::BTreeSet::new();
+    while i < bytes.len() {
+        let start = i;
+        let compare = if bytes[i] == b'"' {
+            i += 1;
+            let mut unicode = false;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' {
+                    unicode |= bytes.get(i + 1) == Some(&b'u');
+                    i += 2;
+                } else if bytes[i] == b'"' {
+                    i += 1;
+                    break;
+                } else {
+                    i += 1;
+                }
+            }
+            unicode
+        } else if bytes[i] == b'-' || bytes[i].is_ascii_digit() {
+            while i < bytes.len() && !b",]} \t\r\n".contains(&bytes[i]) {
+                i += 1;
+            }
+            true
+        } else {
+            i += 1;
+            false
+        };
+        if compare {
+            let token = &text[start..i];
+            if token.len() > 65536 || compared.len() >= 1024 {
+                return false;
+            }
+            if compared.insert(token) {
+                let Ok(json) = strict_value(token.as_bytes(), false) else {
+                    return false;
+                };
+                if serde_yaml::from_str::<serde_json::Value>(token)
+                    .ok()
+                    .as_ref()
+                    != Some(&json)
+                {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+// Dependency features may be unified by a caller without changing this crate's
+// own CARGO_FEATURE variables. Bind the actual linked JSON codec behavior too.
+pub(crate) fn cache_codec_signature() -> Vec<u8> {
+    let probes = [
+        r#"{"z":-0,"a":1}"#,
+        "18446744073709551616",
+        "51.248178375505404",
+        "2.0030397744267762e-253",
+    ];
+    let values: Vec<_> = probes
+        .iter()
+        .map(|p| strict_value(p.as_bytes(), false).ok())
+        .collect();
+    serde_json::to_vec(&values).expect("bounded codec probes")
+}
+
+#[cfg(test)]
+mod fast_path_tests {
+    use super::*;
+    fn legacy(text: &str) -> Result<serde_json::Value> {
+        crate::validate_yaml(text)?;
+        use serde::de::DeserializeSeed;
+        let mut budget = 1_000_000;
+        let mut docs = serde_yaml::Deserializer::from_str(text);
+        let value = ValueSeed {
+            depth: 0,
+            budget: &mut budget,
+        }
+        .deserialize(docs.next().ok_or(Error::InvalidData)?)
+        .map_err(|_| Error::InvalidData)?;
+        if docs.next().is_some() {
+            return Err(Error::InvalidData);
+        }
+        Ok(value)
+    }
+    #[test]
+    fn json_optimization_preserves_legacy_values_types_and_rejections() {
+        let mut cases = vec![
+            r#"{"order":-0}"#.to_owned(),
+            r#"{"a":0,"b":0.5,"c":"ML-DSA-65"}"#.to_owned(),
+            r#"{"a":18446744073709551616}"#.to_owned(),
+            r#"{"a":-9223372036854775809}"#.to_owned(),
+            r#"{"a":1.2345678901234567890123456789,"b":1e-300}"#.to_owned(),
+            r#"{"a":"\uD83D\uDE00"}"#.to_owned(),
+            r#"{"a":"\u0085"}"#.to_owned(),
+            r#"{"a":"\\uD83D","b":"\n\t\b\f\r\/\""}"#.to_owned(),
+            "{a: yes, b: 012, c: 0x20}".to_owned(),
+            "[a, true, null]".to_owned(),
+            r#"{"a":1,"a":2}"#.to_owned(),
+            r#"{"a":1,"\u0061":2}"#.to_owned(),
+            "---\na: &anchor yes\nb: *anchor".to_owned(),
+            "a: !custom value".to_owned(),
+            "a: 1\n---\na: 2".to_owned(),
+            "[1e999]".to_owned(),
+        ];
+        for c in [
+            '\u{85}', '\u{7f}', '\u{2028}', '\u{2029}', '\u{feff}', '\u{ffff}',
+        ] {
+            cases.push(format!("{{\"s\":\"a{c}b\"}}"));
+        }
+        for n in [63, 64, 65, 129] {
+            cases.push(format!("{}0{}", "[".repeat(n), "]".repeat(n)));
+        }
+        cases.push(format!("{{\n{}\"a\":1\n}}", " ".repeat(257)));
+        cases.push(format!("[\"{}\"]", "a".repeat(65537)));
+        for text in cases {
+            assert_eq!(
+                strict_value(text.as_bytes(), true),
+                legacy(&text),
+                "case prefix {:?}",
+                text.chars().take(60).collect::<String>()
+            );
+        }
+        assert!(json_has_yaml_semantics(
+            r#"{"confidence":0.5,"version":"1.0.0"}"#
+        ));
+        assert!(!json_has_yaml_semantics(r#"{"order":-0}"#));
+    }
 }

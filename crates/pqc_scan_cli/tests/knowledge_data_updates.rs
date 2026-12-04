@@ -1,5 +1,18 @@
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "knowledge_data_updates/cache_loading.rs"]
+mod cache_loading;
+#[path = "knowledge_data_updates/cmake_alias.rs"]
+mod cmake_alias;
 #[path = "knowledge_data_updates/display_text.rs"]
 mod display_text;
+#[path = "knowledge_data_updates/java_constructor.rs"]
+mod java_constructor;
+#[path = "knowledge_data_updates/protocol.rs"]
+mod protocol;
+#[path = "knowledge_data_updates/rsa_modulus.rs"]
+mod rsa_modulus;
+#[path = "knowledge_data_updates/ruby_pqc.rs"]
+mod ruby_pqc;
 use serde_json::{json, Value};
 use std::{
     collections::BTreeMap,

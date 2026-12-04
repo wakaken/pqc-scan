@@ -1,27 +1,14 @@
-use aho_corasick::AhoCorasick;
 use anyhow::Result;
 
-use pqc_scan_core::model::{line_col_for_offset, mask_preview};
+use pqc_scan_core::model::line_col_for_offset;
 use pqc_scan_core::{
     Detection, Detector, DetectorOutcome, DetectorStatus, Evidence, Location, ScannableFile,
 };
 use pqc_scan_rules::{RuleKind, RuleSet};
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct KeyDetector {
-    marker_matcher: AhoCorasick,
-}
-
-impl Default for KeyDetector {
-    fn default() -> Self {
-        let marker_matcher = AhoCorasick::new([
-            "BEGIN RSA PRIVATE KEY",
-            "BEGIN PRIVATE KEY",
-            "BEGIN OPENSSH PRIVATE KEY",
-        ])
-        .expect("failed to compile key marker automaton");
-        Self { marker_matcher }
-    }
+    _private: (),
 }
 
 impl Detector for KeyDetector {
@@ -68,10 +55,6 @@ impl Detector for KeyDetector {
             ));
         }
 
-        if !self.marker_matcher.is_match(text) {
-            return Ok(DetectorOutcome::complete(Vec::new()));
-        }
-
         let mut out = Vec::new();
         let mut status = DetectorStatus::Complete;
 
@@ -101,7 +84,7 @@ impl Detector for KeyDetector {
                     },
                     evidence: Evidence {
                         r#type: "private_key".to_string(),
-                        r#match: mask_preview(found.as_str()),
+                        r#match: "[masked-private-key]".into(),
                         snippet_preview: "[masked-private-key-material]".to_string(),
                         metadata: std::collections::BTreeMap::from([
                             ("detector".to_string(), self.name().to_string()),

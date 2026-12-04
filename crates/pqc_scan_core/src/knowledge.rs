@@ -195,19 +195,23 @@ pub(crate) fn assess_record(
                 .push(format!("knowledge_unknown:{property}")),
         }
     }
-    if let Resolution::Known(FactValue::Fields(rule)) =
-        kb.assessment(&r.id, "parameter_rule", p, date)
-    {
-        let curve_bits = if rule
-            .get("interpret_named_curve")
-            .is_some_and(|v| v == "true")
-        {
-            p.get("named_curve_oid")
-                .and_then(|oid| curve_bits(kb, oid, date, trace))
-        } else {
-            None
-        };
-        apply_parameters(&mut a, rule, p, curve_bits);
+    match kb.assessment(&r.id, "parameter_rule", p, date) {
+        Resolution::Known(FactValue::Fields(rule)) => {
+            let curve_bits = if rule
+                .get("interpret_named_curve")
+                .is_some_and(|v| v == "true")
+            {
+                p.get("named_curve_oid")
+                    .and_then(|oid| curve_bits(kb, oid, date, trace))
+            } else {
+                None
+            };
+            apply_parameters(&mut a, rule, p, curve_bits);
+        }
+        Resolution::Unknown("knowledge_unavailable") | Resolution::NotApplicable => {}
+        _ => a
+            .classical_concerns
+            .push("knowledge_unknown:parameter_rule".into()),
     }
     if p.get("parameter_interpretation")
         .is_some_and(|v| v == "not_available")

@@ -62,7 +62,7 @@ standard ML-KEM and classical Ed25519 respectively. YAML is authoritative.
 | PQC_WEBCRYPTO_API | tree_sitter | info / quantum-safe | JS/TS WebCrypto-style key generation |
 | PQC_PYTHON_API | tree_sitter | info / quantum-safe | Python PQC key generation |
 | PQC_RUST_API | tree_sitter | info / quantum-safe | RustCrypto symbol reference |
-| PQC_RUBY_API | tree_sitter | info / quantum-safe | Ruby algorithm literal |
+| PQC_RUBY_API | tree_sitter | info / quantum-safe | Ruby nominal PKey API algorithm argument |
 | PQC_GO_TLS_DISABLED | regex | medium / quantum-uncertain | Explicit GODEBUG override |
 | PQC_JAVA_CLASSICAL_GROUPS | regex | medium / quantum-uncertain | Recognized classical-only Java property |
 | PQC_RUBY_CLASSICAL_GROUPS | regex | medium / quantum-uncertain | Recognized classical-only Ruby assignment |
@@ -375,3 +375,14 @@ The137 earlier rule definitions remain byte-identical. Two additive informationa
 | SOURCE_CONSTRUCTION_REFERENCE | tree_sitter | c,cpp,csharp | Exact conditional sntrup761/X25519 guard or canonical Bouncy Castle composite-generator component; not enabled/negotiated use or whole-construction safety. |
 
 Existing C/C++ API handlers additionally recognize finite wolfCrypt RSA, libsecp256k1 ECDSA, Botan signer/verifier and OpenSSL chain-verification requests. C# adds canonical RSA formatters, XML signatures and certificate-chain requests. PHP adds canonical Firebase JWT and XMLSecLibs requests plus explicitly unresolved key-type-check relationships. No selector absent from source is guessed. Built-in fingerprints retain their original YAML predicates; finite handler semantics and their target-level pattern controls have distinct coverage.
+
+## Ruby PQC nominal API references (2026-12-03 correction)
+
+`PQC_RUBY_API` retains its algorithm-name matcher and finding anchors, but the
+admitted Ruby source handler requires the first literal argument of a registered
+`OpenSSL::PKey` generation/raw-key import call. Standalone names, printing, quoted
+code examples and visible namespace writes are not this API signal. Custom or
+modified rules keep generic matching. Registration does not establish installed
+provider support, execution or cryptographic validity. This narrower compatibility
+amendment was explicitly approved by the user on 2026-12-03. Exact call names and
+algorithm spellings belong to the selected KB, not a second consumer table.

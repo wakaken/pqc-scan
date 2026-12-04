@@ -4,6 +4,8 @@ use crate::{conditions, Body, Condition, Error, FileRole, Manifest, Record, Resu
 use std::collections::{BTreeMap, BTreeSet};
 
 const CAPABILITIES: &[&str] = &[
+    "probe-identity.v1",
+    "source-provenance.v1",
     "source-definitions.v1",
     "display-text.v1",
     "inventory-identity.v1",
@@ -248,6 +250,20 @@ pub(crate) fn records(
     records: &BTreeMap<String, Record>,
     upstream: &serde_json::Value,
 ) -> Result<()> {
+    for prefix in [
+        "probe.identity:",
+        "provenance.source:",
+        "provenance.legacy_source:",
+    ] {
+        if records
+            .values()
+            .filter(|r| matches!(&r.body, Body::Detection { key, .. } if key.starts_with(prefix)))
+            .count()
+            > 128
+        {
+            return Err(Error::ResourceLimit);
+        }
+    }
     if records
         .values()
         .filter(|record| {
@@ -476,8 +492,14 @@ pub(crate) fn records(
                         "dependency",
                         "public_identifier",
                         "protocol_identifier",
+                        "source_reference",
                     ]
                     .contains(&channel.as_str())
+                {
+                    return Err(Error::InvalidData);
+                }
+                if channel == "source_reference"
+                    && (adapter != "lookup.v1" || !key.starts_with("provenance."))
                 {
                     return Err(Error::InvalidData);
                 }
@@ -516,7 +538,11 @@ pub(crate) fn records(
                     }
                 }
                 source::binding(&record.body)?;
-                let required = if key.starts_with("source.c.definition:")
+                let required = if key.starts_with("probe.identity:") {
+                    Some("probe-identity.v1")
+                } else if key.starts_with("provenance.") {
+                    Some("source-provenance.v1")
+                } else if key.starts_with("source.c.definition:")
                     || key.starts_with("source.c.conditional:")
                 {
                     Some("source-definitions.v1")
@@ -529,6 +555,23 @@ pub(crate) fn records(
                 };
                 if required.is_some_and(|cap| !m.required_capabilities.iter().any(|v| v == cap)) {
                     return Err(Error::UnsupportedCapability);
+                }
+                if record.verification == Verification::Verified
+                    && (key.starts_with("probe.identity:") || key.starts_with("provenance.source:"))
+                    && !record.evidence.iter().any(|e| {
+                        records.get(&e.source_ref).is_some_and(|r| {
+                            matches!(
+                                &r.body,
+                                Body::Source {
+                                    authority: crate::SourceAuthority::Primary
+                                        | crate::SourceAuthority::SyntheticFixture,
+                                    ..
+                                }
+                            )
+                        })
+                    })
+                {
+                    return Err(Error::InvalidReference);
                 }
 
                 if key.starts_with("source.php.compat:")

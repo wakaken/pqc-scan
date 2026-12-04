@@ -11,6 +11,7 @@ struct WebSession {
     host: String,
     prefix: String,
     reports: PathBuf,
+    _cache: Fixture,
 }
 impl Drop for WebSession {
     fn drop(&mut self) {
@@ -21,6 +22,8 @@ impl Drop for WebSession {
 }
 impl WebSession {
     fn start(root: &Path, kb: &Path, rules: &Path) -> Self {
+        let cache = Fixture::new();
+        let cache_path = cache.0.join("cache");
         let mut child = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
             .args([
                 "serve",
@@ -37,13 +40,15 @@ impl WebSession {
             .arg(kb)
             .arg("--rules-dir")
             .arg(rules)
+            .env_remove("PQC_SCAN_NO_KB_CACHE")
+            .env("PQC_SCAN_KB_CACHE_DIR", &cache_path)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
             .unwrap();
         let mut reader = BufReader::new(child.stdout.take().unwrap());
         let mut lines = Vec::new();
-        for _ in 0..3 {
+        for _ in 0..4 {
             let mut line = String::new();
             assert!(
                 reader.read_line(&mut line).unwrap() > 0,
@@ -51,11 +56,24 @@ impl WebSession {
             );
             lines.push(line.trim().to_owned());
         }
+        assert_eq!(lines[3], "Stop with Ctrl+C. Keep the session URL private.");
         let url = lines[0]
             .strip_prefix("pqc-scan local web UI: http://")
             .unwrap();
         let (host, prefix) = url.split_once('/').unwrap();
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        assert!(
+            std::fs::read_dir(&cache_path).unwrap().any(|entry| {
+                entry
+                    .unwrap()
+                    .path()
+                    .extension()
+                    .is_some_and(|ext| ext == "bin")
+            }),
+            "server startup must publish a reusable KB cache entry"
+        );
         Self {
+            _cache: cache,
             child,
             host: host.into(),
             prefix: format!("/{prefix}"),

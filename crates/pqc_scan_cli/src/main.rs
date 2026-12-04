@@ -1,3 +1,4 @@
+mod knowledge_cache;
 use std::{
     ffi::OsString,
     io::{self, Read, Write},
@@ -387,7 +388,7 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     } else {
         pqc_scan_core::policy::AssessmentContext::default()
     };
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
+    let rules = RuleSet::load_matchers_from_dir(&args.rules_dir)
         .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
     anyhow::ensure!(
         knowledge.is_none() || args.kb_dir.is_none(),
@@ -395,12 +396,11 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     );
     let rules = if let Some(snapshot) = knowledge {
         rules.with_knowledge(snapshot)
-    } else if let Some(path) = &args.kb_dir {
-        rules.with_knowledge(std::sync::Arc::new(
-            pqc_scan_knowledge::KnowledgeSnapshot::load(path)?,
-        ))
     } else {
-        rules
+        rules.with_knowledge(knowledge_cache::load(
+            args.kb_dir.as_deref(),
+            Some(&args.path),
+        )?)
     };
 
     if rules.is_empty() {

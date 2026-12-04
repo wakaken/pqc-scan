@@ -2959,13 +2959,18 @@
   {
     "id": "det:rule-pqc_ruby_api",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
         "locator": "Line 67",
         "scope": "Extracted current rule definition; primary-source correctness review pending."
+      },
+      {
+        "source_ref": "src:ruby-3.4-pkey",
+        "locator": "generate_key; generate_parameters; new_raw_public_key; new_raw_private_key",
+        "scope": "The first string argument selects an algorithm. Static nominal references only; provider support and execution remain unproven. User approved removal of standalone display literals on 2026-12-03."
       }
     ],
     "valid_from": null,
@@ -2974,13 +2979,14 @@
     "body": {
       "kind": "detection",
       "channel": "lexical",
-      "adapter": "regex.v1",
+      "adapter": "source-facts.v1",
       "language": null,
       "key": "PQC_RUBY_API",
       "target_ref": null,
       "values": {
         "file": "pqc.yml",
-        "ordinal": "84"
+        "ordinal": "84",
+        "handler": "RubyPqc"
       },
       "rule": {
         "id": "PQC_RUBY_API",

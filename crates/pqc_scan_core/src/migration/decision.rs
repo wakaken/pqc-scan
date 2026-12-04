@@ -531,9 +531,15 @@ fn evaluate_selected(
     let mut claims = BTreeMap::new();
     let mut sources = BTreeMap::new();
     for t in evidence.targets() {
-        add_algorithm_sources_selected(&t.technical.algorithm, &mut sources, snapshot)?;
+        add_algorithm_sources_selected(
+            &t.technical.algorithm,
+            &mut sources,
+            snapshot,
+            &as_of[..10],
+            &mut trace,
+        )?;
         if let Some(id) = &t.technical.protocol_ref {
-            add_source_selected(id, &mut sources, snapshot)?;
+            add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
         }
         let target_context = bound.as_ref().and_then(|b| b.target(&t.id));
         let (d, cs, used) = decide(
@@ -546,7 +552,7 @@ fn evaluate_selected(
             &mut trace,
         )?;
         for id in &d.source_ids {
-            add_source_selected(id, &mut sources, snapshot)?;
+            add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
         }
         for claim in used {
             if let Some(bound) = &bound {
@@ -556,7 +562,7 @@ fn evaluate_selected(
         }
         for candidate in &cs {
             for id in &candidate.source_ids {
-                add_source_selected(id, &mut sources, snapshot)?;
+                add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
             }
         }
         decisions.push(d);
@@ -565,7 +571,7 @@ fn evaluate_selected(
         }
         candidates.extend(cs);
     }
-    add_source("F14", &mut sources)?;
+    add_source_selected("F14", &mut sources, snapshot, &as_of[..10], &mut trace)?;
     // Decision source references include only used context references, plus the
     // fixed technical/local policy sources. Source namespaces cannot collide.
     for d in &mut decisions {
@@ -629,7 +635,13 @@ fn evaluate_selected(
                         trace.insert(id.clone());
                         if let Some(record) = kb.verified_at(&id, &as_of[..10]) {
                             for evidence in &record.evidence {
-                                add_source_selected(&evidence.source_ref, &mut sources, snapshot)?;
+                                add_source_selected(
+                                    &evidence.source_ref,
+                                    &mut sources,
+                                    snapshot,
+                                    &as_of[..10],
+                                    &mut trace,
+                                )?;
                             }
                         }
                     }
@@ -704,7 +716,13 @@ fn evaluate_selected(
                     trace.insert(id.clone());
                     if let Some(record) = kb.verified_at(&id, &as_of[..10]) {
                         for evidence in &record.evidence {
-                            add_source_selected(&evidence.source_ref, &mut sources, snapshot)?;
+                            add_source_selected(
+                                &evidence.source_ref,
+                                &mut sources,
+                                snapshot,
+                                &as_of[..10],
+                                &mut trace,
+                            )?;
                         }
                     }
                 }
@@ -1499,51 +1517,73 @@ fn add_algorithm_sources(
     a: &AlgorithmAssessment,
     sources: &mut BTreeMap<String, SourceRecord>,
 ) -> Result<()> {
-    add_algorithm_sources_selected(a, sources, None)
+    add_algorithm_sources_selected(a, sources, None, "", &mut BTreeSet::new())
 }
 fn add_algorithm_sources_selected(
     a: &AlgorithmAssessment,
     sources: &mut BTreeMap<String, SourceRecord>,
     knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    date: &str,
+    trace: &mut BTreeSet<String>,
 ) -> Result<()> {
     for id in &a.source_ids {
-        add_source_selected(id, sources, knowledge)?;
+        add_source_selected(id, sources, knowledge, date, trace)?;
     }
     for c in &a.components {
-        add_algorithm_sources_selected(&c.assessment, sources, knowledge)?;
+        add_algorithm_sources_selected(&c.assessment, sources, knowledge, date, trace)?;
     }
     Ok(())
 }
 fn add_source(id: &str, sources: &mut BTreeMap<String, SourceRecord>) -> Result<()> {
-    add_source_selected(id, sources, None)
+    add_source_selected(id, sources, None, "", &mut BTreeSet::new())
 }
 fn add_source_selected(
     id: &str,
     sources: &mut BTreeMap<String, SourceRecord>,
     knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    date: &str,
+    trace: &mut BTreeSet<String>,
 ) -> Result<()> {
     if id.starts_with("src:") {
         let record = knowledge
-            .and_then(|kb| kb.verified(id))
+            .and_then(|kb| kb.verified_at(id, date))
             .ok_or(Error::InvalidReference)?;
         let pqc_scan_knowledge::Body::Source { edition, uri, .. } = &record.body else {
             return Err(Error::InvalidReference);
         };
+        trace.insert(record.id.clone());
         sources.entry(id.into()).or_insert_with(|| SourceRecord { id: id.into(), edition: edition.clone(), clause: "See cited claim locators in the exact knowledge snapshot.".into(), uri: Some(uri.clone()), local_source_id: None, scope_limit: "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.".into() });
         return Ok(());
     }
-    let s = source(id).ok_or(Error::InvalidReference)?;
-    let remote = s.uri.starts_with("https://");
-    sources.entry(id.into()).or_insert_with(|| SourceRecord {
-        id: id.into(),
-        edition: s.edition.into(),
-        clause: s.clause.into(),
-        uri: remote.then(|| s.uri.into()),
-        local_source_id: (!remote).then(|| s.uri.into()),
-        scope_limit: s.scope_limit.into(),
-    });
+    let insert = |edition: &str, clause: &str, uri: &str, scope_limit: &str| {
+        let remote = uri.starts_with("https://");
+        SourceRecord {
+            id: id.into(),
+            edition: edition.into(),
+            clause: clause.into(),
+            uri: remote.then(|| uri.into()),
+            local_source_id: (!remote).then(|| uri.into()),
+            scope_limit: scope_limit.into(),
+        }
+    };
+    let projected = if let Some(s) = super::technical::local_source(id) {
+        insert(s.edition, s.clause, s.uri, s.scope_limit)
+    } else if let Some(kb) = knowledge {
+        let p = kb
+            .source_projection(id, date)
+            .ok_or(Error::InvalidReference)?;
+        trace.insert(p.record.id.clone());
+        trace.extend(p.record.evidence.iter().map(|e| e.source_ref.clone()));
+        insert(p.edition, p.clause, p.uri, p.scope_limit)
+    } else {
+        // Historical v1 validation/public compatibility chooses its own bundled API.
+        let s = source(id).ok_or(Error::InvalidReference)?;
+        insert(s.edition, s.clause, s.uri, s.scope_limit)
+    };
+    sources.entry(id.into()).or_insert(projected);
     Ok(())
 }
+
 fn reference_id(claim: &ResolvedClaim) -> Option<&str> {
     claim
         .value

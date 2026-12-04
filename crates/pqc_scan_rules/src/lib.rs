@@ -196,6 +196,26 @@ pub struct RuleSet {
     knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
 }
 
+/// Validated matchers awaiting explicit immutable knowledge selection.
+/// This type cannot be passed to a detector or pipeline as a ready RuleSet.
+#[derive(Debug, Clone)]
+pub struct UnboundRules {
+    inner: RuleSet,
+}
+
+impl UnboundRules {
+    pub fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
+
+    pub fn with_knowledge(
+        self,
+        knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> RuleSet {
+        self.inner.with_knowledge(knowledge)
+    }
+}
+
 impl Default for RuleSet {
     fn default() -> Self {
         Self {
@@ -294,6 +314,19 @@ impl RuleSet {
     fn load_entries(
         entries: impl IntoIterator<Item = walkdir::Result<walkdir::DirEntry>>,
     ) -> Result<Self> {
+        Ok(Self::load_matcher_entries(entries)?
+            .with_knowledge(pqc_scan_knowledge::bundled_shared()))
+    }
+
+    /// Load and validate matchers without initializing an unselected KB.
+    /// Attaching the selected snapshot is required to obtain a ready RuleSet.
+    pub fn load_matchers_from_dir(dir: &Path) -> Result<UnboundRules> {
+        Self::load_matcher_entries(WalkDir::new(dir))
+    }
+
+    fn load_matcher_entries(
+        entries: impl IntoIterator<Item = walkdir::Result<walkdir::DirEntry>>,
+    ) -> Result<UnboundRules> {
         let mut rules = Vec::new();
         for entry in entries {
             let entry = entry.context("failed to traverse rules")?;
@@ -328,10 +361,12 @@ impl RuleSet {
             }
         }
 
-        Ok(Self {
-            rules,
-            index_by_id,
-            knowledge: Some(pqc_scan_knowledge::bundled_shared()),
+        Ok(UnboundRules {
+            inner: Self {
+                rules,
+                index_by_id,
+                knowledge: None,
+            },
         })
     }
 
@@ -511,6 +546,21 @@ scope: code
         assert_eq!(map_rules.len(), 1);
         assert_eq!(seq_rules[0].id, "TEST_SEQ");
         assert_eq!(map_rules[0].id, "TEST_MAP");
+    }
+
+    #[test]
+    fn matcher_only_loading_does_not_select_bundled_knowledge() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules");
+        let matchers = RuleSet::load_matchers_from_dir(&path).unwrap();
+        assert!(!matchers.is_empty());
+        let legacy = RuleSet::load_from_dir(&path).unwrap();
+        let selected = std::sync::Arc::clone(legacy.shared_knowledge().unwrap());
+        let ready = matchers.with_knowledge(std::sync::Arc::clone(&selected));
+        assert_eq!(legacy.definitions_sha256(), ready.definitions_sha256());
+        assert!(std::sync::Arc::ptr_eq(
+            ready.shared_knowledge().unwrap(),
+            &selected
+        ));
     }
 
     #[test]

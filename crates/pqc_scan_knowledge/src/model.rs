@@ -275,6 +275,7 @@ pub enum SourceHandler {
     NodeRsa,
     NodeRsaSign,
     RubyCipher,
+    RubyPqc,
     RustTls,
     NodeJose,
     PhpClassical,
@@ -290,7 +291,7 @@ pub enum SourceHandler {
     ConstructionReference,
 }
 impl SourceHandler {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::JavaPqc,
         Self::NodePqc,
         Self::PythonPqc,
@@ -298,6 +299,7 @@ impl SourceHandler {
         Self::NodeRsa,
         Self::NodeRsaSign,
         Self::RubyCipher,
+        Self::RubyPqc,
         Self::RustTls,
         Self::NodeJose,
         Self::PhpClassical,

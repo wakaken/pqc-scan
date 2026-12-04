@@ -266,6 +266,11 @@ fn advisory_golden_is_repeatable_and_does_not_pass_with_incomplete_scope() {
         assert!(result.status.success());
         let mut report = f.read(out, "scan.assessment.v2.json");
         assert_eq!(report["evaluation"]["decision"], "indeterminate");
+        let legacy = f.read(out, "report.json");
+        let evaluation_date = &legacy["generated_at"].as_str().unwrap()[..10];
+        assert_eq!(report["knowledge"]["reference_date"], evaluation_date);
+        let mut expected = golden.clone();
+        expected["knowledge"]["reference_date"] = serde_json::json!(evaluation_date);
         let schema: Value =
             serde_json::from_str(include_str!("../../../schemas/assessment-v2.schema.json"))
                 .unwrap();
@@ -336,8 +341,8 @@ fn advisory_golden_is_repeatable_and_does_not_pass_with_incomplete_scope() {
         }
         normalize(&mut report, &map);
         assert_eq!(
-            report, golden,
-            "full report except checked package provenance and explicit run-scoped identities; stable asset IDs retained"
+            report, expected,
+            "full report except checked package provenance, evaluation date and explicit run-scoped identities; stable asset IDs retained"
         );
     }
 }

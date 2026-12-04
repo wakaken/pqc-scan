@@ -2,10 +2,12 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   Groups,
-  active,
+  active: activeFromCatalog,
   parameterSets,
   timestamp,
 } = require("../src/serve-context.js");
+// Test session data is explicit; production has no built-in catalog fallback.
+const active = (snapshot, fields, required, choices = {jwt: ["ML-DSA"]}) => activeFromCatalog(snapshot, fields, required, choices);
 const draft = (configuration = "ML-DSA-65") => ({
   answers: {
     applicability: "applicable",
@@ -99,17 +101,9 @@ test("incomplete or unrelated configuration cannot carry support claims", () => 
     undefined,
   );
 });
-test("presets name standard sets and dates retain the explicit Japan offset", () => {
-  assert.deepEqual(parameterSets["ML-DSA"], [
-    "ML-DSA-44",
-    "ML-DSA-65",
-    "ML-DSA-87",
-  ]);
-  assert.deepEqual(parameterSets["ML-KEM"], [
-    "ML-KEM-512",
-    "ML-KEM-768",
-    "ML-KEM-1024",
-  ]);
+test("missing catalogs offer no presets and dates retain the explicit Japan offset", () => {
+  assert.deepEqual(parameterSets, {});
+  assert.equal(activeFromCatalog(draft(), [], ["runtime"]).answers["support-runtime"], undefined);
   assert.equal(timestamp("2026-11-19T09:30"), "2026-11-19T09:30:00+09:00");
   assert.equal(timestamp("2026-11-19T09:30:45"), "2026-11-19T09:30:45+09:00");
   assert.throws(() => timestamp("2026-11-19"));

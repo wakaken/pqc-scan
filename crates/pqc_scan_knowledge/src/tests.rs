@@ -2,6 +2,9 @@ use super::*;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+#[path = "protocol_tests.rs"]
+mod protocol;
+
 fn files() -> BTreeMap<String, Vec<u8>> {
     BUNDLED_FILES
         .iter()
@@ -2071,4 +2074,72 @@ fn display_prefilter_registration_budget_is_enforced_before_source_scanning() {
         KnowledgeSnapshot::from_files(package(rows)).unwrap_err(),
         Error::ResourceLimit
     );
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn cache_reuses_only_current_authenticated_complete_knowledge() {
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let mut random = [0; 16];
+    getrandom::fill(&mut random).unwrap();
+    let root =
+        Cleanup(std::env::temp_dir().join(format!("pqc-kb-cache-package-{}", hex::encode(random))));
+    let original = package(fixture());
+    let first = KnowledgeSnapshot::from_files_cached(original.clone(), &root.0).unwrap();
+    let entries = || {
+        std::fs::read_dir(&root.0)
+            .unwrap()
+            .map(|p| p.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "bin"))
+            .collect::<Vec<_>>()
+    };
+    let path = entries().pop().expect("cache published");
+    let metadata = std::fs::metadata(&path).unwrap();
+    let second = KnowledgeSnapshot::from_files_cached(original.clone(), &root.0).unwrap();
+    let fingerprint =
+        |k: &KnowledgeSnapshot| serde_json::to_value(k.records().collect::<Vec<_>>()).unwrap();
+    assert_eq!(fingerprint(&first), fingerprint(&second));
+    assert_eq!(first.digest(), second.digest());
+    assert_eq!(
+        metadata.modified().unwrap(),
+        std::fs::metadata(&path).unwrap().modified().unwrap()
+    );
+    std::fs::write(&path, b"interrupted cache").unwrap();
+    let repaired = KnowledgeSnapshot::from_files_cached(original.clone(), &root.0).unwrap();
+    assert_eq!(fingerprint(&first), fingerprint(&repaired));
+    assert!(crate::cache::Cache::open(&root.0)
+        .unwrap()
+        .read(first.digest())
+        .is_some());
+    let mut changed = original.clone();
+    let name = "curated/detection/rules.yml";
+    let bytes = changed.get_mut(name).unwrap();
+    bytes.push(b' ');
+    assert_eq!(
+        KnowledgeSnapshot::from_files_cached(changed, &root.0).err(),
+        Some(Error::DigestMismatch)
+    );
+    let mut missing = original.clone();
+    missing.remove(name);
+    assert_eq!(
+        KnowledgeSnapshot::from_files_cached(missing, &root.0).err(),
+        Some(Error::InvalidData)
+    );
+    let mut changed = original.clone();
+    let bytes = String::from_utf8(changed[name].clone())
+        .unwrap()
+        .replace("ML-KEM-768", "ML-KEM-769");
+    replace(&mut changed, name, bytes.into_bytes());
+    let third = KnowledgeSnapshot::from_files_cached(changed, &root.0).unwrap();
+    assert_ne!(first.digest(), third.digest());
+    assert_ne!(fingerprint(&first), fingerprint(&third));
+    assert_eq!(entries().len(), 2);
+    std::fs::remove_file(root.0.join("key")).unwrap();
+    let rotated = KnowledgeSnapshot::from_files_cached(original, &root.0).unwrap();
+    assert_eq!(fingerprint(&first), fingerprint(&rotated));
 }

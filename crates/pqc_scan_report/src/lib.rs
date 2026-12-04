@@ -8,7 +8,7 @@ mod html_report;
 mod inspection;
 mod presentation;
 mod probe_report;
-pub use probe_report::write_probe_reports;
+pub use probe_report::{write_probe_reports, write_probe_reports_with_receipts};
 mod japanese;
 mod json_report;
 mod markdown_report;

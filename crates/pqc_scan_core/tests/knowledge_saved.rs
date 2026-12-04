@@ -1289,3 +1289,91 @@ fn scoped_standards_restrictions_preserve_independent_quantum_exposure() {
         pqc_scan_core::assessment::QuantumExposure::Vulnerable
     );
 }
+
+#[test]
+fn conditional_parameter_rules_preserve_uncertainty_and_known_failures() {
+    use pqc_scan_core::{
+        knowledge::assess_algorithm_with_knowledge,
+        policy::{assess_primitive_policy, AssessmentContext, Decision},
+    };
+    let context = AssessmentContext::from_json(r#"{"version":1,"use_case":"signature","support":{"runtime":true,"provider":true,"peer":true,"protocol":true,"parameters":true,"verifiers":true}}"#).unwrap();
+    let mut rows = records();
+    rows.push(binding(
+        "det:fixture-dsa",
+        "identity.v1",
+        "named:ML-DSA-65",
+        Some("alg:fixture-ml-dsa"),
+        json!({}),
+    ));
+    rows.push(claim(
+        "claim:resistant",
+        "alg:fixture-ml-dsa",
+        "quantum",
+        json!({"type":"text","value":"designed_resistant"}),
+    ));
+    rows.push(claim(
+        "claim:known",
+        "alg:fixture-ml-dsa",
+        "parameters_known",
+        json!({"type":"boolean","value":true}),
+    ));
+    let assess = |rows: Vec<Value>, provider: Option<&str>, bits: &str| {
+        let mut p = BTreeMap::from([("key_bits".into(), bits.into())]);
+        if let Some(provider) = provider {
+            p.insert("provider".into(), provider.into());
+        }
+        assess_algorithm_with_knowledge(&snapshot(rows), "named", "ML-DSA-65", &p, "2026-12-03")
+    };
+    assert_eq!(
+        assess_primitive_policy(&assess(rows.clone(), None, "256"), &context).decision,
+        Decision::Pass
+    );
+    let mut rule = claim(
+        "claim:conditional-parameters",
+        "alg:fixture-ml-dsa",
+        "parameter_rule",
+        json!({"type":"fields","value":{"expected_key_bits":"128","interpret_key_bits":"true"}}),
+    );
+    rule["body"]["when"] = json!([{"operator":"equal","field":"provider","value":"review_scope"}]);
+    rows.push(rule);
+    let missing = assess(rows.clone(), None, "256");
+    assert_eq!(
+        missing.knowledge_uncertainty().collect::<Vec<_>>(),
+        vec!["parameter_rule"]
+    );
+    assert!(missing.parameters_known);
+    assert_eq!(
+        assess_primitive_policy(&missing, &context).decision,
+        Decision::Indeterminate
+    );
+    assert_eq!(
+        assess_primitive_policy(&assess(rows.clone(), Some("other_scope"), "256"), &context)
+            .decision,
+        Decision::Pass
+    );
+    assert_eq!(
+        assess_primitive_policy(&assess(rows.clone(), Some("review_scope"), "128"), &context)
+            .decision,
+        Decision::Pass
+    );
+    let contradictory = assess(rows.clone(), Some("review_scope"), "256");
+    assert!(contradictory
+        .classical_concerns
+        .contains(&"contradictory_parameters".into()));
+    assert_eq!(
+        assess_primitive_policy(&contradictory, &context).decision,
+        Decision::Fail
+    );
+    rows.iter_mut()
+        .find(|r| r["id"] == "claim:resistant")
+        .unwrap()["body"]["value"]["value"] = json!("vulnerable");
+    let independent = assess(rows, None, "256");
+    assert_eq!(
+        independent.knowledge_uncertainty().collect::<Vec<_>>(),
+        vec!["parameter_rule"]
+    );
+    assert_eq!(
+        assess_primitive_policy(&independent, &context).decision,
+        Decision::Fail
+    );
+}

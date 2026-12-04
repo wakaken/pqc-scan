@@ -500,3 +500,149 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         }
     }
 }
+
+/// Only literal algorithm arguments in admitted nominal API calls are references.
+pub(super) fn inspect_pqc(
+    ctx: &Context<'_, '_>,
+    facts: &mut Facts,
+    rules: &super::SourceRules<'_>,
+) {
+    let Some(pattern) = rules.get("PQC_RUBY_API").and_then(|r| r.compiled_pattern()) else {
+        return;
+    };
+    // Context sorts candidate positions child-first for equal starts. Build a
+    // bounded parent-first view explicitly for lexical ownership.
+    let mut lexical_nodes = ctx.nodes.clone();
+    lexical_nodes.sort_by_key(|node| (node.start_byte(), std::cmp::Reverse(node.end_byte())));
+    let mut scopes = HashMap::new();
+    let mut scope_parents = HashMap::new();
+    for node in &lexical_nodes {
+        let parent = if let Some(parent) = node.parent() {
+            let Some(scope) = scopes.get(&parent.id()).copied() else {
+                ctx.limit(
+                    "ruby_namespace_owner",
+                    ctx.budget.max_ast_nodes,
+                    scopes.len(),
+                );
+                return;
+            };
+            scope
+        } else {
+            0
+        };
+        let scope = if matches!(node.kind(), "class" | "module") {
+            scope_parents.insert(node.id(), parent);
+            node.id()
+        } else {
+            parent
+        };
+        scopes.insert(node.id(), scope);
+    }
+    let mut shadowed = std::collections::BTreeSet::new();
+    for node in &ctx.nodes {
+        let target = match node.kind() {
+            "assignment" | "operator_assignment" => node.child_by_field_name("left"),
+            "class" | "module" => node.child_by_field_name("name"),
+            "singleton_method" => node.child_by_field_name("object"),
+            "singleton_class" => node.child_by_field_name("value"),
+            _ => None,
+        };
+        // Every target subnode is already in the bounded Context node list.
+        // Only constant targets bind a namespace, never index/member operands.
+        let mut targets = target.into_iter().collect::<Vec<_>>();
+        while let Some(target) = targets.pop() {
+            match target.kind() {
+                "constant" | "scope_resolution" => {
+                    let path = ctx
+                        .bounded_source(target)
+                        .split_whitespace()
+                        .collect::<String>();
+                    let scope = if path.starts_with("::") {
+                        0
+                    } else {
+                        node.parent()
+                            .and_then(|p| scopes.get(&p.id()).copied())
+                            .unwrap_or(0)
+                    };
+                    shadowed.insert((scope, path.trim_start_matches("::").to_owned()));
+                }
+                "left_assignment_list" | "destructured_left_assignment" | "rest_assignment" => {
+                    targets.extend(children(target))
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut namespace_work = ctx.budget.max_ast_nodes;
+    'calls: for &node in &ctx.nodes {
+        if node.kind() != "call" {
+            continue;
+        }
+        let (Some(receiver), Some(method), Some(args)) = (
+            node.child_by_field_name("receiver"),
+            node.child_by_field_name("method"),
+            node.child_by_field_name("arguments"),
+        ) else {
+            continue;
+        };
+        if !matches!(receiver.kind(), "constant" | "scope_resolution") {
+            continue;
+        }
+        let receiver = ctx
+            .bounded_source(receiver)
+            .split_whitespace()
+            .collect::<String>();
+        let key = format!(
+            "source.ruby.pqc_call:{}.{}",
+            receiver.trim_start_matches("::"),
+            ctx.source(method)
+        );
+        if ctx.knowledge_values(&key).is_none() {
+            continue;
+        }
+        // A visible namespace definition/write invalidates nominal provenance.
+        // No Ruby code, constant lookup or dynamic dispatch is executed.
+        let mut scope = if receiver.starts_with("::") {
+            0
+        } else {
+            scopes[&node.id()]
+        };
+        loop {
+            if namespace_work == 0 {
+                ctx.limit(
+                    "ruby_namespace_ancestors",
+                    ctx.budget.max_ast_nodes,
+                    ctx.budget.max_ast_nodes,
+                );
+                break 'calls;
+            }
+            namespace_work -= 1;
+            let mut owner = receiver.trim_start_matches("::");
+            loop {
+                if shadowed.contains(&(scope, owner.to_owned())) {
+                    continue 'calls;
+                }
+                let Some((parent, _)) = owner.rsplit_once("::") else {
+                    break;
+                };
+                owner = parent;
+            }
+            if scope == 0 {
+                break;
+            }
+            scope = scope_parents[&scope];
+        }
+        let Some(arg) = args.named_child(0).filter(|n| n.kind() == "string") else {
+            continue;
+        };
+        if literal(ctx.text, arg).is_none() || !super::exact_match(pattern, ctx.source(arg)) {
+            continue;
+        }
+        facts.push(
+            "PQC_RUBY_API",
+            arg.start_byte(),
+            arg.end_byte(),
+            "ruby_pqc_algorithm_argument_reference",
+        );
+    }
+}

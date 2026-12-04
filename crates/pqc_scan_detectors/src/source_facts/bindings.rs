@@ -18,6 +18,7 @@ impl HandlerExt for Handler {
             Self::NodeRsa => "TS_NODE_RSA_USAGE",
             Self::NodeRsaSign => "API_NODE_CRYPTO_SIGN_RSA",
             Self::RubyCipher => "API_RUBY_OPENSSL_CIPHER",
+            Self::RubyPqc => "PQC_RUBY_API",
             Self::RustTls => "API_RUST_OPENSSL_TLS",
             Self::NodeJose => "TS_NODE_JOSE_USAGE",
             Self::PhpClassical => "PHP_CRYPTO_API",
@@ -41,7 +42,7 @@ impl HandlerExt for Handler {
             Self::PythonPqc => language == "python",
             Self::RustPqc => language == "rust",
             Self::RustTls => language == "rust",
-            Self::RubyCipher => language == "ruby",
+            Self::RubyCipher | Self::RubyPqc => language == "ruby",
             Self::PhpClassical | Self::PhpPqc | Self::PhpReference => language == "php",
             Self::CSharpClassical | Self::CSharpPqc | Self::CSharpReference => language == "csharp",
             Self::CFamilyClassical | Self::CFamilyPqc | Self::CFamilyTls => {
@@ -53,7 +54,10 @@ impl HandlerExt for Handler {
         }
     }
     fn replaces_generic(self) -> bool {
-        !matches!(self, Self::NodeRsa | Self::NodeRsaSign | Self::NodeJose)
+        !matches!(
+            self,
+            Self::NodeRsa | Self::NodeRsaSign | Self::NodeJose | Self::RubyPqc
+        )
     }
 }
 

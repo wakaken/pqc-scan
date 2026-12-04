@@ -54,6 +54,20 @@ impl<'a> Evaluation<'a> {
         )
     }
 
+    pub fn source(&self, id: &str) -> Option<&str> {
+        let projection = self.snapshot.source_projection(id, self.date)?;
+        let mut consulted = self.consulted.borrow_mut();
+        consulted.insert(projection.record.id.clone());
+        consulted.extend(
+            projection
+                .record
+                .evidence
+                .iter()
+                .map(|e| e.source_ref.clone()),
+        );
+        Some(projection.id)
+    }
+
     pub fn binding(&self, key: &str) -> Option<&Record> {
         if key.len() > 512 {
             return None;

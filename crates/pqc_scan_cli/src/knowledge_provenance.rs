@@ -81,6 +81,28 @@ pub fn write_saved(
     )
 }
 
+#[cfg(any(
+    feature = "probe-tls",
+    feature = "probe-ssh",
+    feature = "probe-ssh-kex"
+))]
+pub fn write_probe(
+    kb: &KnowledgeSnapshot,
+    consulted: &BTreeSet<String>,
+    outputs: &[OutputReceipt],
+    out_dir: &Path,
+) -> Result<OutputReceipt> {
+    write_receipt(
+        kb,
+        consulted,
+        serde_json::Value::Null,
+        serde_json::Value::Null,
+        "explicit_knowledge_observation_and_assessment_paths_and_matching_finding_rules",
+        outputs,
+        out_dir,
+    )
+}
+
 fn write_receipt(
     kb: &KnowledgeSnapshot,
     consulted: &BTreeSet<String>,

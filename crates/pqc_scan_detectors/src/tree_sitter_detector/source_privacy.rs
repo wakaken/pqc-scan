@@ -67,6 +67,7 @@ pub(super) fn ranges_with_knowledge(
     let mut secret_names = BTreeSet::new();
     let mut assignments = Vec::new();
     let mut ruby = ruby::Index::default();
+    let mut ruby_registered = Vec::new();
     let mut uncertain_scopes = BTreeSet::new();
     let mut cursor = tree.walk();
     let mut visited = 0;
@@ -84,6 +85,11 @@ pub(super) fn ranges_with_knowledge(
         }
         if name == "ruby" {
             ruby.observe(node, text, &mut assignments);
+            ruby_registered.extend(ruby_algorithm_material(node, text, knowledge, consulted));
+            if registered_arguments.contains(&(node.start_byte(), node.end_byte())) {
+                ruby_registered.push(node);
+                matched_arguments.insert((node.start_byte(), node.end_byte()));
+            }
         }
         if name != "ruby"
             && matches!(
@@ -285,7 +291,9 @@ pub(super) fn ranges_with_knowledge(
     }
     if name == "ruby" {
         ruby.prepare(&mut assignments);
-        for (scope, value, uncertain) in ruby.inputs(text, &assignments, max_nodes) {
+        for (scope, value, uncertain) in
+            ruby.inputs(text, &assignments, max_nodes, &ruby_registered)
+        {
             let value = ruby.value(value, text);
             if ruby::literal(value) {
                 out.push(value.byte_range());
@@ -890,4 +898,66 @@ fn secret_argument_shape(name: &str, index: usize, qualified: &str) -> Option<bo
         n if n.starts_with("sodium_crypto_kem") && n.ends_with("_dec") => index == 1,
         _ => return None,
     })
+}
+
+// Privacy recognizes the registered call shape independently of matching rules,
+// algorithm arguments, namespace provenance and source-fact ancestry budgets.
+fn ruby_algorithm_material<'tree>(
+    node: Node<'tree>,
+    text: &str,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+) -> Vec<Node<'tree>> {
+    if node.kind() != "call" {
+        return Vec::new();
+    }
+    let (Some(receiver), Some(method), Some(args)) = (
+        node.child_by_field_name("receiver"),
+        node.child_by_field_name("method"),
+        node.child_by_field_name("arguments"),
+    ) else {
+        return Vec::new();
+    };
+    if !matches!(receiver.kind(), "constant" | "scope_resolution") {
+        return Vec::new();
+    }
+    let raw = &text[receiver.byte_range()];
+    let method = &text[method.byte_range()];
+    // Preserve the existing bounded value-protection fallback rather than
+    // allocating a vector for every child of a hostile argument list.
+    if args.named_child_count() > 256 {
+        return vec![args];
+    }
+    let mut cursor = args.walk();
+    let arguments: Vec<_> = args
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() != "comment")
+        .collect();
+    // An oversized callee is uninspected, never a public-argument exemption.
+    if raw.len() > 4096 || method.len() > 128 {
+        return arguments;
+    }
+    let receiver = raw.split_whitespace().collect::<String>();
+    let key = format!(
+        "source.ruby.pqc_call:{}.{}",
+        receiver.trim_start_matches("::"),
+        method
+    );
+    if key.len() > 512 {
+        return arguments;
+    }
+    let Some(record) = knowledge.and_then(|kb| kb.detection("lookup.v1", &key)) else {
+        return Vec::new();
+    };
+    let pqc_scan_knowledge::Body::Detection { language, .. } = &record.body else {
+        return Vec::new();
+    };
+    if language
+        .as_deref()
+        .is_some_and(|language| language != "ruby")
+    {
+        return Vec::new();
+    }
+    consulted.insert(record.id.clone());
+    arguments.into_iter().skip(1).collect()
 }

@@ -1,5 +1,13 @@
 # Understanding reports
 
+File and folder badges show findings matching the current view, search, severity,
+risk, rule and test-code filters. Selecting a file narrows the results pane; it
+does not zero the badges on other files. Hover over a file or folder count for
+the matching and total counts. A zero-result message distinguishes filtered-out
+records from an absent finding. Select **All** or **Inventory** to inspect
+informational references. A repository can contain several languages; its main
+language does not restrict findings from other supported file types.
+
 [日本語](REPORTS.ja.md) · [README](https://github.com/wakaken/pqc-scan/blob/develop/README.md)
 
 This guide explains how to review scan results and choose a report.
@@ -83,7 +91,7 @@ Escape or **Close** returns to the original link while retaining your filters.
 | Switch between risk candidates and inventory | Use **View**. Clearing every condition includes informational findings |
 | Hide test results | **Show test code results** defaults to checked. Uncheck it to hide matching test paths/filenames; it does not identify just the inline tests in mixed files |
 | Collapse a panel | **Search conditions** and **Files** open and close independently without clearing filters. On narrow screens, filters move above the list |
-| Select a file | The tree contains only files with findings. Selection applies an exact file condition combined with other filters. Badges count all occurrences, including inventory, not vulnerabilities |
+| Select a file | The tree contains only files with findings. Selection applies an exact file condition combined with other filters. Badges count matching occurrences under the other active filters, not vulnerabilities. Hover a badge for matching/total counts |
 | Read a long path | Scroll horizontally within the tree or hover a folder/file for the full path. Blue folder icons, document icons and a leading blue marker distinguish folders, files and the selected file. Names and counts remain readable without icons |
 | Browse more results | Rules and locations have separate 20-item pages. Finding headings use descriptions; find rule IDs in **Matched rules** or the rule filter |
 | Read shared actions | Identical guidance is linked once. Recommendations with the same action ID but different content remain distinct |

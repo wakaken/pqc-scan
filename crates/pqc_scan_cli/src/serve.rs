@@ -87,17 +87,14 @@ pub(super) fn run(args: ServeArgs, stdout: &mut impl Write) -> Result<()> {
         .rules_dir
         .canonicalize()
         .context("rules directory is unavailable")?;
-    let set = pqc_scan_rules::RuleSet::load_from_dir(&rules)?;
+    let set = pqc_scan_rules::RuleSet::load_matchers_from_dir(&rules)?;
     if set.is_empty() {
         bail!("no rules found");
     }
-    let knowledge = args
-        .kb_dir
-        .as_deref()
-        .map(pqc_scan_knowledge::KnowledgeSnapshot::load)
-        .transpose()?
-        .map(Arc::new)
-        .or_else(|| Some(pqc_scan_knowledge::bundled_shared()));
+    let knowledge = Some(crate::knowledge_cache::load(
+        args.kb_dir.as_deref(),
+        Some(&root),
+    )?);
     let server = Server::http((std::net::Ipv4Addr::LOCALHOST, args.port))
         .map_err(|e| anyhow::anyhow!("could not start local server: {e}"))?;
     let origin = format!("http://{}", server.server_addr());

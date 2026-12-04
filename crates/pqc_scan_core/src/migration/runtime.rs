@@ -392,7 +392,7 @@ fn tls(
         algorithm,
         observation.clone(),
         "unknown",
-        Some("F07"),
+        knowledge.source("F07"),
         true,
     )];
     let certificates = d["peer_certificates"]
@@ -486,7 +486,9 @@ fn tls(
                 a.classical_concerns
                     .push("certificate_signature_purpose_mismatch".into());
             }
-            a.source_ids.push("F08".into());
+            if let Some(source) = knowledge.source("F08") {
+                a.source_ids.push(source.into());
+            }
             let reference = SourceReference {
                 attempt_id: Some(1),
                 role: role.into(),
@@ -515,7 +517,7 @@ fn tls(
                 a,
                 facts,
                 "unknown",
-                Some("F08"),
+                knowledge.source("F08"),
                 true,
             ));
         }
@@ -579,7 +581,7 @@ fn offers(
                     ssh(name, host, knowledge),
                     observation.clone(),
                     "unknown",
-                    Some("F09"),
+                    knowledge.source("F09"),
                     true,
                 ));
             }
@@ -597,7 +599,7 @@ fn offers(
             AlgorithmAssessment::unknown(),
             observation,
             "unknown",
-            Some("F09"),
+            knowledge.source("F09"),
             true,
         ));
     }
@@ -643,7 +645,7 @@ fn kex(
             a,
             observation.clone(),
             "unknown",
-            Some(if host { "F09" } else { "F10" }),
+            knowledge.source(if host { "F09" } else { "F10" }),
             true,
         ));
     }

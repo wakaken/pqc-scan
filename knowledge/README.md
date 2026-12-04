@@ -1,6 +1,13 @@
 # Cryptographic knowledge authoring
 
 This directory contains the single authored KB package. The initial seed contains 3,217 independently admitted records in 102 declared files.
+The 2026-12-03 remediation adds 13 admitted source/detection records and updates
+the Ruby rule adapter: that remediation produced 3,230 records in 106 declared files.
+Release closure adds 41 independently admitted objects (two implementation-source
+identities, 17 frozen API source projections, four current source projections,
+16 SSH provenance/link descriptors and two shared construction facts). The current
+candidate has 3,271 records in 110 declared files. Historical source projections
+are implementation compatibility evidence, not current scientific admission.
 Exact content approvals, deferred-reference closure, retirement originals and
 retained primary sources are recorded in task088. Structural and publication
 validation, final regressions and both independent implementation/test reviews

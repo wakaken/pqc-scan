@@ -71,7 +71,20 @@ pub fn parse_certificate_der_with_knowledge(
     der: &[u8],
     knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
 ) -> Result<CertificateAttributes, PublicDerParseError> {
-    parse_certificate_der_in(der, Some(&DerKnowledge::new(knowledge)))
+    parse_certificate_der_with_knowledge_traced(der, knowledge).0
+}
+
+/// Includes every consulted descriptor/claim even when public parsing is incomplete.
+pub fn parse_certificate_der_with_knowledge_traced(
+    der: &[u8],
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+) -> (
+    Result<CertificateAttributes, PublicDerParseError>,
+    std::collections::BTreeSet<String>,
+) {
+    let selected = DerKnowledge::new(knowledge);
+    let result = parse_certificate_der_in(der, Some(&selected));
+    (result, selected.into_consulted())
 }
 
 pub(super) fn parse_certificate_der_in(
@@ -117,8 +130,14 @@ pub(super) fn certificate_attributes(
     der: &[u8],
     knowledge: Option<&DerKnowledge<'_>>,
 ) -> Result<CertificateAttributes, PublicDerParseError> {
-    let bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
-    let knowledge = knowledge.unwrap_or(&bundled);
+    let bundled;
+    let knowledge = match knowledge {
+        Some(selected) => selected,
+        None => {
+            bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
+            &bundled
+        }
+    };
     let spki_der = validate_certificate_layout(der)?;
     if cert.public_key().raw != spki_der {
         return Err(PublicDerParseError);
@@ -246,8 +265,14 @@ fn public_key_attributes(
     spki: &SubjectPublicKeyInfo<'_>,
     knowledge: Option<&DerKnowledge<'_>>,
 ) -> PublicKeyAttributes {
-    let bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
-    let knowledge = knowledge.unwrap_or(&bundled);
+    let bundled;
+    let knowledge = match knowledge {
+        Some(selected) => selected,
+        None => {
+            bundled = DerKnowledge::new(pqc_scan_knowledge::bundled());
+            &bundled
+        }
+    };
     let oid = spki.algorithm.algorithm.to_id_string();
     let parameters = spki.algorithm.parameters.as_ref();
     // Any::as_oid casts content without checking the ASN.1 tag in the

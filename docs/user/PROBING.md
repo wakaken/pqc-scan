@@ -16,6 +16,23 @@ It exchanges traffic with the specified endpoint and may be logged there.
 Repository `scan` and report generation run locally; source URLs, certificate
 SANs and findings do not cause connections to external services.
 
+### Select local knowledge
+
+`probe tls` and `probe ssh` accept `--kb-dir /path/to/reviewed-knowledge`.
+The selected immutable KB supplies descriptive group/name classification, SSH
+provenance and public certificate attribute interpretation. Missing or draft
+knowledge remains unknown or incomplete; it does not borrow bundled facts.
+The default uses bundled knowledge. This selection does not add provider-supported
+handshakes, change connection authorization, replace trusted CAs or waive host-key
+verification. `probe ssh-kex` keeps its fixed implemented profile.
+
+With an explicit `--kb-dir`, the output directory also contains
+`scan.knowledge.v1.json`, binding the selected KB, consulted records/sources and
+the exact published, redacted report bytes. No rule or assessment policy is
+invented for this receipt. Without this option, the existing three probe report
+files are unchanged. Offline KB validation does not contact the endpoint;
+executing the probe still exchanges the traffic described above.
+
 <a id="install-the-optional-commands"></a>
 
 ## Enable the probe commands

@@ -42,8 +42,9 @@ impl DependencyDetector {
         observe: bool,
         context: Option<&pqc_scan_core::RepositoryContext>,
     ) -> Result<DetectorOutcome> {
+        let mut consulted = std::collections::BTreeSet::new();
         let parsed = if languages::accepts(file) {
-            languages::inspect(file, context)?
+            languages::inspect(file, context, rules.knowledge(), &mut consulted)?
         } else if file.file_name() == Some("pom.xml") && file.text.is_some() {
             let props = maven_context::load(file, context);
             bounded::pom_with_context(file.text.as_deref().unwrap_or(""), &props)?
@@ -132,7 +133,9 @@ impl DependencyDetector {
             }
             detections.extend(hits);
         }
-        let outcome = DetectorOutcome::new(detections, parsed.status).with_observations(drafts);
+        let outcome = DetectorOutcome::new(detections, parsed.status)
+            .with_observations(drafts)
+            .with_knowledge_records(consulted);
         Ok(
             if parsed.status == pqc_scan_core::DetectorStatus::Partial
                 && (matches!(
