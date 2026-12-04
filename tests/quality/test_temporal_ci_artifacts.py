@@ -90,6 +90,17 @@ class RuntimeArtifactTests(unittest.TestCase):
             ci.select_artifacts(rows[:1], {'serde_json': 'serde-json-id'},
                                 {'serde_json': frozenset(['std'])}, directory)
 
+    def test_workspace_runtime_root_library_is_selected_without_host_root_library(self):
+        directory = Path('/target/native-target/debug/deps')
+        rows = [self.row(['std'], '/target/debug/host.rlib'),
+                self.row(['std'], '/target/native-target/debug/workspace.rlib')]
+        self.assertEqual(ci.select_artifacts(rows, {'serde_json': 'serde-json-id'},
+                         {'serde_json': frozenset(['std'])}, directory),
+                         {'serde_json': '/target/native-target/debug/workspace.rlib'})
+        with self.assertRaisesRegex(ValueError, 'E_CI_ARTIFACT_MISSING'):
+            ci.select_artifacts(rows[:1], {'serde_json': 'serde-json-id'},
+                                {'serde_json': frozenset(['std'])}, directory)
+
     def test_native_target_requires_one_safe_rustc_host(self):
         self.assertEqual(ci.host_target('rustc 1.93.1\nhost: aarch64-apple-darwin\n'),
                          'aarch64-apple-darwin')

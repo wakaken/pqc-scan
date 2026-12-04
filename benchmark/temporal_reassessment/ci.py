@@ -67,7 +67,8 @@ def select_artifacts(rows, dependencies, features, runtime_directory):
         if dependencies.get(name) != row['package_id'] or frozenset(row['features']) != features[name]:
             continue
         libraries = [path for path in row['filenames']
-                     if path.endswith('.rlib') and Path(path).parent == runtime_directory]
+                     if path.endswith('.rlib') and
+                     Path(path).parent in (runtime_directory, runtime_directory.parent)]
         if not libraries:
             continue
         if len(libraries) != 1 or name in artifacts:
