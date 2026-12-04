@@ -615,7 +615,7 @@ fn actual_bundled_bytes_validate_and_drafts_remain_excluded() {
         kb.records()
             .filter(|r| matches!(r.body, Body::Detection { rule: Some(_), .. }))
             .count(),
-        139
+        135
     );
     for record in kb
         .records()

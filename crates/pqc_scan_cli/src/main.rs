@@ -121,7 +121,7 @@ struct ScanArgs {
     #[arg(long, default_value_t = file_limits::DEFAULT_MIB, value_parser = file_limits::parse_mib)]
     max_file_size_mib: usize,
 
-    /// Include known media, archives and binary data normally excluded before inspection.
+    /// Include normally excluded media, archives and binary data; secret-key files/keystores stay excluded.
     #[arg(long)]
     include_non_scannable: bool,
 
@@ -1033,7 +1033,7 @@ mod tests {
         ));
         assert!(findings
             .iter()
-            .any(|f| f["evidence"]["type"] == "private_key"));
+            .all(|f| f["evidence"]["type"] != "private_key"));
         for name in [
             "report.json",
             "report.html",
@@ -1109,11 +1109,7 @@ mod tests {
     fn scan_command_returns_fail_on_threshold_exit_code() {
         let repo_dir = temp_dir("fail-on");
         let out_dir = temp_dir("fail-on-out");
-        write_file(
-            &repo_dir,
-            "secrets/id_rsa",
-            "-----BEGIN RSA PRIVATE KEY-----\nTEST\n-----END RSA PRIVATE KEY-----\n",
-        );
+        write_file(&repo_dir, "weak.conf", "diffie-hellman-group1-sha1\n");
 
         let args = vec![
             "pqc-scan".to_string(),

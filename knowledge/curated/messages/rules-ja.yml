@@ -297,33 +297,6 @@
     }
   },
   {
-    "id": "action:rule-cert-p12-container-ja",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-japanese-copy",
-        "locator": "rule_text / CERT_P12_CONTAINER",
-        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.CERT_P12_CONTAINER",
-      "language": "ja",
-      "fields": {
-        "description": "PKCS#12・PFX形式を示す拡張子のファイルが見つかりました。格納内容や証明書の存在は、この検出だけでは確認できません。",
-        "migration_hint": "PKCS#12・PFX形式の内容があるか確認してください。証明書が含まれる場合は暗号方式を調べ、未対応または暗号化された内容は未確認として扱ってください。"
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
     "id": "action:rule-cert-pem-container-ja",
     "verification": "verified",
     "reviewed_by": "/root/implementation_review_088",
@@ -3085,87 +3058,6 @@
       "fields": {
         "description": "ssh-rsaというトークンで始まる行が見つかりました。ファイルの用途と鍵本体の妥当性は未確認です。",
         "migration_hint": "ファイルと用途を特定し、公開鍵の妥当性と必要なアクセスを確認してから、更新を計画してください。"
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-rsa-header-ja",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-japanese-copy",
-        "locator": "rule_text / PRIVATE_KEY_RSA_HEADER",
-        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_RSA_HEADER",
-      "language": "ja",
-      "fields": {
-        "description": "RSA秘密鍵のヘッダーが見つかりました。",
-        "migration_hint": "ヘッダーの参照、テスト用の鍵、運用中の鍵を区別し、運用中の鍵が露出していれば失効・再発行してください。鍵本体はレポートに出力していません。"
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-pkcs8-header-ja",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-japanese-copy",
-        "locator": "rule_text / PRIVATE_KEY_PKCS8_HEADER",
-        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_PKCS8_HEADER",
-      "language": "ja",
-      "fields": {
-        "description": "PKCS#8秘密鍵のヘッダーが見つかりました。",
-        "migration_hint": "参照やテスト用の鍵か、運用中の鍵かを確認し、運用中の鍵が露出していれば鍵・認証情報を更新してください。"
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-openssh-header-ja",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-japanese-copy",
-        "locator": "rule_text / PRIVATE_KEY_OPENSSH_HEADER",
-        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_OPENSSH_HEADER",
-      "language": "ja",
-      "fields": {
-        "description": "OpenSSH秘密鍵のヘッダーが見つかりました。",
-        "migration_hint": "参照やテスト用の鍵か、運用中の鍵かを確認し、運用中の鍵が露出していれば失効・更新と保管方法の見直しを行ってください。"
       },
       "steps": [],
       "references": []

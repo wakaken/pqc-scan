@@ -4,11 +4,11 @@
   "base_commit": "04719d48d811e305d7ff37d8ae861515271bd2ad",
   "fixture_layer": "compiled_pattern_target_only",
   "license": "MIT; original synthetic fixtures and review text, references linked not copied",
-  "scope": "All139 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy.",
+  "scope": "All 135 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy.",
   "source_files": [
     {
       "path": "rules/default/cert.yml",
-      "sha256": "cff6537cfa2372a4aa4e94513a39dc9677fceb89ee8afc4db8984b26f0d9d337"
+      "sha256": "baf236b5ec2afb9e873b574928430f2830593a561e325c9c7a5aaa4f17b0204a"
     },
     {
       "path": "rules/default/crypto_api.yml",
@@ -28,7 +28,7 @@
     },
     {
       "path": "rules/default/ssh.yml",
-      "sha256": "30e0696115f275d90c445d3d62f0a9fe6dbddf72d8837ec6befe4dbc8cd78913"
+      "sha256": "b0091d299ae73e4e0ed9ff52141abda8002080626bb830771a63308281b1878f"
     },
     {
       "path": "rules/default/tls.yml",
@@ -1157,54 +1157,6 @@
         },
         {
           "target": "1.2.840.113549.1.1.11",
-          "desired_positive": false,
-          "expected_pattern_match": false
-        }
-      ],
-      "previous_review_status": "source_classification_review_not_accuracy_certification"
-    },
-    {
-      "id": "CERT_P12_CONTAINER",
-      "rule_snapshot": {
-        "id": "CERT_P12_CONTAINER",
-        "kind": "certificate",
-        "category": "PKI",
-        "severity": "medium",
-        "risk": "quantum-uncertain",
-        "confidence": 0.35,
-        "migration_hint": "Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.",
-        "pattern": "(?i)\\.(p12|pfx)$",
-        "scope": "certificate",
-        "description": "Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence."
-      },
-      "purpose": "container_inventory",
-      "algorithm_families": [
-        "unknown"
-      ],
-      "quantum": "unknown_from_container",
-      "classical": "not_assessed",
-      "reference_ids": [
-        "RFC5280",
-        "LOCAL028"
-      ],
-      "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
-      "method_limits": [
-        "Pattern targets are parsed selected fields or legacy container/composite input.",
-        "No signature/trust/hostname/revocation/private-key verification.",
-        "Unknown containers/attributes and parser limits remain visible diagnostics."
-      ],
-      "known_gaps": [
-        "Filename/container match does not establish parsed cryptography."
-      ],
-      "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
-      "fixtures": [
-        {
-          "target": "object.p12",
-          "desired_positive": true,
-          "expected_pattern_match": true
-        },
-        {
-          "target": "object.txt",
           "desired_positive": false,
           "expected_pattern_match": false
         }
@@ -4561,147 +4513,6 @@
       "previous_review_status": "source_classification_review_not_accuracy_certification"
     },
     {
-      "id": "PRIVATE_KEY_OPENSSH_HEADER",
-      "rule_snapshot": {
-        "id": "PRIVATE_KEY_OPENSSH_HEADER",
-        "kind": "key",
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": 0.95,
-        "migration_hint": "Confirm whether this marker belongs to a complete live OpenSSH key. If a live key is exposed, treat it as an urgent incident and rotate it.",
-        "pattern": "-----BEGIN OPENSSH PRIVATE KEY-----",
-        "scope": "keymaterial",
-        "description": "OpenSSH private key header detected."
-      },
-      "purpose": "private_material_marker",
-      "algorithm_families": [
-        "unknown"
-      ],
-      "quantum": "unknown_from_marker",
-      "classical": "possible_key_exposure",
-      "reference_ids": [
-        "LOCAL028"
-      ],
-      "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
-      "method_limits": [
-        "Only bounded recognized header/marker prefilter and regex, not key validation.",
-        "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
-        "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
-      ],
-      "known_gaps": [
-        "Header alone is not proof that valid secret material exists or is exposed."
-      ],
-      "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
-      "fixtures": [
-        {
-          "target": "-----BEGIN OPENSSH PRIVATE KEY-----",
-          "desired_positive": true,
-          "expected_pattern_match": true
-        },
-        {
-          "target": "-----BEGIN PUBLIC KEY-----",
-          "desired_positive": false,
-          "expected_pattern_match": false
-        }
-      ],
-      "previous_review_status": "source_classification_review_not_accuracy_certification"
-    },
-    {
-      "id": "PRIVATE_KEY_PKCS8_HEADER",
-      "rule_snapshot": {
-        "id": "PRIVATE_KEY_PKCS8_HEADER",
-        "kind": "key",
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": 0.95,
-        "migration_hint": "Confirm whether complete live key material is present. If exposure is confirmed, revoke or rotate the affected credentials.",
-        "pattern": "-----BEGIN PRIVATE KEY-----",
-        "scope": "keymaterial",
-        "description": "PKCS#8 private key header detected."
-      },
-      "purpose": "private_material_marker",
-      "algorithm_families": [
-        "unknown"
-      ],
-      "quantum": "unknown_from_marker",
-      "classical": "possible_key_exposure",
-      "reference_ids": [
-        "LOCAL028"
-      ],
-      "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
-      "method_limits": [
-        "Only bounded recognized header/marker prefilter and regex, not key validation.",
-        "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
-        "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
-      ],
-      "known_gaps": [
-        "Header alone is not proof that valid secret material exists or is exposed."
-      ],
-      "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
-      "fixtures": [
-        {
-          "target": "-----BEGIN PRIVATE KEY-----",
-          "desired_positive": true,
-          "expected_pattern_match": true
-        },
-        {
-          "target": "-----BEGIN PUBLIC KEY-----",
-          "desired_positive": false,
-          "expected_pattern_match": false
-        }
-      ],
-      "previous_review_status": "source_classification_review_not_accuracy_certification"
-    },
-    {
-      "id": "PRIVATE_KEY_RSA_HEADER",
-      "rule_snapshot": {
-        "id": "PRIVATE_KEY_RSA_HEADER",
-        "kind": "key",
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": 0.95,
-        "migration_hint": "Confirm whether this is a header example, test key or complete live key. If a live key is exposed, revoke or rotate it and review key handling.",
-        "pattern": "-----BEGIN RSA PRIVATE KEY-----",
-        "scope": "keymaterial",
-        "description": "RSA private key header detected."
-      },
-      "purpose": "private_material_marker",
-      "algorithm_families": [
-        "RSA_hint"
-      ],
-      "quantum": "unknown_from_marker",
-      "classical": "possible_key_exposure",
-      "reference_ids": [
-        "LOCAL028"
-      ],
-      "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
-      "method_limits": [
-        "Only bounded recognized header/marker prefilter and regex, not key validation.",
-        "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
-        "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
-      ],
-      "known_gaps": [
-        "Header alone is not proof that valid secret material exists or is exposed."
-      ],
-      "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
-      "fixtures": [
-        {
-          "target": "-----BEGIN RSA PRIVATE KEY-----",
-          "desired_positive": true,
-          "expected_pattern_match": true
-        },
-        {
-          "target": "-----BEGIN PUBLIC KEY-----",
-          "desired_positive": false,
-          "expected_pattern_match": false
-        }
-      ],
-      "previous_review_status": "source_classification_review_not_accuracy_certification"
-    },
-    {
       "id": "SSH_AUTHORIZED_KEYS_RSA",
       "rule_snapshot": {
         "id": "SSH_AUTHORIZED_KEYS_RSA",
@@ -7373,5 +7184,254 @@
       }
     ]
   },
-  "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088"
+  "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+  "retired_rules_v06": {
+    "reason": "User-authorized data minimization: private-key header and PKCS#12 scanning removed before v0.6 release. Historical rows and source bindings retained here; no longer active coverage claims.",
+    "previous_source_files": [
+      {
+        "path": "rules/default/cert.yml",
+        "sha256": "cff6537cfa2372a4aa4e94513a39dc9677fceb89ee8afc4db8984b26f0d9d337"
+      },
+      {
+        "path": "rules/default/crypto_api.yml",
+        "sha256": "071f9a5773b0c855669a0463804fd6f21e6477ad529ac4124fa17a9de9f9be99"
+      },
+      {
+        "path": "rules/default/jwt.yml",
+        "sha256": "e7c803f3ed582ea1fad8fe9f7d8d710ef9eda9f5a83be536856ce14e40636473"
+      },
+      {
+        "path": "rules/default/middleware.yml",
+        "sha256": "4e80c68e89ec9aa8e37d154492e371e34d80c31e0d42d9a3acc5b111d8ae9841"
+      },
+      {
+        "path": "rules/default/pqc.yml",
+        "sha256": "40dc2446fddcf078587ada2703e049f6d9e61f1d2456e351dc37742fa3827e85"
+      },
+      {
+        "path": "rules/default/ssh.yml",
+        "sha256": "30e0696115f275d90c445d3d62f0a9fe6dbddf72d8837ec6befe4dbc8cd78913"
+      },
+      {
+        "path": "rules/default/tls.yml",
+        "sha256": "a93d496d3e41f1c35d0fd6b6bd311531e0cec234d12f10f3d4d1b286205afa08"
+      },
+      {
+        "path": "rules/default/tree_sitter.yml",
+        "sha256": "3edd6d127eb93ec7e7f2aff45c6087d93a04812284aac2ad2f0450ad07a09cd1"
+      },
+      {
+        "path": "rules/default/php.yml",
+        "sha256": "b519160cfd51be58596a14f08be37ed3e43abeba4845c74f50865722c167936b"
+      },
+      {
+        "path": "rules/default/csharp.yml",
+        "sha256": "434c88d8fa36e482b3d64b2c1ba15b4717b5965fdf544239450312d6062f1cec"
+      },
+      {
+        "path": "rules/default/c_family.yml",
+        "sha256": "26b91fb7c399686797b7e78125fe9d5451480900f4f938da82f88d0eee63fcb5"
+      },
+      {
+        "path": "rules/default/language_dependencies.yml",
+        "sha256": "328ef72f960229b3443fbc78f6a3ca0bc86017ee933b3f3b2200902f2a9d7168"
+      },
+      {
+        "path": "rules/default/source_references.yml",
+        "sha256": "6c1cae25e708ecb5a7f8abe28e34f8f26307c38afa50043022c27524b46c0dcc"
+      }
+    ],
+    "rules": [
+      {
+        "id": "CERT_P12_CONTAINER",
+        "rule_snapshot": {
+          "id": "CERT_P12_CONTAINER",
+          "kind": "certificate",
+          "category": "PKI",
+          "severity": "medium",
+          "risk": "quantum-uncertain",
+          "confidence": 0.35,
+          "migration_hint": "Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.",
+          "pattern": "(?i)\\.(p12|pfx)$",
+          "scope": "certificate",
+          "description": "Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence."
+        },
+        "purpose": "container_inventory",
+        "algorithm_families": [
+          "unknown"
+        ],
+        "quantum": "unknown_from_container",
+        "classical": "not_assessed",
+        "reference_ids": [
+          "RFC5280",
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Pattern targets are parsed selected fields or legacy container/composite input.",
+          "No signature/trust/hostname/revocation/private-key verification.",
+          "Unknown containers/attributes and parser limits remain visible diagnostics."
+        ],
+        "known_gaps": [
+          "Filename/container match does not establish parsed cryptography."
+        ],
+        "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+        "fixtures": [
+          {
+            "target": "object.p12",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "object.txt",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "previous_review_status": "source_classification_review_not_accuracy_certification"
+      },
+      {
+        "id": "PRIVATE_KEY_OPENSSH_HEADER",
+        "rule_snapshot": {
+          "id": "PRIVATE_KEY_OPENSSH_HEADER",
+          "kind": "key",
+          "category": "KeyMaterial",
+          "severity": "critical",
+          "risk": "non-quantum-risk",
+          "confidence": 0.95,
+          "migration_hint": "Confirm whether this marker belongs to a complete live OpenSSH key. If a live key is exposed, treat it as an urgent incident and rotate it.",
+          "pattern": "-----BEGIN OPENSSH PRIVATE KEY-----",
+          "scope": "keymaterial",
+          "description": "OpenSSH private key header detected."
+        },
+        "purpose": "private_material_marker",
+        "algorithm_families": [
+          "unknown"
+        ],
+        "quantum": "unknown_from_marker",
+        "classical": "possible_key_exposure",
+        "reference_ids": [
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Only bounded recognized header/marker prefilter and regex, not key validation.",
+          "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
+          "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
+        ],
+        "known_gaps": [
+          "Header alone is not proof that valid secret material exists or is exposed."
+        ],
+        "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+        "fixtures": [
+          {
+            "target": "-----BEGIN OPENSSH PRIVATE KEY-----",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "-----BEGIN PUBLIC KEY-----",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "previous_review_status": "source_classification_review_not_accuracy_certification"
+      },
+      {
+        "id": "PRIVATE_KEY_PKCS8_HEADER",
+        "rule_snapshot": {
+          "id": "PRIVATE_KEY_PKCS8_HEADER",
+          "kind": "key",
+          "category": "KeyMaterial",
+          "severity": "critical",
+          "risk": "non-quantum-risk",
+          "confidence": 0.95,
+          "migration_hint": "Confirm whether complete live key material is present. If exposure is confirmed, revoke or rotate the affected credentials.",
+          "pattern": "-----BEGIN PRIVATE KEY-----",
+          "scope": "keymaterial",
+          "description": "PKCS#8 private key header detected."
+        },
+        "purpose": "private_material_marker",
+        "algorithm_families": [
+          "unknown"
+        ],
+        "quantum": "unknown_from_marker",
+        "classical": "possible_key_exposure",
+        "reference_ids": [
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Only bounded recognized header/marker prefilter and regex, not key validation.",
+          "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
+          "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
+        ],
+        "known_gaps": [
+          "Header alone is not proof that valid secret material exists or is exposed."
+        ],
+        "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+        "fixtures": [
+          {
+            "target": "-----BEGIN PRIVATE KEY-----",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "-----BEGIN PUBLIC KEY-----",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "previous_review_status": "source_classification_review_not_accuracy_certification"
+      },
+      {
+        "id": "PRIVATE_KEY_RSA_HEADER",
+        "rule_snapshot": {
+          "id": "PRIVATE_KEY_RSA_HEADER",
+          "kind": "key",
+          "category": "KeyMaterial",
+          "severity": "critical",
+          "risk": "non-quantum-risk",
+          "confidence": 0.95,
+          "migration_hint": "Confirm whether this is a header example, test key or complete live key. If a live key is exposed, revoke or rotate it and review key handling.",
+          "pattern": "-----BEGIN RSA PRIVATE KEY-----",
+          "scope": "keymaterial",
+          "description": "RSA private key header detected."
+        },
+        "purpose": "private_material_marker",
+        "algorithm_families": [
+          "RSA_hint"
+        ],
+        "quantum": "unknown_from_marker",
+        "classical": "possible_key_exposure",
+        "reference_ids": [
+          "LOCAL028"
+        ],
+        "reference_application": "Context and identifiers only; not evidence that the heuristic detects all source constructs or enforces a standard.",
+        "method_limits": [
+          "Only bounded recognized header/marker prefilter and regex, not key validation.",
+          "No private payload is needed by these fixtures; encrypted/unsupported formats may be unknown.",
+          "2026-11-13 audit remediation: reference-oriented guidance; final CLI controls in audit_remediation.rs."
+        ],
+        "known_gaps": [
+          "Header alone is not proof that valid secret material exists or is exposed."
+        ],
+        "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+        "fixtures": [
+          {
+            "target": "-----BEGIN RSA PRIVATE KEY-----",
+            "desired_positive": true,
+            "expected_pattern_match": true
+          },
+          {
+            "target": "-----BEGIN PUBLIC KEY-----",
+            "desired_positive": false,
+            "expected_pattern_match": false
+          }
+        ],
+        "previous_review_status": "source_classification_review_not_accuracy_certification"
+      }
+    ],
+    "previous_scope": "All139 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy."
+  }
 }

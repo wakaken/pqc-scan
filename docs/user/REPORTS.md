@@ -466,6 +466,12 @@ establish that no action is needed.
 
 ## Protected source excerpts
 
+From v0.6, known private-key paths and keystores are excluded before reading and
+private-key header findings are retired. Excluded paths belong to the scope and
+diagnostics, not to completed inspection or findings proving secret exposure.
+Masking remains necessary for unidentified files, mixed bundles and secrets embedded
+in source/configuration. See [secret file exclusions and limits](SCANNING.md#secret-files).
+
 Source excerpts show the detected line and up to two lines before and after it.
 Ordinary code remains visible while recognized credentials and private or shared
 key values are masked. Regions that cannot be inspected sufficiently may be

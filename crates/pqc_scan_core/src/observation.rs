@@ -102,7 +102,6 @@ pub enum ObservationMethod {
     AstPattern,
     Configuration,
     Dependency,
-    PrivateKeyMarker,
     CertificateParse,
     LegacyAdapter,
 }
@@ -113,7 +112,6 @@ impl ObservationMethod {
             Self::AstPattern => ("ast_pattern", "syntactic", "referenced"),
             Self::Configuration => ("configuration_match", "lexical", "configured"),
             Self::Dependency => ("dependency_report", "unknown", "referenced"),
-            Self::PrivateKeyMarker => ("private_key_marker", "lexical", "unknown"),
             Self::CertificateParse => ("certificate_parse", "parsed", "unknown"),
             Self::LegacyAdapter => ("legacy_adapter", "unknown", "unknown"),
         }
@@ -600,10 +598,7 @@ impl ObservationDraft {
                 }
             }
             draft.algorithms.clear();
-            if !matches!(
-                method,
-                ObservationMethod::LegacyAdapter | ObservationMethod::PrivateKeyMarker
-            ) {
+            if !matches!(method, ObservationMethod::LegacyAdapter) {
                 for value in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
                 {
                     if let Some(algorithm) = AlgorithmSpec::recognized_with_knowledge_for_language(
@@ -687,10 +682,7 @@ impl ObservationDraft {
         span: Option<(usize, usize)>,
     ) -> Self {
         let (method_name, assurance, usage) = method.values();
-        let algorithms = if matches!(
-            method,
-            ObservationMethod::LegacyAdapter | ObservationMethod::PrivateKeyMarker
-        ) {
+        let algorithms = if matches!(method, ObservationMethod::LegacyAdapter) {
             Vec::new()
         } else {
             let mut found: Vec<_> = raw
@@ -726,7 +718,6 @@ impl ObservationDraft {
                 }
                 ObservationMethod::AstPattern => "tree_sitter_detector",
                 ObservationMethod::Dependency => "dependency_detector",
-                ObservationMethod::PrivateKeyMarker => "key_detector",
                 ObservationMethod::CertificateParse => "certificate_detector",
                 ObservationMethod::LegacyAdapter => "legacy_adapter",
             }
@@ -745,8 +736,7 @@ impl ObservationDraft {
             source_library_name: None,
             source_configuration: None,
             evidence: SafeEvidence {
-                marker_kind: matches!(method, ObservationMethod::PrivateKeyMarker)
-                    .then_some("private_marker".into()),
+                marker_kind: None,
                 capture_status: "legacy_reported".into(),
             },
             bindings: vec![LegacyBinding::from_detection(d)],

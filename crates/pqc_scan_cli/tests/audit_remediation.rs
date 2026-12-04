@@ -122,8 +122,7 @@ fn reference_guidance_does_not_assert_exposure_jwt_issuance_or_missing_hybrid() 
         ("rsa.js", "const crypto = require('crypto'); crypto.generateKeyPairSync('rsa', {modulusLength: 2048});"),
     ], "en");
     let marker = scan.hits("Marker.c", "PRIVATE_KEY_RSA_HEADER");
-    assert_eq!(marker.len(), 1);
-    assert!(marker[0]["migration_hint"].as_str().unwrap().contains("If"));
+    assert!(marker.is_empty());
     for f in scan.findings() {
         let guidance = format!("{} {}", f["migration_hint"], f["recommended_actions"]);
         assert!(!guidance.contains("Stop issuing new JWTs"));

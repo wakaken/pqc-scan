@@ -68,16 +68,6 @@
   pattern: ^1\.2\.840\.113549\.1\.1\.10$
   scope: signature_oid
   description: RSASSA-PSS OID detected.
-- id: CERT_P12_CONTAINER
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: quantum-uncertain
-  confidence: 0.35
-  migration_hint: Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.
-  pattern: (?i)\.(p12|pfx)$
-  scope: certificate
-  description: Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence.
 - id: CERT_PEM_CONTAINER
   kind: certificate
   category: PKI

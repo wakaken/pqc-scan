@@ -18,7 +18,7 @@ Each language folder includes source modules, runtime configuration files, and d
 - `pqc-readiness/*`: seven-language static PQC references, negative cases and explicit TLS overrides (not executable migration recipes)
 
 - `middleware/*`: k8s/nginx/httpd/envoy/istio/haproxy/traefik TLS policy examples
-- `pki/*`: certificate and key-material samples
+- `pki/*`: public-certificate and synthetic excluded-file samples
 - `sbom/*`: CycloneDX and SPDX dependency SBOM samples
 
 ## Scan command
@@ -33,16 +33,16 @@ cargo run --bin pqc-scan -- scan ./examples --format all --out-dir ./pqc-report-
 - Regex detections for JWT/TLS/SSH/Crypto API patterns
 - Dependency detections from Maven/npm/Go/Python/Cargo/Gem manifests and SBOM files
 - Middleware-specific TLS policy findings in k8s/nginx/httpd/envoy/istio/haproxy/traefik
-- Key material findings from private key headers (masked in output)
+- Public certificate findings; synthetic private-key paths and keystores are excluded before reading
 
 ## Public-certificate examples
 
 `pki/certs/legacy.pem` and `legacy.p12` contain the public RSA-2048 test certificate
 from `crates/pqc_scan_detectors/tests/fixtures/certificates/rsa2048.der`.
-The PFX is a certificate-only, unencrypted DER PFX v3 with no private key and no
-MAC. It demonstrates structural/certificate inspection, not integrity or trust
-verification. Encrypted/private-key/unknown-bag and malformed cases are kept in
-detector regression tests and must remain incomplete rather than silently pass.
+The PFX is certificate-only synthetic packaging. From v0.6 all known PKCS#12/PFX
+paths are excluded before reading, including certificate-only stores. The public
+PEM certificate remains scanned. The synthetic `pki/keys/id_rsa` path is also
+excluded; private-key header findings are retired. No real private key is needed.
 
 The SPDX example intentionally keeps the display label `bouncycastle` alongside
 its Maven purl: a display label and a validated canonical package identity are not

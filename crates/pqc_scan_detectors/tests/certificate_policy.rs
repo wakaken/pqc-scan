@@ -136,6 +136,7 @@ fn certificate_truth_table_matches_exact_parsed_facts_and_safe_container_fallbac
             .collect();
         assert_eq!(ids(result.detections()), expected, "case {}", case["name"]);
         match case["expected_status"].as_str() {
+            Some("not_applicable") => assert_eq!(result.status(), DetectorStatus::NotApplicable),
             Some("partial") => assert_eq!(result.status(), DetectorStatus::Partial),
             Some("unsupported") => assert_eq!(result.status(), DetectorStatus::Unsupported),
             _ => {}
@@ -470,7 +471,6 @@ fn previously_empty_certificate_rule_strata_have_positive_and_negative_fact_cont
         "CERT_ML_DSA_SIGNATURE",
         "CERT_NOT_YET_VALID",
         "CERT_OID_RSA_PSS",
-        "CERT_P12_CONTAINER",
         "CERT_PEM_CONTAINER",
         "CERT_RSA_1024",
         "CERT_RSA_2048",

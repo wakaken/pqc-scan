@@ -12,6 +12,13 @@ remains unchanged. No response SLA or old-version backport guarantee is declared
 Unsupported inputs and incomplete observations must not be interpreted as a clean
 security assessment.
 
+## Data minimization
+
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+
+v0.6 removes private-key scanning and PKCS#12/PFX inspection. Known secret-key paths and keystores are excluded before reading, including with expanded scan options. Unrecognized/mixed files and embedded secrets may still be read; existing bounded reads and masking remain required. See [the path policy and limits](docs/user/SCANNING.md#secret-files).
+
 ## Reporting a vulnerability
 
 Use [GitHub private vulnerability reporting](https://github.com/wakaken/pqc-scan/security/advisories)

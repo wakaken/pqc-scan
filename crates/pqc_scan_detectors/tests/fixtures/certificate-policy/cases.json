@@ -287,11 +287,15 @@
       "path": "sha1WithRSAEncryption-md5-dsa-1024-2026.p12",
       "before": "200101000000Z",
       "after": "400101000000Z",
-      "expected_rules": [
-        "CERT_P12_CONTAINER"
-      ],
+      "expected_rules": [],
       "malformed": true,
-      "expected_status": "partial"
+      "expected_status": "not_applicable",
+      "pre_v06_expectation": {
+        "expected_rules": [
+          "CERT_P12_CONTAINER"
+        ],
+        "expected_status": "partial"
+      }
     }
   ]
 }

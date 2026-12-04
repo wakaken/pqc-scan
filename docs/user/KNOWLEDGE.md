@@ -9,7 +9,7 @@ Scanning does not fetch or update knowledge over the network.
 
 The optional `probe tls` and `probe ssh` commands can also select this local KB
 for descriptive classification and public-attribute interpretation. They retain
-their network/trust boundaries; see [probe knowledge selection](PROBING.md#select-local-knowledge).
+their network/trust boundaries.
 
 ## Check the package
 

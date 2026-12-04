@@ -132,7 +132,9 @@ fn detail(message: &str, lang: ReportLanguage) -> String {
         ("container", "PKCS#12に未対応の格納形式が含まれています。読み取れた公開証明書は保持しています。残りの公開証明書を別ファイルに出力して確認してください。")
     } else if message.starts_with("PKCS#12 structural") {
         ("container", "PKCS#12の構造解析で作業上限に達しました。読み取れた公開証明書は保持しています。未処理の検出件数は不明です。公開証明書を分けてスキャンしてください。")
-    } else if message.starts_with("Certificate/container structure") {
+    } else if message.starts_with("Certificate/container structure")
+        || message.starts_with("Certificate structure")
+    {
         ("container", "証明書・コンテナの構造を完全に解釈できませんでした。読み取れた公開情報は保持しています。形式を確認し、公開証明書を分けてスキャンしてください。復号や信頼性の検証は実施していません。")
     } else if message.starts_with("DSA algorithm identified") {
         ("dsa", "DSA方式は確認できましたが、公開鍵パラメーターが含まれていないため鍵の属性を確定できません。パラメーターを含む公開証明書・公開鍵を別途確認してください。")
@@ -454,6 +456,14 @@ pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<S
             .map(
                 |s| if s == "known non-scannable media, archives and binary data" {
                     text(lang, s, "画像・アーカイブ・検査できないバイナリ")
+                } else if s
+                    == "known secret-key files and keystores (always excluded before reading)"
+                {
+                    text(
+                        lang,
+                        s,
+                        "既知の秘密鍵ファイル・鍵ストア（常に読み込み前に除外）",
+                    )
                 } else if s == "test directories and test filename conventions (explicit opt-out)" {
                     text(
                         lang,

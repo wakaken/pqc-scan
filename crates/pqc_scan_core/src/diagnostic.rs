@@ -480,6 +480,11 @@ impl ScanDocument {
             .default_excludes
             .push("syntax-proven Rust inline test findings (explicit opt-out)");
     }
+    pub(crate) fn record_secret_exclusion_policy(&mut self) {
+        self.scope
+            .default_excludes
+            .push(crate::file_selection::SECRET_POLICY_LABEL);
+    }
     pub(crate) fn record_binary_exclusion_policy(&mut self) {
         self.scope
             .default_excludes

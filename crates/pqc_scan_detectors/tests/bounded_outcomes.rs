@@ -8,8 +8,7 @@ use pqc_scan_core::{
     ScanConfig, ScannableFile,
 };
 use pqc_scan_detectors::{
-    default_detectors, key_detector::KeyDetector,
-    regex_detector::RegexDetector as RawRegexDetector,
+    default_detectors, regex_detector::RegexDetector as RawRegexDetector,
     tree_sitter_detector::TreeSitterDetector as RawTreeSitterDetector,
 };
 use pqc_scan_rules::RuleSet;
@@ -166,34 +165,6 @@ fn truncated_regex_rule_does_not_prevent_later_rules_from_running() {
 }
 
 #[test]
-fn key_limit_is_eight_masked_headers_and_ninth_proves_truncation() {
-    let f = Fixture::new("key", "key", "-----BEGIN RSA PRIVATE KEY-----");
-    let detector = KeyDetector::default();
-    for (n, expected) in [
-        (0, DetectorStatus::Complete),
-        (7, DetectorStatus::Complete),
-        (8, DetectorStatus::Complete),
-        (9, DetectorStatus::Truncated),
-    ] {
-        let file = f.file(
-            "id_rsa",
-            &"-----BEGIN RSA PRIVATE KEY-----\nSYNTHETIC_BODY_DO_NOT_EXPORT\n".repeat(n),
-        );
-        let result = detector.detect_detailed(&file, &f.rules).unwrap();
-        assert_eq!(result.status(), expected, "{n}");
-        assert_eq!(result.detections().len(), n.min(8));
-        assert_eq!(detector.detect(&file, &f.rules).unwrap().len(), n.min(8));
-        for d in result.detections() {
-            assert_eq!(d.evidence.r#match, "[masked-private-key]");
-            assert_eq!(d.evidence.snippet_preview, "[masked-private-key-material]");
-            assert!(!serde_json::to_string(&d.evidence)
-                .unwrap()
-                .contains("SYNTHETIC_BODY"));
-        }
-    }
-}
-
-#[test]
 fn ast_counts_unique_eligible_hits_and_looks_past_duplicates_at_exact_cap() {
     let f = Fixture::new("tree_sitter", "javascript", "RS256");
     for (n, expected) in [
@@ -340,18 +311,10 @@ fn inapplicable_inputs_are_explicit_but_plain_supported_text_can_complete() {
             .status(),
         DetectorStatus::NotApplicable
     );
-    assert_eq!(
-        KeyDetector::default()
-            .detect_detailed(&plain, &f.rules)
-            .unwrap()
-            .status(),
-        DetectorStatus::NotApplicable
-    );
     let binary = ScannableFile::from_bytes(PathBuf::from("input.bin"), vec![0, 1, 2]);
     for detector in [
         Box::new(regex_detector()) as Box<dyn Detector>,
         Box::new(ast_detector()),
-        Box::new(KeyDetector::default()),
     ] {
         assert_eq!(
             detector
@@ -380,11 +343,8 @@ fn real_detector_outcomes_reach_pipeline_and_legacy_unknowns_remain_visible() {
         threads: 1,
         ..ScanConfig::default()
     };
-    let supported: Vec<Arc<dyn Detector>> = vec![
-        Arc::new(regex_detector()),
-        Arc::new(ast_detector()),
-        Arc::new(KeyDetector::default()),
-    ];
+    let supported: Vec<Arc<dyn Detector>> =
+        vec![Arc::new(regex_detector()), Arc::new(ast_detector())];
     let complete = scan_repository_detailed(&config, &f.rules, &supported).unwrap();
     assert_eq!(
         complete.coverage().status(),

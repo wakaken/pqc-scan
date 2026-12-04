@@ -6,6 +6,7 @@ Use this guide after the first scan when you need to select outputs, change CI e
 
 ## Contents
 
+- [Secret files and data minimization](#secret-files)
 - [Command and options](#command)
 - [GitHub Actions](#github-actions)
 - [Running from source](#from-source)
@@ -14,6 +15,39 @@ Use this guide after the first scan when you need to select outputs, change CI e
 - [Input, saving and reassessment details](#migration-input-details)
 - [Exclude test code](#exclude-test-code)
 - [Custom excluded paths](#custom-exclusions)
+
+<a id="secret-files"></a>
+
+## Secret files and data minimization
+
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+
+From v0.6, known secret-key paths are excluded before any content read. This applies
+to a folder scan or an explicitly selected file, custom rules/KB, the browser scan,
+and `--include-non-scannable`; `.pqcignore` negation cannot override it.
+Excluded files appear as `excluded_path` diagnostics and excluded counts, never as
+successfully inspected files or proof that their contents are safe.
+
+| Excluded path convention (case-insensitive) | Examples |
+|---|---|
+| Private-key formats | `.key`, `.p8`, `.pk8`, `.pkcs8`, `.pkcs1`, `.ppk`, `.pvk`, `.snk` |
+| Keystores and credential/key containers | `.p12`, `.pfx`, `.pkcs12`, `.jks`, `.jceks`, `.bcfks`, `.bks`, `.uber`, `.keystore`, `.truststore`, `.keytab`, `.kdb`, `.kdbx` |
+| Conventional secret rings | `secring.gpg`, `secring.pgp` |
+| Conventional private-key names, with no extension or `.pem`/`.der`/`.asc` | `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, `id_ecdsa_sk`, `id_ed25519_sk`, `id_ed448`, `id_xmss`, `identity`, `ssh_host_*_key`, `privkey`, `private`, `privatekey`, `private_key`, `private-key` |
+| Private-key name suffixes, with no extension or `.pem`/`.der`/`.asc` | `privkey1.pem`, `private-key_backup.pem`; prefixes `privkey`, `privatekey`, `private_key`, `private-key` followed by digits or `-`, `_`, `.` |
+
+This policy can also exclude public data stored under a private-key extension or
+name. Export public certificates to `.crt`/`.cer` or an unambiguous name such as
+`public.pem`/`public.der`, and public SSH keys to `.pub`. Key paths referenced in
+source/configuration remain detectable; scanning never follows them to fetch keys.
+
+Names and formats cannot identify every secret. Ambiguously named `.pem`/`.der`/`.asc`
+files, mixed bundles and secrets embedded in source/configuration may still be
+read within the existing size and path limits. Recognized private-key/credential
+syntax remains masked in evidence, snippets and exports; private bodies are not
+decoded by the public-certificate parser. Masking is not universal secret detection.
+Review reports before sharing and keep sensitive input outside the selected scope.
 
 <a id="command"></a>
 
@@ -174,7 +208,7 @@ diagnostics as well as findings.
 
 ## Including normally excluded binary formats
 
-`scan` excludes known media/archive/compiled-data extensions and otherwise non-text binary inputs before selecting files. These exclusions are counted separately from unfinished checks. `--include-non-scannable` restores their inclusion for forensic/custom-detector runs; it does not add parsers for those formats and can increase “not applicable” counts. Existing directory, Markdown, Git-ignore and size policies still apply. Cryptographic container extensions are retained by default even when unsupported, so their inspection gaps remain visible. Full exclusion paths remain in diagnostic JSON, while human diagnostics show counts and at most three examples per reason.
+`scan` excludes known media/archive/compiled-data extensions and otherwise non-text binary inputs before selecting files. These exclusions are counted separately from unfinished checks. `--include-non-scannable` restores their inclusion for forensic/custom-detector runs; it does not add parsers for those formats and can increase “not applicable” counts. Existing directory, Markdown, Git-ignore and size policies still apply. Public-certificate candidates remain selected even when their contents are unsupported, so inspection gaps remain visible. Known secret-key paths and keystores are always excluded before reading; this option cannot restore them. See [secret file exclusions](#secret-files). Full exclusion paths remain in diagnostic JSON, while human diagnostics show counts and at most three examples per reason.
 
 <a id="reference-positions"></a>
 

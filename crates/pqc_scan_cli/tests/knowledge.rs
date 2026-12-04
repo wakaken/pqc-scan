@@ -30,8 +30,8 @@ fn bundled_and_explicit_data_have_identical_validated_identity() {
     assert_eq!(b, e);
     assert_eq!(b["structural_validation"], "passed");
     assert_eq!(b["publication_admission"], "verified");
-    // Prior 3230 plus 41 independently admitted release-closure objects.
-    assert_eq!(b["records"]["verified"], 3271);
+    // Prior 3271 minus 15 retired detection/message/recommendation records.
+    assert_eq!(b["records"]["verified"], 3256);
     assert_eq!(b["records"]["draft"], 0);
     assert_eq!(b["records"]["rejected"], 0);
 }

@@ -2,8 +2,7 @@
 use pqc_scan_core::{Detector, ScannableFile};
 use pqc_scan_detectors::{
     certificate_detector::CertificateDetector, dependency_detector::DependencyDetector,
-    key_detector::KeyDetector, regex_detector::RegexDetector,
-    tree_sitter_detector::TreeSitterDetector,
+    regex_detector::RegexDetector, tree_sitter_detector::TreeSitterDetector,
 };
 use pqc_scan_rules::RuleSet;
 use serde_json::{json, Value};
@@ -18,7 +17,6 @@ fn inspect(bytes: Vec<u8>, name: String) -> Value {
         Box::new(RegexDetector),
         Box::new(DependencyDetector),
         Box::new(CertificateDetector::at(1_780_000_000)),
-        Box::new(KeyDetector::default()),
     ];
     let mut rows: Vec<_> = detectors.iter().map(|d| match d.detect_observed(&file,&rules) {
         Ok(out) => { for detection in out.detections() {assert_eq!(detection.location.file,file.path.to_string_lossy());} json!({"detector":d.name(),"state":format!("{:?}",out.status()),"hits":out.detections().len(),"observations":out.observations().len()}) },

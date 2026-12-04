@@ -69,8 +69,18 @@ fn documented_examples_complete_supported_inspection_and_keep_all_requested_repo
     assert_eq!(files, 11);
     let c = &diagnostics["coverage"];
     assert_eq!(c["status"], "complete_within_scope");
-    assert_eq!(c["selected_files"], 55);
-    assert_eq!(c["analyzed_files"], 55);
+    assert_eq!(c["selected_files"], 53);
+    assert_eq!(c["analyzed_files"], 53);
+    for path in ["pki/keys/id_rsa", "pki/certs/legacy.p12"] {
+        assert!(
+            diagnostics["diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|d| d["file"] == path && d["code"] == "excluded_path"),
+            "{path}"
+        );
+    }
     for key in [
         "read_failed_files",
         "partial_files",

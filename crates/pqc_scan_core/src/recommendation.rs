@@ -397,19 +397,6 @@ mod tests {
     }
 
     #[test]
-    fn marker_reference_does_not_assert_an_active_key_incident() {
-        let mut f = make_finding("PRIVATE_KEY_PKCS8_HEADER", "KeyMaterial", "PemUtils.java");
-        f.evidence.r#type = "private_key".into();
-        let actions = recommend_for_finding(&f, &RuntimeProfile::default());
-        let a = actions
-            .iter()
-            .find(|a| a.action_id == "incident.private-key-rotation")
-            .unwrap();
-        assert!(!a.rationale.contains("active key-management incident"));
-        assert!(a.rationale.contains("marker"));
-    }
-
-    #[test]
     fn tls_local_actions_do_not_borrow_unrelated_repository_middleware() {
         let mut profile = RuntimeProfile::default();
         for target in ["nginx", "httpd", "envoy", "istio", "k8s"] {

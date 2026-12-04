@@ -139,21 +139,16 @@ mod tests {
     }
 
     #[test]
-    fn private_key_markers_require_confirmation_before_incident_actions() {
+    fn retired_secret_rules_and_incident_advice_have_no_active_copy() {
         for id in [
             "PRIVATE_KEY_RSA_HEADER",
             "PRIVATE_KEY_PKCS8_HEADER",
             "PRIVATE_KEY_OPENSSH_HEADER",
+            "CERT_P12_CONTAINER",
         ] {
-            let (_, guidance) = rule_text(id).unwrap();
-            assert!(guidance.contains("テスト用"));
-            assert!(guidance.contains("運用中の鍵が露出していれば"));
+            assert!(rule_text(id).is_none());
         }
-        let (_, rationale, steps) = action_text("incident.private-key-rotation").unwrap();
-        assert!(rationale.contains("断定できません"));
-        assert!(steps
-            .iter()
-            .any(|s| s.contains("運用中の鍵が露出していれば")));
+        assert!(action_text("incident.private-key-rotation").is_none());
         assert!(rule_text("CERT_PEM_CONTAINER")
             .unwrap()
             .1

@@ -762,7 +762,7 @@ fn all_supported_pqc_public_key_oids_have_shape_controls() {
     }
 }
 #[test]
-fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_content() {
+fn public_der_is_inapplicable_and_unclassified_der_remains_partial_without_content() {
     use pqc_scan_detectors::certificate_detector::CertificateDetector;
     let rsa_public = der(0x30, &[der(2, &[17]), der(2, &[3])].concat());
     let encrypted = der(
@@ -773,7 +773,7 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
         ]
         .concat(),
     );
-    for bytes in [rsa_public, encrypted, pqc_spki(17, 1312, &[], 0)] {
+    for bytes in [rsa_public, pqc_spki(17, 1312, &[], 0)] {
         let o = CertificateDetector
             .detect_observed(
                 &ScannableFile::from_bytes("object.der".into(), bytes),
@@ -785,6 +785,7 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
         assert!(!format!("{o:?}").contains("SECRET_DER_CANARY"));
     }
     for bytes in [
+        encrypted,
         der(0x30, &[der(2, &[17]), der(2, &[3]), der(2, &[1])].concat()),
         der(0x30, &der(4, b"not a certificate")),
     ] {
@@ -795,6 +796,7 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
             )
             .unwrap();
         assert_eq!(o.status(), DetectorStatus::Partial);
+        assert!(!format!("{o:?}").contains("SECRET_DER_CANARY"));
     }
 }
 

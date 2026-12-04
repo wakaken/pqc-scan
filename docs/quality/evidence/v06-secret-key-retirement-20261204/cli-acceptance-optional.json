@@ -1,0 +1,129 @@
+{
+  "binary": "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+  "binary_sha256": "8bb7627b65e26e0ac483b3edd4fae78d0d10124bd2707eadd80bc059be78c243",
+  "commands": [
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "kb",
+        "info",
+        "--kb-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "kb",
+        "validate",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge",
+        "--publishable"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "kb",
+        "export-rules",
+        "--kb-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge",
+        "--out-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/exported-rules-optional"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "scan",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/inputs-optional",
+        "--format",
+        "all",
+        "--lang",
+        "en",
+        "--rules-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/rules",
+        "--kb-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge",
+        "--out-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/reports/optional/en",
+        "--diagnostics",
+        "--inventory-json",
+        "--repository-scope",
+        "synthetic/retirement",
+        "--policy-profile",
+        "migration-review-v2",
+        "--cyclonedx-17",
+        "--include-non-scannable"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "scan",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/inputs-optional",
+        "--format",
+        "all",
+        "--lang",
+        "ja",
+        "--rules-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/rules",
+        "--kb-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge",
+        "--out-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/reports/optional/ja",
+        "--diagnostics",
+        "--inventory-json",
+        "--repository-scope",
+        "synthetic/retirement",
+        "--policy-profile",
+        "migration-review-v2",
+        "--cyclonedx-17",
+        "--include-non-scannable"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/target/secret-key-retirement-network/debug/pqc-scan",
+        "scan",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/inputs-optional/server.key",
+        "--rules-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/rules",
+        "--out-dir",
+        "/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/evidence/v06-secret-key-retirement-20261204/single-file-optional",
+        "--diagnostics",
+        "--require-complete",
+        "--include-non-scannable"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "kb": {
+    "assessment_catalog_version": "2.0.0",
+    "data_version": "0.6.0",
+    "generated_default_rules": {
+      "basis": "sorted_deserialized_rule_definitions_json",
+      "compiled_sha256": "5c046246c11aa8ee89114c7787c8146fb5d5921ff329da645815b0fd96c8cc77",
+      "digest_match": true,
+      "expected_sha256": "5c046246c11aa8ee89114c7787c8146fb5d5921ff329da645815b0fd96c8cc77"
+    },
+    "publication_admission": "verified",
+    "records": {
+      "draft": 0,
+      "rejected": 0,
+      "verified": 3256
+    },
+    "schema_version": 1,
+    "sha256": "97926db97ed5b86da9594fbb856deaa66298da9a1aff7ee3c4af08d55bc0663a",
+    "structural_validation": "passed",
+    "upstream_commit": "5fee6af48d43c751dc6a5b31138f06af2b10bac5"
+  },
+  "exports_byte_identical_to_rules": true,
+  "all_exports_canary_free": true,
+  "public_positive_controls_passed": true,
+  "single_file_pre_read_excluded": true
+}

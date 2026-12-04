@@ -1,0 +1,66 @@
+[
+  {
+    "component": "mixed.txt",
+    "algorithm": "RS256",
+    "usage_type": "JWT",
+    "location": "mixed.txt:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures."
+  },
+  {
+    "component": "public.der",
+    "algorithm": "RSA 2048-bit",
+    "usage_type": "PKI",
+    "location": "public.der:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure."
+  },
+  {
+    "component": "public.der",
+    "algorithm": "sha256WithRSAEncryption",
+    "usage_type": "PKI",
+    "location": "public.der:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures."
+  },
+  {
+    "component": "id_rsa.pub",
+    "algorithm": "ssh-rsa",
+    "usage_type": "SSH",
+    "location": "id_rsa.pub:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm."
+  },
+  {
+    "component": "mixed.txt",
+    "algorithm": "RS256",
+    "usage_type": "CryptoAPI",
+    "location": "mixed.txt:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility."
+  },
+  {
+    "component": "api.py",
+    "algorithm": "rsa.gene***te_key",
+    "usage_type": "CryptoAPI",
+    "location": "api.py:2",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Inventory Python RSA API usage as PQC migration targets."
+  },
+  {
+    "component": "id_rsa.pub",
+    "algorithm": "ssh-rsa",
+    "usage_type": "SSH",
+    "location": "id_rsa.pub:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Identify the file and use, then validate the public key and access requirements before planning rotation."
+  },
+  {
+    "component": "sshd_config",
+    "algorithm": "HostKey ***sa_key",
+    "usage_type": "SSH",
+    "location": "sshd_config:1",
+    "quantum_risk": "quantum-vulnerable",
+    "migration_hint": "Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation."
+  }
+]

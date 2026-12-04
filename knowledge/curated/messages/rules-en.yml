@@ -341,37 +341,6 @@
     }
   },
   {
-    "id": "action:rule-cert-p12-container-en",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-cert",
-        "locator": "Line 85",
-        "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.CERT_P12_CONTAINER",
-      "language": "en",
-      "fields": {
-        "category": "PKI",
-        "severity": "medium",
-        "risk": "quantum-uncertain",
-        "confidence": "0.35",
-        "migration_hint": "Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.",
-        "description": "Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence."
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
     "id": "action:rule-cert-pem-container-en",
     "verification": "verified",
     "reviewed_by": "/root/implementation_review_088",
@@ -3549,99 +3518,6 @@
         "confidence": "0.57",
         "migration_hint": "Identify the file and use, then validate the public key and access requirements before planning rotation.",
         "description": "A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified."
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-rsa-header-en",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-ssh",
-        "locator": "Line 78",
-        "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_RSA_HEADER",
-      "language": "en",
-      "fields": {
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": "0.95",
-        "migration_hint": "Confirm whether this is a header example, test key or complete live key. If a live key is exposed, revoke or rotate it and review key handling.",
-        "description": "RSA private key header detected."
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-pkcs8-header-en",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-ssh",
-        "locator": "Line 89",
-        "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_PKCS8_HEADER",
-      "language": "en",
-      "fields": {
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": "0.95",
-        "migration_hint": "Confirm whether complete live key material is present. If exposure is confirmed, revoke or rotate the affected credentials.",
-        "description": "PKCS#8 private key header detected."
-      },
-      "steps": [],
-      "references": []
-    }
-  },
-  {
-    "id": "action:rule-private-key-openssh-header-en",
-    "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
-    "evidence": [
-      {
-        "source_ref": "src:baseline-ssh",
-        "locator": "Line 100",
-        "scope": "Baseline finding presentation and local advisory labels only; primary factual review remains pending."
-      }
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "supersedes": [],
-    "body": {
-      "kind": "message",
-      "action_id": "rule.PRIVATE_KEY_OPENSSH_HEADER",
-      "language": "en",
-      "fields": {
-        "category": "KeyMaterial",
-        "severity": "critical",
-        "risk": "non-quantum-risk",
-        "confidence": "0.95",
-        "migration_hint": "Confirm whether this marker belongs to a complete live OpenSSH key. If a live key is exposed, treat it as an urgent incident and rotate it.",
-        "description": "OpenSSH private key header detected."
       },
       "steps": [],
       "references": []

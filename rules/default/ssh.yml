@@ -18,36 +18,6 @@
   pattern: (?i)\bparamiko\b
   scope: dependency
   description: paramiko dependency detected.
-- id: PRIVATE_KEY_OPENSSH_HEADER
-  kind: key
-  category: KeyMaterial
-  severity: critical
-  risk: non-quantum-risk
-  confidence: 0.95
-  migration_hint: Confirm whether this marker belongs to a complete live OpenSSH key. If a live key is exposed, treat it as an urgent incident and rotate it.
-  pattern: '-----BEGIN OPENSSH PRIVATE KEY-----'
-  scope: keymaterial
-  description: OpenSSH private key header detected.
-- id: PRIVATE_KEY_PKCS8_HEADER
-  kind: key
-  category: KeyMaterial
-  severity: critical
-  risk: non-quantum-risk
-  confidence: 0.95
-  migration_hint: Confirm whether complete live key material is present. If exposure is confirmed, revoke or rotate the affected credentials.
-  pattern: '-----BEGIN PRIVATE KEY-----'
-  scope: keymaterial
-  description: PKCS#8 private key header detected.
-- id: PRIVATE_KEY_RSA_HEADER
-  kind: key
-  category: KeyMaterial
-  severity: critical
-  risk: non-quantum-risk
-  confidence: 0.95
-  migration_hint: Confirm whether this is a header example, test key or complete live key. If a live key is exposed, revoke or rotate it and review key handling.
-  pattern: '-----BEGIN RSA PRIVATE KEY-----'
-  scope: keymaterial
-  description: RSA private key header detected.
 - id: SSH_AUTHORIZED_KEYS_RSA
   kind: regex
   category: SSH

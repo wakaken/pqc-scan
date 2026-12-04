@@ -1,8 +1,7 @@
 use pqc_scan_core::{Detector, ScannableFile};
 use pqc_scan_detectors::{
     certificate_detector::CertificateDetector, dependency_detector::DependencyDetector,
-    key_detector::KeyDetector, regex_detector::RegexDetector,
-    tree_sitter_detector::TreeSitterDetector,
+    regex_detector::RegexDetector, tree_sitter_detector::TreeSitterDetector,
 };
 use pqc_scan_rules::RuleSet;
 use std::{fs, path::PathBuf};
@@ -100,15 +99,8 @@ fn certificate_unknown_scopes_keep_path_fallback_but_typed_scopes_do_not() {
     }
 }
 #[test]
-fn key_and_dependency_custom_scopes_remain_nonfiltering() {
+fn dependency_custom_scopes_remain_nonfiltering() {
     for scope in ["CUSTOM", "", "keymaterial", "dependency"] {
-        let p = Pack::new("key", scope, "BEGIN PRIVATE KEY");
-        assert!(hit(
-            &KeyDetector::default(),
-            &p,
-            "marker.txt",
-            "-----BEGIN PRIVATE KEY-----"
-        ));
         let p = Pack::new("dependency", scope, "openssl");
         assert!(hit(
             &DependencyDetector,
@@ -120,51 +112,15 @@ fn key_and_dependency_custom_scopes_remain_nonfiltering() {
 }
 
 #[test]
-fn key_rules_are_not_gated_by_an_independent_marker_table() {
-    let p = Pack::new("key", "code", "TEST_SECRET_CANARY");
-    assert!(hit(
-        &KeyDetector::default(),
-        &p,
-        "fixture.txt",
-        "TEST_SECRET_CANARY"
-    ));
-    assert!(!hit(
-        &KeyDetector::default(),
-        &p,
-        "fixture.txt",
-        "-----BEGIN TEST PUBLIC KEY-----"
-    ));
-    let hits = KeyDetector::default()
-        .detect(
-            &ScannableFile::from_bytes(
-                PathBuf::from("fixture.txt"),
-                b"TEST_SECRET_CANARY".to_vec(),
-            ),
-            &p.rules(),
-        )
-        .unwrap();
-    assert_eq!(
-        hits[0].evidence.snippet_preview,
-        "[masked-private-key-material]"
-    );
-}
-
-#[test]
-fn arbitrary_key_rule_matches_never_publish_matched_material() {
-    let p = Pack::new("key", "code", "TEST_SECRET_CANARY");
-    let hits = KeyDetector::default()
-        .detect(
-            &ScannableFile::from_bytes(
-                PathBuf::from("fixture.txt"),
-                b"TEST_SECRET_CANARY".to_vec(),
-            ),
-            &p.rules(),
-        )
-        .unwrap();
-    assert_eq!(hits.len(), 1);
-    assert!(!hits[0].evidence.r#match.contains("TEST_SECRET_CANARY"));
-    assert!(!hits[0]
-        .evidence
-        .snippet_preview
-        .contains("TEST_SECRET_CANARY"));
+fn legacy_key_rule_kind_loads_but_has_no_default_detector() {
+    let pack = Pack::new("key", "keymaterial", "TEST_SECRET_CANARY");
+    let rules = pack.rules();
+    let file = ScannableFile::from_bytes("marker.txt".into(), b"TEST_SECRET_CANARY".to_vec());
+    for detector in pqc_scan_detectors::default_detectors() {
+        assert!(detector
+            .detect_observed(&file, &rules)
+            .unwrap()
+            .detections()
+            .is_empty());
+    }
 }

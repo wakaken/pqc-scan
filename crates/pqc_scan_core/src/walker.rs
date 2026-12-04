@@ -145,7 +145,8 @@ fn collect_entries_with_scope(
             continue;
         }
 
-        if (selection.exclude_tests && crate::file_selection::test_path(root, path))
+        if crate::file_selection::is_secret_key_path(path)
+            || (selection.exclude_tests && crate::file_selection::test_path(root, path))
             || excluded_directory_or_markdown(if path == root {
                 path.file_name().map(Path::new).unwrap_or(path)
             } else {
@@ -521,13 +522,7 @@ mod non_scannable_repairs {
         ] {
             assert!(super::should_exclude(std::path::Path::new(name)), "{name}");
         }
-        for name in [
-            "code.js",
-            "key.pem",
-            "trust.jks",
-            "store.pkcs12",
-            "unknown.data",
-        ] {
+        for name in ["code.js", "key.pem", "unknown.data"] {
             assert!(!super::should_exclude(std::path::Path::new(name)), "{name}");
         }
     }

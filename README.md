@@ -58,11 +58,15 @@ Point the scanner at a local repository. It inspects the following artifacts wit
 | Source code | Java, Go, JavaScript, TypeScript/TSX, Python, Rust, Ruby, PHP, C#, C, C++ | Cryptographic APIs, algorithm names and related usage patterns |
 | Middleware configuration files | Kubernetes/Ingress, nginx, Apache httpd, Envoy, Istio, HAProxy, Traefik | TLS/cipher/group settings and other cryptographic configuration signals |
 | Certificate files | `.pem`, `.crt`, `.cer`, `.der` | Signature and subject-key algorithms, supported key sizes/curves, validity periods and public fingerprints |
-| Private-key headers | RSA, generic PKCS#8 and OpenSSH private-key headers | The presence of supported headers; no decryption or private-key validation |
 | Dependency manifests and locks | `Cargo.toml`, `Cargo.lock`, `package.json`, npm/pnpm locks, Python/Ruby/Java/Go files, Composer, NuGet/MSBuild, vcpkg, Conan and literal CMake references | Relevant libraries, declared version constraints and supported resolution records |
 | SBOM files | CycloneDX JSON and SPDX JSON | SBOMs used for the scanned project, describing its dependency components and packages |
 
 File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCANNING.md#file-size-limit).
+
+Starting with v0.6, private-key file scanning and private-key header findings are removed.
+Known private-key filenames/formats and keystores, including PKCS#12/PFX, are excluded before reading,
+even with `--include-non-scannable`. Public keys, public certificates, cryptographic API calls and key references remain supported.
+See [excluded secret files and limits](docs/user/SCANNING.md#secret-files).
 
 <a id="features"></a>
 
@@ -75,7 +79,7 @@ File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCAN
 - Uses a fixed offline [cryptographic knowledge base](docs/user/KNOWLEDGE.md), with explicit local package selection and recorded editions.
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
-v0.6.0 includes 139 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
+v0.6.0 includes 135 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
 for changes. Use the scanner, rules and KB from the same bundle; follow the [KB update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
 
 Reports retain ordinary arguments and surrounding code while masking recognized
@@ -290,7 +294,7 @@ TLS verifies the certificate and endpoint name. `probe ssh` records unauthentica
 None of these checks certifies the safety or completed PQC migration of the entire server.
 See the [TLS/SSH guide](docs/user/PROBING.md) for internal/local endpoint authorization, public CA selection, supported algorithms and diagnostic limits.
 
-See the [ten-provider TLS observations](docs/user/PROBING.md#cloud-tls-observations) for the website endpoints checked on December 4, 2026, including supplemental attempts after the DNS limit.
+See the [ten-provider TLS observations](docs/user/PROBING.md#cloud-tls-observations) for the website endpoints checked on December 4, 2026.
 
 <a id="guides"></a>
 
@@ -303,7 +307,7 @@ See the [ten-provider TLS observations](docs/user/PROBING.md#cloud-tls-observati
 | [Understanding reports](docs/user/REPORTS.md) | Interpret findings and migration decisions, and choose the right output files |
 | [Supported inputs and inspection limits](docs/user/COVERAGE.md) | Check supported languages and files, excluded inputs, and what to review before sharing reports |
 | [Saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) | Save and reuse purpose and usage input, set its expiry, and reassess saved findings |
-| [Explicit TLS/SSH diagnostics](docs/user/PROBING.md) | Use the `network` variant to inspect an authorized endpoint over TLS or SSH |
+| [TLS/SSH diagnostics](docs/user/PROBING.md) | Use the `network` variant to inspect an authorized endpoint over TLS or SSH |
 | [Cryptographic knowledge](docs/user/KNOWLEDGE.md) | Validate/select a local KB and retain the basis for replay |
 
 
@@ -322,7 +326,9 @@ Invoke `probe` explicitly for endpoint diagnostics as shown above.
 
 ### When choosing scan inputs
 
-The scanner reads regular files within the configured size limit. Git-ignore rules, excluded directories and known binary formats limit the selected scope.
+Known private-key paths and keystores are excluded before reading, even with expanded scan options.
+Other selected regular files are read within the configured size limit. Git-ignore rules, excluded directories and known binary formats also limit the scope.
+Ambiguously named files and embedded secrets may still be read; see [secret file exclusions and limits](docs/user/SCANNING.md#secret-files).
 If parsing stops partway through a file, available findings are retained. Check **Inspection scope and completion** in the report for unfinished inspection.
 
 See [supported inputs and inspection limits](docs/user/COVERAGE.md) for languages, formats and bounds,
