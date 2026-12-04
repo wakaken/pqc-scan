@@ -54,9 +54,16 @@ Review reports before sharing and keep sensitive input outside the selected scop
 ## Command and options
 
 ```bash
+# Scan the specified path and write findings in the selected formats.
 pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+
+# List the available rules.
 pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+
+# Show details for the specified rule.
 pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
+
+# Compare the before/after inventories and write a diff report.
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
@@ -81,7 +88,7 @@ explains these documents and the completeness limits of [inventory comparison](R
 
 ### Output destination safety
 
-On Unix (including macOS and Linux), report writers reject symbolic links in the
+Report writers reject symbolic links in the
 output directory path and existing symbolic-link or non-regular-file destinations.
 The root-controlled macOS aliases `/tmp`, `/var` and `/etc` remain usable; links
 inside them receive the same checks. Use the physical path for other directory

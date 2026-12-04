@@ -66,9 +66,16 @@ v0.6から、既知の秘密鍵名・形式のファイルを、内容を読み�
 ## コマンドと指定方法
 
 ```bash
+# 指定したパスをスキャンし、検出結果を指定した形式で出力します。
 pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+
+# 利用できるルールの一覧を表示します。
 pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+
+# 指定したルールの詳細を表示します。
 pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
+
+# 変更前後の棚卸しを比較し、差分レポートを出力します。
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
@@ -107,7 +114,7 @@ ignore・形式・テスト除外の設定と、解析内部の処理上限も�
 
 ### 出力先の安全性
 
-Unix（macOS・Linuxを含む）では、出力先ディレクトリまでのパスにシンボリックリンクがあると、書き込みを拒否します。\
+出力先ディレクトリまでのパスにシンボリックリンクがあると、書き込みを拒否します。\
 出力ファイルの位置に既存のリンクや通常ファイル以外の項目がある場合も、書き込みません。\
 macOSのシステム管理下にある `/tmp`・`/var`・`/etc` は利用できますが、その配下のリンクには同じ検査を適用します。\
 それ以外のディレクトリでは、リンクによる別名ではなく、実体のパスを指定してください。\
