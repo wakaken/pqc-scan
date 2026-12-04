@@ -11,6 +11,7 @@ negotiated = ["runtime", "dep:russh", "dep:tokio", "dep:anyhow", "dep:aws-lc-rs"
 runtime = ["pqc_scan_core/probe-transport", "dep:getrandom"]
 
 [dependencies]
+pqc_scan_knowledge = { path = "../pqc_scan_knowledge" }
 libc = { version = "0.2", optional = true }
 aws-lc-rs = { version = "=1.18.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"], optional = true }
 russh = { version = "=0.65.1", default-features = false, features = ["aws-lc-rs"], optional = true }

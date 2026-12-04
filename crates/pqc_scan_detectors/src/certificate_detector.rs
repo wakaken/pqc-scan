@@ -1,8 +1,10 @@
 mod attributes;
-mod pkcs12;
+mod knowledge;
 
 pub use attributes::{
-    parse_certificate_der, parse_public_key_der, CertificateAttributes, PublicDerParseError,
+    parse_certificate_der, parse_certificate_der_with_knowledge,
+    parse_certificate_der_with_knowledge_traced, parse_public_key_der,
+    parse_public_key_der_with_knowledge, CertificateAttributes, PublicDerParseError,
     PublicKeyAttributes,
 };
 
@@ -28,7 +30,6 @@ struct LocatedCertificate {
     column: usize,
     object_index: usize,
     byte_offset: usize,
-    pkcs12: bool,
 }
 
 impl Detector for CertificateDetector {
@@ -75,22 +76,24 @@ impl CertificateDetector {
         observe: bool,
     ) -> Result<DetectorOutcome> {
         let applicable = rules.by_kind(RuleKind::Certificate).next().is_some();
-        if !classifier::is_certificate_file(&file.path) || (!applicable && !observe) {
+        if pqc_scan_core::file_selection::is_secret_key_path(&file.path)
+            || !classifier::is_certificate_file(&file.path)
+            || (!applicable && !observe)
+        {
             return Ok(DetectorOutcome::new(
                 Vec::new(),
                 DetectorStatus::NotApplicable,
             ));
         }
+        let knowledge = rules
+            .shared_knowledge()
+            .map(|k| knowledge::DerKnowledge::new(k));
         let ext = file.ext().unwrap_or_default().to_ascii_lowercase();
-        let p12 = matches!(ext.as_str(), "p12" | "pfx").then(|| pkcs12::inspect(&file.bytes));
-        let p12_reason = p12.as_ref().map(|p| p.reason);
         let mut decoded_pem = false;
-        let (mut objects, mut status) = if let Some(p12) = p12 {
-            (p12.objects, p12.status)
-        } else {
+        let (mut objects, mut status) = {
             // A DER name/extension may itself contain PEM-looking text. Prefer
             // actual DER parsing rather than a substring-based format guess.
-            let der = parse_der_object(&file.bytes);
+            let der = parse_der_object(&file.bytes, knowledge.as_ref());
             if der.0.is_empty() && der.1 != DetectorStatus::NotApplicable {
                 decoded_pem = true;
                 parse_pem_objects(
@@ -98,6 +101,7 @@ impl CertificateDetector {
                         .as_deref()
                         .map(str::as_bytes)
                         .unwrap_or(&file.bytes),
+                    knowledge.as_ref(),
                 )
             } else {
                 der
@@ -125,10 +129,15 @@ impl CertificateDetector {
             } else {
                 Vec::new()
             };
-            return Ok(DetectorOutcome::new(Vec::new(), status).with_observations(observations));
+            return Ok(DetectorOutcome::new(Vec::new(), status)
+                .with_observations(observations)
+                .with_knowledge_records(
+                    knowledge
+                        .map(knowledge::DerKnowledge::into_consulted)
+                        .unwrap_or_default(),
+                ));
         }
-        let mut container_detections = Vec::new();
-        if objects.is_empty() || p12_reason.is_some() {
+        if objects.is_empty() {
             // Compatibility: a filename/container signal is not a parsed certificate.
             let mut out = Vec::new();
             for rule in rules.by_kind(RuleKind::Certificate) {
@@ -172,47 +181,39 @@ impl CertificateDetector {
                         .insert("container_inspection".into(), "not_certificate".into());
                 }
             }
-            if let Some(reason) = p12_reason {
-                for hit in &mut out {
-                    hit.evidence
-                        .metadata
-                        .insert("container_inspection".into(), reason.into());
-                    hit.evidence
-                        .metadata
-                        .insert("mac_verification".into(), "not_performed".into());
-                    hit.evidence
-                        .metadata
-                        .insert("trust_verification".into(), "not_performed".into());
-                }
+            let mut drafts = Vec::new();
+            if observe {
+                drafts.push(pqc_scan_core::ObservationDraft::container(
+                    &file_path, status, &out,
+                ));
             }
-            if !objects.is_empty() {
-                container_detections = out;
-            } else {
-                let mut drafts = Vec::new();
-                if observe {
-                    drafts.push(pqc_scan_core::ObservationDraft::container(
-                        &file_path, status, &out,
-                    ));
-                }
-                return Ok(DetectorOutcome::new(
-                    out,
-                    if applicable {
-                        status
-                    } else {
-                        DetectorStatus::NotApplicable
-                    },
-                )
-                .with_observations(drafts)
-                .with_explanation(container_explanation(p12_reason)));
-            }
+            return Ok(DetectorOutcome::new(
+                out,
+                if applicable {
+                    status
+                } else {
+                    DetectorStatus::NotApplicable
+                },
+            )
+            .with_observations(drafts)
+            .with_explanation(container_explanation())
+            .with_knowledge_records(
+                knowledge
+                    .map(knowledge::DerKnowledge::into_consulted)
+                    .unwrap_or_default(),
+            ));
         }
+        let fallback = knowledge::DerKnowledge::new(rules.knowledge());
+        let parameter_knowledge = knowledge.as_ref().unwrap_or(&fallback);
         let missing_dsa_parameters = objects.iter().any(|o| {
-            o.attributes.public_key.algorithm == "DSA"
-                && matches!(o.attributes.public_key.parameters_kind, "absent" | "null")
+            parameter_knowledge.integer_parameters_missing(
+                &o.attributes.public_key.algorithm_oid,
+                o.attributes.public_key.parameters_kind,
+            )
         });
-        let mut out = container_detections;
+        let mut out = Vec::new();
         let mut observations = Vec::new();
-        if observe && (status != DetectorStatus::Complete || p12_reason.is_some()) {
+        if observe && status != DetectorStatus::Complete {
             observations.push(pqc_scan_core::ObservationDraft::container(
                 &file_path, status, &out,
             ));
@@ -242,13 +243,10 @@ impl CertificateDetector {
                 mark_partial(&mut status);
             }
             // Preserve composite input for legacy/custom scopes only.
-            let legacy_signature = if info.signature_algorithm.starts_with("ML-DSA")
-                || info.signature_algorithm.starts_with("SLH-DSA")
-            {
-                &info.signature_oid
-            } else {
-                &info.signature_algorithm
-            };
+            let legacy_signature = knowledge.as_ref().map_or_else(
+                || info.signature_algorithm.clone(),
+                |kb| kb.legacy_signature_scope(&info.signature_oid, &info.signature_algorithm),
+            );
             let key_bits = info
                 .public_key
                 .key_bits
@@ -259,9 +257,6 @@ impl CertificateDetector {
                 file_path, legacy_signature, info.signature_oid, key_bits, info.expires_at
             );
             for rule in rules.by_kind(RuleKind::Certificate) {
-                if object.pkcs12 && rule.id == "CERT_P12_CONTAINER" {
-                    continue;
-                }
                 let Some(regex) = rule.compiled_pattern() else {
                     mark_partial(&mut status);
                     continue;
@@ -271,11 +266,9 @@ impl CertificateDetector {
                     "signature_oid" => &info.signature_oid,
                     "public_key_oid" => &info.public_key.algorithm_oid,
                     "rsa_modulus_bits" => {
-                        if !matches!(
-                            info.public_key.algorithm_oid.as_str(),
-                            "1.2.840.113549.1.1.1" | "1.2.840.113549.1.1.10"
-                        ) || info.public_key.key_size_kind != "rsa_modulus"
-                        {
+                        // Only the admitted DER descriptor's successful integer
+                        // decoder can produce this semantic size kind.
+                        if info.public_key.key_size_kind != "rsa_modulus" {
                             continue;
                         }
                         let Some(bits) = info.public_key.key_bits else {
@@ -305,7 +298,7 @@ impl CertificateDetector {
                 if !regex.is_match(scoped_target) {
                     continue;
                 }
-                let mut metadata = object_metadata(&object);
+                let mut metadata = object_metadata(&object, knowledge.as_ref());
                 let snippet_preview = match (rule.scope.as_str(), assessment_time) {
                     ("certificate_validity", Some(now)) => {
                         metadata.insert("assessment_time_unix".into(), now.to_string());
@@ -353,12 +346,12 @@ impl CertificateDetector {
             }
             if observe {
                 if let Some(facts) = pqc_scan_core::PublicCertificateFacts::from_parser_metadata(
-                    &object_metadata(&object),
+                    &object_metadata(&object, knowledge.as_ref()),
                 ) {
                     observations.push(pqc_scan_core::ObservationDraft::certificate(
                         &file_path,
-                        if object.pkcs12 { 0 } else { object.line },
-                        if object.pkcs12 { 0 } else { object.column },
+                        object.line,
+                        object.column,
                         object.object_index,
                         facts,
                         info.status,
@@ -381,25 +374,23 @@ impl CertificateDetector {
                 DetectorStatus::NotApplicable
             },
         )
-        .with_observations(observations);
+        .with_observations(observations)
+        .with_knowledge_records(
+            knowledge
+                .map(knowledge::DerKnowledge::into_consulted)
+                .unwrap_or_default(),
+        );
         Ok(
             if missing_dsa_parameters && status == DetectorStatus::Partial {
                 outcome.with_explanation("DSA algorithm identified; absent public-key parameters prevent complete key-attribute inspection.")
-            } else if p12_reason.is_some() && status != DetectorStatus::Complete {
-                outcome.with_explanation(container_explanation(p12_reason))
             } else {
                 outcome
             },
         )
     }
 }
-fn container_explanation(reason: Option<&str>) -> &'static str {
-    match reason {
-        Some("encrypted_contents_unsupported") => "PKCS#12 encrypted contents were not decrypted or inspected. Export the public certificate separately and scan it; do not provide private keys or passwords.",
-        Some("bag_or_content_type_unsupported") => "PKCS#12 contains unsupported bags or content types. Readable public certificates were retained. Export the remaining public certificates separately and scan them.",
-        Some("inspection_limit_reached") => "PKCS#12 structural inspection reached a resource limit. Readable public certificates were retained; omitted findings are unknown. Export public certificates separately and scan them.",
-        _ => "Certificate/container structure could not be fully interpreted. Retained public facts remain available. Check the format and export public certificates separately; no decryption or trust verification was performed.",
-    }
+fn container_explanation() -> &'static str {
+    "Certificate structure could not be fully interpreted. Retained public facts remain available. Check the format and export public certificates separately; no decryption or trust verification was performed."
 }
 
 struct ClockedCertificateDetector {
@@ -449,7 +440,10 @@ fn mark_partial(status: &mut DetectorStatus) {
     }
 }
 
-fn object_metadata(object: &LocatedCertificate) -> BTreeMap<String, String> {
+fn object_metadata(
+    object: &LocatedCertificate,
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> BTreeMap<String, String> {
     let info = &object.attributes;
     let key = &info.public_key;
     let mut m = BTreeMap::from([
@@ -480,12 +474,6 @@ fn object_metadata(object: &LocatedCertificate) -> BTreeMap<String, String> {
         ("not_before_unix".into(), info.not_before_unix.to_string()),
         ("not_after_unix".into(), info.not_after_unix.to_string()),
     ]);
-    if object.pkcs12 {
-        m.insert("source_format".into(), "pkcs12".into());
-        m.insert("location_kind".into(), "binary_offset".into());
-        m.insert("mac_verification".into(), "not_performed".into());
-        m.insert("trust_verification".into(), "not_performed".into());
-    }
     for (name, value) in [
         ("key_bits", key.key_bits.map(|n| n.to_string())),
         ("named_curve_oid", key.named_curve_oid.clone()),
@@ -500,10 +488,20 @@ fn object_metadata(object: &LocatedCertificate) -> BTreeMap<String, String> {
             m.insert(name.into(), value);
         }
     }
+    if let Some(name) = knowledge.and_then(|k| {
+        key.named_curve_oid
+            .as_deref()
+            .and_then(|oid| k.name("curve", oid))
+    }) {
+        m.insert("named_curve".into(), name);
+    }
     m
 }
 
-fn parse_der_object(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
+fn parse_der_object(
+    bytes: &[u8],
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> (Vec<LocatedCertificate>, DetectorStatus) {
     let Ok((rest, cert)) = parse_x509_certificate(bytes) else {
         return (
             Vec::new(),
@@ -515,7 +513,8 @@ fn parse_der_object(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
         );
     };
     let consumed = bytes.len() - rest.len();
-    let Ok(attributes) = attributes::certificate_attributes(&cert, &bytes[..consumed]) else {
+    let Ok(attributes) = attributes::certificate_attributes(&cert, &bytes[..consumed], knowledge)
+    else {
         return (Vec::new(), DetectorStatus::Partial);
     };
     let status = if rest.is_empty() {
@@ -530,7 +529,6 @@ fn parse_der_object(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
             column: 1,
             object_index: 1,
             byte_offset: 0,
-            pkcs12: false,
         }],
         status,
     )
@@ -546,7 +544,10 @@ struct PemBlock<'a> {
 
 // Frame blocks independently so one bad block cannot discard good neighbors.
 // Non-certificate bodies are never decoded or placed into evidence/errors.
-fn parse_pem_objects(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) {
+fn parse_pem_objects(
+    bytes: &[u8],
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+) -> (Vec<LocatedCertificate>, DetectorStatus) {
     let mut objects = Vec::new();
     let mut block: Option<PemBlock<'_>> = None;
     let mut offset = 0;
@@ -575,7 +576,7 @@ fn parse_pem_objects(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) 
                     if label == b"CERTIFICATE" {
                         let decoded = pem::parse(&bytes[b.byte_offset..offset + line.len()]);
                         match decoded.and_then(|p| {
-                            parse_certificate_der(p.contents())
+                            attributes::parse_certificate_der_in(p.contents(), knowledge)
                                 .map_err(|_| pem::PemError::MalformedFraming)
                         }) {
                             Ok(attributes) => objects.push(LocatedCertificate {
@@ -584,7 +585,6 @@ fn parse_pem_objects(bytes: &[u8]) -> (Vec<LocatedCertificate>, DetectorStatus) 
                                 column: b.column,
                                 object_index: b.index,
                                 byte_offset: b.byte_offset,
-                                pkcs12: false,
                             }),
                             Err(_) => malformed = true,
                         }
@@ -624,28 +624,11 @@ fn pem_label<'a>(line: &'a [u8], prefix: &[u8]) -> Option<&'a [u8]> {
     (!label.is_empty()).then_some(label)
 }
 
+#[cfg(test)]
 fn signature_name(oid: &str) -> String {
-    match oid {
-        "1.2.840.113549.1.1.5" => "sha1WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.11" => "sha256WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.12" => "sha384WithRSAEncryption".to_string(),
-        "1.2.840.113549.1.1.13" => "sha512WithRSAEncryption".to_string(),
-        "1.2.840.10045.4.3.2" => "ecdsa-with-SHA256".to_string(),
-        "1.2.840.10045.4.3.3" => "ecdsa-with-SHA384".to_string(),
-        "1.2.840.10045.4.3.4" => "ecdsa-with-SHA512".to_string(),
-        "2.16.840.1.101.3.4.3.17" => "ML-DSA-44".to_string(),
-        "2.16.840.1.101.3.4.3.18" => "ML-DSA-65".to_string(),
-        "2.16.840.1.101.3.4.3.19" => "ML-DSA-87".to_string(),
-        value
-            if value
-                .strip_prefix("2.16.840.1.101.3.4.3.")
-                .and_then(|v| v.parse::<u8>().ok())
-                .is_some_and(|v| (20..=31).contains(&v)) =>
-        {
-            format!("SLH-DSA ({value})")
-        }
-        _ => oid.to_string(),
-    }
+    knowledge::DerKnowledge::new(pqc_scan_knowledge::bundled())
+        .name("signature", oid)
+        .unwrap_or_else(|| oid.into())
 }
 
 fn known_non_certificate_pem(label: &[u8]) -> bool {
@@ -687,9 +670,8 @@ fn known_non_certificate_der(bytes: &[u8]) -> bool {
     if !rest.is_empty() {
         return false;
     }
-    // Public PKCS#1 RSA, or opaque EncryptedPrivateKeyInfo. Never decode private bodies.
+    // Public PKCS#1 RSA only. No private-key classification.
     first.tag() == Tag::Integer && second.tag() == Tag::Integer
-        || first.tag() == Tag::Sequence && second.tag() == Tag::OctetString
 }
 
 #[cfg(test)]
@@ -787,6 +769,77 @@ YaIFrdcmPh3KlSLTCZod7SfAVUCY\n\
             signature_name("2.16.840.1.101.3.4.3.32"),
             "2.16.840.1.101.3.4.3.32"
         );
+    }
+
+    #[test]
+    fn legacy_certificate_display_preserves_precise_slh_identity() {
+        let kb = knowledge::DerKnowledge::new(pqc_scan_knowledge::bundled());
+        for last in 20..=31 {
+            let oid = format!("2.16.840.1.101.3.4.3.{last}");
+            for role in ["signature", "public_key"] {
+                assert_eq!(kb.name(role, &oid), Some(format!("SLH-DSA ({oid})")));
+                let target = kb.target(kb.binding(role, &oid).unwrap()).unwrap();
+                let pqc_scan_knowledge::Body::Algorithm { name, .. } = &target.body else {
+                    panic!("certificate target must retain its algorithm identity");
+                };
+                assert!(name.starts_with("SLH-DSA-SHA"));
+                assert_ne!(Some(name.clone()), kb.name(role, &oid));
+            }
+            assert_eq!(
+                kb.legacy_signature_scope(&oid, &kb.name("signature", &oid).unwrap()),
+                oid
+            );
+        }
+    }
+
+    #[test]
+    fn missing_integer_parameter_diagnostic_does_not_depend_on_display_name() {
+        use serde_json::Value;
+        use std::collections::BTreeMap;
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../knowledge");
+        let mut manifest: Value =
+            serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+        let mut files: BTreeMap<String, Vec<u8>> = manifest["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let path = f["path"].as_str().unwrap();
+                (path.to_owned(), std::fs::read(root.join(path)).unwrap())
+            })
+            .collect();
+        let path = "curated/detection/public-der.yml";
+        let mut records: Value = serde_json::from_slice(&files[path]).unwrap();
+        let oid = "1.2.840.10040.4.1";
+        let record = records
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|r| r["body"]["key"] == format!("der.public_key:{oid}"))
+            .unwrap();
+        record["body"]["values"]["display_name"] =
+            Value::String("Alternate compatibility label".into());
+        let bytes = serde_json::to_vec(&records).unwrap();
+        for f in manifest["files"].as_array_mut().unwrap() {
+            if f["path"] == path {
+                f["sha256"] = Value::String(pqc_scan_knowledge::sha256(&bytes));
+            }
+        }
+        files.insert(path.into(), bytes);
+        files.insert(
+            "manifest.json".into(),
+            serde_json::to_vec(&manifest).unwrap(),
+        );
+        let snapshot = pqc_scan_knowledge::KnowledgeSnapshot::from_files(files).unwrap();
+        let kb = knowledge::DerKnowledge::new(&snapshot);
+        assert_eq!(
+            kb.name("public_key", oid).as_deref(),
+            Some("Alternate compatibility label")
+        );
+        assert!(kb.integer_parameters_missing(oid, "absent"));
+        assert!(kb.integer_parameters_missing(oid, "null"));
+        assert!(!kb.integer_parameters_missing(oid, "other"));
+        assert!(!kb.integer_parameters_missing("1.2.840.113549.1.1.1", "absent"));
     }
 
     #[test]

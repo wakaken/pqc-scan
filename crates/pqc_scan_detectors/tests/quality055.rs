@@ -2,8 +2,7 @@
 use pqc_scan_core::{Detector, DetectorStatus as S, ScannableFile};
 use pqc_scan_detectors::{
     certificate_detector::CertificateDetector, dependency_detector::DependencyDetector,
-    key_detector::KeyDetector, regex_detector::RegexDetector,
-    tree_sitter_detector::TreeSitterDetector, DetectorBudget,
+    regex_detector::RegexDetector, tree_sitter_detector::TreeSitterDetector, DetectorBudget,
 };
 use pqc_scan_rules::RuleSet;
 use serde_json::{json, Value};
@@ -86,7 +85,6 @@ fn quality055_formats_versions_and_incomplete_inspection_are_distinct() {
         Box::new(RegexDetector),
         Box::new(DependencyDetector),
         Box::new(CertificateDetector::at(1_780_000_000)),
-        Box::new(KeyDetector::default()),
     ];
     let mut cases = vec![];
     for (name,text) in [("Cargo.toml","[dependencies]\nopenssl = \"0.10\"\n"),("package.json","{\"dependencies\":{\"openssl\":\"1.2.3\"}}"),("requirements.txt","openssl==1.2.3\n"),("go.mod","module example.org/app\nrequire example.org/openssl v1.2.3\n"),("Gemfile","gem 'openssl', '1.2.3'\n"),("gems.rb","gem 'openssl', '1.2.3'\n"),("Gemfile.lock","GEM\n  specs:\n    openssl (1.2.3)\n"),("gems.locked","GEM\n  specs:\n    openssl (1.2.3)\n"),("pom.xml","<project><dependencies><dependency><groupId>org.example</groupId><artifactId>openssl</artifactId><version>1</version></dependency></dependencies></project>")]{add(&mut cases,"manifest",name,text,S::Complete);}
@@ -267,10 +265,10 @@ fn quality055_formats_versions_and_incomplete_inspection_are_distinct() {
             include_bytes!("fixtures/certificates/rsa2048.der").to_vec(),
             S::Complete,
         ),
-        ("public.p12", pfx(false), S::Complete),
-        ("public.pfx", pfx(false), S::Complete),
+        ("public.p12", pfx(false), S::NotApplicable),
+        ("public.pfx", pfx(false), S::NotApplicable),
         ("broken.der", vec![0x30, 0x82, 0xff], S::Partial),
-        ("mixed.p12", pfx(true), S::Partial),
+        ("mixed.p12", pfx(true), S::NotApplicable),
     ] {
         cases.push(Case {
             family: format!("certificate-{}", name.rsplit('.').next().unwrap()),
@@ -290,22 +288,9 @@ fn quality055_formats_versions_and_incomplete_inspection_are_distinct() {
         name: "opaque.p12".into(),
         bytes: tlv(0x30, &opaque),
         primary: 3,
-        expected: S::Unsupported,
+        expected: S::NotApplicable,
         ast: false,
     });
-    for label in ["RSA PRIVATE KEY", "PRIVATE KEY", "OPENSSH PRIVATE KEY"] {
-        cases.push(Case {
-            family: "private-marker".into(),
-            name: "marker.pem".into(),
-            bytes: format!(
-                "-----BEGIN {label}-----\nSYNTHETIC_INVALID_BODY\n-----END {label}-----\n"
-            )
-            .into_bytes(),
-            primary: 4,
-            expected: S::Complete,
-            ast: false,
-        });
-    }
     let mut output = vec![];
     for (i, c) in cases.iter().enumerate() {
         let file = ScannableFile::from_bytes(c.name.clone().into(), c.bytes.clone());
@@ -321,7 +306,7 @@ fn quality055_formats_versions_and_incomplete_inspection_are_distinct() {
                 } else {
                     S::NotApplicable
                 }
-            } else if d == 1 || d == 4 {
+            } else if d == 1 {
                 if text {
                     S::Complete
                 } else {
@@ -330,8 +315,8 @@ fn quality055_formats_versions_and_incomplete_inspection_are_distinct() {
             } else {
                 S::NotApplicable
             };
-            if (c.name == "mixed.p12" && d == 3) || (c.family == "private-marker" && d == 4) {
-                assert!(!out.as_ref().unwrap().detections().is_empty());
+            if c.name.ends_with(".p12") || c.name.ends_with(".pfx") {
+                assert!(out.as_ref().unwrap().detections().is_empty());
             }
             let status = match &out {
                 Ok(o) => format!("{:?}", o.status()),

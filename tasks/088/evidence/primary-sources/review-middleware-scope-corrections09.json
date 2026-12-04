@@ -1,0 +1,717 @@
+{
+  "verification_promotion": false,
+  "status": "Main-agent primary-source transcription and scope correction; independent review pending.",
+  "source_ids": [
+    "src:middleware-nginx-ssl-20261202",
+    "src:middleware-nginx-proxy-20261202",
+    "src:middleware-httpd-ssl-20261202",
+    "src:middleware-envoy-tls-1263",
+    "src:middleware-istio-destination-20261202",
+    "src:middleware-istio-gateway-20261202",
+    "src:middleware-ingress-annotations-20261202",
+    "src:middleware-ingress-configmap-20261202",
+    "src:middleware-traefik-tls-20261202",
+    "src:middleware-haproxy-tls-20261202",
+    "src:reference-r8996",
+    "src:middleware-haproxy18-config"
+  ],
+  "changes": [
+    {
+      "id": "action:rule-k8s-ingress-ssl-protocols-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Legacy TLS is enabled in a Kubernetes Ingress annotation.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "Verify whether the controller recognizes this annotation. ingress-nginx documents ssl-protocols as a ConfigMap setting; inspect the effective protocol list.",
+        "description": "An ssl-protocols-style Ingress annotation references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-ingress-configmap-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-k8s-ingress-rsa-ciphers-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.7",
+        "migration_hint": "Remove RSA key-exchange dependency from Ingress cipher suites.",
+        "description": "RSA or weak cipher suites are configured in a Kubernetes Ingress annotation."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.7",
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An Ingress ssl-ciphers annotation contains an RSA or legacy-cipher name."
+      },
+      "primary_source_ref": "src:middleware-ingress-annotations-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-k8s-gatewayapi-tlsv1-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.65",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "TLSv1.x is configured in Kubernetes Gateway settings.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.65",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minVersion field references TLSv1.0/1.1; identify its configuration schema.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:reference-r8996",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-protocols-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.85",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Legacy TLSv1.x is enabled in nginx configuration.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.85",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "An ssl_protocols directive references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-ciphers-rsa-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.74",
+        "migration_hint": "Refresh nginx cipher suites for PQC-hybrid migration readiness.",
+        "description": "RSA or weak cipher suites detected in nginx configuration."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.74",
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An ssl_ciphers directive contains an RSA or legacy-cipher name."
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-prefer-server-ciphers-off-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.6",
+        "migration_hint": "Enable server-side cipher preference.",
+        "description": "Server-side cipher preference is disabled in nginx."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.6",
+        "migration_hint": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography.",
+        "description": "An ssl_prefer_server_ciphers off setting was found."
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-proxy-ssl-protocols-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.72",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Legacy TLS protocols are enabled for nginx upstream TLS.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.72",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A proxy_ssl_protocols directive references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-nginx-proxy-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslprotocol-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.84",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Legacy TLSv1.x is enabled in Apache httpd configuration.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.84",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "An SSLProtocol directive references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslciphersuite-rsa-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.72",
+        "migration_hint": "Reduce RSA key-exchange dependency in Apache cipher suites.",
+        "description": "RSA or weak cipher suites detected in Apache httpd configuration."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.72",
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "An SSLCipherSuite directive contains an RSA or legacy-cipher name."
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslhonorcipherorder-off-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.58",
+        "migration_hint": "Set SSLHonorCipherOrder to On.",
+        "description": "Server-side cipher ordering is disabled in Apache."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.58",
+        "migration_hint": "Review the effective cipher list and negotiation policy. This preference setting alone does not establish weak cryptography.",
+        "description": "An SSLHonorCipherOrder off setting was found."
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-tls-min-version-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Envoy configuration allows TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A tls_minimum_protocol_version field references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-tls-max-version-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.55",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Envoy maximum TLS version is pinned too low.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.55",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A tls_maximum_protocol_version field references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-cipher-suites-rsa-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.68",
+        "migration_hint": "Remove RSA-dependent suites from Envoy cipher_suites.",
+        "description": "Envoy TLS cipher suites include RSA or weak ciphers."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.68",
+        "migration_hint": "Check whether the matched cipher is enabled and whether RSA supplies authentication or key exchange. Review migration separately for each role.",
+        "description": "A cipher_suites setting contains an RSA or legacy-cipher name."
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-signature-algorithms-rsa-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.62",
+        "migration_hint": "Reflect PQC migration plans in Envoy signature algorithm settings.",
+        "description": "RSA signature algorithms are explicitly configured in Envoy."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.62",
+        "migration_hint": "Review authentication/signature compatibility separately from key-exchange groups before changing the signature list.",
+        "description": "A signature_algorithms setting contains an RSA signature name."
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-destinationrule-tlsv1-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.74",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Istio configuration permits TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.74",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minProtocolVersion field references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-destinationrule-rsa-ciphers-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.66",
+        "migration_hint": "Reduce RSA dependency in Istio cipher configuration.",
+        "description": "RSA or weak cipher suites detected in Istio configuration."
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "quantum-vulnerable",
+        "confidence": "0.66",
+        "migration_hint": "Identify the actual component and configuration schema. Review list operators, effective cipher use and cryptographic roles before choosing replacements.",
+        "description": "A ciphers-style configuration field contains an RSA or legacy-cipher name."
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-gateway-tlsv1-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.7",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "TLSv1.0/1.1 setting detected in Istio Gateway configuration.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.7",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minProtocolVersion field references TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-haproxy-bind-tlsv1-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.65",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "HAProxy configuration explicitly enables TLSv1.0/1.1.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.65",
+        "migration_hint": "Review no- and force- options and the deployed HAProxy version. Confirm the effective protocols before changing settings.",
+        "description": "An SSL bind line references TLSv1.0/1.1 control text.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-haproxy18-config",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-traefik-tls-options-legacy-en",
+      "before": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.58",
+        "migration_hint": "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.",
+        "description": "Traefik configuration contains a low minimum TLS version.",
+        "next_step": "hint"
+      },
+      "after": {
+        "category": "Middleware",
+        "severity": "medium",
+        "risk": "non-quantum-risk",
+        "confidence": "0.58",
+        "migration_hint": "Confirm the effective enabled protocols and peer requirements. Review protocol versions and PQC key-exchange/signature support separately.",
+        "description": "A minVersion field references VersionTLS10 or VersionTLS11.",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-traefik-tls-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-k8s-ingress-ssl-protocols-legacy-ja",
+      "before": {
+        "description": "Kubernetesの入口の設定に古いTLS方式を許可する記述が見つかりました。",
+        "migration_hint": "Ingress・GatewayではTLS 1.3を優先してください。TLS 1.2は互換性が必要な接続に限り、安全な設定で残してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "Ingressのssl-protocols形式のアノテーションにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "使用するコントローラーがこのアノテーションを認識するか確認してください。ingress-nginxではssl-protocolsはConfigMapの設定として記載されています。実際に有効なプロトコルを調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-ingress-configmap-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-k8s-ingress-rsa-ciphers-ja",
+      "before": {
+        "description": "Kubernetes IngressにRSA依存の暗号スイート設定が見つかりました。",
+        "migration_hint": "コントローラーと接続元の対応を確認し、ハイブリッド鍵共有への移行を検討してください。"
+      },
+      "after": {
+        "description": "Ingressのssl-ciphersアノテーションにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "primary_source_ref": "src:middleware-ingress-annotations-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-k8s-gatewayapi-tlsv1-ja",
+      "before": {
+        "description": "Kubernetesの入口の設定に古いTLS方式を許可する記述が見つかりました。",
+        "migration_hint": "Ingress・GatewayではTLS 1.3を優先してください。TLS 1.2は互換性が必要な接続に限り、安全な設定で残してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "minVersionフィールドにTLSv1.0・1.1への参照が見つかりました。対象の設定仕様を確認してください。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:reference-r8996",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-protocols-legacy-ja",
+      "before": {
+        "description": "nginxに古いTLS方式を許可する設定が見つかりました。",
+        "migration_hint": "ssl_protocolsではTLSv1.3を優先し、接続元がすべて対応していればTLSv1.3だけを許可してください。TLSv1.2を残す場合は互換性の理由を確認してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-ciphers-rsa-ja",
+      "before": {
+        "description": "nginxにRSA依存・弱い暗号スイートの設定が見つかりました。",
+        "migration_hint": "暗号スイートを見直し、ハイブリッド鍵共有へ移行できる構成を検討してください。"
+      },
+      "after": {
+        "description": "ssl_ciphersディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-ssl-prefer-server-ciphers-off-ja",
+      "before": {
+        "description": "nginxでサーバー側の暗号方式の優先設定が無効になっています。",
+        "migration_hint": "接続元への影響を確認し、サーバー側の優先設定を有効にしてください。"
+      },
+      "after": {
+        "description": "ssl_prefer_server_ciphers offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
+      },
+      "primary_source_ref": "src:middleware-nginx-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-nginx-proxy-ssl-protocols-legacy-ja",
+      "before": {
+        "description": "nginxの接続先向けTLS設定に古い方式が見つかりました。",
+        "migration_hint": "proxy_ssl_protocolsではTLS 1.3を優先してください。TLS 1.2は接続先との互換性が必要な場合に限り、安全な設定で残してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "proxy_ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-nginx-proxy-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslprotocol-legacy-ja",
+      "before": {
+        "description": "Apache httpdに古いTLS方式を許可する設定が見つかりました。",
+        "migration_hint": "SSLProtocolではTLS 1.3を優先してください。TLS 1.2を残す場合は、接続元との互換性の理由と安全な設定を確認してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "SSLProtocolディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslciphersuite-rsa-ja",
+      "before": {
+        "description": "Apache httpdにRSA依存・弱い暗号スイートの設定が見つかりました。",
+        "migration_hint": "SSLCipherSuiteを確認し、RSA鍵交換への依存を減らす計画を立ててください。"
+      },
+      "after": {
+        "description": "SSLCipherSuiteディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-httpd-sslhonorcipherorder-off-ja",
+      "before": {
+        "description": "Apacheでサーバー側の暗号方式の優先設定が無効になっています。",
+        "migration_hint": "接続元への影響を確認し、SSLHonorCipherOrderをOnにしてください。"
+      },
+      "after": {
+        "description": "SSLHonorCipherOrder offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
+      },
+      "primary_source_ref": "src:middleware-httpd-ssl-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-tls-min-version-legacy-ja",
+      "before": {
+        "description": "EnvoyのTLS最低バージョンが低い設定になっています。",
+        "migration_hint": "tls_minimum_protocol_versionはTLSv1_3を優先してください。TLSv1_2は接続相手との互換性が必要な場合に限って検討してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "tls_minimum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-tls-max-version-legacy-ja",
+      "before": {
+        "description": "EnvoyのTLS最高バージョンが古い値に制限されています。",
+        "migration_hint": "tls_maximum_protocol_versionを確認し、TLS 1.3を優先して使えるようにしてください。TLS 1.2は互換性が必要な場合に限って検討してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "tls_maximum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-cipher-suites-rsa-ja",
+      "before": {
+        "description": "EnvoyにRSA依存・弱い暗号スイートの設定が見つかりました。",
+        "migration_hint": "cipher_suitesの指定と接続先を確認し、RSA依存の方式を見直してください。"
+      },
+      "after": {
+        "description": "cipher_suites設定にRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-envoy-signature-algorithms-rsa-ja",
+      "before": {
+        "description": "EnvoyにRSA署名方式の明示的な設定が見つかりました。",
+        "migration_hint": "署名方式の設定にPQC移行計画を反映し、証明書と接続先の対応を確認してください。"
+      },
+      "after": {
+        "description": "signature_algorithms設定にRSA署名の名前が見つかりました。",
+        "migration_hint": "署名リストを変更する前に、認証・署名の互換性を鍵共有グループとは分けて確認してください。"
+      },
+      "primary_source_ref": "src:middleware-envoy-tls-1263",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-destinationrule-tlsv1-ja",
+      "before": {
+        "description": "IstioにTLS 1.0・1.1を許可する記述が見つかりました。",
+        "migration_hint": "DestinationRule・GatewayではTLS 1.3を優先してください。TLS 1.2は互換性が必要な接続に限って残し、TLS 1.0・1.1は無効にしてください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-destinationrule-rsa-ciphers-ja",
+      "before": {
+        "description": "IstioにRSA依存・弱い暗号スイートの設定が見つかりました。",
+        "migration_hint": "暗号スイートの設定と接続先を確認し、RSAへの依存を減らす計画を立ててください。"
+      },
+      "after": {
+        "description": "ciphers形式の設定フィールドにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "対象の製品と設定仕様を確認してください。リストの演算子、実際に有効な暗号スイートと暗号上の役割を調べてから移行候補を選んでください。"
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-istio-gateway-tlsv1-ja",
+      "before": {
+        "description": "IstioにTLS 1.0・1.1を許可する記述が見つかりました。",
+        "migration_hint": "DestinationRule・GatewayではTLS 1.3を優先してください。TLS 1.2は互換性が必要な接続に限って残し、TLS 1.0・1.1は無効にしてください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-istio-gateway-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-haproxy-bind-tlsv1-ja",
+      "before": {
+        "description": "HAProxyにTLS 1.0・1.1を有効にする記述が見つかりました。",
+        "migration_hint": "bindオプションからTLS 1.0・1.1を外し、TLS 1.3を優先してください。TLS 1.2を残す場合は互換性の理由を確認してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "SSLのbind行にTLSv1.0・1.1を制御する記述が見つかりました。",
+        "migration_hint": "no-やforce-のオプションと配備先のHAProxyバージョンを確認し、設定を変更する前に実際に有効なプロトコルを調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-haproxy18-config",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    },
+    {
+      "id": "action:rule-traefik-tls-options-legacy-ja",
+      "before": {
+        "description": "TraefikのTLS最低バージョンが低い設定になっています。",
+        "migration_hint": "TLSオプションのminVersionはTLS 1.3を優先してください。TLS 1.2は接続相手との互換性が必要な場合に限って検討してください。",
+        "next_step": "hint"
+      },
+      "after": {
+        "description": "minVersionフィールドにVersionTLS10またはVersionTLS11への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "primary_source_ref": "src:middleware-traefik-tls-20261202",
+      "limit": "Lexical-only observation. Rule matcher and external ID unchanged."
+    }
+  ],
+  "notes": [
+    "No claim that ssl-protocols annotation is supported by ingress-nginx; ConfigMap interpretation is documented.",
+    "No claim that minVersion is a standard Gateway API field.",
+    "No claim that minProtocolVersion/ciphers belongs to DestinationRule; schema/context are unresolved.",
+    "HAProxy no-/force- polarity and cipher exclusion operators are not parsed by the existing lexical rule; no effective enablement is inferred.",
+    "Cipher ordering off is a documented default and does not itself establish weak cryptography."
+  ]
+}

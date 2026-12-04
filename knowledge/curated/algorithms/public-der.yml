@@ -1,0 +1,202 @@
+[
+  {
+    "id": "alg:ed448",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8032",
+        "locator": "Section 5.2",
+        "scope": "Ed448 identity, excluding Ed448ph."
+      },
+      {
+        "source_ref": "src:cyclonedx",
+        "locator": "EdDSA / Ed(25519|448)[(ph|ctx)]",
+        "scope": "Registry family and naming-pattern reference only; the notation is not executed as a matching regular expression."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "algorithm",
+      "name": "Ed448",
+      "family_ref": "family:eddsa",
+      "upstream": {
+        "snapshot_sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+        "family": "EdDSA",
+        "pattern": "Ed(25519|448)[(ph|ctx)]",
+        "curve": null
+      },
+      "unmapped_reason": null,
+      "legacy": {
+        "namespace": "named",
+        "identifier": "Ed448",
+        "purpose": "reference",
+        "parameters": {}
+      },
+      "components": []
+    }
+  },
+  {
+    "id": "alg:x448",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r7748",
+        "locator": "Sections 4.2 and 6.2",
+        "scope": "X448 Diffie-Hellman identity, not Ed448 signatures."
+      },
+      {
+        "source_ref": "src:cyclonedx",
+        "locator": "ECDH / x25519|x448",
+        "scope": "Registry family and naming-pattern reference only; the notation is not executed as a matching regular expression."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "algorithm",
+      "name": "X448",
+      "family_ref": null,
+      "upstream": {
+        "snapshot_sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+        "family": "ECDH",
+        "pattern": "x25519|x448",
+        "curve": null
+      },
+      "unmapped_reason": null,
+      "legacy": {
+        "namespace": "named",
+        "identifier": "X448",
+        "purpose": "reference",
+        "parameters": {}
+      },
+      "components": []
+    }
+  },
+  {
+    "id": "curve:p-256",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.3",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "algorithm",
+      "name": "P-256",
+      "family_ref": null,
+      "upstream": {
+        "snapshot_sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+        "family": "nist",
+        "pattern": null,
+        "curve": "P-256"
+      },
+      "unmapped_reason": null,
+      "legacy": {
+        "namespace": "curve",
+        "identifier": "P-256",
+        "purpose": "reference",
+        "parameters": {}
+      },
+      "components": []
+    }
+  },
+  {
+    "id": "curve:p-384",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "algorithm",
+      "name": "P-384",
+      "family_ref": null,
+      "upstream": {
+        "snapshot_sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+        "family": "nist",
+        "pattern": null,
+        "curve": "P-384"
+      },
+      "unmapped_reason": null,
+      "legacy": {
+        "namespace": "curve",
+        "identifier": "P-384",
+        "purpose": "reference",
+        "parameters": {}
+      },
+      "components": []
+    }
+  },
+  {
+    "id": "curve:p-521",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.5",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "algorithm",
+      "name": "P-521",
+      "family_ref": null,
+      "upstream": {
+        "snapshot_sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+        "family": "nist",
+        "pattern": null,
+        "curve": "P-521"
+      },
+      "unmapped_reason": null,
+      "legacy": {
+        "namespace": "curve",
+        "identifier": "P-521",
+        "purpose": "reference",
+        "parameters": {}
+      },
+      "components": []
+    }
+  }
+]

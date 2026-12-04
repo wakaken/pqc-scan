@@ -20,6 +20,11 @@ fn japanese_human_reports_preserve_machine_output_and_source_evidence() {
             .unwrap()
             .as_nanos()
     ));
+    let rules = pqc_scan_rules::RuleSet::load_from_dir(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules"),
+    )
+    .unwrap();
+    let rule = rules.get("PQC_GO_TLS_DISABLED").unwrap();
     let mut result = ScanResult {
         generated_at: Utc::now(),
         findings: vec![Finding {
@@ -29,8 +34,8 @@ fn japanese_human_reports_preserve_machine_output_and_source_evidence() {
             risk: Risk::QuantumUncertain,
             severity: Severity::Medium,
             confidence: 0.8,
-            description: "Go hybrid TLS default explicitly disabled".into(),
-            migration_hint: "Review tlsmlkem=0".into(),
+            description: rule.description.clone().unwrap(),
+            migration_hint: rule.migration_hint.clone(),
             location: Location {
                 file: "<prod>&.conf".into(),
                 line: 1,
@@ -57,7 +62,7 @@ fn japanese_human_reports_preserve_machine_output_and_source_evidence() {
             usage_type: "TLS".into(),
             location: "<prod>&.conf:1".into(),
             quantum_risk: Risk::QuantumUncertain,
-            migration_hint: "Review tlsmlkem=0".into(),
+            migration_hint: rule.migration_hint.clone(),
         }],
         dependency_sbom: vec![],
         summary: ScanSummary {

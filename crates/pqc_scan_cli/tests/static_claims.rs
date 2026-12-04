@@ -192,13 +192,10 @@ fn empty_and_arbitrary_certificate_paths_keep_only_filename_claims() {
         ],
     );
     let report = fixture.scan("en");
-    for (rule, paths) in [
-        (
-            "CERT_PEM_CONTAINER",
-            vec!["empty.pem", "newline.pem", "arbitrary.crt", "malformed.der"],
-        ),
-        ("CERT_P12_CONTAINER", vec!["arbitrary.p12", "arbitrary.pfx"]),
-    ] {
+    for (rule, paths) in [(
+        "CERT_PEM_CONTAINER",
+        vec!["empty.pem", "newline.pem", "arbitrary.crt", "malformed.der"],
+    )] {
         for hit in hits(&report, rule, &paths) {
             let description = hit["description"].as_str().unwrap();
             assert!(description.contains("Filename"), "{description}");
@@ -220,7 +217,7 @@ fn empty_and_arbitrary_certificate_paths_keep_only_filename_claims() {
     let diagnostics: Value =
         serde_json::from_slice(&std::fs::read(fixture.0.join("en/diagnostics.json")).unwrap())
             .unwrap();
-    assert!(diagnostics["coverage"]["partial_files"].as_u64().unwrap() >= 5);
+    assert!(diagnostics["coverage"]["partial_files"].as_u64().unwrap() >= 4);
     let inventory: Value = serde_json::from_slice(
         &std::fs::read(fixture.0.join("en/scan.inventory.v1.json")).unwrap(),
     )

@@ -1,0 +1,154 @@
+{
+  "binary_path": "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-comparison07/bin/pqc-scan",
+  "binary_sha256": "22bbefd99fd3610dee223057284d7de21bbc63554f0207b2afe31c3e6340e611",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "scripts/knowledge.py",
+        "refresh-manifest",
+        "target/kb-candidate-integration05",
+        "--binary",
+        "target/kb-comparison07/bin/pqc-scan"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/kb-comparison07/bin/pqc-scan",
+        "kb",
+        "export-rules",
+        "--kb-dir",
+        "target/kb-candidate-integration05",
+        "--out-dir",
+        "target/kb-comparison07/rules"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/kb-comparison07/bin/pqc-scan",
+        "scan",
+        "examples",
+        "--rules-dir",
+        "rules",
+        "--format",
+        "all",
+        "--inventory-json",
+        "--policy-profile",
+        "migration-review-v1",
+        "--repository-scope",
+        "task088/examples",
+        "--out-dir",
+        "target/kb-comparison07/legacy"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/kb-comparison07/bin/pqc-scan",
+        "scan",
+        "examples",
+        "--rules-dir",
+        "target/kb-comparison07/rules",
+        "--format",
+        "all",
+        "--inventory-json",
+        "--policy-profile",
+        "migration-review-v2",
+        "--repository-scope",
+        "task088/examples",
+        "--out-dir",
+        "target/kb-comparison07/selected",
+        "--kb-dir",
+        "target/kb-candidate-integration05"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_unchanged": true,
+  "scope": "Synthetic all-candidate integration; not formal admission or measured OSS accuracy.",
+  "outputs": {
+    "legacy": {
+      "report.rules.html": "0db5449dd171091d8ee246890496a0433d3d9800965c979404b9d17e622a23a9",
+      "dependency-sbom.json": "2449801043408debd0b84c3d7f2ecefb02cf38a70883886f9878a2a8b322d223",
+      "report.json": "df83f1cbab293102f69d087f4775752f209ae7eba0f27b553dc6ddf2c0f7599f",
+      "report.md": "40e3df4e3c9513ba5246b3bebda21ec9d6f47e1f6add3ffc5f7432e37505bb7c",
+      "scan.assessment.v1.json": "71f80a58497d1ccdbbe1c31e41179d029fdca2519f456cb804657f8428b0186c",
+      "cbom.json": "4306596afdd267b4bef11c8b1c7dbe918271c645c6eeff5cf1e74293a023b8c4",
+      "scan.inventory.v1.json": "c01ae940463f2b447cdb1f4b9c3191a415ee82976ad1c973a83a2a9e0deca17d",
+      "report.sarif": "f738cef150bd3239c90db869a61f913c975a7e338e216c97d951b00d8ac82ef3",
+      "report.html": "43f8205a1d4279dfd8c37d9b8d6fe47e81768a889a640b8698ee026c3c5def8d"
+    },
+    "selected": {
+      "report.rules.html": "e43cf64a2cf72fa2407fc16e2695f861d738f5841772e0af0ecf70a92ce29ddd",
+      "scan.knowledge.v1.json": "2527ddbe3af93c20be5e9a6d8f65063007149ba5da0b73ce79176ba14062408c",
+      "dependency-sbom.json": "2449801043408debd0b84c3d7f2ecefb02cf38a70883886f9878a2a8b322d223",
+      "report.json": "f35bcf9cf01fa43bed884fc6d6a24e7cb5c2ff3cd6a8d6108ce1d34544762dad",
+      "report.md": "cd9ce57ac141573c6f0452ee12f078ba39566c0eed249757f0d85b5e00b6c0ec",
+      "scan.assessment.v2.json": "59c6ecb952801e0ee7edc8b882857e8ba7e56b7fcfc10d354e211c3a09c013b4",
+      "cbom.json": "6b7089cbd9bc862219f884c8c510f1aa964c63301e7f255ba16c4e896c3bf0cf",
+      "scan.inventory.v1.json": "3cf78154146ef79ea693d0727964ab050ed9f0641910e4113d49c0e836762490",
+      "report.sarif": "3ada10123b03ac6d4852fa56488ddf36d072869dd4c3496051b8804b4d6cc9a4",
+      "report.html": "ddba3b6a29cde0f7ba38ae0d6520eddf7050a24e0a260fc0c65c2e26a58f3482"
+    }
+  },
+  "positions": {
+    "legacy": 322,
+    "selected": 320
+  },
+  "added": 0,
+  "removed": [
+    {
+      "rule_id": "TS_NODE_RSA_USAGE",
+      "location": {
+        "file": "typescript/src/app.ts",
+        "line": 7,
+        "column": 18
+      },
+      "reason": "Digest alias alone does not establish RSA-key identity. The signature API reference remains; exact digest knowledge is recorded separately."
+    },
+    {
+      "rule_id": "TS_NODE_RSA_USAGE",
+      "location": {
+        "file": "javascript/src/app.js",
+        "line": 15,
+        "column": 23
+      },
+      "reason": "Digest alias alone does not establish RSA-key identity. The signature API reference remains; exact digest knowledge is recorded separately."
+    }
+  ],
+  "changed_ids": 0,
+  "unresolved_placeholders": {
+    "legacy": [],
+    "selected": []
+  },
+  "observations": {
+    "counts": {
+      "legacy": 353,
+      "selected": 351
+    },
+    "added": 0,
+    "removed": 2,
+    "assurance_or_usage_changes": 1
+  },
+  "algorithm_reference_set_changes": 19,
+  "signature_factory_digests": [
+    {
+      "path": "javascript/src/app.js",
+      "line": 15,
+      "actual": [
+        "SHA-256"
+      ],
+      "expected": "SHA-256"
+    },
+    {
+      "path": "typescript/src/app.ts",
+      "line": 7,
+      "actual": [
+        "SHA-512"
+      ],
+      "expected": "SHA-512"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+error[E0716]: temporary value dropped while borrowed
+   --> crates/pqc_scan_core/tests/knowledge_saved.rs:263:45
+    |
+263 |     let hybrid = assess("SyntheticHybrid", &BTreeMap::new());
+    |                                             ^^^^^^^^^^^^^^^ - temporary value is freed at the end of this statement
+    |                                             |
+    |                                             creates a temporary value which is freed while still in use
+264 |     assert!(hybrid.components[0].assessment.parameters_known);
+265 |     let conflict = assess("RSA", &BTreeMap::from([("key_bits".into(), "3072".into())]));
+    |                    ------ borrow later used here
+    |
+help: consider using a `let` binding to create a longer lived value
+    |
+263 ~     let binding = BTreeMap::new();
+264 ~     let hybrid = assess("SyntheticHybrid", &binding);
+    |
+
+For more information about this error, try `rustc --explain E0716`.
+error: could not compile `pqc_scan_core` (test "knowledge_saved") due to 1 previous error

@@ -1,0 +1,60 @@
+{
+  "variant": "tls",
+  "source_receipt": "final126.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "pqc_scan_cli",
+        "-p",
+        "pqc_scan_core",
+        "-p",
+        "pqc_scan_probe_tls",
+        "--features",
+        "pqc_scan_cli/probe-tls,pqc_scan_probe_tls/test-fixtures",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-tls"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final128-tls-build.log",
+      "log_sha256": "50dfaf6b080b6b71a0b702824e30df8a19ef7eaedc84a850e57b996662f5bba5"
+    },
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "-p",
+        "pqc_scan_cli",
+        "-p",
+        "pqc_scan_core",
+        "-p",
+        "pqc_scan_probe_tls",
+        "--features",
+        "pqc_scan_cli/probe-tls,pqc_scan_probe_tls/test-fixtures",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-tls",
+        "--",
+        "--test-threads=4"
+      ],
+      "exit_code": 101,
+      "source_unchanged": true,
+      "log": "final128-tls-test.log",
+      "log_sha256": "40d3e8fd4977bd71c90c82a18dcf61e2b32667d512f54369d22f282d97efbea4"
+    }
+  ]
+}

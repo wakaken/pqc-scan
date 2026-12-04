@@ -20,19 +20,29 @@ pub(super) fn typed_only(file: &ScannableFile, rules: &pqc_scan_rules::RuleSet) 
         .is_some_and(|(_, name)| {
             matches!(name, "php" | "csharp" | "c" | "cpp")
                 && rules.all().iter().any(|r| {
-                    super::scope_matches(&r.scope, name) && crate::source_facts::builtin(r)
+                    super::scope_matches(&r.scope, name) && crate::source_facts::builtin(r, rules)
                 })
         })
 }
 
 pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>> {
+    ranges_with_knowledge(file, max_nodes, None, &mut BTreeSet::new(), &[])
+}
+
+pub(super) fn ranges_with_knowledge(
+    file: &ScannableFile,
+    max_nodes: usize,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+    registered_arguments: &[Range<usize>],
+) -> Vec<Range<usize>> {
     let Some(text) = file.text.as_deref() else {
         return vec![];
     };
     let Some((language, name)) = super::resolve_language(&file.path, text) else {
         return vec![];
     };
-    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby") {
+    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby") && registered_arguments.is_empty() {
         return vec![];
     }
     let mut parser = Parser::new();
@@ -48,9 +58,16 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
         (Default::default(), false)
     };
     let mut out = Vec::new();
+    let registered_arguments: BTreeSet<_> = registered_arguments
+        .iter()
+        .map(|r| (r.start, r.end))
+        .collect();
+    let mut matched_arguments = BTreeSet::new();
+    let mut scoped_literals = Vec::new();
     let mut secret_names = BTreeSet::new();
     let mut assignments = Vec::new();
     let mut ruby = ruby::Index::default();
+    let mut ruby_registered = Vec::new();
     let mut uncertain_scopes = BTreeSet::new();
     let mut cursor = tree.walk();
     let mut visited = 0;
@@ -63,19 +80,32 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             break;
         }
         visited += 1;
+        if matches!(name, "python" | "javascript" | "typescript" | "rust") && literal_data(node) {
+            scoped_literals.push((Scope::Legacy(scope(node)), node.byte_range()));
+        }
         if name == "ruby" {
             ruby.observe(node, text, &mut assignments);
+            ruby_registered.extend(ruby_algorithm_material(node, text, knowledge, consulted));
+            if registered_arguments.contains(&(node.start_byte(), node.end_byte())) {
+                ruby_registered.push(node);
+                matched_arguments.insert((node.start_byte(), node.end_byte()));
+            }
         }
         if name != "ruby"
             && matches!(
                 node.kind(),
-                "init_declarator" | "variable_declarator" | "assignment_expression"
+                "init_declarator"
+                    | "variable_declarator"
+                    | "assignment_expression"
+                    | "assignment"
+                    | "let_declaration"
             )
         {
             let name = node
                 .child_by_field_name("name")
                 .or_else(|| node.child_by_field_name("declarator"))
-                .or_else(|| node.child_by_field_name("left"));
+                .or_else(|| node.child_by_field_name("left"))
+                .or_else(|| node.child_by_field_name("pattern"));
             let value = node
                 .child_by_field_name("value")
                 .or_else(|| node.child_by_field_name("right"))
@@ -131,6 +161,31 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                 let canonical = php_callees.get(&node.id());
                 let raw = canonical.map(String::as_str).unwrap_or(source_callee);
                 let oversized = raw.len() > 512;
+                // Newly registered C APIs do not inherit an unreviewed secret
+                // position allowlist. Conservatively protect literal arguments,
+                // using the existing bounded value/assignment privacy analysis.
+                let argument_key = (arguments.start_byte(), arguments.end_byte());
+                let selected_arguments = registered_arguments.contains(&argument_key);
+                if selected_arguments {
+                    matched_arguments.insert(argument_key);
+                }
+                let data_registered = selected_arguments
+                    || if matches!(name, "c" | "cpp") && !oversized {
+                        knowledge
+                        .and_then(|kb| {
+                            kb.detection(
+                                "lookup.v1",
+                                &format!("source.c.api:{}", raw.trim_start_matches("::")),
+                            )
+                        })
+                        .is_some_and(|r| {
+                            consulted.insert(r.id.clone());
+                            matches!(&r.body, pqc_scan_knowledge::Body::Detection { language, .. }
+                                if language.as_deref().is_none_or(|language| language == name))
+                        })
+                    } else {
+                        false
+                    };
                 let leaf = (if oversized { "" } else { raw })
                     .rsplit([':', '.', '\\', '>'])
                     .next()
@@ -157,12 +212,24 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                     } else {
                         raw
                     };
-                    let secret = if oversized
+                    let known_shape = registered_secret_argument_shape(
+                        name,
+                        raw,
+                        index,
+                        named.as_deref(),
+                        qualified,
+                        knowledge,
+                        consulted,
+                    );
+                    let secret = if (data_registered && known_shape.is_none())
+                        || oversized
                         || name_limited
                         || raw == "?unresolved-function-import"
                         || (name == "php" && leaf == "frombytes" && canonical.is_none())
                     {
                         true
+                    } else if let Some(secret) = known_shape {
+                        secret
                     } else if let Some(named) = named.as_deref() {
                         secret_named_argument(&leaf, named, qualified)
                     } else {
@@ -191,7 +258,11 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
                             {
                                 out.push(value.byte_range());
                             }
-                            if value.kind() == "binary_expression" {
+                            // Object options can contain references to material
+                            // defined outside the selected argument span. The
+                            // flat assignment envelope cannot resolve those
+                            // nested fields, so retain its conservative fallback.
+                            if matches!(value.kind(), "binary_expression" | "object") {
                                 uncertain_scopes.insert(Scope::Legacy(scope(node)));
                             }
                         } else if let Some(name) = reference_name(value, text) {
@@ -220,7 +291,9 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
     }
     if name == "ruby" {
         ruby.prepare(&mut assignments);
-        for (scope, value, uncertain) in ruby.inputs(text, &assignments, max_nodes) {
+        for (scope, value, uncertain) in
+            ruby.inputs(text, &assignments, max_nodes, &ruby_registered)
+        {
             let value = ruby.value(value, text);
             if ruby::literal(value) {
                 out.push(value.byte_range());
@@ -302,6 +375,9 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
         .map(|(owner, name, _)| (*owner, name.clone()))
         .collect();
     for (scope, name) in &secret_names {
+        if !scoped_literals.is_empty() && !assignment_keys.contains(&(*scope, name.clone())) {
+            uncertain_scopes.insert(*scope);
+        }
         if matches!(scope, Scope::Ruby(_)) && !assignment_keys.contains(&(*scope, name.clone())) {
             uncertain_scopes.insert(*scope);
         }
@@ -320,6 +396,11 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             uncertain_scopes
         };
         let mut scopes = scopes;
+        for (scope, range) in scoped_literals {
+            if node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0) {
+                out.push(range);
+            }
+        }
         if name == "ruby" {
             ruby.extend_captures(&mut scopes);
         }
@@ -344,6 +425,13 @@ pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>
             }
         }
     }
+    // Recovered or budget-omitted call shapes must not publish their uninspected
+    // argument content. Ordinary matched calls preserve variable references.
+    out.extend(
+        registered_arguments
+            .difference(&matched_arguments)
+            .map(|(start, end)| *start..*end),
+    );
     out
 }
 
@@ -435,6 +523,11 @@ fn scope(mut node: Node<'_>) -> usize {
                 | "method_declaration"
                 | "anonymous_function"
                 | "lambda_expression"
+                | "function_expression"
+                | "generator_function"
+                | "generator_function_declaration"
+                | "arrow_function"
+                | "function_item"
         ) {
             return node.start_byte() + 1;
         }
@@ -537,6 +630,7 @@ fn literal_data(node: Node<'_>) -> bool {
                 | "collection_expression"
                 | "heredoc"
                 | "nowdoc"
+                | "object"
         )
 }
 
@@ -596,10 +690,123 @@ fn secret_named_argument(name: &str, parameter: &str, qualified: &str) -> bool {
 }
 
 fn secret_argument(name: &str, index: usize, qualified: &str) -> bool {
-    if qualified.len() > 512 {
-        return true;
+    secret_argument_shape(name, index, qualified).unwrap_or(false)
+}
+
+fn registered_secret_argument_shape(
+    language: &str,
+    callee: &str,
+    index: usize,
+    named: Option<&str>,
+    qualified: &str,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+) -> Option<bool> {
+    if callee.len() > 512 || qualified.len() > 512 {
+        return None;
     }
-    match name {
+    let callee = match language {
+        "php" => callee.trim_start_matches('\\'),
+        "c" | "cpp" => callee.strip_prefix("::").unwrap_or(callee),
+        _ => return None,
+    };
+    if language == "php" {
+        if let Some((class, method)) = callee.rsplit_once("::") {
+            // The finite static-import adapter takes the imported key at slot0.
+            // Only an exact admitted class+operation declaring a public-key
+            // role can exempt that slot; other arguments remain protected.
+            if method.eq_ignore_ascii_case("fromBytes") {
+                let kb = knowledge?;
+                let class = class.to_ascii_lowercase();
+                let owner = kb.detection("lookup.v1", &format!("source.php.class:{class}"))?;
+                let operation = kb.detection(
+                    "lookup.v1",
+                    &format!("source.php.static:{class}::frombytes"),
+                )?;
+                let field_is = |record: &pqc_scan_knowledge::Record,
+                                field: &str,
+                                allowed: &[&str]| match &record.body
+                {
+                    pqc_scan_knowledge::Body::Detection {
+                        values, language, ..
+                    } if language.as_deref().is_none_or(|v| v == "php") => values
+                        .get(field)
+                        .is_some_and(|v| allowed.contains(&v.as_str())),
+                    _ => false,
+                };
+                if field_is(owner, "role", &["encap", "verify"])
+                    && field_is(operation, "operation", &["import"])
+                {
+                    consulted.extend([owner.id.clone(), operation.id.clone()]);
+                    // Named arguments have no admitted parameter-name mapping
+                    // for this adapter. Extra or unknown named slots remain
+                    // protected rather than borrowing positional slot0.
+                    return Some(named.is_some() || index != 0);
+                }
+            }
+            return None;
+        }
+    }
+    // Only the original global-function privacy shapes apply. Namespace and
+    // member functions with a matching leaf cannot inherit their positions.
+    if !callee
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        return None;
+    }
+    let name = callee.to_ascii_lowercase();
+    let php = ["openssl_", "sodium_crypto_", "mlkem", "mldsa", "xwing_"];
+    let eligible = match language {
+        "php" => php.iter().any(|prefix| name.starts_with(prefix)),
+        "c" | "cpp" => matches!(
+            callee,
+            "EVP_PKEY_CTX_new_from_name"
+                | "EVP_PKEY_CTX_new_id"
+                | "SSL_set1_groups_list"
+                | "SSL_CTX_set1_groups_list"
+                | "EVP_PKEY_new_raw_private_key"
+                | "EVP_PKEY_new_raw_private_key_ex"
+                | "OQS_KEM_decaps"
+                | "OQS_SIG_sign"
+                | "secp256k1_ecdsa_sign"
+                | "RSA_sign"
+                | "DSA_sign"
+                | "ECDSA_sign"
+                | "wc_MakeRsaKey"
+                | "wc_RsaSSL_Sign"
+                | "wc_RsaPrivateDecrypt"
+                | "RSA_private_encrypt"
+                | "RSA_private_decrypt"
+                | "DH_compute_key"
+                | "ECDH_compute_key"
+                | "EVP_DigestSignInit"
+                | "EVP_DigestSignInit_ex"
+        ),
+        _ => false,
+    };
+    if !eligible {
+        return None;
+    }
+    let positional = secret_argument_shape(&name, index, qualified)?;
+    Some(named.map_or(positional, |parameter| {
+        secret_named_argument(&name, parameter, qualified)
+    }))
+}
+
+// Preserve the existing selective privacy handler for its known call shapes.
+// Data-added shapes without such a handler keep the conservative all-literal
+// protection above. This classification never establishes cryptographic facts.
+fn secret_argument_shape(name: &str, index: usize, qualified: &str) -> Option<bool> {
+    if qualified.len() > 512 {
+        return Some(true);
+    }
+    Some(match name {
+        "openssl_verify"
+        | "evp_pkey_ctx_new_from_name"
+        | "evp_pkey_ctx_new_id"
+        | "ssl_set1_groups_list"
+        | "ssl_ctx_set1_groups_list" => false,
         "openssl_sign" => index == 2,
         "mldsa44_sign"
         | "mldsa65_sign"
@@ -689,6 +896,68 @@ fn secret_argument(name: &str, index: usize, qualified: &str) -> bool {
             true
         }
         n if n.starts_with("sodium_crypto_kem") && n.ends_with("_dec") => index == 1,
-        _ => false,
+        _ => return None,
+    })
+}
+
+// Privacy recognizes the registered call shape independently of matching rules,
+// algorithm arguments, namespace provenance and source-fact ancestry budgets.
+fn ruby_algorithm_material<'tree>(
+    node: Node<'tree>,
+    text: &str,
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    consulted: &mut BTreeSet<String>,
+) -> Vec<Node<'tree>> {
+    if node.kind() != "call" {
+        return Vec::new();
     }
+    let (Some(receiver), Some(method), Some(args)) = (
+        node.child_by_field_name("receiver"),
+        node.child_by_field_name("method"),
+        node.child_by_field_name("arguments"),
+    ) else {
+        return Vec::new();
+    };
+    if !matches!(receiver.kind(), "constant" | "scope_resolution") {
+        return Vec::new();
+    }
+    let raw = &text[receiver.byte_range()];
+    let method = &text[method.byte_range()];
+    // Preserve the existing bounded value-protection fallback rather than
+    // allocating a vector for every child of a hostile argument list.
+    if args.named_child_count() > 256 {
+        return vec![args];
+    }
+    let mut cursor = args.walk();
+    let arguments: Vec<_> = args
+        .named_children(&mut cursor)
+        .filter(|n| n.kind() != "comment")
+        .collect();
+    // An oversized callee is uninspected, never a public-argument exemption.
+    if raw.len() > 4096 || method.len() > 128 {
+        return arguments;
+    }
+    let receiver = raw.split_whitespace().collect::<String>();
+    let key = format!(
+        "source.ruby.pqc_call:{}.{}",
+        receiver.trim_start_matches("::"),
+        method
+    );
+    if key.len() > 512 {
+        return arguments;
+    }
+    let Some(record) = knowledge.and_then(|kb| kb.detection("lookup.v1", &key)) else {
+        return Vec::new();
+    };
+    let pqc_scan_knowledge::Body::Detection { language, .. } = &record.body else {
+        return Vec::new();
+    };
+    if language
+        .as_deref()
+        .is_some_and(|language| language != "ruby")
+    {
+        return Vec::new();
+    }
+    consulted.insert(record.id.clone());
+    arguments.into_iter().skip(1).collect()
 }

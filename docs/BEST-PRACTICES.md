@@ -28,6 +28,10 @@ For recurring repository structures and extension styles, see `docs/PATTERNS.md`
 
 ## Security And Compatibility
 
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+Known secret-key paths and keystores must be excluded before opening, with no scan-scope override. Preserve masking for unidentified or embedded secrets.
+
 - validate inputs and avoid exposing secrets
 - do not weaken cryptographic checks or compatibility guarantees
 - never emit raw private key material or sensitive cryptographic data

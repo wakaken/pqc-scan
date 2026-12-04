@@ -1,0 +1,22 @@
+{
+  "source_receipt": "review-workspace47.source.json",
+  "command": "CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 cargo test --workspace --locked --offline --target-dir target/kb-default",
+  "exit": 101,
+  "scope": "Stopped at CLI binary unit tests:23 passed4 failed; later targets not executed",
+  "dispositions": [
+    {
+      "failures": [
+        "diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json",
+        "pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate",
+        "synthetic_scan_acceptance_checks_all_reports"
+      ],
+      "reason": "Expected output count omitted the newly specified scan.knowledge.v1.json sidecar; old report files retain their contracts. Updated count and asserted sidecar existence; no finding/accuracy expectations changed."
+    },
+    {
+      "failures": [
+        "scan_japanese_language_localizes_human_reports"
+      ],
+      "reason": "Selected default YAML still has old copy; exact-payload localization deliberately does not attach a new translated version claim to unmatched old text. Pending full generated-rule synchronization after message admission. Expected Japanese wording is unchanged; test is not weakened."
+    }
+  ]
+}

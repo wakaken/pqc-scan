@@ -1,0 +1,945 @@
+{
+  "knowledge": {
+    "data_version": "0.6.0",
+    "sha256": "97926db97ed5b86da9594fbb856deaa66298da9a1aff7ee3c4af08d55bc0663a",
+    "reference_date": "2026-12-04",
+    "catalog_id": "cryptographic-knowledge",
+    "catalog_version": "2.0.0"
+  },
+  "schema_version": 2,
+  "catalog_version": "2.0.0",
+  "profile": {
+    "id": "migration-review-v2",
+    "version": "2.0.0",
+    "scope": "local_advisory_candidate_review_not_compliance_or_deployment",
+    "source_editions": [
+      "src:api-dotnet-cryptography-ref:v10.0.0; Git blob 61646b4ee8a9c17ab4ea8bd0cb5be803ea94d73d",
+      "src:api-dotnet-dsa:v10.0.0; Git blob f3d43b8b8a5a3c2e38abc4f875e0927475e27ef6",
+      "src:api-dotnet-ecdiffiehellman:v10.0.0; Git blob d0e0047be410cce0255b7b319e1c2bcf977fde46",
+      "src:api-dotnet-ecdsa:v10.0.0; Git blob 862d8f790c9a852c4ec694afe9b139fe62d6e72d",
+      "src:api-dotnet-rsa:v10.0.0; Git blob e9454c4f76a7f6f7c03f7fec04edd7e4d3cde28e",
+      "src:api-dotnet-rsapkcs1signaturedeformatter:v10.0.0; Git blob 11ce2d106648e5aa7a75481336c2a76cd18e7a39",
+      "src:api-dotnet-rsapkcs1signatureformatter:v10.0.0; Git blob a85e5d68f6fea9aba5b609e5ba32eca5e0dcdf37",
+      "src:api-dotnet-signedxml:v10.0.0; Git blob 57e2a81c56baed01a8ae98f0c95602ff51080788",
+      "src:api-dotnet-x509chain:v10.0.0; Git blob 72707a4216650ba72f118e1f89acef506c34b0d1",
+      "src:api-paragonie-compat-compat.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 0f2b743463bffcf48ad4b798a7eb24a85b05aed2",
+      "src:api-paragonie-compat-mlkemtrait.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 8cc431a2fe729df56af93f94eae8d161b92f6a73",
+      "src:api-paragonie-ext-kem.rs:2d64b4a1dfc6fd34561947aed3ba442f54283a8f; Git blob 395a0748e22afa36f2ab0442f6daa16fd2cb033c",
+      "src:api-paragonie-ext-lib.rs:2d64b4a1dfc6fd34561947aed3ba442f54283a8f; Git blob 1873f7ea3e4b8e435ab64a6c58a6b4c52c806dde",
+      "src:api-paragonie-ext-sig.rs:2d64b4a1dfc6fd34561947aed3ba442f54283a8f; Git blob e016d6d52e448a8bf6521321930340aa21da0d9f",
+      "src:api-paragonie-mldsa44-signingkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 9ca45b8b75bcc320bbf2fc17c2f260eca31b5a4c",
+      "src:api-paragonie-mldsa44-verificationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 66705448f40be4c9694e6ca6d7cf8d3ec19d7044",
+      "src:api-paragonie-mldsa44.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 0ce2bcc77ee6840956b0fbe17c96f84e1f597dd8",
+      "src:api-paragonie-mldsa65-signingkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 9eda557fbb41f9de06dccf358b71298db9c1680b",
+      "src:api-paragonie-mldsa65-verificationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob af0cdad4105ed93c76185d5ff7af4b0f7c080bec",
+      "src:api-paragonie-mldsa65.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 00cf8802e45ccc6f4d9fb1758878afdbc95fa5d2",
+      "src:api-paragonie-mldsa87-signingkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 2dacc886226204dc22f3c6e813f29e0bf02f284f",
+      "src:api-paragonie-mldsa87-verificationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob b9d8693a3b6ec6c383feb8f943dbd54d065163a6",
+      "src:api-paragonie-mldsa87.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 2470eceae2da5e1f0d9dc8fac2dbff8b0d9f25bd",
+      "src:api-paragonie-mlkem1024-decapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 8addce41d660b5d72e6fcc5981390b0656c001ce",
+      "src:api-paragonie-mlkem1024-encapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 1866514c82a46da0e5e980de60ae21eac7431b79",
+      "src:api-paragonie-mlkem1024.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob a14992baf9c28e5169c5f20c5a0d9b99eb68143c",
+      "src:api-paragonie-mlkem512-decapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob c2e602eea7bc076450361745b766b5e34dc66b6a",
+      "src:api-paragonie-mlkem512-encapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 55e57de932505d40ec5a14c88f605960221c9cd1",
+      "src:api-paragonie-mlkem512.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 514f3dbbe4a50ea56ab0c59bdcd7fc3651a7518f",
+      "src:api-paragonie-mlkem768-decapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 71262c02ae6aee3343b3b2992751720ff1414431",
+      "src:api-paragonie-mlkem768-encapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 8e7f9d408200dcfcde1dcf517a2b5862c8f20bbf",
+      "src:api-paragonie-mlkem768.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 134fd8f9cd43679c6eeaa91f2046ad6d36254776",
+      "src:api-paragonie-xwing-decapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 37cc9eb70ce123c18e91ef90dbd2107a20b5d0e1",
+      "src:api-paragonie-xwing-encapsulationkey.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob 00efdb213804dcc8768e8ef6c14e889b78b93c56",
+      "src:api-paragonie-xwing.php:d15b17cc6f2e922c780e928d27f4677aba0b8e05; Git blob eb338546bc508022bd12b91c15b16c91cc424fcb",
+      "src:api-php-firebase-jwt:99efeb17d6def8c0295777f2d45b07ff4fdb4e40; Git blob f9a21e2079b94e6663f9e1c33c66c0e3af1af789",
+      "src:api-php-xmlsecuritydsig:bd9ac361127776db14f7be04450d3bee27cc31b9; Git blob f76b2bf43ca214fd3ff312fc1f05f6c9712bef70",
+      "src:baseline-assessment:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-c-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-c-values:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-c_family:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-cert:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-certificate-projection:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-crypto_api:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-csharp:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-csharp-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-csharp-values-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-japanese-copy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-jwt:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-language_dependencies:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-middleware:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-node-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-php:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-php-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-php-values-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-pqc:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-python-alias:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-python-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-recommendation:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-recommendation-languages:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-rust-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-rust-tls-source:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-source-api:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-source-configuration:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-source_references:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-ssh:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-tls:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:baseline-tree_sitter:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:bc-csharp-compositemldsakeypairgenerator:Exact Git blob 335d582f41ef10de5d185c962b0b62276ec8e03a",
+      "src:bc-csharp-dsakeypairgenerator:Exact Git blob 4f87cb07b238fd47364a5f88f0e8ba4e1a95308c",
+      "src:bc-csharp-dsasigner:Exact Git blob f124f3fa7271fda20936362fd22cf3ca0d50a5a7",
+      "src:bc-csharp-ecdhbasicagreement:Exact Git blob 89ea9f372fdae69a10a529e397ece72d7c8568e8",
+      "src:bc-csharp-ecdsasigner:Exact Git blob ca7c2889633aa03977f65a4e9fb304e6958728c8",
+      "src:bc-csharp-eckeypairgenerator:Exact Git blob 1c785f9603c49c123e465b25bcfed5bc3a90dfb7",
+      "src:bc-csharp-mldsakeygenerationparameters:Exact Git blob 3929a84ce2628c616cd99cbb12b8153e4f305b3f",
+      "src:bc-csharp-mldsakeypairgenerator:Exact Git blob dbcfbf05ec87375a9c6408742c6776f4dda6d564",
+      "src:bc-csharp-mldsaparameters:Exact Git blob b4a8975d09557a02c27da4f928e25d6bb6cd4355",
+      "src:bc-csharp-mldsasigner:Exact Git blob 516dc6368da2bf4bffc4bd08be657d6173287a47",
+      "src:bc-csharp-mlkemdecapsulator:Exact Git blob dae4664a344272396e4598728109f129913fb44c",
+      "src:bc-csharp-mlkemencapsulator:Exact Git blob 2e3d3a963f5b23159ee65328aeb8d4aa15eeddf6",
+      "src:bc-csharp-mlkemkeygenerationparameters:Exact Git blob 78f4d0943df7f5b39d2379e0b69908ee675d2d67",
+      "src:bc-csharp-mlkemkeypairgenerator:Exact Git blob ea9d747a88633d614f958a8679043f31f4718806",
+      "src:bc-csharp-mlkemparameters:Exact Git blob 21380c545bbeced64af3f3d1598d05fe5051f9ca",
+      "src:bc-csharp-rsadigestsigner:Exact Git blob 24379188ea1ea1f7f559c606677fe8ed5a266ccd",
+      "src:bc-csharp-rsaengine:Exact Git blob 04681272d61a63282919769ddcaf8493f7242cd1",
+      "src:bc-csharp-rsakeypairgenerator:Exact Git blob e70995ffa825d039123735b053fbab984ad62a6d",
+      "src:bc-csharp-slhdsakeygenerationparameters:Exact Git blob 92ca33520f5b4603d67b34cf5bc30000200076ed",
+      "src:bc-csharp-slhdsakeypairgenerator:Exact Git blob 03658fbf84944d6322a50ee8462034d44da05e31",
+      "src:bc-csharp-slhdsaparameters:Exact Git blob bb93a116d781dfb7beeed5ebf92c43937b318b83",
+      "src:bc-csharp-slhdsasigner:Exact Git blob 059a7a15d7a1f4f5de48d8c78a0a1d436f6edb0d",
+      "src:boringssl-definition122:5ec099107553142e9cb34dfe52f3c5bb42c9b7fb",
+      "src:c-header-botan-pubkey-current:default branch acquisition; exact Git blob recorded; exact Git blob cd54694a911eed647fb6165a73f0e3caed5e224c",
+      "src:c-header-liboqs-cpp-current:default branch acquisition; exact Git blob recorded; exact Git blob f28abd06ef8d8febbe90ed7f49d298dee28b068f",
+      "src:c-header-liboqs-kem-current:default branch acquisition; exact Git blob recorded; exact Git blob 338f04920457595cda5980097d88c4cf2571f461",
+      "src:c-header-liboqs-sig-current:default branch acquisition; exact Git blob recorded; exact Git blob 02fabdde8d68bd9bdcb0770098c90a80a0b40d19",
+      "src:c-header-liboqs092-sig:0.9.2; exact Git blob f7f48ec3279bd3dcdfadecc96b6dbe8f5f2b7919",
+      "src:c-header-openssl35-dh-header:openssl-3.5.0; exact Git blob 97024929a40ded921070d821421e5b99ede7f1ad",
+      "src:c-header-openssl35-dsa-header:openssl-3.5.0; exact Git blob 109878e68863e9cd580386ddf19354c46288d699",
+      "src:c-header-openssl35-ec-header:openssl-3.5.0; exact Git blob e1cbe982287b6de3a5d520248eb2eef3e5fdd7a1",
+      "src:c-header-openssl35-evp-header:openssl-3.5.0; exact Git blob e5da1e64151bdff9f222f560acb6e49766d36306",
+      "src:c-header-openssl35-object-macros:openssl-3.5.0; exact Git blob ee71e26458ff72c64eb9b903186cff5d05a78243",
+      "src:c-header-openssl35-provider-header:openssl-3.5.0; exact Git blob 514435773b12e09e10de8d656ebe3b7c24ef5e94",
+      "src:c-header-openssl35-provider-names:openssl-3.5.0; exact Git blob 3b747ec92c0489b202bb08b6f12247d20477589b",
+      "src:c-header-openssl35-rsa-header:openssl-3.5.0; exact Git blob 167427d3c486634f89e0611d601471ec522013c6",
+      "src:c-header-openssl35-ssl-header:openssl-3.5.0; exact Git blob b3420799683b5ae8264a48ea65a9606695b97f1a",
+      "src:c-header-openssl35-x509-verify-header:openssl-3.5.0; exact Git blob 2a402f2161370a78be9af2ac5c6432ceebf82fcc",
+      "src:c-header-secp256k1-current:default branch acquisition; exact Git blob recorded; exact Git blob 03731fff2a2dc845658f8e74f468f04f0f458e79",
+      "src:c-header-wolfssl-rsa-current:default branch acquisition; exact Git blob recorded; exact Git blob 5a9346632c6a7e981888844dbc37b712c45bf7cd",
+      "src:cyclonedx:5fee6af48d43c751dc6a5b31138f06af2b10bac5",
+      "src:digest-alias-openssl35-digest-names:openssl-3.5.0; exact Git blob 7ff850f997530402a4cb186b6b19ff2827c500ba",
+      "src:digest-alias-openssl35-legacy-sha:openssl-3.5.0; exact Git blob 38423ff540f5685f19ff695987295d62ec7b3c37",
+      "src:dilithium-3.1-2021:3.1 2021-02-08",
+      "src:dilithium-round3-api:3e9b9f1412f6c7435dbeb4e10692ea58f181ee51",
+      "src:dotnet-cryptography-namespace-snapshot:Snapshot 2026-12-02; mixed prerelease catalog",
+      "src:dotnet10-mldsa:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:dotnet10-mldsaalgorithm:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:dotnet10-mlkem:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:dotnet10-mlkemalgorithm:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:dotnet10-slhdsa:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:dotnet10-slhdsaalgorithm:v10.0.0; 60629d14374c56f1cb51819049ad1fa529307f8d",
+      "src:fips203-2024:2024-08-13",
+      "src:fips204-2024:2024-08-13",
+      "src:fips205-2024:2024-08-13",
+      "src:grover-9605043v3:quant-ph/9605043v3",
+      "src:history-go1.24:Pinned versioned documentation bytes 2026-12-02",
+      "src:history-go1.27:Pinned versioned documentation bytes 2026-12-02",
+      "src:history-jep496:Pinned versioned documentation bytes 2026-12-02",
+      "src:history-jep497:Pinned versioned documentation bytes 2026-12-02",
+      "src:history-node25.9.0-webcrypto:Pinned versioned documentation bytes 2026-12-02",
+      "src:history-pyca48-changelog:Pinned versioned documentation bytes 2026-12-02",
+      "src:identity-dotnet11-compositemldsa:NET11 documentation view; pinned retrieval 2026-12-02",
+      "src:identity-dotnet11-compositemlkem:NET11 documentation view; pinned retrieval 2026-12-02",
+      "src:identity-rfc9180:February 2022; IRTF Informational",
+      "src:identity-rfc9941:April 2026; IETF Informational",
+      "src:identity-xwing11:draft-connolly-cfrg-xwing-kem-11; 2026-09-23",
+      "src:java25-jsse-20261202:Java SE25; retrieval2026-12-02",
+      "src:jsonwebtoken-9.0.3-1:v9.0.3; ed59e76ea37a80f54b833668c02a5271984dcba3",
+      "src:jsonwebtoken-9.0.3-2:v9.0.3; ed59e76ea37a80f54b833668c02a5271984dcba3",
+      "src:kyber-3.02-2021:3.02 2021-08-04",
+      "src:legacy-probe-source-projection:f839cc796b0b347989ad7a0d7925d3ab8dfe6709",
+      "src:legacy-ssh-probe-projection:f839cc796b0b347989ad7a0d7925d3ab8dfe6709",
+      "src:library-history-bcjava185-mldsa:r1rv85; exact Git blob 159fd8b5be3b2c0f7ae84c236bb549e4bf774887",
+      "src:library-history-bcjava185-provider:r1rv85; exact Git blob 47d4fb6380d62ecafa4c7bfbe391500851ffa8f3",
+      "src:library-history-dotnet-platform-doc:exact source snapshot; no release inference; exact Git blob 1b3c36e5415a89c82b8d1e99679abd19901b998a",
+      "src:library-history-openssl35-mldsa-doc:openssl-3.5.0; exact Git blob 3948fe6a5a454801390715518a9e21bcca95e007",
+      "src:library-history-openssl35-mldsa-signature:openssl-3.5.0; exact Git blob 3e7cc41b242421ad105281d88c9ec26a06754163",
+      "src:library-history-openssl35-slhdsa-doc:openssl-3.5.0; exact Git blob 0cb4f97d4dd7744a5ab6198d1112b4c2f38f33c5",
+      "src:library-history-openssl35-slhdsa-signature:openssl-3.5.0; exact Git blob 9ca1e077484a9d7ed8305c7164c312f01f82b1bf",
+      "src:library-history-ruby-openssl4-history:v4.0.0; exact Git blob 419237ff167f9a70e3faa7f0155eff4873a2b51c",
+      "src:library-history-ruby-openssl4-ssl:v4.0.0; exact Git blob 630d46e43f256e9b98ea76129a26d9b4ca673a80",
+      "src:library-history-rustls22-cargo:v/0.23.22; exact Git blob 544e80f7113700d98c08e7c21f9a6c885fbf8f1e",
+      "src:library-history-rustls22-provider:v/0.23.22; exact Git blob 5bafc3d8e0a8fc5f9a3d73d9f892baf9f4358920",
+      "src:library-history-rustls27-cargo:v/0.23.27; exact Git blob 7d93128a7e27262d3a9f83864ae9f167b6fd9eb1",
+      "src:library-history-rustls27-provider:v/0.23.27; exact Git blob fe631bfc9f7913bc64cafb5cfdfb1b40bec1f2a9",
+      "src:library-history-sodium1022-history:1.0.22-RELEASE; exact Git blob 39c0e09a4b7664211252746b20ec273973e4a5e1",
+      "src:local-c-routing-policy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-certificate-display-compat160:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-display-text-pipeline:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-display-text-syntax:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-inventory-identity122:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-migration-monitor-policy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-migration-prerequisites-policy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-recommendation-policy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:local-report-equivalence-policy:04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "src:middleware-envoy-tls-1263:v1.26.3",
+      "src:middleware-haproxy-tls-20261202:Reference snapshot2026-12-02",
+      "src:middleware-haproxy18-config:version1.8;2022/12/09",
+      "src:middleware-httpd-ssl-20261202:Apache2.4 reference snapshot2026-12-02",
+      "src:middleware-ingress-annotations-20261202:Reference snapshot2026-12-02",
+      "src:middleware-ingress-configmap-20261202:Reference snapshot2026-12-02",
+      "src:middleware-istio-destination-20261202:Latest-reference snapshot2026-12-02",
+      "src:middleware-istio-gateway-20261202:Latest-reference snapshot2026-12-02",
+      "src:middleware-nginx-proxy-20261202:Reference snapshot2026-12-02",
+      "src:middleware-nginx-ssl-20261202:Reference snapshot2026-12-02",
+      "src:middleware-traefik-tls-20261202:Reference snapshot2026-12-02",
+      "src:nist-csor-20261202:Pinned retrieval 2026-12-01T21:50:26.565971+00:00",
+      "src:node-25.9.0-crypto:25.9.0",
+      "src:normalization-openssl35-aes-doc:openssl-3.5.0; exact Git blob 7bd3746c9ba2787bb43ae93c1195b90c06289b1b",
+      "src:normalization-openssl35-derive-doc:openssl-3.5.0; exact Git blob ec19afad52e4091c6e09bfaa0a814039baf0104b",
+      "src:normalization-openssl35-ecdh-doc:openssl-3.5.0; exact Git blob 280338ee9233fb12a9e421cc92949733e6d7004f",
+      "src:normalization-pyca48-ed25519:48.0.0; exact Git blob 8d4b910ca11599813d593cfe89ad92f53e1d80d5",
+      "src:normalization-rust-slh-cargo:exact source snapshot; not release availability; exact Git blob a6b2cbe9bd138fe74c97e4f2d93646d187e090ed",
+      "src:normalization-rust-slh-lib:exact source snapshot; not release availability; exact Git blob 50f6f11c59075168673be093f0a2719504d96e9e",
+      "src:openssh-9-6-protocol:OpenSSH V_9_6_P1, Git blob 1894d573d739a497f9ad4220ff15171cb4d0488f",
+      "src:openssh-conditional122:d1b85c67231443b6db150c56ec5aec0e88459edb",
+      "src:php-binding-php-openssl-source:Exact Git blob 4c2f6e2929b29f79d9fd7eb7754f5ce25f44c7ac",
+      "src:php-binding-php-sodium:Exact Git blob 37220cd8c069b49b8cbfcca6886673adefe0670a",
+      "src:php-binding-php-sodium-stub:Exact Git blob a9b6d345c66b7fc80d8b899fe9436e903a971700",
+      "src:php-binding-phpdoc-openssl-pkey-derive:Exact Git blob 24188aeb406507d15642f88b45b2c6d5355a6212",
+      "src:php-binding-phpdoc-openssl-private-decrypt:Exact Git blob 93667da2deb6bd7acbdd024c6ec6801b5bad2519",
+      "src:php-binding-phpdoc-openssl-private-encrypt:Exact Git blob 7c7cac59bbdbad424d97cf7cd03071e6c1af7262",
+      "src:php-binding-phpdoc-openssl-public-decrypt:Exact Git blob 55b51a1564b1c2ee1b7600598723e572bee71a4f",
+      "src:php-binding-phpdoc-openssl-public-encrypt:Exact Git blob 4a4b36eb95445d987fdefafc61cd89f519f59968",
+      "src:php-binding-phpseclib3-dh:Exact Git blob 9337200cf8e82e8228517df6638ae5f1897c4079",
+      "src:php-binding-phpseclib3-ec:Exact Git blob 38592445b725a1095424f5009daaacdecea4fb83",
+      "src:php-binding-phpseclib3-rsa:Exact Git blob 12329f0742f9a53e1c49ab5ba79202d6b3087dae",
+      "src:php-binding-sodium-box:Exact Git blob fef317510dc23e7a0567302aa13f1aeb5781cfbf",
+      "src:php-binding-sodium-kx:Exact Git blob b0ea117f79de6fad4d35351aa2142682e86dad13",
+      "src:php-binding-sodium-scalarmult:Exact Git blob ab46850b97e554a0ab91dcddf8583602b7513d85",
+      "src:php-binding-sodium-sealed:Exact Git blob bb5199d30d801b6ae21caaecb734f47f96ce656a",
+      "src:php-binding-sodium-signatures:Exact Git blob 88f54e59f10eeee86e6ff0622fcb69c556a16377",
+      "src:php-primary-1:2d64b4a1dfc6fd34561947aed3ba442f54283a8f",
+      "src:php-primary-2:d15b17cc6f2e922c780e928d27f4677aba0b8e05",
+      "src:php-primary-3:5fea0bdc118cdc51b17af4e7f077eaf07b8a45a3",
+      "src:php-primary-4:5fea0bdc118cdc51b17af4e7f077eaf07b8a45a3",
+      "src:php-primary-5:5fea0bdc118cdc51b17af4e7f077eaf07b8a45a3",
+      "src:pqc-scan-catalog-policy-v1:candidate-v1 2026-12-02; local Git snapshot 1c51996c573e00b44d52b99ccc52d21df1a40ed4",
+      "src:pyca48-mldsa-docs:48.0.0; exact Git blob e298d29373dadb71ce1e925abaf0f6b15403cd15",
+      "src:pyca48-mlkem-docs:48.0.0; exact Git blob 9d58284c7804dae1993672880a23856395e8d0d5",
+      "src:reference-bht1997:Pinned retrieval 2026-12-01T21:47:27.032968+00:00",
+      "src:reference-f180-4:2015-08",
+      "src:reference-f186-5:2023-02-03",
+      "src:reference-f197-upd1:2023-05-09 update to FIPS 197",
+      "src:reference-iana-tls:Pinned retrieval 2026-12-01T21:47:27.049095+00:00",
+      "src:reference-ir8547:2026-10 Final",
+      "src:reference-openssl35-mlkem:3.5 documentation snapshot",
+      "src:reference-openssl35-pkey-mlkem:OpenSSL 3.5 branch documentation snapshot",
+      "src:reference-r10024:Pinned retrieval 2026-12-01T21:47:27.580296+00:00",
+      "src:reference-r10042:Pinned retrieval 2026-12-01T21:47:27.637291+00:00",
+      "src:reference-r3279:RFC3279 2002-04",
+      "src:reference-r4055:Pinned retrieval 2026-12-01T21:47:27.085800+00:00",
+      "src:reference-r4253:Pinned retrieval 2026-12-01T21:47:27.858546+00:00",
+      "src:reference-r5280:RFC5280 2008-05",
+      "src:reference-r5480:RFC5480 2009-03",
+      "src:reference-r5656:2009-12",
+      "src:reference-r5758:2010-01",
+      "src:reference-r6151:Pinned retrieval 2026-12-01T21:47:27.289860+00:00",
+      "src:reference-r7518:RFC7518 2015-05",
+      "src:reference-r7748:RFC7748 2016-01",
+      "src:reference-r8017:Pinned retrieval 2026-12-01T21:47:27.324194+00:00",
+      "src:reference-r8032:Pinned retrieval 2026-12-01T21:47:27.336956+00:00",
+      "src:reference-r8308:2018-03",
+      "src:reference-r8332:Pinned retrieval 2026-12-01T21:47:28.003202+00:00",
+      "src:reference-r8410:Pinned retrieval 2026-12-01T21:47:27.421429+00:00",
+      "src:reference-r8709:2020-02",
+      "src:reference-r8725:Pinned retrieval 2026-12-01T21:47:27.789449+00:00",
+      "src:reference-r8731:Pinned retrieval 2026-12-01T21:47:27.891162+00:00",
+      "src:reference-r8996:March2021",
+      "src:reference-r9881:Pinned retrieval 2026-12-01T21:47:27.507082+00:00",
+      "src:reference-r9909:Pinned retrieval 2026-12-01T21:47:27.557994+00:00",
+      "src:reference-s131a2:Pinned retrieval 2026-12-01T21:50:26.305406+00:00",
+      "src:reference-s203-errata:Pinned retrieval 2026-12-01T22:30:10.649724+00:00",
+      "src:reference-s204-errata:Pinned retrieval 2026-12-01T22:30:10.651473+00:00",
+      "src:reference-sp800-186:2023-02-03",
+      "src:remediation-cmake-aliases:f839cc796b0b347989ad7a0d7925d3ab8dfe6709",
+      "src:remediation-java-constructor:f839cc796b0b347989ad7a0d7925d3ab8dfe6709",
+      "src:rfc6194-2011:RFC 6194 March 2011",
+      "src:rfc8422-2018:2018-08",
+      "src:rfc8446-2018:2018-08",
+      "src:ruby-3.4-cipher:3.4",
+      "src:ruby-3.4-pkey:3.4",
+      "src:rust-api-1:0.2.1",
+      "src:rust-api-2:0.0.4",
+      "src:rust-openssl-sslacceptor:0.10.75",
+      "src:rust-openssl-sslconnector:0.10.75",
+      "src:rust-openssl-sslcontext:0.10.75",
+      "src:rust-openssl-sslmethod:0.10.75",
+      "src:rustls-0-23-46-enums:rustls v/0.23.46; Git blob 817c933e5bb22fea1046a7f8c67523ba7eed0879",
+      "src:shor-9508027v2:quant-ph/9508027v2",
+      "src:tls-p256-kyber-01:draft-kwiatkowski-tls-ecdhe-kyber-01",
+      "src:tls-xyber-02:draft-tls-westerbaan-xyber768d00-02",
+      "src:wrapper-bc-tls-namespace:0d0c61257dee7c2f8de0ae6836c2b02a15b43315",
+      "src:wrapper-mir-php:ae09b858eef7c3cf36ffe7ebcbfecf7bc4f91ac3",
+      "src:wrapper-muzosh-php:8f929d29d6fbe58cfdb65a48c436510bd93b7da2",
+      "src:wrapper-openforge-dotnet:b910a32eaa6b47bfab5769c7eaa2acbbb310f732",
+      "src:wrapper-oqs-dotnet:00c4c6b1a114579803c23329b41189da865f2672",
+      "src:wrapper-oqs-dotnet-namespace:00c4c6b1a114579803c23329b41189da865f2672"
+    ],
+    "effective_dates": null,
+    "deadline_policy": "no_universal_deadlines"
+  },
+  "inventory": {
+    "file": "scan.inventory.v1.json",
+    "run_id": "scan-v1-bc5598335a09742b69a2a495a5c3bbb124fc70f41f3a0e41154fb456c5be41ca"
+  },
+  "context": {
+    "input": {
+      "version": 1,
+      "applicability": "applicable",
+      "use_case": "unknown",
+      "support": {
+        "runtime": null,
+        "provider": null,
+        "peer": null,
+        "protocol": null,
+        "parameters": null,
+        "jose": null,
+        "verifiers": null,
+        "pki": null
+      },
+      "long_lived_confidentiality": null,
+      "hash_collision_required": null
+    },
+    "provenance": "local_profile_default_unknown_context"
+  },
+  "assessments": [
+    {
+      "id": "assessment-v1-68a9a4d68a4e666d53cae954469ecf9d617efe04123448167ce4be3f3845748e",
+      "asset_id": "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8",
+      "asset_kind": "algorithm",
+      "algorithm": {
+        "identifier": "RSA",
+        "construction": "classical_public_key",
+        "standardization": "classical_standard",
+        "quantum": "vulnerable",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:baseline-assessment",
+          "src:reference-ir8547",
+          "src:reference-r8017",
+          "src:reference-s131a2"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-941c25cef91623d3c64afab142d95ed60fba1e4427a66adff6a84653160ad060",
+          "method": "certificate_parse",
+          "assurance": "parsed",
+          "usage": "unknown"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-180bb9b2e16d264b50c14d27caefa5ebfc256c94b3e858b495e7fdb288f0b232",
+      "asset_id": "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5",
+      "asset_kind": "algorithm",
+      "algorithm": {
+        "identifier": "RSA-SHA256",
+        "construction": "classical_public_key",
+        "standardization": "classical_standard",
+        "quantum": "vulnerable",
+        "purpose": "signature",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:reference-ir8547",
+          "src:reference-r8017"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-941c25cef91623d3c64afab142d95ed60fba1e4427a66adff6a84653160ad060",
+          "method": "certificate_parse",
+          "assurance": "parsed",
+          "usage": "unknown"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-36b0d3bbfaebab9c63a0008f65fd6aae7a604c9baa736d6841088579d722828d",
+      "asset_id": "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e",
+      "asset_kind": "algorithm",
+      "algorithm": {
+        "identifier": "RS256",
+        "construction": "classical_public_key",
+        "standardization": "classical_standard",
+        "quantum": "vulnerable",
+        "purpose": "signature",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:reference-ir8547",
+          "src:reference-r7518"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-b12a76856f9400fd90a0389065d8c7fa455792be58716fa79afb377fd712a41d",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        },
+        {
+          "id": "observation-v1-fdb48d0d55f200f47a32f81eff7e5b22f9d7854eadaa88d2b202b651d3502bec",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-72860d96f802deb12f55bebcc29ab1932a6bee23dae2d115889f0b1945b9a7ac",
+      "asset_id": "asset-v1-7bbf1f29e19625b0e55aab993b0f879f9b6e4412b02839f7727cae2aadf29cd3",
+      "asset_kind": "algorithm",
+      "algorithm": {
+        "identifier": "RSA",
+        "construction": "classical_public_key",
+        "standardization": "classical_standard",
+        "quantum": "vulnerable",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:baseline-assessment",
+          "src:reference-ir8547",
+          "src:reference-r8017",
+          "src:reference-s131a2"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-a41bfc40b300f0b234a55d1b556b1d37b03b13457b8938f72fb6b0d831f440b5",
+          "method": "ast_pattern",
+          "assurance": "syntactic",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-fc5332a35dfbdd72434e9cd408eb9933786843a1c144e117d8516acdda880a4e",
+      "asset_id": "asset-v1-8f840a694ce3a2aabc09a6c926ba150227da1967ad9ea770b8d1da6e8d9e7fa1",
+      "asset_kind": "certificate",
+      "algorithm": {
+        "identifier": "certificate_roles",
+        "construction": "certificate",
+        "standardization": "unknown",
+        "quantum": "vulnerable",
+        "purpose": "signature",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [
+          {
+            "role": "certificate_signature",
+            "assessment": {
+              "identifier": "RSA-SHA256",
+              "construction": "classical_public_key",
+              "standardization": "classical_standard",
+              "quantum": "vulnerable",
+              "purpose": "signature",
+              "parameters_known": false,
+              "classical_concerns": [],
+              "attack_models": [],
+              "components": [],
+              "combiner_assessment": null,
+              "source_ids": [
+                "src:reference-ir8547",
+                "src:reference-r8017"
+              ]
+            }
+          },
+          {
+            "role": "subject_public_key",
+            "assessment": {
+              "identifier": "RSA",
+              "construction": "classical_public_key",
+              "standardization": "classical_standard",
+              "quantum": "vulnerable",
+              "purpose": "unknown",
+              "parameters_known": true,
+              "classical_concerns": [],
+              "attack_models": [],
+              "components": [],
+              "combiner_assessment": null,
+              "source_ids": [
+                "src:baseline-assessment",
+                "src:reference-ir8547",
+                "src:reference-r8017",
+                "src:reference-s131a2"
+              ]
+            }
+          }
+        ],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026",
+          "src:baseline-assessment",
+          "src:reference-ir8547",
+          "src:reference-r8017",
+          "src:reference-s131a2"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-941c25cef91623d3c64afab142d95ed60fba1e4427a66adff6a84653160ad060",
+          "method": "certificate_parse",
+          "assurance": "parsed",
+          "usage": "unknown"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-cffa89df0f77238a696496395e53f3d75e6ad7033604a9db8351344cfeb765bb",
+      "asset_id": "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0",
+      "asset_kind": "public_key",
+      "algorithm": {
+        "identifier": "RSA",
+        "construction": "classical_public_key",
+        "standardization": "classical_standard",
+        "quantum": "vulnerable",
+        "purpose": "unknown",
+        "parameters_known": true,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:baseline-assessment",
+          "src:reference-ir8547",
+          "src:reference-r8017",
+          "src:reference-s131a2"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-941c25cef91623d3c64afab142d95ed60fba1e4427a66adff6a84653160ad060",
+          "method": "certificate_parse",
+          "assurance": "parsed",
+          "usage": "unknown"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-78344da7acaf0cbcae88c9b9ed4216bf192529beef39d5ad81e7ea7a8a24d9c4",
+      "asset_id": "asset-v1-2ba7a4faa481ace59786bd0dfdadb51b2cca75c2fb70bacee8b68c5cae66a0ad",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-fdb48d0d55f200f47a32f81eff7e5b22f9d7854eadaa88d2b202b651d3502bec",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-30d4e7c9edadc45de90c044176bd540c9b44e184a21e2058073f193d117005cc",
+      "asset_id": "asset-v1-f39ef111ca6f99ac9782de150d5ce94283f19606058d9bfac352f72f6ee5644d",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-941c25cef91623d3c64afab142d95ed60fba1e4427a66adff6a84653160ad060",
+          "method": "certificate_parse",
+          "assurance": "parsed",
+          "usage": "unknown"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-0321b747a44d5d22700e2f2d9d643b0dace67751e580c115a1fdc4500159d473",
+      "asset_id": "asset-v1-a618015884f9f0a565c84138597bb06f479b248184d44b26df3aa9fb8c4d9eb2",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-da34f656074a5cd0ac758d454ad5fbab0c8dd0b16e4407cec5ebe2cf0681f49e",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-73b1d910ff15643900100905bf6478c4e6b2811b7dd95d0f26ba76e93094bfa7",
+      "asset_id": "asset-v1-a09c4aa4c8de1a99cfa5e9945b9d7c393d1742372db177091b9b6f1c597719d4",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-8538eb99e4f9f6f41d0dc3147d92a8a28e18d622cecccbd2f67b7aadf7e655ea",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-77d40a074a2ed0e18473693c5beb63c788ecbaba4c38f6ff5fd77c3a5919c86c",
+      "asset_id": "asset-v1-67a8ff79c45cf991c06e2b3ef4fb50b13f2f8a96e3f6303713a87231d99c0081",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-b12a76856f9400fd90a0389065d8c7fa455792be58716fa79afb377fd712a41d",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-3c84934aeccd19bc17ce292de4d784058b710186eb2bd87b72eb5f6503cbaf04",
+      "asset_id": "asset-v1-b01f775548d695169c7de18f816a8d475c74863f0d1b638f1561da027eaccbbc",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-a41bfc40b300f0b234a55d1b556b1d37b03b13457b8938f72fb6b0d831f440b5",
+          "method": "ast_pattern",
+          "assurance": "syntactic",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "assessment-v1-2269c2610be1c0007d5f2850a486bddbf15847723c5260c3f14c0de8a418ec51",
+      "asset_id": "asset-v1-fbdd489c4e4900c07ff6e6a00bebd370f7cfc35cfbd4bcfcc53843f76cd7c722",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "observation-v1-0f75bc6b047a895d8ee1d7a1b1d43024f716fdbc3c29a216abf3afe79bc6073f",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    }
+  ],
+  "asset_policies": [
+    {
+      "asset_id": "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-7bbf1f29e19625b0e55aab993b0f879f9b6e4412b02839f7727cae2aadf29cd3",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-8f840a694ce3a2aabc09a6c926ba150227da1967ad9ea770b8d1da6e8d9e7fa1",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0",
+      "decision": "fail",
+      "reasons": [
+        "observed_primitive_quantum_vulnerable"
+      ],
+      "priority": "medium",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-2ba7a4faa481ace59786bd0dfdadb51b2cca75c2fb70bacee8b68c5cae66a0ad",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-f39ef111ca6f99ac9782de150d5ce94283f19606058d9bfac352f72f6ee5644d",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-a618015884f9f0a565c84138597bb06f479b248184d44b26df3aa9fb8c4d9eb2",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-a09c4aa4c8de1a99cfa5e9945b9d7c393d1742372db177091b9b6f1c597719d4",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-67a8ff79c45cf991c06e2b3ef4fb50b13f2f8a96e3f6303713a87231d99c0081",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-b01f775548d695169c7de18f816a8d475c74863f0d1b638f1561da027eaccbbc",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-fbdd489c4e4900c07ff6e6a00bebd370f7cfc35cfbd4bcfcc53843f76cd7c722",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    }
+  ],
+  "evaluation": {
+    "decision": "fail",
+    "reasons": [
+      "inventory_not_exhaustive",
+      "applicable_asset_violation"
+    ]
+  },
+  "inspection_status": "complete_within_scope",
+  "inventory_completeness": "not_exhaustive"
+}

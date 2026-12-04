@@ -1,0 +1,37 @@
+{
+  "source": "review-admission16.source.json",
+  "toolchain": "Rust1.93.1",
+  "cargo_env": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "target_dir": "target/kb-default",
+  "checks": [
+    {
+      "command": "cargo test -p pqc_scan_knowledge --lib --target-dir target/kb-default",
+      "log": "review-admission15-knowledge.log",
+      "exit": 0,
+      "passed": 45
+    },
+    {
+      "command": "cargo test -p pqc_scan_core --test knowledge_saved -p pqc_scan_cli --test knowledge_data_updates --target-dir target/kb-default",
+      "log": "review-admission15-integration.log",
+      "exit": 0,
+      "passed": 45
+    },
+    {
+      "command": "node --test crates/pqc_scan_report/tests/migration-navigation.test.cjs",
+      "log": "review-r2-r4-ui11.log",
+      "exit": 0,
+      "passed": 60,
+      "reuse": "No shipped JS or JS test changes after this run; Rust/data admission does not change its isolated input fixture."
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --target-dir target/kb-default -- -D warnings",
+      "log": "review-corrections16-clippy.log",
+      "exit": 0
+    }
+  ],
+  "status": "Development evidence only. Full workspace/optional/OSS/browser/packaging/test review outstanding."
+}

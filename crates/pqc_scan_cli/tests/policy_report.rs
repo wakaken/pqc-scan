@@ -45,13 +45,13 @@ impl Drop for Fixture {
 fn explicit_policy_writes_a_separate_linked_report_without_changing_inventory_or_legacy() {
     let f = Fixture::new("report");
     assert!(f.run("plain", &["--inventory-json"]).status.success());
-    assert!(!f.0.join("plain/scan.assessment.v1.json").exists());
+    assert!(!f.0.join("plain/scan.assessment.v2.json").exists());
     let r = f.run(
         "policy",
         &[
             "--inventory-json",
             "--policy-profile",
-            "migration-review-v1",
+            "migration-review-v2",
             "--repository-scope",
             "test",
         ],
@@ -60,13 +60,13 @@ fn explicit_policy_writes_a_separate_linked_report_without_changing_inventory_or
     let n = f.read("policy", "scan.inventory.v1.json");
     assert_eq!(n["assessment_status"], "not_evaluated");
     assert_eq!(n["assessments"], serde_json::json!([]));
-    let a = f.read("policy", "scan.assessment.v1.json");
+    let a = f.read("policy", "scan.assessment.v2.json");
     assert_eq!(a["evaluation"]["decision"], "fail");
     assert_eq!(a["inventory"]["run_id"], n["run"]["id"]);
-    assert_eq!(a["profile"]["id"], "migration-review-v1");
+    assert_eq!(a["profile"]["id"], "migration-review-v2");
     let schema: Value = serde_json::from_str(
         &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/assessment-v1.schema.json"),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/assessment-v2.schema.json"),
         )
         .unwrap(),
     )
@@ -121,7 +121,7 @@ fn explicit_policy_writes_a_separate_linked_report_without_changing_inventory_or
         assert_eq!(x, y);
     }
     for flags in [
-        vec!["--policy-profile", "migration-review-v1"],
+        vec!["--policy-profile", "migration-review-v2"],
         vec!["--inventory-json", "--policy-profile", "invalid"],
     ] {
         assert!(!f.run("rejected", &flags).status.success());
@@ -144,7 +144,7 @@ fn strict_context_cannot_echo_sensitive_values_or_create_reports_on_error() {
             &[
                 "--inventory-json",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--assessment-context",
                 path.to_str().unwrap(),
             ],
@@ -166,13 +166,13 @@ fn strict_context_cannot_echo_sensitive_values_or_create_reports_on_error() {
         &[
             "--inventory-json",
             "--policy-profile",
-            "migration-review-v1",
+            "migration-review-v2",
             "--assessment-context",
             path.to_str().unwrap(),
         ],
     );
     assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
-    let a = f.read("ready", "scan.assessment.v1.json");
+    let a = f.read("ready", "scan.assessment.v2.json");
     assert_eq!(a["context"]["provenance"], "operator_supplied_unverified");
     for (algorithm, decision) in [("ML-DSA-65", "pass"), ("ML-KEM-768", "indeterminate")] {
         let target = a["assessments"]
@@ -192,26 +192,111 @@ fn strict_context_cannot_echo_sensitive_values_or_create_reports_on_error() {
 }
 
 #[test]
+fn retired_v1_output_is_rejected_and_the_historical_fixture_still_validates() {
+    let f = Fixture::new("retired-output");
+    let result = f.run(
+        "rejected",
+        &[
+            "--inventory-json",
+            "--policy-profile",
+            "migration-review-v1",
+        ],
+    );
+    assert!(!result.status.success());
+    let error = String::from_utf8_lossy(&result.stderr);
+    assert!(error.contains("use --policy-profile migration-review-v2"));
+    assert!(!f.0.join("rejected").exists());
+    let mut historical: Value =
+        serde_json::from_str(include_str!("fixtures/assessment-v1.golden.json")).unwrap();
+    // The stored golden normalizes run-scoped IDs. Restore only these explicit
+    // placeholders for schema validation; leave every historical fact intact.
+    fn restore_ids(value: &mut Value) {
+        match value {
+            Value::String(text) => {
+                let kind = if text == "RUN" {
+                    Some("scan")
+                } else if text
+                    .strip_prefix("ASSESSMENT-")
+                    .is_some_and(|s| s.parse::<usize>().is_ok())
+                {
+                    Some("assessment")
+                } else if text
+                    .strip_prefix("OBSERVATION-")
+                    .is_some_and(|s| s.parse::<usize>().is_ok())
+                {
+                    Some("observation")
+                } else {
+                    None
+                };
+                if let Some(kind) = kind {
+                    *text = pqc_scan_core::identity::native_id(kind, &[text]);
+                }
+            }
+            Value::Array(items) => items.iter_mut().for_each(restore_ids),
+            Value::Object(fields) => fields.values_mut().for_each(restore_ids),
+            _ => {}
+        }
+    }
+    restore_ids(&mut historical);
+    let schema: Value =
+        serde_json::from_str(include_str!("../../../schemas/assessment-v1.schema.json")).unwrap();
+    assert!(jsonschema::validator_for(&schema)
+        .unwrap()
+        .is_valid(&historical));
+}
+
+#[test]
 fn advisory_golden_is_repeatable_and_does_not_pass_with_incomplete_scope() {
     let f = Fixture::new("golden");
     std::fs::write(f.0.join("input/app.txt"), "ML-DSA-65\n").unwrap();
     std::fs::remove_file(f.0.join("input/public.der")).unwrap();
     let golden: Value =
-        serde_json::from_str(include_str!("fixtures/assessment-v1.golden.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/assessment-v2.golden.json")).unwrap();
     for out in ["one", "two"] {
         let result = f.run(
             out,
             &[
                 "--inventory-json",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--repository-scope",
                 "golden",
             ],
         );
         assert!(result.status.success());
-        let mut report = f.read(out, "scan.assessment.v1.json");
+        let mut report = f.read(out, "scan.assessment.v2.json");
         assert_eq!(report["evaluation"]["decision"], "indeterminate");
+        let legacy = f.read(out, "report.json");
+        let evaluation_date = &legacy["generated_at"].as_str().unwrap()[..10];
+        assert_eq!(report["knowledge"]["reference_date"], evaluation_date);
+        let mut expected = golden.clone();
+        expected["knowledge"]["reference_date"] = serde_json::json!(evaluation_date);
+        let schema: Value =
+            serde_json::from_str(include_str!("../../../schemas/assessment-v2.schema.json"))
+                .unwrap();
+        assert!(jsonschema::validator_for(&schema)
+            .unwrap()
+            .is_valid(&report));
+        let knowledge = pqc_scan_knowledge::bundled();
+        assert_eq!(report["knowledge"]["sha256"], knowledge.digest());
+        let sources: Vec<_> = knowledge
+            .records()
+            .filter(|r| r.verification == pqc_scan_knowledge::Verification::Verified)
+            .filter_map(|r| match &r.body {
+                pqc_scan_knowledge::Body::Source { edition, .. } => {
+                    Some(format!("{}:{edition}", r.id))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            report["profile"]["source_editions"],
+            serde_json::json!(sources)
+        );
+        // These catalog identities were checked against the captured package;
+        // isolate their expected changes when reviewing the semantic golden.
+        report["knowledge"]["sha256"] = serde_json::json!("KB_SHA256");
+        report["profile"]["source_editions"] = serde_json::json!(["KB_SOURCE_EDITIONS"]);
         let mut map = std::collections::BTreeMap::new();
         map.insert(
             report["inventory"]["run_id"].as_str().unwrap().to_string(),
@@ -256,8 +341,8 @@ fn advisory_golden_is_repeatable_and_does_not_pass_with_incomplete_scope() {
         }
         normalize(&mut report, &map);
         assert_eq!(
-            report, golden,
-            "full report except explicit run-scoped identities; stable asset IDs retained"
+            report, expected,
+            "full report except checked package provenance, evaluation date and explicit run-scoped identities; stable asset IDs retained"
         );
     }
 }

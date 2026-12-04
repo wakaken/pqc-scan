@@ -20,94 +20,68 @@ pub struct AlgorithmSpec {
 }
 
 impl AlgorithmSpec {
+    /// Explicit-snapshot normalization; it never retains an unregistered input name.
+    pub fn recognized_with_knowledge(
+        raw: &str,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Option<Self> {
+        Self::recognized_with_knowledge_for_language(raw, knowledge, None)
+    }
+
+    pub fn recognized_with_knowledge_for_language(
+        raw: &str,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+        language: Option<&str>,
+    ) -> Option<Self> {
+        Self::from_knowledge_binding("recognized", raw, knowledge, language)
+    }
+
+    pub(crate) fn from_knowledge_binding(
+        channel: &str,
+        raw: &str,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+        language: Option<&str>,
+    ) -> Option<Self> {
+        if raw.len() > 64 {
+            return None;
+        }
+        let r = knowledge.detection("lookup.v1", &format!("source.{channel}:{raw}"))?;
+        let pqc_scan_knowledge::Body::Detection {
+            values,
+            target_ref: Some(target),
+            language: record_language,
+            ..
+        } = &r.body
+        else {
+            return None;
+        };
+        if record_language
+            .as_deref()
+            .is_some_and(|expected| language != Some(expected))
+        {
+            return None;
+        }
+        let target = knowledge.verified_at(target, &knowledge.manifest().reference_date)?;
+        let pqc_scan_knowledge::Body::Algorithm { legacy, .. } = &target.body else {
+            return None;
+        };
+        let mut parameters = legacy.parameters.clone();
+        parameters.extend(
+            values
+                .iter()
+                .filter_map(|(k, v)| Some((k.strip_prefix("param.")?.into(), v.clone()))),
+        );
+        Some(Self {
+            namespace: legacy.namespace.clone(),
+            identifier: legacy.identifier.clone(),
+            purpose: "reference".into(),
+            parameters,
+        })
+    }
+
     /// Exact recognized vocabulary only. No arbitrary scanned identifier is retained.
     pub fn recognized(raw: &str) -> Option<Self> {
-        // Normalize into the existing primitive catalog without changing its
-        // meaning for a held input. JOSE spelling remains at the source span.
-        if let Some((identifier, parameters)) = match raw {
-            "ES384" => Some((
-                "ECDSA",
-                BTreeMap::from([
-                    ("key_bits".into(), "384".into()),
-                    ("named_curve_oid".into(), "1.3.132.0.34".into()),
-                ]),
-            )),
-            "ES512" => Some((
-                "ECDSA",
-                BTreeMap::from([
-                    ("key_bits".into(), "521".into()),
-                    ("named_curve_oid".into(), "1.3.132.0.35".into()),
-                ]),
-            )),
-            // EC is a conservative public-key family, not an ECDSA/Ed25519
-            // assertion. Neither the curve nor its parameters are inferred.
-            "EdDSA" => Some(("EC", BTreeMap::new())),
-            _ => None,
-        } {
-            return Some(Self {
-                namespace: "named".into(),
-                identifier: identifier.into(),
-                purpose: "reference".into(),
-                parameters,
-            });
-        }
-        // OpenSSL names describe a referenced cipher, never an effective runtime
-        // configuration. Preserve its mode without inventing a key value.
-        if let Some((bits, mode)) = match raw {
-            "aes-128-gcm" | "AES-128-GCM" => Some((128, "GCM")),
-            "aes-192-gcm" | "AES-192-GCM" => Some((192, "GCM")),
-            "aes-256-gcm" | "AES-256-GCM" => Some((256, "GCM")),
-            "aes-128-cbc" | "AES-128-CBC" => Some((128, "CBC")),
-            "aes-192-cbc" | "AES-192-CBC" => Some((192, "CBC")),
-            "aes-256-cbc" | "AES-256-CBC" => Some((256, "CBC")),
-            _ => None,
-        } {
-            return Some(Self {
-                namespace: "named".into(),
-                identifier: format!("AES-{bits}"),
-                purpose: "reference".into(),
-                parameters: BTreeMap::from([
-                    ("key_bits".into(), bits.to_string()),
-                    ("mode".into(), mode.into()),
-                ]),
-            });
-        }
-        let canonical = match raw {
-            "ml-kem-512" | "ML-KEM-512" => "ML-KEM-512",
-            "ml-kem-768" | "ML-KEM-768" | "MlKem768" | "MLKEM768PrivateKey" => "ML-KEM-768",
-            "ml-kem-1024" | "ML-KEM-1024" | "MlKem1024" | "MLKEM1024PrivateKey" => "ML-KEM-1024",
-            "ML-KEM" | "mlkem" | "ml_kem" => "ML-KEM",
-            "ML-DSA" | "mldsa" | "ml_dsa" => "ML-DSA",
-            "ML-DSA-44" | "ml-dsa-44" | "MLDSA44PrivateKey" => "ML-DSA-44",
-            "ML-DSA-65" | "ml-dsa-65" | "MLDSA65PrivateKey" => "ML-DSA-65",
-            "ML-DSA-87" | "ml-dsa-87" | "MLDSA87PrivateKey" => "ML-DSA-87",
-            "SLH-DSA" | "slh_dsa" => "SLH-DSA",
-            "rsa" => "RSA",
-            "ed25519" | "Ed25519PrivateKey" | "Ed25519PublicKey" => "Ed25519",
-            "RSA" | "RS256" | "RS384" | "RS512" | "ES256" | "Ed25519" => raw,
-            "Kyber512"
-            | "Kyber768"
-            | "Kyber1024"
-            | "Dilithium2"
-            | "Dilithium3"
-            | "Dilithium5"
-            | "X25519Kyber768Draft00" => raw,
-            _ => return None,
-        };
-        let namespace = if canonical.starts_with("Kyber")
-            || canonical.starts_with("Dilithium")
-            || canonical.contains("Draft")
-        {
-            "draft"
-        } else {
-            "named"
-        };
-        Some(Self {
-            namespace: namespace.into(),
-            identifier: canonical.into(),
-            purpose: "reference".into(),
-            parameters: BTreeMap::new(),
-        })
+        Self::recognized_with_knowledge(raw, pqc_scan_knowledge::bundled())
     }
     pub(crate) fn oid(value: &str, purpose: &str, parameters: BTreeMap<String, String>) -> Self {
         Self {
@@ -128,7 +102,6 @@ pub enum ObservationMethod {
     AstPattern,
     Configuration,
     Dependency,
-    PrivateKeyMarker,
     CertificateParse,
     LegacyAdapter,
 }
@@ -139,7 +112,6 @@ impl ObservationMethod {
             Self::AstPattern => ("ast_pattern", "syntactic", "referenced"),
             Self::Configuration => ("configuration_match", "lexical", "configured"),
             Self::Dependency => ("dependency_report", "unknown", "referenced"),
-            Self::PrivateKeyMarker => ("private_key_marker", "lexical", "unknown"),
             Self::CertificateParse => ("certificate_parse", "parsed", "unknown"),
             Self::LegacyAdapter => ("legacy_adapter", "unknown", "unknown"),
         }
@@ -565,6 +537,9 @@ impl DependencyFacts {
 /// Opaque draft: raw legacy equality material is transient and never serialized.
 #[derive(Clone)]
 pub struct ObservationDraft {
+    pub(crate) knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    pub(crate) knowledge_language: Option<String>,
+    pub(crate) knowledge_record_ids: std::collections::BTreeSet<String>,
     pub(crate) raw_path: String,
     pub(crate) target: NativeTarget,
     pub(crate) method: String,
@@ -579,11 +554,100 @@ pub struct ObservationDraft {
     pub(crate) source_api_typed: bool,
     pub(crate) source_api_display: Option<String>,
     pub(crate) source_library: Option<SourceLibraryReference>,
+    pub(crate) source_library_name: Option<String>,
     pub(crate) source_configuration: Option<SourceConfigurationReference>,
     pub(crate) evidence: SafeEvidence,
     pub(crate) bindings: Vec<LegacyBinding>,
 }
 impl ObservationDraft {
+    pub(crate) fn record_knowledge_binding(&mut self, channel: &str, name: &str) {
+        if let Some(kb) = &self.knowledge {
+            if let Some(record) = kb.detection("lookup.v1", &format!("source.{channel}:{name}")) {
+                self.knowledge_record_ids.insert(record.id.clone());
+                if let pqc_scan_knowledge::Body::Detection {
+                    target_ref: Some(id),
+                    ..
+                } = &record.body
+                {
+                    self.knowledge_record_ids.insert(id.clone());
+                }
+            } else if channel == "source_api" {
+                if let Some(record) = AlgorithmSpec::source_api_canonical_record(name, kb) {
+                    self.knowledge_record_ids.insert(record.id.clone());
+                }
+            }
+        }
+    }
+
+    pub fn source_in_knowledge(
+        d: &Detection,
+        method: ObservationMethod,
+        raw: &str,
+        span: Option<(usize, usize)>,
+        rules: &pqc_scan_rules::RuleSet,
+    ) -> Self {
+        let mut draft = Self::source(d, method, raw, span);
+        if let Some(knowledge) = rules.shared_knowledge() {
+            draft.knowledge = Some(std::sync::Arc::clone(knowledge));
+            draft.knowledge_language = d.evidence.metadata.get("language").cloned();
+            if matches!(method, ObservationMethod::AstPattern) {
+                if let Some(rule) = rules.get(&d.rule_id) {
+                    if let Some((_, record)) = rules.source_binding(rule) {
+                        draft.knowledge_record_ids.insert(record.id.clone());
+                    }
+                }
+            }
+            draft.algorithms.clear();
+            if !matches!(method, ObservationMethod::LegacyAdapter) {
+                for value in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
+                {
+                    if let Some(algorithm) = AlgorithmSpec::recognized_with_knowledge_for_language(
+                        value,
+                        knowledge,
+                        draft.knowledge_language.as_deref(),
+                    ) {
+                        draft.record_knowledge_binding("recognized", value);
+                        draft.algorithms.push(algorithm);
+                    }
+                }
+                if let Some(record) = rules
+                    .get(&d.rule_id)
+                    .and_then(|rule| rules.detection_binding(rule))
+                {
+                    if let pqc_scan_knowledge::Body::Detection {
+                        target_ref: Some(target),
+                        language,
+                        ..
+                    } = &record.body
+                    {
+                        if language.as_deref().is_none_or(|expected| {
+                            draft.knowledge_language.as_deref() == Some(expected)
+                        }) {
+                            if let Some(target_record) =
+                                knowledge.verified_at(target, &knowledge.manifest().reference_date)
+                            {
+                                if let pqc_scan_knowledge::Body::Algorithm { legacy, .. } =
+                                    &target_record.body
+                                {
+                                    draft.knowledge_record_ids.insert(record.id.clone());
+                                    draft.knowledge_record_ids.insert(target_record.id.clone());
+                                    draft.algorithms.push(AlgorithmSpec {
+                                        namespace: legacy.namespace.clone(),
+                                        identifier: legacy.identifier.clone(),
+                                        purpose: "reference".into(),
+                                        parameters: legacy.parameters.clone(),
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+                draft.algorithms.sort_by_key(AlgorithmSpec::key);
+                draft.algorithms.dedup();
+            }
+        }
+        draft
+    }
     /// Add bounded, allowlisted algorithm references resolved from source. These
     /// remain syntactic references; callers cannot promote them to active usage.
     pub fn with_algorithm_references(mut self, names: &[String]) -> Self {
@@ -593,12 +657,20 @@ impl ObservationDraft {
         {
             return self;
         }
-        self.algorithms.extend(
-            names
-                .iter()
-                .take(16)
-                .filter_map(|n| AlgorithmSpec::recognized(n)),
-        );
+        for name in names.iter().take(16) {
+            let algorithm = match &self.knowledge {
+                Some(kb) => AlgorithmSpec::recognized_with_knowledge_for_language(
+                    name,
+                    kb,
+                    self.knowledge_language.as_deref(),
+                ),
+                None => AlgorithmSpec::recognized(name),
+            };
+            if let Some(algorithm) = algorithm {
+                self.record_knowledge_binding("recognized", name);
+                self.algorithms.push(algorithm);
+            }
+        }
         self.algorithms.sort_by_key(AlgorithmSpec::key);
         self.algorithms.dedup();
         self
@@ -610,10 +682,7 @@ impl ObservationDraft {
         span: Option<(usize, usize)>,
     ) -> Self {
         let (method_name, assurance, usage) = method.values();
-        let algorithms = if matches!(
-            method,
-            ObservationMethod::LegacyAdapter | ObservationMethod::PrivateKeyMarker
-        ) {
+        let algorithms = if matches!(method, ObservationMethod::LegacyAdapter) {
             Vec::new()
         } else {
             let mut found: Vec<_> = raw
@@ -625,6 +694,9 @@ impl ObservationDraft {
             found
         };
         Self {
+            knowledge: Some(pqc_scan_knowledge::bundled_shared()),
+            knowledge_language: d.evidence.metadata.get("language").cloned(),
+            knowledge_record_ids: Default::default(),
             raw_path: d.location.file.clone(),
             target: NativeTarget {
                 path: None,
@@ -646,7 +718,6 @@ impl ObservationDraft {
                 }
                 ObservationMethod::AstPattern => "tree_sitter_detector",
                 ObservationMethod::Dependency => "dependency_detector",
-                ObservationMethod::PrivateKeyMarker => "key_detector",
                 ObservationMethod::CertificateParse => "certificate_detector",
                 ObservationMethod::LegacyAdapter => "legacy_adapter",
             }
@@ -662,10 +733,10 @@ impl ObservationDraft {
             source_api_typed: false,
             source_api_display: None,
             source_library: None,
+            source_library_name: None,
             source_configuration: None,
             evidence: SafeEvidence {
-                marker_kind: matches!(method, ObservationMethod::PrivateKeyMarker)
-                    .then_some("private_marker".into()),
+                marker_kind: None,
                 capture_status: "legacy_reported".into(),
             },
             bindings: vec![LegacyBinding::from_detection(d)],
@@ -686,7 +757,10 @@ impl ObservationDraft {
             self.certificate = None;
             self.dependency = None;
             self.evidence.capture_status = "target_mismatch".into();
-            if self.source_library.take().is_some() | self.source_configuration.take().is_some() {
+            if self.source_library.take().is_some()
+                | self.source_library_name.take().is_some()
+                | self.source_configuration.take().is_some()
+            {
                 self.evidence.marker_kind = None;
             }
         }

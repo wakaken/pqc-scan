@@ -1,0 +1,29 @@
+{
+  "change": "R1 remaining table migration,not final acceptance",
+  "source_head": "2e09db56699c7f2d80834c7b22a900589700872f",
+  "files": {
+    "crates/pqc_scan_core/src/inventory.rs": "824437cea7332d586fd27dfcfcdd40ad079c56a10aa1178143c8ec3df8f20c3b",
+    "crates/pqc_scan_core/src/pipeline.rs": "0449a248a632062a136523434af9c9afa1dcbc3c509efc2a7af779c6554f5319",
+    "crates/pqc_scan_detectors/src/source_facts/c_family.rs": "08a8c4a0e0953ad67b2a11898a68f6fba916902bb699e07f5271e2ee784c497e",
+    "crates/pqc_scan_knowledge/src/validation.rs": "652cbfbf2ccc63a3508b4fcc3cc084e799ddc300bd40329e53e82a400e263ff6",
+    "crates/pqc_scan_knowledge/src/validation/source.rs": "2bb337a233564ffed626e2e617f7db670bb2e1ea238dbcbc2ce9834f77750c1e",
+    "crates/pqc_scan_knowledge/src/tests.rs": "2f62ce6d2bc9b2ab9a4b13377f938ebdcda2e5e5f623b173fdd7563ce9a143c6",
+    "crates/pqc_scan_cli/tests/knowledge_data_updates/c_selector.rs": "d000db881daaad043a245104fba4a6c2ce83ca5809e3415037a5f0f13a5aaad6",
+    "knowledge/manifest.json": "23f86a50b594552d4d01c6907b5fb97be5543e25047b8c95dc6471ab7a609b42",
+    "knowledge/curated/detection/source-definitions.yml": "3501852078a4540fd3ffd719f42d43c5c0a06526b2733f26268085c6cbceb0a0",
+    "knowledge/curated/sources/source-definitions.yml": "29c52bffe1c0ee7e4fc42c775359b4b42d0cf19a73cfbddfe79d7a835f60b0d6"
+  },
+  "checks": [
+    {
+      "command": "cargo test -p pqc_scan_cli --test knowledge_data_updates same_executable_changes_definition_identity_and_inventory_interpretation_from_data --locked --offline --target-dir target/kb-default",
+      "exit_code": 0,
+      "log": "r1-dataonly123.log"
+    },
+    {
+      "command": "cargo test -p pqc_scan_knowledge --lib --locked --offline --target-dir target/kb-default",
+      "exit_code": 0,
+      "log": "r1-knowledge124.log"
+    }
+  ],
+  "state": "15newdraftrows awaiting exactindependentadmission; fullworkspace/features/quality/package/browser rerunpending. Prior111currentquality interrupted/preserved."
+}

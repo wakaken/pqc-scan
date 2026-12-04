@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/target/run-kb-current129.py", line 10, in <module>
+    r=oss.run_selected(oss.RunRequest(out/'registry-restored.json',oss.Selector(repositories=ids),pp,'v06-kb68c64-'+variant,out/'current68c64/pqc-scan',out/'current68c64/rules',out/'current68-build.json',out/('current68-'+variant)))
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/oss.py", line 506, in run_selected
+    result = _attempt(request, row, root, files, bindings, output/'runs'/row['id']/request.phase)
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/oss.py", line 429, in _attempt
+    measurement = run.measure(command, output, bindings['configuration']['timeoutSeconds'], collect_performance=False)
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/run.py", line 65, in measure
+    proc.wait(timeout=timeout)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1279, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 2078, in _wait
+    time.sleep(delay)
+    ~~~~~~~~~~^^^^^^^
+KeyboardInterrupt

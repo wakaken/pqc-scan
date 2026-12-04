@@ -25,7 +25,6 @@
   - `regex_detector`
   - `dependency_detector`
   - `certificate_detector`
-  - `key_detector`
 - `pqc_scan_report`
   - report writers for JSON / HTML / Markdown / SARIF
   - CBOM and dependency SBOM output
@@ -34,7 +33,7 @@
 
 1. Load rules from `rules/default/` (or custom `--rules-dir`)
 2. Walk repository files with `.gitignore` awareness
-3. Exclude default paths and large files (default `> 2 MiB`; CLI/UI expose an explicit integer 1–64 MiB selection limit)
+3. Exclude known secret-key/keystore paths before content reads, default paths and large files (default `> 2 MiB`; CLI/UI expose an explicit integer 1–64 MiB selection limit)
 4. Run detectors in parallel (file-level concurrency via `rayon`)
 5. Convert detector output (`Detection`) into normalized findings (`Finding`)
 6. Apply risk-aware severity adjustment
@@ -64,7 +63,8 @@ Supported `kind` values:
 - `tree_sitter`
 - `dependency`
 - `certificate`
-- `key`
+
+The legacy serialized `key` kind remains readable but has no detector in v0.6.
 
 Rule fields:
 
@@ -151,7 +151,7 @@ Valid supported inspection can Complete with zero hits; no applicable rules,
 nontext input or unsupported source language are NotApplicable. Error-containing
 ASTs keep hits and report Partial; parser setup/no-tree errors propagate through
 the existing safe DetectorFailed path. Complete is about the supported pattern
-strategy, not full semantic analysis or exhaustive private-key format support.
+strategy, not full semantic analysis. Private-key scanning is outside the product scope.
 
 ### Tree-sitter detector
 
@@ -239,7 +239,7 @@ Ruby version variables can retain literal/selected plain-file constraints throug
 ### Certificate detector
 
 - Existing extension candidacy is preserved; PEM/DER is selected by content for
-  `.pem/.crt/.cer/.der`. PKCS#12/PFX supports bounded unencrypted public-certificate extraction; encrypted/key/unknown contents remain explicitly unsupported and opaque.
+  `.pem/.crt/.cer/.der`. Known secret-key paths and keystores (including PKCS#12/PFX) are excluded before reading; no keystore extraction remains.
 - `certificate_detector/attributes.rs` owns public, path/rule-independent
   `parse_certificate_der` / `parse_public_key_der` helpers. They return owned
   attributes and fixed safe errors, require one fully consumed DER object and do
@@ -288,11 +288,30 @@ See [task 021 specification/evidence](../tasks/021/TASK-021-IMPLEMENTATION.md),
 [task 020 specification/evidence](../tasks/020/TASK-020-IMPLEMENTATION.md) and
 [public fixture provenance](../crates/pqc_scan_detectors/tests/fixtures/certificates/README.md).
 
-### Key detector
+### Data minimization boundary (v0.6)
 
-- Uses efficient marker matching for private key blocks
-- Classifies private-key hits as sensitive
-- Never emits raw key material
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+
+The private-key detector and its header rules, incident recommendations, messages,
+and KB bindings have been removed. The public certificate parser no longer has a
+PKCS#12 implementation. `file_selection::is_secret_key_path` defines the path-only
+policy shared by the walker, bounded reader, snippet reader and certificate detector.
+The walker checks it before binary preflight and content reads; the safe reader
+checks it before `open`. It applies to single-file roots and every scan entry point,
+independent of `include_non_scannable`, custom rules/KB and ignore negation.
+Diagnostics retain excluded paths/counts and the always-active policy within the
+existing schema, without presenting them as completed inspections.
+
+Public `.pem/.crt/.cer/.der`, SSH public-key references, crypto APIs and configuration
+remain supported. Ambiguous names, mixed PEM bundles and embedded secret values can
+still enter bounded static inspection. Public PEM parsing decodes certificate bodies
+only; privacy marker matching remains solely for masking. No key material is acquired
+by following source/config references. Legacy serialized `key` rule kinds and
+`private_key_marker` observation strings remain readable for saved-input/schema
+compatibility, but no built-in detector emits them. Existing historical evidence
+and redaction of legacy reports remain intact.
+See [the complete path policy](user/SCANNING.md#secret-files).
 
 ## Core Data Model
 

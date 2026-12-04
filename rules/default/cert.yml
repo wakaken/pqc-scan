@@ -1,32 +1,90 @@
-- id: CERT_RSA_SIGNATURE
+- id: CERT_DSA_SIGNATURE
   kind: certificate
   category: PKI
   severity: high
   risk: quantum-vulnerable
-  confidence: 0.72
-  migration_hint: Verify issuer, verifier and key-format support before evaluating standardized PQC certificate
-    signatures.
-  pattern: ^1\.2\.840\.113549\.1\.1\.(?:4|5|10|11|12|13|14)$
+  confidence: 0.7
+  migration_hint: Plan a supported replacement for DSA signing; assess legacy verification separately from quantum exposure.
+  pattern: ^(?:1\.2\.840\.10040\.4\.3|2\.16\.840\.1\.101\.3\.4\.3\.[12])$
   scope: signature_oid
-  description: Certificate signed with an RSA-based algorithm detected.
-- id: CERT_SHA1_SIGNATURE
+  description: DSA-based certificate signature detected.
+- id: CERT_ECDSA_SIGNATURE
+  kind: certificate
+  category: PKI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.6
+  migration_hint: Evaluate ML-DSA and SLH-DSA alternatives.
+  pattern: ^1\.2\.840\.10045\.(?:4\.1|4\.3\.[1-4])$
+  scope: signature_oid
+  description: ECDSA certificate signature detected.
+- id: CERT_EXPIRED
+  kind: certificate
+  category: PKI
+  severity: medium
+  risk: non-quantum-risk
+  confidence: 0.9
+  migration_hint: Confirm whether the certificate is deployed and renew it where required; check issuer and verifier compatibility.
+  pattern: ^expired$
+  scope: certificate_validity
+  description: Certificate is expired at the recorded assessment time.
+- id: CERT_EXPIRY_2026_OR_BEFORE
+  kind: certificate
+  category: PKI
+  severity: medium
+  risk: non-quantum-risk
+  confidence: 0.25
+  migration_hint: Use current-time validity findings for renewal decisions; retain this legacy cutoff only for compatibility.
+  pattern: ^before_2027$
+  scope: legacy_not_after_2026
+  description: Parsed certificate expiry is at or before 2026 (legacy fixed cutoff, not current validity).
+- id: CERT_MD5_SIGNATURE
   kind: certificate
   category: PKI
   severity: critical
   risk: non-quantum-risk
-  confidence: 0.85
-  migration_hint: Upgrade certificate signatures to SHA-256 or stronger.
-  pattern: ^(?:1\.2\.840\.113549\.1\.1\.5|1\.2\.840\.10040\.4\.3|1\.2\.840\.10045\.4\.1)$
+  confidence: 0.9
+  migration_hint: Reissue the certificate immediately.
+  pattern: ^1\.2\.840\.113549\.1\.1\.4$
   scope: signature_oid
-  description: SHA-1 certificate signature detected.
+  description: MD5 certificate signature detected.
+- id: CERT_NOT_YET_VALID
+  kind: certificate
+  category: PKI
+  severity: medium
+  risk: non-quantum-risk
+  confidence: 0.9
+  migration_hint: Check intended deployment time and the system clock; use a currently valid certificate where required.
+  pattern: ^not_yet_valid$
+  scope: certificate_validity
+  description: Certificate validity has not started at the recorded assessment time.
+- id: CERT_OID_RSA_PSS
+  kind: certificate
+  category: PKI
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.62
+  migration_hint: Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.
+  pattern: ^1\.2\.840\.113549\.1\.1\.10$
+  scope: signature_oid
+  description: RSASSA-PSS OID detected.
+- id: CERT_PEM_CONTAINER
+  kind: certificate
+  category: PKI
+  severity: low
+  risk: quantum-uncertain
+  confidence: 0.3
+  migration_hint: Check the file contents and object type. Inspect certificate algorithms only when a certificate is present.
+  pattern: (?i)\.(pem|crt|cer|der)$
+  scope: certificate
+  description: Filename extension suggests a PEM/DER object. This finding does not establish cryptographic content or certificate presence.
 - id: CERT_RSA_1024
   kind: certificate
   category: PKI
   severity: critical
   risk: non-quantum-risk
   confidence: 0.88
-  migration_hint: Confirm actual use and issuer/verifier support; replace weak deployed keys while planning purpose-appropriate
-    PQC migration.
+  migration_hint: Confirm actual use and issuer/verifier support; replace weak deployed keys while planning purpose-appropriate PQC migration.
   pattern: ^1024$
   scope: rsa_modulus_bits
   description: Certificate subject public key is 1024-bit RSA.
@@ -36,8 +94,7 @@
   severity: high
   risk: quantum-vulnerable
   confidence: 0.78
-  migration_hint: Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical
-    keys alone do not remove quantum exposure.
+  migration_hint: Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure.
   pattern: ^2048$
   scope: rsa_modulus_bits
   description: Certificate subject public key is 2048-bit RSA.
@@ -51,96 +108,23 @@
   pattern: ^3072$
   scope: rsa_modulus_bits
   description: Certificate subject public key is 3072-bit RSA.
-- id: CERT_ECDSA_SIGNATURE
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: quantum-vulnerable
-  confidence: 0.6
-  migration_hint: Evaluate ML-DSA and SLH-DSA alternatives.
-  pattern: ^1\.2\.840\.10045\.(?:4\.1|4\.3\.[1-4])$
-  scope: signature_oid
-  description: ECDSA certificate signature detected.
-- id: CERT_DSA_SIGNATURE
+- id: CERT_RSA_SIGNATURE
   kind: certificate
   category: PKI
   severity: high
   risk: quantum-vulnerable
-  confidence: 0.7
-  migration_hint: Plan a supported replacement for DSA signing; assess legacy verification separately from quantum
-    exposure.
-  pattern: ^(?:1\.2\.840\.10040\.4\.3|2\.16\.840\.1\.101\.3\.4\.3\.[12])$
+  confidence: 0.72
+  migration_hint: Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.
+  pattern: ^1\.2\.840\.113549\.1\.1\.(?:4|5|10|11|12|13|14)$
   scope: signature_oid
-  description: DSA-based certificate signature detected.
-- id: CERT_MD5_SIGNATURE
+  description: Certificate signed with an RSA-based algorithm detected.
+- id: CERT_SHA1_SIGNATURE
   kind: certificate
   category: PKI
   severity: critical
   risk: non-quantum-risk
-  confidence: 0.9
-  migration_hint: Reissue the certificate immediately.
-  pattern: ^1\.2\.840\.113549\.1\.1\.4$
+  confidence: 0.85
+  migration_hint: Upgrade certificate signatures to SHA-256 or stronger.
+  pattern: ^(?:1\.2\.840\.113549\.1\.1\.5|1\.2\.840\.10040\.4\.3|1\.2\.840\.10045\.4\.1)$
   scope: signature_oid
-  description: MD5 certificate signature detected.
-- id: CERT_P12_CONTAINER
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: quantum-uncertain
-  confidence: 0.35
-  migration_hint: Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified.
-  pattern: (?i)\.(p12|pfx)$
-  scope: certificate
-  description: Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence.
-- id: CERT_PEM_CONTAINER
-  kind: certificate
-  category: PKI
-  severity: low
-  risk: quantum-uncertain
-  confidence: 0.3
-  migration_hint: Check the file contents and object type. Inspect certificate algorithms only when a certificate is present.
-  pattern: (?i)\.(pem|crt|cer|der)$
-  scope: certificate
-  description: Filename extension suggests a PEM/DER object. This finding does not establish cryptographic content or certificate presence.
-- id: CERT_EXPIRY_2026_OR_BEFORE
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: non-quantum-risk
-  confidence: 0.25
-  migration_hint: Use current-time validity findings for renewal decisions; retain this legacy cutoff only for compatibility.
-  pattern: ^before_2027$
-  scope: legacy_not_after_2026
-  description: Parsed certificate expiry is at or before 2026 (legacy fixed cutoff, not current validity).
-- id: CERT_OID_RSA_PSS
-  kind: certificate
-  category: PKI
-  severity: high
-  risk: quantum-vulnerable
-  confidence: 0.62
-  migration_hint: Verify issuer, verifier and key-format support before evaluating standardized PQC certificate
-    signatures.
-  pattern: ^1\.2\.840\.113549\.1\.1\.10$
-  scope: signature_oid
-  description: RSASSA-PSS OID detected.
-- id: CERT_EXPIRED
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: non-quantum-risk
-  confidence: 0.9
-  migration_hint: Confirm whether the certificate is deployed and renew it where required; check issuer and verifier
-    compatibility.
-  pattern: ^expired$
-  scope: certificate_validity
-  description: Certificate is expired at the recorded assessment time.
-- id: CERT_NOT_YET_VALID
-  kind: certificate
-  category: PKI
-  severity: medium
-  risk: non-quantum-risk
-  confidence: 0.9
-  migration_hint: Check intended deployment time and the system clock; use a currently valid certificate where required.
-  pattern: ^not_yet_valid$
-  scope: certificate_validity
-  description: Certificate validity has not started at the recorded assessment time.
+  description: SHA-1 certificate signature detected.

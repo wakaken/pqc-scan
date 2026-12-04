@@ -77,6 +77,54 @@ fn algorithm_names(native: &Value, observation: &Value) -> Vec<String> {
 }
 
 #[test]
+fn classical_signature_methods_remain_bound_to_their_actual_dotnet_class() {
+    let f = Fixture::new();
+    for (ty, method, expected) in [
+        ("RSA", "SignHash", true),
+        ("ECDsa", "SignHash", true),
+        ("ECDsa", "VerifyHash", true),
+        ("DSA", "CreateSignature", true),
+        ("DSA", "VerifySignature", true),
+        ("ECDsa", "CreateSignature", false),
+        ("ECDsa", "VerifySignature", false),
+        ("DSA", "SignHash", false),
+        ("DSA", "VerifyHash", false),
+    ] {
+        let expression = format!("key.{method}(data)");
+        let source = format!("using System.Security.Cryptography; class C {{void F(){{var key={ty}.Create(); {expression};}}}}");
+        let native = f.native(&source);
+        let start = source.find(&expression).unwrap();
+        let observed = native["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["rule_id"] == "CSHARP_CRYPTO_API" && o["target"]["byte_start"] == start);
+        assert_eq!(observed, expected, "{ty}.{method}");
+    }
+}
+
+#[test]
+fn certificate_pem_factories_are_not_assigned_to_classical_key_classes() {
+    let f = Fixture::new();
+    for ty in ["RSA", "ECDsa", "DSA", "ECDiffieHellman"] {
+        for method in ["CreateFromPem", "CreateFromEncryptedPem"] {
+            let expression = format!("{ty}.{method}(pem)");
+            let source = format!(
+                "using System.Security.Cryptography; class C {{void F(){{var key={expression};}}}}"
+            );
+            let native = f.native(&source);
+            let start = source.find(&expression).unwrap();
+            assert!(
+                !native["observations"].as_array().unwrap().iter().any(|o| {
+                    o["rule_id"] == "CSHARP_CRYPTO_API" && o["target"]["byte_start"] == start
+                }),
+                "{ty}.{method} is not a declared key factory"
+            );
+        }
+    }
+}
+
+#[test]
 fn csharp_xml_signature_certificate_chain_and_legacy_rsa_formatter_are_bounded_requests() {
     let f = Fixture::new();
     for (source, expression, expected) in [
@@ -900,13 +948,14 @@ fn csharp_opaque_wrapper_arguments_cannot_become_public_project_labels() {
     let source = r#"using dotnetOQS; class C { void M(){ var k=new dotnetOQS.KEM("PUBLIC087_SELECTOR"); } }"#;
     let (native, legacy) = f.document(source);
     assert!(!native.to_string().contains("PUBLIC087_SELECTOR"));
-    assert!(legacy.to_string().contains("PUBLIC087_SELECTOR"));
+    assert!(!legacy.to_string().contains("PUBLIC087_SELECTOR"));
+    assert!(!legacy["findings"].as_array().unwrap().is_empty());
     for finding in legacy["findings"].as_array().unwrap() {
         assert_eq!(
             finding["evidence"]["match"],
             "C# obsolete official dotnetOQS wrapper reference"
         );
-        assert!(finding["source_snippet"]
+        assert!(!finding["source_snippet"]
             .to_string()
             .contains("PUBLIC087_SELECTOR"));
     }

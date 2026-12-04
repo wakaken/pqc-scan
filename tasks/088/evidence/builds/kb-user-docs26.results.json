@@ -1,0 +1,67 @@
+{
+  "binary": "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-default/debug/pqc-scan",
+  "sha256": "2bdb1eeb678a128abf335903cde154d8ff5f26759a7e5fb89b7910d89dde42de",
+  "head": "9343a0fca8971f37ece3d139b76417461befc99e",
+  "cases": [
+    {
+      "case": "info",
+      "args": [
+        "kb",
+        "info"
+      ],
+      "exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "case": "validate",
+      "args": [
+        "kb",
+        "validate",
+        "knowledge"
+      ],
+      "exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "case": "publication",
+      "args": [
+        "kb",
+        "validate",
+        "knowledge",
+        "--publishable"
+      ],
+      "exit": 1,
+      "expected_exit": 1
+    },
+    {
+      "case": "scan-help",
+      "args": [
+        "scan",
+        "--help"
+      ],
+      "exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "case": "assess-help",
+      "args": [
+        "assess",
+        "--help"
+      ],
+      "exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "case": "export-help",
+      "args": [
+        "kb",
+        "export-rules",
+        "--help"
+      ],
+      "exit": 0,
+      "expected_exit": 0
+    }
+  ],
+  "local_link_missing": [],
+  "scope": "CLI syntax/read-only info/structural validation and intentionally failing draft publication gate; not release packaging or precision evidence."
+}

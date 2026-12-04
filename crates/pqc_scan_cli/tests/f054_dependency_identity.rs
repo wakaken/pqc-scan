@@ -38,7 +38,7 @@ fn non_rsa_inventory_is_retained_without_a_false_quantum_classification() {
             "all",
             "--inventory-json",
             "--policy-profile",
-            "migration-review-v1",
+            "migration-review-v2",
             "--threads",
             "1",
             "--rules-dir",
@@ -65,7 +65,7 @@ fn non_rsa_inventory_is_retained_without_a_false_quantum_classification() {
         .collect();
     assert_eq!(hits.len(), 8);
     for hit in hits {
-        assert_eq!(hit["risk"], "quantum-vulnerable");
+        assert_eq!(hit["risk"], "quantum-uncertain");
         assert_eq!(hit["severity"], "medium");
         let purl = hit["evidence"]["metadata"]["dep_purl"].as_str().unwrap();
         assert!(
@@ -98,7 +98,7 @@ fn non_rsa_inventory_is_retained_without_a_false_quantum_classification() {
         assert_ne!(observation["usage"], "active");
         assert_ne!(observation["assurance"], "cryptographically_verified");
     }
-    let assessment = read("scan.assessment.v1.json");
+    let assessment = read("scan.assessment.v2.json");
     let ids: Vec<_> = assets.iter().filter_map(|a| a["id"].as_str()).collect();
     assert!(!assessment["assessments"]
         .as_array()

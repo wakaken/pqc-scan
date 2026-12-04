@@ -1,0 +1,41 @@
+{
+  "status": "Main-agent source cross-check only; independent admission pending",
+  "verification_promotion": false,
+  "source_ids": [
+    "src:wrapper-muzosh-php",
+    "src:wrapper-mir-php",
+    "src:wrapper-oqs-dotnet",
+    "src:wrapper-openforge-dotnet",
+    "src:wrapper-bc-tls-namespace",
+    "src:wrapper-oqs-dotnet-namespace"
+  ],
+  "record_ids": [
+    "action:legacy-advice-22-en",
+    "action:legacy-advice-22-ja",
+    "action:legacy-advice-23-en",
+    "action:legacy-advice-23-ja",
+    "action:legacy-advice-24-en",
+    "action:legacy-advice-24-ja",
+    "action:legacy-advice-25-en",
+    "action:legacy-advice-25-ja",
+    "det:csharp-40",
+    "det:csharp-41",
+    "det:csharp-42",
+    "det:source-library-1",
+    "det:source-library-2",
+    "det:source-library-3",
+    "det:source-library-4",
+    "det:source-library-5"
+  ],
+  "disposition": "Preserve139 matchers. dotnetOQS is bounded project-name reference, not actual namespace. Actual OpenQuantumSafe namespace retained as a limiting counterexample; no new parser/matcher coverage added.",
+  "lifecycle_interval": {
+    "valid_from": "2025-01-06",
+    "record_ids": [
+      "action:legacy-advice-23-en",
+      "action:legacy-advice-23-ja",
+      "det:csharp-40",
+      "det:source-library-3"
+    ],
+    "reason": "Conservative lower boundary at the retained OQS deprecation commit; do not apply the discontinuation wording to an earlier evaluation date."
+  }
+}

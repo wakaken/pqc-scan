@@ -132,7 +132,6 @@
     const importRule = (rule) => rule === "GO_TLS_RSA_IMPORT";
     const orderLocation = (a, b) => a.localeCompare(b, "en", { numeric: true });
     const unbindable = new Set(payload.unbindable || []);
-    const relatedSourceRules = new Map();
     const allDeclarations = new Map();
     const groupAlgorithms = [],
       groupFacts = [];
@@ -171,13 +170,6 @@
         const rule = observationId === null ? null : scanReference(value(observationId))?.rule;
         if (rule) rules.add(rule);
         if (isSource && importRule(rule)) libraryReferences++;
-        const systemRef = child(decisions[i], "system_id");
-        const system = systemRef === null ? null : value(systemRef);
-        if (system && isSource && rule) {
-          const key = JSON.stringify([system, sourcePath]);
-          if (!relatedSourceRules.has(key)) relatedSourceRules.set(key, new Set());
-          relatedSourceRules.get(key).add(rule);
-        }
         if (provenance !== null && ["manifest_dev_declared", "platform_dev_required", "dev_path_dependency_unresolved", "dev_git_dependency_unresolved", "dev_archive_dependency_unresolved", "dev_lock_record_unverified", "dev_source_unresolved"].includes(value(provenance))) developmentDeclarations++;
         for (const key of ["path", "detail_path"]) {
           const id = child(source, key);
@@ -281,7 +273,9 @@
       );
       const a = document.createElement("a");
       a.href = url;
-      a.download = "migration.assessment.v1.json";
+      const versionRef = child(rootRef, "version");
+      const reportVersion = versionRef === null ? null : nodes[versionRef];
+      a.download = reportVersion?.[0] === "n" && reportVersion[1] === "2" ? "migration.assessment.v2.json" : "migration.assessment.v1.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
@@ -398,8 +392,6 @@
       const uses = new Set(facts.declarations.filter(c => c.field === "use_case").map(c => c.value));
       const jwt = uses.size === 1 && uses.has("jwt") && facts.sourceFiles.size > 0;
       const checks = [];
-      const hasRelatedRule = rule => facts.rules.has(rule) || Boolean(d.system_id &&
-        [...facts.sourceFiles].some(path => relatedSourceRules.get(JSON.stringify([d.system_id, path]))?.has(rule)));
       if (d.action.kind === "none") {
         checks.push(t("Reassess when a caller starts using this reference to choose a live cryptographic operation, or when its use enters the declared scope.", "呼び出し元がこの参照を使って実処理の暗号方式を選ぶようになったときや、利用が申告対象に入ったときに再評価する。"));
       } else if (d.action.kind === "monitor") {
@@ -412,8 +404,6 @@
           checks.push(libraryCheck);
         } else if (jwt && facts.sourceFiles.size > 1) {
           checks.push(t("Locate the signer and any JWT header validation in the listed files. Compare the signer's alg with the verifier's accepted values for the same token flow.", "下記のファイルから署名処理とヘッダー検証を探し、同じトークン経路で、署名時の alg と検証側の許可値を照合する。"));
-        } else if (jwt && ["API_PY_RSA_MODULE", "TS_PY_RSA_USAGE"].some(hasRelatedRule)) {
-          checks.push(t("Trace the configured signing key to the algorithm selection. Distinguish key generation from the signing path actually used.", "設定される署名鍵の種類から方式を選ぶ処理をたどり、鍵生成の補助処理と実際に署名する経路を区別する。"));
         } else if (jwt && names.filter(name => name !== "unknown").length > 1) {
           checks.push(t("Follow these alg references to the signing provider and compare the enabled signing algorithms with the verifier's accepted values.", "方式名の参照から署名プロバイダーの選択をたどり、有効な署名方式と検証側の許可値を照合する。"));
         } else if (jwt) {
@@ -423,10 +413,7 @@
           checks.push(libraryCheck);
         }
         if (d.missing_inputs.includes("technical.identity") || d.missing_inputs.includes("technical.parameters")) {
-          const rsa = names.some(name => /^(RSA(?:-|$)|(?:RS|PS)\d)/.test(name));
-          checks.push(rsa
-            ? t("Check the key actually configured for this operation. For RSA, record the public key size.", "この処理に設定される鍵を確認し、RSA なら公開鍵のビット数を記録する。")
-            : t("Check the effective algorithm and parameters in this environment.", "この環境で実際に使う方式とパラメーターを確認する。"));
+          checks.push(t("Check the effective algorithm and parameters in this environment.", "この環境で実際に使う方式とパラメーターを確認する。"));
         }
       }
       return checks.map((text, index) => ({
@@ -932,7 +919,7 @@
       const scanLinks = !standaloneExport && hasScanReport ? scanIds
         .map((id, index) => `<a href="${h(artifactBase)}report.html?lang=${ja() ? "ja" : "en"}#scan-match-${id}" target="_blank" rel="noopener">${t("Open scan finding", "スキャンの検出箇所を開く")}${scanIds.length > 1 ? " " + n(index + 1) : ""}</a>`)
         .join(" · ") : "";
-      let html = `<section id="target-${i + 1}"><h3>${h(algorithm(tg.technical.identifier))}</h3>${separateLocation ? "" : `<p class="path">${h(recordLocation(tg))}</p>`}${scanLinks ? `<p>${scanLinks}</p>` : ""}<p>${h(state("urgency", d.urgency))} · ${h(state("information", d.information))} · ${h(state("readiness", d.readiness))}</p>${referenceMeaning(records)}${records.length > 1 ? `<p>${t("Matching records at this location", "この箇所に対応する検出記録")}: ${n(records.length)} · ${t("These records alone do not establish the number of independent cryptographic uses.", "この記録数だけでは、独立した暗号利用の件数は判断できません。")}</p>` : ""}${section(t("Decision reasons", "判定理由"), list(d.reason_codes), 4)}${unbindable.has(tg.id) ? bindingNotice() : ""}<table><tbody>${row(t("Observation method", "検出方法"), methods)}${rules ? row(t("Scan rule ID", "スキャンのルールID"), rules) : ""}${row(t("Role", "役割"), word(tg.source_ref.role))}${tg.source_ref.dependency_provenance ? row(t("Dependency declaration", "依存関係の宣言"), tg.source_ref.dependency_provenance === "manifest_dev_declared" ? t("Declared development dependency", "開発用依存関係として宣言") : word(tg.source_ref.dependency_provenance)) : ""}${row(t("Observed purpose", "検出結果の用途"), word(tg.technical.purpose))}${row(t("Assessment system ID", "評価上のシステムID"), d.system_id || t("Unbound", "未対応付け"))}${row(t("Quantum assessment", "量子計算に対する評価"), word(tg.technical.quantum))}${row(t("Evidence assurance", "確認できている範囲"), assurances)}${row(t("Observed use state", "検出時の利用状態"), word(tg.observation.usage))}${row(t("Collection", "収集状況"), word(tg.observation.collection_outcome))}${row(t("Parameter encoding", "パラメーターの符号化"), word(tg.technical.encoding_assurance))}${(tg.technical.classical_concerns || []).map((c) => row(t("Classical concern", "従来暗号の懸念"), word(c))).join("")}${(tg.technical.components || []).map((c) => row(t("Hybrid component", "ハイブリッド構成要素"), `${word(c.role)} / ${algorithm(c.assessment.identifier)} / ${word(c.assessment.quantum)}`)).join("")}${tg.technical.combiner_assessment ? row(t("Combiner assessment", "結合処理の確認範囲"), word(tg.technical.combiner_assessment)) : ""}</tbody></table>${section(t("Evidence limitations", "根拠の制約"), list(tg.limitations.filter(code => !d.reason_codes.some(reason => word(reason) === word(code)))), 4)}${section(t("Next checks", "次に確認すること"), list(d.action.validation_steps), 4)}${section(t("Claims used", "判断に使った申告"), applied.map(entry => claimHtml(value(entry.ref), entry.index, `target-${i + 1}-`)).join(""), 4)}`;
+      let html = `<section id="target-${i + 1}"><h3>${h(algorithm(tg.technical.identifier))}</h3>${separateLocation ? "" : `<p class="path">${h(recordLocation(tg))}</p>`}${scanLinks ? `<p>${scanLinks}</p>` : ""}<p>${h(state("urgency", d.urgency))} · ${h(state("information", d.information))} · ${h(state("readiness", d.readiness))}</p>${referenceMeaning(records)}${records.length > 1 ? `<p>${t("Matching records at this location", "この箇所に対応する検出記録")}: ${n(records.length)} · ${t("These records alone do not establish the number of independent cryptographic uses.", "この記録数だけでは、独立した暗号利用の件数は判断できません。")}</p>` : ""}${section(t("Decision reasons", "判定理由"), list(d.reason_codes), 4)}${unbindable.has(tg.id) ? bindingNotice() : ""}<table><tbody>${row(t("Observation method", "検出方法"), methods)}${rules ? row(t("Scan rule ID", "スキャンのルールID"), rules) : ""}${row(t("Role", "役割"), word(tg.source_ref.role))}${tg.source_ref.dependency_provenance ? row(t("Dependency declaration", "依存関係の宣言"), tg.source_ref.dependency_provenance === "manifest_dev_declared" ? t("Declared development dependency", "開発用依存関係として宣言") : word(tg.source_ref.dependency_provenance)) : ""}${row(t("Observed purpose", "検出結果の用途"), word(tg.technical.purpose))}${row(t("Assessment system ID", "評価上のシステムID"), d.system_id || t("Unbound", "未対応付け"))}${row(t("Quantum assessment", "量子計算に対する評価"), word(tg.technical.quantum))}${row(t("Evidence assurance", "確認できている範囲"), assurances)}${row(t("Observed use state", "検出時の利用状態"), word(tg.observation.usage))}${row(t("Collection", "収集状況"), word(tg.observation.collection_outcome))}${row(t("Parameter encoding", "パラメーターの符号化"), word(tg.technical.encoding_assurance))}${(tg.technical.classical_concerns || []).map((c) => row(t("Classical concern", "従来暗号の懸念"), word(c))).join("")}${(tg.technical.standards_restrictions || []).map((c) => row(t("Standard scope note", "標準の適用範囲"), word(c))).join("")}${(tg.technical.knowledge_uncertainty || []).map((c) => row(t("Knowledge applicability unresolved", "知識の適用条件が不明"), word(c))).join("")}${(tg.technical.components || []).map((c) => row(t("Hybrid component", "ハイブリッド構成要素"), `${word(c.role)} / ${algorithm(c.assessment.identifier)} / ${word(c.assessment.quantum)}`)).join("")}${tg.technical.combiner_assessment ? row(t("Combiner assessment", "結合処理の確認範囲"), word(tg.technical.combiner_assessment)) : ""}</tbody></table>${section(t("Evidence limitations", "根拠の制約"), list(tg.limitations.filter(code => !d.reason_codes.some(reason => word(reason) === word(code)))), 4)}${section(t("Next checks", "次に確認すること"), list(d.action.validation_steps), 4)}${section(t("Claims used", "判断に使った申告"), applied.map(entry => claimHtml(value(entry.ref), entry.index, `target-${i + 1}-`)).join(""), 4)}`;
       if (d.action.candidate_ids.length)
         html +=
           `<h4>${t("Candidates: integration unverified", "検討候補（組込みは未検証）")}</h4>` +

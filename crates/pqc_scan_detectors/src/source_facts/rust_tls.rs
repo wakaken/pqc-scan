@@ -5,14 +5,11 @@ use super::{
 };
 use tree_sitter::Node;
 const ID: &str = "API_RUST_OPENSSL_TLS";
-fn recognized(path: &str) -> bool {
-    matches!(
-        path,
-        "openssl::ssl::SslConnector"
-            | "openssl::ssl::SslAcceptor"
-            | "openssl::ssl::SslContext"
-            | "openssl::ssl::SslMethod"
-    )
+fn recognized(ctx: &Context<'_, '_>, path: &str) -> bool {
+    {
+        ctx.knowledge_values(&format!("source.rust.tls_type:{path}"))
+            .is_some()
+    }
 }
 fn imports(ctx: &mut Context<'_, '_>, node: Node<'_>, prefix: &str, scope: usize, depth: usize) {
     if depth > MAX_DEPTH {
@@ -63,7 +60,7 @@ fn canonical(ctx: &Context<'_, '_>, node: Node<'_>) -> Option<String> {
     let raw = ctx.source(node);
     let absolute = raw.starts_with("::");
     let raw = raw.trim_start_matches("::");
-    if recognized(raw) && (absolute || ctx.lookup(node, "openssl").is_none()) {
+    if recognized(ctx, raw) && (absolute || ctx.lookup(node, raw.split("::").next()?).is_none()) {
         return Some(raw.to_owned());
     }
     if absolute || !matches!(node.kind(), "identifier" | "scoped_identifier") {
@@ -84,7 +81,7 @@ fn canonical(ctx: &Context<'_, '_>, node: Node<'_>) -> Option<String> {
     } else {
         format!("{path}::{suffix}")
     };
-    recognized(&path).then_some(path)
+    recognized(ctx, &path).then_some(path)
 }
 pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
     let nodes = ctx.nodes.clone();
@@ -104,10 +101,7 @@ pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
                     .split("::")
                     .next()
                     .unwrap_or("");
-                if ctx.source(arg).starts_with("::")
-                    || root != "openssl"
-                    || ctx.lookup(arg, "openssl").is_none()
-                {
+                if ctx.source(arg).starts_with("::") || ctx.lookup(arg, root).is_none() {
                     imports(ctx, arg, "", ctx.scope(node), 0);
                 }
             }
@@ -133,18 +127,9 @@ pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
             continue;
         };
         let method = ctx.source(name);
-        let selected = match path.as_str() {
-            "openssl::ssl::SslConnector" => method == "builder",
-            "openssl::ssl::SslAcceptor" => matches!(
-                method,
-                "mozilla_intermediate"
-                    | "mozilla_modern"
-                    | "mozilla_intermediate_v5"
-                    | "mozilla_modern_v5"
-            ),
-            "openssl::ssl::SslContext" => method == "builder",
-            "openssl::ssl::SslMethod" => matches!(method, "tls" | "tls_client" | "tls_server"),
-            _ => false,
+        let selected = {
+            ctx.knowledge_values(&format!("source.rust.tls_method:{path}::{method}"))
+                .is_some()
         };
         if selected {
             facts.push(

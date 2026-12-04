@@ -1,0 +1,66 @@
+import pathlib,json,hashlib,subprocess
+base='04719d48d811e305d7ff37d8ae861515271bd2ad'
+def rec(i,b,e=[]):return dict(id=i,verification='draft',reviewed_by=None,reviewed_at=None,evidence=e,valid_from=None,valid_until=None,supersedes=[],body=b)
+sources=[]
+for suffix in ['php.rs','php/values.rs']:
+ p='crates/pqc_scan_detectors/src/source_facts/'+suffix
+ sources.append(rec('src:baseline-'+suffix.replace('/','-').replace('.rs','')+'-source',dict(kind='source',authority='implementation_evidence',publisher='pqc-scan',document=p,edition=base,publication_status='baseline_implementation_not_primary_crypto_authority',uri=f'https://github.com/wakaken/pqc-scan/blob/{base}/{p}',retrieved_at='2026-12-02',sha256=hashlib.sha256(subprocess.check_output(['git','show',f'{base}:{p}'])).hexdigest(),license='MIT')))
+for i,r in enumerate(json.load(open('tasks/088/evidence/primary-sources/receipts-php-primary-intake.json'))):
+ if 'error'in r:continue
+ sources.append(rec('src:php-primary-'+str(i+1),dict(kind='source',authority='primary',publisher=r['repository'],document=r['url'].split(r['commit']+'/')[1],edition=r['commit'],publication_status='publisher_source_snapshot_not_scanned_runtime',uri=r['url'],retrieved_at='2026-12-02',sha256=r['sha256'],license='Publisher license verification pending; not admitted')))
+byname={r['body']['legacy']['identifier']:r['id'] for r in json.load(open('knowledge/curated/algorithms/initial.yml')) if r['body']['legacy']['namespace']=='named'}
+rs=[]
+def det(key,values={},algorithm=None,primary=None):
+ e=[dict(source_ref='src:baseline-php-source',locator='class_info; compat_method; sodium; known_function; inspect; wrapper_id; wrapper_label',scope='Mechanical baseline source-reference extraction. Primary API, version and exact semantics checks and independent admission pending. No successful execution, installed backend or complete construction inference.')]
+ if key.startswith(('key_type:','guard_type:')):e=[dict(source_ref='src:baseline-php-values-source',locator='openssl_type; guarded_signer_reference',scope='Mechanical source-only selector/guard transcription; no dynamic type or execution proof.')]
+ if primary:e.append(dict(source_ref=primary,locator='Usage examples; referenced API/constant/function entries',scope='Pinned publisher spelling and source intent only. API/platform/version conditions require separate capability facts. Independent admission pending.'))
+ rs.append(rec('det:php-'+str(len(rs)+1),dict(kind='detection',channel='source_api',adapter='lookup.v1',language='php',key='source.php.'+key,target_ref=byname[algorithm] if algorithm else None,values=values,rule=None),e))
+def cls(name,role,algorithm=None,label='PHP qualified library reference',rule='PHP_PQC_API',track=False,primary=None):
+ vals=dict(role=role,rule=rule,label=label)
+ if track:vals['track_reference']='true'
+ det('class:'+name,vals,algorithm,primary)
+cls('robrichards\\xmlseclibs\\xmlsecuritydsig','xml_signature',label='PHP XML signature library request',rule='PHP_CRYPTO_API')
+for n,a in [('rsa','RSA'),('ec','EC'),('dh','DH')]:cls('phpseclib3\\crypt\\'+n,'reference',a,rule='PHP_CRYPTO_API')
+for name in ['oqs_keyencapsulation','oqs_signature','oqs\\oqskem','oqs\\oqssig']:
+ cls(name,'reference',label='mir-evgenii/liboqs-php FFI wrapper reference' if name.startswith('oqs\\') else 'Muzosh oqsphp wrapper reference',rule='PHP_CRYPTO_API' if name in ['oqs_signature','oqs\\oqssig'] else 'PHP_CRYPTO_REFERENCE')
+cls('pqcrypto\\slhdsa','reference','SLH-DSA',track=True,primary='src:php-primary-1')
+cls('paragonie\\pqcrypto\\compat','compat',label='PHP ParagonIE Compat request',primary='src:php-primary-2')
+algos=[('mlkem512','ML-KEM-512'),('mlkem768','ML-KEM-768'),('mlkem1024','ML-KEM-1024'),('mldsa44','ML-DSA-44'),('mldsa65','ML-DSA-65'),('mldsa87','ML-DSA-87'),('xwing','X-Wing')]
+for prefix,primary,native in [('pqcrypto\\','src:php-primary-1',True),('paragonie\\pqcrypto\\','src:php-primary-2',False)]:
+ for short,algorithm in algos:
+  name=prefix+short;sig=algorithm.startswith('ML-DSA')
+  cls(name,'factory',algorithm,label='PHP ParagonIE key generation',primary=primary)
+  roles=('sign','verify') if sig else ('decap','encap')
+  det('static:'+name+'::generatekeypair',dict(operation='generate',first_role=roles[0],second_role=roles[1]),primary=primary)
+  types=[('signingkey','sign'),('verifyingkey' if native else 'verificationkey','verify')] if sig else [('decapsulationkey','decap'),('encapsulationkey','encap')]
+  for suffix,role in types:
+   keyname=name+'\\'+suffix
+   cls(keyname,role,algorithm,label='PHP ParagonIE key import',primary=primary)
+   det('static:'+keyname+'::frombytes',dict(operation='import'),primary=primary)
+for short,algorithm in algos:
+ sig=algorithm.startswith('ML-DSA')
+ for op in ['keygen','sign','verify'] if sig else ['keygen','encaps','decaps']:
+  vals=dict(operation=op)
+  if op=='keygen':vals.update(first_role='sign' if sig else 'decap',second_role='verify' if sig else 'encap')
+  det('compat:'+short+'_'+op,vals,algorithm,'src:php-primary-2')
+def fn(name,role,algorithm=None,pqc=False,label='PHP OpenSSL API request',primary=None,**fields):det('function:'+name,dict(role=role,rule='PHP_PQC_API' if pqc else 'PHP_CRYPTO_API',label=label,**fields),algorithm,primary)
+for prefix,algorithm in [('sodium_crypto_kem_','X-Wing'),('sodium_crypto_kem_mlkem768_','ML-KEM-768')]:
+ for suffix in ['keypair','seed_keypair','secretkey','publickey','enc','dec']:fn(prefix+suffix,'fixed',algorithm,True,'PHP Sodium API request','src:php-primary-5')
+for suffix in ['sign','sign_detached','sign_verify_detached','sign_keypair','sign_seed_keypair','sign_open','sign_publickey','sign_secretkey','sign_publickey_from_secretkey','sign_keypair_from_secretkey_and_publickey']:
+ fn('sodium_crypto_'+suffix,'fixed','Ed25519',label='PHP Sodium API request')
+for suffix in ['scalarmult','scalarmult_base','box','box_open','box_keypair','box_seed_keypair','box_keypair_from_secretkey_and_publickey','box_publickey','box_publickey_from_secretkey','box_secretkey','box_seal','box_seal_open','kx_keypair','kx_seed_keypair','kx_publickey','kx_secretkey','kx_client_session_keys','kx_server_session_keys']:
+ fn('sodium_crypto_'+suffix,'fixed','X25519',label='PHP Sodium API request')
+fn('openssl_pkey_new','key_generation',label='PHP OpenSSL key request',primary='src:php-primary-3',options_index='0',options_label='options',type_option='private_key_type')
+for name in ['openssl_public_encrypt','openssl_private_decrypt','openssl_private_encrypt','openssl_public_decrypt']:
+ fn(name,'fixed','RSA',label='PHP OpenSSL RSA operation',output_index='1',output_label='decrypted_data' if name.endswith('decrypt') else 'encrypted_data')
+fn('openssl_sign','signature',label='PHP OpenSSL signature operation',key_index='2',key_label='private_key',output_index='1',output_label='signature')
+fn('openssl_verify','signature',label='PHP OpenSSL signature operation',key_index='2',key_label='public_key')
+fn('openssl_pkey_derive','agreement',label='PHP OpenSSL key agreement',public_key_index='0',public_key_label='public_key',private_key_index='1',private_key_label='private_key')
+for name,algorithm in [('RSA','RSA'),('EC','EC'),('DH','DH')]:det('key_type:OPENSSL_KEYTYPE_'+name,algorithm=algorithm,primary='src:php-primary-4')
+for a,b in [('DH','DH'),('EC','ECDH')]:det('agreement_type:'+a,algorithm=b)
+for name,role in [('sign','sign'),('verify','verify'),('encapsulate','encapsulate'),('decapsulate','decapsulate')]:det('member:'+name,dict(role=role))
+for name in ['sign','validatereference','verify']:det('xml_method:'+name)
+for name in ['decode','encode']:det('opaque_static:firebase\\jwt\\jwt::'+name)
+for name in ['phpseclib3\\crypt\\rsa\\privatekey','phpseclib3\\crypt\\ec\\privatekey']:det('guard_type:'+name)
+for path,data in [('knowledge/curated/sources/php-source.yml',sources),('knowledge/curated/detection/php-api.yml',rs)]:pathlib.Path(path).write_text(json.dumps(data,indent=2)+'\n')
+print(dict(draft_php_bindings=len(rs),draft_sources=len(sources),status='not_admitted'))

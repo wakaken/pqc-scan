@@ -1,0 +1,156 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Finished `test` profile [unoptimized] target(s) in 4.61s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_detectors-d8ded84d2980d685)
+
+running 60 tests
+test certificate_detector::tests::unix_clock_conversion_floors_seconds_on_both_sides_of_the_epoch ... ok
+test comment_filter::tests::does_not_skip_java_comment_match_by_policy ... ok
+test certificate_detector::attributes::individual_quality::sequence_and_certificate_envelopes_reject_trailing_duplicate_and_wrong_class_fields ... ok
+test certificate_detector::attributes::individual_quality::curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts ... ok
+test comment_filter::tests::skips_js_comment_only_line ... ok
+test certificate_detector::attributes::individual_quality::non_oid_algorithm_parameters_are_reported_as_other_not_as_an_oid ... ok
+test comment_filter::tests::does_not_skip_js_inline_code_line ... ok
+test certificate_detector::attributes::individual_quality::context_specific_or_constructed_parameters_cannot_impersonate_universal_types ... ok
+test certificate_detector::attributes::individual_quality::dsa_requires_three_positive_integer_parameters_and_one_complete_public_integer ... ok
+test certificate_detector::attributes::individual_quality::rsa_algorithm_parameters_and_trailing_integers_preserve_partial_status ... ok
+test certificate_detector::attributes::individual_quality::signature_disagreement_and_nonzero_bit_padding_never_claim_complete ... ok
+test dependency_detector::bounded::individual_quality::go_metadata_accepts_only_complete_declarations_without_evaluation ... ok
+test dependency_detector::bounded::individual_quality::maven_expansion_keeps_unresolved_cycles_and_bounds_each_intermediate ... ok
+test dependency_detector::bounded::individual_quality::go_blocks_and_incomplete_grammar_never_become_complete_inventory ... ok
+test dependency_detector::ruby::cache_tests::repeated_delegation_spends_one_child_inspection_even_when_partial ... ok
+test dependency_detector::tests::cargo_lock_uses_package_block_lines_and_versions ... ok
+test dependency_detector::tests::cargo_toml_detects_manifest_dependencies_and_preserves_unknown_workspace_versions ... ok
+test dependency_detector::tests::cyclonedx_sbom_dependencies_use_sbom_metadata_and_purl_ecosystem ... ok
+test dependency_detector::bounded::individual_quality::rejected_maven_coordinate_cannot_relabel_an_earlier_valid_component ... ok
+test dependency_detector::bounded::individual_quality::maven_envelopes_duplicates_and_unresolved_coordinates_remain_incomplete ... ok
+test dependency_detector::tests::package_json_dependency_detection_reports_actual_line ... ok
+test dependency_detector::tests::requirements_txt_ignores_comments_and_option_lines ... ok
+test regex_detector::tests::detects_regex_match_with_location_and_metadata ... ok
+test dependency_detector::decode::value_limit_tests::construction_budget_stops_at_zero_below_at_and_above_without_changing_old_default ... ok
+test regex_detector::tests::masks_private_key_like_matches_in_evidence_and_snippet ... ok
+test regex_detector::tests::explicit_small_budget_limits_matches_per_rule ... ok
+test regex_detector::tests::skips_comment_only_matches_for_javascript ... ok
+test source_facts::partial_causes::tests::combined_explanations_preserve_each_cause_in_stable_order ... ok
+test source_facts::partial_causes::tests::every_finite_cause_combination_has_a_safe_nonempty_explanation ... ok
+test dependency_detector::bounded::individual_quality::malformed_fallback_records_and_metadata_edges_never_corrobate_resolution ... ok
+test dependency_detector::bounded::individual_quality::quoted_comments_continuations_and_limits_preserve_explicit_incompleteness ... ok
+test dependency_detector::bounded::individual_quality::lock_origin_and_platform_correspondence_do_not_invent_registry_resolution ... ok
+test source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector ... ok
+test source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector ... ok
+test source_kind::tests::python_from_import_is_source_even_with_a_dockerfile_name ... ok
+test source_facts::selectors_tests::quoting_and_partial_algorithm_names_do_not_forge_a_selected_argument ... ok
+test tree_sitter_detector::header::tests::conflicting_typed_candidate_bindings_are_not_merged ... ok
+test tree_sitter_detector::display_references::tests::display_and_configuration_are_distinct ... ok
+test tree_sitter_detector::positions::tests::unicode_newlines_and_exact_entry_limits_match_original_coordinates ... ok
+test tree_sitter_detector::syntax_compat::javascript::tests::computed_field_nested_calls_and_catch_keep_their_parentheses ... ok
+test tree_sitter_detector::syntax_compat::javascript::tests::depleted_compatibility_work_is_reported_as_incomplete ... ok
+test tree_sitter_detector::syntax_compat::javascript::tests::literal_regex_and_remainder_percent_bytes_are_preserved ... ok
+test dependency_detector::bounded::individual_quality::requirement_and_gemfile_boundaries_keep_constraints_and_reject_executable_values ... ok
+test tree_sitter_detector::syntax_compat::jsx_attributes::tests::only_complete_quoted_attributes_change_and_work_exhaustion_is_reported ... ok
+test tree_sitter_detector::syntax_compat::tests::go_lexical_boundaries_protect_literals_and_comments_beside_expression_new ... ok
+test tree_sitter_detector::syntax_compat::typescript_types::tests::runtime_import_bytes_remain_original_beside_recovered_type_imports ... ok
+test tree_sitter_detector::tests::keeps_standalone_token_matches ... ok
+test tree_sitter_detector::tests::rejects_signature_inside_snake_case_identifier ... ok
+test tree_sitter_detector::tests::rejects_substring_inside_identifier ... ok
+test tree_sitter_detector::test_scope::tests::exact_test_syntax_only_and_errors_and_limits_retain_source ... ok
+test certificate_detector::tests::matches_certificate_metadata_for_valid_rsa_pem ... ok
+test certificate_detector::tests::missing_assessment_clock_retains_static_facts_without_a_false_validity_verdict ... ok
+test certificate_detector::tests::recognizes_pqc_oids_without_confusing_signature_and_public_key ... ok
+test certificate_detector::tests::falls_back_to_container_match_for_unparseable_pem ... ok
+test key_detector::tests::detects_private_key_header_and_masks_evidence ... ok
+test source_facts::bindings::tests::installed_rule_copies_bind_but_modified_semantics_do_not ... ok
+test source_facts::selectors_tests::jwt_option_analysis_charges_argument_bytes_and_keeps_truncation_visible ... ok
+test key_detector::tests::ignores_text_without_private_key_markers ... ok
+test source_facts::selectors_tests::rust_tls_only_selection_does_not_consume_disabled_pqc_candidate_budget ... ok
+test tree_sitter_detector::header::tests::incomplete_candidates_do_not_claim_identity_disagreement ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/certificate_attributes.rs (target/kb-default/debug/deps/certificate_attributes-7e7295176658a065)
+
+running 21 tests
+test malformed_rsa_integers_or_extra_fields_do_not_become_measured_keys ... ok
+test ed_and_x_keys_check_oid_specific_lengths_parameters_and_bit_alignment ... ok
+test legacy_dsa_oid_requires_the_same_well_formed_public_parameters ... ok
+test ed25519_retains_encoded_size_without_inventing_rsa_or_security_bits ... ok
+test a_pem_marker_inside_der_name_does_not_change_format_selection ... ok
+test public_der_helpers_require_exact_objects_and_return_safe_errors ... ok
+test rsa_modulus_bits_handle_sign_padding_and_non_byte_aligned_integers ... ok
+test pem_bundle_retains_real_positions_and_distinct_certificates_sharing_spki ... ok
+test distinct_bundle_objects_survive_real_pipeline_normalization ... ok
+test unknown_ec_parameters_and_invalid_points_have_no_invented_curve_size ... ok
+test noncandidate_and_no_certificate_rules_are_explicitly_inapplicable ... ok
+test der_trailing_bytes_keep_parsed_facts_but_make_inspection_partial ... ok
+test rsa_signature_does_not_turn_ec_subject_into_rsa_key ... ok
+test pqc_and_unknown_spki_oids_are_not_measured_as_rsa ... ok
+test ec_sizes_come_from_named_curve_including_p521_not_point_encoding ... ok
+test damaged_or_unsupported_pem_block_preserves_neighboring_valid_certificates ... ok
+test rsa_sizes_are_modulus_bits_and_public_fingerprints_match_openssl ... ok
+test nested_asn1_remainders_are_rejected_in_helpers_and_not_complete_in_detector ... ok
+test private_pem_payload_is_not_attached_to_certificate_container_findings ... ok
+test format_selection_uses_bytes_within_all_supported_certificate_suffixes ... ok
+test malformed_and_unsupported_containers_keep_signals_but_do_not_complete ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests/certificate_policy.rs (target/kb-default/debug/deps/certificate_policy-4269bce48aa7ee91)
+
+running 13 tests
+test reused_task020_attribute_parser_is_independent_of_rule_policy_changes ... ok
+test custom_legacy_same_id_and_unknown_scope_keep_their_composite_text_behavior ... ok
+test custom_legacy_cutoff_scope_evidence_describes_both_possible_predicate_results ... ok
+test opted_in_typed_scopes_never_claim_attributes_from_an_unparsed_filename ... ok
+test invalid_time_ranges_do_not_receive_assertive_expiry_or_cutoff_findings ... ok
+test ecdsa_and_dsa_have_distinct_oid_predicates_and_quantum_classification ... ok
+test current_time_metadata_is_explicit_and_does_not_change_static_certificate_facts ... ok
+test certificate_truth_table_matches_exact_parsed_facts_and_safe_container_fallback ... ok
+test fixed_clock_observes_inclusive_validity_endpoints ... ok
+test rsa_size_requires_subject_modulus_and_pss_scope_requires_signature_oid ... ok
+test legacy_cutoff_stays_fixed_instead_of_becoming_a_current_expiry_alias ... ok
+test previously_empty_certificate_rule_strata_have_positive_and_negative_fact_controls ... ok
+test frozen_detector_registry_reuse_retains_its_explicit_assessment_instant ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/pkcs12_certificates.rs (target/kb-default/debug/deps/pkcs12_certificates-afd765dfa7516784)
+
+running 12 tests
+test malformed_attributes_do_not_turn_a_certificate_container_complete ... ok
+test truncated_bag_oid_prefix_cannot_panic_or_become_complete ... ok
+test wrong_inner_tags_cannot_smuggle_public_certificates ... ok
+test recovered_certificate_offsets_reference_original_public_der ... ok
+test reviewed_public_example_is_fully_inspected_within_supported_scope ... ok
+test mixed_encrypted_and_key_bags_keep_public_certificates_without_payload_leaks ... ok
+test binary_certificate_observations_do_not_invent_text_positions ... ok
+test extracts_public_certificates_and_retains_one_legacy_container_signal ... ok
+test inspection_limits_remain_truncated_when_retained_certificate_attributes_are_partial ... ok
+test mac_presence_never_claims_verification_and_bad_mac_retains_certificates ... ok
+test encrypted_only_is_unsupported_and_malformed_input_is_partial ... ok
+test bounded_nested_contents_are_supported_but_deep_or_oversized_inputs_are_incomplete ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_knowledge-0907aeed0d75d815)
+
+running 15 tests
+test tests::hash_manifest_traversal_and_remote_schema_references_are_rejected ... ok
+test tests::missing_false_and_matching_conditions_do_not_collapse ... ok
+test tests::data_cannot_request_an_unimplemented_source_analysis_handler ... ok
+test tests::an_identifier_does_not_resolve_a_future_or_expired_algorithm ... ok
+test tests::filesystem_snapshot_is_immutable_and_refuses_linked_files ... ok
+test tests::library_capability_is_scoped_by_version_provider_and_missing_facts ... ok
+test tests::source_normalization_cannot_emit_an_identity_different_from_its_target ... ok
+test tests::overlapping_verified_contradictions_are_rejected ... ok
+test tests::draft_records_never_authorize_verified_results ... ok
+test tests::actual_bundled_bytes_validate_without_admitting_candidates ... ok
+test tests::historical_identity_and_fact_types_are_checked_without_a_hidden_clock ... ok
+test tests::dated_identifier_replacements_are_deterministic_and_overlaps_are_rejected ... ok
+test tests::one_snapshot_resolves_added_data_and_retains_legacy_projection ... ok
+test tests::rejects_duplicates_broken_references_cycles_and_unavailable_adapters ... ok
+test tests::rejects_unsafe_yaml_duplicate_keys_and_digest_tampering ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+

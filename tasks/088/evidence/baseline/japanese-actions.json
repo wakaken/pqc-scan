@@ -1,0 +1,729 @@
+[
+  {
+    "action_id": "crypto.review-reference",
+    "priority": "計画して対応",
+    "rationale": "参照だけでは署名の実行、JWT発行、既存のPQC・複合構成の有無を判断できません。",
+    "references": [
+      "https://www.nist.gov/itl/post-quantum-cryptography"
+    ],
+    "steps": [
+      "鍵生成・署名・検証・暗号化・鍵共有の用途を調べ、テストや例と稼働中の処理を区別してください。",
+      "既存のPQCやハイブリッド構成と、プロバイダー・通信相手の対応を確認して変更を選んでください。"
+    ],
+    "title": "暗号方式の参照と実際の用途を確認する"
+  },
+  {
+    "action_id": "cryptoapi.abstraction-layer",
+    "priority": "早めに対応",
+    "rationale": "方式に依存する呼出しを分離すると、古典暗号からPQCへ段階的に移行しやすくなります。",
+    "references": [
+      "https://www.nist.gov/itl/post-quantum-cryptography"
+    ],
+    "steps": [
+      "署名・検証・鍵共有を共通の処理にまとめてください。",
+      "設定で古典・ハイブリッド・PQCの各実装を選べる構成を検討してください。",
+      "実装の変更を結合テストで確認してください。"
+    ],
+    "title": "暗号方式を切り替えられる共通処理を設ける"
+  },
+  {
+    "action_id": "dependency.track-pqc-readiness",
+    "priority": "計画して対応",
+    "rationale": "PQCへの移行方法は、利用しているライブラリのバージョンや設定にも左右されます。",
+    "references": [
+      "https://cyclonedx.org/",
+      "https://spdx.dev/"
+    ],
+    "steps": [
+      "dependency-sbom.jsonで現在のバージョンを確認し、更新候補を決めてください。",
+      "リリース情報でPQC機能とAPIの変更を確認してください。",
+      "本番導入の前にPQC・ハイブリッド方式の結合テストを行ってください。"
+    ],
+    "title": "依存ライブラリのPQC対応を確認する"
+  },
+  {
+    "action_id": "dotnet.verify-pqc-environment",
+    "priority": "計画して対応",
+    "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+    "references": [
+      "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries",
+      "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/libraries",
+      "https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography",
+      "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0"
+    ],
+    "steps": [
+      "実際のランタイム・OS・プロバイダー・バックエンドは未確認です。対象フレームワーク、global.jsonのSDK指定、NuGet宣言は別々の情報であり、導入済み環境を示しません。",
+      ".NET 10のMLKem・MLDsa・SlhDsaは、パラメーター・OS・バックエンドと配備先のIsSupported／IsAlgorithmSupportedを確認してください。LinuxではOpenSSL 3.5以降が必要な機能があります。Windows・Linux・macOSの対応を同一視しないでください。",
+      ".NET 11のCompositeMLKemとHpkeは正確なAPIと実験的な診断を確認してください。HPKEだけではPQCのKEMとは分かりません。Bouncy Castleのパッケージとバージョンも別途確認してください。",
+      "ASP.NET／KestrelのTLSはOS・TLSバックエンドと通信相手に依存します。暗号APIの存在だけではPQC TLSは有効になりません。Data ProtectionのAESを一律にKEMへ置き換える案にはなりません。"
+    ],
+    "title": ".NETの対象・パッケージ・OSの対応を確認する"
+  },
+  {
+    "action_id": "envoy.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "鍵共有と証明書の署名は別です。プロバイダーと通信相手の対応を確認してください。",
+    "references": [
+      "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/security/ssl.html",
+      "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+    ],
+    "steps": [
+      "TLSの最低・最高バージョンを見直し、設定に静的RSA鍵交換があれば移行を検討してください。ECDHE_RSAのRSA認証とは区別してください。",
+      "cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。",
+      "下流・上流の両方でPQC証明書署名の互換性を試し、段階的な展開と切戻しを準備してください。"
+    ],
+    "title": "EnvoyのPQC証明書署名の互換性を確認する"
+  },
+  {
+    "action_id": "go.hybrid-kem",
+    "priority": "早めに対応",
+    "rationale": "通信の鍵共有とJWTなどの署名では、必要な暗号方式が異なります。",
+    "references": [
+      "https://pkg.go.dev/crypto/mlkem"
+    ],
+    "steps": [
+      "Go 1.24以降のcrypto/mlkemとハイブリッドTLSの既定設定を確認してください。",
+      "Go 1.27以降のcrypto/mldsaとML-DSA証明書・TLS署名の対応も確認してください。",
+      "新旧方式を併用して検証し、接続相手との互換性を保ってください。"
+    ],
+    "title": "Goの鍵共有と署名を分けて移行する"
+  },
+  {
+    "action_id": "haproxy.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+    "references": [
+      "https://www.haproxy.com/documentation/haproxy-configuration-tutorials/security/ssl-tls/"
+    ],
+    "steps": [
+      "元の参考資料と対象の製品・バージョンを確認してください。",
+      "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+      "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+    ],
+    "title": "接続経路全体でPQC証明書の署名を検証できるか確認する"
+  },
+  {
+    "action_id": "incident.private-key-rotation",
+    "priority": "至急",
+    "rationale": "ヘッダーだけでは漏えいの発生を断定できません。鍵本体の存在と利用状況を確認してください。",
+    "references": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    ],
+    "steps": [
+      "ヘッダーの参照、テスト用の鍵、運用中の鍵を区別してください。",
+      "運用中の鍵が露出していれば失効・再発行し、影響する認証情報やセッションを更新してください。",
+      "鍵を専用の保管先へ移し、リポジトリへの再混入を防いでください。"
+    ],
+    "title": "秘密鍵の参照を確認し、露出した運用中の鍵を更新する"
+  },
+  {
+    "action_id": "istio.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+    "references": [
+      "https://istio.io/latest/docs/reference/config/networking/destination-rule/",
+      "https://istio.io/latest/docs/reference/config/networking/gateway/"
+    ],
+    "steps": [
+      "元の参考資料と対象の製品・バージョンを確認してください。",
+      "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+      "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+    ],
+    "title": "接続経路全体でPQC証明書の署名を検証できるか確認する"
+  },
+  {
+    "action_id": "java.bouncycastle-pqc",
+    "code_examples": [
+      {
+        "after": "// BC Java 1.85 example: verify the resolved release/provider supports this name.\nSecurity.addProvider(new BouncyCastleProvider());\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\n// mlDsaPrivateKey must not be the previous RSA key.\nSignature sig = Signature.getInstance(\"ML-DSA-65\", \"BC\");\nsig.initSign(mlDsaPrivateKey);",
+        "before": "Security.addProvider(new BouncyCastleProvider());\nSignature sig = Signature.getInstance(\"SHA256withRSA\", \"BC\");",
+        "language": "java"
+      }
+    ],
+    "priority": "早めに対応",
+    "rationale": "標準APIを使えない環境では、ライブラリによる対応が移行候補になります。",
+    "references": [
+      "https://www.bouncycastle.org/java.html",
+      "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/"
+    ],
+    "steps": [
+      "解決済みのBouncyCastleのバージョンと配備先JDKの対応を確認してください。例はBC Java 1.85のBCプロバイダーを使います。BCPQCとは区別してください。",
+      "用途に合うパラメーターセットを選び、新しいML-DSA鍵ペアなど、方式に対応した鍵を生成してください。RSA鍵を流用せず、公開鍵と符号化形式を検証側へ配備してください。",
+      "プロバイダーの優先順位とFIPSなどの運用要件への影響を記録してください。"
+    ],
+    "title": "BouncyCastleによるPQC対応を検討する"
+  },
+  {
+    "action_id": "java.jca-ml-dsa-ml-kem",
+    "code_examples": [
+      {
+        "after": "// JDK 24+: provision a new ML-DSA key pair for the selected parameter set.\n// mlDsaPrivateKey is its private key, never the previous RSA key.\n// Provision the matching public key and encoding to verifiers before rollout.\nSignature sig = Signature.getInstance(\"ML-DSA\");\nsig.initSign(mlDsaPrivateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();\n// Keep legacy verification only under the explicit migration policy.",
+        "before": "Signature sig = Signature.getInstance(\"SHA256withRSA\");\nsig.initSign(privateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();",
+        "language": "java"
+      }
+    ],
+    "priority": "早めに対応",
+    "rationale": "対応するJDKでは、JCAの標準方式名でML-DSA・ML-KEMを指定できます。",
+    "references": [
+      "https://openjdk.org/jeps/496",
+      "https://openjdk.org/jeps/497"
+    ],
+    "steps": [
+      "パラメーターセットを選び、新しいML-DSA鍵ペアを生成してください。RSAの鍵を流用しないでください。",
+      "署名側を切り替える前に、対応する公開鍵とJOSE・PKIの符号化形式をすべての検証側へ配備してください。",
+      "ML-KEMは鍵共有に使う方式です。TLSなどの対応は別に確認してください。",
+      "旧方式の検証を残す条件と廃止時期は、移行方針として明示してください。"
+    ],
+    "title": "Java標準のPQC APIへの移行を検討する"
+  },
+  {
+    "action_id": "java.runtime-upgrade-for-pqc",
+    "priority": "計画して対応",
+    "rationale": "バージョンが不明な場合は、配備先のJavaを確認してください。宣言されたバージョンだけでは実環境のAPI対応は確定しません。",
+    "references": [
+      "https://openjdk.org/jeps/496",
+      "https://openjdk.org/jeps/497"
+    ],
+    "steps": [
+      "標準のML-KEM・ML-DSA APIが必要な場合は、JDK 24以降の対応を確認してください。",
+      "本番への適用前にCIで互換性を試してください。"
+    ],
+    "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する"
+  },
+  {
+    "action_id": "java.runtime-upgrade-for-pqc",
+    "priority": "計画して対応",
+    "rationale": "バージョンが不明な場合は、配備先のJavaを確認してください。宣言されたバージョンだけでは実環境のAPI対応は確定しません。",
+    "references": [
+      "https://openjdk.org/jeps/496",
+      "https://openjdk.org/jeps/497"
+    ],
+    "steps": [
+      "標準のML-KEM・ML-DSA APIが必要な場合は、JDK 24以降の対応を確認してください。",
+      "本番への適用前にCIで互換性を試してください。"
+    ],
+    "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する"
+  },
+  {
+    "action_id": "jwt.remove-rsa-algorithms",
+    "priority": "早めに対応",
+    "rationale": "RSA・ECDSAなどの署名には、量子計算による将来のリスクがあります。署名側だけを変えると認証に失敗するため、検証側と合わせて計画してください。",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc7519"
+    ],
+    "steps": [
+      "許可するalgを明示し、弱い方式や意図しない既定値を受け付けない設定にしてください。",
+      "移行中はトークンの有効期間を短くすることを検討してください。",
+      "JOSEの方式名・鍵形式とライブラリの対応を確認し、署名側より先に検証側を更新してください。"
+    ],
+    "title": "JWTの署名方式と検証側の移行手順を決める"
+  },
+  {
+    "action_id": "k8s.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+    "references": [
+      "https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/",
+      "https://go.dev/doc/go1.26"
+    ],
+    "steps": [
+      "元の参考資料と対象の製品・バージョンを確認してください。",
+      "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+      "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+    ],
+    "title": "接続経路全体でPQC証明書の署名を検証できるか確認する"
+  },
+  {
+    "action_id": "native.verify-pqc-environment",
+    "priority": "計画して対応",
+    "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+    "references": [
+      "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/",
+      "https://openquantumsafe.org/",
+      "https://github.com/open-quantum-safe/oqs-provider",
+      "https://github.com/open-quantum-safe/liboqs-cpp"
+    ],
+    "steps": [
+      "配備先のネイティブライブラリ・ビルド設定・プロバイダー・通信相手は未確認です。vcpkg・Conanの宣言やbaseline、CMakeの参照は、導入済みライブラリや復元したビルド依存関係ではありません。",
+      "OpenSSL 3.5は既定プロバイダーにML-KEM・ML-DSA・SLH-DSAを備えます。すべてのPQC利用にoqsproviderが必要なわけではありません。正確なビルド・有効な方式・プロバイダーとプロパティを確認してください。",
+      "liboqs・liboqs-cpp・oqsproviderは、それぞれの互換バージョン・有効／無効な方式・ビルドフラグ・保守状況を確認してください。OQSの統合はプロトタイプであり、ラッパーやincludeだけでは本番への適性を判断できません。",
+      "TLSグループやプロバイダーのロードは設定の要求です。通信相手、合意したグループ、認証署名とプロトコルを別々に確認してください。適切なAESを一律に公開鍵KEMへ置き換える案にはなりません。"
+    ],
+    "title": "C/C++のライブラリ・プロバイダー・ビルド設定を確認する"
+  },
+  {
+    "action_id": "nginx.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+    "references": [
+      "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+      "https://openssl-library.org/post/2025-04-08-openssl-3.5-final/"
+    ],
+    "steps": [
+      "元の参考資料と対象の製品・バージョンを確認してください。",
+      "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+      "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+    ],
+    "title": "接続経路全体でPQC証明書の署名を検証できるか確認する"
+  },
+  {
+    "action_id": "node.webcrypto.pqc",
+    "code_examples": [
+      {
+        "after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "language": "javascript"
+      }
+    ],
+    "priority": "早めに対応",
+    "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+    "references": [
+      "https://nodejs.org/api/webcrypto.html"
+    ],
+    "steps": [
+      "cryptoではML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降です。WebCryptoのML-DSA・ML-KEMは24.7以降を確認してください。",
+      "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+    ],
+    "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する"
+  },
+  {
+    "action_id": "node.webcrypto.pqc",
+    "code_examples": [
+      {
+        "after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "language": "javascript"
+      }
+    ],
+    "priority": "計画して対応",
+    "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+    "references": [
+      "https://nodejs.org/api/webcrypto.html"
+    ],
+    "steps": [
+      "cryptoではML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降です。WebCryptoのML-DSA・ML-KEMは24.7以降を確認してください。",
+      "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+    ],
+    "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する"
+  },
+  {
+    "action_id": "node.webcrypto.pqc",
+    "code_examples": [
+      {
+        "after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "language": "typescript"
+      }
+    ],
+    "priority": "早めに対応",
+    "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+    "references": [
+      "https://nodejs.org/api/webcrypto.html"
+    ],
+    "steps": [
+      "cryptoではML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降です。WebCryptoのML-DSA・ML-KEMは24.7以降を確認してください。",
+      "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+    ],
+    "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する"
+  },
+  {
+    "action_id": "node.webcrypto.pqc",
+    "code_examples": [
+      {
+        "after": "// Replace RS256 token-signing path with a PQC-capable signing service\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\nconst token = await signWithPqc(payload);",
+        "before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
+        "language": "typescript"
+      }
+    ],
+    "priority": "計画して対応",
+    "rationale": "Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。",
+    "references": [
+      "https://nodejs.org/api/webcrypto.html"
+    ],
+    "steps": [
+      "cryptoではML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降です。WebCryptoのML-DSA・ML-KEMは24.7以降を確認してください。",
+      "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。"
+    ],
+    "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する"
+  },
+  {
+    "action_id": "oqs.dotnet-community-wrapper",
+    "priority": "計画して対応",
+    "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+    "references": [
+      "https://github.com/openforge-sh/liboqs-dotnet"
+    ],
+    "steps": [
+      "OpenForge liboqs-dotnetは独立したコミュニティ版です。正確なモジュール別NuGet・ネイティブパッケージ、バージョンとアーキテクチャを確認してください。開発終了したOQS公式版とは別です。",
+      "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+    ],
+    "title": "OpenForge版.NET OQSラッパーの出所と保守を確認する"
+  },
+  {
+    "action_id": "oqs.dotnet-obsolete-official",
+    "priority": "計画して対応",
+    "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+    "references": [
+      "https://github.com/open-quantum-safe/liboqs-dotnet"
+    ],
+    "steps": [
+      "open-quantum-safe/liboqs-dotnetのdotnetOQSは開発終了しています。似たNuGet名から公式版と推測せず、保守されている候補の開発元とネイティブ依存を個別に確認してください。",
+      "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+    ],
+    "title": "開発終了した公式.NET OQSラッパーの移行先を確認する"
+  },
+  {
+    "action_id": "oqs.php-ffi-wrapper",
+    "priority": "計画して対応",
+    "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+    "references": [
+      "https://github.com/mir-evgenii/liboqs-php"
+    ],
+    "steps": [
+      "mir-evgenii/liboqs-phpは独立したComposer／FFIラッパーです。FFI設定と別途導入するliboqsを確認してください。",
+      "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+    ],
+    "title": "FFI版PHP OQSラッパーの出所と保守を確認する"
+  },
+  {
+    "action_id": "oqs.php-native-wrapper",
+    "priority": "計画して対応",
+    "rationale": "似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。",
+    "references": [
+      "https://github.com/Muzosh/liboqs-php"
+    ],
+    "steps": [
+      "Muzosh/liboqs-phpはoqsphp拡張機能とOQS_*クラスを提供します。mir-evgeniiのComposer／FFIラッパーとは別です。",
+      "実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。"
+    ],
+    "title": "ネイティブ版PHP OQSラッパーの出所と保守を確認する"
+  },
+  {
+    "action_id": "php.verify-pqc-environment",
+    "priority": "計画して対応",
+    "rationale": "参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。",
+    "references": [
+      "https://www.php.net/manual/en/migration86.new-functions.php",
+      "https://github.com/paragonie/ext-pqcrypto",
+      "https://github.com/paragonie/pqcrypto_compat",
+      "https://www.php.net/manual/en/ref.openssl.php"
+    ],
+    "steps": [
+      "配備先のPHP・拡張機能・ネイティブライブラリのバージョンは未確認です。Composerのconfig.platformは依存解決用のエミュレート設定です。",
+      "PHP 8.6のSodium KEM APIはlibsodium 1.0.22以降が必要です。X-Wing、単独のML-KEM-768、TLSのハイブリッドグループを区別し、ロード済み拡張機能と操作を確認してください。",
+      "ext-pqcryptoとparagonie/pqcrypto_compatは別々に調べ、対応方式・バージョン・保守と監査の状況を確認してください。Composerパッケージはネイティブ拡張機能とは別です。",
+      "PHP OpenSSLはリンク先・プロバイダーと公開APIを確認してください。OpenSSLのPQC機能だけではPHPのKEMやTLS対応を判断できません。フレームワークのAES暗号化を一律にKEMへ置き換える案にはなりません。"
+    ],
+    "title": "PHPの拡張機能とネイティブライブラリを確認する"
+  },
+  {
+    "action_id": "pki.hybrid-certificate-roadmap",
+    "priority": "早めに対応",
+    "rationale": "FIPS 204/205は署名方式の規格であり、共通のハイブリッド証明書形式を定めていません。",
+    "references": [
+      "https://csrc.nist.gov/pubs/fips/204/final",
+      "https://csrc.nist.gov/pubs/fips/205/final"
+    ],
+    "steps": [
+      "CBOMで証明書の署名方式と鍵情報を確認してください。",
+      "具体的な構成と符号化形式を選び、プロバイダー、認証局、クライアント、信頼ストアの対応を確認してから発行を計画してください。",
+      "対応が確認できた構成だけを本番以外で試してください。形式や利用環境が非対応なら未検証のままとし、別の対応済みの移行方法を検討してください。",
+      "ルート・中間・サーバー証明書の再発行手順を決めてください。"
+    ],
+    "title": "証明書の発行と信頼設定の更新を計画する"
+  },
+  {
+    "action_id": "plan.hybrid-migration",
+    "priority": "早めに対応",
+    "rationale": "検出した方式には、量子計算による将来のリスクがあります。接続相手との互換性を確かめながら移行を進めてください。",
+    "references": [
+      "https://www.nist.gov/itl/post-quantum-cryptography",
+      "https://csrc.nist.gov/pubs/fips/203/final",
+      "https://csrc.nist.gov/pubs/fips/204/final"
+    ],
+    "steps": [
+      "利用箇所と担当チームを洗い出してください。",
+      "既存のPQC・複合構成を確認し、移行が必要なら新旧方式の併用を試してください。",
+      "旧方式を廃止する条件と時期を決めてください。"
+    ],
+    "title": "既存方式とPQCを併用し、段階的に移行する"
+  },
+  {
+    "action_id": "python.signing-gateway",
+    "priority": "計画して対応",
+    "rationale": "署名処理をまとめると、ライブラリや方式を変更するときの影響を限定できます。",
+    "references": [
+      "https://cryptography.io/en/50.0.2/changelog/"
+    ],
+    "steps": [
+      "JWT署名の呼出しを共通の処理にまとめてください。",
+      "cryptography 48以降とOpenSSL 3.5以降のML-KEM・ML-DSA対応を確認してください。47のAPIにはAWS-LC・BoringSSLの条件があります。非対応環境でのエラーも処理してください。"
+    ],
+    "title": "Pythonの署名処理を切り替えられる構成にする"
+  },
+  {
+    "action_id": "ruby.crypto-service-boundary",
+    "priority": "計画して対応",
+    "rationale": "RubyのPQC機能は、OpenSSLのプロバイダーや外部の署名サービスにも依存します。",
+    "references": [
+      "https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html"
+    ],
+    "steps": [
+      "OpenSSL・JWTの呼出しを共通の処理にまとめてください。",
+      "PQC対応の署名処理をプロバイダーや外部サービス経由で導入できるか確認してください。",
+      "openssl gemとリンク先のバージョンを確認してください。gem 4ではgroups=、sigalgs=、通信で選ばれた方式の確認APIが追加されています。"
+    ],
+    "title": "Rubyの署名処理と暗号ライブラリの条件を整理する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://cryptography.io/en/50.0.2/changelog/"
+    ],
+    "steps": [
+      "cryptography 47で追加されたAPIと、48で追加されたOpenSSL 3.5以降への対応を確認してください。実際の暗号処理を担うライブラリにも依存します。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://docs.oracle.com/en/java/javase/27/security/java-secure-socket-extension-jsse-reference-guide.html"
+    ],
+    "steps": [
+      "JDK 24以降のML-KEM・ML-DSA対応を確認してください。プロバイダーや通信規約の対応は別に確認が必要です。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+    ],
+    "steps": [
+      "クレートのバージョン、features、暗号プロバイダーを確認してください。PQCライブラリの参照だけではTLSでの利用を判断できません。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://go.dev/doc/go1.27"
+    ],
+    "steps": [
+      "crypto/mlkemはGo 1.24以降、crypto/mldsaはGo 1.27以降が対象です。参照だけでなく、実際の利用箇所も確認してください。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://nodejs.org/api/webcrypto.html"
+    ],
+    "steps": [
+      "ML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降の対応を確認してください。検出だけでは実行成功を判断できません。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "runtime.verify-pqc-capabilities",
+    "priority": "計画して対応",
+    "rationale": "コードに方式名があるだけでは、その環境で動くか、接続相手が対応しているかは分かりません。",
+    "references": [
+      "https://ruby.github.io/openssl/History_md.html"
+    ],
+    "steps": [
+      "Ruby本体のバージョンだけでなく、openssl gemとリンク先ライブラリ・プロバイダーが対象方式に対応しているか確認してください。",
+      "実際に配備しているバージョン、プロバイダー、機能設定を確認してください。",
+      "本番設定を変える前に、接続相手との互換性を試してください。"
+    ],
+    "title": "実行環境と通信相手のPQC対応を確認する"
+  },
+  {
+    "action_id": "rust.oqs-integration",
+    "priority": "早めに対応",
+    "rationale": "署名・鍵共有の呼出しを共通の型で扱うと、方式を段階的に変更しやすくなります。",
+    "references": [
+      "https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html"
+    ],
+    "steps": [
+      "RSAを直接呼ぶ箇所を署名用のトレイトにまとめてください。",
+      "Cargoのfeaturesと結合テストを使い、PQC実装を段階的に追加してください。",
+      "TLSはrustlsのバージョンとプロバイダーを確認してください。0.23.22でaws-lc-rsのX25519MLKEM768に対応し、0.23.27で優先設定が既定になりました。ringや独自のグループ設定は別に確認してください。"
+    ],
+    "title": "Rustの暗号実装を切り替えられる構成にする"
+  },
+  {
+    "action_id": "tls.envoy-hardening",
+    "priority": "早めに対応",
+    "rationale": "最低・最高バージョンと暗号スイートを設定で管理できます。",
+    "references": [
+      "https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/tls.proto"
+    ],
+    "steps": [
+      "tls_minimum_protocol_versionはTLSv1_3を優先し、TLSv1_2は互換性が必要な場合に限って検討してください。",
+      "cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。静的RSA鍵交換と、ECDHE_RSAのRSA認証を区別してください。",
+      "RSA認証を外す前に、証明書の署名方式と通信相手の互換性を別に確認してください。"
+    ],
+    "title": "EnvoyのTLS設定を見直す"
+  },
+  {
+    "action_id": "tls.httpd-hardening",
+    "priority": "早めに対応",
+    "rationale": "プロトコルと暗号スイートの変更は、接続元との互換性を確認して進めてください。",
+    "references": [
+      "https://httpd.apache.org/docs/trunk/mod/mod_ssl.html"
+    ],
+    "steps": [
+      "接続元がすべて対応していればSSLProtocol -all +TLSv1.3を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。",
+      "SSLCipherSuiteを見直し、RSA鍵交換を使う方式を確認してください。"
+    ],
+    "title": "Apache httpdのTLS設定を見直す"
+  },
+  {
+    "action_id": "tls.istio-hardening",
+    "priority": "早めに対応",
+    "rationale": "DestinationRuleとGatewayの設定を揃えて、接続への影響を確認してください。",
+    "references": [
+      "https://istio.io/latest/docs/reference/config/networking/destination-rule/"
+    ],
+    "steps": [
+      "サービス間通信とゲートウェイではTLS 1.3を優先し、TLS 1.2は互換性が必要な場合に限って残してください。",
+      "設定されているRSA依存の暗号スイートを確認してください。"
+    ],
+    "title": "IstioのTLS設定を移行計画に合わせる"
+  },
+  {
+    "action_id": "tls.k8s-ingress-hardening",
+    "priority": "早めに対応",
+    "rationale": "Ingressなどの入口では、複数サービスに共通のTLS設定が使われます。",
+    "references": [
+      "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+    ],
+    "steps": [
+      "IngressコントローラーではTLS 1.3を優先し、TLS 1.2は互換性が必要な接続に限って残してください。",
+      "古い方式の再混入を設定検査で防いでください。"
+    ],
+    "title": "Kubernetesの入口のTLS設定を更新する"
+  },
+  {
+    "action_id": "tls.nginx-hardening",
+    "priority": "早めに対応",
+    "rationale": "プロトコルと暗号スイートを明示し、移行前後の動作を確認してください。",
+    "references": [
+      "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    ],
+    "steps": [
+      "接続元がすべて対応していればssl_protocols TLSv1.3; を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。",
+      "RSA鍵交換を使う暗号スイートを確認し、前方秘匿性を持つ方式へ見直してください。"
+    ],
+    "title": "nginxのTLS設定を見直す"
+  },
+  {
+    "action_id": "tls.remove-rsa-kex",
+    "priority": "早めに対応",
+    "rationale": "RSA鍵交換や古いTLS設定は移行時の確認対象です。この一般的な確認項目だけで、RSAの利用が確定するわけではありません。",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8446"
+    ],
+    "steps": [
+      "TLS 1.3を優先し、全接続先が対応していれば1.3だけを許可してください。TLS 1.0・1.1は無効にしてください。",
+      "TLS 1.2は互換性が必要な場合に限り、安全な設定で残してください。理由を記録し、鍵共有方式のPQC対応も別に確認してください。",
+      "クライアントと負荷分散装置を含め、互換性を継続して確認してください。"
+    ],
+    "title": "TLS 1.3を優先し、鍵共有方式を確認する"
+  },
+  {
+    "action_id": "tls.review-pqc-override",
+    "priority": "早めに対応",
+    "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+    "references": [
+      "https://go.dev/doc/godebug",
+      "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+    ],
+    "steps": [
+      "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+      "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+      "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+    ],
+    "title": "PQCの上書き設定を確認する"
+  },
+  {
+    "action_id": "tls.review-pqc-override",
+    "priority": "早めに対応",
+    "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+    "references": [
+      "https://go.dev/doc/godebug",
+      "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+    ],
+    "steps": [
+      "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+      "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+      "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+    ],
+    "title": "PQCの上書き設定を確認する"
+  },
+  {
+    "action_id": "tls.review-pqc-override",
+    "priority": "早めに対応",
+    "rationale": "検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。",
+    "references": [
+      "https://go.dev/doc/godebug",
+      "https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1"
+    ],
+    "steps": [
+      "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+      "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
+      "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
+    ],
+    "title": "PQCの上書き設定を確認する"
+  },
+  {
+    "action_id": "tls.review-reference",
+    "priority": "計画して対応",
+    "rationale": "方式名や表の参照だけでは、有効な設定や接続結果を判断できません。ECDHE_RSA・DHE_RSAはRSA認証であり、RSA鍵交換ではありません。",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc8422.html#section-2.2"
+    ],
+    "steps": [
+      "定数・コメント・テスト・有効な設定を区別してください。",
+      "鍵共有・認証・TLSバージョンを別々に調べ、既存のハイブリッド対応と通信相手の互換性を確認してください。"
+    ],
+    "title": "TLSの参照と実際の設定を確認する"
+  },
+  {
+    "action_id": "traefik.pqc-signature-readiness-note",
+    "priority": "advisory",
+    "rationale": "ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。",
+    "references": [
+      "https://doc.traefik.io/traefik/https/tls/",
+      "https://doc.traefik.io/traefik/routing/routers/#tls"
+    ],
+    "steps": [
+      "元の参考資料と対象の製品・バージョンを確認してください。",
+      "入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。",
+      "本番で必須にする前に、段階的な試験と切戻し手順を用意してください。"
+    ],
+    "title": "接続経路全体でPQC証明書の署名を検証できるか確認する"
+  }
+]

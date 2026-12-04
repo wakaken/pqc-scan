@@ -51,7 +51,7 @@ pub fn is_certificate_file(path: &Path) -> bool {
 
     matches!(
         ext.to_ascii_lowercase().as_str(),
-        "pem" | "crt" | "cer" | "der" | "p12" | "pfx"
+        "pem" | "crt" | "cer" | "der"
     )
 }
 
@@ -87,7 +87,7 @@ mod tests {
     #[test]
     fn detects_certificate_extensions_case_insensitively() {
         assert!(is_certificate_file(Path::new("certs/server.PEM")));
-        assert!(is_certificate_file(Path::new("certs/bundle.p12")));
+        assert!(!is_certificate_file(Path::new("certs/bundle.p12")));
         assert!(!is_certificate_file(Path::new("certs/server.txt")));
     }
 

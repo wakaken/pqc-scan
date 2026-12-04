@@ -159,7 +159,7 @@ fn compiled_predicate_respects_whole_purl_boundaries_and_keeps_public_rule_field
     assert_eq!(value["id"], RULE);
     assert_eq!(value["kind"], "dependency");
     assert_eq!(value["scope"], "dependency");
-    assert_eq!(value["risk"], "quantum-vulnerable");
+    assert_eq!(value["risk"], "quantum-uncertain");
     assert_eq!(value["severity"], "medium");
     assert_eq!(value["confidence"], 0.5);
 }

@@ -10,6 +10,7 @@ default = []
 probe-transport = ["dep:socket2"]
 
 [dependencies]
+pqc_scan_knowledge = { path = "../pqc_scan_knowledge" }
 anyhow.workspace = true
 thiserror.workspace = true
 serde.workspace = true
@@ -29,4 +30,5 @@ libc = "0.2"
 pqc_scan_rules = { path = "../pqc_scan_rules" }
 
 [dev-dependencies]
+pqc_scan_knowledge = { path = "../pqc_scan_knowledge", features = ["test-support"] }
 serde_yaml.workspace = true

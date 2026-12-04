@@ -1,0 +1,152 @@
+[
+  {
+    "id": "cap:ruby-openssl4-configure-groups",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; groups=",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "rb_define_method(cSSLContext, groups=); ecdh_curves= alias",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "configure_groups",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.groups_setter_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  },
+  {
+    "id": "cap:ruby-openssl4-configure-signature-algorithms",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; sigalgs=",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "HAVE_SSL_CTX_SET1_SIGALGS_LIST; rb_define_method(cSSLContext, sigalgs=)",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "configure_signature_algorithms",
+      "algorithm_ref": "family:ml-dsa",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.sigalgs_setter_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  },
+  {
+    "id": "cap:ruby-openssl4-inspect-negotiated-group",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-ruby-openssl4-history",
+        "locator": "Version4.0.0; Notable changes; group",
+        "scope": "Method spelling/history only. groups= renames ecdh_curves=; the old alias remains. Ruby version alone does not establish the gem or PQC support."
+      },
+      {
+        "source_ref": "src:library-history-ruby-openssl4-ssl",
+        "locator": "HAVE_SSL_GET0_GROUP_NAME; rb_define_method(cSSLSocket, group)",
+        "scope": "The operation-specific wrapper method must be available independently of backend algorithm availability. Conditional method compilation is not inferred from the gem version. Inspection requires an actual completed connection."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:ruby-openssl",
+      "operation": "inspect_negotiated_group",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "4.0.0",
+          "max_exclusive": "4.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "wrapper.group_getter_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "linked_backend_version_checked",
+        "protocol_binding_verified"
+      ]
+    }
+  }
+]

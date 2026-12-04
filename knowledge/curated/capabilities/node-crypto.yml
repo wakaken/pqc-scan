@@ -1,0 +1,938 @@
+[
+  {
+    "id": "cap:node-keygen-ml-dsa-44",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-ml-dsa-65",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-ml-dsa-87",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-ml-kem-1024",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-ml-kem-512",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-512",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-ml-kem-768",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-128f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-128s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-192f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-192s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-256f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-sha2-256s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-128f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-128s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-192f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-192s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-256f",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  },
+  {
+    "id": "cap:node-keygen-slh-dsa-shake-256s",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented key-generation API history and explicitly listed standard parameter sets. Conditions describe native build; no installed/runtime/JOSE/TLS support inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.8.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "valid_generation_options",
+        "matching_parameter_set",
+        "native_algorithm_available"
+      ]
+    }
+  }
+]

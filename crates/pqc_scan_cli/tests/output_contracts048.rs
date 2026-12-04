@@ -129,7 +129,7 @@ fn real_exports_preserve_facts_and_validate_offline_with_negative_controls() {
                 "--diagnostics",
                 "--cyclonedx-17",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--repository-scope",
                 "quality/048",
                 "--lang",
@@ -154,10 +154,10 @@ fn real_exports_preserve_facts_and_validate_offline_with_negative_controls() {
                 json!(2),
             ),
             (
-                "scan.assessment.v1.json",
-                "schemas/assessment-v1.schema.json",
+                "scan.assessment.v2.json",
+                "schemas/assessment-v2.schema.json",
                 "/schema_version",
-                json!(2),
+                json!(1),
             ),
             (
                 "report.sarif",
@@ -263,12 +263,9 @@ fn real_exports_preserve_facts_and_validate_offline_with_negative_controls() {
         assert_eq!(keys[0]["attributes"]["key_bits"], 2048);
         assert!(!assets.iter().any(|a| a["kind"] == "private_key"));
         let observations = rows(&native["observations"]);
-        let marker = observations
+        assert!(observations
             .iter()
-            .find(|o| o["method"] == "private_key_marker")
-            .unwrap();
-        assert_eq!(marker["usage"], "unknown");
-        assert_eq!(marker["assurance"], "lexical");
+            .all(|o| o["method"] != "private_key_marker"));
         for (provenance, declared, resolved) in [
             ("manifest_declared", json!("^0.10"), Value::Null),
             ("lock_resolved", Value::Null, json!("0.10.75")),

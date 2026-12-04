@@ -1,0 +1,38 @@
+{
+  "verification_promotion": false,
+  "records": [
+    "claim:rsa-parameter-rule",
+    "claim:rsa-pss-parameter-rule",
+    "claim:ec-parameter-rule",
+    "claim:ecdh-parameter-rule",
+    "claim:ecdsa-parameter-rule",
+    "claim:aes-128-parameter-rule",
+    "claim:aes-192-parameter-rule",
+    "claim:aes-256-parameter-rule",
+    "claim:es256-parameter-rule",
+    "claim:ml-dsa-44-parameter-rule",
+    "claim:ml-dsa-65-parameter-rule",
+    "claim:ml-dsa-87-parameter-rule",
+    "claim:ml-kem-1024-parameter-rule",
+    "claim:ml-kem-512-parameter-rule",
+    "claim:ml-kem-768-parameter-rule",
+    "claim:slh-dsa-sha2-128f-parameter-rule",
+    "claim:slh-dsa-sha2-128s-parameter-rule",
+    "claim:slh-dsa-sha2-192f-parameter-rule",
+    "claim:slh-dsa-sha2-192s-parameter-rule",
+    "claim:slh-dsa-sha2-256f-parameter-rule",
+    "claim:slh-dsa-sha2-256s-parameter-rule",
+    "claim:slh-dsa-shake-128f-parameter-rule",
+    "claim:slh-dsa-shake-128s-parameter-rule",
+    "claim:slh-dsa-shake-192f-parameter-rule",
+    "claim:slh-dsa-shake-192s-parameter-rule",
+    "claim:slh-dsa-shake-256f-parameter-rule",
+    "claim:slh-dsa-shake-256s-parameter-rule"
+  ],
+  "notes": [
+    "Interpretation limits and local thresholds are candidates, not a formal SP800-131A conformance engine.",
+    "DSA/DH are not promoted to complete parameters from an L/key_bits value alone. Baseline migration technical logic did so, but no captured q/group evidence currently supports complete domain-parameter claims.",
+    "Curve and ES256 consistency is not curve-point or key validity.",
+    "PQC pure/prehash identities are separate; absent parameters do not validate public/private material."
+  ]
+}

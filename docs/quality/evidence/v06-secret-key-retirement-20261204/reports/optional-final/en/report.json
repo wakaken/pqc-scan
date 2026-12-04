@@ -1,0 +1,625 @@
+{
+  "generated_at": "2026-12-04T03:09:17.972165Z",
+  "findings": [
+    {
+      "finding_id": "finding-v1-46cff5e9777654acee015e480ea9929a4ccbe12914da20520772a91350a4f3ad",
+      "rule_id": "JWT_RS256",
+      "category": "JWT",
+      "risk": "quantum-vulnerable",
+      "severity": "critical",
+      "confidence": 0.6,
+      "description": "RS256 algorithm name referenced; active signing and effective policy are not established.",
+      "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+      "location": {
+        "file": "mixed.txt",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "regex_match",
+        "match": "RS256",
+        "snippet_preview": "RS256 [masked-sensitive-value] [masked-sensitive-value]",
+        "metadata": {
+          "detector": "regex_detector",
+          "scope": "code"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        },
+        {
+          "action_id": "jwt.remove-rsa-algorithms",
+          "title": "Review whether the JOSE reference is used for signing, verification, tests or documentation",
+          "priority": "near-term",
+          "rationale": "JWT signatures using classical public-key algorithms become long-term high risk under quantum adversaries.",
+          "steps": [
+            "Restrict accepted alg values and explicitly deny weak/legacy defaults.",
+            "Introduce short-lived tokens during the migration phase.",
+            "Prepare verifier rollout before signer rollout to avoid compatibility outages.",
+            "Confirm JOSE algorithm identifiers, key encoding, JWT library support and all verifiers before changing token signatures; primitive support alone is insufficient."
+          ],
+          "references": [
+            "https://www.rfc-editor.org/rfc/rfc7519"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "RS256",
+            "highlighted": true
+          },
+          {
+            "line": 2,
+            "text": "[masked-sensitive-value]",
+            "highlighted": false
+          },
+          {
+            "line": 3,
+            "text": "[masked-sensitive-value]",
+            "highlighted": false
+          }
+        ]
+      }
+    },
+    {
+      "finding_id": "finding-v1-83a2afb1d046ff9c13d425258564c8eeedcfdcf0a5436521976e897d07318162",
+      "rule_id": "CERT_RSA_2048",
+      "category": "PKI",
+      "risk": "quantum-vulnerable",
+      "severity": "critical",
+      "confidence": 0.78,
+      "description": "Certificate subject public key is 2048-bit RSA.",
+      "migration_hint": "Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure.",
+      "location": {
+        "file": "public.der",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "certificate",
+        "match": "RSA 2048-bit",
+        "snippet_preview": "sig=sha256WithRSAEncryption, key_bits=2048, expires=ASN1Time { time: 2036-11-06 7:55:51.0 +00:00:00, generalized: false }",
+        "metadata": {
+          "byte_offset": "0",
+          "certificate_der_bytes": "784",
+          "certificate_sha256": "ca58745a1bda90cc3368a37ae4a97d9022c57f8b82da22ca41b4416e08586772",
+          "detector": "certificate_detector",
+          "expires_at": "ASN1Time { time: 2036-11-06 7:55:51.0 +00:00:00, generalized: false }",
+          "key_bits": "2048",
+          "key_size_kind": "rsa_modulus",
+          "not_after_unix": "2109570951",
+          "not_before_unix": "1794210951",
+          "object_index": "1",
+          "parameters_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "parameters_kind": "null",
+          "public_key_algorithm": "RSA",
+          "public_key_encoded_bytes": "270",
+          "public_key_oid": "1.2.840.113549.1.1.1",
+          "signature_algorithm": "sha256WithRSAEncryption",
+          "signature_oid": "1.2.840.113549.1.1.11",
+          "spki_der_bytes": "294",
+          "spki_sha256": "ab7b1c49ba16e2a4576844df0178691afd86d12d36c011e72371e5ac39608ff2"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        },
+        {
+          "action_id": "pki.hybrid-certificate-roadmap",
+          "title": "Plan certificate algorithm and trust-store migration",
+          "priority": "near-term",
+          "rationale": "PKI updates require coordinated CA, chain, and relying-party compatibility planning. FIPS 204/205 standardize signature primitives, not a universal hybrid certificate format.",
+          "steps": [
+            "Inventory certificate signature algorithms and key sizes from CBOM/report output.",
+            "Identify the exact certificate construction and encoding, then verify provider, CA, client and trust-store support before planning issuance.",
+            "Pilot only a supported construction in non-production trust stores; if format or ecosystem support is unavailable, keep issuance unverified and evaluate another supported migration path.",
+            "Define reissuance plan for quantum-vulnerable roots/intermediates/end-entity certs."
+          ],
+          "references": [
+            "https://csrc.nist.gov/pubs/fips/204/final",
+            "https://csrc.nist.gov/pubs/fips/205/final"
+          ]
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-v1-d00f8c127db5cc1b2519b8de05d5e66b90db83d4cacdc5ebceefe57fd78e908d",
+      "rule_id": "CERT_RSA_SIGNATURE",
+      "category": "PKI",
+      "risk": "quantum-vulnerable",
+      "severity": "critical",
+      "confidence": 0.72,
+      "description": "Certificate signed with an RSA-based algorithm detected.",
+      "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.",
+      "location": {
+        "file": "public.der",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "certificate",
+        "match": "sha256WithRSAEncryption",
+        "snippet_preview": "sig=sha256WithRSAEncryption, key_bits=2048, expires=ASN1Time { time: 2036-11-06 7:55:51.0 +00:00:00, generalized: false }",
+        "metadata": {
+          "byte_offset": "0",
+          "certificate_der_bytes": "784",
+          "certificate_sha256": "ca58745a1bda90cc3368a37ae4a97d9022c57f8b82da22ca41b4416e08586772",
+          "detector": "certificate_detector",
+          "expires_at": "ASN1Time { time: 2036-11-06 7:55:51.0 +00:00:00, generalized: false }",
+          "key_bits": "2048",
+          "key_size_kind": "rsa_modulus",
+          "not_after_unix": "2109570951",
+          "not_before_unix": "1794210951",
+          "object_index": "1",
+          "parameters_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "parameters_kind": "null",
+          "public_key_algorithm": "RSA",
+          "public_key_encoded_bytes": "270",
+          "public_key_oid": "1.2.840.113549.1.1.1",
+          "signature_algorithm": "sha256WithRSAEncryption",
+          "signature_oid": "1.2.840.113549.1.1.11",
+          "spki_der_bytes": "294",
+          "spki_sha256": "ab7b1c49ba16e2a4576844df0178691afd86d12d36c011e72371e5ac39608ff2"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        },
+        {
+          "action_id": "pki.hybrid-certificate-roadmap",
+          "title": "Plan certificate algorithm and trust-store migration",
+          "priority": "near-term",
+          "rationale": "PKI updates require coordinated CA, chain, and relying-party compatibility planning. FIPS 204/205 standardize signature primitives, not a universal hybrid certificate format.",
+          "steps": [
+            "Inventory certificate signature algorithms and key sizes from CBOM/report output.",
+            "Identify the exact certificate construction and encoding, then verify provider, CA, client and trust-store support before planning issuance.",
+            "Pilot only a supported construction in non-production trust stores; if format or ecosystem support is unavailable, keep issuance unverified and evaluate another supported migration path.",
+            "Define reissuance plan for quantum-vulnerable roots/intermediates/end-entity certs."
+          ],
+          "references": [
+            "https://csrc.nist.gov/pubs/fips/204/final",
+            "https://csrc.nist.gov/pubs/fips/205/final"
+          ]
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-v1-dcb583f5590a9907a90b2954a7e27b29521642df4e89388ce53ef62d2dd6b4a7",
+      "rule_id": "SSH_RSA_ALGO",
+      "category": "SSH",
+      "risk": "quantum-vulnerable",
+      "severity": "high",
+      "confidence": 0.7,
+      "description": "ssh-rsa algorithm usage detected.",
+      "migration_hint": "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm.",
+      "location": {
+        "file": "id_rsa.pub",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "regex_match",
+        "match": "ssh-rsa",
+        "snippet_preview": "ssh-rsa SYNTHETIC_PUBLIC_REFERENCE",
+        "metadata": {
+          "detector": "regex_detector",
+          "scope": "code"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "ssh-rsa SYNTHETIC_PUBLIC_REFERENCE",
+            "highlighted": true
+          }
+        ]
+      }
+    },
+    {
+      "finding_id": "finding-v1-2c11a56fe344ff2bbedf4128a2f1085b6672b954a8730482ebca6696653f5148",
+      "rule_id": "API_JOSE_RSA_ALG",
+      "category": "CryptoAPI",
+      "risk": "quantum-vulnerable",
+      "severity": "high",
+      "confidence": 0.63,
+      "description": "An RSA-family JOSE algorithm identifier reference was found.",
+      "migration_hint": "Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility.",
+      "location": {
+        "file": "mixed.txt",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "regex_match",
+        "match": "RS256",
+        "snippet_preview": "RS256 [masked-sensitive-value] [masked-sensitive-value]",
+        "metadata": {
+          "detector": "regex_detector",
+          "scope": "code"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        },
+        {
+          "action_id": "cryptoapi.abstraction-layer",
+          "title": "Introduce crypto abstraction boundary for algorithm agility",
+          "priority": "near-term",
+          "rationale": "Direct algorithm calls create high migration cost. A boundary layer enables staged classical-to-PQC transitions.",
+          "steps": [
+            "Wrap signing, verification, keygen, and key exchange behind stable interfaces.",
+            "Add policy controls to select classical, hybrid, or PQC paths at runtime."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "RS256",
+            "highlighted": true
+          },
+          {
+            "line": 2,
+            "text": "[masked-sensitive-value]",
+            "highlighted": false
+          },
+          {
+            "line": 3,
+            "text": "[masked-sensitive-value]",
+            "highlighted": false
+          }
+        ]
+      }
+    },
+    {
+      "finding_id": "finding-v1-3d88a8e0ca48cba51affddb5f32a06782407b76f2d8abb8350152898062f9f48",
+      "rule_id": "TS_PY_RSA_USAGE",
+      "category": "CryptoAPI",
+      "risk": "quantum-vulnerable",
+      "severity": "medium",
+      "confidence": 0.58,
+      "description": "RSA-related usage detected from Python AST.",
+      "migration_hint": "Inventory Python RSA API usage as PQC migration targets.",
+      "location": {
+        "file": "api.py",
+        "line": 2,
+        "column": 7
+      },
+      "evidence": {
+        "type": "tree_sitter_match",
+        "match": "rsa.gene***te_key",
+        "snippet_preview": "from cryptography.hazmat.primitives.asymmetric import rsa key = rsa.generate_private_key(public_exponent=65537, key_size=2048)",
+        "metadata": {
+          "detector": "tree_sitter_detector",
+          "language": "python",
+          "node_kind": "resolved_call",
+          "resolution_method": "static_import_binding",
+          "scope": "python"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        },
+        {
+          "action_id": "cryptoapi.abstraction-layer",
+          "title": "Introduce crypto abstraction boundary for algorithm agility",
+          "priority": "near-term",
+          "rationale": "Direct algorithm calls create high migration cost. A boundary layer enables staged classical-to-PQC transitions.",
+          "steps": [
+            "Wrap signing, verification, keygen, and key exchange behind stable interfaces.",
+            "Add policy controls to select classical, hybrid, or PQC paths at runtime."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography"
+          ]
+        },
+        {
+          "action_id": "runtime.verify-pqc-capabilities",
+          "title": "Verify deployed runtime and protocol PQC capabilities",
+          "priority": "planned",
+          "rationale": "Source declarations and primitive availability do not establish deployment or peer support.",
+          "steps": [
+            "cryptography 48.0.0 adds OpenSSL 3.5.0+ support for ML-KEM/ML-DSA; 47.0.0 introduced APIs requiring AWS-LC/BoringSSL. Confirm resolved version and backend.",
+            "Check resolved versions, provider/features and interoperability before changing production policy."
+          ],
+          "references": [
+            "https://cryptography.io/en/48.0.0/changelog/",
+            "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mlkem/",
+            "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "from cryptography.hazmat.primitives.asymmetric import rsa",
+            "highlighted": false
+          },
+          {
+            "line": 2,
+            "text": "key = rsa.generate_private_key(public_exponent=65537, key_size=2048)",
+            "highlighted": true
+          }
+        ]
+      }
+    },
+    {
+      "finding_id": "finding-v1-5f2ac8bd7bbd72b127132616cee2ca3e0ad4e019f28aa0ad7fd373af533f88c8",
+      "rule_id": "SSH_AUTHORIZED_KEYS_RSA",
+      "category": "SSH",
+      "risk": "quantum-vulnerable",
+      "severity": "medium",
+      "confidence": 0.57,
+      "description": "A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified.",
+      "migration_hint": "Identify the file and use, then validate the public key and access requirements before planning rotation.",
+      "location": {
+        "file": "id_rsa.pub",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "regex_match",
+        "match": "ssh-rsa",
+        "snippet_preview": "ssh-rsa SYNTHETIC_PUBLIC_REFERENCE",
+        "metadata": {
+          "detector": "regex_detector",
+          "scope": "code"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "ssh-rsa SYNTHETIC_PUBLIC_REFERENCE",
+            "highlighted": true
+          }
+        ]
+      }
+    },
+    {
+      "finding_id": "finding-v1-c2f31da331ab5cd416b418f04d75ece358db21c102275bbb01370e8a60cb67c6",
+      "rule_id": "SSH_CONFIG_HOSTKEY_RSA",
+      "category": "SSH",
+      "risk": "quantum-vulnerable",
+      "severity": "medium",
+      "confidence": 0.58,
+      "description": "SSH HostKey text references a path containing ssh_host_rsa_key; the actual key type is unverified.",
+      "migration_hint": "Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation.",
+      "location": {
+        "file": "sshd_config",
+        "line": 1,
+        "column": 1
+      },
+      "evidence": {
+        "type": "regex_match",
+        "match": "HostKey ***sa_key",
+        "snippet_preview": "HostKey /etc/ssh/ssh_host_rsa_key",
+        "metadata": {
+          "detector": "regex_detector",
+          "scope": "code"
+        }
+      },
+      "recommended_actions": [
+        {
+          "action_id": "plan.hybrid-migration",
+          "title": "Adopt a phased hybrid PQC migration plan",
+          "priority": "near-term",
+          "rationale": "Classical public-key primitives face cryptographically relevant quantum attacks. Plan staged migration and verify protocol and peer compatibility before selecting a hybrid deployment.",
+          "steps": [
+            "Inventory all call sites using this algorithm and owner teams.",
+            "Check for an existing classical + PQC composition; if migration is needed, evaluate compatible staged or hybrid modes before hard cut-over.",
+            "Define retirement dates for legacy classical algorithms."
+          ],
+          "references": [
+            "https://csrc.nist.gov/projects/post-quantum-cryptography",
+            "https://csrc.nist.gov/pubs/fips/203/final",
+            "https://csrc.nist.gov/pubs/fips/204/final"
+          ]
+        }
+      ],
+      "source_snippet": {
+        "lines": [
+          {
+            "line": 1,
+            "text": "HostKey /etc/ssh/ssh_host_rsa_key",
+            "highlighted": true
+          }
+        ]
+      }
+    }
+  ],
+  "cbom": [
+    {
+      "component": "mixed.txt",
+      "algorithm": "RS256",
+      "usage_type": "JWT",
+      "location": "mixed.txt:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures."
+    },
+    {
+      "component": "public.der",
+      "algorithm": "RSA 2048-bit",
+      "usage_type": "PKI",
+      "location": "public.der:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure."
+    },
+    {
+      "component": "public.der",
+      "algorithm": "sha256WithRSAEncryption",
+      "usage_type": "PKI",
+      "location": "public.der:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures."
+    },
+    {
+      "component": "id_rsa.pub",
+      "algorithm": "ssh-rsa",
+      "usage_type": "SSH",
+      "location": "id_rsa.pub:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm."
+    },
+    {
+      "component": "mixed.txt",
+      "algorithm": "RS256",
+      "usage_type": "CryptoAPI",
+      "location": "mixed.txt:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility."
+    },
+    {
+      "component": "api.py",
+      "algorithm": "rsa.gene***te_key",
+      "usage_type": "CryptoAPI",
+      "location": "api.py:2",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Inventory Python RSA API usage as PQC migration targets."
+    },
+    {
+      "component": "id_rsa.pub",
+      "algorithm": "ssh-rsa",
+      "usage_type": "SSH",
+      "location": "id_rsa.pub:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Identify the file and use, then validate the public key and access requirements before planning rotation."
+    },
+    {
+      "component": "sshd_config",
+      "algorithm": "HostKey ***sa_key",
+      "usage_type": "SSH",
+      "location": "sshd_config:1",
+      "quantum_risk": "quantum-vulnerable",
+      "migration_hint": "Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation."
+    }
+  ],
+  "dependency_sbom": [],
+  "summary": {
+    "total_findings": 8,
+    "by_severity": {
+      "critical": 3,
+      "high": 2,
+      "medium": 3
+    },
+    "by_risk": {
+      "quantum-vulnerable": 8
+    },
+    "scanned_files": 5,
+    "skipped_files": 8
+  }
+}

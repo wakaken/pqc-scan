@@ -1,0 +1,147 @@
+{
+  "knowledge": {
+    "data_version": "0.6.0",
+    "sha256": "KB_SHA256",
+    "reference_date": "2026-12-02",
+    "catalog_id": "cryptographic-knowledge",
+    "catalog_version": "2.0.0"
+  },
+  "schema_version": 2,
+  "catalog_version": "2.0.0",
+  "profile": {
+    "id": "migration-review-v2",
+    "version": "2.0.0",
+    "scope": "local_advisory_candidate_review_not_compliance_or_deployment",
+    "source_editions": [
+      "KB_SOURCE_EDITIONS"
+    ],
+    "effective_dates": null,
+    "deadline_policy": "no_universal_deadlines"
+  },
+  "inventory": {
+    "file": "scan.inventory.v1.json",
+    "run_id": "RUN"
+  },
+  "context": {
+    "input": {
+      "version": 1,
+      "applicability": "applicable",
+      "use_case": "unknown",
+      "support": {
+        "runtime": null,
+        "provider": null,
+        "peer": null,
+        "protocol": null,
+        "parameters": null,
+        "jose": null,
+        "verifiers": null,
+        "pki": null
+      },
+      "long_lived_confidentiality": null,
+      "hash_collision_required": null
+    },
+    "provenance": "local_profile_default_unknown_context"
+  },
+  "assessments": [
+    {
+      "id": "ASSESSMENT-0",
+      "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+      "asset_kind": "algorithm",
+      "algorithm": {
+        "identifier": "ML-DSA-65",
+        "construction": "post_quantum",
+        "standardization": "nist_final",
+        "quantum": "designed_resistant",
+        "purpose": "signature",
+        "parameters_known": true,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "src:baseline-assessment",
+          "src:fips204-2024",
+          "src:reference-r9881",
+          "src:reference-s204-errata"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "OBSERVATION-0",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    },
+    {
+      "id": "ASSESSMENT-1",
+      "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+      "asset_kind": "usage",
+      "algorithm": {
+        "identifier": "unknown",
+        "construction": "unknown",
+        "standardization": "unknown",
+        "quantum": "unknown",
+        "purpose": "unknown",
+        "parameters_known": false,
+        "classical_concerns": [],
+        "attack_models": [],
+        "components": [],
+        "combiner_assessment": null,
+        "source_ids": [
+          "LOCAL026"
+        ]
+      },
+      "certainty": "uncalibrated_static_evidence",
+      "observations": [
+        {
+          "id": "OBSERVATION-0",
+          "method": "lexical_match",
+          "assurance": "lexical",
+          "usage": "referenced"
+        }
+      ],
+      "limitations": [
+        "references_do_not_prove_active_use",
+        "not_a_full_classical_security_review",
+        "trust_signatures_and_implementation_not_verified"
+      ]
+    }
+  ],
+  "asset_policies": [
+    {
+      "asset_id": "asset-v1-8cb69b5f50fff51d31f5452e5c131ff2d2a917ecaafa71afb531d5e72c9d34dc",
+      "decision": "indeterminate",
+      "reasons": [
+        "use_case_unknown_or_purpose_mismatch"
+      ],
+      "priority": "review",
+      "candidates": []
+    },
+    {
+      "asset_id": "asset-v1-f675ec772ac6510207c78b14eeb504ebc9e5419c77fa5e1022e4d75976437598",
+      "decision": "not_applicable",
+      "reasons": [
+        "not_a_primitive_policy_target"
+      ],
+      "priority": "review",
+      "candidates": []
+    }
+  ],
+  "evaluation": {
+    "decision": "indeterminate",
+    "reasons": [
+      "inventory_not_exhaustive",
+      "no_complete_positive_policy_evidence"
+    ]
+  },
+  "inspection_status": "complete_within_scope",
+  "inventory_completeness": "not_exhaustive"
+}

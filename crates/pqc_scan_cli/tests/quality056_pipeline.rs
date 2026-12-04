@@ -57,7 +57,7 @@ fn source_and_dependency_facts_never_become_execution_or_deployment_proof() {
                 "json",
                 "--inventory-json",
                 "--policy-profile",
-                "migration-review-v1",
+                "migration-review-v2",
                 "--threads",
                 "2",
                 "--rules-dir",
@@ -74,7 +74,7 @@ fn source_and_dependency_facts_never_become_execution_or_deployment_proof() {
             String::from_utf8_lossy(&result.stderr)
         );
         let native = read(&out.join("scan.inventory.v1.json"));
-        let assessment = read(&out.join("scan.assessment.v1.json"));
+        let assessment = read(&out.join("scan.assessment.v2.json"));
         let mut declared = vec![];
         let mut resolved = vec![];
         let mut dependency_ids = std::collections::BTreeSet::new();

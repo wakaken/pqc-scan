@@ -1,0 +1,64 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 4.21s
+     Running tests/assessment_policy.rs (target/kb-default/debug/deps/assessment_policy-74e529882a6d9cca)
+
+running 9 tests
+test context_is_strict_bounded_and_does_not_echo_sensitive_values ... ok
+test aggregate_truth_table_never_treats_incomplete_empty_or_mixed_unknown_as_clean ... ok
+test hybrid_never_inherits_resistance_and_symmetric_hash_models_are_parameter_specific ... FAILED
+test rsa_pss_is_signature_only_even_when_operator_declares_establishment ... FAILED
+test opaque_or_unexpected_pqc_parameters_never_become_known_encodings ... ok
+test formal_pqc_oids_preserve_parameter_set_and_purpose ... ok
+test quantum_and_classical_axes_coexist_and_unknown_facts_are_not_guessed ... FAILED
+test policy_tables_require_applicability_purpose_and_declared_support ... FAILED
+test inventory_policy_retains_certificate_components_and_never_transfers_purpose_or_unknown_assurance ... FAILED
+
+failures:
+
+---- hybrid_never_inherits_resistance_and_symmetric_hash_models_are_parameter_specific stdout ----
+
+thread 'hybrid_never_inherits_resistance_and_symmetric_hash_models_are_parameter_specific' (46688933) panicked at crates/pqc_scan_core/tests/assessment_policy.rs:30:5:
+assertion `left == right` failed
+  left: "unknown"
+ right: "hybrid"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rsa_pss_is_signature_only_even_when_operator_declares_establishment stdout ----
+
+thread 'rsa_pss_is_signature_only_even_when_operator_declares_establishment' (46688938) panicked at crates/pqc_scan_core/tests/assessment_policy.rs:318:9:
+assertion `left == right` failed
+  left: Unknown
+ right: Signature
+
+---- quantum_and_classical_axes_coexist_and_unknown_facts_are_not_guessed stdout ----
+
+thread 'quantum_and_classical_axes_coexist_and_unknown_facts_are_not_guessed' (46688937) panicked at crates/pqc_scan_core/tests/assessment_policy.rs:24:5:
+assertion `left == right` failed
+  left: "unknown"
+ right: "draft"
+
+---- policy_tables_require_applicability_purpose_and_declared_support stdout ----
+
+thread 'policy_tables_require_applicability_purpose_and_declared_support' (46688936) panicked at crates/pqc_scan_core/tests/assessment_policy.rs:88:14:
+index out of bounds: the len is 0 but the index is 0
+
+---- inventory_policy_retains_certificate_components_and_never_transfers_purpose_or_unknown_assurance stdout ----
+
+thread 'inventory_policy_retains_certificate_components_and_never_transfers_purpose_or_unknown_assurance' (46688934) panicked at crates/pqc_scan_core/tests/assessment_policy.rs:249:5:
+assertion `left == right` failed
+  left: String("unknown")
+ right: "vulnerable"
+
+
+failures:
+    hybrid_never_inherits_resistance_and_symmetric_hash_models_are_parameter_specific
+    inventory_policy_retains_certificate_components_and_never_transfers_purpose_or_unknown_assurance
+    policy_tables_require_applicability_purpose_and_declared_support
+    quantum_and_classical_axes_coexist_and_unknown_facts_are_not_guessed
+    rsa_pss_is_signature_only_even_when_operator_declares_establishment
+
+test result: FAILED. 4 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test assessment_policy`

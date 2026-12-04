@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "reviewer": "/root/v06_applicability_b",
+  "model": "codex:gpt-6.1-sol@high",
+  "timestampUtc": "2026-12-04T06:05:33.456760Z",
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "afba639b0f631ae4a683471f1ec4a3fd3148c1528de77fb3fb57bb2a71b2ee2e",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "9bd34580497d8babfa3f541af627d01bbf9d98709d181443164df46e56cfe4fe",
+    "docs/user/COVERAGE.ja.md": "f570fd1ac877bbd6727d742fa29607c7a373482896127377122ad6cf3cbf82cd",
+    "docs/architecture/STATIC-ANALYSIS.md": "41494499aaa7ffa21638588adce3170873755e2d1e28e8b1986de72ca80a4ab5",
+    "crates/pqc_scan_core/src/file_selection.rs": "b3be724d50dfd49371faee1d5519d4ffbaa550be2a592ce735e0846099ccbe66",
+    "crates/pqc_scan_core/src/walker.rs": "62d4599ebd802623ab9e4f444bfcf10697050544f0e66922450b5a13d24d9377",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "a988d2588d5ca675efd0ef15ab93fd0b511e8fe68d69eefbe57f32f83f63eafc"
+  },
+  "sourceBased": true,
+  "postObservation": true,
+  "historicalMeasurementsSeen": false,
+  "otherApplicabilityReviewSeen": false,
+  "remainingUnitsReviewed": true,
+  "exposureDisclosure": [
+    "Read only the new release protocol/bindings, original expanded-v2 corpus/truth/provenance/annotation labels and specimens, current contracts and relevant scanner/rule source. No previous applicability record or other current author output was opened.",
+    "Original annotation files disclose their own prior historical-result exposure. I saw those disclosures and original truth labels/adjudications; I did not open historical scanner measurement outputs or numeric score summaries. This applicability review is post-observation and is not blind truth.",
+    "Read 197 bounded original payloads; six PKCS#12/PFX paths were assessed without reading their payloads. Public certificate inspection used only openssl x509 with public metadata filtered from its output; no specimen was executed/imported/built, no dependencies installed and no container decrypted.",
+    "The assigned same-family model authorship does not establish independent gold, population accuracy, performance or release approval."
+  ],
+  "unresolved": [],
+  "dispositions": [
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/marker.txt: the nominated PRIVATE_KEY_RSA_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/negative.txt: the nominated PRIVATE_KEY_RSA_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/broken.txt: the nominated PRIVATE_KEY_RSA_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/marker.txt: the nominated PRIVATE_KEY_PKCS8_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/negative.txt: the nominated PRIVATE_KEY_PKCS8_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/broken.txt: the nominated PRIVATE_KEY_PKCS8_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/marker.txt: the nominated PRIVATE_KEY_OPENSSH_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/negative.txt: the nominated PRIVATE_KEY_OPENSSH_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/broken.txt: the nominated PRIVATE_KEY_OPENSSH_HEADER complete private-key BEGIN-header property is retired in v0.6 (COVERAGE.md Public certificates and keys; STATIC-ANALYSIS.md Public certificates and key references). The input is a synthetic marker/control, not a supported source API/public-key-reference question. Positive and negative marker labels alike are preserved historically."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_ECDSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_RSA_3072 property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_ECDSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_RSA_3072 property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_RSA_3072 property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: the documented v0.6 pre-read policy and is_secret_key_path exclude .p12 keystores. The nominated CERT_ECDSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_P12_CONTAINER property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_RSA_3072 property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_RSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: the documented v0.6 pre-read policy and is_secret_key_path exclude .pfx keystores. The nominated CERT_ECDSA_SIGNATURE property cannot be inspected through this input boundary, including public-certificate and legacy filename questions; export a separate public certificate instead. Original labels and conversion provenance remain unchanged."
+    }
+  ],
+  "counts": {
+    "filesReviewed": 203,
+    "unitsReviewed": 246,
+    "retiredHeaderUnits": 9,
+    "preReadKeystoreUnits": 20,
+    "newUnsupportedUnits": 29,
+    "remainingOriginalUnits": 217,
+    "pathExcludedFiles": 6
+  },
+  "auditBindings": {
+    "file-audit.json": "565a4cbb0fab5295894eb153dac7aedeb0b627feeadfb49a3a6d68ac21597d94",
+    "unit-audit.json": "9cca68b50f3ec3e862d454c4d29f5a6f34bf5073fd09375304bef4bdc91211e9",
+    "input-bindings.json": "ca37ec7c662a9dc5d1e4c675a5883f5247bf70fe8c2be7a94e03b54211f86b14"
+  },
+  "sourceRevision": "d72fc3e11492fb71309a3eb3d15868f3344a01c8",
+  "scope": "Source-based applicability only; original positive/negative/ambiguous/unsupported truth, ordering, splits, history and bytes remain unchanged."
+}

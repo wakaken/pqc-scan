@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Arc,
@@ -162,6 +162,7 @@ where
                         return FileOutcome {
                             detections: Vec::new(),
                             observations: Vec::new(),
+                            knowledge_record_ids: Default::default(),
                             diagnostics: vec![ScanDiagnostic::new(
                                 DiagnosticCode::ReadFailed,
                                 Some(relative),
@@ -198,6 +199,7 @@ where
 
     let mut detections = Vec::new();
     let mut observations = Vec::new();
+    let mut knowledge_record_ids = BTreeSet::new();
     let mut privacy_by_file = HashMap::new();
     for outcome in outcomes {
         if let Some((path, privacy)) = outcome.privacy {
@@ -216,20 +218,32 @@ where
             D::NotApplicable => coverage.not_applicable_files += 1,
             D::Unknown => coverage.unknown_files += 1,
         }
+        knowledge_record_ids.extend(outcome.knowledge_record_ids);
         observations.extend(outcome.observations);
         detections.extend(outcome.detections);
         diagnostics.extend(outcome.diagnostics);
     }
 
     let dependency_sbom = build_dependency_sbom(&config.root, &detections);
-    let runtime_profile = recommendation::RuntimeProfile::from_repository_limited(
+    let runtime_profile = recommendation::RuntimeProfile::from_repository_with_knowledge_limited(
         &config.root,
         &files,
         &dependency_sbom,
         config.max_file_size_bytes,
+        rules.knowledge(),
     );
     let mut findings = normalize_findings(&config.root, detections, rules);
-    recommendation::annotate_findings(&mut findings, &runtime_profile);
+    let action_variants = if let Some(kb) = rules.shared_knowledge() {
+        recommendation::knowledge::annotate(
+            &mut findings,
+            &runtime_profile,
+            kb,
+            &mut knowledge_record_ids,
+        )
+    } else {
+        recommendation::annotate_findings(&mut findings, &runtime_profile);
+        BTreeMap::new()
+    };
     attach_source_snippets(
         &config.root,
         config.max_file_size_bytes,
@@ -273,10 +287,7 @@ where
                     f.evidence.metadata.get("detector").is_none_or(|d| {
                         !matches!(
                             d.as_str(),
-                            "regex_detector"
-                                | "key_detector"
-                                | "certificate_detector"
-                                | "dependency_detector"
+                            "regex_detector" | "certificate_detector" | "dependency_detector"
                         )
                     }),
                     &f.evidence.r#match,
@@ -374,6 +385,19 @@ where
         summary,
     };
     let mut document = ScanDocument::new(legacy, diagnostics, coverage, config);
+    document.knowledge_presentation = crate::knowledge::KnowledgePresentation::capture(
+        rules,
+        &document.legacy().findings,
+        &mut knowledge_record_ids,
+        action_variants,
+    );
+    document.knowledge_record_ids.extend(knowledge_record_ids);
+    document.knowledge_record_ids.extend(
+        observations
+            .iter()
+            .flat_map(|o| o.knowledge_record_ids.iter().cloned()),
+    );
+    document.record_secret_exclusion_policy();
     if !selection.files.include_non_scannable {
         document.record_binary_exclusion_policy();
     }
@@ -393,6 +417,9 @@ where
             serde_json::to_value(document.diagnostics_report())?,
             &document.legacy().generated_at.to_rfc3339(),
         );
+        document
+            .knowledge_record_ids
+            .extend(native.knowledge_record_ids.iter().cloned());
         document = document.with_native(native);
     }
     let display_reference_ids: HashSet<_> = document
@@ -475,6 +502,7 @@ enum FileDisposition {
 struct FileOutcome {
     detections: Vec<Detection>,
     observations: Vec<crate::ObservationDraft>,
+    knowledge_record_ids: BTreeSet<String>,
     diagnostics: Vec<ScanDiagnostic>,
     disposition: FileDisposition,
     privacy: Option<(String, crate::privacy::SourcePrivacy)>,
@@ -572,11 +600,14 @@ fn inspect_file(
         })
         .flatten();
     let mut observations = Vec::new();
+    let mut knowledge_record_ids = BTreeSet::new();
     let mut detections = Vec::new();
     let mut diagnostics = Vec::new();
     let mut typed_source_references_only = false;
     let mut test_ranges = Vec::new();
     let mut display_ranges = Vec::new();
+    let mut public_algorithm_ranges =
+        std::collections::BTreeMap::<(usize, usize), BTreeSet<String>>::new();
     let (mut complete, mut failed, mut unsupported, mut partial, mut unknown) =
         (false, false, false, false, detectors.is_empty());
     if detectors.is_empty() {
@@ -590,6 +621,18 @@ fn inspect_file(
                 Some(DiagnosticCode::DetectorFailed)
             }
             Ok(outcome) => {
+                for (range, name) in outcome.public_algorithm_ranges() {
+                    if range.start < range.end
+                        && file.text.as_ref().is_some_and(|t| range.end <= t.len())
+                    {
+                        let names = public_algorithm_ranges
+                            .entry((range.start, range.end))
+                            .or_default();
+                        if names.len() < 16 {
+                            names.insert(name.clone());
+                        }
+                    }
+                }
                 typed_source_references_only |= outcome.typed_source_references_only();
                 if outcome.sensitive_source_context() {
                     source_privacy.protect_source_context();
@@ -623,6 +666,15 @@ fn inspect_file(
                         Some(DiagnosticCode::DetectorNotReported)
                     }
                 };
+                if let Some(kb) = rules.shared_knowledge() {
+                    knowledge_record_ids.extend(
+                        outcome
+                            .knowledge_record_ids()
+                            .iter()
+                            .filter(|id| kb.verified(id).is_some())
+                            .cloned(),
+                    );
+                }
                 observations.extend(outcome.observations().iter().cloned());
                 detections.extend(outcome.into_detections());
                 code
@@ -641,6 +693,23 @@ fn inspect_file(
     // Build presentation from the inspected snapshot after all producers have
     // supplied secret spans, before native byte-coordinate conversion.
     for draft in &mut observations {
+        if !draft.source_api_typed {
+            if let Some((start, end)) = draft
+                .target
+                .byte_start
+                .zip(draft.target.byte_end)
+                .filter(|(a, b)| a < b)
+            {
+                if let Some(((_, public_end), names)) = public_algorithm_ranges
+                    .range(..=(start, usize::MAX))
+                    .next_back()
+                {
+                    if end <= *public_end {
+                        draft.use_public_algorithm_literal(names);
+                    }
+                }
+            }
+        }
         if draft.source_api_display.is_some() {
             draft.source_api_display = file.text.as_deref().and_then(|text| {
                 let (start, end) = draft.source_span()?;
@@ -658,7 +727,7 @@ fn inspect_file(
         }
         if matches!(
             draft.method.as_str(),
-            "lexical_match" | "ast_pattern" | "configuration_match" | "private_key_marker"
+            "lexical_match" | "ast_pattern" | "configuration_match"
         ) {
             if let Some(map) = &source_offsets {
                 let raw = |offset: usize| {
@@ -685,9 +754,7 @@ fn inspect_file(
     }
     if file.text.is_none()
         && crate::text_encoding::has_wide_bom(&file.bytes)
-        && !file
-            .ext()
-            .is_some_and(|e| e.eq_ignore_ascii_case("p12") || e.eq_ignore_ascii_case("pfx"))
+        && !crate::file_selection::is_secret_key_path(&file.path)
     {
         unsupported = true;
         diagnostics.push(ScanDiagnostic::new(
@@ -712,7 +779,13 @@ fn inspect_file(
         }
     }
     let privacy = (!source_privacy.is_empty()).then(|| (relative.to_owned(), source_privacy));
-    mark_display_references(&mut detections, file, &display_ranges);
+    mark_display_references(
+        &mut detections,
+        file,
+        &display_ranges,
+        rules.knowledge(),
+        &mut knowledge_record_ids,
+    );
     let usable = complete || !detections.is_empty();
     let disposition = if partial || ((failed || unsupported) && usable) {
         FileDisposition::Partial
@@ -728,6 +801,7 @@ fn inspect_file(
         FileDisposition::NotApplicable
     };
     FileOutcome {
+        knowledge_record_ids,
         observations,
         detections,
         diagnostics,
@@ -741,6 +815,8 @@ fn mark_display_references(
     detections: &mut [Detection],
     file: &ScannableFile,
     ranges: &[std::ops::Range<usize>],
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut BTreeSet<String>,
 ) {
     let Some(text) = file.text.as_deref() else {
         return;
@@ -806,40 +882,8 @@ fn mark_display_references(
                     token
                 };
                 let token = raw.trim_matches(['\'', '"']).to_ascii_uppercase();
-                let suite = token.starts_with("TLS_")
-                    && token.contains("_WITH_")
-                    && token.len() <= 128
-                    && token
-                        .bytes()
-                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_');
-                if !suite
-                    && !matches!(
-                        token.as_str(),
-                        "RSA"
-                            | "RS256"
-                            | "RS384"
-                            | "RS512"
-                            | "ES256"
-                            | "ES384"
-                            | "ES512"
-                            | "EDDSA"
-                            | "AES"
-                            | "AES-128-GCM"
-                            | "AES-192-GCM"
-                            | "AES-256-GCM"
-                            | "AES-128-CBC"
-                            | "AES-192-CBC"
-                            | "AES-256-CBC"
-                            | "TLS1.0"
-                            | "TLS1.1"
-                            | "TLSV1"
-                            | "TLSV1.0"
-                            | "TLSV1.1"
-                            | "TLS_ECDHE_RSA"
-                    )
-                {
-                    return None;
-                }
+                let classification = knowledge.display_reference(&token)?;
+                consulted.insert(classification.id.clone());
                 Some(start..start.checked_add(raw.len())?)
             })
             .peekable();
@@ -1115,13 +1159,6 @@ fn load_snippet_source(
     path: &std::path::Path,
     max_bytes: usize,
 ) -> CachedSnippetSource {
-    if path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("p12") || e.eq_ignore_ascii_case("pfx"))
-    {
-        return CachedSnippetSource::Unavailable;
-    }
     let bytes = match crate::safe_read::read(root, path, max_bytes) {
         Ok(v) => v,
         Err(_) => return CachedSnippetSource::Unavailable,
@@ -1317,6 +1354,7 @@ mod tests {
         let mut outcome = FileOutcome {
             detections,
             observations,
+            knowledge_record_ids: Default::default(),
             diagnostics: vec![],
             disposition: FileDisposition::Analyzed,
             privacy: None,
@@ -1385,6 +1423,7 @@ mod tests {
             let mut outcome = FileOutcome {
                 detections: vec![d],
                 observations,
+                knowledge_record_ids: Default::default(),
                 diagnostics: vec![],
                 disposition: FileDisposition::Analyzed,
                 privacy: None,
@@ -1394,6 +1433,68 @@ mod tests {
             assert_eq!(outcome.detections.len(), 1, "{text}: {line}:{column}");
             assert_eq!(outcome.observations.len(), 1);
         }
+    }
+
+    #[test]
+    fn secret_files_never_reach_reader_or_detectors_even_with_scope_override() {
+        let root = temp_dir("secret-exclusion");
+        let names = [
+            "id_rsa",
+            "privkey.pem",
+            "server.key",
+            "bundle.p12",
+            "bundle.pfx",
+            "store.jks",
+        ];
+        for name in names {
+            fs::write(root.join(name), "SYNTHETIC_EXCLUDED RS256").unwrap();
+        }
+        fs::write(root.join("public.txt"), "RS256").unwrap();
+        fs::write(root.join(".pqcignore"), "!*.key\n!*.pfx\n").unwrap();
+        for include_non_scannable in [false, true] {
+            let calls = std::sync::Mutex::new(Vec::new());
+            let read = |path: &std::path::Path| {
+                calls.lock().unwrap().push(path.to_path_buf());
+                assert_eq!(path.file_name().unwrap(), "public.txt");
+                fs::read(path)
+            };
+            let document = scan_observed_with_reader(
+                &test_config(root.clone()),
+                &test_rules(),
+                &[Arc::new(CompleteDetector)],
+                &read,
+                None,
+                crate::FileSelection {
+                    include_non_scannable,
+                },
+            )
+            .unwrap();
+            assert_eq!(*calls.lock().unwrap(), vec![root.join("public.txt")]);
+            assert_eq!(document.coverage().selected_files(), 1);
+            assert_eq!(
+                document.coverage().excluded_enumerated_files(),
+                names.len() as u64 + 1
+            );
+            assert!(serde_json::to_string(&document.diagnostics_report())
+                .unwrap()
+                .contains(crate::file_selection::SECRET_POLICY_LABEL));
+            for name in names {
+                let document = scan_observed_with_reader(
+                    &test_config(root.join(name)),
+                    &test_rules(),
+                    &[],
+                    &|_| panic!("excluded file was opened"),
+                    None,
+                    crate::FileSelection {
+                        include_non_scannable,
+                    },
+                )
+                .unwrap();
+                assert_eq!(document.coverage().selected_files(), 0);
+                assert_eq!(document.coverage().excluded_enumerated_files(), 1);
+            }
+        }
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

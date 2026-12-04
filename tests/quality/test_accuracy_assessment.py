@@ -92,7 +92,15 @@ class AdmissionTests(unittest.TestCase):
                    for identity, population in [('r', 'primary'), ('c', 'comparison')]}
         self.registry = save(self.root / 'registry.json', {'repositories': list(entries.values())})
         binary = self.root / 'scanner'; binary.write_bytes(b'fixture binary identity only')
-        self.rule_bindings = [a.reference(path) for path in sorted((QUALITY.parents[1] / 'rules/default').glob('*.yml'))]
+        # This historical admission protocol freezes 139 identities in 13 files.
+        # Its trust/binding tests use a synthetic registry, independently of the
+        # current product's bundled rule count and detector behavior.
+        directory = self.root / 'default'; directory.mkdir(exist_ok=True)
+        identities = ['API_NODE_CRYPTO_SIGN_RSA'] + [f'SYNTHETIC_SCORE_CONTROL_{i:03}' for i in range(138)]
+        for index in range(13):
+            (directory / f'control-{index:02}.yml').write_text(
+                ''.join(f'- id: {identity}\n' for identity in identities[index::13]))
+        self.rule_bindings = [a.reference(path) for path in sorted(directory.glob('*.yml'))]
         rules = {'default/' + pathlib.Path(item['path']).name: item['sha256'] for item in self.rule_bindings}
         scanner = {'binary': a.reference(binary), 'rules': rules, 'rulesSha256': a.digest(rules)}
         configuration = {'repeats': 1, 'requiredArtifacts': ['report.json', 'diagnostics.json', 'scan.inventory.v1.json']}

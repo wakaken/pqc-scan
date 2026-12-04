@@ -1,11 +1,94 @@
-//! Declared pre-inspection policy; cryptographic containers are never lumped in
-//! with media/archives. The opt-out permits explicit forensic/custom-detector use.
+//! Pre-inspection policies. Secret-key paths and keystores are always excluded;
+//! the media/binary opt-out cannot override the data-minimization boundary.
 use std::path::Path;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FileSelection {
     pub include_non_scannable: bool,
 }
 pub(crate) const POLICY_LABEL: &str = "known non-scannable media, archives and binary data";
+/// Path-only exclusion: do not open a file to decide whether it holds secrets.
+/// Generic PEM/DER/ASC files are ambiguous and still require bounded public inspection.
+pub fn is_secret_key_path(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    let ext = path
+        .extension()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    if matches!(
+        ext.as_str(),
+        "key"
+            | "p8"
+            | "pk8"
+            | "pkcs8"
+            | "pkcs1"
+            | "ppk"
+            | "pvk"
+            | "snk"
+            | "p12"
+            | "pfx"
+            | "pkcs12"
+            | "jks"
+            | "jceks"
+            | "bcfks"
+            | "bks"
+            | "uber"
+            | "keystore"
+            | "truststore"
+            | "keytab"
+            | "kdb"
+            | "kdbx"
+    ) {
+        return true;
+    }
+    if matches!(name.as_str(), "secring.gpg" | "secring.pgp") {
+        return true;
+    }
+    // Preserve public sidecars and source/configuration files using these names.
+    let stem = if matches!(ext.as_str(), "pem" | "der" | "asc") {
+        path.file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_ascii_lowercase()
+    } else if path.extension().is_none() {
+        name
+    } else {
+        return false;
+    };
+    matches!(
+        stem.as_str(),
+        "id_rsa"
+            | "id_dsa"
+            | "id_ecdsa"
+            | "id_ed25519"
+            | "id_ecdsa_sk"
+            | "id_ed25519_sk"
+            | "id_ed448"
+            | "id_xmss"
+            | "identity"
+            | "privkey"
+            | "private"
+            | "privatekey"
+            | "private_key"
+            | "private-key"
+    ) || stem.starts_with("ssh_host_") && stem.ends_with("_key")
+        || ["privkey", "privatekey", "private_key", "private-key"]
+            .iter()
+            .any(|prefix| {
+                stem.strip_prefix(prefix).is_some_and(|tail| {
+                    tail.starts_with(['-', '_', '.'])
+                        || !tail.is_empty() && tail.bytes().all(|b| b.is_ascii_digit())
+                })
+            })
+}
+
+pub(crate) const SECRET_POLICY_LABEL: &str =
+    "known secret-key files and keystores (always excluded before reading)";
+
 pub(crate) fn known_extension(path: &Path) -> bool {
     let ext = path
         .extension()
@@ -95,23 +178,7 @@ pub(crate) fn protects_crypto(path: &Path) -> bool {
         .to_ascii_lowercase();
     matches!(
         ext.as_str(),
-        "pem"
-            | "crt"
-            | "cer"
-            | "der"
-            | "p12"
-            | "pfx"
-            | "pkcs12"
-            | "jks"
-            | "jceks"
-            | "bcfks"
-            | "keystore"
-            | "truststore"
-            | "keytab"
-            | "kbx"
-            | "key"
-            | "pub"
-            | "asc"
+        "pem" | "crt" | "cer" | "der" | "pub" | "asc" | "kbx"
     )
 }
 pub(crate) fn non_text(path: &Path, bytes: &[u8]) -> bool {
@@ -225,5 +292,71 @@ mod test_selection_tests {
             Path::new("/app/test_key.py"),
             Path::new("/app/test_key.py")
         ));
+    }
+}
+
+#[cfg(test)]
+mod secret_path_tests {
+    use super::*;
+
+    #[test]
+    fn recognizes_secret_paths_but_keeps_public_and_source_paths() {
+        for name in [
+            "id_rsa",
+            "ID_ED25519",
+            "id_ecdsa_sk",
+            "id_ed25519_sk",
+            "id_dsa.pem",
+            "ssh_host_ecdsa_key",
+            "privkey.pem",
+            "privkey1.pem",
+            "private-key.der",
+            "private_key_backup.pem",
+            "server.KEY",
+            "key.p8",
+            "key.pk8",
+            "key.pkcs8",
+            "key.pkcs1",
+            "putty.ppk",
+            "key.pvk",
+            "key.snk",
+            "private.asc",
+            "secring.gpg",
+            "secring.pgp",
+            "bundle.p12",
+            "bundle.PFX",
+            "store.pkcs12",
+            "trust.jks",
+            "store.jceks",
+            "store.bcfks",
+            "store.bks",
+            "store.uber",
+            "store.keystore",
+            "store.truststore",
+            "server.keytab",
+            "store.kdb",
+            "store.kdbx",
+        ] {
+            assert!(is_secret_key_path(Path::new(name)), "{name}");
+        }
+        for name in [
+            "id_rsa.pub",
+            "ssh_host_ed25519_key.pub",
+            "public.pem",
+            "public.asc",
+            "pubring.gpg",
+            "public.der",
+            "public.crt",
+            "public.cer",
+            "authorized_keys",
+            "private_key.rs",
+            "private_key.py",
+            "private-key.conf",
+            "key.pem",
+            "id_rsa.js",
+            "private.pem.pub",
+        ] {
+            assert!(!is_secret_key_path(Path::new(name)), "{name}");
+        }
     }
 }

@@ -70,6 +70,30 @@ pub struct TlsObservation {
     pub peer_certificates: Vec<PeerCertificate>,
     pub certificate_collection: CertificateCollection,
 }
+/// Captured selected-KB details; serialization remains the v1 observation shape.
+#[derive(Debug, Clone, Serialize)]
+#[serde(transparent)]
+pub struct SelectedTlsObservation {
+    observation: TlsObservation,
+    #[serde(skip)]
+    knowledge_record_ids: std::collections::BTreeSet<String>,
+}
+impl SelectedTlsObservation {
+    #[cfg(feature = "runtime")]
+    pub(crate) fn new(
+        observation: TlsObservation,
+        knowledge_record_ids: std::collections::BTreeSet<String>,
+    ) -> Self {
+        Self {
+            observation,
+            knowledge_record_ids,
+        }
+    }
+    pub fn knowledge_record_ids(&self) -> &std::collections::BTreeSet<String> {
+        &self.knowledge_record_ids
+    }
+}
+
 #[cfg(feature = "runtime")]
 mod runtime;
 #[cfg(feature = "runtime")]

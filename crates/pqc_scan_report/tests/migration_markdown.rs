@@ -128,7 +128,7 @@ fn paired_reports_preserve_decisions_with_human_tables_and_no_json_dump() {
             assert!(md.contains(action));
             assert!(!md.contains("\"prerequisites\":"));
             assert!(!md.contains("\"source_ref\":"));
-            assert!(md.contains("migration.assessment.v1.json"));
+            assert!(md.contains("migration.assessment.v2.json"));
             let html = String::from_utf8(
                 migration_html_bytes(
                     &r,
@@ -146,7 +146,7 @@ fn paired_reports_preserve_decisions_with_human_tables_and_no_json_dump() {
             assert!(active.contains(action));
             assert!(active.contains("decision-card"));
             assert!(!active.contains("\"claimed_support\":"));
-            assert!(active.contains("migration.assessment.v1.json"));
+            assert!(active.contains("migration.assessment.v2.json"));
             assert!(!active.contains("migration.assessment.md"));
             assert!(!active.contains("<summary>Sources</summary>"));
             assert!(!active.contains("<summary>出典</summary>"));
@@ -307,7 +307,7 @@ fn report_byte_limit_rejects_without_replacing_existing_json_markdown_or_html() 
     let path = std::env::temp_dir().join(format!("pqc-html-limit-{}", std::process::id()));
     std::fs::create_dir_all(&path).unwrap();
     for name in [
-        "migration.assessment.v1.json",
+        "migration.assessment.v2.json",
         "migration.assessment.md",
         "migration.assessment.html",
     ] {
@@ -323,7 +323,7 @@ fn report_byte_limit_rejects_without_replacing_existing_json_markdown_or_html() 
     assert!(result.is_err(), "oversized report accepted");
     assert!(result.unwrap_err().to_string().contains("resource_limit"));
     for name in [
-        "migration.assessment.v1.json",
+        "migration.assessment.v2.json",
         "migration.assessment.md",
         "migration.assessment.html",
     ] {

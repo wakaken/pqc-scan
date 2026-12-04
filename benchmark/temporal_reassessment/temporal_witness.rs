@@ -1386,13 +1386,26 @@ mod tests {
         let proof = temporary.join("proof-rules");
         std::fs::create_dir(&proof).unwrap();
         std::fs::set_permissions(&proof, std::fs::Permissions::from_mode(0o700)).unwrap();
-        for entry in
-            std::fs::read_dir(Path::new(env!("PQC_TEMPORAL_PRODUCT_SOURCE")).join("rules/default"))
-                .unwrap()
-        {
-            let entry = entry.unwrap();
-            std::fs::copy(entry.path(), proof.join(entry.file_name())).unwrap();
-        }
+        // The historical witness admits 139 rules plus its certificate witness.
+        // This file-boundary test uses inert synthetic rules so changes to the
+        // bundled product rules do not alter that fixed admission contract.
+        let controls: Vec<_> = (0..139)
+            .map(|index| {
+                serde_json::json!({
+                    "id": format!("TEMPORAL_SYNTHETIC_CONTROL_{index:03}"),
+                    "kind": "regex", "category": "proof", "severity": "info",
+                    "risk": "non-quantum-risk", "confidence": 1.0,
+                    "migration_hint": "Synthetic boundary-test control only.",
+                    "pattern": format!("TEMPORAL_UNUSED_SYNTHETIC_CONTROL_{index:03}"),
+                    "scope": "code"
+                })
+            })
+            .collect();
+        std::fs::write(
+            proof.join("synthetic-controls.yml"),
+            serde_json::to_vec(&controls).unwrap(),
+        )
+        .unwrap();
         std::fs::copy(
             temporary.join("witness.yml"),
             proof.join("temporal-private-witness.yml"),

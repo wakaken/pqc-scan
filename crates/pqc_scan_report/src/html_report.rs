@@ -2,7 +2,10 @@ use anyhow::Result;
 use pqc_scan_core::ScanResult;
 use std::path::Path;
 
-pub fn write_html_report(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_html_report(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     crate::compact::html_report(result, path, crate::ReportLanguage::En)
 }
 

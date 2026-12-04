@@ -142,6 +142,24 @@ pub struct ProbeReport<T> {
     pub details: T,
 }
 impl<T> ProbeReport<T> {
+    /// Change only the details type; retain the exact observation envelope.
+    pub fn map_details<U>(self, project: impl FnOnce(T) -> U) -> ProbeReport<U> {
+        ProbeReport {
+            schema_version: self.schema_version,
+            scanner_version: self.scanner_version,
+            generated_at: self.generated_at,
+            redaction_applied: self.redaction_applied,
+            protocol: self.protocol,
+            attempt_id: self.attempt_id,
+            target: self.target,
+            limits: self.limits,
+            traffic: self.traffic,
+            outcome: self.outcome,
+            diagnostics: self.diagnostics,
+            details: project(self.details),
+        }
+    }
+
     pub fn new(
         protocol: ProbeProtocol,
         target: ProbeTarget,

@@ -191,11 +191,11 @@ fn new_language_scan_template_scoped_web_and_bilingual_offline_cli_agree() {
             String::from_utf8_lossy(&cli.stderr)
         );
         let actual: Value =
-            serde_json::from_slice(&fs::read(out.join("migration.assessment.v1.json")).unwrap())
+            serde_json::from_slice(&fs::read(out.join("migration.assessment.v2.json")).unwrap())
                 .unwrap();
         assert_eq!(actual, web);
         for file in [
-            "migration.assessment.v1.json",
+            "migration.assessment.v2.json",
             "migration.assessment.md",
             "migration.assessment.html",
         ] {

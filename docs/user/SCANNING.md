@@ -6,6 +6,7 @@ Use this guide after the first scan when you need to select outputs, change CI e
 
 ## Contents
 
+- [Secret files and data minimization](#secret-files)
 - [Command and options](#command)
 - [GitHub Actions](#github-actions)
 - [Running from source](#from-source)
@@ -15,20 +16,65 @@ Use this guide after the first scan when you need to select outputs, change CI e
 - [Exclude test code](#exclude-test-code)
 - [Custom excluded paths](#custom-exclusions)
 
+<a id="secret-files"></a>
+
+## Secret files and data minimization
+
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+
+From v0.6, known secret-key paths are excluded before any content read. This applies
+to a folder scan or an explicitly selected file, custom rules/KB, the browser scan,
+and `--include-non-scannable`; `.pqcignore` negation cannot override it.
+Excluded files appear as `excluded_path` diagnostics and excluded counts, never as
+successfully inspected files or proof that their contents are safe.
+
+| Excluded path convention (case-insensitive) | Examples |
+|---|---|
+| Private-key formats | `.key`, `.p8`, `.pk8`, `.pkcs8`, `.pkcs1`, `.ppk`, `.pvk`, `.snk` |
+| Keystores and credential/key containers | `.p12`, `.pfx`, `.pkcs12`, `.jks`, `.jceks`, `.bcfks`, `.bks`, `.uber`, `.keystore`, `.truststore`, `.keytab`, `.kdb`, `.kdbx` |
+| Conventional secret rings | `secring.gpg`, `secring.pgp` |
+| Conventional private-key names, with no extension or `.pem`/`.der`/`.asc` | `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, `id_ecdsa_sk`, `id_ed25519_sk`, `id_ed448`, `id_xmss`, `identity`, `ssh_host_*_key`, `privkey`, `private`, `privatekey`, `private_key`, `private-key` |
+| Private-key name suffixes, with no extension or `.pem`/`.der`/`.asc` | `privkey1.pem`, `private-key_backup.pem`; prefixes `privkey`, `privatekey`, `private_key`, `private-key` followed by digits or `-`, `_`, `.` |
+
+This policy can also exclude public data stored under a private-key extension or
+name. Export public certificates to `.crt`/`.cer` or an unambiguous name such as
+`public.pem`/`public.der`, and public SSH keys to `.pub`. Key paths referenced in
+source/configuration remain detectable; scanning never follows them to fetch keys.
+
+Names and formats cannot identify every secret. Ambiguously named `.pem`/`.der`/`.asc`
+files, mixed bundles and secrets embedded in source/configuration may still be
+read within the existing size and path limits. Recognized private-key/credential
+syntax remains masked in evidence, snippets and exports; private bodies are not
+decoded by the public-certificate parser. Masking is not universal secret detection.
+Review reports before sharing and keep sensitive input outside the selected scope.
+
 <a id="command"></a>
 
 ## Command and options
 
 ```bash
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v1] [--assessment-context PATH]
-pqc-scan rules list [--rules-dir ./rules]
-pqc-scan rules show <rule-id> [--rules-dir ./rules]
+# Scan the specified path and write findings in the selected formats.
+pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+
+# List the available rules.
+pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+
+# Show details for the specified rule.
+pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
+
+# Compare the before/after inventories and write a diff report.
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
 Defaults are `--format all`, `--lang en`, `--out-dir ./pqc-report`, `--rules-dir ./rules` and `--threads 0` (automatic thread selection). No finding threshold or completeness gate is enabled by default. Paths are resolved from the current working directory.
 
 `--repository-scope` requires `--inventory-json`; `--policy-profile` also requires it. `--assessment-context` requires an explicit policy profile. Use `pqc-scan scan --help` for the complete option list.
+
+The fixed bundled KB supplies detection and assessment knowledge. Use `--kb-dir`
+to select a complete local package; see [KB selection and replay](KNOWLEDGE.md).
+New assessments use v2 output. Saved v1 observations remain readable; an explicit
+retired v1 evaluation profile is rejected.
 
 Add `--cyclonedx-17` to write separate CycloneDX 1.7 inventories. The [report guide](REPORTS.md#cyclonedx)
 explains these documents and the completeness limits of [inventory comparison](REPORTS.md#diff).
@@ -42,7 +88,7 @@ explains these documents and the completeness limits of [inventory comparison](R
 
 ### Output destination safety
 
-On Unix (including macOS and Linux), report writers reject symbolic links in the
+Report writers reject symbolic links in the
 output directory path and existing symbolic-link or non-regular-file destinations.
 The root-controlled macOS aliases `/tmp`, `/var` and `/etc` remain usable; links
 inside them receive the same checks. Use the physical path for other directory
@@ -125,7 +171,7 @@ pqc-scan scan . --diagnostics --require-complete --out-dir /path/to/reports/prod
 ```
 
 `diagnostics.json` also contains `schema_version: "1"` and generation time. It omits file contents and arbitrary detector/I/O error text.
-`--format all` does not enable it; the six legacy filenames and machine schemas stay unchanged. `--lang` affects HTML/Markdown only.
+`--format all` does not enable it; existing report filenames and machine schemas stay unchanged. The KB receipt is additional. `--lang` affects HTML/Markdown only.
 
 Read exit codes as follows:
 
@@ -169,7 +215,7 @@ diagnostics as well as findings.
 
 ## Including normally excluded binary formats
 
-`scan` excludes known media/archive/compiled-data extensions and otherwise non-text binary inputs before selecting files. These exclusions are counted separately from unfinished checks. `--include-non-scannable` restores their inclusion for forensic/custom-detector runs; it does not add parsers for those formats and can increase “not applicable” counts. Existing directory, Markdown, Git-ignore and size policies still apply. Cryptographic container extensions are retained by default even when unsupported, so their inspection gaps remain visible. Full exclusion paths remain in diagnostic JSON, while human diagnostics show counts and at most three examples per reason.
+`scan` excludes known media/archive/compiled-data extensions and otherwise non-text binary inputs before selecting files. These exclusions are counted separately from unfinished checks. `--include-non-scannable` restores their inclusion for forensic/custom-detector runs; it does not add parsers for those formats and can increase “not applicable” counts. Existing directory, Markdown, Git-ignore and size policies still apply. Public-certificate candidates remain selected even when their contents are unsupported, so inspection gaps remain visible. Known secret-key paths and keystores are always excluded before reading; this option cannot restore them. See [secret file exclusions](#secret-files). Full exclusion paths remain in diagnostic JSON, while human diagnostics show counts and at most three examples per reason.
 
 <a id="reference-positions"></a>
 
@@ -206,7 +252,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 
 <a id="web-migration-walkthrough"></a>
 
-The walkthrough uses public samples from the source repository (`examples/go` and `examples/python`), which are not included in the binary bundle. Apply the same steps to your own folders. Counts and entered values describe this example only. Screenshots were captured with v0.4.0.
+The walkthrough uses public samples from the source repository (`examples/go` and `examples/python`), which are not included in the binary bundle. Apply the same steps to your own folders. Counts and entered values describe this example only. Screenshots were captured with v0.6.0 in light mode. The folder-picker image crops out the local root path.
 
 #### 1. Select folders and scan
 
@@ -214,7 +260,7 @@ Open the complete session URL printed at startup. Check one or more folders, rev
 
 Tests are included by default. Choose **Exclude test code** or change the per-file size limit when needed. A progress dialog opens during processing; **Cancel remaining scans** stops only folders not yet submitted.
 
-![Select folders and scan](../images/v0.4/web-01-folders-en.jpg)
+![Select folders and scan](../images/v0.6/web-01-folders-en.jpg)
 
 #### 2. Open the intended result
 
@@ -222,7 +268,7 @@ Check the folder name on each result card. **Open scan report ↗** opens its fi
 
 **Scan history** offers the same actions. History belongs to this server session and does not persist across restarts. Ordinary `serve` automatically opens the scan report for a single selected folder.
 
-![Open the intended result](../images/v0.4/web-02-results-en.jpg)
+![Open the intended result](../images/v0.6/web-02-results-en.jpg)
 
 #### 3. Review the overview
 
@@ -230,7 +276,7 @@ In **Overview**, inspect record counts, identified algorithms and recorded locat
 
 Choose **Next** to enter context. If no context is known, choose **View report without context** to inspect the investigation items.
 
-![Review the overview](../images/v0.4/web-03-overview-en.jpg)
+![Review the overview](../images/v0.6/web-03-overview-en.jpg)
 
 #### 4. Enter scope, purpose and usage
 
@@ -238,7 +284,7 @@ Choose **New input** and check the exact records covered by your answer. This ex
 
 Answer only what you know. **Unanswered** means no claim; **Unknown** explicitly records uncertainty. Personal/organization mode changes input guidance, not urgency. Add candidate settings, support or sourced deadlines when relevant.
 
-![Enter scope, purpose and usage](../images/v0.4/web-04-purpose-clock-en.jpg)
+![Enter scope, purpose and usage](../images/v0.6/web-04-purpose-en.jpg)
 
 #### 5. Check assertion dates and prepare the report
 
@@ -246,11 +292,11 @@ Answers need an actor alias and assertion time. Expand the claim-expiry details 
 
 Omitting expiry leaves validity unknown. This expiry is separate from migration deadline and goal month. Normally leave **When to evaluate** at **Current time when preparing items**. For a past situation, choose **a specific time** and enter Japan time, at or after collection of the detection data. The page warns about assertions later than the selected evaluation time; they will not apply then. Choose **Next** to apply the input and generate the report. Opening **Response work items** alone does not generate it; use **Prepare review items** in that view.
 
-![Check assertion dates and prepare the report](../images/v0.4/web-05-validity-clock-en.jpg)
+![Check assertion dates and prepare the report](../images/v0.6/web-05-validity-en.jpg)
 
 This example shows the warning when a declaration is later than a chosen evaluation time. Return to current-time evaluation for normal use.
 
-![Evaluation time and declaration warning](../images/v0.4/web-evaluation-time-en.jpg)
+![Evaluation time and declaration warning](../images/v0.6/web-evaluation-time-en.jpg)
 
 #### 6. Read migration decisions
 
@@ -258,7 +304,7 @@ Check the conclusion, evaluation time, and each card’s **What to do** and **Wh
 
 Eligible migration plans show current-use discovery, compatibility testing and staged rollout. Urgent investigations stay visible; when use-specific workflows exist, remaining checks are grouped under **Other checks**. See the [report guide](REPORTS.md#saved-assessment) for schedules and decision conditions.
 
-![Read migration decisions](../images/v0.4/web-06-review-en.jpg)
+![Read migration decisions](../images/v0.6/web-06-review-en.jpg)
 
 #### 7. Inspect locations and original findings
 
@@ -266,11 +312,13 @@ Choose **View detection locations** and search by algorithm or filename. **Detai
 
 When the same local job has the original scan report, **Open scan finding** links in details lead to it. Imported evidence and standalone HTML without that report have no such links.
 
-![Inspect locations and original findings](../images/v0.4/web-07-locations-en.jpg)
+![Inspect locations and original findings](../images/v0.6/web-07-locations-en.jpg)
 
 #### 8. Save reports and reusable input
 
 **Save input (JSON)** shows retrieval status and explains failures. After download starts, check your browser’s download location for `migration-context.json`. Retry from the current result if retrieval fails.
+
+Also choose **Save KB version and sources** to retain `scan.knowledge.v1.json` with the assessment.
 
 At the top, **Save report (HTML)** saves the readable report and **Save input (JSON)** saves reusable context declarations. **Save assessment data** at the bottom saves the complete evaluation, not reusable context.
 
@@ -278,7 +326,7 @@ For reassessment, retain the same job’s `scan.inventory.v1.json` alongside con
 
 After **Edit use**, regenerate and save fresh HTML/input JSON. Stop the server with **Ctrl+C** in the terminal.
 
-![Save reports and reusable input](../images/v0.4/web-08-save-status-en.jpg)
+![Save reports and reusable input](../images/v0.6/web-08-save-en.jpg)
 
 <a id="web-scan-details"></a>
 
@@ -339,7 +387,7 @@ See [interrupted processing](#web-recovery) for failures, connection loss and cl
 | Per-folder results | Open the completed card's scan report in a new tab, or proceed to migration review when available |
 | Earlier results | Start/results history is newest first, showing project/import name, request time in Japan time and status. Unknown historical names/times are labelled |
 | Return to the same result | **Back to results** does not rescan. New report tabs carry language/theme while preserving this page's input |
-| Scan output | The same CLI analysis writes seven `--format all` files plus `diagnostics.json` under the private `pqc-scan-web-*` directory printed in the terminal |
+| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v1.json`; `--migration` also writes `scan.inventory.v1.json`. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
 | Downloads/offline reading | Fetch corresponding filenames under the report URL. Keep `report.html` and `report.rules.html` together |
 
 History belongs only to the current server session. Check report-generation

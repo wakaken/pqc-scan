@@ -1,0 +1,92 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+error: lifetime may not live long enough
+   --> crates/pqc_scan_knowledge/src/loader.rs:237:13
+    |
+205 |         &self,
+    |         - let's call the lifetime of this reference `'2`
+...
+209 |         premises: &Premises,
+    |                   - let's call the lifetime of this reference `'1`
+...
+237 |             Resolution::Known(answer)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'1`
+    |
+help: consider introducing a named lifetime parameter and update trait if needed
+    |
+204 ~     pub fn capabilities<'a>(
+205 |         &self,
+...
+208 |         algorithm: &str,
+209 ~         premises: &'a Premises,
+210 |         as_of: &str,
+211 ~     ) -> Resolution<Vec<&'a Record>> {
+    |
+
+error: lifetime may not live long enough
+   --> crates/pqc_scan_knowledge/src/loader.rs:237:13
+    |
+205 |         &self,
+    |         - let's call the lifetime of this reference `'2`
+...
+210 |         as_of: &str,
+    |                - let's call the lifetime of this reference `'3`
+...
+237 |             Resolution::Known(answer)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'3`
+    |
+help: consider introducing a named lifetime parameter and update trait if needed
+    |
+204 ~     pub fn capabilities<'a>(
+205 |         &self,
+...
+209 |         premises: &Premises,
+210 ~         as_of: &'a str,
+211 ~     ) -> Resolution<Vec<&'a Record>> {
+    |
+
+error: lifetime may not live long enough
+   --> crates/pqc_scan_knowledge/src/loader.rs:275:13
+    |
+245 |         &self,
+    |         - let's call the lifetime of this reference `'2`
+...
+248 |         premises: &Premises,
+    |                   - let's call the lifetime of this reference `'1`
+...
+275 |             Resolution::Known(answer)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'1`
+    |
+help: consider introducing a named lifetime parameter and update trait if needed
+    |
+244 ~     pub fn migrations<'a>(
+245 |         &self,
+246 |         from: &str,
+247 |         use_case: &str,
+248 ~         premises: &'a Premises,
+249 |         as_of: &str,
+250 ~     ) -> Resolution<Vec<&'a Record>> {
+    |
+
+error: lifetime may not live long enough
+   --> crates/pqc_scan_knowledge/src/loader.rs:275:13
+    |
+245 |         &self,
+    |         - let's call the lifetime of this reference `'2`
+...
+249 |         as_of: &str,
+    |                - let's call the lifetime of this reference `'3`
+...
+275 |             Resolution::Known(answer)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ method was supposed to return data with lifetime `'2` but it is returning data with lifetime `'3`
+    |
+help: consider introducing a named lifetime parameter and update trait if needed
+    |
+244 ~     pub fn migrations<'a>(
+245 |         &self,
+...
+248 |         premises: &Premises,
+249 ~         as_of: &'a str,
+250 ~     ) -> Resolution<Vec<&'a Record>> {
+    |
+
+error: could not compile `pqc_scan_knowledge` (lib) due to 4 previous errors

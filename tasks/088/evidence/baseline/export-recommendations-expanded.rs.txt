@@ -1,0 +1,42 @@
+use pqc_scan_core::{Finding, recommendation::{RuntimeProfile, annotate_findings}};
+use serde_json::{json,Value};
+use std::{collections::BTreeMap,path::Path};
+fn main() {
+    let input:Value=serde_json::from_slice(&std::fs::read("tasks/088/evidence/baseline/rules.json").unwrap()).unwrap();
+    let mut unique:BTreeMap<String,Value>=BTreeMap::new();
+    let mut cases=0usize;
+    for rule in input["rules"].as_array().unwrap() {
+        let rule=&rule["baseline_definition"];
+        for language in ["java","javascript","typescript","python","go","rust","ruby","php","csharp","c","cpp"] {
+            for version in [None,Some("0"),Some("1.24.0"),Some("8"),Some("20"),Some("24"),Some("25"),Some("100")] {
+                for bc in [false,true] {
+                for scenario in ["original", "config", "ffi", "native", "community", "obsolete"] {
+                    let deps=if bc {vec![pqc_scan_core::DependencySbomEntry{name:"bcprov".into(),version:"unknown".into(),ecosystem:"maven".into(),source_file:"synthetic".into(),source_type:"synthetic".into(),purl:"pkg:maven/synthetic/bcprov".into()}]} else {vec![]};
+                    let mut profile=RuntimeProfile::from_repository(Path::new("."),&[],&deps);
+                    profile.java_version=version.map(str::to_owned);profile.node_version=version.map(str::to_owned);profile.go_version=version.map(str::to_owned);profile.python_version=version.map(str::to_owned);profile.rust_version=version.map(str::to_owned);profile.ruby_version=version.map(str::to_owned);
+                    let ecosystem=match language {"php"=>"composer","csharp"=>"nuget","c"|"cpp"=>"vcpkg",_=>"synthetic"};
+                    let mut finding:Finding=serde_json::from_value(json!({"finding_id":"synthetic","rule_id":rule["id"],"category":rule["category"],"risk":rule["risk"],"severity":rule["severity"],"confidence":rule["confidence"],"description":rule["description"].as_str().unwrap_or(""),"migration_hint":rule["migration_hint"],"location":{"file":"synthetic","line":1,"column":1},"evidence":{"type":if rule["kind"]=="key" {"private_key"} else if rule["kind"]=="dependency" {"dependency"} else {"regex_match"},"match":rule["id"],"snippet_preview":"","metadata":{"language":language,"scope":rule["scope"],"dep_ecosystem":ecosystem}}})).unwrap();
+                    match scenario {
+                        "config" => { finding.evidence.metadata.insert("scope".into(),"config".into()); },
+                        "ffi" => { finding.evidence.metadata.insert("dep_name".into(),"mir-evgenii/liboqs-php".into()); },
+                        "native" => { finding.evidence.metadata.insert("dep_name".into(),"ext-oqsphp".into()); },
+                        "community" => { finding.evidence.metadata.insert("dep_name".into(),"openforge.cryptography.liboqs".into()); },
+                        "obsolete" => { finding.evidence.r#match="C# obsolete official dotnetOQS wrapper reference".into(); },
+                        _ => {}
+                    }
+                    annotate_findings(std::slice::from_mut(&mut finding),&profile);
+                    cases+=1;
+                    for action in finding.recommended_actions {
+                        let value=serde_json::to_value(&action).unwrap();let key=value.to_string();
+                        let witness=json!({"rule_id":rule["id"],"language":language,"synthetic_version_hint":version,"bouncycastle_signal":bc,"scenario":scenario});
+                        let entry=unique.entry(key).or_insert_with(||json!({"action":value,"witnesses":[],"witness_count":0,"verification":"extracted_not_primary_verified"}));
+                        entry["witness_count"]=json!(entry["witness_count"].as_u64().unwrap()+1);
+                        if entry["witnesses"].as_array().unwrap().len()<8 {entry["witnesses"].as_array_mut().unwrap().push(witness);}
+                    }
+                }
+                }
+            }
+        }
+    }
+    println!("{}",serde_json::to_string_pretty(&json!({"baseline":"04719d48d811e305d7ff37d8ae861515271bd2ad","scope":"Synthetic public-API recommendation matrix; not exhaustive semantic coverage or verified migration advice","cases":cases,"unique_payloads":unique.len(),"actions":unique.into_values().collect::<Vec<_>>() })).unwrap());
+}

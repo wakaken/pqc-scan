@@ -26,7 +26,7 @@ const root = fixture.root;
 const policy = () => structuredClone(fixture.policy);
 test.after(fixture.cleanup);
 
-test('current finite policy verifies matching bytes and retains observations after source drift', () => {
+test('current finite policy verifies matching bytes and retains observations for changed or retired sources', () => {
   const current=read('docs/quality/self-scan/SELF-SCAN-EXPECTATIONS.json');
   const after=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(repositoryRoot,
     'docs/quality/self-scan/html-report-20261118/AFTER-CHANGED-FILES.sarif.gz')))).runs.flatMap(run=>run.results);
@@ -35,10 +35,11 @@ test('current finite policy verifies matching bytes and retains observations aft
   const checked=prepareCodeScanning(empty,current,repositoryRoot);
   assert.equal(checked.audit.sourceChecks.length,current.files.length);
   for (const file of current.files) {
-    const hash=createHash('sha256').update(fs.readFileSync(path.join(repositoryRoot,file.path))).digest('hex');
-    const expected=hash===file.sha256 ? 'verified' : 'changed';
+    const source=path.join(repositoryRoot,file.path);
+    const hash=fs.existsSync(source) ? createHash('sha256').update(fs.readFileSync(source)).digest('hex') : null;
+    const expected=hash===null ? 'unavailable' : hash===file.sha256 ? 'verified' : 'changed';
     assert.equal(checked.audit.sourceChecks.find(row=>row.path===file.path).status,expected,file.path);
-    if(expected==='changed') {
+    if(expected!=='verified') {
       // Exercise a payload that WOULD qualify for this exact finite allowance
       // if the whole-file hash were still valid. Never refresh that allowance.
       const row=known.find(row=>row.locations[0].physicalLocation.artifactLocation.uri===file.path && file.results.some(r=>r.sha256===resultDigest(row)));

@@ -1,0 +1,28 @@
+{
+  "baseline": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+  "original_path": "crates/pqc_scan_report/src/japanese.rs",
+  "original_sha256": "4f7d78b68c227e84a507fd5dc35abcb069c61f52b6a10ef813e49a609a118373",
+  "source": "tasks/088/evidence/baseline/export-japanese-actions.rs.txt",
+  "source_sha256": "620c9c1563fa9474d1ddd55c1471452ab7a20b99114b14066877d32f0141991f",
+  "command": [
+    "rustc",
+    "--edition=2021",
+    "--crate-name",
+    "export_japanese_actions",
+    "tasks/088/evidence/baseline/export-japanese-actions.rs.txt",
+    "-C",
+    "debuginfo=0",
+    "--extern",
+    "pqc_scan_core=target/kb-default/debug/deps/libpqc_scan_core-8a23b905a5b7722e.rlib",
+    "--extern",
+    "serde_json=target/kb-default/debug/deps/libserde_json-44c1d62069437089.rlib",
+    "-L",
+    "dependency=target/kb-default/debug/deps",
+    "-o",
+    "target/kb-default/export-japanese-actions"
+  ],
+  "executable_sha256": "c269e4681c5f0782c0b9e88798b18679ae5e95fe995291499964ae95d8216cfa",
+  "exit_code": 0,
+  "verification_promotion": false,
+  "transformation": "Retained original functions through localize_action; removed unused anyhow import and appended an extraction-only runner. Runtime variant locale follows the synthetic witness language, not a runtime claim."
+}

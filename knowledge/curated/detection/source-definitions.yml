@@ -1,0 +1,385 @@
+[
+  {
+    "id": "det:c-definition-wc_makersakey",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-wolfssl-rsa-current",
+        "locator": "Exact function/constructor or macro wc_MakeRsaKey; retained header line 524",
+        "scope": "Source API identity only, including qualified library namespace when applicable. Build/OS/backend, installed edition, actual execution and security properties remain separate/unknown."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:wc_MakeRsaKey",
+      "target_ref": "alg:rsa",
+      "values": {
+        "top_level": "required",
+        "binding": "required"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-ecdsa_sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "low_level",
+        "scope": "Mechanical extraction of baseline API membership and low-level family mapping. Official API and role verification remains pending; not deployed capability."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-ec-header",
+        "locator": "Exact function prototype ECDSA_sign; retained header line 1433",
+        "scope": "Source API/selector identity and macro transcription only. Provider acceptance, enabled build, successful key operation, raw encoding compatibility and installed release support are unknown. Historical liboqs names remain distinct from final FIPS names."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:ECDSA_sign",
+      "target_ref": "alg:ecdsa",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-bcm_mlkem768_generate_key",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:boringssl-definition122",
+        "locator": "Line604; exact declaration and typed parameters",
+        "scope": "Internal symbol identity in this pinned header only. A namesake definition in scanned source remains a syntactic reference,not library provenance or execution."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:BCM_mlkem768_generate_key",
+      "target_ref": "alg:ml-kem-768",
+      "values": {
+        "qualified_scope": "bssl"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-bcm_mlkem1024_generate_key",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:boringssl-definition122",
+        "locator": "Line685; exact declaration and typed parameters",
+        "scope": "Internal symbol identity in this pinned header only. A namesake definition in scanned source remains a syntactic reference,not library provenance or execution."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:BCM_mlkem1024_generate_key",
+      "target_ref": "alg:ml-kem-1024",
+      "values": {
+        "qualified_scope": "bssl"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-bcm_mldsa44_generate_key",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:boringssl-definition122",
+        "locator": "Line472; exact declaration and typed parameters",
+        "scope": "Internal symbol identity in this pinned header only. A namesake definition in scanned source remains a syntactic reference,not library provenance or execution."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:BCM_mldsa44_generate_key",
+      "target_ref": "alg:ml-dsa-44",
+      "values": {
+        "qualified_scope": "bssl"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-bcm_mldsa65_generate_key",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:boringssl-definition122",
+        "locator": "Line237; exact declaration and typed parameters",
+        "scope": "Internal symbol identity in this pinned header only. A namesake definition in scanned source remains a syntactic reference,not library provenance or execution."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:BCM_mldsa65_generate_key",
+      "target_ref": "alg:ml-dsa-65",
+      "values": {
+        "qualified_scope": "bssl"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-definition-bcm_mldsa87_generate_key",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:boringssl-definition122",
+        "locator": "Line355; exact declaration and typed parameters",
+        "scope": "Internal symbol identity in this pinned header only. A namesake definition in scanned source remains a syntactic reference,not library provenance or execution."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.definition:BCM_mldsa87_generate_key",
+      "target_ref": "alg:ml-dsa-87",
+      "values": {
+        "qualified_scope": "bssl"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:c-conditional-sntrup761x25519",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-c-source",
+        "locator": "function_definition / preproc_ifdef dispatch",
+        "scope": "Adopted local syntactic classifier only; definitions and conditional compilation do not establish calls, enabled features, deployed support or successful crypto."
+      },
+      {
+        "source_ref": "src:openssh-conditional122",
+        "locator": "kexalgs table; conditional USE_SNTRUP761X25519 rows",
+        "scope": "Conditional construction reference only; neither enabled compilation nor negotiation is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.c.conditional:USE_SNTRUP761X25519",
+      "target_ref": "alg:sntrup761x25519-sha512",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:inventory-uninterpreted-rsa",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:local-inventory-identity122",
+        "locator": "insert_algorithm fixed family-name list",
+        "scope": "Retained native-v1 projection policy only: parameter identity remains incomplete even when other independent facts are known. This does not change the algorithm asset key, serialized attributes or assessment validity."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "inventory.identity:named:RSA",
+      "target_ref": "alg:rsa",
+      "values": {
+        "parameters": "uninterpreted"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:inventory-uninterpreted-ml-kem",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:local-inventory-identity122",
+        "locator": "insert_algorithm fixed family-name list",
+        "scope": "Retained native-v1 projection policy only: parameter identity remains incomplete even when other independent facts are known. This does not change the algorithm asset key, serialized attributes or assessment validity."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "inventory.identity:named:ML-KEM",
+      "target_ref": "alg:ml-kem",
+      "values": {
+        "parameters": "uninterpreted"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:inventory-uninterpreted-ml-dsa",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:local-inventory-identity122",
+        "locator": "insert_algorithm fixed family-name list",
+        "scope": "Retained native-v1 projection policy only: parameter identity remains incomplete even when other independent facts are known. This does not change the algorithm asset key, serialized attributes or assessment validity."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "inventory.identity:named:ML-DSA",
+      "target_ref": "alg:ml-dsa",
+      "values": {
+        "parameters": "uninterpreted"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:inventory-uninterpreted-slh-dsa",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:local-inventory-identity122",
+        "locator": "insert_algorithm fixed family-name list",
+        "scope": "Retained native-v1 projection policy only: parameter identity remains incomplete even when other independent facts are known. This does not change the algorithm asset key, serialized attributes or assessment validity."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "inventory.identity:named:SLH-DSA",
+      "target_ref": "alg:slh-dsa",
+      "values": {
+        "parameters": "uninterpreted"
+      },
+      "rule": null
+    }
+  }
+]
