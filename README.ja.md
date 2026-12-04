@@ -83,9 +83,9 @@ RubyのPQC API検出は、明示的な `OpenSSL::PKey` の生成・raw鍵イン�
 - 固定したオフラインの[暗号知識ベース](docs/user/KNOWLEDGE.ja.md)を使い、別のローカルKBの選択と使用した版の記録に対応します。
 - 暗号の用途・利用状況を入力し、PQCへの移行に必要な確認事項を整理できます。
 
-v0.5.0は組み込み139ルールを備えています。\
-変更点は[v0.5.0のリリースノート](docs/releases/v0.5.0.ja.md)を参照してください。\
-スキャナーとルールは、同じバージョンのものを一組で使ってください。
+v0.6.0は組み込み139ルールを備えています。\
+変更点は[v0.6.0のリリースノート](docs/releases/v0.6.0.ja.md)を参照してください。\
+スキャナー・ルール・KBは同じ配布物のものを使い、別のKBを選ぶ場合は[KBの更新手順](docs/user/KNOWLEDGE.ja.md)に従ってください。
 
 レポートでは通常の引数と前後のコードを表示し、認識した秘密の値をマスクします。\
 詳しくは[コード抜粋の表示と保護](docs/user/REPORTS.ja.md#source-excerpts)を参照してください。
@@ -185,16 +185,9 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 検出結果を展開すると場所・コードの根拠・推奨する確認事項を読め、ルールの意味は解説ページで確認できます。\
 日本語・Englishの選択、ライト・ダーク表示、閲覧環境のタイムゾーンでの時刻表示もオフラインで利用できます。
 
-![検査状況、ファイルツリー、ルールごとの検出一覧を表示したライトモード](docs/images/v0.4/scan-light-ja.jpg)
+![検査状況、ファイルツリー、ルールごとの検出一覧を表示したライトモード](docs/images/v0.6/report-01-overview-ja.jpg)
 
-<details>
-<summary>ダークモード</summary>
-
-![HTMLレポートのダークモード](docs/images/v0.4/scan-dark-ja.jpg)
-
-</details>
-
-上記のレポートは実際の [Keycloak](https://github.com/keycloak/keycloak) をスキャンした画面です。
+画面はv0.6.0で公開サンプル `examples/python` をスキャンした例です。
 
 <a id="results"></a>
 
@@ -219,6 +212,7 @@ CLIで `--format all` を指定すると、次のファイルを保存します�
 | `report.sarif` | SARIF対応ツールへ検出結果を渡す |
 | `cbom.json` | 暗号利用の検出結果を一覧で確認する |
 | `dependency-sbom.json` | ソフトウェアの依存関係を一覧で確認する |
+| `scan.knowledge.v1.json` | 使用したKBの版・出典と、出力ファイルのハッシュを保存する |
 
 HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、詳細に一致したルールを残します。\
 検査対象の件数はファイル数です。
@@ -262,6 +256,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 | レポートを保存（HTML） | 後から閲覧するための移行確認レポート |
 | 入力内容を保存（JSON） | 用途・利用状況など、再評価に使う入力内容 |
 | 評価データを保存 | 全件の評価結果。<br>再評価用の入力JSONとは別のファイルです。 |
+| KBの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v1.json` |
 
 「入力内容を保存（JSON）」を押すと取得状況を表示します。\
 保存開始の案内が出たら、ブラウザの保存先で `migration-context.json` を確認してください。\
@@ -326,6 +321,8 @@ TLSは証明書と接続先の名前を検証します。\
 社内・ローカルの接続先を許可する方法、公開CAの指定、対応方式と診断の上限は
 [TLS・SSH診断ガイド](docs/user/PROBING.ja.md)を参照してください。
 
+2026年12月4日に実施した、クラウド事業者の公式公開サイト10件へのTLS確認は、[対象・結果・DNS上限への補足試行](docs/user/PROBING.ja.md#cloud-tls-observations)を参照してください。
+
 <a id="guides"></a>
 
 ## 利用ガイド
@@ -338,6 +335,8 @@ TLSは証明書と接続先の名前を検証します。\
 | [対応する入力と検査範囲](docs/user/COVERAGE.ja.md) | 対応する言語・ファイル、検査対象から外れるもの、レポートを共有する際の注意点 |
 | [保存済み入力と申告](docs/user/SAVED-EVIDENCE.ja.md) | 用途・利用状況の入力を保存・再利用する方法、有効期限の設定、保存した検出結果の再評価 |
 | [TLS・SSH接続先の明示的な診断](docs/user/PROBING.ja.md) | `network` 版を使い、許可された接続先をTLS・SSHで調べる方法 |
+| [暗号知識の選択と保存](docs/user/KNOWLEDGE.ja.md) | KBを確認・選択・更新し、評価の再現に必要な情報を保管する |
+
 
 <a id="limits"></a>
 

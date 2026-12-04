@@ -180,6 +180,12 @@ each target's uncertainty, limits and provenance. **Details** shows rules, metho
 reasons and declarations used by the decision; no separate declaration/source
 ledger is appended.
 
+To reassess with another KB, add `--kb-dir /path/to/reviewed-knowledge` to `assess`.
+The CLI also writes `scan.knowledge.v1.json`; in the browser choose **Save KB
+version and sources**. Retain it with inputs, context, assessment and the exact KB.
+A changed KB or evaluation time can change decisions even when the saved input
+is unchanged; distinguish this from replay of an earlier result.
+
 ## Viewing and input reference
 
 ### Viewing and saving limits

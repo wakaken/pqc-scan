@@ -354,7 +354,8 @@ def prepare(args):
     explicit = ['LICENSE', 'SECURITY.md', 'SECURITY.ja.md', 'README.md', 'README.ja.md', 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/DISTRIBUTION.md', 'docs/user/DISTRIBUTION.ja.md', 'docs/user/PROBING.md', 'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md', 'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/CAPTURES.json', 'Cargo.lock', 'rust-toolchain.toml', 'third_party/notices/manifest.json', 'third_party/notices/README.md']
     paths = ([root/p for p in explicit] + sorted((root/'rules/default').glob('*.yml'))
              + sorted((root/'docs/releases').glob('*.md'))
-             + sorted((root/'docs/images/v0.4').glob('*.jpg')))
+             + sorted((root/'docs/images/v0.4').glob('*.jpg'))
+             + sorted((root/'docs/images/v0.6').glob('*.jpg')))
     source_hashes = {name: digest(value[0]) for name, value in captured_knowledge.items()}
     for path in paths:
         if path.is_symlink() or not path.resolve().is_relative_to(root):

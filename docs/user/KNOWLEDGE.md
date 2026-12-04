@@ -71,7 +71,7 @@ both directories for the scan:
 
 ```bash
 pqc-scan kb export-rules --kb-dir ./updated-knowledge --out-dir ./updated-rules
-pqc-scan scan . --kb-dir ./updated-knowledge --rules-dir ./updated-rules \
+pqc-scan scan . --kb-dir ./updated-knowledge --rules-dir ./updated-rules/default \
   --inventory-json --policy-profile migration-review-v2 --out-dir ./pqc-report
 ```
 

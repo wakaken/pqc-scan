@@ -3,7 +3,7 @@
 [English](DISTRIBUTION.md) · [README](https://github.com/wakaken/pqc-scan/blob/develop/README.ja.md)
 
 macOS Apple Silicon（`aarch64-apple-darwin`）向けの導入方法を説明します。\
-バージョンごとの変更点は[v0.5.0のリリースノート](../releases/v0.5.0.ja.md)を参照してください。
+バージョンごとの変更点は[v0.6.0のリリースノート](../releases/v0.6.0.ja.md)を参照してください。
 
 <a id="release-status"></a>
 
@@ -17,8 +17,8 @@ Actions成果物は公開済みReleaseとは別です。
 
 | 構成 | ファイル名 | 使える機能 |
 |---|---|---|
-| `static` | `pqc-scan-0.5.0-aarch64-apple-darwin-static.tar.gz` | ローカルスキャン、ローカルWeb画面、移行確認 |
-| `network` | `pqc-scan-0.5.0-aarch64-apple-darwin-network.tar.gz` | 静的版の全機能に加え、明示したTLS・SSH接続先の診断 |
+| `static` | `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz` | ローカルスキャン、ローカルWeb画面、移行確認 |
+| `network` | `pqc-scan-0.6.0-aarch64-apple-darwin-network.tar.gz` | 静的版の全機能に加え、明示したTLS・SSH接続先の診断 |
 
 圧縮ファイルと、対応する `.sha256` ファイルを、同じリリースページの **Assets** からそれぞれダウンロードしてください。\
 `.sha256` はダウンロードした圧縮ファイルが壊れていないか照合するためのファイルで、圧縮ファイルの中ではなく別ファイルとして配布しています。\
@@ -26,8 +26,8 @@ Actions成果物は公開済みReleaseとは別です。
 
 例：`static`版では、次の2ファイルを取得します。
 
-- `pqc-scan-0.5.0-aarch64-apple-darwin-static.tar.gz`
-- `pqc-scan-0.5.0-aarch64-apple-darwin-static.tar.gz.sha256`
+- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz`
+- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz.sha256`
 
 接続先の診断には管理者の許可が必要です。\
 [TLS・SSH診断ガイド](PROBING.ja.md)に沿って実行します。\
@@ -42,7 +42,7 @@ Actions成果物は公開済みReleaseとは別です。
    `FILE.sha256` はダウンロードしたファイル名に置き換え、照合が成功したことを確認します。
 3. 新しい空のディレクトリを用意し、`tar -xzf FILE.tar.gz -C EMPTY_DIRECTORY` で展開します。<br>
    ファイル名と展開先を置き換えてください。
-4. 展開先の `bin/pqc-scan` と `rules/default` を一組で使います。<br>
+4. 展開先の `bin/pqc-scan`、`rules/default`、`knowledge/` を一組で使います。<br>
    展開だけではPATHは変更されません。
 
 配布物には、ルール、ライセンス資料、利用ガイド、画面付き手順とリリースノートが含まれます。\
@@ -115,7 +115,7 @@ pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path
 ## 更新と差し戻し
 
 1. 新しい配布物を別の空ディレクトリに展開します。<br>
-   以前のバイナリとルールは一組で残し、新旧のルールを上書き混在させないでください。
+   以前のバイナリ・ルール・KBを一組で残し、新旧の配布物を上書き混在させないでください。<br>評価JSONのv2移行など、[v0.6の互換性に関する注意](../releases/v0.6.0.ja.md#compatibility)も確認します。
 2. 新しいコマンドで `--help`、`rules list`、秘密情報を含まないフォルダのスキャンを確認します。
 3. 確認後に利用するパスを切り替え、比較用に設定とレポートを残します。
 4. 差し戻す場合は、以前の配布物のパスを指定します。

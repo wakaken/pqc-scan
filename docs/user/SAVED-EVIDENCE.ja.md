@@ -174,6 +174,11 @@ pqc-scan assess saved.inventory.v1.json --input-format inventory-v1 \
 「詳細」ではルール・検出方法・判定理由と、判断に使った申告を確認できます。\
 末尾に独立した申告・出典一覧はありません。
 
+再評価に別のKBを使う場合は、`assess`に`--kb-dir /path/to/reviewed-knowledge`を加えます。\
+CLIは`scan.knowledge.v1.json`も出力します。\
+ブラウザでは「KBの版と出典を保存」で取得し、入力・context・評価結果・使用したKBと一緒に保管してください。\
+同じ入力でもKBや評価日時が変われば判断が変わるため、以前の結果の再現とは区別します。
+
 ## 閲覧と入力の詳しい条件
 
 ### 閲覧・保存時の注意

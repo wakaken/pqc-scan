@@ -130,7 +130,7 @@ pqc-scan scan . --diagnostics --require-complete --out-dir /path/to/reports/prod
 ```
 
 `diagnostics.json` also contains `schema_version: "1"` and generation time. It omits file contents and arbitrary detector/I/O error text.
-`--format all` does not enable it; the six legacy filenames and machine schemas stay unchanged. `--lang` affects HTML/Markdown only.
+`--format all` does not enable it; existing report filenames and machine schemas stay unchanged. The KB receipt is additional. `--lang` affects HTML/Markdown only.
 
 Read exit codes as follows:
 
@@ -211,7 +211,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 
 <a id="web-migration-walkthrough"></a>
 
-The walkthrough uses public samples from the source repository (`examples/go` and `examples/python`), which are not included in the binary bundle. Apply the same steps to your own folders. Counts and entered values describe this example only. Screenshots were captured with v0.4.0.
+The walkthrough uses public samples from the source repository (`examples/go` and `examples/python`), which are not included in the binary bundle. Apply the same steps to your own folders. Counts and entered values describe this example only. Screenshots were captured with v0.6.0 in light mode. The folder-picker image crops out the local root path.
 
 #### 1. Select folders and scan
 
@@ -219,7 +219,7 @@ Open the complete session URL printed at startup. Check one or more folders, rev
 
 Tests are included by default. Choose **Exclude test code** or change the per-file size limit when needed. A progress dialog opens during processing; **Cancel remaining scans** stops only folders not yet submitted.
 
-![Select folders and scan](../images/v0.4/web-01-folders-en.jpg)
+![Select folders and scan](../images/v0.6/web-01-folders-en.jpg)
 
 #### 2. Open the intended result
 
@@ -227,7 +227,7 @@ Check the folder name on each result card. **Open scan report ↗** opens its fi
 
 **Scan history** offers the same actions. History belongs to this server session and does not persist across restarts. Ordinary `serve` automatically opens the scan report for a single selected folder.
 
-![Open the intended result](../images/v0.4/web-02-results-en.jpg)
+![Open the intended result](../images/v0.6/web-02-results-en.jpg)
 
 #### 3. Review the overview
 
@@ -235,7 +235,7 @@ In **Overview**, inspect record counts, identified algorithms and recorded locat
 
 Choose **Next** to enter context. If no context is known, choose **View report without context** to inspect the investigation items.
 
-![Review the overview](../images/v0.4/web-03-overview-en.jpg)
+![Review the overview](../images/v0.6/web-03-overview-en.jpg)
 
 #### 4. Enter scope, purpose and usage
 
@@ -243,7 +243,7 @@ Choose **New input** and check the exact records covered by your answer. This ex
 
 Answer only what you know. **Unanswered** means no claim; **Unknown** explicitly records uncertainty. Personal/organization mode changes input guidance, not urgency. Add candidate settings, support or sourced deadlines when relevant.
 
-![Enter scope, purpose and usage](../images/v0.4/web-04-purpose-clock-en.jpg)
+![Enter scope, purpose and usage](../images/v0.6/web-04-purpose-en.jpg)
 
 #### 5. Check assertion dates and prepare the report
 
@@ -251,11 +251,11 @@ Answers need an actor alias and assertion time. Expand the claim-expiry details 
 
 Omitting expiry leaves validity unknown. This expiry is separate from migration deadline and goal month. Normally leave **When to evaluate** at **Current time when preparing items**. For a past situation, choose **a specific time** and enter Japan time, at or after collection of the detection data. The page warns about assertions later than the selected evaluation time; they will not apply then. Choose **Next** to apply the input and generate the report. Opening **Response work items** alone does not generate it; use **Prepare review items** in that view.
 
-![Check assertion dates and prepare the report](../images/v0.4/web-05-validity-clock-en.jpg)
+![Check assertion dates and prepare the report](../images/v0.6/web-05-validity-en.jpg)
 
 This example shows the warning when a declaration is later than a chosen evaluation time. Return to current-time evaluation for normal use.
 
-![Evaluation time and declaration warning](../images/v0.4/web-evaluation-time-en.jpg)
+![Evaluation time and declaration warning](../images/v0.6/web-evaluation-time-en.jpg)
 
 #### 6. Read migration decisions
 
@@ -263,7 +263,7 @@ Check the conclusion, evaluation time, and each card’s **What to do** and **Wh
 
 Eligible migration plans show current-use discovery, compatibility testing and staged rollout. Urgent investigations stay visible; when use-specific workflows exist, remaining checks are grouped under **Other checks**. See the [report guide](REPORTS.md#saved-assessment) for schedules and decision conditions.
 
-![Read migration decisions](../images/v0.4/web-06-review-en.jpg)
+![Read migration decisions](../images/v0.6/web-06-review-en.jpg)
 
 #### 7. Inspect locations and original findings
 
@@ -271,11 +271,13 @@ Choose **View detection locations** and search by algorithm or filename. **Detai
 
 When the same local job has the original scan report, **Open scan finding** links in details lead to it. Imported evidence and standalone HTML without that report have no such links.
 
-![Inspect locations and original findings](../images/v0.4/web-07-locations-en.jpg)
+![Inspect locations and original findings](../images/v0.6/web-07-locations-en.jpg)
 
 #### 8. Save reports and reusable input
 
 **Save input (JSON)** shows retrieval status and explains failures. After download starts, check your browser’s download location for `migration-context.json`. Retry from the current result if retrieval fails.
+
+Also choose **Save KB version and sources** to retain `scan.knowledge.v1.json` with the assessment.
 
 At the top, **Save report (HTML)** saves the readable report and **Save input (JSON)** saves reusable context declarations. **Save assessment data** at the bottom saves the complete evaluation, not reusable context.
 
@@ -283,7 +285,7 @@ For reassessment, retain the same job’s `scan.inventory.v1.json` alongside con
 
 After **Edit use**, regenerate and save fresh HTML/input JSON. Stop the server with **Ctrl+C** in the terminal.
 
-![Save reports and reusable input](../images/v0.4/web-08-save-status-en.jpg)
+![Save reports and reusable input](../images/v0.6/web-08-save-en.jpg)
 
 <a id="web-scan-details"></a>
 
@@ -344,7 +346,7 @@ See [interrupted processing](#web-recovery) for failures, connection loss and cl
 | Per-folder results | Open the completed card's scan report in a new tab, or proceed to migration review when available |
 | Earlier results | Start/results history is newest first, showing project/import name, request time in Japan time and status. Unknown historical names/times are labelled |
 | Return to the same result | **Back to results** does not rescan. New report tabs carry language/theme while preserving this page's input |
-| Scan output | The same CLI analysis writes seven `--format all` files plus `diagnostics.json` under the private `pqc-scan-web-*` directory printed in the terminal |
+| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v1.json`; `--migration` also writes `scan.inventory.v1.json`. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
 | Downloads/offline reading | Fetch corresponding filenames under the report URL. Keep `report.html` and `report.rules.html` together |
 
 History belongs only to the current server session. Check report-generation

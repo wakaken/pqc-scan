@@ -27,6 +27,9 @@ The following files provide relevant library and version information:
 - Go: `go.mod`
 - JavaScript/TypeScript: `package.json`, `package-lock.json`, `pnpm-lock.yaml`
 - Python: `requirements.txt`, `Pipfile.lock`, `poetry.lock`
+- PHP: `composer.json`, `composer.lock`
+- C#: `*.csproj`, `Directory.Packages.props`, `Directory.Build.props`, `packages.config`, `packages.lock.json`, `global.json`
+- C/C++: `vcpkg.json`, `vcpkg-configuration.json`, `conanfile.txt`, `conan.lock`, and literal references in `CMakeLists.txt` / `*.cmake`
 
 Declared versions are distinguished from versions recorded in lockfiles.
 Dynamically determined values are not treated as confirmed values. Finding a
@@ -64,6 +67,7 @@ Istio, HAProxy and Traefik. Checks cover TLS, cipher suites and key-exchange gro
 These are file settings, not confirmed algorithms in a live connection.
 
 There are 139 built-in rules. Use the matching bundled `rules/default` directory.
+For detection definitions from another KB, [validate it and export matching rules](KNOWLEDGE.md).
 
 <a id="source-limits"></a>
 <a id="source-facts"></a>

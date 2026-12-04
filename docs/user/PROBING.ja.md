@@ -75,6 +75,60 @@ pqc-scan probe tls 127.0.0.1 --port 8443 --allow-cidr 127.0.0.1/32 --server-name
 失敗や上限到達は検査の不完全さであり、サーバーのPQC非対応や危険性を断定するものではありません。\
 TLS 1.3のスイート名だけでは、古典方式とハイブリッド鍵交換を区別できません。
 
+<a id="cloud-tls-observations"></a>
+
+### クラウド事業者10サイトへのTLS確認記録
+
+2026年12月4日（日本時間）に、v0.6.0の`network`版で次の公式公開Webサイトの443番ポートを確認しました。\
+その日に保存した観測結果であり、この文書を読む時点で再実行した結果ではありません。\
+既定のクライアント設定`default_secure_fresh`と同梱のMozillaルート証明書を使い、証明書チェーン・名前・有効期間を検証しています。
+
+| 事業者 | Webサイトのホスト名 | TLS | 選択された鍵交換グループ | 成功した接続方法 |
+|---|---|---|---|---|
+| AWS | `aws.amazon.com` | 1.3 | `X25519MLKEM768` | IPv4 + SNI |
+| Microsoft Azure | `azure.microsoft.com` | 1.3 | `X25519` | ホスト名指定 |
+| Google Cloud | `cloud.google.com` | 1.3 | `X25519MLKEM768` | IPv4 + SNI |
+| Cloudflare | `www.cloudflare.com` | 1.3 | `X25519MLKEM768` | ホスト名指定 |
+| Oracle Cloud | `www.oracle.com` | 1.3 | `X25519` | ホスト名指定 |
+| IBM Cloud | `www.ibm.com` | 1.3 | `X25519` | ホスト名指定 |
+| Alibaba Cloud | `www.alibabacloud.com` | 1.3 | `X25519MLKEM768` | ホスト名指定 |
+| DigitalOcean | `www.digitalocean.com` | 1.3 | `X25519MLKEM768` | ホスト名指定 |
+| Akamai | `www.akamai.com` | 1.3 | `X25519` | ホスト名指定 |
+| OVHcloud | `www.ovhcloud.com` | 1.2 | `X25519` | ホスト名指定 |
+
+採用した記録は12試行です。\
+最初のホスト名指定10試行のうち8試行が成功し、AWSとGoogle CloudはDNS応答8件の上限により、TCP接続前に`local_resource_limit`で停止しました。\
+別途名前解決すると、一意なアドレスはそれぞれ12件と10件でした。\
+これは補足の名前解決で得た件数で、失敗したプローブ出力のアドレス一覧ではありません。\
+観測した公開IPv4を1つずつ指定し、元のホスト名を`--server-name`に渡した補足2試行は成功しています。\
+各サイトで証明書検証済みの成功観測がありますが、ホスト名指定10試行がすべて成功したわけではありません。
+
+以下は、実行時のホスト名指定コマンドのパスを一般化した例です。\
+展開した`network`配布物の直下で、保存先を置き換えて実行します。\
+`./knowledge`の明示指定により、KBの記録も出力します。\
+再実行は許可された範囲で行ってください。
+
+```sh
+PQC_SCAN_NO_KB_CACHE=1 ./bin/pqc-scan probe tls www.cloudflare.com --port 443 \
+  --lang ja --kb-dir ./knowledge --out-dir /path/to/reports/cloudflare-tls
+```
+
+補足試行の形式は次のとおりです。\
+`PUBLIC_IPV4`には、その時点で`aws.amazon.com`の名前解決から得た、診断を許可された公開IPv4を設定してください。\
+過去のCDNアドレスを恒久的な接続先にはせず、証明書の検証名とSNIには元のホスト名を使います。
+
+```sh
+PQC_SCAN_NO_KB_CACHE=1 ./bin/pqc-scan probe tls "$PUBLIC_IPV4" --server-name aws.amazon.com \
+  --port 443 --lang ja --kb-dir ./knowledge --out-dir /path/to/reports/aws-tls-ipv4
+```
+
+成功観測のうち、`X25519MLKEM768`の選択は5サイト、`X25519`は5サイトでした。\
+一時点・1つのクライアント設定・WebサイトまたはCDN拠点への観測であり、各社の全サービス・全リージョン・利用者のワークロードの対応を保証しません。\
+古典方式の選択だけでハイブリッド方式への非対応とは判断できず、ハイブリッド鍵交換でもPQC証明書認証や移行完了は確認できません。\
+失効確認は`not_checked`です。\
+HTTPリクエスト、認証、秘密鍵の送信は行わず、信頼検証も無効化していません。\
+成功・失敗と選択された値は、人間向けレポートに加えて`probe.tls.v1.json`で確認できます。
+
 <a id="sshの提示方式"></a>
 
 ## 2. SSHの提示方式
@@ -160,7 +214,7 @@ proxy、redirect、設定ファイルによる展開、アドレスの再試行�
 SSH鍵交換のHTMLは結果と理由を先に示し、技術情報は閉じた状態にします。\
 JSON仕様は `schemas/probe-ssh-kex-v1.schema.json` を参照してください。\
 過去の出力と混同しないよう、新しい保存先を指定します。\
-`--lang ja` は人間向け文面だけを変え、静的スキャンの6出力や `scan.inventory.v1.json` は置き換えません。\
+`--lang ja` は人間向け文面だけを変え、静的スキャンの各出力や `scan.inventory.v1.json` は置き換えません。\
 既知の秘密情報らしい構文は全出力でマスクし、`redaction_applied` で元の文字列の省略を示します。
 
 | 終了コード | 意味 |

@@ -27,6 +27,9 @@
 - Go: `go.mod`
 - JavaScript／TypeScript: `package.json`、`package-lock.json`、`pnpm-lock.yaml`
 - Python: `requirements.txt`、`Pipfile.lock`、`poetry.lock`
+- PHP: `composer.json`、`composer.lock`
+- C#: `*.csproj`、`Directory.Packages.props`、`Directory.Build.props`、`packages.config`、`packages.lock.json`、`global.json`
+- C/C++: `vcpkg.json`、`vcpkg-configuration.json`、`conanfile.txt`、`conan.lock`、`CMakeLists.txt`、`*.cmake`の静的な参照
 
 宣言されたバージョンと、ロックファイルに記録されたバージョンは区別します。\
 動的に決まる値を確定した値として扱いません。\
@@ -65,7 +68,9 @@ Kubernetes／Ingress、nginx、Apache httpd、Envoy、Istio、HAProxy、Traefik�
 TLS・暗号スイート・鍵交換グループなどの設定を調べます。\
 ファイル上の設定であり、稼働中の接続で有効な方式を確認した結果ではありません。
 
-組み込みルールは139件です。同梱の `rules/default` を指定して使ってください。
+組み込みルールは139件です。\
+同梱の `rules/default` を指定して使ってください。\
+別のKBの検出定義を使う場合は、[KBを検証し、対応するルールを出力する手順](KNOWLEDGE.ja.md)に従います。
 
 <a id="source-limits"></a>
 <a id="source-facts"></a>

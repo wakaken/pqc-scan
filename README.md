@@ -79,8 +79,8 @@ File selection defaults to 2 MiB per file. See [file-size limits](docs/user/SCAN
 - Uses a fixed offline [cryptographic knowledge base](docs/user/KNOWLEDGE.md), with explicit local package selection and recorded editions.
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
-v0.5.0 includes 139 built-in rules. See the [v0.5.0 release notes](docs/releases/v0.5.0.md)
-for changes. Use the scanner and rules from the same version.
+v0.6.0 includes 139 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
+for changes. Use the scanner, rules and KB from the same bundle; follow the [KB update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
 
 Reports retain ordinary arguments and surrounding code while masking recognized
 secret values. See [source excerpts](docs/user/REPORTS.md#source-excerpts).
@@ -164,16 +164,9 @@ for constraints and options.
 
 The scan HTML report includes a severity summary, rule groups, search/filters, and a file tree with finding counts. Expand findings for locations, source evidence and recommended checks; follow the rule guide for explanations. Language (English/Japanese), light/dark theme and browser-local time display work offline.
 
-![Light HTML report with inspection status, file tree and grouped findings](docs/images/v0.4/scan-light-en.jpg)
+![Light HTML report with inspection status, file tree and grouped findings](docs/images/v0.6/report-01-overview-en.jpg)
 
-<details>
-<summary>Dark theme</summary>
-
-![Dark HTML report](docs/images/v0.4/scan-dark-en.jpg)
-
-</details>
-
-The screenshots above show a scan of [Keycloak](https://github.com/keycloak/keycloak).
+The screenshot shows v0.6.0 scanning the public `examples/python` sample.
 
 <a id="results"></a>
 
@@ -196,6 +189,7 @@ With `--format all`, the CLI saves these files:
 | `report.sarif` | Pass findings to SARIF-compatible tools |
 | `cbom.json` | Review the cryptographic findings inventory |
 | `dependency-sbom.json` | Review the software dependency inventory |
+| `scan.knowledge.v1.json` | Retain the KB edition, sources and output hashes |
 
 HTML and Markdown combine equivalent findings at the same location and retain
 matched rules in the details. Inspection totals count files.
@@ -237,6 +231,7 @@ Choose the save action for the content you need:
 | Save report (HTML) | The migration review report for later reading |
 | Save input (JSON) | Purpose, usage and other input for reassessment |
 | Save assessment data | The complete evaluation; separate from the input JSON used for reassessment |
+| Save KB version and sources | `scan.knowledge.v1.json` for retaining the assessment basis |
 
 **Save input (JSON)** shows retrieval status.
 After the download starts, check your browser’s download location for `migration-context.json`.
@@ -299,6 +294,8 @@ TLS verifies the certificate and endpoint name. `probe ssh` records unauthentica
 None of these checks certifies the safety or completed PQC migration of the entire server.
 See the [TLS/SSH guide](docs/user/PROBING.md) for internal/local endpoint authorization, public CA selection, supported algorithms and diagnostic limits.
 
+See the [ten-provider TLS observations](docs/user/PROBING.md#cloud-tls-observations) for the website endpoints checked on December 4, 2026, including supplemental attempts after the DNS limit.
+
 <a id="guides"></a>
 
 ## User guides
@@ -311,6 +308,8 @@ See the [TLS/SSH guide](docs/user/PROBING.md) for internal/local endpoint author
 | [Supported inputs and inspection limits](docs/user/COVERAGE.md) | Check supported languages and files, excluded inputs, and what to review before sharing reports |
 | [Saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) | Save and reuse purpose and usage input, set its expiry, and reassess saved findings |
 | [Explicit TLS/SSH diagnostics](docs/user/PROBING.md) | Use the `network` variant to inspect an authorized endpoint over TLS or SSH |
+| [Cryptographic knowledge](docs/user/KNOWLEDGE.md) | Validate/select a local KB and retain the basis for replay |
+
 
 <a id="limits"></a>
 

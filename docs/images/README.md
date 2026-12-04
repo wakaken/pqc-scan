@@ -1,3 +1,25 @@
+# v0.6 documentation captures — 2026-12-04
+
+The current README and SCANNING/REPORTS walkthroughs use selected light-mode
+captures under `v0.6/`. [CAPTURES.json](v0.6/CAPTURES.json) records the exact
+binary/KB hashes, public sample inputs, browser, image hashes, dimensions and
+sizes. These are real browser captures; the folder-picker crop excludes the
+local root path. No color conversion or annotations were applied.
+
+- `web-*`: nine steps/states in each language, using public Go/Python samples.
+- `report-01` through `report-04`: current Python scan, filters, source evidence
+  and rule help, in both languages.
+- `sarif-json.jpg` and `cbom-json.jpg`: exact first-record excerpts of actual CLI
+  exports in a generic JSON viewer. They are shared by both language guides and
+  do not depict product HTML or GitHub Code Scanning.
+
+The `web-07` location images reopen the same saved job and context for a later
+assessment; the source is not rescanned. Dates and entered claims are demonstration
+values. Counts are snapshot-specific references, not deployed-use or vulnerability
+counts. The executable is a previously verified v0.6 prepublication package,
+not a newly built or published artifact of this documentation revision.
+Historical captures and their original records below are retained unchanged.
+
 # Context-input screenshots — 2026-11-24
 
 The illustrated scanning guides now use `web-04-purpose-clock-*`,

@@ -156,7 +156,8 @@ pqc-scan scan . --diagnostics --require-complete --out-dir /path/to/reports/prod
 
 `diagnostics.json` には `schema_version: "1"` と生成時刻も含みます。\
 ファイル内容や検出器・I/Oのエラー本文は含めません。\
-`--format all` だけでは追加されず、既存6形式のファイル名と機械出力スキーマは変わりません。\
+`--format all` だけでは追加されず、既存レポートのファイル名と機械出力スキーマは変わりません。\
+KBの記録は別途追加します。\
 `--lang` の対象はHTMLとMarkdownだけです。
 
 終了コードは次のように読み分けます。
@@ -245,7 +246,8 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 サンプルはバイナリ配布物に含まれません。\
 ご自身のフォルダでも同じ手順で操作できます。\
 件数と入力値はこの例に限ります。\
-画面はv0.4.0で撮影しています。
+画面はv0.6.0のライトモードで撮影しています。\
+フォルダ選択の画像は、ローカルのルートパスを含まない範囲を掲載しています。
 
 #### 1. フォルダを選んでスキャンする
 
@@ -257,7 +259,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 除外する場合は「テストコードを除外」を選び、必要なら1ファイルのサイズ上限も変更します。\
 処理中は進捗画面が開き、「残りのスキャンをキャンセル」で未実行の対象だけを中止できます。
 
-![フォルダを選んでスキャンする](../images/v0.4/web-01-folders-ja.jpg)
+![フォルダを選んでスキャンする](../images/v0.6/web-01-folders-ja.jpg)
 
 #### 2. 対象の結果を開く
 
@@ -269,7 +271,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 履歴はこのサーバーのセッション内のもので、サーバーを再起動しても引き継がれる履歴ではありません。\
 通常の `serve` で1フォルダだけを調べた場合は、スキャンレポートが自動で開きます。
 
-![対象の結果を開く](../images/v0.4/web-02-results-ja.jpg)
+![対象の結果を開く](../images/v0.6/web-02-results-ja.jpg)
 
 #### 3. 概要を確認する
 
@@ -279,7 +281,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 「次へ」で用途入力へ進みます。\
 分かる情報がなければ「入力せずにレポートを見る」で調査項目を確認できます。
 
-![概要を確認する](../images/v0.4/web-03-overview-ja.jpg)
+![概要を確認する](../images/v0.6/web-03-overview-ja.jpg)
 
 #### 4. 範囲・用途・利用状況を入力する
 
@@ -292,7 +294,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 「個人」「組織」は入力の案内を変えるだけで、緊急度を下げる指定ではありません。\
 方式・設定・対応状況や、根拠のある期限は必要に応じて追加します。
 
-![範囲・用途・利用状況を入力する](../images/v0.4/web-04-purpose-clock-ja.jpg)
+![範囲・用途・利用状況を入力する](../images/v0.6/web-04-purpose-ja.jpg)
 
 #### 5. 申告日時・有効期限を確認して作成する
 
@@ -310,12 +312,12 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 「次へ」で適用・作成します。\
 「対応項目」タブを開いただけの場合は「確認事項を作成」を押します。
 
-![申告日時・有効期限を確認して作成する](../images/v0.4/web-05-validity-clock-ja.jpg)
+![申告日時・有効期限を確認して作成する](../images/v0.6/web-05-validity-ja.jpg)
 
 日時を指定し、申告日時が評価日時より後になる場合の注意表示です。\
 通常の利用では「作成時の現在時刻」に戻してください。
 
-![評価時点と申告日時の注意](../images/v0.4/web-evaluation-time-ja.jpg)
+![評価時点と申告日時の注意](../images/v0.6/web-evaluation-time-ja.jpg)
 
 #### 6. 移行の判断を読む
 
@@ -327,7 +329,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 早急な調査は初期表示し、手順のある項目がある場合は残りの確認を「ほかの確認項目」にまとめます。\
 日程や判定条件の詳細は[レポートの読み方](REPORTS.ja.md#saved-assessment)を参照してください。
 
-![移行の判断を読む](../images/v0.4/web-06-review-ja.jpg)
+![移行の判断を読む](../images/v0.6/web-06-review-ja.jpg)
 
 #### 7. 検出箇所と元の検出結果を調べる
 
@@ -338,13 +340,15 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 同じローカルジョブにスキャンレポートがあれば、詳細内の「スキャンの検出箇所を開く」で元の検出結果へ移れます。\
 保存済み入力の読込や単独HTMLなど、元のレポートがない入口にはこのリンクはありません。
 
-![検出箇所と元の検出結果を調べる](../images/v0.4/web-07-locations-ja.jpg)
+![検出箇所と元の検出結果を調べる](../images/v0.6/web-07-locations-ja.jpg)
 
 #### 8. レポートと再評価用の入力を保存する
 
 「入力内容を保存（JSON）」は、取得状況と失敗時の案内を表示します。\
 保存開始の案内が出たら、ブラウザの保存先で `migration-context.json` を確認してください。\
 取得に失敗した場合は現在の結果から再試行できます。
+
+「KBの版と出典を保存」で `scan.knowledge.v1.json` も評価結果と一緒に保管します。
 
 画面上部の「レポートを保存（HTML）」は閲覧用HTML、「入力内容を保存（JSON）」は申告を再利用するcontextです。\
 末尾の「評価データを保存」は全件の評価結果で、再入力用contextとは別です。
@@ -358,7 +362,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 「用途を修正」で変更した後は、確認事項を再作成し、HTMLと入力JSONも保存し直します。\
 終了時はターミナルで **Ctrl+C** を押します。
 
-![レポートと再評価用の入力を保存する](../images/v0.4/web-08-save-status-ja.jpg)
+![レポートと再評価用の入力を保存する](../images/v0.6/web-08-save-ja.jpg)
 
 <a id="web-scan-details"></a>
 
@@ -421,7 +425,7 @@ OSのフォルダ選択やフォルダアップロードは使いません。\
 | 各フォルダの結果 | 完了したカードからスキャンレポートを別タブで開きます。利用可能なら移行確認にも進めます |
 | 過去の結果 | 開始・結果画面の履歴から開きます。新しい順に、プロジェクト名または読込ファイル名、日本時間の受付日時、状態を表示します。分からない名前・日時は不明と示します |
 | 同じ結果へ戻る | レポートの「結果に戻る」は再スキャンしません。別タブで開く際も言語・テーマと入力中の画面を保ちます |
-| スキャン出力 | CLIと同じ解析処理で、`--format all` の7ファイルと `diagnostics.json` を出力します。ターミナルに表示する専用の `pqc-scan-web-*` 内に保存します |
+| スキャン出力 | CLIと同じ解析処理で、従来の7レポートに加え、`diagnostics.json` と `scan.knowledge.v1.json` を出力します。`--migration` では `scan.inventory.v1.json` も出力します。ターミナルに表示する専用の `pqc-scan-web-*` 内に保存します |
 | ダウンロード・オフライン閲覧 | レポートURL配下の各ファイル名から取得できます。`report.html` と `report.rules.html` は一緒に保管します |
 
 履歴は現在のサーバーセッションだけのものです。\
