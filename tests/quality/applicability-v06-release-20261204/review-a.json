@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "reviewer": "/root/v06_applicability_a",
+  "model": "codex:gpt-6.1-sol@high",
+  "timestampUtc": "2026-12-04T06:05:33.440265Z",
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "afba639b0f631ae4a683471f1ec4a3fd3148c1528de77fb3fb57bb2a71b2ee2e",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "9bd34580497d8babfa3f541af627d01bbf9d98709d181443164df46e56cfe4fe",
+    "docs/user/COVERAGE.ja.md": "f570fd1ac877bbd6727d742fa29607c7a373482896127377122ad6cf3cbf82cd",
+    "docs/architecture/STATIC-ANALYSIS.md": "41494499aaa7ffa21638588adce3170873755e2d1e28e8b1986de72ca80a4ab5",
+    "crates/pqc_scan_core/src/file_selection.rs": "b3be724d50dfd49371faee1d5519d4ffbaa550be2a592ce735e0846099ccbe66",
+    "crates/pqc_scan_core/src/walker.rs": "62d4599ebd802623ab9e4f444bfcf10697050544f0e66922450b5a13d24d9377",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "a988d2588d5ca675efd0ef15ab93fd0b511e8fe68d69eefbe57f32f83f63eafc"
+  },
+  "sourceBased": true,
+  "postObservation": true,
+  "historicalMeasurementsSeen": false,
+  "otherApplicabilityReviewSeen": false,
+  "remainingUnitsReviewed": true,
+  "unresolved": [],
+  "dispositions": [
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "Unit x113 nominates PRIVATE_KEY_RSA_HEADER on tuning/markers/PRIVATE_KEY_RSA_HEADER/marker.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original positive label is retained."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "Unit x114 nominates PRIVATE_KEY_RSA_HEADER on tuning/markers/PRIVATE_KEY_RSA_HEADER/negative.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "Unit x115 nominates PRIVATE_KEY_RSA_HEADER on tuning/markers/PRIVATE_KEY_RSA_HEADER/broken.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "Unit x116 nominates PRIVATE_KEY_PKCS8_HEADER on tuning/markers/PRIVATE_KEY_PKCS8_HEADER/marker.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original positive label is retained."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "Unit x117 nominates PRIVATE_KEY_PKCS8_HEADER on tuning/markers/PRIVATE_KEY_PKCS8_HEADER/negative.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "Unit x118 nominates PRIVATE_KEY_PKCS8_HEADER on tuning/markers/PRIVATE_KEY_PKCS8_HEADER/broken.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "Unit x119 nominates PRIVATE_KEY_OPENSSH_HEADER on tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/marker.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original positive label is retained."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "Unit x120 nominates PRIVATE_KEY_OPENSSH_HEADER on tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/negative.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "Unit x121 nominates PRIVATE_KEY_OPENSSH_HEADER on tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/broken.txt. The input is text, but v0.6 explicitly removes private-key scanning and header findings. Complete/absent/incomplete marker truth and continuing redaction do not restore that retired detection property. Original negative label is retained."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/broken.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original unsupported label is retained."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/broken.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/broken.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original unsupported label is retained."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/broken.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original negative label is retained."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original negative label is retained."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "Input tuning/certs/public-only.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.p12 has the known keystore suffix .p12. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original negative label is retained."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original positive label is retained."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "Input tuning/width/public-unencrypted.pfx has the known keystore suffix .pfx. docs/user/COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX inspection in v0.6; is_secret_key_path and walker exclude it before reading regardless of whether the original object is public-only, malformed, or nominates a certificate attribute. The original negative label is retained."
+    }
+  ],
+  "auditBindings": {
+    "file-audit.json": "e55e1dad564dbe52d102e02217e22c06d3042e301406fcd6985ae8f000024898",
+    "unit-audit.json": "e7c4da6e65f695188922d2e6a94882b55539b661688e21cf218b2e079be15201",
+    "method.json": "e559856d0418408fbf83408004602d6fbe202ed600e41e0d8543d9fe298d02d3"
+  },
+  "counts": {
+    "filesReviewed": 203,
+    "questionsReviewed": 246,
+    "retirementUnsupportedUnits": 29,
+    "retainedOriginalUnits": 217,
+    "payloadsInspected": 197,
+    "pathsExcludedBeforeRead": 6
+  },
+  "sourceRevision": "d72fc3e11492fb71309a3eb3d15868f3344a01c8",
+  "exposureDisclosure": [
+    "Original labels and adjudicated truth were seen; this is not blind truth. Current contracts/source/rules and original provenance were read.",
+    "Historical evaluation existence was disclosed by original metadata, but no historical measurements or scanner results were read.",
+    "No previous applicability assessment/review, current other-author output, or sibling reviewer output was read."
+  ],
+  "originalBindings": {
+    "PROTOCOL.md": "300313c7a8e6867a4f7283a06c2ec0546ae38f6d987c4300575d98d39bf65dd9",
+    "provenance.json": "1253727e7c892a41844ec374230b447f4191b21cb7bc74ecd06447663e3b4874",
+    "labels-a-width.json": "aebd30a92b53197852f19439b7c3c188c60b7c7391d512cb464c030b857c7b35",
+    "labels-b-width.json": "536e8a240597be54033f89d8b9ec1bdf6d93389286bbd425850079a11b3c38f8"
+  }
+}
