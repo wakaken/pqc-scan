@@ -1,4 +1,6 @@
 //! Frozen source conformance through the adopted v0.4 reader and evaluator.
+#[path = "support/kb_dispositions.rs"]
+mod kb_dispositions;
 use pqc_scan_core::{
     migration::{self, InputFormat, SavedEvidence},
     scan_repository_native, Detector, NativeOptions, ScanConfig, ScannableFile,
@@ -585,11 +587,12 @@ fn every_frozen_source_case_preserves_focal_identity_assurance_and_existing_tech
     let mut total = 0;
     let mut standard_seen = std::collections::BTreeSet::new();
     let mut unknown_seen = std::collections::BTreeSet::new();
-    for case in cases() {
+    for mut case in cases() {
         total += 1;
-        let id = case["id"].as_str().unwrap();
+        let id = case["id"].as_str().unwrap().to_owned();
         let path = repo().join(case["path"].as_str().unwrap());
         let raw = std::fs::read(&path).unwrap();
+        case["expectation"] = kb_dispositions::expectation(&case, &raw);
         assert_eq!(
             format!("{:x}", Sha256::digest(&raw)),
             case["sha256"].as_str().unwrap(),
@@ -697,7 +700,10 @@ fn every_frozen_source_case_preserves_focal_identity_assurance_and_existing_tech
             }
             if unknown.contains(&name) {
                 unknown_seen.insert(name.to_string());
-                assert_eq!(t.technical.algorithm.identifier, "unknown", "{id}");
+                // V2 separates a registered construction name from unknown
+                // parameter choice, composition and quantum assessment.
+                assert_eq!(t.technical.algorithm.identifier, name, "{id}");
+                assert_ne!(t.technical.algorithm.standardization, "nist_final", "{id}");
                 assert_eq!(
                     serde_json::to_value(t.technical.algorithm.quantum).unwrap(),
                     "unknown",

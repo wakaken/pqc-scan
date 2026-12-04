@@ -1,0 +1,29 @@
+{
+  "baseline": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+  "unchanged_source_functions": [
+    "recommendation.rs",
+    "recommendation/languages.rs"
+  ],
+  "command": [
+    "rustc",
+    "--edition=2021",
+    "--crate-name",
+    "export_recommendations",
+    "tasks/088/evidence/baseline/export-recommendations.rs.txt",
+    "-C",
+    "debuginfo=0",
+    "--extern",
+    "pqc_scan_core=target/kb-default/debug/deps/libpqc_scan_core-c1fc68abe85a6e3f.rlib",
+    "--extern",
+    "serde_json=target/kb-default/debug/deps/libserde_json-44c1d62069437089.rlib",
+    "-L",
+    "dependency=target/kb-default/debug/deps",
+    "-o",
+    "target/kb-default/export-recommendations"
+  ],
+  "core_rlib_sha256": "a290994cc78ece7ebec06a548f825eb9515c310918d67286c7a678546ef9d312",
+  "source_sha256": "0c1b4c785852bd8ff8ec44a9608156170c24ce82483e10c826ca6e25d24999c0",
+  "executable_sha256": "b5bac6b047228f7a1d3b495b734a5411d0897f01fa4c1bfeeae06a9cb93eb81a",
+  "exit_code": 0,
+  "verification_promotion": false
+}

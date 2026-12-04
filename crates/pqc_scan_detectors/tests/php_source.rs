@@ -1,3 +1,5 @@
+#[path = "support/kb_dispositions.rs"]
+mod kb_dispositions;
 use pqc_scan_core::{
     scan_repository_native, Detector, DetectorStatus, NativeOptions, ScanConfig, ScannableFile,
 };
@@ -14,6 +16,109 @@ use std::{
 struct Fixture {
     root: PathBuf,
     rules: RuleSet,
+}
+
+#[test]
+fn paragonie_imports_do_not_borrow_methods_from_different_key_classes() {
+    let f = Fixture::new();
+    for (class, expected) in [
+        ("ParagonIE\\PQCrypto\\MLDSA44\\SigningKey", true),
+        ("ParagonIE\\PQCrypto\\MLDSA65\\VerificationKey", true),
+        ("PQCrypto\\MLKem512\\DecapsulationKey", true),
+        ("PQCrypto\\MLKem1024\\EncapsulationKey", true),
+        ("ParagonIE\\PQCrypto\\MLKem512\\DecapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\MLKem512\\EncapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\MLKem768\\DecapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\MLKem768\\EncapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\MLKem1024\\DecapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\MLKem1024\\EncapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\XWing\\DecapsulationKey", false),
+        ("ParagonIE\\PQCrypto\\XWing\\EncapsulationKey", false),
+    ] {
+        let expression = format!("\\{class}::fromBytes($opaque)");
+        let source = format!("<?php $key={expression};");
+        let native = f.native(&source);
+        let start = source.find(&expression).unwrap();
+        let observed = native["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["rule_id"] == "PHP_PQC_API" && o["target"]["byte_start"] == start);
+        assert_eq!(observed, expected, "{class}::fromBytes");
+    }
+}
+
+#[test]
+fn paragonie_mldsa_generation_does_not_borrow_extension_static_factories() {
+    let f = Fixture::new();
+    for (class, method, expected) in [
+        ("PQCrypto\\MLDSA44", "generateKeypair", true),
+        ("PQCrypto\\MLDSA65", "generateKeypair", true),
+        ("ParagonIE\\PQCrypto\\Compat", "mldsa44_keygen", true),
+        ("ParagonIE\\PQCrypto\\MLDSA44", "generateKeypair", false),
+        ("ParagonIE\\PQCrypto\\MLDSA65", "generateKeypair", false),
+        ("ParagonIE\\PQCrypto\\MLDSA87", "generateKeypair", false),
+    ] {
+        let expression = format!("\\{class}::{method}()");
+        let source = format!("<?php [$sk,$vk]={expression};");
+        let native = f.native(&source);
+        let start = source.find(&expression).unwrap();
+        let observed = native["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| o["rule_id"] == "PHP_PQC_API" && o["target"]["byte_start"] == start);
+        assert_eq!(observed, expected, "{class}::{method}");
+    }
+}
+
+#[test]
+fn compat_named_key_arrays_do_not_establish_numeric_or_named_key_bindings() {
+    let f = Fixture::new();
+    for parameter in [44, 65, 87] {
+        let expression = format!("\\ParagonIE\\PQCrypto\\Compat::mldsa{parameter}_keygen()");
+        for assignment in [
+            format!("[$sk,$vk]={expression};"),
+            format!("$pair={expression};$sk=$pair[0];$vk=$pair[1];"),
+            format!("$pair={expression};$sk=$pair['signingKey'];$vk=$pair['verificationKey'];"),
+        ] {
+            let source =
+                format!("<?php {assignment}$sk->sign($message);$vk->verify($signature,$message);");
+            let native = f.native(&source);
+            let start = source.find(&expression).unwrap();
+            let call: Vec<_> = native["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|o| o["rule_id"] == "PHP_PQC_API" && o["target"]["byte_start"] == start)
+                .collect();
+            assert_eq!(call.len(), 1, "retain the known Compat call reference");
+            assert_eq!(
+                algorithm_names(&native, call[0]),
+                vec![format!("ML-DSA-{parameter}")]
+            );
+            for operation in ["$sk->sign", "$vk->verify"] {
+                let start = source.find(operation).unwrap();
+                assert!(
+                    !native["observations"].as_array().unwrap().iter().any(|o| {
+                        o["rule_id"] == "PHP_PQC_API" && o["target"]["byte_start"] == start
+                    }),
+                    "the Compat return shape is not tracked by this adapter"
+                );
+            }
+        }
+    }
+    let source = "<?php [$sk,$vk]=\\PQCrypto\\MLDSA44::generateKeypair();$sk->sign($message);";
+    let native = f.native(source);
+    let start = source.find("$sk->sign").unwrap();
+    assert!(
+        native["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|o| { o["rule_id"] == "PHP_PQC_API" && o["target"]["byte_start"] == start }),
+        "the extension's actual numeric pair remains tracked"
+    );
 }
 
 #[test]
@@ -127,7 +232,7 @@ fn algorithm_names(native: &Value, observation: &Value) -> Vec<String> {
         .collect()
 }
 #[test]
-fn every_frozen_php_case_matches_its_original_focal_expectation() {
+fn frozen_php_sources_apply_only_exact_reviewed_focal_corrections() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let corpus: Value = serde_json::from_slice(
         &std::fs::read(root.join("tasks/076/evidence/CORPUS-CASES.json")).unwrap(),
@@ -148,7 +253,8 @@ fn every_frozen_php_case_matches_its_original_focal_expectation() {
         let o = TreeSitterDetector
             .detect_observed(&input, &f.rules)
             .unwrap();
-        let e = &c["expectation"];
+        let expected = kb_dispositions::expectation(c, source.as_bytes());
+        let e = &expected;
         let expected_status = if e["status"] == "partial" {
             DetectorStatus::Partial
         } else {
@@ -378,7 +484,7 @@ fn php_sensitive_arguments_protect_all_detector_context_and_wide_source() {
         "SECRET078_WITH_LONG_KEY_MATERIAL_abcdefghijklmnopqrstuvwxyz0123456789",
     ] {
         let source = format!(
-            r"<?php /* 日本語 */ $key=\PQCrypto\MLDSA44\SigningKey::fromBytes('{canary}'); $key->sign('public');"
+            r"<?php /* 日本語 */ $key=\PQCrypto\MLDSA44\SigningKey::fromBytes('{canary}'); $key->sign('public'); $public_neighbor=7;"
         );
         for wide in [false, true] {
             let bytes = if wide {
@@ -420,9 +526,11 @@ fn php_sensitive_arguments_protect_all_detector_context_and_wide_source() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|finding| finding["source_snippet"]
-                    .to_string()
-                    .contains("sign('public')")));
+                .any(|finding| finding["source_snippet"].to_string().contains("->sign(")));
+            assert!(legacy.to_string().contains("public_neighbor=7"));
+            // Data-selected receiver methods retain their conservative payload
+            // envelope while the call and unrelated statements remain readable.
+            assert!(!legacy.to_string().contains("sign('public')"));
         }
     }
 }

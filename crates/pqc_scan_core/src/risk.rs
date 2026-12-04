@@ -2,7 +2,7 @@ use pqc_scan_rules::{Risk, Rule, Severity};
 
 use crate::model::Detection;
 
-pub fn adjusted_severity(rule: &Rule, detection: &Detection) -> Severity {
+pub fn adjusted_severity(rule: &Rule, _detection: &Detection) -> Severity {
     let sensitive_category = matches!(
         rule.category.to_ascii_lowercase().as_str(),
         "tls" | "pki" | "jwt" | "auth" | "authentication"
@@ -19,10 +19,6 @@ pub fn adjusted_severity(rule: &Rule, detection: &Detection) -> Severity {
     // 誤検知の爆発を防ぐため、高信頼のみ昇格する。
     if rule.confidence < 0.45 {
         return rule.severity;
-    }
-
-    if detection.evidence.r#type == "private_key" {
-        return Severity::Critical;
     }
 
     bump_severity(rule.severity)
@@ -87,13 +83,6 @@ mod tests {
         let rule = sample_rule("pki", Risk::QuantumVulnerable, Severity::Medium, 0.8);
         let detection = sample_detection("code");
         assert_eq!(adjusted_severity(&rule, &detection), Severity::High);
-    }
-
-    #[test]
-    fn escalates_private_key_evidence_to_critical() {
-        let rule = sample_rule("auth", Risk::QuantumVulnerable, Severity::Low, 0.8);
-        let detection = sample_detection("private_key");
-        assert_eq!(adjusted_severity(&rule, &detection), Severity::Critical);
     }
 
     #[test]

@@ -11,6 +11,7 @@ function report(spec, hash = '', modal = false) {
   const node = (dataset = {}) => ({dataset, hidden: false, open: false, value: '', textContent: '', listeners: {},
     addEventListener(type, fn) { this.listeners[type] = fn; },
     setAttribute(name,value) { this[name]=value; },
+    getAttribute(name) { return this[name]; },
     focus() { this.focused = true; activeElement = this; }, scrollIntoView() { this.scrolled = true; }});
   const selectors = ['data-mode','data-search','data-severity','data-risk','data-rule-filter','data-file-filter','data-show-tests','data-reset','data-report-status','data-empty','data-group-pager','data-prev','data-next','data-page','data-file-tree','data-panel-toggles','data-toggle-filters','data-toggle-tree','data-report-sidebar'];
   const ui = Object.fromEntries(selectors.map(s => [s, node()]));
@@ -67,6 +68,19 @@ function report(spec, hash = '', modal = false) {
     return rule;
   });
   const treeFiles = [...new Set(rules.flatMap(r=>r.rows.map(x=>x.dataset.file)))].map(file=>node({treeFile:file}));
+  for (const button of treeFiles) {
+    const count=node();count.textContent=String(rules.flatMap(r=>r.rows).filter(r=>r.dataset.file===button.dataset.treeFile).length);button.querySelector=()=>count;
+  }
+  const paths = [...new Set(treeFiles.flatMap(button => {
+    const parts=button.dataset.treeFile.split('/').filter(Boolean);
+    return parts.length>64?[]:parts.slice(1).map((_,i)=>parts.slice(0,i+1).join('/'));
+  }))];
+  const treeDirectories=paths.map(path=>{
+    const summary=node();summary.title=path;const badge=node();
+    badge.textContent=String(rules.flatMap(r=>r.rows).filter(r=>r.dataset.file.startsWith(path+'/')&&r.dataset.file.split('/').filter(Boolean).length<=64).length);
+    summary.querySelector=()=>badge;return summary;
+  });
+  ui['data-file-tree'].querySelectorAll=()=>treeDirectories;
   const details = rules.flatMap(r => [r,...r.rows.flatMap(row =>
     row.matchedRule ? [row, row.matchedDetails, row.matchedRule] : [row])]);
   root.querySelectorAll = s => s === '[data-rule]' ? rules : s === '[data-tree-file]' ? treeFiles : details;
@@ -74,7 +88,7 @@ function report(spec, hash = '', modal = false) {
   const window = node();
   const document = {addEventListener(){},get activeElement(){return activeElement;},documentElement:{lang:'en'},querySelector:()=>root,getElementById:id=>details.find(n=>n.id===id)};
   runInNewContext(source,{document,window,location:{hash}});
-  return {ui,rules,controls,window,root,treeFiles,dialog,close,body,document,
+  return {ui,rules,controls,window,root,treeFiles,treeDirectories,dialog,close,body,document,
     keydown(key, modifiers = {}) {
       const event = {key,defaultPrevented:false,...modifiers,preventDefault(){this.defaultPrevented=true;}};
       dialog.listeners.keydown?.(event);
@@ -309,4 +323,41 @@ test('a matched-rule hash opens and focuses that individual finding inside a mer
   assert.equal(occurrence.open,true);
   assert.equal(occurrence.matchedDetails.open,true);
   assert.equal(occurrence.matchedRule.focused,true);
+});
+
+test('file badges follow filters across Ruby and C files without excluding other files',()=>{
+ const r=report([[{file:'ext/openssl/ossl.h',inventory:'true',severity:'info'}, {file:'lib/openssl.rb'}, {file:'src/other.c'}]]);
+ const badge=file=>r.treeFiles.find(b=>b.dataset.treeFile===file).querySelector().textContent;
+ assert.equal(badge('ext/openssl/ossl.h'),'0');
+ r.treeClick('ext/openssl/ossl.h');assert.equal(visible(r.rules[0]).length,0);
+ assert.match(r.ui['data-empty'].textContent,/1 findings hidden/);
+ assert.equal(badge('lib/openssl.rb'),'1');
+ r.input('data-mode','all');assert.equal(badge('ext/openssl/ossl.h'),'1');assert.equal(visible(r.rules[0]).length,1);
+ r.treeClick('src/other.c');assert.equal(visible(r.rules[0]).length,1);assert.equal(badge('lib/openssl.rb'),'1');
+ r.input('data-search','unmatched');assert.equal(badge('ext/openssl/ossl.h'),'0');assert.equal(badge('src/other.c'),'0');
+});
+
+test('directory counts, accessible totals and depth64/65 track facets',()=>{
+ const deep64=Array.from({length:63},(_,i)=>'d'+i).join('/')+'/x.c';
+ const deep65=deep64.replace('x.c','extra/x.c');
+ const r=report([[{file:'src/nested/a.rb'},{file:'src/nested/b.c',inventory:'true',severity:'info'},{file:deep64},{file:deep65}]]);
+ const dir=p=>r.treeDirectories.find(d=>d.title===p);
+ assert.equal(dir('src').querySelector().textContent,'1');
+ assert.match(dir('src')['aria-label'],/1 matching findings \(2 total\)/);
+ assert.equal(dir('d0').querySelector().textContent,'1');
+ assert.equal(r.treeDirectories.some(d=>d.title.endsWith('/extra')),false);
+ const c=r.treeFiles.find(b=>b.dataset.treeFile==='src/nested/b.c');
+ assert.match(c['aria-label'],/0 matching findings \(1 total\)/);
+ assert.match(c.querySelector().title,/0 matching findings/);
+ r.input('data-mode','all');assert.equal(dir('src').querySelector().textContent,'2');
+ r.input('data-search','no-result');assert.equal(dir('src/nested').querySelector().textContent,'0');
+});
+test('facets honor severity risk rule and test exclusion without losing a mixed-language row',()=>{
+ const r=report([[{file:'src/a.rb',test:'true'},{file:'src/b.c',severity:'medium'}],[{file:'include/c.h'}]]);
+ const badge=p=>r.treeFiles.find(b=>b.dataset.treeFile===p).querySelector().textContent;
+ r.input('data-severity','medium');assert.equal(badge('src/a.rb'),'0');assert.equal(badge('src/b.c'),'1');
+ r.input('data-severity','');r.input('data-rule-filter','RULE_1');assert.equal(badge('include/c.h'),'1');assert.equal(badge('src/b.c'),'0');
+ r.input('data-rule-filter','');r.input('data-risk','non-quantum-risk');assert.equal(badge('include/c.h'),'0');
+ r.input('data-risk','');r.ui['data-show-tests'].checked=false;r.controls.listeners.input();
+ assert.equal(badge('src/a.rb'),'0');assert.equal(badge('src/b.c'),'1');
 });

@@ -1,0 +1,34 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 6.79s
+     Running tests/knowledge_data_updates.rs (target/kb-default/debug/deps/knowledge_data_updates-6677cec9642bba21)
+
+running 8 tests
+test same_executable_adds_cipher_selector_and_preserves_mode_without_pqc_replacement ... ok
+test same_executable_adds_python_import_resolution_and_keeps_alias_privacy ... ok
+test same_executable_adds_rust_crate_types_and_keeps_local_names_unknown ... ok
+test same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations ... FAILED
+test same_executable_adds_node_key_selector_and_preserves_scope_and_privacy ... ok
+test same_executable_adds_a_c_api_and_keeps_shadowing_and_argument_privacy ... ok
+test same_executable_consumes_added_api_identity_assessment_and_presentation_data ... ok
+test same_executable_adds_public_der_identity_and_shape_constraints ... ok
+
+failures:
+
+---- same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations stdout ----
+
+thread 'same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations' (45760627) panicked at crates/pqc_scan_cli/tests/knowledge_data_updates.rs:1260:9:
+assertion failed: !String::from_utf8_lossy(&std::fs::read(file.unwrap().path()).unwrap()).contains("PQC_KB_CSHARP_PRIVATE_ARG_SENTINEL")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.04s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test knowledge_data_updates`

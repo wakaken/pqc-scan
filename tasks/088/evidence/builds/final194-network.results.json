@@ -1,0 +1,53 @@
+{
+  "source_receipt": "final180.source.json",
+  "scope": "Exact supported network distribution features sourced from VARIANT_FEATURES;192 omitted independent probe-ssh flag, negative installed-command check193 correctly rejected that partial binary. No product change.",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "pqc_scan_cli",
+        "--features",
+        "probe-tls,probe-ssh,probe-ssh-kex",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-network"
+      ],
+      "exit_code": 0,
+      "log": "tasks/088/evidence/builds/final194-network-build.log",
+      "sha256": "97ceae731695b1c9abb1edee8f034fe74dff496996fa1bdb3f326e76427bf3ac"
+    },
+    {
+      "check": "cli-probe-tests",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "pqc_scan_cli",
+        "--features",
+        "probe-tls,probe-ssh,probe-ssh-kex",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-network",
+        "--test",
+        "cli_information",
+        "--test",
+        "probe_commands",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit_code": 0,
+      "log": "tasks/088/evidence/builds/final194-network-cli-probe-tests.log",
+      "sha256": "62c51767a5f94188b0d24f13efea435e0913c12f7ea069702313f6228dbf4faf"
+    }
+  ]
+}

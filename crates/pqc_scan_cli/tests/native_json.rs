@@ -131,9 +131,21 @@ fn inventory_is_explicit_and_legacy_outputs_are_a_shadow_not_a_replacement() {
     }
     semantic["run"]["generated_at"] = serde_json::json!("TIME");
     normalize(&mut semantic, &replacements);
-    let golden: Value =
+    let mut golden: Value =
         serde_json::from_str(include_str!("fixtures/native-v1.golden.json")).unwrap();
-    assert_eq!(semantic,golden,"reviewed semantic golden; only run/time and observation/finding IDs normalized, references preserved");
+    assert_eq!(native["scanner_version"], env!("CARGO_PKG_VERSION"));
+    // Preserve the historical v1 input fixture while binding emitted metadata
+    // to the actual executable edition; wire semantics and references stay fixed.
+    golden["scanner_version"] = env!("CARGO_PKG_VERSION").into();
+    // v0.6 adds a mandatory scope exclusion without changing the v1 wire shape.
+    golden["scope"]["default_excludes"]
+        .as_array_mut()
+        .unwrap()
+        .insert(
+            5,
+            "known secret-key files and keystores (always excluded before reading)".into(),
+        );
+    assert_eq!(semantic,golden,"reviewed semantic golden; only scanner edition, declared exclusions, run/time and observation/finding IDs vary, references preserved");
     assert_eq!(native["schema_version"], 1);
     assert_eq!(native["observations"].as_array().unwrap().len(), 2);
     assert_eq!(native["repository_scope"], "test/project");
@@ -177,7 +189,7 @@ fn inventory_is_explicit_and_legacy_outputs_are_a_shadow_not_a_replacement() {
 }
 
 #[test]
-fn inventory_private_markers_do_not_export_payload_and_remain_language_independent() {
+fn retired_private_markers_do_not_produce_observations_or_export_payload() {
     let f = Fixture(std::env::temp_dir().join(format!("pqc025-private-{}", std::process::id())));
     let input = f.0.join("input");
     std::fs::create_dir_all(&input).unwrap();
@@ -237,7 +249,7 @@ fn inventory_private_markers_do_not_export_payload_and_remain_language_independe
             .as_array()
             .unwrap()
             .iter()
-            .any(|o| o["method"] == "private_key_marker"));
+            .all(|o| o["method"] != "private_key_marker"));
         assert!(!n["assets"]
             .as_array()
             .unwrap()

@@ -1,10 +1,15 @@
 use super::*;
 
-pub(super) fn inspect(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Parsed> {
+pub(super) fn inspect(
+    file: &ScannableFile,
+    text: &SourceText<'_>,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+) -> anyhow::Result<Parsed> {
     match file.file_name().unwrap_or("") {
         "conanfile.txt" => conan_text(text),
-        "CMakeLists.txt" => cmake(text),
-        _ if file.ext() == Some("cmake") => cmake(text),
+        "CMakeLists.txt" => cmake(text, knowledge, consulted),
+        _ if file.ext() == Some("cmake") => cmake(text, knowledge, consulted),
         "conan.lock" => conan_lock(text),
         _ => vcpkg(file, text),
     }
@@ -548,7 +553,11 @@ fn bracket_end(bytes: &[u8], start: usize) -> Result<Option<usize>, Failure> {
     }
     Err(Failure::Malformed)
 }
-fn cmake(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
+fn cmake(
+    text: &SourceText<'_>,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+) -> anyhow::Result<Parsed> {
     let tokens = match tokens(text) {
         Ok(t) => t,
         Err(e) => return parse::failure(e),
@@ -589,7 +598,7 @@ fn cmake(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
             match command.value.to_ascii_lowercase().as_str() {
                 "find_package" | "fetchcontent_declare" => {
                     if let Some(name) = args.first() {
-                        let canonical = canonical_build_name(&name.value);
+                        let canonical = canonical_build_name(&name.value, knowledge, consulted);
                         if let Some(name) = canonical {
                             let version = if command.value.eq_ignore_ascii_case("find_package") {
                                 args.get(1).map(|t| t.value.as_str()).filter(|s| {
@@ -618,7 +627,7 @@ fn cmake(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
                         ) {
                             continue;
                         }
-                        if let Some(name) = canonical_build_name(&arg.value) {
+                        if let Some(name) = canonical_build_name(&arg.value, knowledge, consulted) {
                             add(
                                 &mut b,
                                 "cmake",
@@ -638,13 +647,25 @@ fn cmake(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
     }
     b.finish()
 }
-fn canonical_build_name(value: &str) -> Option<String> {
+fn canonical_build_name(
+    value: &str,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+) -> Option<String> {
+    if value.len() > 512 {
+        return None;
+    }
     let lower = value.to_ascii_lowercase();
-    let value = match lower.as_str() {
-        "openssl::crypto" | "openssl::ssl" => "openssl",
-        "oqs" | "oqs::oqs" | "liboqs::oqs" => "liboqs",
-        _ => lower.as_str(),
-    };
+    let binding = knowledge.detection("lookup.v1", &format!("dependency.cmake.alias:{lower}"));
+    let value = binding
+        .and_then(|record| {
+            let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
+                return None;
+            };
+            consulted.insert(record.id.clone());
+            values.get("name").map(String::as_str)
+        })
+        .unwrap_or(&lower);
     if !value.is_empty()
         && value.len() <= 100
         && value

@@ -1,0 +1,3917 @@
+[
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; encapsulate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM1024PrivateKey / PublicKey; decapsulate(ciphertext); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA44PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; sign(data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-aws-lc-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca47-boringssl-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "47.0.0",
+          "max_exclusive": "47.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-aws-lc-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "aws-lc"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-boringssl-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "boringssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  },
+  {
+    "id": "cap:pyca48-openssl-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Exact reviewed release plus explicit backend; no installed, JOSE, TLS or peer support inferred. Backend availability must be checked."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA87PrivateKey / PublicKey; verify(signature, data, context=None); versionadded and UnsupportedAlgorithm",
+        "scope": "Named parameter and public operation only. No backend release number inferred for AWS-LC/BoringSSL."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "48.0.0",
+          "max_exclusive": "48.0.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "18446744073709551615"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "handle_unsupported_algorithm"
+      ]
+    }
+  }
+]

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "cap:rustls22-hybrid-offer",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls22-cargo",
+        "locator": "features; default; prefer-post-quantum",
+        "scope": "Feature default is not evidence of the compiled provider/features."
+      },
+      {
+        "source_ref": "src:library-history-rustls22-provider",
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:rustls",
+      "operation": "tls_offer",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "0.23.22",
+          "max_exclusive": "0.23.23"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "aws-lc-rs"
+        },
+        {
+          "operator": "equal",
+          "field": "groups",
+          "value": "provider_defaults"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "peer_interoperability",
+        "actual_negotiation_required"
+      ]
+    }
+  },
+  {
+    "id": "cap:rustls27-hybrid-offer",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "features; default; prefer-post-quantum",
+        "scope": "Feature default is not evidence of the compiled provider/features."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:rustls",
+      "operation": "tls_offer",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "0.23.27",
+          "max_exclusive": "0.23.28"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "aws-lc-rs"
+        },
+        {
+          "operator": "equal",
+          "field": "groups",
+          "value": "provider_defaults"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "peer_interoperability",
+        "actual_negotiation_required"
+      ]
+    }
+  },
+  {
+    "id": "cap:rustls27-hybrid-preferred",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "features; default; prefer-post-quantum",
+        "scope": "Feature default is not evidence of the compiled provider/features."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum); default_kx_groups non-FIPS branch versus cfg(feature=fips) filter",
+        "scope": "Availability/default priority is limited to non-FIPS aws-lc-rs builds with unmodified provider groups. FIPS filtering, custom groups, peer negotiation and authentication support are not inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:rustls",
+      "operation": "preferred_tls_offer",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "0.23.27",
+          "max_exclusive": "0.23.28"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "aws-lc-rs"
+        },
+        {
+          "operator": "equal",
+          "field": "groups",
+          "value": "provider_defaults"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.prefer-post-quantum",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "feature.fips",
+          "value": "disabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "peer_interoperability",
+        "actual_negotiation_required"
+      ]
+    }
+  }
+]

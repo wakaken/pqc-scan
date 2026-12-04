@@ -1,28 +1,16 @@
 /* Authoring state only. Rust owns claim validation, binding and policy decisions. */
 ((scope) => {
   const clone = (value) => JSON.parse(JSON.stringify(value));
-  const parameterSets = Object.freeze({
-    "ML-DSA": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
-    "ML-KEM": ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"],
-    AES: ["AES-128", "AES-192", "AES-256"],
-    "SHA-256": ["SHA-256"],
-  });
-  const familyFor = (purpose) =>
-    ({
-      signature: "ML-DSA",
-      jwt: "ML-DSA",
-      pki: "ML-DSA",
-      key_establishment: "ML-KEM",
-      encryption: "AES",
-      hashing: "SHA-256",
-    })[purpose] || "";
+  // Candidate/parameter knowledge comes only from the captured session KB.
+  const parameterSets = Object.freeze({});
+  const familyFor = (purpose, choices = {}) => choices?.[purpose]?.[0] || "";
   const basisKey = (snapshot) =>
     JSON.stringify([
       snapshot.answers["use-case"],
       snapshot.candidate,
       snapshot.values["candidate-parameters"].trim(),
     ]);
-  function active(snapshot, fields, required) {
+  function active(snapshot, fields, required, candidateChoices = null) {
     const s = clone(snapshot),
       purpose = s.answers["use-case"];
     if (s.answers.applicability === "not_applicable") {
@@ -45,7 +33,7 @@
       delete s.details["business-critical"];
     }
     const complete =
-      s.candidate === familyFor(purpose) &&
+      (candidateChoices?.[purpose] || []).includes(s.candidate) &&
       !!s.candidate &&
       !!s.values["candidate-parameters"].trim();
     for (const id of Object.keys(s.answers))

@@ -349,6 +349,16 @@ pub fn documents(native: &NativeScan) -> Result<(Value, Value)> {
 
 /// Write only the separately selected standard outputs; never changes legacy files.
 pub fn write_cyclonedx_17(document: &ScanDocument, out_dir: &Path) -> Result<Vec<PathBuf>> {
+    Ok(write_cyclonedx_17_with_receipts(document, out_dir)?
+        .into_iter()
+        .map(|r| r.path)
+        .collect())
+}
+
+pub fn write_cyclonedx_17_with_receipts(
+    document: &ScanDocument,
+    out_dir: &Path,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     let native = document
         .native()
         .context("CycloneDX export requires inventory capture")?;
@@ -360,9 +370,12 @@ pub fn write_cyclonedx_17(document: &ScanDocument, out_dir: &Path) -> Result<Vec
         ("dependency-sbom.cdx-1.7.json", software),
     ] {
         let path = out_dir.join(name);
-        pqc_scan_core::safe_output::write(&path, serde_json::to_string_pretty(&value)?)
-            .with_context(|| format!("failed to write {}", path.display()))?;
-        paths.push(path);
+        let receipt = pqc_scan_core::safe_output::write_with_receipt(
+            &path,
+            serde_json::to_string_pretty(&value)?,
+        )
+        .with_context(|| format!("failed to write {}", path.display()))?;
+        paths.push(receipt);
     }
     Ok(paths)
 }

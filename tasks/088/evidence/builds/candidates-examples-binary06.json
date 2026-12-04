@@ -1,0 +1,85 @@
+{
+  "binary_path": "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-comparison06/bin/pqc-scan",
+  "binary_sha256": "0a1af3c826f553906a2e8c56fd49f5f29fe6885c6fc544d388f653a16ffbf1fe",
+  "commands": [
+    {
+      "command": [
+        "target/kb-comparison06/bin/pqc-scan",
+        "kb",
+        "export-rules",
+        "--kb-dir",
+        "target/kb-candidate-integration04",
+        "--out-dir",
+        "target/kb-comparison06/rules"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/kb-comparison06/bin/pqc-scan",
+        "scan",
+        "examples",
+        "--rules-dir",
+        "rules",
+        "--format",
+        "all",
+        "--inventory-json",
+        "--policy-profile",
+        "migration-review-v1",
+        "--repository-scope",
+        "task088/examples",
+        "--out-dir",
+        "target/kb-comparison06/legacy"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "target/kb-comparison06/bin/pqc-scan",
+        "scan",
+        "examples",
+        "--rules-dir",
+        "target/kb-comparison06/rules",
+        "--format",
+        "all",
+        "--inventory-json",
+        "--policy-profile",
+        "migration-review-v2",
+        "--repository-scope",
+        "task088/examples",
+        "--out-dir",
+        "target/kb-comparison06/selected",
+        "--kb-dir",
+        "target/kb-candidate-integration04"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "binary_unchanged": true,
+  "scope": "Synthetic all-candidate integration; not formal admission or measured OSS accuracy.",
+  "outputs": {
+    "legacy": {
+      "report.rules.html": "0db5449dd171091d8ee246890496a0433d3d9800965c979404b9d17e622a23a9",
+      "dependency-sbom.json": "2449801043408debd0b84c3d7f2ecefb02cf38a70883886f9878a2a8b322d223",
+      "report.json": "03dbca9f92627f7662409dd52c4111923c16dab551e1ceaa364cb8b35e1611c9",
+      "report.md": "f50c655ab71d9f17e37695a3bc5e63eb934ebf5f95f9829ad284be515b72982e",
+      "scan.assessment.v1.json": "e18f245a35e8bb4a9d5e26a3f8ef8cc9ee51af2a20e3dbdbefbf9110bd885a3b",
+      "cbom.json": "4306596afdd267b4bef11c8b1c7dbe918271c645c6eeff5cf1e74293a023b8c4",
+      "scan.inventory.v1.json": "0f7add6ac82e1b806910585768774b002c04ce01b47121b57536bc2f5cdcbf59",
+      "report.sarif": "f738cef150bd3239c90db869a61f913c975a7e338e216c97d951b00d8ac82ef3",
+      "report.html": "020c000d362480db0b257222e21534c276a4cfada631740d77f8baa335a84b16"
+    },
+    "selected": {
+      "report.rules.html": "e43cf64a2cf72fa2407fc16e2695f861d738f5841772e0af0ecf70a92ce29ddd",
+      "scan.knowledge.v1.json": "d8cc7fa1606054c88dc11ecd951f71d687551120da2338809bbf39760c42303d",
+      "dependency-sbom.json": "2449801043408debd0b84c3d7f2ecefb02cf38a70883886f9878a2a8b322d223",
+      "report.json": "45a303dccd4d9845173a00b2950f898b344dd290bd8e928a1d0798138c72badb",
+      "report.md": "9eb5544e9d414956cafbca6bc2393163144266fe204b5d3e491aae08400ccc20",
+      "scan.assessment.v2.json": "0db37a0cf07c6d8cc650d44d697376df3dc78829dd9c9499a148c2bdc2f4c5c6",
+      "cbom.json": "6b7089cbd9bc862219f884c8c510f1aa964c63301e7f255ba16c4e896c3bf0cf",
+      "scan.inventory.v1.json": "03760a92cfa38a2b8b696bf37ec1f85f0b22343f9c0febd104584e22d7771043",
+      "report.sarif": "6b0bb7130be83bb78c52d195c463f61f32591d8d6ced2d2202d795275df8d8d8",
+      "report.html": "9fcc06f6a50bdc7acf9722c01f15c7f409c44c55f6ce5d70138aacdcb72ec266"
+    }
+  }
+}

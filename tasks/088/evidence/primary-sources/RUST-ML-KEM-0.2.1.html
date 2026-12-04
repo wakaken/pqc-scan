@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="RustCrypto: ML-KEM"><title>ml_kem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2" crossorigin href="/-/rustdoc.static/${f}">`).join(""))</script><link rel="stylesheet" href="/-/rustdoc.static/normalize-9960930a.css"><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/vendored.css" media="all" /><link rel="stylesheet" href="/-/rustdoc.static/rustdoc-aa0817cf.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="/-/rustdoc.static/" data-current-crate="ml_kem" data-themes="" data-resource-suffix="-20250727-1.90.0-nightly-f8e355c23" data-rustdoc-version="1.90.0-nightly (f8e355c23 2025-07-27)" data-channel="nightly" data-search-js="search-fa3e91e5.js" data-settings-js="settings-5514c975.js" ><script src="/-/rustdoc.static/storage-68b7e25d.js"></script><script defer src="../crates-20250727-1.90.0-nightly-f8e355c23.js"></script><script defer src="/-/rustdoc.static/main-eebb9057.js"></script><noscript><link rel="stylesheet" href="/-/rustdoc.static/noscript-32bb7600.css"></noscript><link rel="icon" href="https://raw.githubusercontent.com/RustCrypto/meta/master/logo.svg"><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/rustdoc-2021-12-05.css" media="all" /><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/font-awesome.css" media="all" />
+
+<link rel="search" href="/-/static/v/2c0dfd8a64fc7e59/opensearch.xml" type="application/opensearchdescription+xml" title="Docs.rs" />
+
+<script type="text/javascript">(function() {
+    function applyTheme(theme) {
+        if (theme) {
+            document.documentElement.dataset.docsRsTheme = theme;
+        }
+    }
+
+    window.addEventListener("storage", ev => {
+        if (ev.key === "rustdoc-theme") {
+            applyTheme(ev.newValue);
+        }
+    });
+
+    // see ./storage-change-detection.html for details
+    window.addEventListener("message", ev => {
+        if (ev.data && ev.data.storage && ev.data.storage.key === "rustdoc-theme") {
+            applyTheme(ev.data.storage.value);
+        }
+    });
+
+    applyTheme(window.localStorage.getItem("rustdoc-theme"));
+})();</script></head><body class="rustdoc-page">
+<div class="nav-container">
+    <div class="container">
+        <div class="pure-menu pure-menu-horizontal" role="navigation" aria-label="Main navigation">
+            <form action="/releases/search"
+                  method="GET"
+                  id="nav-search-form"
+                  class="landing-search-form-nav not-latest ">
+
+                
+                <a href="/" class="pure-menu-heading pure-menu-link docsrs-logo" aria-label="Docs.rs">
+                    <span title="Docs.rs"><span class="fa fa-solid fa-cubes " aria-hidden="true"></span></span>
+                    <span class="title">Docs.rs</span>
+                </a><ul class="pure-menu-list">
+    <script id="crate-metadata" type="application/json">
+        
+        {
+            "name": "ml-kem",
+            "version": "0.2.1",
+            "permalink": "/ml-kem/0.2.1/ml_kem/"
+        }
+    </script><li class="pure-menu-item pure-menu-has-children crate-dropdown"><a href="/crate/ml-kem/0.2.1" class="pure-menu-link crate-name" title="Pure Rust implementation of the Module-Lattice-Based Key-Encapsulation Mechanism Standard
+(formerly known as Kyber) as described in FIPS 203
+">
+                <span class="fa fa-solid fa-cube " aria-hidden="true"></span>
+                <span class="title">ml-kem-0.2.1</span>
+            </a><div class="pure-menu-children package-details-menu" id="crate-details-menu" data-url="/crate/ml-kem/0.2.1/menus/details/ml_kem/">
+                <span class="rotate"><span class="fa fa-solid fa-spinner " aria-hidden="true"></span></span>
+            </div>
+        </li>
+        <li class="pure-menu-item">
+            <a href="/crate/ml-kem/latest/target-redirect/ml_kem/" class="pure-menu-link warn"
+                data-fragment="retain"
+                title="You are seeing an outdated version of the ml-kem crate. Click here to go to the latest version.">
+                <span class="fa fa-solid fa-triangle-exclamation " aria-hidden="true"></span>
+                <span class="title">Go to latest version</span>
+            </a>
+        </li><li class="pure-menu-item pure-menu-has-children">
+                <a href="#" class="pure-menu-link" aria-label="Platform">
+                    <span class="fa fa-solid fa-gears " aria-hidden="true"></span>
+                    <span class="title">Platform</span>
+                </a>
+
+                
+                <ul class="pure-menu-children" id="platforms" data-url="/crate/ml-kem/0.2.1/menus/platforms/ml_kem/"><li class="pure-menu-item">
+            <a href="/crate/ml-kem/0.2.1/target-redirect/i686-pc-windows-msvc/ml_kem/" class="pure-menu-link" data-fragment="retain" rel="nofollow">i686-pc-windows-msvc</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-kem/0.2.1/target-redirect/i686-unknown-linux-gnu/ml_kem/" class="pure-menu-link" data-fragment="retain" rel="nofollow">i686-unknown-linux-gnu</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-kem/0.2.1/target-redirect/x86_64-apple-darwin/ml_kem/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-apple-darwin</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-kem/0.2.1/target-redirect/x86_64-pc-windows-msvc/ml_kem/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-pc-windows-msvc</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-kem/0.2.1/target-redirect/ml_kem/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-unknown-linux-gnu</a>
+        </li></ul>
+            </li><li class="pure-menu-item">
+                <a href="/crate/ml-kem/0.2.1/features" title="Browse available feature flags of ml-kem-0.2.1" class="pure-menu-link">
+                    <span class="fa fa-solid fa-flag " aria-hidden="true"></span>
+                    <span class="title">Feature flags</span>
+                </a>
+            </li>
+        
+    
+    <li id="crate-warnings" class="pure-menu-item hidden" data-url="/-/partial/crate-warnings/ml-kem/0.2.1/"></li>
+</ul><div class="spacer"></div>
+                
+                <div id="abnormalities" class="hidden"></div>
+
+                <ul class="pure-menu-list">
+                    <li class="pure-menu-item pure-menu-has-children">
+                        <a href="#" class="pure-menu-link" aria-label="docs.rs">docs.rs</a>
+                        <ul class="pure-menu-children aligned-icons"><li class="pure-menu-item"><a class="pure-menu-link" href="/about"><span class="fa fa-solid fa-circle-info " aria-hidden="true"></span> About docs.rs</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/badges"><span class="fa fa-brands fa-fonticons " aria-hidden="true"></span> Badges</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/builds"><span class="fa fa-solid fa-gears " aria-hidden="true"></span> Builds</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/metadata"><span class="fa fa-solid fa-table " aria-hidden="true"></span> Metadata</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/redirections"><span class="fa fa-solid fa-road " aria-hidden="true"></span> Shorthand URLs</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/download"><span class="fa fa-solid fa-download " aria-hidden="true"></span> Download</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/rustdoc-json"><span class="fa fa-solid fa-file-code " aria-hidden="true"></span> Rustdoc JSON</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/releases/queue"><span class="fa fa-solid fa-gears " aria-hidden="true"></span> Build queue</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="https://foundation.rust-lang.org/policies/privacy-policy/#docs.rs" target="_blank"><span class="fa fa-solid fa-shield-halved " aria-hidden="true"></span> Privacy policy</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="pure-menu-list"><li class="pure-menu-item pure-menu-has-children">
+                        <a href="#" class="pure-menu-link" aria-label="Rust">Rust</a>
+                        <ul class="pure-menu-children">
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://www.rust-lang.org/" target="_blank">Rust website</a></li>
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/book/" target="_blank">The Book</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/std/" target="_blank">Standard Library API Reference</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/rust-by-example/" target="_blank">Rust by Example</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/cargo/guide/" target="_blank">The Cargo Guide</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/nightly/clippy" target="_blank">Clippy Documentation</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <div id="search-input-nav">
+                    <label for="nav-search">
+                        <span class="fa fa-solid fa-magnifying-glass " aria-hidden="true"></span>
+                    </label>
+
+                    
+                    
+                    <input id="nav-search" name="query" type="text" aria-label="Find crate by search query" tabindex="-1"
+                        placeholder="Find crate"
+                        >
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="alerts" class="hidden"></div><div class="rustdoc mod crate container-rustdoc" id="rustdoc_body_wrapper" tabindex="-1"><script async src="/-/static/v/2c0dfd8a64fc7e59/menu.js"></script>
+
+<iframe src="/-/storage-change-detection.html" width="0" height="0" style="display: none"></iframe><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="mobile-topbar"><button class="sidebar-menu-toggle" title="show sidebar"></button><a class="logo-container" href="../ml_kem/index.html"><img src="https://raw.githubusercontent.com/RustCrypto/meta/master/logo.svg" alt=""></a></nav><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../ml_kem/index.html"><img src="https://raw.githubusercontent.com/RustCrypto/meta/master/logo.svg" alt="logo"></a><h2><a href="../ml_kem/index.html">ml_kem</a><span class="version">0.2.1</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rustcrypto-ml-kem" title="RustCrypto: ML-KEM">RustCrypto: ML-KEM</a><ul><li><a href="#about" title="About">About</a></li><li><a href="#-security-warning" title="⚠️ Security Warning">⚠️ Security Warning</a></li><li><a href="#minimum-supported-rust-version" title="Minimum Supported Rust Version">Minimum Supported Rust Version</a></li><li><a href="#license" title="License">License</a></li></ul></li><li><a href="#usage" title="Usage">Usage</a></li></ul><h3><a href="#reexports">Crate Items</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><rustdoc-search></rustdoc-search><section id="main-content" class="content"><div class="main-heading"><h1>Crate <span>ml_kem</span><button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/ml_kem/lib.rs.html#1-231">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rustcrypto-ml-kem"><a class="doc-anchor" href="#rustcrypto-ml-kem">§</a><a href="https://github.com/rustcrypto">RustCrypto</a>: ML-KEM</h2>
+<p><a href="https://crates.io/crates/ml-kem"><img src="https://buildstats.info/crate/ml-kem" alt="crate" /></a>
+<a href="https://docs.rs/ml-kem/"><img src="https://docs.rs/ml-kem/badge.svg" alt="Docs" /></a>
+<a href="https://github.com/RustCrypto/KEMs/actions/workflows/ml-kem.yml"><img src="https://github.com/RustCrypto/KEMs/actions/workflows/ml-kem.yml/badge.svg" alt="Build Status" /></a>
+<img src="https://img.shields.io/badge/license-Apache2.0/MIT-blue.svg" alt="Apache2/MIT licensed" />
+<img src="https://img.shields.io/badge/rustc-1.74+-blue.svg" alt="Rust Version" />
+<a href="https://rustcrypto.zulipchat.com/#narrow/stream/406484-KEMs"><img src="https://img.shields.io/badge/zulip-join_chat-blue.svg" alt="Project Chat" /></a></p>
+<p>Pure Rust implementation of the Module-Lattice-Based Key-Encapsulation Mechanism Standard
+(formerly known as Kyber) as described in <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>.</p>
+<p><a href="https://docs.rs/ml-kem/">Documentation</a></p>
+<h3 id="about"><a class="doc-anchor" href="#about">§</a>About</h3>
+<p>ML-KEM is a cutting-edge post-quantum secure key encapsulation mechanism (KEM). KEMs play a vital
+role in modern cryptographic systems by securely exchanging keys between parties, ensuring
+confidential communication over insecure channels.</p>
+<p>Originally developed as Kyber, ML-KEM inherits the foundation of its predecessor while introducing
+refinements and optimizations to enhance its security and efficiency. ML-KEM and Kyber are
+intimately related, with ML-KEM representing a refined and evolved version of the original Kyber
+algorithm. While Kyber pioneered lattice-based cryptography and provided a reliable framework for
+secure key exchange, ML-KEM builds upon this foundation, incorporating advancements in
+cryptographic research and addressing potential vulnerabilities.</p>
+<p>In summary, ML-KEM stands at the forefront of post-quantum cryptography, offering enhanced security
+and efficiency in key encapsulation mechanisms to safeguard sensitive communications in an era where
+quantum computers potentially pose a looming threat.</p>
+<h3 id="-security-warning"><a class="doc-anchor" href="#-security-warning">§</a>⚠️ Security Warning</h3>
+<p>The implementation contained in this crate has never been independently audited!</p>
+<p>USE AT YOUR OWN RISK!</p>
+<h3 id="minimum-supported-rust-version"><a class="doc-anchor" href="#minimum-supported-rust-version">§</a>Minimum Supported Rust Version</h3>
+<p>This crate requires <strong>Rust 1.74</strong> at a minimum.</p>
+<p>We may change the MSRV in the future, but it will be accompanied by a minor
+version bump.</p>
+<h3 id="license"><a class="doc-anchor" href="#license">§</a>License</h3>
+<p>Licensed under either of:</p>
+<ul>
+<li><a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a></li>
+<li><a href="http://opensource.org/licenses/MIT">MIT license</a></li>
+</ul>
+<p>at your option.</p>
+<h4 id="contribution"><a class="doc-anchor" href="#contribution">§</a>Contribution</h4>
+<p>Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.</p>
+<h2 id="usage"><a class="doc-anchor" href="#usage">§</a>Usage</h2>
+<p>This crate implements the Module-Latice-based Key Encapsulation Method (ML-KEM) algorithm
+being standardized by NIST in FIPS 203.  ML-KEM is a KEM in the sense that it creates an
+(decapsulation key, encapsulation key) pair, such that anyone can use the encapsulation key to
+establish a shared key with the holder of the decapsulation key.  ML-KEM is the first KEM
+algorithm standardized by NIST that is designed to be resistant to attacks using quantum
+computers.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>rng = rand::thread_rng();
+
+<span class="comment">// Generate a (decapsulation key, encapsulation key) pair
+</span><span class="kw">let </span>(dk, ek) = MlKem768::generate(<span class="kw-2">&amp;mut </span>rng);
+
+<span class="comment">// Encapsulate a shared key to the holder of the decapsulation key, receive the shared
+// secret `k_send` and the encapsulated form `ct`.
+</span><span class="kw">let </span>(ct, k_send) = ek.encapsulate(<span class="kw-2">&amp;mut </span>rng).unwrap();
+
+<span class="comment">// Decapsulate the shared key and verify that it was faithfully received.
+</span><span class="kw">let </span>k_recv = dk.decapsulate(<span class="kw-2">&amp;</span>ct).unwrap();
+<span class="macro">assert_eq!</span>(k_send, k_recv);</code></pre></div>
+</div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.array"><code>pub use <a class="mod" href="https://docs.rs/hybrid-array/0.2.3/x86_64-unknown-linux-gnu/hybrid_array/index.html" title="mod hybrid_array">hybrid_array</a> as array;</code></dt></dl><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="kem/index.html" title="mod ml_kem::kem">kem</a></dt><dd>Section 6. The ML-KEM Key-Encapsulation Mechanism</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.MlKem512Params.html" title="struct ml_kem::MlKem512Params">MlKem512<wbr>Params</a></dt><dd><code>MlKem512</code> is the parameter set for security category 1, corresponding to key search on a block
+cipher with a 128-bit key.</dd><dt><a class="struct" href="struct.MlKem768Params.html" title="struct ml_kem::MlKem768Params">MlKem768<wbr>Params</a></dt><dd><code>MlKem768</code> is the parameter set for security category 3, corresponding to key search on a block
+cipher with a 192-bit key.</dd><dt><a class="struct" href="struct.MlKem1024Params.html" title="struct ml_kem::MlKem1024Params">MlKem1024<wbr>Params</a></dt><dd><code>MlKem1024</code> is the parameter set for security category 5, corresponding to key search on a block
+cipher with a 256-bit key.</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.ArraySize.html" title="trait ml_kem::ArraySize">Array<wbr>Size</a></dt><dd>An array length with other useful properties</dd><dt><a class="trait" href="trait.EncapsulateDeterministic.html" title="trait ml_kem::EncapsulateDeterministic">Encapsulate<wbr>Deterministic</a><wbr><span class="stab portability" title="Available on crate feature `deterministic` only"><code>deterministic</code></span></dt><dd>A value that can be encapsulated to.  Note that this interface is not safe: In order for the
+KEM to be secure, the <code>m</code> input must be randomly generated.</dd><dt><a class="trait" href="trait.EncodedSizeUser.html" title="trait ml_kem::EncodedSizeUser">Encoded<wbr>Size<wbr>User</a></dt><dd>An object that knows what size it is</dd><dt><a class="trait" href="trait.KemCore.html" title="trait ml_kem::KemCore">KemCore</a></dt><dd>A generic interface to a Key Encapsulation Method</dd><dt><a class="trait" href="trait.ParameterSet.html" title="trait ml_kem::ParameterSet">Parameter<wbr>Set</a></dt><dd>A <code>ParameterSet</code> captures the parameters that describe a particular instance of ML-KEM.  There
+are three variants, corresponding to three different security levels.</dd></dl><h2 id="types" class="section-header">Type Aliases<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.B32.html" title="type ml_kem::B32">B32</a><wbr><span class="stab portability" title="Available on crate feature `deterministic` only"><code>deterministic</code></span></dt><dd>A 32-byte array, defined here for brevity because it is used several times</dd><dt><a class="type" href="type.Ciphertext.html" title="type ml_kem::Ciphertext">Ciphertext</a></dt><dd>A ciphertext produced by the KEM <code>K</code></dd><dt><a class="type" href="type.Encoded.html" title="type ml_kem::Encoded">Encoded</a></dt><dd>A byte array encoding a value the indicated size</dd><dt><a class="type" href="type.MlKem512.html" title="type ml_kem::MlKem512">MlKem512</a></dt><dd>ML-KEM with the parameter set for security category 1, corresponding to key search on a block
+cipher with a 128-bit key.</dd><dt><a class="type" href="type.MlKem768.html" title="type ml_kem::MlKem768">MlKem768</a></dt><dd>ML-KEM with the parameter set for security category 3, corresponding to key search on a block
+cipher with a 192-bit key.</dd><dt><a class="type" href="type.MlKem1024.html" title="type ml_kem::MlKem1024">MlKem1024</a></dt><dd>ML-KEM with the parameter set for security category 5, corresponding to key search on a block
+cipher with a 256-bit key.</dd><dt><a class="type" href="type.SharedKey.html" title="type ml_kem::SharedKey">Shared<wbr>Key</a></dt><dd>A shared key produced by the KEM <code>K</code></dd></dl></section></div></main></div></body></html>

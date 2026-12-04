@@ -1,0 +1,30 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+error: this `if` statement can be collapsed
+  --> crates/pqc_scan_knowledge/src/validation/source.rs:18:5
+   |
+18 | /     if adapter == "regex.v1" && values.contains_key("selector") {
+19 | |         if values.get("selector").is_none_or(|v| v != "go_import")
+20 | |             || rule.as_ref().is_none_or(|r| r.kind != "regex")
+21 | |             || channel != "lexical"
+...  |
+26 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#collapsible_if
+   = note: `-D clippy::collapsible-if` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+   |
+18 ~     if adapter == "regex.v1" && values.contains_key("selector")
+19 ~         && (values.get("selector").is_none_or(|v| v != "go_import")
+20 |             || rule.as_ref().is_none_or(|r| r.kind != "regex")
+21 |             || channel != "lexical"
+22 ~             || language.is_some())
+23 |         {
+24 |             return Err(Error::UnsupportedCapability);
+25 ~         }
+   |
+
+error: could not compile `pqc_scan_knowledge` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `pqc_scan_knowledge` (lib test) due to 1 previous error

@@ -40,14 +40,15 @@ The Rust RSA/JWT dependency rule matches exact Cargo package names `rsa` and `js
 
 <a id="certificates"></a>
 
-## Certificates and key markers
+## Public certificates and key references
 
 - Certificate candidates: `.pem`, `.crt`, `.cer`, `.der` (PEM or DER selected by
-  content). `.p12`/`.pfx` additionally inspect unencrypted public certificates inside supported PKCS#12 containers.
-- Private key markers:
-  - `BEGIN RSA PRIVATE KEY`
-  - `BEGIN PRIVATE KEY`
-  - `BEGIN OPENSSH PRIVATE KEY`
+  content), subject to the pre-read secret-path exclusion policy.
+- Known private-key paths and keystores, including `.p12`/`.pfx`, are excluded
+  before reading. No PKCS#12 certificate extraction or private-key header detector
+  remains in v0.6.
+- Public-key references, private-key API calls and key paths in source/configuration
+  remain detectable. Referenced key files are not fetched.
 
 Certificate parsing separates the signature algorithm from the subject public key.
 RSA key size is the modulus bit length; EC size comes from supported named curves
@@ -64,7 +65,7 @@ sharing one public key. DER retains the legacy 1:1 location; `byte_offset: "0"`
 identifies the object, not a source-code position. Malformed/unsupported blocks retain
 other parsed certificates and report incomplete inspection through `--diagnostics`.
 No certificate signatures, chains or mathematical key/point validity are verified;
-PKCS#12 decryption and standalone public-key file detection are not implemented.
+PKCS#12 inspection is retired; standalone public-key file detection is not implemented.
 
 Built-in certificate signature rules use exact parsed OIDs. RSA-size rules require
 an RSA/PSS subject modulus, so filenames or EC point sizes cannot satisfy them.
@@ -98,13 +99,14 @@ Recognized private-key blocks are redacted in source excerpts before clipping.
 Uninspected or unresolved regions retain conservative protection; this does not
 add private-key parsing or decryption support. See [evidence privacy](EVIDENCE-PRIVACY.md).
 
-### PKCS#12 support and limits
+### Secret-key and keystore exclusion (v0.6)
 
-The parser reads the DER definite-length subset of PFX v3 Data/AuthenticatedSafe/SafeContents and X.509 certificate bags. Public certificates pass through the same attribute extraction as PEM/DER. Nested safe contents are bounded; BER indefinite encodings and constructed octet strings are outside this subset.
-
-Encrypted content, private-key bags and unknown bag/content types remain opaque and unsupported. If readable public certificates coexist with them, those certificates are retained and inspection is partial. Encrypted-only input is unsupported, malformed input is partial, and a resource limit reports truncation. The container finding records a fixed reason and explicitly records MAC and trust verification as not performed. A completed structural inspection is not an integrity/trust verdict.
-
-Limits are 2 MiB, 256 bags, 256 content entries, nesting depth 8 and 4096 attribute values. Source previews/snippets are never read from P12/PFX, even when malformed bytes look like text. Legacy binary locations retain 1:1 and actual byte offsets; inventory locations are unknown with object indices.
+PKCS#12/PFX parsing and public-certificate extraction are retired. Known secret-key
+paths/formats and keystores are excluded before file content reads, regardless of
+`--include-non-scannable`. Export public certificates separately to supported public
+formats. Ambiguously named PEM/DER or embedded secret data can still be read;
+recognized secret syntax remains masked without private-key parsing or findings.
+See [the complete path policy](../user/SCANNING.md#secret-files).
 
 <a id="configuration"></a>
 
@@ -129,7 +131,7 @@ for adjacent references. Custom patterns/scopes keep their generic ranges. See
 ### Built-in Rule Set
 
 - Default rules live under `rules/default/`
-- Current built-in rules: 139
+- Current built-in rules: 135
 - Full reference (all rule IDs + severity definitions): [docs/rules-reference.md](../rules-reference.md)
 
 Rule packs reject blank IDs, non-finite confidence or values outside `0..1`, duplicate IDs, invalid patterns and traversal failures. Invalid packs return operational error 1 instead of a partial pack. Valid custom scopes retain their per-detector semantics; unknown scope labels are not rejected. Check [scope compatibility](../architecture/RULE-VALIDATION.md) when upgrading a custom pack.
@@ -183,7 +185,7 @@ The pinned module grammars are supplemented by a parse-only compatibility view f
 
 UTF-16LE/BE and UTF-32LE/BE BOMs are recognized and decoded strictly; BOM-less wide text needs a strong ASCII-lane signature and valid printable Unicode. Malformed BOM-marked wide text is reported as unsupported rather than completed or silently excluded. Detection, source context and redaction use the same decoded text. Binary certificate/private container bytes remain opaque to source detectors, and no decryption is performed.
 
-Default pre-inspection policy excludes known media, archives, compiled data (including WebAssembly, MO and protobuf-style extensions), and non-text binary input. Protected certificate/key/store extensions remain selected. The explicit opt-out is `--include-non-scannable`; `.gitignore`, directory exclusions and the configured file limit (default 2 MiB) still apply. Do not infer full repository enumeration from selected counts.
+Default pre-inspection policy excludes known media, archives, compiled data (including WebAssembly, MO and protobuf-style extensions), and non-text binary input. Public certificate extensions remain selected; known secret-key paths and keystores are always excluded before reading. The media/binary policy opt-out is `--include-non-scannable`; `.gitignore`, directory exclusions and the configured file limit (default 2 MiB) still apply. Do not infer full repository enumeration from selected counts.
 
 Dependency structured-value decoding is bounded at 500,000 values and depth 64; aliases and explicit tags remain unsupported. YAML plain/quoted/block scalar punctuation is distinguished from node properties, and empty metadata values are valid nulls.
 
@@ -226,14 +228,14 @@ Ruby cipher constants are candidates only from a single literal definition in th
 
 ### Concrete unfinished-inspection diagnostics
 
-The existing diagnostic `message` identifies known causes and next checks: unsupported encrypted PKCS#12 contents, absent DSA parameters, dynamic dependency declarations, unrendered templates, no-follow symbolic links, source syntax and bounded work. Known limits include their configured value and completed work, not an invented number of missed findings. Some older inspection paths still report a bounded category without exact counters. Partial findings are retained. Diagnostic record counts and distinct file counts are separate; a file may have several detector records. Symlink policy records retain their legacy diagnostic code/counter for compatibility, while their explanation distinguishes intentional no-follow handling from an I/O error.
+The existing diagnostic `message` identifies known causes and next checks: absent DSA parameters, dynamic dependency declarations, unrendered templates, no-follow symbolic links, source syntax and bounded work. Known limits include their configured value and completed work, not an invented number of missed findings. Some older inspection paths still report a bounded category without exact counters. Partial findings are retained. Diagnostic record counts and distinct file counts are separate; a file may have several detector records. Symlink policy records retain their legacy diagnostic code/counter for compatibility, while their explanation distinguishes intentional no-follow handling from an I/O error.
 
 ## Scan work limits
 
 ### Finding and work limits
 
-Default accepted-hit limits are 4,096 per rule/file for regex and AST inspection,
-and 8 for private-key markers. Regex counts hits after its language-specific
+Default accepted-hit limits are 4,096 per rule/file for regex and AST inspection.
+The private-key marker detector and its hit limit are retired. Regex counts hits after its language-specific
 comment filter. Exactly reaching the cap does not prove truncation: an additional
 eligible hit or unfinished search reports `detector_truncated`. Earlier findings
 remain available, and omitted counts are not inferred.

@@ -1,0 +1,170 @@
+- id: TS_CERT_SIGALG_LITERAL
+  kind: tree_sitter
+  category: PKI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.55
+  migration_hint: Update certificate signature algorithms to PQC or hybrid schemes.
+  pattern: (?i)(sha256WithRSAEncryption|sha384WithRSAEncryption|sha512WithRSAEncryption|ecdsa-with-SHA(256|384|512))
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: Certificate signature algorithm literals detected in AST nodes.
+- id: TS_CLASSICAL_EC_API
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.65
+  migration_hint: Inventory classical elliptic-curve operations and plan a supported PQC or hybrid replacement.
+  pattern: (?:\bec\.generate_private_key\b|\bOpenSSL::PKey::EC\.(?:new|generate)\b|\bgenerateKeyPair(?:Sync)?\s*\(\s*['"]ec['"])
+  scope: python,ruby,javascript,typescript
+  description: Classical elliptic-curve API reference; deployment and effective configuration require confirmation.
+- id: TS_CLASSICAL_EDDSA_API
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.65
+  migration_hint: Inventory EdDSA and classical curve key operations; Ed25519 is not post-quantum secure.
+  pattern: (?:\bEd(?:25519|448)PrivateKey\.generate\b|\bOpenSSL::PKey\.generate_key\s*\(\s*['"]ED(?:25519|448)['"]|\bgenerateKeyPair(?:Sync)?\s*\(\s*['"](?:ed25519|ed448|x25519|x448)['"])
+  scope: python,ruby,javascript,typescript
+  description: Classical EdDSA or curve key-generation API reference.
+- id: TS_GO_RSA_USAGE
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.62
+  migration_hint: Identify the cryptographic operation and actual use. Review PQC migration candidates and compatibility for that purpose.
+  pattern: (?i)(\bcrypto/rsa\b|\brsa\.(SignPKCS1v15|VerifyPKCS1v15|DecryptOAEP|EncryptOAEP|GenerateKey)\b|\b(Sign|Verify)(PKCS1v15|PSS)\b)
+  scope: go
+  description: RSA-related source references found in Go syntax.
+- id: TS_JAVA_RSA_API
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.68
+  migration_hint: Review the Java RSA reference, provider and any existing PQC composition before selecting compatible migration changes.
+  pattern: (KeyPairGenerator|KeyFactory|Cipher|Signature)\s*\.\s*getInstance\s*\(\s*"(RSA|RSA/[^"\s]*|SHA(1|224|256|384|512)withRSA|RSASSA-PSS)
+  scope: java
+  description: RSA-related API symbols detected from Java AST.
+- id: TS_JWT_EDDSA_ALG
+  kind: tree_sitter
+  category: JWT
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.6
+  migration_hint: Confirm the purpose and protocol of this EdDSA reference; a name establishes neither JWT usage nor active signing. Assess compatible PQC signature options for the actual use.
+  pattern: \bEdDSA\b
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: EdDSA algorithm reference in source; this is a classical public-key algorithm.
+- id: TS_JWT_ES_ALG
+  kind: tree_sitter
+  category: JWT
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.6
+  migration_hint: Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.
+  pattern: (?i)\b(ES256|ES384|ES512)\b
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: ES-family JWT signing algorithms detected in AST nodes.
+- id: TS_JWT_RSA_ALGS
+  kind: tree_sitter
+  category: JWT
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.72
+  migration_hint: Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.
+  pattern: (?i)\b(RS256|RS384|RS512|PS256|PS384|PS512)\b
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: RSA-family JWT signing algorithms detected in AST nodes.
+- id: TS_NODE_JOSE_USAGE
+  kind: tree_sitter
+  category: JWT
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.55
+  migration_hint: Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.
+  pattern: (?i)(\bjwt\.(sign|verify)\b|\bjsonwebtoken\.(sign|verify)\b|\bjose\.jwtVerify\b|\bSignJWT\b)
+  scope: javascript,typescript
+  description: JOSE/JWT calls detected from JavaScript/TypeScript AST.
+- id: TS_NODE_RSA_USAGE
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.59
+  migration_hint: Review the RSA reference and its purpose (key generation, signing, verification or encryption); confirm active use and compatible PQC or hybrid options.
+  pattern: (?i)(\bgenerateKeyPair(?:Sync)?\s*\(\s*['"]rsa(?:-pss)?['"]|\b(privateEncrypt|publicDecrypt)\s*\(|\b(RS|PS)(256|384|512)\b)
+  scope: javascript,typescript
+  description: RSA-related API symbols detected from JavaScript/TypeScript AST.
+- id: TS_PY_RSA_USAGE
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.58
+  migration_hint: Inventory Python RSA API usage as PQC migration targets.
+  pattern: (?i)(cryptography\.hazmat\.primitives\.asymmetric\.rsa|Crypto\.PublicKey\.RSA|\brsa\.(generate_private_key|RSAPrivateKey|RSAPublicKey)\b|PKCS1v15|PSS)
+  scope: python
+  description: RSA-related usage detected from Python AST.
+- id: TS_RSA_KEY_SIZE_LITERAL
+  kind: tree_sitter
+  category: PKI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.57
+  migration_hint: Shift from key-length based planning to PQC signatures/key exchange.
+  pattern: (?i)(?:\b(?:rsa(?:_(?:key_size|key_length|bits|modulus))?|RSAKeyGenParameterSpec)\b[^\n]{0,32}\b(?:1024|2048|3072)\b|\b(?:1024|2048|3072)\b[^\n]{0,32}\brsa\b)
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: Classical public-key size literals detected in AST nodes.
+- id: TS_RUBY_RSA_USAGE
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.58
+  migration_hint: Replace Ruby OpenSSL RSA usage with PQC-ready migration targets.
+  pattern: (?i)(\bOpenSSL::PKey::RSA\b|\bOpenSSL::PKey::RSA\.new\b|\bRS(256|384|512)\b)
+  scope: ruby
+  description: RSA-related crypto symbols detected from Ruby AST.
+- id: TS_RUST_RSA_USAGE
+  kind: tree_sitter
+  category: CryptoAPI
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.6
+  migration_hint: Replace Rust RSA APIs with PQC-ready or hybrid alternatives.
+  pattern: (?i)(\bopenssl::rsa::Rsa\b|\brsa::(RsaPrivateKey|RsaPublicKey|Pkcs1v15Sign|Oaep|Pss)\b|\bring::signature::RSA_[A-Z0-9_]+\b|\bAlgorithm::RS(256|384|512)\b|\bRS(256|384|512)\b|\bTLS_[A-Z0-9_]*_RSA_[A-Z0-9_]*\b)
+  scope: rust
+  description: RSA-related crypto symbols detected from Rust AST.
+- id: TS_SSH_RSA_STRING
+  kind: tree_sitter
+  category: SSH
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.7
+  migration_hint: Confirm whether the RSA signature name is used for host or user authentication. Review compatible signature migration separately from SSH key exchange.
+  pattern: (?i)ssh-rsa|rsa-sha2-(256|512)
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: SSH RSA-family algorithm strings detected in AST nodes.
+- id: TS_TLS_LEGACY_VERSION_LITERAL
+  kind: tree_sitter
+  category: TLS
+  severity: high
+  risk: non-quantum-risk
+  confidence: 0.75
+  migration_hint: Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.
+  pattern: (?i)(?:^|[^A-Za-z0-9_])TLSv1(?:[._][01])?(?:$|[^A-Za-z0-9_.])
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: Legacy TLS version literals detected in AST nodes.
+- id: TS_TLS_RSA_CIPHER_LITERAL
+  kind: tree_sitter
+  category: TLS
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.66
+  migration_hint: 'Identify the suite role: RSA_WITH uses static RSA key exchange; ECDHE_RSA and DHE_RSA use RSA authentication. Review hybrid key agreement and PQC authentication separately.'
+  pattern: (?i)\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\b
+  scope: java,javascript,typescript,python,go,rust,ruby
+  description: RSA-family TLS cipher suite literals detected in AST nodes.

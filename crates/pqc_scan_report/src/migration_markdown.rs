@@ -272,6 +272,47 @@ pub fn migration_markdown_bytes(
         ] {
             writeln!(out, "| {label} | {} |", code(&value))?;
         }
+        for (kind, concern) in t
+            .technical
+            .algorithm
+            .classical_concern_codes()
+            .map(|code| ("classical", code))
+            .chain(
+                t.technical
+                    .algorithm
+                    .standards_restriction_codes()
+                    .map(|code| ("standards", code)),
+            )
+            .chain(
+                t.technical
+                    .algorithm
+                    .knowledge_uncertainty()
+                    .map(|code| ("unknown", code)),
+            )
+        {
+            let text = r
+                .knowledge_words()
+                .get(concern)
+                .and_then(|words| {
+                    words.get(if language == ReportLanguage::Ja {
+                        "ja"
+                    } else {
+                        "en"
+                    })
+                })
+                .map(String::as_str)
+                .unwrap_or_else(|| c.token(concern));
+            writeln!(
+                out,
+                "| {} | {} |",
+                match kind {
+                    "classical" => c.pick("Classical concern", "古典計算機に対する懸念"),
+                    "standards" => c.pick("Standard scope note", "標準の適用範囲"),
+                    _ => c.pick("Knowledge applicability unresolved", "知識の適用条件が不明"),
+                },
+                code(text)
+            )?;
+        }
         writeln!(out)?;
         for reason in d.reason_codes.iter().skip(1) {
             writeln!(out, "- {}", c.code(reason))?;
@@ -371,6 +412,32 @@ pub fn migration_markdown_bytes(
             )?;
         }
         writeln!(out)?;
+        if !v.validation_steps.is_empty() {
+            writeln!(
+                out,
+                "{}:\n",
+                c.pick(
+                    "Required validation before deployment",
+                    "切替え前に必要な検証"
+                )
+            )?;
+            for step in &v.validation_steps {
+                let text = r
+                    .knowledge_words()
+                    .get(step)
+                    .and_then(|words| {
+                        words.get(if language == ReportLanguage::Ja {
+                            "ja"
+                        } else {
+                            "en"
+                        })
+                    })
+                    .map(String::as_str)
+                    .unwrap_or_else(|| c.code(step));
+                writeln!(out, "- {}", code(text))?;
+            }
+            writeln!(out)?;
+        }
     }
     writeln!(out,"## {}\n\n{}\n",c.pick("Declared context and provenance","判断に使った申告と由来"),c.pick("These are unverified declarations, including those labeled external review. Readiness describes active declarations, not verified deployment.","外部レビュー由来のものを含め、申告は未検証です。移行準備の表示は有効な申告に基づき、配備の検証結果ではありません。"))?;
     for (i, v) in r.claims().iter().enumerate() {
@@ -424,7 +491,7 @@ pub fn migration_markdown_bytes(
     }
     writeln!(
         out,
-        "\n{}: {}\n\n{}: {}\n\n[{}](migration.assessment.v1.json)\n",
+        "\n{}: {}\n\n{}: {}\n\n[{}]({})\n",
         c.pick("Input SHA-256", "入力SHA-256"),
         code(&r.input().sha256),
         c.pick("Collected at", "収集時刻"),
@@ -432,7 +499,8 @@ pub fn migration_markdown_bytes(
         c.pick(
             "Machine-readable evidence and complete reference data (JSON)",
             "機械処理用の根拠・照合データ（JSON）"
-        )
+        ),
+        r.json_file_name()
     )?;
     Ok(out.bytes)
 }

@@ -6,21 +6,21 @@ use super::{class_info, ClassInfo, Key, Role};
 use std::collections::HashMap;
 use tree_sitter::Node;
 #[derive(Clone, Copy)]
-pub(super) enum Value {
-    Key(Key),
-    Pair(Key, Key),
+pub(super) enum Value<'k> {
+    Key(Key<'k>),
+    Pair(Key<'k>, Key<'k>),
 }
 #[derive(Clone, Copy)]
-struct Binding<'a> {
+struct Binding<'a, 'k> {
     end: usize,
     value: Option<Node<'a>>,
     projection: Option<usize>,
     guard: Option<(usize, usize)>,
-    hint: Option<Key>,
+    hint: Option<Key<'k>>,
 }
 pub(super) struct Values<'a, 's, 'n, 'c> {
     pub names: &'n Names<'a, 's, 'c>,
-    bindings: HashMap<(usize, &'s str), Vec<Binding<'a>>>,
+    bindings: HashMap<(usize, &'s str), Vec<Binding<'a, 'c>>>,
     overflows: HashMap<(usize, &'s str), usize>,
     pub(super) binding_limited: bool,
 }
@@ -113,35 +113,19 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                     .and_then(|f| names.resolve(f, FUNCTION));
                 if function
                     .as_deref()
-                    .is_none_or(|name| !super::known_function(name))
+                    .is_none_or(|name| !super::known_function(names.ctx, name))
                 {
                     for argument in args(*n) {
                         result.invalidate_target(argument, n.end_byte(), 0);
                     }
-                } else if matches!(
-                    function.as_deref(),
-                    Some(
-                        "openssl_sign"
-                            | "openssl_public_encrypt"
-                            | "openssl_private_encrypt"
-                            | "openssl_private_decrypt"
-                            | "openssl_public_decrypt"
-                    )
-                ) {
-                    let label = if function.as_deref() == Some("openssl_sign") {
-                        "signature"
-                    } else {
-                        "encrypted_data"
-                    };
-                    // Positional slot remains authoritative for ordinary calls;
-                    // decrypted_data is the named output on decrypt variants.
-                    let label = if function.as_deref().is_some_and(|s| s.ends_with("decrypt")) {
-                        "decrypted_data"
-                    } else {
-                        label
-                    };
-                    if let Some(output) = argument(*n, 1, label, names.ctx.text) {
-                        result.invalidate_target(output, n.end_byte(), 0);
+                } else if let Some(name) = function.as_deref() {
+                    if let Some((index, label)) =
+                        super::function_index(names.ctx, name, "output_index")
+                            .zip(super::function_label(names.ctx, name, "output_label"))
+                    {
+                        if let Some(output) = argument(*n, index, label, names.ctx.text) {
+                            result.invalidate_target(output, n.end_byte(), 0);
+                        }
                     }
                 }
             } else if matches!(
@@ -156,12 +140,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 let safe = n
                     .child_by_field_name("name")
                     .and_then(|n| names.token(n, FUNCTION))
-                    .is_some_and(|s| {
-                        matches!(
-                            s.as_str(),
-                            "sign" | "verify" | "encapsulate" | "decapsulate"
-                        )
-                    });
+                    .is_some_and(|s| super::member_role(names.ctx, &s).is_some());
                 let opaque_xml = n
                     .child_by_field_name("object")
                     .is_some_and(|object| result.is_opaque_xml_receiver(object));
@@ -248,7 +227,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             },
         );
     }
-    fn binding(&self, node: Node<'a>) -> Option<&Binding<'a>> {
+    fn binding(&self, node: Node<'a>) -> Option<&Binding<'a, 'c>> {
         let key = (
             self.names.ctx.function_scope(self.names.ctx.scope(node)),
             self.names.ctx.source(node),
@@ -275,7 +254,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         }
         Some(b)
     }
-    fn hint(&self, name: Node<'a>) -> Option<Key> {
+    fn hint(&self, name: Node<'a>) -> Option<Key<'c>> {
         let parent = name.parent()?;
         if !matches!(
             parent.kind(),
@@ -286,7 +265,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         let mut node = parent.child_by_field_name("type")?;
         for _ in 0..8 {
             if matches!(node.kind(), "name" | "qualified_name" | "relative_name") {
-                return match class_info(&self.names.resolve(node, CLASS)?)? {
+                return match class_info(self.names.ctx, &self.names.resolve(node, CLASS)?)? {
                     ClassInfo::Key(key) => Some(key),
                     _ => None,
                 };
@@ -325,7 +304,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             self.names.charge()
         }
     }
-    pub fn value(&self, node: Node<'a>, depth: usize) -> Option<Value> {
+    pub fn value(&self, node: Node<'a>, depth: usize) -> Option<Value<'c>> {
         if !self.step(depth) {
             return None;
         }
@@ -361,9 +340,15 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 let name = self
                     .names
                     .resolve(node.child_by_field_name("function")?, FUNCTION)?;
-                if name == "openssl_pkey_new" {
-                    let key =
-                        self.openssl_type(argument(node, 0, "options", self.names.ctx.text)?, 0)?;
+                if super::function_role(self.names.ctx, &name) == Some("key_generation") {
+                    let index = super::function_index(self.names.ctx, &name, "options_index")?;
+                    let label = super::function_label(self.names.ctx, &name, "options_label")?;
+                    let option = super::function_label(self.names.ctx, &name, "type_option")?;
+                    let key = self.openssl_type(
+                        argument(node, index, label, self.names.ctx.text)?,
+                        0,
+                        option,
+                    )?;
                     Some(Value::Key(Key {
                         algorithm: key,
                         role: Role::OpenSsl,
@@ -379,15 +364,35 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 let method = self
                     .names
                     .token(node.child_by_field_name("name")?, FUNCTION)?;
-                match class_info(&class)? {
-                    ClassInfo::Factory(algorithm) if method == "generatekeypair" => {
-                        Some(pair(algorithm))
+                match class_info(self.names.ctx, &class)? {
+                    ClassInfo::Factory(algorithm)
+                        if super::static_operation(self.names.ctx, &class, &method)
+                            == Some("generate") =>
+                    {
+                        pair(
+                            self.names.ctx,
+                            algorithm,
+                            &format!("source.php.static:{class}::{method}"),
+                        )
                     }
                     ClassInfo::Compat => {
-                        let (algorithm, operation) = super::compat_method(&method)?;
-                        (operation == "keygen").then(|| pair(algorithm))
+                        let (algorithm, operation) = super::compat_method(self.names.ctx, &method)?;
+                        if operation {
+                            pair(
+                                self.names.ctx,
+                                algorithm,
+                                &format!("source.php.compat:{method}"),
+                            )
+                        } else {
+                            None
+                        }
                     }
-                    ClassInfo::Key(key) if method == "frombytes" => Some(Value::Key(key)),
+                    ClassInfo::Key(key)
+                        if super::static_operation(self.names.ctx, &class, &method)
+                            == Some("import") =>
+                    {
+                        Some(Value::Key(key))
+                    }
                     _ => None,
                 }
             }
@@ -395,22 +400,27 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 let class = children(node)
                     .into_iter()
                     .find(|n| matches!(n.kind(), "name" | "qualified_name" | "relative_name"))?;
-                match class_info(&self.names.resolve(class, CLASS)?)? {
+                let class = self.names.resolve(class, CLASS)?;
+                match class_info(self.names.ctx, &class)? {
                     ClassInfo::XmlSignature => Some(Value::Key(Key {
                         algorithm: "",
                         role: Role::XmlSignature,
                     })),
-                    ClassInfo::Reference(Some("SLH-DSA")) => Some(Value::Key(Key {
-                        algorithm: "SLH-DSA",
-                        role: Role::Reference,
-                    })),
+                    ClassInfo::Reference(Some(algorithm))
+                        if super::tracks_reference(self.names.ctx, &class) =>
+                    {
+                        Some(Value::Key(Key {
+                            algorithm,
+                            role: Role::Reference,
+                        }))
+                    }
                     _ => None,
                 }
             }
             _ => None,
         }
     }
-    pub fn key(&self, node: Node<'a>) -> Option<Key> {
+    pub fn key(&self, node: Node<'a>) -> Option<Key<'c>> {
         let value = self.value(node, 0);
         if value.is_none() && node.kind() == "variable_name" {
             let key = (
@@ -470,11 +480,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                     .child_by_field_name("right")
                     .and_then(|n| self.names.resolve(n, CLASS))
                     .is_some_and(|s| {
-                        matches!(
-                            s.as_str(),
-                            "phpseclib3\\crypt\\rsa\\privatekey"
-                                | "phpseclib3\\crypt\\ec\\privatekey"
-                        )
+                        self.names
+                            .ctx
+                            .knowledge_values(&format!("source.php.guard_type:{s}"))
+                            .is_some()
                     })
             {
                 checked = Some(node.end_byte());
@@ -514,7 +523,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         }
         true
     }
-    fn openssl_type(&self, node: Node<'a>, depth: usize) -> Option<&'static str> {
+    fn openssl_type(&self, node: Node<'a>, depth: usize, option: &str) -> Option<&'c str> {
         let array = self.expression(node, depth)?;
         if array.kind() != "array_creation_expression" {
             return None;
@@ -532,32 +541,47 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             // Spread/computed keys can overwrite a known selector. Do not skip
             // them and reuse an earlier private_key_type entry.
             let key = literal(self.names.ctx.source(values[0]))?;
-            if key == "private_key_type" {
+            if key == option {
                 if found {
                     return None;
                 }
                 found = true;
                 let value = self.expression(values[1], 0)?;
                 let name = self.names.resolve(value, CONSTANT)?;
-                result = match name.as_str() {
-                    "OPENSSL_KEYTYPE_RSA" => Some("RSA"),
-                    "OPENSSL_KEYTYPE_EC" => Some("EC"),
-                    "OPENSSL_KEYTYPE_DH" => Some("DH"),
-                    _ => None,
-                };
+                result = self
+                    .names
+                    .ctx
+                    .knowledge_target(&format!("source.php.key_type:{name}"));
             }
         }
         result
     }
 }
-pub(super) fn pair(algorithm: &'static str) -> Value {
-    let (a, b) = if algorithm.starts_with("ML-DSA") {
-        (Role::Sign, Role::Verify)
-    } else {
-        (Role::Decap, Role::Encap)
+pub(super) fn pair<'k>(
+    ctx: &super::Context<'_, '_>,
+    algorithm: &'k str,
+    descriptor: &str,
+) -> Option<Value<'k>> {
+    let values = ctx.knowledge_values(descriptor)?;
+    let role = |field| match values.get(field)?.as_str() {
+        "sign" => Some(Role::Sign),
+        "verify" => Some(Role::Verify),
+        "encap" => Some(Role::Encap),
+        "decap" => Some(Role::Decap),
+        _ => None,
     };
-    Value::Pair(Key { algorithm, role: a }, Key { algorithm, role: b })
+    Some(Value::Pair(
+        Key {
+            algorithm,
+            role: role("first_role")?,
+        },
+        Key {
+            algorithm,
+            role: role("second_role")?,
+        },
+    ))
 }
+
 pub(super) fn args(node: Node<'_>) -> Vec<Node<'_>> {
     let arguments = node
         .child_by_field_name("arguments")

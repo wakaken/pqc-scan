@@ -33,7 +33,7 @@ function harness() {
     const rule=new Element('details',{'data-rule':'',id:`rule-${g}`});
     rule.append(new Element('summary'),el('span','data-match-count'),el('nav','data-occ-pager').append(el('button','data-occ-prev'),el('span','data-occ-status'),el('button','data-occ-next')));
     const list=el('div','data-occurrence-list');
-    for(let i=0;i<25;i++)list.append(new Element('details',{'data-finding-id':`f-${g}-${i}`,'data-inventory':String(g>=21),'data-severity':g>=21?'info':'high','data-risk':g>=21?'quantum-safe':'quantum-vulnerable','data-search':`rule-${g} source-${g}.java`,id:`finding-${g*25+i}`}).append(new Element('summary')));
+    for(let i=0;i<25;i++)list.append(new Element('details',{'data-finding-id':`f-${g}-${i}`,'data-file':`source-${g}.java`,'data-inventory':String(g>=21),'data-severity':g>=21?'info':'high','data-risk':g>=21?'quantum-safe':'quantum-vulnerable','data-search':`rule-${g} source-${g}.java`,id:`finding-${g*25+i}`}).append(new Element('summary')));
     rule.append(list);root.append(rule);rules.push(rule);
   }
   const location={hash:''},window={listeners:{},addEventListener(k,f){this.listeners[k]=f;}};

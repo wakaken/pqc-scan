@@ -4,6 +4,9 @@ use std::io::{self, Read};
 use std::path::{Component, Path};
 
 pub(crate) fn read(root: &Path, path: &Path, max: usize) -> io::Result<Vec<u8>> {
+    if crate::file_selection::is_secret_key_path(path) {
+        return Err(invalid());
+    }
     let relative = path.strip_prefix(root).map_err(|_| invalid())?;
     let parts: Vec<_> = relative.components().collect();
     if parts.iter().any(|c| !matches!(c, Component::Normal(_))) {
@@ -134,6 +137,27 @@ fn open(_root: &Path, _parts: &[Component<'_>]) -> io::Result<File> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn secret_paths_are_rejected_before_open_even_when_missing() {
+        let root = Path::new("/nonexistent-synthetic-root");
+        for name in [
+            "id_rsa",
+            "server.KEY",
+            "privkey.pem",
+            "bundle.PFX",
+            "trust.jks",
+        ] {
+            let error = read(root, &root.join(name), 4096).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData, "{name}");
+        }
+        assert_eq!(
+            read(root, &root.join("public.pem"), 4096)
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::NotFound
+        );
+    }
+
     #[test]
     fn growing_input_is_stopped_at_limit_plus_one() {
         let mut reader = std::io::Cursor::new(b"abcdeMORE".to_vec());

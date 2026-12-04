@@ -1,0 +1,59 @@
+[
+  [
+    "Potential Updates"
+  ],
+  [
+    "Document:",
+    "NIST SP 800-186"
+  ],
+  [
+    "Publication Date:",
+    "February 2023",
+    "",
+    ""
+  ],
+  [
+    "Released:",
+    "44960",
+    "",
+    ""
+  ],
+  [
+    "PDF:",
+    "https://doi.org/10.6028/NIST.SP.800-186"
+  ],
+  [
+    "Publication Details:",
+    "https://csrc.nist.gov/publications/detail/sp/800-186/final"
+  ],
+  [
+    "The following errors have been identified in the document. "
+  ],
+  [
+    "These errors were overlooked during the NIST review process. For example, they may include corrections for spelling or typographical errors. "
+  ],
+  [
+    "Potential corrections attempt to remove ambiguity and improve interpretation of the document. "
+  ],
+  [
+    "Potential corrections DO NOT introduce new technical requirements. "
+  ],
+  [
+    "Potential corrections ARE NOT official changes, but may be corrected in a future errata update of the publication. "
+  ],
+  [
+    "If there are a significant number of corrections, then NIST will determine whether to issue an errata update or a full revision of the publication."
+  ],
+  [
+    "Date Identified",
+    "Location \n(Page, Section, etc.)",
+    "Issue Description",
+    "Potential Correction"
+  ],
+  [
+    "45020",
+    "Sec. 3.2.2.1",
+    "The value of Gv,\n43114425171068552920764898935933967039370386198203806730763910166200978582548 (=0x5f51e65e 475f794b 1fe122d3 88b72eb3 6dc2b281 92839e4d d6163a5d 81312c14)\n\nshould actually be the negative of this point in Fp. In practice, this makes no difference, because the value Gv is a y-coordinate of a Montgomery curve and the arithmetic done on Montgomery curves doesn’t use the y-coordinate.",
+    "Change the value of Gv as follows:\n\nGv: 14781619447589544791020593568409986887264606134616475288964881837755586237401 \n(=0x20ae19a1 b8a086b4 e01edd2c 7748d14c 923d4d7e 6d7c61b2 29e9c5a2 7eced3d9)"
+  ]
+]

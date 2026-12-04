@@ -1,0 +1,5 @@
+fn main() {
+    let root = std::env::args_os().nth(1).expect("explicit rule directory");
+    let rules = pqc_scan_rules::RuleSet::load_from_dir(std::path::Path::new(&root)).unwrap();
+    println!("{}", serde_json::to_string_pretty(rules.all()).unwrap());
+}

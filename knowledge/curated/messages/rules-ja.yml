@@ -1,0 +1,3934 @@
+[
+  {
+    "id": "action:rule-c-family-crypto-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / C_FAMILY_CRYPTO_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.C_FAMILY_CRYPTO_API",
+      "language": "ja",
+      "fields": {
+        "description": "C/C++の暗号APIまたは設定の参照が見つかりました。",
+        "migration_hint": "方式、鍵の役割、リンクするプロバイダーとビルド設定を確認してください。プロバイダーやTLSグループの指定だけでは、実行時の有効性や通信での合意を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-c-family-pqc-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / C_FAMILY_PQC_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.C_FAMILY_PQC_API",
+      "language": "ja",
+      "fields": {
+        "description": "C/C++のPQC方式の参照が見つかりました。",
+        "migration_hint": "標準とドラフトの方式名・パラメーター、OQSやOpenSSLのバージョンとビルド設定を確認してください。方式の指定だけで、有効化済み・移行完了とは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-c-family-tls-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / C_FAMILY_TLS_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.C_FAMILY_TLS_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "C/C++の暗号ライブラリをincludeする記述が見つかりました。",
+        "migration_hint": "OpenSSL・liboqs・liboqs-cppを区別し、リンク先やTLS設定を確認してください。includeだけでは、導入済みの実装や方式の有効性、通信での合意を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-rsa-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_RSA_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_RSA_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書のRSA系署名方式が見つかりました。",
+        "migration_hint": "認証局・検証側・鍵形式の対応を確認し、標準化されたPQC署名への移行候補を評価してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-sha1-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_SHA1_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_SHA1_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書のSHA-1署名が見つかりました。",
+        "migration_hint": "SHA-256以降を使う署名方式での証明書更新を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-rsa-1024-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_RSA_1024",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_RSA_1024",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の公開鍵に1024ビットRSAが使われています。",
+        "migration_hint": "利用中か確認し、弱い鍵の更新と用途に応じたPQC移行を計画してください。認証局と検証側の対応も確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-rsa-2048-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_RSA_2048",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_RSA_2048",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の公開鍵に2048ビットRSAが使われています。",
+        "migration_hint": "認証局と検証側が対応するPQC署名への移行を計画してください。従来型の鍵を大きくするだけでは量子脆弱性は解消しません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-rsa-3072-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_RSA_3072",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_RSA_3072",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の公開鍵に3072ビットRSAが使われています。",
+        "migration_hint": "認証局と検証側の対応を確認し、標準化されたPQC署名の互換性を検証してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-ecdsa-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_ECDSA_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_ECDSA_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書のECDSA署名が見つかりました。",
+        "migration_hint": "ML-DSAやSLH-DSAなどの代替候補と、認証局・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-dsa-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_DSA_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_DSA_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の署名方式にDSAが使われています。",
+        "migration_hint": "DSA署名の置き換えを計画し、過去の署名を検証する互換性も別に確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-md5-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_MD5_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_MD5_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書のMD5署名が見つかりました。",
+        "migration_hint": "対象の証明書を速やかに再発行してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-pem-container-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_PEM_CONTAINER",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_PEM_CONTAINER",
+      "language": "ja",
+      "fields": {
+        "description": "PEM・DERなどの形式を示す拡張子のファイルが見つかりました。格納内容や証明書の存在は、この検出だけでは確認できません。",
+        "migration_hint": "ファイルの内容とオブジェクトの種類を確認してください。証明書を含む場合は署名方式と公開鍵方式を調べてください。ファイル名だけでは証明書の存在を断定できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-expiry-2026-or-before-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_EXPIRY_2026_OR_BEFORE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_EXPIRY_2026_OR_BEFORE",
+      "language": "ja",
+      "fields": {
+        "description": "解析した証明書の有効期限が2026年以前です。",
+        "migration_hint": "この検出は、有効期限が2027年1月1日UTCより前の証明書を示します。スキャン時点で期限切れかどうかは、証明書の有効期限と「判定時刻で証明書の有効期限が切れています」の検出結果を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-oid-rsa-pss-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_OID_RSA_PSS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_OID_RSA_PSS",
+      "language": "ja",
+      "fields": {
+        "description": "証明書のRSA系署名方式が見つかりました。",
+        "migration_hint": "認証局・検証側・鍵形式の対応を確認し、標準化されたPQC署名への移行候補を評価してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-expired-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_EXPIRED",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_EXPIRED",
+      "language": "ja",
+      "fields": {
+        "description": "判定時刻で証明書の有効期限が切れています。",
+        "migration_hint": "利用中か確認し、必要なら認証局と検証側の互換性を確認して更新してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-not-yet-valid-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_NOT_YET_VALID",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_NOT_YET_VALID",
+      "language": "ja",
+      "fields": {
+        "description": "判定時刻では、証明書の有効期間が始まっていません。",
+        "migration_hint": "利用開始の予定とシステム時刻を確認し、必要に応じて現在有効な証明書を使ってください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-rsa-keypair-generator-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_RSA_KEYPAIR_GENERATOR",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_RSA_KEYPAIR_GENERATOR",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-signature-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_SIGNATURE_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_SIGNATURE_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのRSA署名APIの参照が見つかりました。",
+        "migration_hint": "ML-DSAなどのPQC署名を候補に、鍵形式と検証側の対応を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-cipher-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_CIPHER_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_CIPHER_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのRSA暗号化APIの参照が見つかりました。",
+        "migration_hint": "既存のPQCとの複合構成や鍵の用途を確認し、必要な変更と互換性を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-openssl-rsa-new-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_OPENSSL_RSA_NEW",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_OPENSSL_RSA_NEW",
+      "language": "ja",
+      "fields": {
+        "description": "OpenSSLの低水準RSA APIの参照が見つかりました。",
+        "migration_hint": "暗号方式の変更に備え、EVPなどの高水準APIを使う構成を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-evp-pkey-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_EVP_PKEY_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_EVP_PKEY_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "RSAに関係するEVP_PKEYの識別子に一致する文字列が見つかりました。鍵の設定内容は、この一致だけでは判断できません。",
+        "migration_hint": "実際の鍵の設定や利用に関係する識別子か確認してください。関係する場合は、PQC移行に向けた鍵の種類の切替えとプロバイダーの対応を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-go-crypto-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_GO_CRYPTO_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_GO_CRYPTO_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "Goのcrypto/rsaパッケージのimportが見つかりました。",
+        "migration_hint": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-node-crypto-sign-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_NODE_CRYPTO_SIGN_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "A digest or signature-name alias is separate from the key type; static references do not establish deployed usage or support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_NODE_CRYPTO_SIGN_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "Node.jsの署名APIの参照が見つかりました。ダイジェストの別名だけでは鍵の型を判断できません。",
+        "migration_hint": "ダイジェストの指定、実際の鍵の型、操作を別々に確認してください。方式の評価には追跡できた鍵の根拠を使い、署名方式名の別名だけでRSA鍵の利用を判断しないでください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-py-rsa-module-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_PY_RSA_MODULE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_PY_RSA_MODULE",
+      "language": "ja",
+      "fields": {
+        "description": "PythonのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "暗号ライブラリのバージョンと実装を確認し、署名・鍵共有それぞれのPQC移行候補を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-jose-rsa-alg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_JOSE_RSA_ALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_JOSE_RSA_ALG",
+      "language": "ja",
+      "fields": {
+        "description": "RSA系のJWT・JOSE方式識別子の参照が見つかりました。",
+        "migration_hint": "移行先を選ぶ前に、JOSEの方式識別子、鍵の符号化、JWT・JOSEライブラリと全検証側の対応を確認してください。PQCプリミティブの対応だけで互換性は確定しません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-bc-rsa-engine-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_BC_RSA_ENGINE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_BC_RSA_ENGINE",
+      "language": "ja",
+      "fields": {
+        "description": "BouncyCastleのRSA処理が見つかりました。",
+        "migration_hint": "利用中のバージョンとプロバイダーを確認し、PQC対応APIへの移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-pycryptodome-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_PYCRYPTODOME",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_PYCRYPTODOME",
+      "language": "ja",
+      "fields": {
+        "description": "pycryptodomeへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-pyca-cryptography-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_PYCA_CRYPTOGRAPHY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_PYCA_CRYPTOGRAPHY",
+      "language": "ja",
+      "fields": {
+        "description": "Python cryptographyへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-go-jose-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_GO_JOSE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_GO_JOSE",
+      "language": "ja",
+      "fields": {
+        "description": "go-joseへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-java-bouncycastle-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_JAVA_BOUNCYCASTLE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_JAVA_BOUNCYCASTLE",
+      "language": "ja",
+      "fields": {
+        "description": "Java Bouncy Castleへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-rust-openssl-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_RUST_OPENSSL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_RUST_OPENSSL",
+      "language": "ja",
+      "fields": {
+        "description": "RustのTLS・暗号ライブラリへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-rust-rsa-crate-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_RUST_RSA_CRATE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_RUST_RSA_CRATE",
+      "language": "ja",
+      "fields": {
+        "description": "Rustのrsaまたはjsonwebtokenへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-ruby-openssl-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_RUBY_OPENSSL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_RUBY_OPENSSL",
+      "language": "ja",
+      "fields": {
+        "description": "Ruby opensslへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-ruby-jwt-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_RUBY_JWT",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_RUBY_JWT",
+      "language": "ja",
+      "fields": {
+        "description": "Ruby jwtへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-ruby-openssl-cipher-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_RUBY_OPENSSL_CIPHER",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_RUBY_OPENSSL_CIPHER",
+      "language": "ja",
+      "fields": {
+        "description": "RubyのOpenSSL暗号APIの参照が見つかりました。",
+        "migration_hint": "方式の候補と実際の設定を確認してください。動的な上書きや実環境での利用は、この参照だけでは確認できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-api-rust-openssl-tls-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / API_RUST_OPENSSL_TLS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.API_RUST_OPENSSL_TLS",
+      "language": "ja",
+      "fields": {
+        "description": "RustのOpenSSLによるTLS構築処理が見つかりました。",
+        "migration_hint": "有効なTLS設定、鍵共有方式、通信相手の対応を確認してください。接続時に選ばれる方式は、この参照だけでは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-csharp-crypto-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CSHARP_CRYPTO_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CSHARP_CRYPTO_API",
+      "language": "ja",
+      "fields": {
+        "description": "C#の暗号APIまたはライブラリの参照が見つかりました。",
+        "migration_hint": "型と用途、鍵を生成する側と利用する側の対応、OSとプロバイダーを確認してください。ソースの参照だけでは実行時の有効性を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-csharp-pqc-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CSHARP_PQC_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CSHARP_PQC_API",
+      "language": "ja",
+      "fields": {
+        "description": "C#のPQC方式または複合方式・HPKEの参照が見つかりました。",
+        "migration_hint": "正確な方式とパラメーター、.NETやBouncy Castleの実装とバージョンを確認してください。複合方式や汎用のHPKEを単独のPQC方式と同一視せず、構成と実行環境を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-csharp-crypto-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CSHARP_CRYPTO_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CSHARP_CRYPTO_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "C#のTLSライブラリまたはOQSラッパーの参照が見つかりました。",
+        "migration_hint": "TLSライブラリやラッパーのプロジェクトとパッケージを特定してください。評価日時点の保守状況、native依存、通信設定と選択した方式はそれぞれ確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-rs256-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_RS256",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_RS256",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのRS256署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-rs384-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_RS384",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_RS384",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのRS384署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-rs512-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_RS512",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_RS512",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのRS512署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-ps256-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_PS256",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_PS256",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのPS256署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-ps384-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_PS384",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_PS384",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのPS384署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-ps512-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_PS512",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_PS512",
+      "language": "ja",
+      "fields": {
+        "description": "JWT・JOSEのPS512署名方式への参照が見つかりました。実際の署名処理で使われるかは未確認です。",
+        "migration_hint": "署名・検証・テストのどの記述かを確認し、JOSE形式と利用するライブラリ・検証側の対応を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-es256-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_ES256",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_ES256",
+      "language": "ja",
+      "fields": {
+        "description": "ECDSA系のJWT署名方式の参照が見つかりました。",
+        "migration_hint": "ECDSAからPQC署名への移行候補を調べ、検証側との互換性を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-lib-jsonwebtoken-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_LIB_JSONWEBTOKEN",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_LIB_JSONWEBTOKEN",
+      "language": "ja",
+      "fields": {
+        "description": "jsonwebtokenへの依存が見つかりました。",
+        "migration_hint": "利用しているバージョンと署名方式を確認し、PQC署名への対応予定を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-lib-jose-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_LIB_JOSE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_LIB_JOSE",
+      "language": "ja",
+      "fields": {
+        "description": "JOSEライブラリへの依存が見つかりました。",
+        "migration_hint": "利用しているJOSE実装で、PQC署名の方式名と鍵形式に対応しているか確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-kid-header-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_KID_HEADER",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_KID_HEADER",
+      "language": "ja",
+      "fields": {
+        "description": "kidというメンバー名の参照が見つかりました。鍵オブジェクトかJWTヘッダーかは、この一致だけでは判断できません。",
+        "migration_hint": "メンバーの所属先と実際の用途を確認してください。署名や検証の鍵選択に使われる場合は、JOSE形式と検証側・ライブラリの対応を確認してPQC用の鍵更新を計画してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwk-rsa-key-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWK_RSA_KEY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWK_RSA_KEY",
+      "language": "ja",
+      "fields": {
+        "description": "RSAのJWK鍵を示す記述が見つかりました。",
+        "migration_hint": "PQC用の鍵形式と検証側の対応を確認し、鍵の更新計画を立ててください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-jwt-signing-method-rs-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JWT_SIGNING_METHOD_RS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JWT_SIGNING_METHOD_RS",
+      "language": "ja",
+      "fields": {
+        "description": "RSA系のJWT・JOSE署名方式の参照が見つかりました。",
+        "migration_hint": "署名を発行する側と検証する側のライブラリ、鍵形式、対応方式を確認し、PQC署名への移行手順を決めてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-oidc-id-token-sigalg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / OIDC_ID_TOKEN_SIGALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.OIDC_ID_TOKEN_SIGALG",
+      "language": "ja",
+      "fields": {
+        "description": "OIDCのIDトークン署名方式の設定が見つかりました。",
+        "migration_hint": "認証基盤とクライアントが対応する署名方式を調べ、PQCへの移行時に認証を継続できるか確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-php-crypto-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_PHP_CRYPTO",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_PHP_CRYPTO",
+      "language": "ja",
+      "fields": {
+        "description": "PHPの暗号ライブラリや拡張機能への依存宣言が見つかりました。",
+        "migration_hint": "Composerの宣言、実際にロードする拡張機能、ネイティブライブラリを別々に確認してください。platformのエミュレート設定は、配備先の環境を示しません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-nuget-crypto-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_NUGET_CRYPTO",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_NUGET_CRYPTO",
+      "language": "ja",
+      "fields": {
+        "description": "NuGetの暗号パッケージに関する記録が見つかりました。",
+        "migration_hint": "正確なパッケージ、対象フレームワーク、実行環境、OSとネイティブバックエンドを確認してください。ロックの記録は、導入済み環境やTLSの有効化を示しません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-native-crypto-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_NATIVE_CRYPTO",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_NATIVE_CRYPTO",
+      "language": "ja",
+      "fields": {
+        "description": "C/C++の暗号ライブラリへの依存やビルド設定の参照が見つかりました。",
+        "migration_hint": "ネイティブライブラリ、ビルド設定、プロバイダーを確認してください。vcpkg・Conan・CMakeの宣言だけでは、導入済み・方式の選択済み・TLSの合意済みとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-k8s-ingress-ssl-protocols-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-ingress-configmap-20261202",
+        "locator": "ssl-protocols; compare the annotations reference",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.K8S_INGRESS_SSL_PROTOCOLS_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "Ingressのssl-protocols形式のアノテーションにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "使用するコントローラーがこのアノテーションを認識するか確認してください。ingress-nginxではssl-protocolsはConfigMapの設定として記載されています。実際に有効なプロトコルを調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-k8s-ingress-rsa-ciphers-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / K8S_INGRESS_RSA_CIPHERS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-ingress-annotations-20261202",
+        "locator": "SSL Ciphers; nginx.ingress.kubernetes.io/ssl-ciphers",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.K8S_INGRESS_RSA_CIPHERS",
+      "language": "ja",
+      "fields": {
+        "description": "Ingressのssl-ciphersアノテーションにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-k8s-gatewayapi-tlsv1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / K8S_GATEWAYAPI_TLSV1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5; generic literal reference, not a standard Gateway API field assertion",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.K8S_GATEWAYAPI_TLSV1",
+      "language": "ja",
+      "fields": {
+        "description": "minVersionフィールドにTLSv1.0・1.1への参照が見つかりました。対象の設定仕様を確認してください。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-nginx-ssl-protocols-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / NGINX_SSL_PROTOCOLS_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_protocols",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.NGINX_SSL_PROTOCOLS_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-nginx-ssl-ciphers-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / NGINX_SSL_CIPHERS_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_ciphers",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.NGINX_SSL_CIPHERS_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "ssl_ciphersディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-nginx-ssl-prefer-server-ciphers-off-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-nginx-ssl-20261202",
+        "locator": "ssl_prefer_server_ciphers; documented off default",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.NGINX_SSL_PREFER_SERVER_CIPHERS_OFF",
+      "language": "ja",
+      "fields": {
+        "description": "ssl_prefer_server_ciphers offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-nginx-proxy-ssl-protocols-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-nginx-proxy-20261202",
+        "locator": "proxy_ssl_protocols",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.NGINX_PROXY_SSL_PROTOCOLS_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "proxy_ssl_protocolsディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-httpd-sslprotocol-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / HTTPD_SSLPROTOCOL_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLProtocol; plus/minus operators",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.HTTPD_SSLPROTOCOL_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "SSLProtocolディレクティブにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-httpd-sslciphersuite-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / HTTPD_SSLCIPHERSUITE_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLCipherSuite; key-exchange/authentication attributes and operators",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.HTTPD_SSLCIPHERSUITE_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "SSLCipherSuiteディレクティブにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-httpd-sslhonorcipherorder-off-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / HTTPD_SSLHONORCIPHERORDER_OFF",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-httpd-ssl-20261202",
+        "locator": "SSLHonorCipherOrder; documented off default",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.HTTPD_SSLHONORCIPHERORDER_OFF",
+      "language": "ja",
+      "fields": {
+        "description": "SSLHonorCipherOrder offの設定が見つかりました。",
+        "migration_hint": "実際に有効な暗号スイートと選択方針を確認してください。この優先設定だけでは暗号の安全性は判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-envoy-tls-min-version-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ENVOY_TLS_MIN_VERSION_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.tls_minimum_protocol_version",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ENVOY_TLS_MIN_VERSION_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "tls_minimum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-envoy-tls-max-version-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ENVOY_TLS_MAX_VERSION_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.tls_maximum_protocol_version",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ENVOY_TLS_MAX_VERSION_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "tls_maximum_protocol_versionにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-envoy-cipher-suites-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ENVOY_CIPHER_SUITES_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.cipher_suites",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ENVOY_CIPHER_SUITES_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "cipher_suites設定にRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "一致した暗号スイートが実際に有効か、RSAが認証と鍵共有のどちらを担うか確認し、役割ごとに移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-envoy-signature-algorithms-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ENVOY_SIGNATURE_ALGORITHMS_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-envoy-tls-1263",
+        "locator": "TlsParameters.signature_algorithms",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ENVOY_SIGNATURE_ALGORITHMS_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "signature_algorithms設定にRSA署名の名前が見つかりました。",
+        "migration_hint": "署名リストを変更する前に、認証・署名の互換性を鍵共有グループとは分けて確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-istio-destinationrule-tlsv1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ISTIO_DESTINATIONRULE_TLSV1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.minProtocolVersion; historical rule ID does not establish DestinationRule context",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ISTIO_DESTINATIONRULE_TLSV1",
+      "language": "ja",
+      "fields": {
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-istio-destinationrule-rsa-ciphers-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.cipherSuites; generic legacy ciphers matcher is not asserted as a DestinationRule field",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ISTIO_DESTINATIONRULE_RSA_CIPHERS",
+      "language": "ja",
+      "fields": {
+        "description": "ciphers形式の設定フィールドにRSAまたは旧来の暗号スイート名が見つかりました。",
+        "migration_hint": "対象の製品と設定仕様を確認してください。リストの演算子、実際に有効な暗号スイートと暗号上の役割を調べてから移行候補を選んでください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-istio-gateway-tlsv1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / ISTIO_GATEWAY_TLSV1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-istio-gateway-20261202",
+        "locator": "ServerTLSSettings.minProtocolVersion",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.ISTIO_GATEWAY_TLSV1",
+      "language": "ja",
+      "fields": {
+        "description": "minProtocolVersionフィールドにTLSv1.0・1.1への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-haproxy-bind-tlsv1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / HAPROXY_BIND_TLSV1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-haproxy18-config",
+        "locator": "Section5.1 Bind options: force-tlsv10/11 versus no-tlsv10/11",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.HAPROXY_BIND_TLSV1",
+      "language": "ja",
+      "fields": {
+        "description": "SSLのbind行にTLSv1.0・1.1を制御する記述が見つかりました。",
+        "migration_hint": "no-やforce-のオプションと配備先のHAProxyバージョンを確認し、設定を変更する前に実際に有効なプロトコルを調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-traefik-tls-options-legacy-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TRAEFIK_TLS_OPTIONS_LEGACY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:middleware-traefik-tls-20261202",
+        "locator": "Minimum TLS Version; minVersion examples",
+        "scope": "Observed configuration spelling and bounded local review guidance only. Existing lexical matching does not establish framework context, accepted schema, list-operator semantics, effective enablement, deployed version or PQC support. Historical rule IDs remain compatibility identifiers."
+      },
+      {
+        "source_ref": "src:reference-r8996",
+        "locator": "Sections4 and5",
+        "scope": "TLS1.0/1.1 deprecation reference only; no observed enablement or standards-conformance verdict."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TRAEFIK_TLS_OPTIONS_LEGACY",
+      "language": "ja",
+      "fields": {
+        "description": "minVersionフィールドにVersionTLS10またはVersionTLS11への参照が見つかりました。",
+        "migration_hint": "実際に有効なプロトコルと接続相手の要件を確認してください。プロトコルの版と、PQCの鍵共有・署名への対応は分けて調べてください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-php-crypto-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PHP_CRYPTO_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PHP_CRYPTO_API",
+      "language": "ja",
+      "fields": {
+        "description": "PHPの暗号APIまたはライブラリの参照が見つかりました。",
+        "migration_hint": "検出された方式と用途を確認してください。汎用の署名処理や外部から読み込む鍵、OQSラッパーの参照だけでは、方式や実行時の有効性を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-php-pqc-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PHP_PQC_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PHP_PQC_API",
+      "language": "ja",
+      "fields": {
+        "description": "PHPのPQC方式またはX-Wingの参照が見つかりました。",
+        "migration_hint": "方式名とパラメーター、Sodium・ParagonIEの実装とバージョンを確認してください。X-Wingは単独のML-KEMやTLSの複合方式と区別し、実行環境で利用できるかも確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-php-crypto-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PHP_CRYPTO_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PHP_CRYPTO_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "PHPのOQS鍵カプセル化ラッパーの参照が見つかりました。",
+        "migration_hint": "native oqsphpとComposer/FFIのラッパーを区別し、対象のプロジェクトとnativeライブラリを確認してください。参照だけでは導入済み・有効・方式選択済みとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-java-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_JAVA_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Release; Goals; Non-Goals; Description (new standard algorithm names and APIs)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:history-jep496",
+        "locator": "Release; Goals; Non-Goals; Description (new standard algorithm names and APIs)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_JAVA_API",
+      "language": "ja",
+      "fields": {
+        "description": "JavaでPQCの暗号方式を指定するAPI呼出しが見つかりました。",
+        "migration_hint": "OpenJDKではJDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}}でML-KEM、JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}でML-DSAが導入されました。使用するプロバイダーとプロトコルの対応は個別に確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-go-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_GO_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "New crypto/mlkem package",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_GO_API",
+      "language": "ja",
+      "fields": {
+        "description": "Go標準のPQCパッケージの参照が見つかりました。",
+        "migration_hint": "Goでは{{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}でcrypto/mlkem、{{kb:cap:go127-ml-dsa-signature#version_min}}でcrypto/mldsaが導入されました。実際の利用箇所と配備先のバージョンを確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-node-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_NODE_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync history and asymmetric key types table; OpenSSL 3.5 footnote",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_NODE_API",
+      "language": "ja",
+      "fields": {
+        "description": "Node.js形式のPQC鍵生成の呼出しが見つかりました。",
+        "migration_hint": "Node.js cryptoではML-DSAが{{kb:cap:node-keygen-ml-dsa-65#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で導入されました。これらのAPIにはOpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実際のビルドと実行環境の対応を確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-webcrypto-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_WEBCRYPTO_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Web Crypto API history v24.7.0; modern algorithm list; Key Management APIs matrix; OpenSSL 3.5 footnote",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_WEBCRYPTO_API",
+      "language": "ja",
+      "fields": {
+        "description": "WebCrypto形式のPQC鍵生成の呼出しが見つかりました。",
+        "migration_hint": "Node.jsのWebCryptoでは{{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}でML-KEMとML-DSAが導入され、OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実行環境とブラウザーの対応は個別に確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-python-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_PYTHON_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "47.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_PYTHON_API",
+      "language": "ja",
+      "fields": {
+        "description": "PythonのPQC鍵生成APIの参照が見つかりました。",
+        "migration_hint": "cryptographyでは{{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}でML-KEMとML-DSAが導入され、当初はAWS-LCかBoringSSLが対象でした。{{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}でOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降への対応が追加されました。使用するバックエンドとビルドを確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-rust-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_RUST_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_RUST_API",
+      "language": "ja",
+      "fields": {
+        "description": "RustのPQCライブラリの識別子が見つかりました。",
+        "migration_hint": "クレートのバージョン、features、暗号プロバイダーを確認してください。PQCライブラリの参照だけではTLSでの利用を判断できません。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-ruby-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_RUBY_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_RUBY_API",
+      "language": "ja",
+      "fields": {
+        "description": "RubyでPQCの暗号方式名が見つかりました。",
+        "migration_hint": "Ruby本体のバージョンだけでなく、openssl gemとリンク先ライブラリ・プロバイダーが対象方式に対応しているか確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-go-tls-disabled-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_GO_TLS_DISABLED",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "crypto/tls; X25519MLKEM768; Config.CurvePreferences; tlsmlkem",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_GO_TLS_DISABLED",
+      "language": "ja",
+      "fields": {
+        "description": "Goのハイブリッド鍵共有を無効にする設定が見つかりました。",
+        "migration_hint": "Goでは{{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}でX25519MLKEM768の既定提示が導入されました。設定を変更する前にtlsmlkem=0、CurvePreferences、配備先のバージョンと接続相手を確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-java-classical-groups-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_JAVA_CLASSICAL_GROUPS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_JAVA_CLASSICAL_GROUPS",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのTLS鍵共有方式を古典暗号だけに限定する設定が見つかりました。",
+        "migration_hint": "jdk.tls.namedGroupsの指定と利用中のJSSEの対応方式を確認し、接続相手に合うハイブリッド方式を検討してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-ruby-classical-groups-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_RUBY_CLASSICAL_GROUPS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_RUBY_CLASSICAL_GROUPS",
+      "language": "ja",
+      "fields": {
+        "description": "Ruby形式のTLS設定で、鍵共有方式を古典暗号だけに限定する記述が見つかりました。",
+        "migration_hint": "groups=・ecdh_curves=の指定とリンク先ライブラリを確認し、ハイブリッド方式で接続できるか試してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-pqc-capable-library-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_PQC_CAPABLE_LIBRARY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:history-pyca48-changelog",
+        "locator": "48.0.0; ML-KEM and ML-DSA backend additions",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "MLKEM768PrivateKey / PublicKey; generate(); versionadded and UnsupportedAlgorithm",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "features; default; prefer-post-quantum",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group exports; DEFAULT_KX_GROUPS and cfg(prefer-post-quantum)",
+        "scope": "Documented introduction/backend or provider boundary used by the shared capability reference. No installed support, execution, negotiation or support for all later versions is inferred."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_PQC_CAPABLE_LIBRARY",
+      "language": "ja",
+      "fields": {
+        "description": "バージョンや設定によってPQCに対応するライブラリが見つかりました。",
+        "migration_hint": "解決済みバージョン、featuresとバックエンドを確認してください。rustls {{kb:cap:rustls27-hybrid-preferred#version_min}}では非FIPSのaws-lc-rs既定構成で優先するハイブリッド群が、cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}ではOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降を用いたPQC対応が記載されています。依存しているだけでは有効化を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-draft-algorithm-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_DRAFT_ALGORITHM",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_DRAFT_ALGORITHM",
+      "language": "ja",
+      "fields": {
+        "description": "標準化前のKyber・Dilithium系の方式名が見つかりました。",
+        "migration_hint": "正確な実装と通信形式を確認してください。旧方式名だけで、最終標準のML-KEM・ML-DSAに準拠しているとは判断できません。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-ml-dsa-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_ML_DSA_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_ML_DSA_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の署名方式にML-DSAのOIDが見つかりました。",
+        "migration_hint": "署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-ml-dsa-public-key-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_ML_DSA_PUBLIC_KEY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_ML_DSA_PUBLIC_KEY",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の公開鍵方式にML-DSAのOIDが見つかりました。",
+        "migration_hint": "公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-slh-dsa-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_SLH_DSA_SIGNATURE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_SLH_DSA_SIGNATURE",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の署名方式にSLH-DSAのOIDが見つかりました。",
+        "migration_hint": "署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-cert-slh-dsa-public-key-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / CERT_SLH_DSA_PUBLIC_KEY",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.CERT_SLH_DSA_PUBLIC_KEY",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の公開鍵方式にSLH-DSAのOIDが見つかりました。",
+        "migration_hint": "公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-pqc-standard-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / PQC_STANDARD_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.PQC_STANDARD_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "標準PQC方式名またはハイブリッドグループ名の参照が見つかりました。",
+        "migration_hint": "文字列・識別子・登録・呼出しの文脈と実装を確認してください。実行成功、有効化、FIPS適合や製品全体の安全性は保証しません。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-source-implementation-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SOURCE_IMPLEMENTATION_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SOURCE_IMPLEMENTATION_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "暗号実装の入口となる関数定義が見つかりました。",
+        "migration_hint": "実装の提供元、呼び出し元、ビルドへの組込みを確認してください。関数の定義だけでは、仕様への適合や実行、移行完了を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-source-construction-reference-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SOURCE_CONSTRUCTION_REFERENCE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SOURCE_CONSTRUCTION_REFERENCE",
+      "language": "ja",
+      "fields": {
+        "description": "条件付きのハイブリッド方式、または複合方式の実装要素の参照が見つかりました。",
+        "migration_hint": "両方の構成要素、正確な構成、ビルド条件、結合処理を別々に確認してください。構成要素や条件の記述だけでは、通信での合意や構成全体の安全性を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-rsa-algo-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_RSA_ALGO",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_RSA_ALGO",
+      "language": "ja",
+      "fields": {
+        "description": "SSHのRSA関連設定・方式名が見つかりました。",
+        "migration_hint": "ホスト認証のPQC対応とハイブリッド鍵共有を分けて計画してください。ssh-ed25519も古典暗号の署名方式です。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-rsa-sha2-sigalg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_RSA_SHA2_SIGALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_RSA_SHA2_SIGALG",
+      "language": "ja",
+      "fields": {
+        "description": "SSHのRSA-SHA2署名方式が見つかりました。",
+        "migration_hint": "検証側の対応を確認し、PQC署名への移行計画を立ててください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-dss-sigalg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_DSS_SIGALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      },
+      {
+        "source_ref": "src:reference-r4253",
+        "locator": "Section6.6; ssh-dss key format and signature",
+        "scope": "DSA/SHA-1 identifier only; no timeless universal lifecycle or deployed-use assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_DSS_SIGALG",
+      "language": "ja",
+      "fields": {
+        "description": "ssh-dss（DSA・SHA-1系）の署名方式名の参照が見つかりました。実際の利用は未確認です。",
+        "migration_hint": "利用している場合は、サーバー・クライアントのビルドと方針を確認し、互換性のある対応方式と検証側の更新を計画してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-dh-group1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_DH_GROUP1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_DH_GROUP1",
+      "language": "ja",
+      "fields": {
+        "description": "SSHの弱いgroup1鍵共有方式が見つかりました。",
+        "migration_hint": "group14以降などの方式へ更新し、ハイブリッド鍵共有への対応も確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-dh-group14-sha1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_DH_GROUP14_SHA1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_DH_GROUP14_SHA1",
+      "language": "ja",
+      "fields": {
+        "description": "SHA-1に依存するSSH鍵共有方式が見つかりました。",
+        "migration_hint": "SHA-1に依存しない方式への更新を計画してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-config-hostkey-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_CONFIG_HOSTKEY_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_CONFIG_HOSTKEY_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "SSHのHostKey指定にssh_host_rsa_keyを含むパス参照が見つかりました。実鍵の種類は未確認です。",
+        "migration_hint": "参照先のファイル、実鍵の種類、有効なSSH設定と接続クライアントを確認してから、鍵の更新を計画してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ssh-authorized-keys-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / SSH_AUTHORIZED_KEYS_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.SSH_AUTHORIZED_KEYS_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "ssh-rsaというトークンで始まる行が見つかりました。ファイルの用途と鍵本体の妥当性は未確認です。",
+        "migration_hint": "ファイルと用途を特定し、公開鍵の妥当性と必要なアクセスを確認してから、更新を計画してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-libssh-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_LIBSSH",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_LIBSSH",
+      "language": "ja",
+      "fields": {
+        "description": "libsshへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-paramiko-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_PARAMIKO",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_PARAMIKO",
+      "language": "ja",
+      "fields": {
+        "description": "paramikoへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-rsa-key-exchange-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_RSA_KEY_EXCHANGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_RSA_KEY_EXCHANGE",
+      "language": "ja",
+      "fields": {
+        "description": "RSA鍵交換を使うTLS暗号スイートの参照が見つかりました。",
+        "migration_hint": "有効な設定と実際の利用を確認し、接続相手との互換性を確かめて鍵共有方式を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-ecdhe-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_ECDHE_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_ECDHE_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "ECDHE-RSAを使うTLS暗号スイートの記述が見つかりました。",
+        "migration_hint": "鍵共有とRSA署名を分けて確認し、ハイブリッド鍵共有とPQC認証の移行計画を立ててください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-version-1-0-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_VERSION_1_0",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_VERSION_1_0",
+      "language": "ja",
+      "fields": {
+        "description": "TLS 1.0を示す記述が見つかりました。",
+        "migration_hint": "TLS 1.0・1.1を廃止し、TLS 1.3を優先してください。TLS 1.2は接続相手との互換性が必要な場合に限り、安全な設定で残してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-version-1-1-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_VERSION_1_1",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_VERSION_1_1",
+      "language": "ja",
+      "fields": {
+        "description": "TLS 1.1を示す記述が見つかりました。",
+        "migration_hint": "TLS 1.0・1.1を廃止し、TLS 1.3を優先してください。TLS 1.2は接続相手との互換性が必要な場合に限り、安全な設定で残してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-rsa-cipher-suite-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_RSA_CIPHER_SUITE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_RSA_CIPHER_SUITE",
+      "language": "ja",
+      "fields": {
+        "description": "RSAを使うTLS暗号スイートの参照が見つかりました。",
+        "migration_hint": "RSA鍵交換とECDHE_RSA・DHE_RSAのRSA認証を区別し、実際の設定と接続相手の対応を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-openssl-rsa-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / OPENSSL_RSA_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.OPENSSL_RSA_API",
+      "language": "ja",
+      "fields": {
+        "description": "OpenSSLのRSA API名に一致する文字列が見つかりました。呼び出しの有無は、この一致だけでは判断できません。",
+        "migration_hint": "実際に使うRSAの処理に関係する名前か確認してください。関係する場合は、EVP_PKEYを使う実装と移行に必要なプロバイダーの対応を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-go-tls-rsa-import-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / GO_TLS_RSA_IMPORT",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.GO_TLS_RSA_IMPORT",
+      "language": "ja",
+      "fields": {
+        "description": "Goのcrypto/rsaパッケージのimportが見つかりました。",
+        "migration_hint": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-java-keyfactory-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / JAVA_KEYFACTORY_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.JAVA_KEYFACTORY_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-node-tls-min-version-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / NODE_TLS_MIN_VERSION",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.NODE_TLS_MIN_VERSION",
+      "language": "ja",
+      "fields": {
+        "description": "古いTLSバージョンを許可する記述が見つかりました。",
+        "migration_hint": "TLS 1.3を優先し、接続相手がすべて対応していれば1.3に限定してください。TLS 1.2を残す場合は互換性の理由と安全な設定を確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-openssl-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_OPENSSL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_OPENSSL",
+      "language": "ja",
+      "fields": {
+        "description": "OpenSSLへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-bouncycastle-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_BOUNCYCASTLE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_BOUNCYCASTLE",
+      "language": "ja",
+      "fields": {
+        "description": "Bouncy Castleへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-dep-boringssl-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / DEP_BORINGSSL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.DEP_BORINGSSL",
+      "language": "ja",
+      "fields": {
+        "description": "BoringSSLへの依存が見つかりました。",
+        "migration_hint": "表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-tls-cert-pin-rsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TLS_CERT_PIN_RSA",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TLS_CERT_PIN_RSA",
+      "language": "ja",
+      "fields": {
+        "description": "pinとRSAに関連する文字列参照が見つかりました。証明書の固定設定かどうかは未確認です。",
+        "migration_hint": "有効な固定設定に使う記述かを確認し、対象と接続クライアントを特定して、移行時の互換性を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-jwt-rsa-algs-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_JWT_RSA_ALGS",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_JWT_RSA_ALGS",
+      "language": "ja",
+      "fields": {
+        "description": "RSA系のJWT・JOSE署名方式の参照が見つかりました。",
+        "migration_hint": "署名を発行する側と検証する側のライブラリ、鍵形式、対応方式を確認し、PQC署名への移行手順を決めてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-jwt-es-alg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_JWT_ES_ALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_JWT_ES_ALG",
+      "language": "ja",
+      "fields": {
+        "description": "ECDSA系のJWT署名方式の参照が見つかりました。",
+        "migration_hint": "ECDSAからPQC署名への移行候補を調べ、検証側との互換性を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-java-rsa-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_JAVA_RSA_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_JAVA_RSA_API",
+      "language": "ja",
+      "fields": {
+        "description": "JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。",
+        "migration_hint": "鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-go-rsa-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_GO_RSA_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_GO_RSA_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "Goの構文中にRSA関連の参照が見つかりました。",
+        "migration_hint": "暗号処理の種類と実際の用途を確認し、その用途に合うPQC移行候補と互換性の条件を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-node-rsa-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_NODE_RSA_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_NODE_RSA_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "Node.jsのRSA関連API・方式名の参照が見つかりました。",
+        "migration_hint": "鍵生成・署名・検証・暗号化のどの用途か確認し、実行環境と通信相手が対応する移行方法を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-node-jose-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_NODE_JOSE_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_NODE_JOSE_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "Node.jsのJOSE関連処理が見つかりました。",
+        "migration_hint": "利用している署名方式とJOSE実装の対応範囲を確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-py-rsa-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_PY_RSA_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_PY_RSA_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "PythonのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "暗号ライブラリのバージョンと実装を確認し、署名・鍵共有それぞれのPQC移行候補を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-rust-rsa-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_RUST_RSA_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_RUST_RSA_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "RustのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "署名と鍵共有の処理を整理し、PQC対応実装を切り替えられる構成を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-ruby-rsa-usage-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_RUBY_RSA_USAGE",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_RUBY_RSA_USAGE",
+      "language": "ja",
+      "fields": {
+        "description": "RubyのRSA関連APIの参照が見つかりました。",
+        "migration_hint": "利用中のOpenSSLと署名方式を確認し、PQC移行時の鍵更新・検証手順を決めてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-ssh-rsa-string-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_SSH_RSA_STRING",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_SSH_RSA_STRING",
+      "language": "ja",
+      "fields": {
+        "description": "SSHのRSA関連設定・方式名が見つかりました。",
+        "migration_hint": "RSA署名名がホスト認証と利用者認証のどちらで使われるか確認し、対応する署名方式の移行をSSHの鍵共有とは分けて検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-tls-rsa-cipher-literal-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_TLS_RSA_CIPHER_LITERAL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_TLS_RSA_CIPHER_LITERAL",
+      "language": "ja",
+      "fields": {
+        "description": "コードの構文からRSA系TLS暗号スイートの記述が見つかりました。",
+        "migration_hint": "RSA_WITHのRSA鍵交換と、ECDHE_RSA・DHE_RSAのRSA認証を区別してください。実際の利用を確認し、ハイブリッド鍵共有とPQC認証を別々に検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-tls-legacy-version-literal-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_TLS_LEGACY_VERSION_LITERAL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_TLS_LEGACY_VERSION_LITERAL",
+      "language": "ja",
+      "fields": {
+        "description": "古いTLSバージョンを許可する記述が見つかりました。",
+        "migration_hint": "TLS 1.3を優先し、接続相手がすべて対応していれば1.3に限定してください。TLS 1.2を残す場合は互換性の理由と安全な設定を確認してください。",
+        "next_step": "hint"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-rsa-key-size-literal-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_RSA_KEY_SIZE_LITERAL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_RSA_KEY_SIZE_LITERAL",
+      "language": "ja",
+      "fields": {
+        "description": "RSAの鍵長に関する数値が見つかりました。",
+        "migration_hint": "この数値が実際のRSA鍵生成に使われているか、周辺のコードを確認してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-cert-sigalg-literal-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_CERT_SIGALG_LITERAL",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_CERT_SIGALG_LITERAL",
+      "language": "ja",
+      "fields": {
+        "description": "証明書の署名方式に関する記述が見つかりました。",
+        "migration_hint": "実際の証明書と発行手順を確認し、PQC署名への移行候補を調べてください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-classical-ec-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_CLASSICAL_EC_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_CLASSICAL_EC_API",
+      "language": "ja",
+      "fields": {
+        "description": "古典暗号の楕円曲線APIの参照が見つかりました。",
+        "migration_hint": "鍵共有と署名の用途を確認し、接続相手や検証側と合わせてPQCへの移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-classical-eddsa-api-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_CLASSICAL_EDDSA_API",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_CLASSICAL_EDDSA_API",
+      "language": "ja",
+      "fields": {
+        "description": "EdDSA・X25519系の古典暗号APIの参照が見つかりました。",
+        "migration_hint": "鍵共有と署名を分けて確認し、それぞれに適したPQC方式への移行を検討してください。"
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-jwt-eddsa-alg-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-japanese-copy",
+        "locator": "rule_text / TS_JWT_EDDSA_ALG",
+        "scope": "Baseline translation candidate only; version and safety facts require shared primary verification, not translation authority."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_JWT_EDDSA_ALG",
+      "language": "ja",
+      "fields": {
+        "description": "EdDSA署名方式の参照が見つかりました。",
+        "migration_hint": "参照先の用途と通信規約を確認してください。名称だけではJWTの利用や署名の実行を判断できません。"
+      },
+      "steps": [],
+      "references": []
+    }
+  }
+]

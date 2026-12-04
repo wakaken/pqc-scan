@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="RustCrypto: ML-DSA"><title>ml_dsa - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="/-/rustdoc.static/${f}">`).join(""))</script><link rel="stylesheet" href="/-/rustdoc.static/normalize-9960930a.css"><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/vendored.css" media="all" /><link rel="stylesheet" href="/-/rustdoc.static/rustdoc-e56847b5.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="/-/rustdoc.static/" data-current-crate="ml_dsa" data-themes="" data-resource-suffix="-20250829-1.91.0-nightly-fe5536432" data-rustdoc-version="1.91.0-nightly (fe5536432 2025-08-29)" data-channel="nightly" data-search-js="search-03d23683.js" data-stringdex-js="stringdex-0e748618.js" data-settings-js="settings-c38705f0.js" ><script src="/-/rustdoc.static/storage-e2aeef58.js"></script><script defer src="../crates-20250829-1.91.0-nightly-fe5536432.js"></script><script defer src="/-/rustdoc.static/main-6dc2a7f3.js"></script><noscript><link rel="stylesheet" href="/-/rustdoc.static/noscript-263c88ec.css"></noscript><link rel="icon" href="https://raw.githubusercontent.com/RustCrypto/meta/master/logo.svg"><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/rustdoc-2025-08-20.css" media="all" /><link rel="stylesheet" href="/-/static/v/2c0dfd8a64fc7e59/font-awesome.css" media="all" />
+
+<link rel="search" href="/-/static/v/2c0dfd8a64fc7e59/opensearch.xml" type="application/opensearchdescription+xml" title="Docs.rs" />
+
+<script type="text/javascript">(function() {
+    function applyTheme(theme) {
+        if (theme) {
+            document.documentElement.dataset.docsRsTheme = theme;
+        }
+    }
+
+    window.addEventListener("storage", ev => {
+        if (ev.key === "rustdoc-theme") {
+            applyTheme(ev.newValue);
+        }
+    });
+
+    // see ./storage-change-detection.html for details
+    window.addEventListener("message", ev => {
+        if (ev.data && ev.data.storage && ev.data.storage.key === "rustdoc-theme") {
+            applyTheme(ev.data.storage.value);
+        }
+    });
+
+    applyTheme(window.localStorage.getItem("rustdoc-theme"));
+})();</script></head><body class="rustdoc-page">
+<div class="nav-container">
+    <div class="container">
+        <div class="pure-menu pure-menu-horizontal" role="navigation" aria-label="Main navigation">
+            <form action="/releases/search"
+                  method="GET"
+                  id="nav-search-form"
+                  class="landing-search-form-nav not-latest ">
+
+                
+                <a href="/" class="pure-menu-heading pure-menu-link docsrs-logo" aria-label="Docs.rs">
+                    <span title="Docs.rs"><span class="fa fa-solid fa-cubes " aria-hidden="true"></span></span>
+                    <span class="title">Docs.rs</span>
+                </a><ul class="pure-menu-list">
+    <script id="crate-metadata" type="application/json">
+        
+        {
+            "name": "ml-dsa",
+            "version": "0.0.4",
+            "permalink": "/ml-dsa/0.0.4/ml_dsa/"
+        }
+    </script><li class="pure-menu-item pure-menu-has-children crate-dropdown"><a href="/crate/ml-dsa/0.0.4" class="pure-menu-link crate-name" title="Pure Rust implementation of ML-DSA (formerly known as CRYSTALS-Dilithium) as
+described in FIPS-204 (final)
+">
+                <span class="fa fa-solid fa-cube " aria-hidden="true"></span>
+                <span class="title">ml-dsa-0.0.4</span>
+            </a><div class="pure-menu-children package-details-menu" id="crate-details-menu" data-url="/crate/ml-dsa/0.0.4/menus/details/ml_dsa/">
+                <span class="rotate"><span class="fa fa-solid fa-spinner " aria-hidden="true"></span></span>
+            </div>
+        </li>
+        <li class="pure-menu-item">
+            <a href="/crate/ml-dsa/latest/target-redirect/ml_dsa/" class="pure-menu-link warn"
+                data-fragment="retain"
+                title="You are seeing an outdated version of the ml-dsa crate. Click here to go to the latest version.">
+                <span class="fa fa-solid fa-triangle-exclamation " aria-hidden="true"></span>
+                <span class="title">Go to latest version</span>
+            </a>
+        </li><li class="pure-menu-item pure-menu-has-children">
+                <a href="#" class="pure-menu-link" aria-label="Platform">
+                    <span class="fa fa-solid fa-gears " aria-hidden="true"></span>
+                    <span class="title">Platform</span>
+                </a>
+
+                
+                <ul class="pure-menu-children" id="platforms" data-url="/crate/ml-dsa/0.0.4/menus/platforms/ml_dsa/"><li class="pure-menu-item">
+            <a href="/crate/ml-dsa/0.0.4/target-redirect/i686-pc-windows-msvc/ml_dsa/" class="pure-menu-link" data-fragment="retain" rel="nofollow">i686-pc-windows-msvc</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-dsa/0.0.4/target-redirect/i686-unknown-linux-gnu/ml_dsa/" class="pure-menu-link" data-fragment="retain" rel="nofollow">i686-unknown-linux-gnu</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-dsa/0.0.4/target-redirect/x86_64-apple-darwin/ml_dsa/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-apple-darwin</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-dsa/0.0.4/target-redirect/x86_64-pc-windows-msvc/ml_dsa/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-pc-windows-msvc</a>
+        </li><li class="pure-menu-item">
+            <a href="/crate/ml-dsa/0.0.4/target-redirect/ml_dsa/" class="pure-menu-link" data-fragment="retain" rel="nofollow">x86_64-unknown-linux-gnu</a>
+        </li></ul>
+            </li><li class="pure-menu-item">
+                <a href="/crate/ml-dsa/0.0.4/features" title="Browse available feature flags of ml-dsa-0.0.4" class="pure-menu-link">
+                    <span class="fa fa-solid fa-flag " aria-hidden="true"></span>
+                    <span class="title">Feature flags</span>
+                </a>
+            </li>
+        
+    
+    <li id="crate-warnings" class="pure-menu-item hidden" data-url="/-/partial/crate-warnings/ml-dsa/0.0.4/"></li>
+</ul><div class="spacer"></div>
+                
+                <div id="abnormalities" class="hidden"></div>
+
+                <ul class="pure-menu-list">
+                    <li class="pure-menu-item pure-menu-has-children">
+                        <a href="#" class="pure-menu-link" aria-label="docs.rs">docs.rs</a>
+                        <ul class="pure-menu-children aligned-icons"><li class="pure-menu-item"><a class="pure-menu-link" href="/about"><span class="fa fa-solid fa-circle-info " aria-hidden="true"></span> About docs.rs</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/badges"><span class="fa fa-brands fa-fonticons " aria-hidden="true"></span> Badges</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/builds"><span class="fa fa-solid fa-gears " aria-hidden="true"></span> Builds</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/metadata"><span class="fa fa-solid fa-table " aria-hidden="true"></span> Metadata</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/redirections"><span class="fa fa-solid fa-road " aria-hidden="true"></span> Shorthand URLs</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/download"><span class="fa fa-solid fa-download " aria-hidden="true"></span> Download</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/about/rustdoc-json"><span class="fa fa-solid fa-file-code " aria-hidden="true"></span> Rustdoc JSON</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="/releases/queue"><span class="fa fa-solid fa-gears " aria-hidden="true"></span> Build queue</a></li><li class="pure-menu-item"><a class="pure-menu-link" href="https://foundation.rust-lang.org/policies/privacy-policy/#docs.rs" target="_blank"><span class="fa fa-solid fa-shield-halved " aria-hidden="true"></span> Privacy policy</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="pure-menu-list"><li class="pure-menu-item pure-menu-has-children">
+                        <a href="#" class="pure-menu-link" aria-label="Rust">Rust</a>
+                        <ul class="pure-menu-children">
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://www.rust-lang.org/" target="_blank">Rust website</a></li>
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/book/" target="_blank">The Book</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/std/" target="_blank">Standard Library API Reference</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/rust-by-example/" target="_blank">Rust by Example</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/cargo/guide/" target="_blank">The Cargo Guide</a></li>
+
+                            <li class="pure-menu-item"><a class="pure-menu-link" href="https://doc.rust-lang.org/nightly/clippy" target="_blank">Clippy Documentation</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <div id="search-input-nav">
+                    <label for="nav-search">
+                        <span class="fa fa-solid fa-magnifying-glass " aria-hidden="true"></span>
+                    </label>
+
+                    
+                    
+                    <input id="nav-search" name="query" type="text" aria-label="Find crate by search query" tabindex="-1"
+                        placeholder="Find crate"
+                        >
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="alerts" class="hidden"></div><div class="rustdoc mod crate container-rustdoc" id="rustdoc_body_wrapper" tabindex="-1"><script async src="/-/static/v/2c0dfd8a64fc7e59/menu.js"></script>
+
+<iframe src="/-/storage-change-detection.html" width="0" height="0" style="display: none"></iframe><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate ml_dsa</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../ml_dsa/index.html"><img src="https://raw.githubusercontent.com/RustCrypto/meta/master/logo.svg" alt="logo"></a><h2><a href="../ml_dsa/index.html">ml_dsa</a><span class="version">0.0.4</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rustcrypto-ml-dsa" title="RustCrypto: ML-DSA">RustCrypto: ML-DSA</a><ul><li><a href="#about" title="About">About</a></li><li><a href="#-security-warning" title="⚠️ Security Warning">⚠️ Security Warning</a></li><li><a href="#license" title="License">License</a></li><li><a href="#contribution" title="Contribution">Contribution</a></li></ul></li><li><a href="#quickstart" title="Quickstart">Quickstart</a></li></ul><h3><a href="#reexports">Crate Items</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content"><div class="main-heading"><h1>Crate <span>ml_dsa</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/ml_dsa/lib.rs.html#1-953">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rustcrypto-ml-dsa"><a class="doc-anchor" href="#rustcrypto-ml-dsa">§</a><a href="https://github.com/RustCrypto">RustCrypto</a>: ML-DSA</h2>
+<p><a href="https://crates.io/crates/ml-dsa"><img src="https://img.shields.io/crates/v/ml-dsa?logo=rust" alt="crate" /></a>
+<a href="https://docs.rs/ml-dsa/"><img src="https://docs.rs/ml-dsa/badge.svg" alt="Docs" /></a>
+<a href="https://github.com/RustCrypto/signatures/actions/workflows/ml-dsa.yml"><img src="https://github.com/RustCrypto/signatures/actions/workflows/ml-dsa.yml/badge.svg" alt="Build Status" /></a>
+<img src="https://img.shields.io/badge/license-Apache2.0/MIT-blue.svg" alt="Apache2/MIT licensed" />
+<img src="https://img.shields.io/badge/rustc-1.85+-blue.svg" alt="MSRV" />
+<a href="https://rustcrypto.zulipchat.com/#narrow/stream/260048-signatures"><img src="https://img.shields.io/badge/zulip-join_chat-blue.svg" alt="Project Chat" /></a></p>
+<p>Pure Rust implementation of the Module-Lattice-Based Digital Signature Standard
+(ML-DSA) as described in the <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> (final).</p>
+<h3 id="about"><a class="doc-anchor" href="#about">§</a>About</h3>
+<p>ML-DSA was formerly known as <a href="https://pq-crystals.org/dilithium/">CRYSTALS-Dilithium</a>.</p>
+<h3 id="-security-warning"><a class="doc-anchor" href="#-security-warning">§</a>⚠️ Security Warning</h3>
+<p>The implementation contained in this crate has never been independently audited!</p>
+<p>USE AT YOUR OWN RISK!</p>
+<h3 id="license"><a class="doc-anchor" href="#license">§</a>License</h3>
+<p>All crates licensed under either of</p>
+<ul>
+<li><a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a></li>
+<li><a href="http://opensource.org/licenses/MIT">MIT license</a></li>
+</ul>
+<p>at your option.</p>
+<h3 id="contribution"><a class="doc-anchor" href="#contribution">§</a>Contribution</h3>
+<p>Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.</p>
+<h2 id="quickstart"><a class="doc-anchor" href="#quickstart">§</a>Quickstart</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>ml_dsa::{MlDsa65, KeyGen, signature::{Keypair, Signer, Verifier}};
+
+<span class="kw">let </span><span class="kw-2">mut </span>rng = rand::thread_rng();
+<span class="kw">let </span>kp = MlDsa65::key_gen(<span class="kw-2">&amp;mut </span>rng);
+
+<span class="kw">let </span>msg = <span class="string">b"Hello world"</span>;
+<span class="kw">let </span>sig = kp.signing_key().sign(msg);
+
+<span class="macro">assert!</span>(kp.verifying_key().verify(msg, <span class="kw-2">&amp;</span>sig).is_ok());</code></pre></div>
+</div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.signature"><code>pub use <a class="mod" href="https://docs.rs/signature/2.2.0/x86_64-unknown-linux-gnu/signature/index.html" title="mod signature">signature</a>;</code></dt></dl><h2 id="macros" class="section-header">Macros<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.define_field.html" title="macro ml_dsa::define_field">define_<wbr>field</a></dt><dd>The <code>define_field</code> macro creates a zero-sized struct and an implementation of the Field trait
+for that struct.  The caller must specify:</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Error.html" title="struct ml_dsa::Error">Error</a></dt><dd>Signature errors.</dd><dt><a class="struct" href="struct.KeyPair.html" title="struct ml_dsa::KeyPair">KeyPair</a></dt><dd>An ML-DSA key pair</dd><dt><a class="struct" href="struct.MlDsa44.html" title="struct ml_dsa::MlDsa44">MlDsa44</a></dt><dd><code>MlDsa44</code> is the parameter set for security category 2.</dd><dt><a class="struct" href="struct.MlDsa65.html" title="struct ml_dsa::MlDsa65">MlDsa65</a></dt><dd><code>MlDsa65</code> is the parameter set for security category 3.</dd><dt><a class="struct" href="struct.MlDsa87.html" title="struct ml_dsa::MlDsa87">MlDsa87</a></dt><dd><code>MlKem87</code> is the parameter set for security category 5.</dd><dt><a class="struct" href="struct.Signature.html" title="struct ml_dsa::Signature">Signature</a></dt><dd>An ML-DSA signature</dd><dt><a class="struct" href="struct.SigningKey.html" title="struct ml_dsa::SigningKey">Signing<wbr>Key</a></dt><dd>An ML-DSA signing key</dd><dt><a class="struct" href="struct.VerifyingKey.html" title="struct ml_dsa::VerifyingKey">Verifying<wbr>Key</a></dt><dd>An ML-DSA verification key</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.KeyGen.html" title="trait ml_dsa::KeyGen">KeyGen</a></dt><dd>A parameter set that knows how to generate key pairs</dd><dt><a class="trait" href="trait.MlDsaParams.html" title="trait ml_dsa::MlDsaParams">MlDsa<wbr>Params</a></dt><dd>An instance of <code>MlDsaParams</code> defines all of the parameters necessary for ML-DSA operations.
+Typically this is done by implementing <code>ParameterSet</code> with values that will fit into the
+blanket implementations of <code>SigningKeyParams</code>, <code>VerifyingKeyParams</code>, and <code>SignatureParams</code>.</dd></dl><h2 id="types" class="section-header">Type Aliases<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.B32.html" title="type ml_dsa::B32">B32</a></dt><dd>A 32-byte array, defined here for brevity because it is used several times</dd><dt><a class="type" href="type.EncodedSignature.html" title="type ml_dsa::EncodedSignature">Encoded<wbr>Signature</a></dt><dd>A signature encoded as a byte array</dd><dt><a class="type" href="type.EncodedSigningKey.html" title="type ml_dsa::EncodedSigningKey">Encoded<wbr>Signing<wbr>Key</a></dt><dd>A signing key encoded as a byte array</dd><dt><a class="type" href="type.EncodedVerifyingKey.html" title="type ml_dsa::EncodedVerifyingKey">Encoded<wbr>Verifying<wbr>Key</a></dt><dd>A verifying key encoded as a byte array</dd></dl></section></div></main></div></body></html>

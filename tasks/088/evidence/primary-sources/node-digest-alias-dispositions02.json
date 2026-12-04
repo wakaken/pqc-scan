@@ -1,0 +1,29 @@
+{
+  "records": [
+    "det:node-11",
+    "det:node-verify-digest-alias-prefix",
+    "det:node-createsign-rsa-sha256-digest",
+    "det:node-createverify-rsa-sha256-digest",
+    "det:node-createsign-rsa-sha384-digest",
+    "det:node-createsign-rsa-sha512-digest",
+    "det:node-createverify-rsa-sha384-digest",
+    "det:node-createverify-rsa-sha512-digest"
+  ],
+  "aliases": [
+    "RSA-SHA256",
+    "RSA-SHA384",
+    "RSA-SHA512"
+  ],
+  "semantic_basis": [
+    "OpenSSL EVP_add_digest pkey-name aliases",
+    "legacy_sha digest method descriptors",
+    "obj_mac exact names",
+    "Node createSign/createVerify corresponding digest contract"
+  ],
+  "not_inferred": [
+    "RSA key identity",
+    "actual signing/verification",
+    "installed backend capability"
+  ],
+  "production_admission": false
+}

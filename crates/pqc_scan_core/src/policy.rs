@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 
 pub const PROFILE_ID: &str = "migration-review-v1";
 pub const PROFILE_VERSION: &str = "1.0.0";
+pub const KNOWLEDGE_PROFILE_ID: &str = "migration-review-v2";
+pub const KNOWLEDGE_PROFILE_VERSION: &str = "2.0.0";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Decision {
@@ -165,55 +167,16 @@ fn prerequisites(purpose: Purpose, c: &AssessmentContext) -> Vec<Prerequisite> {
         .collect()
 }
 pub fn candidates(a: &AlgorithmAssessment, c: &AssessmentContext) -> Vec<MigrationCandidate> {
-    if a.identifier == "unknown" {
-        return vec![];
-    }
-    let desired = c.input.use_case.purpose();
-    if desired != Purpose::Unknown && a.purpose != Purpose::Unknown && desired != a.purpose {
-        return vec![];
-    }
-    let purposes = if a.purpose == Purpose::Unknown {
-        if matches!(desired, Purpose::Signature | Purpose::KeyEstablishment) {
-            vec![desired]
-        } else if desired == Purpose::Unknown && a.quantum == QuantumExposure::Vulnerable {
-            vec![Purpose::KeyEstablishment, Purpose::Signature]
-        } else {
-            vec![]
-        }
-    } else {
-        vec![a.purpose]
-    };
-    purposes
-        .into_iter()
-        .filter_map(|purpose| {
-            let (id, source) = match purpose {
-                Purpose::KeyEstablishment => ("ML-KEM", "S203"),
-                Purpose::Signature => ("ML-DSA", "S204"),
-                Purpose::Hash => ("SHA-256", "S131A2"),
-                Purpose::Encryption => ("AES", "NIST-PQ-FAQ"),
-                Purpose::Unknown => return None,
-            };
-            Some(MigrationCandidate {
-                identifier: id.into(),
-                purpose,
-                status: "candidate_primitive_integration_unverified".into(),
-                parameter_selection: "explicit_parameter_selection_required".into(),
-                prerequisites: prerequisites(purpose, c),
-                validation_steps: vec![
-                    "confirm_actual_use_and_required_purpose".into(),
-                    "verify_exact_parameters_and_protocol_encoding".into(),
-                    "test_runtime_provider_peer_and_rollout".into(),
-                    "validate_implementation_and_interoperability_separately".into(),
-                ],
-                source_ids: if c.input.use_case == UseCase::Jwt && purpose == Purpose::Signature {
-                    vec![source.into(), "R8725".into(), "LOCAL026".into()]
-                } else {
-                    vec![source.into(), "LOCAL026".into()]
-                },
-            })
-        })
-        .collect()
+    let kb = pqc_scan_knowledge::bundled();
+    candidates_with_knowledge(
+        a,
+        c,
+        kb,
+        &kb.manifest().reference_date,
+        &mut std::collections::BTreeSet::new(),
+    )
 }
+
 fn record(decision: Decision, reasons: &[&str]) -> DecisionRecord {
     DecisionRecord {
         decision,
@@ -234,12 +197,10 @@ pub fn assess_primitive_policy(a: &AlgorithmAssessment, c: &AssessmentContext) -
         _ => {}
     }
     let known_classical = a
-        .classical_concerns
-        .iter()
+        .classical_concern_codes()
         .any(|s| s != "weak_collision_resistance" && s != "certificate_validity_unknown")
         || (a
-            .classical_concerns
-            .iter()
+            .classical_concern_codes()
             .any(|s| s == "weak_collision_resistance")
             && (c.input.hash_collision_required == Some(true)
                 || matches!(
@@ -262,7 +223,13 @@ pub fn assess_primitive_policy(a: &AlgorithmAssessment, c: &AssessmentContext) -
             &["algorithm_or_parameters_unresolved"],
         );
     }
-    if !a.classical_concerns.is_empty() {
+    if a.knowledge_uncertainty().next().is_some() {
+        return record(
+            Decision::Indeterminate,
+            &["knowledge_conditions_unresolved"],
+        );
+    }
+    if a.classical_concern_codes().next().is_some() {
         return record(
             Decision::Indeterminate,
             &["classical_concern_context_unresolved"],
@@ -354,7 +321,22 @@ pub struct InventoryReference {
     run_id: String,
 }
 #[derive(Debug, Clone, Serialize)]
+pub struct KnowledgeReference {
+    pub data_version: String,
+    pub sha256: String,
+    pub reference_date: String,
+    pub catalog_id: String,
+    pub catalog_version: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct AssessmentReport {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    knowledge: Option<KnowledgeReference>,
+    #[serde(skip)]
+    knowledge_snapshot: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    #[serde(skip)]
+    knowledge_record_ids: std::collections::BTreeSet<String>,
     schema_version: u32,
     catalog_version: String,
     profile: ProfileDescription,
@@ -366,20 +348,214 @@ pub struct AssessmentReport {
     inspection_status: String,
     inventory_completeness: String,
 }
+
+pub(crate) fn candidates_with_knowledge(
+    a: &AlgorithmAssessment,
+    c: &AssessmentContext,
+    kb: &pqc_scan_knowledge::KnowledgeSnapshot,
+    date: &str,
+    trace: &mut std::collections::BTreeSet<String>,
+) -> Vec<MigrationCandidate> {
+    use pqc_scan_knowledge::{Applicability, Body, FactValue, Premises, Resolution};
+    let desired = c.input.use_case.purpose();
+    if desired == Purpose::Unknown || (a.purpose != Purpose::Unknown && a.purpose != desired) {
+        return vec![];
+    }
+    let Resolution::Known(subject) = kb.identify_at("named", &a.identifier, date) else {
+        return vec![];
+    };
+    trace.insert(subject.id.clone());
+    if let Some(binding) = kb.detection_at("identity.v1", &format!("named:{}", a.identifier), date)
+    {
+        trace.insert(binding.id.clone());
+    }
+    let use_case = match c.input.use_case {
+        UseCase::Unknown => "unknown",
+        UseCase::KeyEstablishment => "key_establishment",
+        UseCase::Jwt => "jwt",
+        UseCase::Pki => "pki",
+        UseCase::Signature => "signature",
+        UseCase::Encryption => "encryption",
+        UseCase::Hashing => "hashing",
+    };
+    let facts = Premises::from([("use_case".into(), use_case.into())]);
+    let mut out: Vec<MigrationCandidate> = vec![];
+    let mut unknown = false;
+    for (record, status) in kb.migration_claims(&subject.id, use_case, &facts, date) {
+        let Body::Migration {
+            from_ref,
+            use_case: usage,
+            candidate_refs,
+            requirements,
+            constraints,
+            action_ref,
+            ..
+        } = &record.body
+        else {
+            continue;
+        };
+        if from_ref != &subject.id || usage != use_case {
+            continue;
+        }
+        trace.insert(record.id.clone());
+        unknown |= status == Applicability::Unknown;
+        if status != Applicability::Applicable {
+            continue;
+        }
+        trace.insert(action_ref.clone());
+        let Some(action) = kb.verified_at(action_ref, date) else {
+            unknown = true;
+            continue;
+        };
+        let Ok(dependencies) = pqc_scan_knowledge::message_dependencies(action) else {
+            unknown = true;
+            continue;
+        };
+        trace.extend(dependencies.into_iter().map(str::to_owned));
+        let Some((action, used)) = kb.render_message(action, date) else {
+            unknown = true;
+            continue;
+        };
+        trace.extend(used);
+        let Body::Message { steps, .. } = &action.body else {
+            unreachable!()
+        };
+        let steps = steps.clone();
+        for id in candidate_refs {
+            let Some(target) = kb.verified_at(id, date) else {
+                continue;
+            };
+            trace.insert(target.id.clone());
+            trace.extend(kb.claims_for(id, &facts, date).filter(|(r, _)| {
+                matches!(&r.body, Body::Assessment { property, .. } if property == "purpose")
+            }).map(|(r, _)|r.id.clone()));
+            let Body::Algorithm { legacy, .. } = &target.body else {
+                continue;
+            };
+            let purpose = match kb.assessment(id, "purpose", &facts, date) {
+                Resolution::Known(FactValue::Text(v)) => match v.as_str() {
+                    "signature" => Purpose::Signature,
+                    "key_establishment" => Purpose::KeyEstablishment,
+                    "encryption" => Purpose::Encryption,
+                    "hash" => Purpose::Hash,
+                    _ => Purpose::Unknown,
+                },
+                _ => Purpose::Unknown,
+            };
+            if purpose != desired {
+                continue;
+            }
+            let s = &c.input.support;
+            // The flat v1 input cannot name a new KB alternative or parameter
+            // set. Its support claims retain their original family scope.
+            let support_in_scope =
+                crate::migration::context_v1_configuration_allowed(use_case, &legacy.identifier);
+            let prerequisites = requirements
+                .iter()
+                .map(|name| Prerequisite {
+                    name: name.clone(),
+                    claimed_support: if !support_in_scope {
+                        None
+                    } else {
+                        match name.as_str() {
+                            "runtime_api" => s.runtime,
+                            "provider_implementation" => s.provider,
+                            "parameter_agreement" => s.parameters,
+                            "peer_capability" => s.peer,
+                            "protocol_binding" => s.protocol,
+                            "jose_identifier_and_encoding" => s.jose,
+                            "verifier_rollout" => s.verifiers,
+                            "certificate_algorithm_binding" | "issuer_and_trust_store_support" => {
+                                s.pki
+                            }
+                            _ => None,
+                        }
+                    },
+                    provenance: if support_in_scope {
+                        c.provenance.clone()
+                    } else {
+                        "candidate_outside_v1_support_claim_scope".into()
+                    },
+                })
+                .collect();
+            let candidate = MigrationCandidate {
+                identifier: legacy.identifier.clone(),
+                purpose,
+                status: "candidate_primitive_integration_unverified".into(),
+                parameter_selection: "explicit_parameter_selection_required".into(),
+                prerequisites,
+                validation_steps: steps.iter().chain(constraints).cloned().collect(),
+                source_ids: record
+                    .evidence
+                    .iter()
+                    .map(|e| e.source_ref.clone())
+                    .collect(),
+            };
+            if let Some(existing) = out
+                .iter_mut()
+                .find(|c| c.identifier == candidate.identifier && c.purpose == candidate.purpose)
+            {
+                for prerequisite in candidate.prerequisites {
+                    if !existing
+                        .prerequisites
+                        .iter()
+                        .any(|p| p.name == prerequisite.name)
+                    {
+                        existing.prerequisites.push(prerequisite);
+                    }
+                }
+                for step in candidate.validation_steps {
+                    if !existing.validation_steps.contains(&step) {
+                        existing.validation_steps.push(step);
+                    }
+                }
+                existing.source_ids.extend(candidate.source_ids);
+                existing.source_ids.sort();
+                existing.source_ids.dedup();
+            } else {
+                out.push(candidate);
+            }
+        }
+    }
+    if unknown {
+        vec![]
+    } else {
+        out
+    }
+}
 impl AssessmentReport {
+    /// Records consulted during evaluation; not a list of only applied assertions.
+    pub fn knowledge_record_ids(&self) -> &std::collections::BTreeSet<String> {
+        &self.knowledge_record_ids
+    }
+
     /// Bind advisory decisions to the actual inventory facts, not only its run ID.
     pub fn validate_for_inventory(
         &self,
         native: &crate::inventory::NativeScan,
     ) -> anyhow::Result<()> {
         self.validate()?;
-        let expected = evaluate(native, &self.context, &self.profile.id)?;
+        let expected = match (&self.knowledge_snapshot, &self.knowledge) {
+            (Some(kb), Some(reference)) => evaluate_with_knowledge(
+                native,
+                &self.context,
+                &self.profile.id,
+                std::sync::Arc::clone(kb),
+                &reference.reference_date,
+            )?,
+            (None, None) => evaluate(native, &self.context, &self.profile.id)?,
+            _ => anyhow::bail!("knowledge_snapshot_binding_unavailable"),
+        };
         anyhow::ensure!(
             serde_json::to_value(self)? == serde_json::to_value(expected)?,
             "assessment does not match inventory facts"
         );
         Ok(())
     }
+    pub fn schema_version(&self) -> u32 {
+        self.schema_version
+    }
+
     pub fn profile_id(&self) -> &str {
         &self.profile.id
     }
@@ -401,7 +577,17 @@ impl AssessmentReport {
     pub fn validate(&self) -> anyhow::Result<()> {
         use std::collections::BTreeSet;
         anyhow::ensure!(
-            self.schema_version == 1 && crate::assessment::valid_id(&self.inventory.run_id, "scan"),
+            ((self.schema_version == 1
+                && self.knowledge.is_none()
+                && self.knowledge_snapshot.is_none())
+                || (self.schema_version == 2
+                    && self
+                        .knowledge
+                        .as_ref()
+                        .zip(self.knowledge_snapshot.as_ref())
+                        .is_some_and(|(r, k)| r.sha256 == k.digest()
+                            && r.data_version == k.manifest().data_version)))
+                && crate::assessment::valid_id(&self.inventory.run_id, "scan"),
             "invalid assessment report version or scan"
         );
         let mut assets = BTreeSet::new();
@@ -439,8 +625,52 @@ pub fn evaluate(
     context: &AssessmentContext,
     profile: &str,
 ) -> anyhow::Result<AssessmentReport> {
-    anyhow::ensure!(profile == PROFILE_ID, "unknown local policy profile");
-    let assessments = crate::assessment::evaluate_inventory(native)?;
+    let kb = pqc_scan_knowledge::bundled_shared();
+    let date = kb.manifest().reference_date.clone();
+    evaluate_with_knowledge(native, context, profile, kb, &date)
+}
+
+pub fn evaluate_with_knowledge(
+    native: &crate::inventory::NativeScan,
+    context: &AssessmentContext,
+    profile: &str,
+    knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    as_of: &str,
+) -> anyhow::Result<AssessmentReport> {
+    anyhow::ensure!(
+        as_of.len() == 10 && chrono::NaiveDate::parse_from_str(as_of, "%Y-%m-%d").is_ok(),
+        "invalid knowledge assessment date"
+    );
+    evaluate_using(native, context, profile, Some(knowledge), Some(as_of))
+}
+
+fn evaluate_using(
+    native: &crate::inventory::NativeScan,
+    context: &AssessmentContext,
+    profile: &str,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    as_of: Option<&str>,
+) -> anyhow::Result<AssessmentReport> {
+    anyhow::ensure!(
+        profile
+            == if knowledge.is_some() {
+                KNOWLEDGE_PROFILE_ID
+            } else {
+                PROFILE_ID
+            },
+        "unknown local policy profile"
+    );
+    let (assessments, mut knowledge_record_ids) = match &knowledge {
+        Some(kb) => crate::knowledge::evaluate_inventory_with_knowledge_and_trace(
+            native,
+            kb,
+            as_of.unwrap_or(&kb.manifest().reference_date),
+        )?,
+        None => (
+            crate::assessment::evaluate_inventory(native)?,
+            std::collections::BTreeSet::new(),
+        ),
+    };
     let asset_policies: Vec<_> = assessments
         .iter()
         .map(|a| {
@@ -455,7 +685,7 @@ pub fn evaluate(
                     &["observation_assurance_unavailable"],
                 );
             }
-            let high = !a.algorithm.classical_concerns.is_empty()
+            let high = a.algorithm.classical_concern_codes().next().is_some()
                 || (a.algorithm.quantum == QuantumExposure::Vulnerable
                     && context.high_confidentiality_priority());
             AssetPolicy {
@@ -473,7 +703,16 @@ pub fn evaluate(
                 candidates: if ["usage", "dependency"].contains(&a.asset_kind.as_str()) {
                     vec![]
                 } else {
-                    candidates(&a.algorithm, context)
+                    match &knowledge {
+                        Some(kb) => candidates_with_knowledge(
+                            &a.algorithm,
+                            context,
+                            kb,
+                            as_of.unwrap_or(&kb.manifest().reference_date),
+                            &mut knowledge_record_ids,
+                        ),
+                        None => candidates(&a.algorithm, context),
+                    }
                 },
             }
         })
@@ -488,12 +727,34 @@ pub fn evaluate(
         false,
         context,
     );
-    let report = AssessmentReport {
-        schema_version: 1,
-        catalog_version: crate::assessment::CATALOG_VERSION.into(),
+    let reference = knowledge.as_ref().map(|kb| KnowledgeReference {
+        data_version: kb.manifest().data_version.clone(),
+        sha256: kb.digest().into(),
+        reference_date: as_of.unwrap_or(&kb.manifest().reference_date).into(),
+        catalog_id: crate::knowledge::CATALOG_ID.into(),
+        catalog_version: kb.manifest().assessment_catalog_version.clone(),
+    });
+    let mut report = AssessmentReport {
+        schema_version: if knowledge.is_some() { 2 } else { 1 },
+        catalog_version: if let Some(kb) = &knowledge {
+            kb.manifest().assessment_catalog_version.clone()
+        } else {
+            crate::assessment::CATALOG_VERSION.into()
+        },
+        knowledge: reference,
+        knowledge_snapshot: knowledge.clone(),
+        knowledge_record_ids,
         profile: ProfileDescription {
-            id: PROFILE_ID.into(),
-            version: PROFILE_VERSION.into(),
+            id: if knowledge.is_some() {
+                KNOWLEDGE_PROFILE_ID.into()
+            } else {
+                PROFILE_ID.into()
+            },
+            version: if knowledge.is_some() {
+                KNOWLEDGE_PROFILE_VERSION.into()
+            } else {
+                PROFILE_VERSION.into()
+            },
             scope: "local_advisory_candidate_review_not_compliance_or_deployment".into(),
             source_editions: vec![
                 "LOCAL026:1.0.0".into(),
@@ -527,6 +788,18 @@ pub fn evaluate(
         .into(),
         inventory_completeness: "not_exhaustive".into(),
     };
+    if let Some(kb) = &knowledge {
+        report.profile.source_editions = kb
+            .records()
+            .filter(|r| r.verification == pqc_scan_knowledge::Verification::Verified)
+            .filter_map(|r| match &r.body {
+                pqc_scan_knowledge::Body::Source { edition, .. } => {
+                    Some(format!("{}:{edition}", r.id))
+                }
+                _ => None,
+            })
+            .collect();
+    }
     report.validate()?;
     Ok(report)
 }

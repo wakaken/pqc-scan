@@ -23,6 +23,9 @@ pub(super) struct ServeArgs {
     port: u16,
     #[arg(long, default_value = "./rules")]
     rules_dir: PathBuf,
+    /// Complete offline knowledge package, captured once for this session.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
     #[arg(long, default_value_t = 4usize)]
     threads: usize,
     /// Initial per-file size limit in MiB (1..64), editable in the folder picker.
@@ -44,6 +47,7 @@ struct Jobs {
 struct State {
     root: PathBuf,
     rules: PathBuf,
+    knowledge: Option<Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
     output: PathBuf,
     origin: String,
     prefix: String,
@@ -83,16 +87,21 @@ pub(super) fn run(args: ServeArgs, stdout: &mut impl Write) -> Result<()> {
         .rules_dir
         .canonicalize()
         .context("rules directory is unavailable")?;
-    let set = pqc_scan_rules::RuleSet::load_from_dir(&rules)?;
+    let set = pqc_scan_rules::RuleSet::load_matchers_from_dir(&rules)?;
     if set.is_empty() {
         bail!("no rules found");
     }
+    let knowledge = Some(crate::knowledge_cache::load(
+        args.kb_dir.as_deref(),
+        Some(&root),
+    )?);
     let server = Server::http((std::net::Ipv4Addr::LOCALHOST, args.port))
         .map_err(|e| anyhow::anyhow!("could not start local server: {e}"))?;
     let origin = format!("http://{}", server.server_addr());
     let state = Arc::new(State {
         root,
         rules,
+        knowledge,
         output: session_directory()?,
         origin,
         prefix: format!("/{}/", random_token()?),
@@ -458,6 +467,7 @@ fn start_scan(
         let output = owner.output.join(id.to_string());
         let args = super::ScanArgs {
             path,
+            kb_dir: None,
             format: super::FormatArg::All,
             lang: super::LanguageArg::Ja,
             cyclonedx_17: false,
@@ -491,11 +501,12 @@ fn start_scan(
             }
         };
         let result = std::panic::catch_unwind(|| {
-            super::scan_cmd_with_progress(
+            super::scan_cmd_with_knowledge_and_progress(
                 args,
                 &mut std::io::sink(),
                 &mut std::io::sink(),
                 Some(&observer),
+                owner.knowledge.clone(),
             )
         });
         let mut value = match result {
@@ -549,6 +560,8 @@ fn report_file(request: Request, state: &State, route: &str) {
         "migration.assessment.html"
             | "migration.assessment.md"
             | "migration.assessment.v1.json"
+            | "migration.assessment.v2.json"
+            | "migration.knowledge.v1.json"
             | "migration-context.json"
     );
     if migration_artifact
@@ -564,10 +577,26 @@ fn report_file(request: Request, state: &State, route: &str) {
         json_reply(request, 404, json!({"error":"Report is not ready"}));
         return;
     }
+    if (parts[2] == "migration.assessment.v1.json" && state.knowledge.is_some())
+        || ([
+            "migration.assessment.v2.json",
+            "migration.knowledge.v1.json",
+        ]
+        .contains(&parts[2])
+            && state.knowledge.is_none())
+    {
+        json_reply(request, 404, json!({"error":"Report is unavailable"}));
+        return;
+    }
     let mime = match parts[2] {
         "migration.assessment.html" if migration_artifact => "text/html; charset=utf-8",
         "migration.assessment.md" if migration_artifact => "text/markdown; charset=utf-8",
-        "migration.assessment.v1.json" | "migration-context.json" if migration_artifact => {
+        "migration.assessment.v1.json"
+        | "migration.assessment.v2.json"
+        | "migration.knowledge.v1.json"
+        | "migration-context.json"
+            if migration_artifact =>
+        {
             "application/json; charset=utf-8"
         }
         "report.html" | "report.rules.html" => "text/html; charset=utf-8",
@@ -575,7 +604,8 @@ fn report_file(request: Request, state: &State, route: &str) {
         | "report.sarif"
         | "cbom.json"
         | "dependency-sbom.json"
-        | "diagnostics.json" => "application/json; charset=utf-8",
+        | "diagnostics.json"
+        | "scan.knowledge.v1.json" => "application/json; charset=utf-8",
         "report.md" => "text/markdown; charset=utf-8",
         _ => {
             json_reply(request, 404, json!({"error":"Not found"}));
@@ -584,7 +614,13 @@ fn report_file(request: Request, state: &State, route: &str) {
     };
     let directory = state.output.join(id.to_string());
     let file = if migration_artifact {
-        directory.join("migration").join(parts[2])
+        directory
+            .join("migration")
+            .join(if parts[2] == "migration.knowledge.v1.json" {
+                "scan.knowledge.v1.json"
+            } else {
+                parts[2]
+            })
     } else {
         directory.join(parts[2])
     };
@@ -664,6 +700,7 @@ mod tests {
         let state = Arc::new(State {
             root: f.0.canonicalize().unwrap(),
             rules: f.0.clone(),
+            knowledge: None,
             output: f.0.join("outputs"),
             origin: "http://127.0.0.1:1".into(),
             prefix: "/token/".into(),
@@ -702,6 +739,7 @@ mod tests {
         let state = State {
             root: fixture.0.clone(),
             rules: fixture.0.clone(),
+            knowledge: None,
             output: fixture.0.join("outputs"),
             origin: "http://127.0.0.1:1".into(),
             prefix: "/token/".into(),
@@ -748,6 +786,7 @@ mod failure_test {
                     } else {
                         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../rules/default")
                     },
+                    knowledge: None,
                     output: root.join("reports"),
                     origin: "http://127.0.0.1:1".into(),
                     prefix: "/token/".into(),
@@ -795,6 +834,7 @@ mod failure_test {
         let state = Arc::new(State {
             root: root.canonicalize().unwrap(),
             rules: root.join("missing-rules"),
+            knowledge: None,
             output: root.join("reports"),
             origin: "http://127.0.0.1:1".into(),
             prefix: "/token/".into(),

@@ -20,47 +20,44 @@ impl View<'_> {
     }
 }
 
-fn builtin_copy(id: &str) -> Option<(String, String, String)> {
-    let jwt_hint = "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.";
-    let (category, description, hint) = match id {
-        "JWT_RS256" | "JWT_RS384" | "JWT_RS512" | "JWT_PS256" | "JWT_PS384" | "JWT_PS512" => ("JWT", format!("{} algorithm name referenced; active signing and effective policy are not established.", &id[4..]), jwt_hint),
-        "TS_JWT_RSA_ALGS" => ("JWT", "RSA-family JWT signing algorithms detected in AST nodes.".into(), jwt_hint),
-        "API_JOSE_RSA_ALG" => ("CryptoAPI", "RSA-family JOSE algorithm detected.".into(), "Update JOSE algorithms to PQC-ready alternatives."),
-        "SSH_RSA_ALGO" => ("SSH", "ssh-rsa algorithm usage detected.".into(), "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm."),
-        "TS_SSH_RSA_STRING" => ("SSH", "SSH RSA-family algorithm strings detected in AST nodes.".into(), "Plan phased retirement of ssh-rsa with hybrid key operations."),
-        _ => return None,
-    };
-    Some((category.into(), description, hint.into()))
-}
-
-fn issue(f: &Finding) -> String {
+fn issue(
+    f: &Finding,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> String {
     if f.evidence.metadata.get("reference_kind").is_some_and(|s| s == "display_text")
         && f.description == "An algorithm name appears in non-executable text or a symbol declaration."
         && f.migration_hint == "This text alone does not establish cryptographic use. Inspect the implementation and effective configuration separately."
     { return "display-algorithm-reference".into(); }
-    // Only explicitly equivalent built-in rule families cross description/category
-    // boundaries. Other rules require identical descriptions and guidance.
-    let copy = (&f.category, &f.description, &f.migration_hint);
-    if builtin_copy(&f.rule_id)
-        .as_ref()
-        .map(|c| (&c.0, &c.1, &c.2))
-        != Some(copy)
-    {
-        return serde_json::to_string(&copy).unwrap();
-    }
-    let family = match f.rule_id.as_str() {
-        "JWT_RS256" | "JWT_RS384" | "JWT_RS512" | "JWT_PS256" | "JWT_PS384" | "JWT_PS512"
-        | "TS_JWT_RSA_ALGS" | "API_JOSE_RSA_ALG" => "jose-rsa-reference",
-        "SSH_RSA_ALGO" | "TS_SSH_RSA_STRING" => "ssh-rsa-reference",
-        _ => {
-            return serde_json::to_string(&(&f.category, &f.description, &f.migration_hint))
-                .unwrap()
+    // Only exact admitted copy can opt into shared human presentation. Caller
+    // text and unrecognized groups keep the ordinary complete-copy boundary.
+    if let Some(record) = knowledge.and_then(|k| k.rule_message(&f.rule_id, "en")) {
+        if let pqc_scan_knowledge::Body::Message { fields, .. } = &record.body {
+            if fields.get("category") == Some(&f.category)
+                && fields.get("description") == Some(&f.description)
+                && fields.get("migration_hint") == Some(&f.migration_hint)
+            {
+                if let Some(group) = fields.get("equivalence_group") {
+                    return group.clone();
+                }
+            }
         }
-    };
-    family.into()
+    }
+    serde_json::to_string(&(&f.category, &f.description, &f.migration_hint)).unwrap()
 }
 
-pub(crate) fn project(result: &ScanResult) -> View<'_> {
+#[cfg(test)]
+fn project(result: &ScanResult) -> View<'_> {
+    let knowledge = pqc_scan_core::knowledge::KnowledgePresentation::from_result_with_knowledge(
+        result,
+        pqc_scan_knowledge::bundled_shared(),
+    );
+    project_with_knowledge(result, Some(&knowledge))
+}
+
+pub(crate) fn project_with_knowledge<'a>(
+    result: &'a ScanResult,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> View<'a> {
     let mut buckets = BTreeMap::new();
     let mut location_counts = BTreeMap::new();
     for f in &result.findings {
@@ -86,7 +83,7 @@ pub(crate) fn project(result: &ScanResult) -> View<'_> {
             f.location.line,
             f.location.column,
             evidence,
-            issue(f),
+            issue(f, knowledge),
             f.risk.as_str(),
             isolated,
         ))
@@ -157,10 +154,20 @@ mod tests {
             })).collect();
         let mut result: ScanResult = serde_json::from_value(serde_json::json!({"generated_at":"2026-11-21T00:00:00Z", "findings":findings,"cbom":[],"dependency_sbom":[],"summary":{"total_findings":3,"by_severity":{"critical":2,"high":1},"by_risk":{"quantum-vulnerable":3},"scanned_files":12,"skipped_files":0}})).unwrap();
         for f in &mut result.findings {
-            let (category, description, hint) = builtin_copy(&f.rule_id).unwrap();
-            f.category = category;
-            f.description = description;
-            f.migration_hint = hint;
+            let kb = pqc_scan_knowledge::bundled();
+            let message = kb
+                .message_at(
+                    &format!("rule.{}", f.rule_id),
+                    "en",
+                    &kb.manifest().reference_date,
+                )
+                .unwrap();
+            let pqc_scan_knowledge::Body::Message { fields, .. } = &message.body else {
+                panic!("message")
+            };
+            f.category = fields["category"].clone();
+            f.description = fields["description"].clone();
+            f.migration_hint = fields["migration_hint"].clone();
         }
         result
     }

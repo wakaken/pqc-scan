@@ -1,0 +1,66 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+error[E0425]: cannot find function `read` in this scope
+  --> crates/pqc_scan_cli/tests/knowledge_data_updates/registered_rule.rs:43:22
+   |
+43 |         let report = read(root.join(format!("{name}-out/scan.json")));
+   |                      ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+ 1 + use std::fs::read;
+   |
+ 1 + use std::ptr::read;
+   |
+ 1 + use core::ptr::read;
+   |
+ 1 + use libc::read;
+   |
+
+error[E0425]: cannot find function `read` in this scope
+  --> crates/pqc_scan_cli/tests/knowledge_data_updates/registered_rule.rs:58:22
+   |
+58 |     let known_rule = read(root.join("a-rules/default/pqc.yml"));
+   |                      ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+ 1 + use std::fs::read;
+   |
+ 1 + use std::ptr::read;
+   |
+ 1 + use core::ptr::read;
+   |
+ 1 + use libc::read;
+   |
+
+error[E0425]: cannot find function `read` in this scope
+  --> crates/pqc_scan_cli/tests/knowledge_data_updates/registered_rule.rs:72:18
+   |
+72 |     let report = read(root.join("custom-out/scan.json"));
+   |                  ^^^^ not found in this scope
+   |
+help: consider importing one of these functions
+   |
+ 1 + use std::fs::read;
+   |
+ 1 + use std::ptr::read;
+   |
+ 1 + use core::ptr::read;
+   |
+ 1 + use libc::read;
+   |
+
+error[E0425]: cannot find function `export` in this scope
+  --> crates/pqc_scan_cli/tests/knowledge_data_updates/registered_rule.rs:29:9
+   |
+29 |         export(
+   |         ^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `pqc_scan_cli` (test "knowledge_data_updates") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...

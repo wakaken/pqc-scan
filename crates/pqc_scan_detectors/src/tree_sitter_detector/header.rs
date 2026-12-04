@@ -57,9 +57,15 @@ fn consolidate(
     rules: &RuleSet,
     observe: bool,
 ) -> DetectorOutcome {
+    let consulted = c
+        .knowledge_record_ids()
+        .union(cpp.knowledge_record_ids())
+        .cloned()
+        .collect();
     if c.status() == DetectorStatus::NotApplicable && cpp.status() == DetectorStatus::NotApplicable
     {
-        return DetectorOutcome::new(Vec::new(), DetectorStatus::NotApplicable);
+        return DetectorOutcome::new(Vec::new(), DetectorStatus::NotApplicable)
+            .with_knowledge_records(consulted);
     }
     let mut detections = Vec::new();
     let mut observations = Vec::new();
@@ -155,6 +161,7 @@ fn consolidate(
         DetectorStatus::Complete
     };
     let outcome = DetectorOutcome::new(detections, status)
+        .with_knowledge_records(consulted)
         .with_observations(observations)
         .with_sensitive_ranges(
             c.sensitive_ranges()
@@ -205,12 +212,24 @@ mod tests {
                 .with_source_api_references(&[name.into()]);
             DetectorOutcome::complete(vec![d]).with_observations(vec![o])
         };
-        let a = candidate("ML-KEM-768");
-        let b = candidate("ML-KEM-1024");
+        let a = candidate("ML-KEM-768").with_knowledge_records(std::collections::BTreeSet::from([
+            "det:synthetic-first-view".into(),
+        ]));
+        let b =
+            candidate("ML-KEM-1024").with_knowledge_records(std::collections::BTreeSet::from([
+                "det:synthetic-second-view".into(),
+            ]));
         let combined = consolidate(&a, &b, &rules, true);
         assert_eq!(combined.status(), DetectorStatus::Partial);
         assert!(combined.detections().is_empty());
         assert!(combined.observations().is_empty());
+        assert_eq!(combined.knowledge_record_ids().len(), 2);
+        assert!(combined
+            .knowledge_record_ids()
+            .contains("det:synthetic-first-view"));
+        assert!(combined
+            .knowledge_record_ids()
+            .contains("det:synthetic-second-view"));
         assert!(combined
             .explanation()
             .unwrap()

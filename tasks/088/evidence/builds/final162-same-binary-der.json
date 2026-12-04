@@ -1,0 +1,158 @@
+{
+  "fixed_executable": "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/pqc-scan",
+  "executable_sha256": "80fa1c1d7f9b50531aca24a484a43d3b140b09dcdb6bbaddf373603c83cab3d7",
+  "no_rebuild": true,
+  "scope": "Existing public DER adapter and independently reviewed display_name data only. Same input bytes/relative paths and rules; exact baseline047 finding IDs restored. Canonical algorithm asset records unchanged.",
+  "restored": 55,
+  "rows": [
+    {
+      "repositoryId": "openssl__openssl",
+      "input_sha256": {
+        "test/smime-certs/sm_slhdsa_sha2_128s.pem": "71473f399d61ba4d645b5d9ae1df15ec04f8f1f100fdc3ced639e856d631f0a8",
+        "test/smime-certs/sm_slhdsa_shake_128s.pem": "d6e47b87b1e56936b1eb442ba7389161293fd165e9a724d489e186543996e991",
+        "test/smime-certs/sm_slhdsa_shake_256s.pem": "1663e23a975609d69a4a3dc9e8fd9226d7286ccd22300f8c01b8465b18362c07"
+      },
+      "slh_findings_restored": 3,
+      "algorithm_assets_unchanged": true,
+      "runs": {
+        "baseline": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-baseline047/debug/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-baseline047-source/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/baseline",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1"
+          ],
+          "exit_code": 0,
+          "report_sha256": "7011e831948353bc1d25caace3ff761e9e2a91d934a5d8ca78581d94b4ec9660"
+        },
+        "before": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/before",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1"
+          ],
+          "exit_code": 0,
+          "report_sha256": "3e720f5553533cad9e4891f2cd9e2dc4575a8c7af86e893ff90b8c7b818a6418"
+        },
+        "after": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/openssl__openssl/after",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1",
+            "--kb-dir",
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge"
+          ],
+          "exit_code": 0,
+          "report_sha256": "830974d8c147dc647ac0e23e1c092d84c56cceb3b0316382a187761d2ac8f32a"
+        }
+      }
+    },
+    {
+      "repositoryId": "wolfSSL__wolfssl",
+      "input_sha256": {
+        "certs/slhdsa/client-mldsa44-sha2.pem": "600cf820aac55183edf5f11463399d9775cebe66e9b803ae29d8d352df59b252",
+        "certs/slhdsa/client-mldsa44-shake.pem": "fef616af4b0cee2a9971d4b20d17246fcd997182692d0ff7f5ac74bdd1094441",
+        "certs/slhdsa/client-slhdsa-sha2-128f.pem": "6c43e23f1c6acc98b8502f66c6ece5bb3b960a1dd84e25ed62aead18fff2906a",
+        "certs/slhdsa/client-slhdsa-sha2-128s.pem": "a4429d4dba21aa3a855da839441721bc05d0f5da7707a602af30cb69f3afdb8c",
+        "certs/slhdsa/client-slhdsa-shake-128f.pem": "e86d30613158b4c2ae9ebb9e97c6d89b28976d579c91a94f735fbd24026d56a7",
+        "certs/slhdsa/client-slhdsa-shake-128s.pem": "2e15eab92107b82c0413fef2348ee25ffa2d81f2994eb27ba6939bf943e111e9",
+        "certs/slhdsa/root-slhdsa-sha2-128s.der": "541a4571adf0fdd32b63e6ea51a92751651ebd734c5e7adf85a36ba6be7b6d25",
+        "certs/slhdsa/root-slhdsa-sha2-128s.pem": "45b35fce1b5071951697c1865e9989f24e624b83494894a96d23a4a542f5efb0",
+        "certs/slhdsa/root-slhdsa-shake-128s.der": "92c60f3e53a2809e6321b3a5433c14170d38eceae2a96ad85dac229379bdbf22",
+        "certs/slhdsa/root-slhdsa-shake-128s.pem": "5c25331a632c1c3a1247ea0cc1768a575ab9e289b4dca75a16abb9c2680158c6",
+        "certs/slhdsa/server-mldsa44-sha2.pem": "a55e48c9c15ea4ef6d250829d397ab3253686c19ec302bd76281148065455398",
+        "certs/slhdsa/server-mldsa44-shake.pem": "6d2df251573670b3519862ef418289407a488f9fd4a4660a7cead3508280ac6d",
+        "certs/slhdsa/server-slhdsa-sha2-128f.pem": "0794714d1b9c7b8d31e792f2f2f165d9ae16d52b3993ce9de4ee982b699fafb9",
+        "certs/slhdsa/server-slhdsa-sha2-128s.pem": "f11c7f2faa7e245337223383daf27acdb1e1c8ffb695931e299d7b2cfaf30142",
+        "certs/slhdsa/server-slhdsa-shake-128f.pem": "6930bb835734a1d425ca4106cfdf60cd61b826117a05d7105b666ef3e2f47975",
+        "certs/slhdsa/server-slhdsa-shake-128s.pem": "bed5f2d1f9cb8c3f68ec1475831df1ea83f306dd5964bd43f6e37e56bba57127"
+      },
+      "slh_findings_restored": 52,
+      "algorithm_assets_unchanged": true,
+      "runs": {
+        "baseline": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-baseline047/debug/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/target/kb-baseline047-source/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/baseline",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1"
+          ],
+          "exit_code": 0,
+          "report_sha256": "3b6001d8e0f3f766d9d650ec70615923237005d3624a95f9ba98353dc1acf5e4"
+        },
+        "before": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/before",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1"
+          ],
+          "exit_code": 0,
+          "report_sha256": "57815e363abe712d8d5b35b0457594be84c042ecd261193c824efaf4730ba384"
+        },
+        "after": {
+          "command": [
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/pqc-scan",
+            "scan",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/input",
+            "--rules-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/current8ca6/rules",
+            "--out-dir",
+            "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/der-display162/wolfSSL__wolfssl/after",
+            "--format",
+            "json",
+            "--inventory-json",
+            "--threads",
+            "1",
+            "--kb-dir",
+            "/Users/waka/development/pqc/pqc-scan-v06-kb/knowledge"
+          ],
+          "exit_code": 0,
+          "report_sha256": "db1fa80db34d019ea2f98fb69f31c10f3508dc56c4a47f2ed8e355614869d3e3"
+        }
+      }
+    }
+  ]
+}

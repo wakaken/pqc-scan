@@ -1,0 +1,26 @@
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+error[E0061]: this function takes 2 arguments but 1 argument was supplied
+   --> crates/pqc_scan_detectors/src/source_facts/c_family.rs:765:34
+    |
+765 |         if let Some(algorithm) = low_level(name) {
+    |                                  ^^^^^^^^^ ---- argument #1 of type `&context::Context<'_, '_>` is missing
+    |
+note: function defined here
+   --> crates/pqc_scan_detectors/src/source_facts/c_family.rs:81:4
+    |
+ 81 | fn low_level<'c>(ctx: &'c Context<'_, '_>, name: &str) -> Option<&'c str> {
+    |    ^^^^^^^^^     ------------------------
+help: provide the argument
+    |
+765 |         if let Some(algorithm) = low_level(/* &context::Context<'_, '_> */, name) {
+    |                                            ++++++++++++++++++++++++++++++++
+
+error[E0063]: missing field `knowledge` in initializer of `source_facts::ruby::Resolver<'_, '_, '_>`
+   --> crates/pqc_scan_detectors/src/source_facts/ruby.rs:238:24
+    |
+238 |     let mut resolver = Resolver {
+    |                        ^^^^^^^^ missing `knowledge`
+
+Some errors have detailed explanations: E0061, E0063.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `pqc_scan_detectors` (lib) due to 2 previous errors

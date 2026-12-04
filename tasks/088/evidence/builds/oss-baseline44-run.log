@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/target/run-kb-baseline35.py", line 15, in <module>
+    r=oss.run_selected(oss.RunRequest(reg,oss.Selector(repositories=ids),pp,'develop047',binary,rules,bp,out/'baseline'))
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/oss.py", line 465, in run_selected
+    protocol, config = _configuration(request)
+                       ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/oss.py", line 253, in _configuration
+    if bytes_digest(_resolve(protocol['document'])) != protocol.get('documentSha256'):
+       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/waka/development/pqc/pqc-scan-v06-kb/tests/quality/evaluate.py", line 21, in bytes_digest
+    with pathlib.Path(path).open("rb") as stream:
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/waka/development/pqc/pqc-scan-v06-kb/docs/quality/oss-corpus/PROTOCOL-98.md'

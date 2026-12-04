@@ -1,0 +1,122 @@
+{
+  "reviewer": "/root/implementation_review_088",
+  "status": "Main-agent fixes awaiting same-reviewer content confirmation. Draft retained.",
+  "scope": "Remove operation-specific migration guesses and dependency-to-RSA inference. Compatibility YAML projected from curated EN fields; final complete generation still pending.",
+  "changes": [
+    {
+      "id": "action:rule-api-go-crypto-rsa-en",
+      "field": "description",
+      "before": "Go crypto/rsa usage detected.",
+      "after": "Go crypto/rsa import reference detected."
+    },
+    {
+      "id": "action:rule-api-go-crypto-rsa-en",
+      "field": "migration_hint",
+      "before": "Introduce hybrid PQC key sharing in Go services.",
+      "after": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation."
+    },
+    {
+      "id": "action:rule-dep-rust-rsa-crate-en",
+      "field": "risk",
+      "before": "quantum-vulnerable",
+      "after": "quantum-uncertain"
+    },
+    {
+      "id": "action:rule-dep-rust-rsa-crate-en",
+      "field": "migration_hint",
+      "before": "Plan migration away from classical RSA crates in Rust workloads.",
+      "after": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
+    },
+    {
+      "id": "action:rule-dep-ruby-jwt-en",
+      "field": "risk",
+      "before": "quantum-vulnerable",
+      "after": "quantum-uncertain"
+    },
+    {
+      "id": "action:rule-dep-ruby-jwt-en",
+      "field": "migration_hint",
+      "before": "Replace RSA-based JWT signing in Ruby with PQC-ready options.",
+      "after": "Check the dependency version and the cryptographic algorithms actually used. A dependency alone does not establish RSA use; review migration needs for the observed operations."
+    },
+    {
+      "id": "action:rule-go-tls-rsa-import-en",
+      "field": "description",
+      "before": "Go crypto/rsa usage detected.",
+      "after": "Go crypto/rsa import reference detected."
+    },
+    {
+      "id": "action:rule-go-tls-rsa-import-en",
+      "field": "migration_hint",
+      "before": "Adopt hybrid key agreement in Go implementations.",
+      "after": "Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation."
+    },
+    {
+      "id": "action:rule-ts-go-rsa-usage-en",
+      "field": "description",
+      "before": "RSA-related usage detected from Go AST.",
+      "after": "RSA-related source references found in Go syntax."
+    },
+    {
+      "id": "action:rule-ts-go-rsa-usage-en",
+      "field": "migration_hint",
+      "before": "Migrate Go crypto/rsa usage to a PQC-hybrid design.",
+      "after": "Identify the cryptographic operation and actual use. Review PQC migration candidates and compatibility for that purpose."
+    },
+    {
+      "id": "action:rule-ts-ssh-rsa-string-en",
+      "field": "migration_hint",
+      "before": "Plan phased retirement of ssh-rsa with hybrid key operations.",
+      "after": "Confirm whether the RSA signature name is used for host or user authentication. Review compatible signature migration separately from SSH key exchange."
+    },
+    {
+      "id": "action:rule-api-go-crypto-rsa-ja",
+      "field": "description",
+      "before": "GoのRSA関連API・パッケージの参照が見つかりました。",
+      "after": "Goのcrypto/rsaパッケージのimportが見つかりました。"
+    },
+    {
+      "id": "action:rule-api-go-crypto-rsa-ja",
+      "field": "migration_hint",
+      "before": "署名と鍵共有のどちらに使っているか確認し、用途に応じてPQC対応方式への移行を検討してください。",
+      "after": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
+    },
+    {
+      "id": "action:rule-dep-rust-rsa-crate-ja",
+      "field": "description",
+      "before": "Rust rsaへの依存が見つかりました。",
+      "after": "Rustのrsaまたはjsonwebtokenへの依存が見つかりました。"
+    },
+    {
+      "id": "action:rule-go-tls-rsa-import-ja",
+      "field": "description",
+      "before": "GoのRSA関連API・パッケージの参照が見つかりました。",
+      "after": "Goのcrypto/rsaパッケージのimportが見つかりました。"
+    },
+    {
+      "id": "action:rule-go-tls-rsa-import-ja",
+      "field": "migration_hint",
+      "before": "署名と鍵共有のどちらに使っているか確認し、用途に応じてPQC対応方式への移行を検討してください。",
+      "after": "crypto/rsaの実際の用途を確認し、その用途に合うPQC移行候補とプロトコル・互換性の条件を調べてください。"
+    },
+    {
+      "id": "action:rule-ts-go-rsa-usage-ja",
+      "field": "description",
+      "before": "GoのRSA関連API・パッケージの参照が見つかりました。",
+      "after": "Goの構文中にRSA関連の参照が見つかりました。"
+    },
+    {
+      "id": "action:rule-ts-go-rsa-usage-ja",
+      "field": "migration_hint",
+      "before": "署名と鍵共有のどちらに使っているか確認し、用途に応じてPQC対応方式への移行を検討してください。",
+      "after": "暗号処理の種類と実際の用途を確認し、その用途に合うPQC移行候補と互換性の条件を調べてください。"
+    },
+    {
+      "id": "action:rule-ts-ssh-rsa-string-ja",
+      "field": "migration_hint",
+      "before": "ホスト認証のPQC対応とハイブリッド鍵共有を分けて計画してください。ssh-ed25519も古典暗号の署名方式です。",
+      "after": "RSA署名名がホスト認証と利用者認証のどちらで使われるか確認し、対応する署名方式の移行をSSHの鍵共有とは分けて検討してください。"
+    }
+  ],
+  "generated_rule_digest": "Will be refreshed with complete admitted catalog; current publication remains rejected."
+}

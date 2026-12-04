@@ -1,0 +1,405 @@
+[
+  {
+    "id": "det:python-import-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/import_from_statement",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.module:cryptography.hazmat.primitives.asymmetric",
+      "target_ref": null,
+      "values": {
+        "canonical_prefix": ""
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-import-2",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/import_from_statement",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.module:cryptography.hazmat.primitives.asymmetric.mlkem",
+      "target_ref": null,
+      "values": {
+        "canonical_prefix": "mlkem"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-import-3",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/import_from_statement",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.module:cryptography.hazmat.primitives.asymmetric.mldsa",
+      "target_ref": null,
+      "values": {
+        "canonical_prefix": "mldsa"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-import-4",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/import_from_statement",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.namespace:mlkem",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-import-5",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/import_from_statement",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.namespace:mldsa",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-generation-mlkem-768",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/call generation; rules/default/pqc.yml::PQC_PYTHON_API",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "mlkem.MLKEM768PrivateKey.generate; generate; versionadded",
+        "scope": "Public API/class name and target only. Detection does not prove backend availability or successful generation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.generation:mlkem.MLKEM768PrivateKey.generate",
+      "target_ref": "alg:ml-kem-768",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-generation-mlkem-1024",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/call generation; rules/default/pqc.yml::PQC_PYTHON_API",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      },
+      {
+        "source_ref": "src:pyca48-mlkem-docs",
+        "locator": "mlkem.MLKEM1024PrivateKey.generate; generate; versionadded",
+        "scope": "Public API/class name and target only. Detection does not prove backend availability or successful generation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.generation:mlkem.MLKEM1024PrivateKey.generate",
+      "target_ref": "alg:ml-kem-1024",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-generation-mldsa-44",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/call generation; rules/default/pqc.yml::PQC_PYTHON_API",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "mldsa.MLDSA44PrivateKey.generate; generate; versionadded",
+        "scope": "Public API/class name and target only. Detection does not prove backend availability or successful generation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.generation:mldsa.MLDSA44PrivateKey.generate",
+      "target_ref": "alg:ml-dsa-44",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-generation-mldsa-65",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/call generation; rules/default/pqc.yml::PQC_PYTHON_API",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "mldsa.MLDSA65PrivateKey.generate; generate; versionadded",
+        "scope": "Public API/class name and target only. Detection does not prove backend availability or successful generation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.generation:mldsa.MLDSA65PrivateKey.generate",
+      "target_ref": "alg:ml-dsa-65",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-generation-mldsa-87",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-source",
+        "locator": "inspect/call generation; rules/default/pqc.yml::PQC_PYTHON_API",
+        "scope": "Mechanical extraction of the baseline module and import canonicalization table. Official cryptography API/version cross-check pending; no deployed capability."
+      },
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "mldsa.MLDSA87PrivateKey.generate; generate; versionadded",
+        "scope": "Public API/class name and target only. Detection does not prove backend availability or successful generation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.generation:mldsa.MLDSA87PrivateKey.generate",
+      "target_ref": "alg:ml-dsa-87",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-alias-module-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-alias",
+        "locator": "tree_sitter_detector/source_api.rs::supported_module",
+        "scope": "Baseline canonical import eligibility only; pending primary source review."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.alias_module:cryptography",
+      "target_ref": null,
+      "values": {
+        "descendants": "false"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-alias-module-2",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-alias",
+        "locator": "tree_sitter_detector/source_api.rs::supported_module",
+        "scope": "Baseline canonical import eligibility only; pending primary source review."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.alias_module:Crypto",
+      "target_ref": null,
+      "values": {
+        "descendants": "false"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-alias-module-3",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-alias",
+        "locator": "tree_sitter_detector/source_api.rs::supported_module",
+        "scope": "Baseline canonical import eligibility only; pending primary source review."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.alias_module:Crypto.PublicKey",
+      "target_ref": null,
+      "values": {
+        "descendants": "true"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:python-alias-module-4",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-python-alias",
+        "locator": "tree_sitter_detector/source_api.rs::supported_module",
+        "scope": "Baseline canonical import eligibility only; pending primary source review."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_type",
+      "adapter": "lookup.v1",
+      "language": "python",
+      "key": "source.python.alias_module:cryptography.hazmat.primitives.asymmetric",
+      "target_ref": null,
+      "values": {
+        "descendants": "true"
+      },
+      "rule": null
+    }
+  }
+]

@@ -1,0 +1,37 @@
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+warning: function `failed_tls` is never used
+  --> crates/pqc_scan_core/tests/support/migration/mod.rs:53:8
+   |
+53 | pub fn failed_tls() -> Value {
+   |        ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ssh_lists` is never used
+  --> crates/pqc_scan_core/tests/support/migration/mod.rs:63:8
+   |
+63 | pub fn ssh_lists() -> Value {
+   |        ^^^^^^^^^
+
+warning: function `offers` is never used
+  --> crates/pqc_scan_core/tests/support/migration/mod.rs:69:8
+   |
+69 | pub fn offers() -> Value {
+   |        ^^^^^^
+
+warning: function `kex` is never used
+  --> crates/pqc_scan_core/tests/support/migration/mod.rs:77:8
+   |
+77 | pub fn kex() -> Value {
+   |        ^^^
+
+warning: `pqc_scan_core` (test "knowledge_saved") generated 4 warnings
+    Finished `test` profile [unoptimized] target(s) in 0.64s
+     Running tests/knowledge_saved.rs (target/kb-default/debug/deps/knowledge_saved-ef2724514428cc0f)
+
+running 2 tests
+test missing_protocol_knowledge_stays_unknown_and_added_names_preserve_assurance ... ok
+test historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+

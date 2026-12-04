@@ -111,13 +111,6 @@ before the affected work.
   do not create separate tasks, PRs or reviewers. Keep prerequisite feasibility
   studies separate when their results determine whether/how implementation proceeds.
 
-## Optional Pstack Skills
-
-Use installed pstack skills only when the user explicitly requests them.
-Do not automatically invoke `poteto-mode` or another pstack workflow.
-The normal entry point is this file, the selected task and the applicable
-project prompts. Optional tools do not waive project constraints or reviewer budgets.
-
 ## Review Model Selection
 
 Within the authorized review scope and reviewer budget, use these models:
@@ -206,3 +199,5 @@ Human review is separate from independent reviews and grants no extra agent slot
   and artifact links for changes/measurements; summarize routine successful checks.
 - Claim completion only against original criteria. Lead partial results with the
   unfinished status and reason; never describe unfinished work as complete.
+
+@RTK.md

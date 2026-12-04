@@ -10,7 +10,8 @@ import unittest
 import report
 
 ROOT = Path(__file__).resolve().parents[2]
-CURRENT = 'tests/quality/applicability-v05-user-docs-20261128/assessment.json'
+CURRENT = 'tests/quality/applicability-v06-release-20261204/assessment.json'
+PREVIOUS_V05 = 'tests/quality/applicability-v05-user-docs-20261128/assessment.json'
 PREVIOUS_README = 'tests/quality/applicability-v040-readme-20261123/assessment.json'
 PREVIOUS_ILLUSTRATED = 'tests/quality/applicability-v040-guide-20261123/assessment.json'
 PREVIOUS_V040 = 'tests/quality/applicability-v040-release-20261123/assessment.json'
@@ -19,7 +20,37 @@ PREVIOUS_PUBLICATION = 'tests/quality/applicability-v030-docs-20261117/assessmen
 PREVIOUS_GUIDES = 'tests/quality/applicability-054-f054-20261117/assessment.json'
 PREVIOUS = 'tests/quality/applicability-document-relocation-20261114/assessment.json'
 HISTORICAL = 'tests/quality/applicability-044-develop-integration/assessment.json'
-CANDIDATES = {'x154', 'x156', 'v2-audit4', 'v2-audit5', 'v2-audit6', 'v2-audit7'}
+CANDIDATES = {
+    'public-p12-CERT_ECDSA_SIGNATURE',
+    'public-p12-CERT_P12_CONTAINER',
+    'public-p12-CERT_RSA_3072',
+    'public-p12-CERT_RSA_SIGNATURE',
+    'public-pfx-CERT_ECDSA_SIGNATURE',
+    'public-pfx-CERT_P12_CONTAINER',
+    'public-pfx-CERT_RSA_3072',
+    'public-pfx-CERT_RSA_SIGNATURE',
+    'v2-a1',
+    'v2-a2',
+    'v2-audit4',
+    'v2-audit5',
+    'v2-audit6',
+    'v2-audit7',
+    'x113',
+    'x114',
+    'x115',
+    'x116',
+    'x117',
+    'x118',
+    'x119',
+    'x120',
+    'x121',
+    'x127',
+    'x128',
+    'x153',
+    'x154',
+    'x155',
+    'x156',
+}
 
 
 def ci_assessment():
@@ -39,7 +70,7 @@ def scoped(repo, selected):
 
 
 class CIApplicabilityTests(unittest.TestCase):
-    def test_workflow_uses_current_complete_review_without_changing_scope(self):
+    def test_workflow_uses_current_complete_review_for_v06_retirement(self):
         selected = ci_assessment()
         self.assertEqual(selected, CURRENT)
         result = scoped(ROOT, selected)
@@ -50,8 +81,12 @@ class CIApplicabilityTests(unittest.TestCase):
         old = json.loads((ROOT/HISTORICAL).read_text())
         for key in ['corpusSha256', 'truthSha256', 'scope']:
             self.assertEqual(current[key], old[key])
-        self.assertEqual({u['id']: u['status'] for u in current['dispositions']},
-                         {u['id']: u['status'] for u in old['dispositions']})
+        current_decisions = {u['id']: u['status'] for u in current['dispositions']}
+        old_decisions = {u['id']: u['status'] for u in old['dispositions']}
+        self.assertTrue(old_decisions.items() <= current_decisions.items())
+        self.assertEqual(len(current_decisions), 29)
+        with self.assertRaisesRegex(ValueError, 'binding changed'):
+            scoped(ROOT, PREVIOUS_V05)
 
     def test_previous_readme_review_is_not_relabelled_current_after_language_expansion(self):
         with self.assertRaisesRegex(ValueError, 'binding changed'):
@@ -103,7 +138,16 @@ class CIApplicabilityTests(unittest.TestCase):
     def test_actual_ci_input_rejects_source_and_review_corruption(self):
         selected = ci_assessment()
         original = json.loads((ROOT/selected).read_text())
-        mutations = ['contract', 'paired_contract', 'technical_contract', 'parser', 'protocol', 'corpus', 'truth', 'review_bytes',
+        contract_probes = {
+            'contract': 'docs/user/COVERAGE.md',
+            'paired_contract': 'docs/user/COVERAGE.ja.md',
+            'technical_contract': 'docs/architecture/STATIC-ANALYSIS.md',
+            'selection_policy': 'crates/pqc_scan_core/src/file_selection.rs',
+            'walker': 'crates/pqc_scan_core/src/walker.rs',
+            'detector_set': 'crates/pqc_scan_detectors/src/lib.rs',
+            'certificate_parser': 'crates/pqc_scan_detectors/src/certificate_detector.rs',
+        }
+        mutations = [*contract_probes, 'protocol', 'corpus', 'truth', 'review_bytes',
                      'missing_review', 'same_identity', 'unresolved', 'decision', 'review_binding']
         for mutation in mutations:
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temp:
@@ -120,11 +164,8 @@ class CIApplicabilityTests(unittest.TestCase):
                 review_name = list(manifest['reviewSources'])[1]
                 review_path = folder/review_name
                 review = json.loads(review_path.read_text())
-                if mutation in ['contract', 'paired_contract', 'technical_contract', 'parser']:
-                    name = {'contract': 'docs/user/COVERAGE.md',
-                            'paired_contract': 'docs/user/COVERAGE.ja.md',
-                            'technical_contract': 'docs/architecture/STATIC-ANALYSIS.md',
-                            'parser': 'crates/pqc_scan_detectors/src/certificate_detector/pkcs12.rs'}[mutation]
+                if mutation in contract_probes:
+                    name = contract_probes[mutation]
                     with (repo/name).open('a') as stream: stream.write('\nchanged\n')
                 if mutation == 'protocol': (folder/'PROTOCOL.md').write_text('changed')
                 if mutation in ['corpus', 'truth']:

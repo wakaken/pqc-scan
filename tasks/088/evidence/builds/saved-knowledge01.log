@@ -1,0 +1,17 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Checking pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+warning: field `consulted` is never read
+  --> crates/pqc_scan_core/src/migration/knowledge.rs:11:9
+   |
+ 8 | pub(super) struct KnowledgeUse {
+   |                   ------------ field in this struct
+...
+11 |     pub consulted: BTreeSet<String>,
+   |         ^^^^^^^^^
+   |
+   = note: `KnowledgeUse` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `pqc_scan_core` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 2.47s

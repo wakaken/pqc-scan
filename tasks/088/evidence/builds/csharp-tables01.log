@@ -1,0 +1,77 @@
+    Checking pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Checking pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+error[E0107]: struct takes 2 lifetime arguments but 1 lifetime argument was supplied
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/values.rs:333:50
+    |
+333 |     fn binding(&self, node: Node<'a>) -> Option<&Binding<'a>> {
+    |                                                  ^^^^^^^ -- supplied 1 lifetime argument
+    |                                                  |
+    |                                                  expected 2 lifetime arguments
+    |
+note: struct defined here, with 2 lifetime parameters: `'a`, `'k`
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/values.rs:9:8
+    |
+  9 | struct Binding<'a, 'k> {
+    |        ^^^^^^^ --  --
+help: add missing lifetime argument
+    |
+333 |     fn binding(&self, node: Node<'a>) -> Option<&Binding<'a, 'a>> {
+    |                                                            ++++
+
+error[E0308]: mismatched types
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/names.rs:388:57
+    |
+388 | ...                   || super::parameter_family(&format!("{}._", aliases[0].target))
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Context<'_, '_>`, found `String`
+    |
+    = note: this error originates in the macro `format` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0061]: this function takes 2 arguments but 1 argument was supplied
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/names.rs:388:32
+    |
+388 | ...                   || super::parameter_family(&format!("{}._", aliases[0].target))
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^------------------------------------- argument #2 of type `&str` is missing
+    |
+note: function defined here
+   --> crates/pqc_scan_detectors/src/source_facts/csharp.rs:265:4
+    |
+265 | fn parameter_family<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<&'k str> {
+    |    ^^^^^^^^^^^^^^^^                               ----------
+help: provide the argument
+    |
+388 |                             || super::parameter_family(&format!("{}._", aliases[0].target), /* &str */)
+    |                                                                                           ++++++++++++
+
+error[E0061]: this function takes 3 arguments but 2 arguments were supplied
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/values.rs:159:33
+    |
+159 |                         known = super::operation(key.kind, &method);
+    |                                 ^^^^^^^^^^^^^^^^ -------- argument #1 of type `&context::Context<'_, '_>` is missing
+    |
+note: function defined here
+   --> crates/pqc_scan_detectors/src/source_facts/csharp.rs:320:4
+    |
+320 | fn operation(ctx: &Context<'_, '_>, kind: Kind<'_>, method: &str) -> bool {
+    |    ^^^^^^^^^ ---------------------
+help: provide the argument
+    |
+159 |                         known = super::operation(/* &context::Context<'_, '_> */, key.kind, &method);
+    |                                                  ++++++++++++++++++++++++++++++++
+
+error[E0282]: type annotations needed
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/values.rs:399:33
+    |
+399 |                     return Some(key.clone());
+    |                                 ^^^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> crates/pqc_scan_detectors/src/source_facts/csharp/values.rs:404:28
+    |
+404 |                         if hint.family() != value.kind.family() {
+    |                            ^^^^ cannot infer type
+
+Some errors have detailed explanations: E0061, E0107, E0282, E0308.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `pqc_scan_detectors` (lib) due to 6 previous errors

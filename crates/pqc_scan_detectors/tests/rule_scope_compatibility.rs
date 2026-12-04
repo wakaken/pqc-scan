@@ -1,17 +1,18 @@
 use pqc_scan_core::{Detector, ScannableFile};
 use pqc_scan_detectors::{
     certificate_detector::CertificateDetector, dependency_detector::DependencyDetector,
-    key_detector::KeyDetector, regex_detector::RegexDetector,
-    tree_sitter_detector::TreeSitterDetector,
+    regex_detector::RegexDetector, tree_sitter_detector::TreeSitterDetector,
 };
 use pqc_scan_rules::RuleSet;
 use std::{fs, path::PathBuf};
 struct Pack(PathBuf);
+static NEXT_PACK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 impl Pack {
     fn new(kind: &str, scope: &str, pattern: &str) -> Self {
         let root = std::env::temp_dir().join(format!(
-            "pqc028-scope-{}-{kind}-{:x}",
+            "pqc028-scope-{}-{kind}-{}-{:x}",
             std::process::id(),
+            NEXT_PACK.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             scope
                 .bytes()
                 .fold(0u64, |n, b| n.wrapping_mul(31).wrapping_add(b as u64))
@@ -98,15 +99,8 @@ fn certificate_unknown_scopes_keep_path_fallback_but_typed_scopes_do_not() {
     }
 }
 #[test]
-fn key_and_dependency_custom_scopes_remain_nonfiltering() {
+fn dependency_custom_scopes_remain_nonfiltering() {
     for scope in ["CUSTOM", "", "keymaterial", "dependency"] {
-        let p = Pack::new("key", scope, "BEGIN PRIVATE KEY");
-        assert!(hit(
-            &KeyDetector::default(),
-            &p,
-            "marker.txt",
-            "-----BEGIN PRIVATE KEY-----"
-        ));
         let p = Pack::new("dependency", scope, "openssl");
         assert!(hit(
             &DependencyDetector,
@@ -114,5 +108,19 @@ fn key_and_dependency_custom_scopes_remain_nonfiltering() {
             "package.json",
             r#"{"dependencies":{"openssl":"^1.2.3"}}"#
         ));
+    }
+}
+
+#[test]
+fn legacy_key_rule_kind_loads_but_has_no_default_detector() {
+    let pack = Pack::new("key", "keymaterial", "TEST_SECRET_CANARY");
+    let rules = pack.rules();
+    let file = ScannableFile::from_bytes("marker.txt".into(), b"TEST_SECRET_CANARY".to_vec());
+    for detector in pqc_scan_detectors::default_detectors() {
+        assert!(detector
+            .detect_observed(&file, &rules)
+            .unwrap()
+            .detections()
+            .is_empty());
     }
 }

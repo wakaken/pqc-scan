@@ -4,18 +4,30 @@ use pqc_scan_core::ScannableFile;
 use std::ops::Range;
 use tree_sitter::{Node, Parser};
 
+#[cfg(test)]
 pub(super) fn ranges(file: &ScannableFile, max_nodes: usize) -> Vec<Range<usize>> {
+    ranges_with_knowledge(
+        file,
+        max_nodes,
+        pqc_scan_knowledge::bundled(),
+        &mut Default::default(),
+    )
+}
+
+pub(super) fn ranges_with_knowledge(
+    file: &ScannableFile,
+    max_nodes: usize,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+) -> Vec<Range<usize>> {
     let Some(text) = file.text.as_deref() else {
         return vec![];
     };
-    if ![
-        "RS256", "RS384", "RS512", "RSA", "ES256", "ES384", "ES512", "EdDSA", "AES", "TLS",
-    ]
-    .iter()
-    .any(|s| text.contains(s))
-    {
+    let prefilters = knowledge.display_reference_prefilters(text);
+    if prefilters.is_empty() {
         return vec![];
     }
+    consulted.extend(prefilters.iter().map(|r| r.id.clone()));
     let mut owned = None;
     let (language, language_name) = if file.ext().is_some_and(|e| e.eq_ignore_ascii_case("vue")) {
         // One inline script only; retain original byte positions. External and

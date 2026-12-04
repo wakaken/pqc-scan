@@ -106,7 +106,7 @@ fn actual_headless_cli_list_sparse_template_and_assess_roundtrip() {
         .unwrap();
     ok(&run);
     let actual: Value = serde_json::from_slice(
-        &std::fs::read(report.join("migration.assessment.v1.json")).unwrap(),
+        &std::fs::read(report.join("migration.assessment.v2.json")).unwrap(),
     )
     .unwrap();
     assert_eq!(actual, serde_json::to_value(expected).unwrap());

@@ -1,0 +1,621 @@
+{
+  "schema_version": 1,
+  "identity_scheme": "pqc-scan-length-prefixed-sha256-v1",
+  "scanner_version": "0.6.0",
+  "catalog_version": "native-exact-identifiers-1",
+  "profile": "static-native-v1",
+  "rules_digest": "rules-v1-3653886f1694339c08d7ee0576906893fcd600e9048dda9b32b01b2477736e75",
+  "run": {
+    "id": "scan-v1-911b9c847db8885fc4d7a4a66e23fc287763f2eff7a5e211eb2d14eca51c48d5",
+    "attempt_id": "static-1",
+    "generated_at": "2026-12-04T03:09:19.421668+00:00"
+  },
+  "repository_scope": "synthetic/retirement",
+  "scope": {
+    "default_excludes": [
+      ".git",
+      "node_modules",
+      "target",
+      "dist",
+      "docs",
+      "known secret-key files and keystores (always excluded before reading)"
+    ],
+    "git_exclude": true,
+    "git_global": true,
+    "git_ignore": true,
+    "markdown_excluded": true,
+    "max_file_size_bytes": 2097152
+  },
+  "coverage": {
+    "analysis_failed_files": 0,
+    "analyzed_files": 5,
+    "enumeration_failed_entries": 0,
+    "excluded_enumerated_files": 8,
+    "not_applicable_files": 0,
+    "not_enumerated_population": true,
+    "partial_files": 0,
+    "read_failed_files": 0,
+    "read_ok_files": 5,
+    "selected_files": 5,
+    "status": "complete_within_scope",
+    "unknown_files": 0,
+    "unsupported_files": 0
+  },
+  "diagnostics": [
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "id_ed25519_sk",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "id_rsa",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "privkey.pem",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "server.key",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "store.PFX",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "store.bks",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "store.jks",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    },
+    {
+      "code": "excluded_path",
+      "disposition": "excluded_by_policy",
+      "file": "store.p12",
+      "message": "Path is excluded by the default scan policy.",
+      "stage": "enumeration"
+    }
+  ],
+  "native_completeness": "not_exhaustive",
+  "assets": [
+    {
+      "id": "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8",
+      "kind": "algorithm",
+      "identity_basis": "normalized_identifier_and_reported_parameters",
+      "attributes": {
+        "identifier": "1.2.840.113549.1.1.1",
+        "namespace": "oid",
+        "parameters": {
+          "parameters_kind": "null"
+        },
+        "purpose": "public_key"
+      },
+      "relations": [],
+      "uncertainty": []
+    },
+    {
+      "id": "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5",
+      "kind": "algorithm",
+      "identity_basis": "identifier_only_parameters_not_fully_interpreted",
+      "attributes": {
+        "identifier": "1.2.840.113549.1.1.11",
+        "namespace": "oid",
+        "parameters": {
+          "parameter_interpretation": "not_available"
+        },
+        "purpose": "certificate_signature"
+      },
+      "relations": [],
+      "uncertainty": [
+        "algorithm_parameters_not_fully_interpreted"
+      ]
+    },
+    {
+      "id": "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e",
+      "kind": "algorithm",
+      "identity_basis": "normalized_identifier_and_reported_parameters",
+      "attributes": {
+        "identifier": "RS256",
+        "namespace": "named",
+        "parameters": {},
+        "purpose": "reference"
+      },
+      "relations": [],
+      "uncertainty": []
+    },
+    {
+      "id": "asset-v1-7bbf1f29e19625b0e55aab993b0f879f9b6e4412b02839f7727cae2aadf29cd3",
+      "kind": "algorithm",
+      "identity_basis": "identifier_only_parameters_not_fully_interpreted",
+      "attributes": {
+        "identifier": "RSA",
+        "namespace": "named",
+        "parameters": {},
+        "purpose": "reference"
+      },
+      "relations": [],
+      "uncertainty": [
+        "algorithm_parameters_not_fully_interpreted"
+      ]
+    },
+    {
+      "id": "asset-v1-8f840a694ce3a2aabc09a6c926ba150227da1967ad9ea770b8d1da6e8d9e7fa1",
+      "kind": "certificate",
+      "identity_basis": "public_certificate_der_sha256",
+      "attributes": {
+        "certificate_sha256": "ca58745a1bda90cc3368a37ae4a97d9022c57f8b82da22ca41b4416e08586772",
+        "not_after_unix": 2109570951,
+        "not_before_unix": 1794210951
+      },
+      "relations": [
+        {
+          "relationship": "subject_key",
+          "target": "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0"
+        },
+        {
+          "relationship": "signature_algorithm",
+          "target": "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5"
+        }
+      ],
+      "uncertainty": [
+        "trust_and_signature_not_verified"
+      ]
+    },
+    {
+      "id": "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0",
+      "kind": "public_key",
+      "identity_basis": "public_spki_sha256",
+      "attributes": {
+        "key_bits": 2048,
+        "named_curve_oid": null,
+        "spki_sha256": "ab7b1c49ba16e2a4576844df0178691afd86d12d36c011e72371e5ac39608ff2"
+      },
+      "relations": [
+        {
+          "relationship": "algorithm",
+          "target": "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8"
+        }
+      ],
+      "uncertainty": [
+        "public_key_not_cryptographically_validated"
+      ]
+    },
+    {
+      "id": "asset-v1-2ba7a4faa481ace59786bd0dfdadb51b2cca75c2fb70bacee8b68c5cae66a0ad",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-1a8b10201b81f08f2dab13b31b87f94db070b7c30a279670c961e10009975e53",
+        "local_ordinal": 0,
+        "method": "lexical_match",
+        "path": "mixed.txt"
+      },
+      "relations": [
+        {
+          "relationship": "references",
+          "target": "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e"
+        }
+      ],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-f39ef111ca6f99ac9782de150d5ce94283f19606058d9bfac352f72f6ee5644d",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-5b2213a77c70f519d36d483b5d261311849f2f7fbf73a1652a8d0f3a2dc9c148",
+        "local_ordinal": 0,
+        "method": "certificate_parse",
+        "path": "public.der"
+      },
+      "relations": [
+        {
+          "relationship": "references",
+          "target": "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5"
+        },
+        {
+          "relationship": "references",
+          "target": "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8"
+        },
+        {
+          "relationship": "references",
+          "target": "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0"
+        },
+        {
+          "relationship": "references",
+          "target": "asset-v1-8f840a694ce3a2aabc09a6c926ba150227da1967ad9ea770b8d1da6e8d9e7fa1"
+        }
+      ],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-a618015884f9f0a565c84138597bb06f479b248184d44b26df3aa9fb8c4d9eb2",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-9e17b0e49699d8d1229e197fbb7b29046ad7b94f9904c9599bf6857c8688a289",
+        "local_ordinal": 0,
+        "method": "lexical_match",
+        "path": "sshd_config"
+      },
+      "relations": [],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-a09c4aa4c8de1a99cfa5e9945b9d7c393d1742372db177091b9b6f1c597719d4",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-c897d5016d35c342b0f92afd51c38a1cbe879b4da251db61f6280e11b11c9a03",
+        "local_ordinal": 0,
+        "method": "lexical_match",
+        "path": "id_rsa.pub"
+      },
+      "relations": [],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-67a8ff79c45cf991c06e2b3ef4fb50b13f2f8a96e3f6303713a87231d99c0081",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-d2ca66fb2b14cf3bc763255b75deec92e56cea886b5a73d76543bb3ac2002be5",
+        "local_ordinal": 0,
+        "method": "lexical_match",
+        "path": "mixed.txt"
+      },
+      "relations": [
+        {
+          "relationship": "references",
+          "target": "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e"
+        }
+      ],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-b01f775548d695169c7de18f816a8d475c74863f0d1b638f1561da027eaccbbc",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-f1461f767c5df981b9d5c61bc07d994f439552258f5f392ec9bfd74f188f627d",
+        "local_ordinal": 0,
+        "method": "ast_pattern",
+        "path": "api.py"
+      },
+      "relations": [
+        {
+          "relationship": "references",
+          "target": "asset-v1-7bbf1f29e19625b0e55aab993b0f879f9b6e4412b02839f7727cae2aadf29cd3"
+        }
+      ],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    },
+    {
+      "id": "asset-v1-fbdd489c4e4900c07ff6e6a00bebd370f7cfc35cfbd4bcfcc53843f76cd7c722",
+      "kind": "usage",
+      "identity_basis": "scoped_weak_source_anchor",
+      "attributes": {
+        "ambiguous": false,
+        "anchor": "anchor-v1-f9af8ca4d5db5fe9c025111ac1bc82b9aed437157dcd0242ee7c8f66b1922b57",
+        "local_ordinal": 0,
+        "method": "lexical_match",
+        "path": "id_rsa.pub"
+      },
+      "relations": [],
+      "uncertainty": [
+        "static_reference_not_active_use"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "observation-v1-025d62e6f8537c499ec7b3c73215b1f1db037faf65d35b93a0cea37c40cccd98",
+      "occurrence_key": "occurrence-v1-46faacb1e317cf8e84917967c6f5c869c0409eb35174ecf99fd0841f0c8773c6",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-7bbf1f29e19625b0e55aab993b0f879f9b6e4412b02839f7727cae2aadf29cd3",
+        "asset-v1-b01f775548d695169c7de18f816a8d475c74863f0d1b638f1561da027eaccbbc"
+      ],
+      "target": {
+        "path": "api.py",
+        "line": 2,
+        "column": 7,
+        "column_kind": "legacy_mixed",
+        "byte_start": 64,
+        "byte_end": 88,
+        "object_index": null
+      },
+      "method": "ast_pattern",
+      "producer": "tree_sitter_detector",
+      "assurance": "syntactic",
+      "usage": "referenced",
+      "rule_id": "TS_PY_RSA_USAGE",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-b7292880f1baf39231d58b70707b577e9bff52e8871b3f68f4645bd3aa1fd03d",
+      "occurrence_key": "occurrence-v1-9a86e60e6a638d56c3e7d92d163acb808cc234921e94dac7b16aadacc65ae19a",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-fbdd489c4e4900c07ff6e6a00bebd370f7cfc35cfbd4bcfcc53843f76cd7c722"
+      ],
+      "target": {
+        "path": "id_rsa.pub",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": 0,
+        "byte_end": 8,
+        "object_index": null
+      },
+      "method": "lexical_match",
+      "producer": "regex_detector",
+      "assurance": "lexical",
+      "usage": "referenced",
+      "rule_id": "SSH_AUTHORIZED_KEYS_RSA",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-f5e4700c4b0548450242ebc3f32e549b3e39e3142af81efc5d9142ac3ad2f90f",
+      "occurrence_key": "occurrence-v1-47ad3845f9f44e405869d9170b26f0eb0972fd042791c50409d9ad35bf666095",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-a09c4aa4c8de1a99cfa5e9945b9d7c393d1742372db177091b9b6f1c597719d4"
+      ],
+      "target": {
+        "path": "id_rsa.pub",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": 0,
+        "byte_end": 7,
+        "object_index": null
+      },
+      "method": "lexical_match",
+      "producer": "regex_detector",
+      "assurance": "lexical",
+      "usage": "referenced",
+      "rule_id": "SSH_RSA_ALGO",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-f2d5eab59db196a4403d54724851f614c26f22738e7d58ca61aa06c71e996d7c",
+      "occurrence_key": "occurrence-v1-c068e91ffc32fa8bcc56875564ffa42735e7894f4b4a2fb97077b92c541313f0",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e",
+        "asset-v1-67a8ff79c45cf991c06e2b3ef4fb50b13f2f8a96e3f6303713a87231d99c0081"
+      ],
+      "target": {
+        "path": "mixed.txt",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": 0,
+        "byte_end": 5,
+        "object_index": null
+      },
+      "method": "lexical_match",
+      "producer": "regex_detector",
+      "assurance": "lexical",
+      "usage": "referenced",
+      "rule_id": "API_JOSE_RSA_ALG",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-7a2c3d223e911f22c5d20e1bf348cfd31e19261d97caf3e6f6c39dafc710e5ab",
+      "occurrence_key": "occurrence-v1-32ca778d5f48be0c5355a6de17fa487959858ec6d0b917e7ee6cff622e0f3ddf",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-f9b0807c83fcd58d4c493d946e52184ab54da923f01d82b0a4d4e7fd59f8658e",
+        "asset-v1-2ba7a4faa481ace59786bd0dfdadb51b2cca75c2fb70bacee8b68c5cae66a0ad"
+      ],
+      "target": {
+        "path": "mixed.txt",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": 0,
+        "byte_end": 5,
+        "object_index": null
+      },
+      "method": "lexical_match",
+      "producer": "regex_detector",
+      "assurance": "lexical",
+      "usage": "referenced",
+      "rule_id": "JWT_RS256",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-b9fbadf72abbe4af1e23d11fa52f147360eef74af155d6858047f665bfddaaa9",
+      "occurrence_key": "occurrence-v1-551620bd6d6b73f2552bd06a9625aa0e338c250113a5ee679ca7fab0e24c8925",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-21bb03bffb268e7b5726fdb5ff7bfc95036a64a99256d51d55fc7af879da6cb5",
+        "asset-v1-dae48197d26ca7335bd9cfb1cb9f7777aaeedd585645f6cf68af6b5450eff8d8",
+        "asset-v1-70040dd83548ebe9db3bc9797c050f9e331241f6289c246b0d2a0e3c0c3e80a0",
+        "asset-v1-8f840a694ce3a2aabc09a6c926ba150227da1967ad9ea770b8d1da6e8d9e7fa1",
+        "asset-v1-f39ef111ca6f99ac9782de150d5ce94283f19606058d9bfac352f72f6ee5644d"
+      ],
+      "target": {
+        "path": "public.der",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": null,
+        "byte_end": null,
+        "object_index": 1
+      },
+      "method": "certificate_parse",
+      "producer": "certificate_detector",
+      "assurance": "parsed",
+      "usage": "unknown",
+      "rule_id": null,
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "complete"
+      },
+      "uncertainty": []
+    },
+    {
+      "id": "observation-v1-7b11b13afb035d5e77c0a1776b943834676262063fd9e64620c95b7bd31cc7e3",
+      "occurrence_key": "occurrence-v1-7cb76a9482aa267af6e77fd5bb01ebfa3eed48e5ede56076cb67772e48bd0147",
+      "identity_confidence": "weak_structural_anchor",
+      "asset_ids": [
+        "asset-v1-a618015884f9f0a565c84138597bb06f479b248184d44b26df3aa9fb8c4d9eb2"
+      ],
+      "target": {
+        "path": "sshd_config",
+        "line": 1,
+        "column": 1,
+        "column_kind": "unicode_code_points",
+        "byte_start": 0,
+        "byte_end": 33,
+        "object_index": null
+      },
+      "method": "lexical_match",
+      "producer": "regex_detector",
+      "assurance": "lexical",
+      "usage": "referenced",
+      "rule_id": "SSH_CONFIG_HOSTKEY_RSA",
+      "evidence": {
+        "marker_kind": null,
+        "capture_status": "legacy_reported"
+      },
+      "uncertainty": []
+    }
+  ],
+  "legacy_associations": [
+    {
+      "legacy_index": 0,
+      "legacy_id": "finding-v1-46cff5e9777654acee015e480ea9929a4ccbe12914da20520772a91350a4f3ad",
+      "observation_ids": [
+        "observation-v1-7a2c3d223e911f22c5d20e1bf348cfd31e19261d97caf3e6f6c39dafc710e5ab"
+      ]
+    },
+    {
+      "legacy_index": 1,
+      "legacy_id": "finding-v1-83a2afb1d046ff9c13d425258564c8eeedcfdcf0a5436521976e897d07318162",
+      "observation_ids": [
+        "observation-v1-b9fbadf72abbe4af1e23d11fa52f147360eef74af155d6858047f665bfddaaa9"
+      ]
+    },
+    {
+      "legacy_index": 2,
+      "legacy_id": "finding-v1-d00f8c127db5cc1b2519b8de05d5e66b90db83d4cacdc5ebceefe57fd78e908d",
+      "observation_ids": [
+        "observation-v1-b9fbadf72abbe4af1e23d11fa52f147360eef74af155d6858047f665bfddaaa9"
+      ]
+    },
+    {
+      "legacy_index": 3,
+      "legacy_id": "finding-v1-dcb583f5590a9907a90b2954a7e27b29521642df4e89388ce53ef62d2dd6b4a7",
+      "observation_ids": [
+        "observation-v1-f5e4700c4b0548450242ebc3f32e549b3e39e3142af81efc5d9142ac3ad2f90f"
+      ]
+    },
+    {
+      "legacy_index": 4,
+      "legacy_id": "finding-v1-2c11a56fe344ff2bbedf4128a2f1085b6672b954a8730482ebca6696653f5148",
+      "observation_ids": [
+        "observation-v1-f2d5eab59db196a4403d54724851f614c26f22738e7d58ca61aa06c71e996d7c"
+      ]
+    },
+    {
+      "legacy_index": 5,
+      "legacy_id": "finding-v1-3d88a8e0ca48cba51affddb5f32a06782407b76f2d8abb8350152898062f9f48",
+      "observation_ids": [
+        "observation-v1-025d62e6f8537c499ec7b3c73215b1f1db037faf65d35b93a0cea37c40cccd98"
+      ]
+    },
+    {
+      "legacy_index": 6,
+      "legacy_id": "finding-v1-5f2ac8bd7bbd72b127132616cee2ca3e0ad4e019f28aa0ad7fd373af533f88c8",
+      "observation_ids": [
+        "observation-v1-b7292880f1baf39231d58b70707b577e9bff52e8871b3f68f4645bd3aa1fd03d"
+      ]
+    },
+    {
+      "legacy_index": 7,
+      "legacy_id": "finding-v1-c2f31da331ab5cd416b418f04d75ece358db21c102275bbb01370e8a60cb67c6",
+      "observation_ids": [
+        "observation-v1-7b11b13afb035d5e77c0a1776b943834676262063fd9e64620c95b7bd31cc7e3"
+      ]
+    }
+  ],
+  "unassociated_observation_ids": [],
+  "legacy_loss_records": [],
+  "assessment_status": "not_evaluated",
+  "assessments": [],
+  "export_loss_notes": [
+    "raw_matches_snippets_and_arbitrary_metadata_omitted",
+    "unknown_raw_identifiers_not_guessed",
+    "legacy_snapshot_not_derived_from_inventory",
+    "legacy_ids_are_not_native_identity",
+    "legacy_dependency_version_provenance_unavailable",
+    "legacy_applicability_coverage_is_not_native_inventory_completeness",
+    "weak_anchors_and_duplicate_ordinals_do_not_prove_cross_scan_identity",
+    "cryptographic_trust_and_policy_not_evaluated"
+  ]
+}

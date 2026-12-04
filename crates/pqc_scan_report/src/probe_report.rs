@@ -16,6 +16,20 @@ pub fn write_probe_reports<T: Serialize>(
     out_dir: &Path,
     language: ReportLanguage,
 ) -> Result<Vec<PathBuf>> {
+    Ok(
+        write_probe_reports_with_receipts(report, out_dir, language)?
+            .into_iter()
+            .map(|r| r.path)
+            .collect(),
+    )
+}
+
+/// Receipts describe the exact redacted bytes handed to the safe publisher.
+pub fn write_probe_reports_with_receipts<T: Serialize>(
+    report: &ProbeReport<T>,
+    out_dir: &Path,
+    language: ReportLanguage,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     report.validate()?;
     let mut value =
         serde_json::to_value(report).map_err(|_| anyhow!("probe report serialization failed"))?;
@@ -53,8 +67,9 @@ pub fn write_probe_reports<T: Serialize>(
         ("report.md", markdown),
     ] {
         let path = out_dir.join(filename);
-        pqc_scan_core::safe_output::write(&path, content)?;
-        outputs.push(path);
+        outputs.push(pqc_scan_core::safe_output::write_with_receipt(
+            &path, content,
+        )?);
     }
     Ok(outputs)
 }

@@ -1,0 +1,62 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Checking pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Checking pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+    Checking pqc_scan_probe_ssh v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_ssh)
+    Checking pqc_scan_probe_tls v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_tls)
+error: this `let...else` may be rewritten with the `?` operator
+   --> crates/pqc_scan_detectors/src/source_facts/javascript.rs:396:5
+    |
+396 | /     let Some(function) = node.child_by_field_name("function") else {
+397 | |         return None;
+398 | |     };
+    | |______^ help: replace it with: `let function = node.child_by_field_name("function")?;`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#question_mark
+    = note: `-D clippy::question-mark` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::question_mark)]`
+
+error: this `let...else` may be rewritten with the `?` operator
+   --> crates/pqc_scan_detectors/src/source_facts/javascript.rs:399:5
+    |
+399 | /     let Some(name) = canonical(ctx, function, depth + 1) else {
+400 | |         return None;
+401 | |     };
+    | |______^ help: replace it with: `let name = canonical(ctx, function, depth + 1)?;`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#question_mark
+
+error: this `let...else` may be rewritten with the `?` operator
+   --> crates/pqc_scan_detectors/src/source_facts/javascript.rs:430:9
+    |
+430 | /         let Some(property) = node.child_by_field_name("property") else {
+431 | |             return None;
+432 | |         };
+    | |__________^ help: replace it with: `let property = node.child_by_field_name("property")?;`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#question_mark
+
+error: this `let...else` may be rewritten with the `?` operator
+   --> crates/pqc_scan_detectors/src/source_facts/javascript.rs:446:5
+    |
+446 | /     let Some(b) = ctx.lookup(node, ctx.source(node)) else {
+447 | |         return None;
+448 | |     };
+    | |______^ help: replace it with: `let b = ctx.lookup(node, ctx.source(node))?;`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#question_mark
+
+error: this `let...else` may be rewritten with the `?` operator
+   --> crates/pqc_scan_detectors/src/source_facts/javascript.rs:452:5
+    |
+452 | /     let Some(value) = b.value.filter(|v| v.start_byte() < node.start_byte()) else {
+453 | |         return None;
+454 | |     };
+    | |______^ help: replace it with: `let value = b.value.filter(|v| v.start_byte() < node.start_byte())?;`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.93.0/index.html#question_mark
+
+error: could not compile `pqc_scan_detectors` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `pqc_scan_detectors` (lib test) due to 5 previous errors

@@ -19,7 +19,7 @@ from run import REPO, distributions, environment, measure, write_json
 
 
 FORMATS = ['report.json','report.sarif','report.html','report.md','cbom.json','dependency-sbom.json',
-           'diagnostics.json','scan.inventory.v1.json','scan.assessment.v1.json','cbom.cdx-1.7.json','dependency-sbom.cdx-1.7.json']
+           'diagnostics.json','scan.inventory.v1.json','scan.assessment.v2.json','cbom.cdx-1.7.json','dependency-sbom.cdx-1.7.json']
 # Explicit collections only. Arrays such as source lines/parameters retain order.
 COLLECTIONS = {'findings','cbom','dependency_sbom','results','rules','components','assets',
                'observations','assessments','asset_policies','legacy_associations','diagnostics'}
@@ -114,6 +114,10 @@ def failure_fixture(root):
     (root/'oversized.py').write_bytes(b'#'+b'x'*(2*1024**2))
 
 
+def scan_command(binary, root, directory, threads):
+    return [str(binary),'scan',str(root),'--format','all','--diagnostics','--cyclonedx-17','--inventory-json','--policy-profile','migration-review-v2','--repository-scope','quality050','--threads',str(threads),'--rules-dir',str(REPO/'rules'),'--out-dir',str(directory)]
+
+
 def study(args):
     binary=Path(args.binary).resolve(strict=True);out=Path(args.out_dir).resolve()
     # Native runs keep the old target-only boundary; the container has its own bounded evidence root.
@@ -135,7 +139,7 @@ def study(args):
             for threads in [1,2]:
                 for n in range(4):
                     name=f'{scale}-t{threads}-{n}';directory=out/name
-                    cmd=[str(binary),'scan',str(root),'--format','all','--diagnostics','--cyclonedx-17','--inventory-json','--policy-profile','migration-review-v1','--repository-scope','quality050','--threads',str(threads),'--rules-dir',str(REPO/'rules'),'--out-dir',str(directory)]
+                    cmd=scan_command(binary,root,directory,threads)
                     sample=measure(cmd,directory,args.timeout)
                     sample.update(name=name,scale=scale,threads=threads,cacheClass='first-measured' if n==0 else 'warm',index=n,clockUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),input={k:info[k] for k in ['files','bytes','sha256']})
                     sample['throughput']=throughput(sample,info)

@@ -1,0 +1,18 @@
+    Checking pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Checking pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+error: let chains are only allowed in Rust 2024 or later
+  --> crates/pqc_scan_core/src/recommendation/knowledge.rs:31:16
+   |
+31 |             if let Some(id) = action_ref
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: let chains are only allowed in Rust 2024 or later
+  --> crates/pqc_scan_core/src/recommendation/knowledge.rs:32:20
+   |
+32 |                 && let Some(message) = kb.verified_at(id, date) {
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `pqc_scan_core` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `pqc_scan_core` (lib test) due to 2 previous errors

@@ -69,25 +69,56 @@
   const pages = new Map();
   let page = 0;
   let visibleRules = [];
-  const matches = row => {
+  const matches = (row, includeFile = true) => {
     const inventory = row.dataset.inventory === 'true';
     return (mode.value === 'all' || (mode.value === 'inventory' ? inventory : !inventory))
       && (!showTests || showTests.checked || row.dataset.test !== 'true')
       && (!severity.value || row.dataset.severity === severity.value)
       && (!risk.value || row.dataset.risk === risk.value)
       && (!ruleFilter.value || JSON.parse(row.dataset.rules || '[]').includes(ruleFilter.value))
-      && (!fileFilter.value || row.dataset.file === fileFilter.value)
+      && (!includeFile || !fileFilter.value || row.dataset.file === fileFilter.value)
       && row.dataset.search.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase());
   };
+  const treeFiles = Array.from(root.querySelectorAll('[data-tree-file]'));
+  const treeDirectories = tree ? Array.from(tree.querySelectorAll('summary[title]')) : [];
+  const treeTotals = new Map(treeFiles.map(button => [button, button.querySelector('.tree-count').textContent]));
+  const directoryTotals = new Map(treeDirectories.map(summary => [summary, summary.querySelector('.tree-count').textContent]));
   function refresh() {
-    for (const button of root.querySelectorAll('[data-tree-file]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.treeFile === fileFilter.value));
+    // Facet counts retain other filters but exclude the selected file itself.
+    const fileCounts = new Map(), directoryCounts = new Map();
+    for (const all of rows.values()) for (const row of all) {
+      if (matches(row, false)) fileCounts.set(row.dataset.file, (fileCounts.get(row.dataset.file) || 0) + 1);
+    }
+    for (const [file, count] of fileCounts) {
+      const parts = file.split('/').filter(Boolean);
+      if (parts.length > 64) continue; // Matches the renderer's flattened deep-path representation.
+      for (let n = 1; n < parts.length; n++) {
+        const path = parts.slice(0, n).join('/');
+        directoryCounts.set(path, (directoryCounts.get(path) || 0) + count);
+      }
+    }
+    for (const button of treeFiles) {
+      const file = button.dataset.treeFile, count = fileCounts.get(file) || 0;
+      button.setAttribute('aria-pressed', String(file === fileFilter.value));
+      const description = choose(`${file}, ${count} matching findings (${treeTotals.get(button)} total)`,
+        `${file}、表示対象${count}件（全${treeTotals.get(button)}件）`);
+      button.setAttribute('aria-label', description);
+      const badge = button.querySelector('.tree-count');
+      badge.textContent = String(count); badge.title = description;
+    }
+    for (const summary of treeDirectories) {
+      const path = summary.getAttribute('title'), count = directoryCounts.get(path) || 0;
+      const description = choose(`${path}, ${count} matching findings (${directoryTotals.get(summary)} total)`,
+        `${path}、表示対象${count}件（全${directoryTotals.get(summary)}件）`);
+      const badge = summary.querySelector('.tree-count');
+      badge.textContent = String(count); badge.title = description;
+      summary.setAttribute('aria-label', description);
     }
     let count = 0;
     visibleRules = [];
     for (const rule of rules) {
       const all = rows.get(rule);
-      const matched = all.filter(matches);
+      const matched = all.filter(row => matches(row));
       count += matched.length;
       if (matched.length) visibleRules.push(rule);
       const last = Math.max(0, Math.ceil(matched.length / 20) - 1);
@@ -107,7 +138,14 @@
     root.querySelector('[data-report-status]').textContent = choose(
       `${visibleRules.length} / ${rules.length} finding groups; ${count} / ${Array.from(rows.values()).reduce((n,r) => n+r.length,0)} findings match the current view.`,
       `表示対象：${visibleRules.length} / ${rules.length}グループ、${count} / ${Array.from(rows.values()).reduce((n,r) => n+r.length,0)}件`);
-    root.querySelector('[data-empty]').hidden = count !== 0 || rules.length === 0;
+    const empty = root.querySelector('[data-empty]');
+    empty.hidden = count !== 0 || rules.length === 0;
+    const selectedRows = Array.from(rows.values()).flat().filter(row => row.dataset.file === fileFilter.value);
+    empty.textContent = fileFilter.value && selectedRows.length ? choose(
+      `This file has ${selectedRows.length} findings hidden by the current filters. Review the view, search and other filters to display them.`,
+      `このファイルの${selectedRows.length}件は現在の条件で非表示です。「表示対象」や検索などの条件を見直してください。`) : choose(
+      'No findings match these filters. Clear the filters to see the full report.',
+      '条件に一致する検出はありません。条件を解除すると全体の結果を確認できます。');
     root.querySelector('[data-group-pager]').hidden = visibleRules.length <= 20;
     root.querySelector('[data-prev]').disabled = page === 0;
     root.querySelector('[data-next]').disabled = page === last;

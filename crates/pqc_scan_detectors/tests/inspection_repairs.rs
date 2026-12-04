@@ -244,7 +244,7 @@ fn malformed_wide_source_is_not_silently_excluded_or_counted_complete() {
         .any(|x| x.detector() == Some("text_decoder")));
 }
 #[test]
-fn file_selection_opt_out_retains_custom_inspection_and_crypto_inputs() {
+fn file_selection_opt_out_retains_media_but_never_keystores() {
     let r = Rules::new();
     let input = r.dir.join("input");
     std::fs::create_dir_all(&input).unwrap();
@@ -273,16 +273,19 @@ fn file_selection_opt_out_retains_custom_inspection_and_crypto_inputs() {
         None,
     )
     .unwrap();
-    assert_eq!(normal.coverage().selected_files(), 2);
-    assert_eq!(normal.coverage().excluded_enumerated_files(), 2);
-    assert_eq!(normal.coverage().not_applicable_files(), 1);
-    assert_eq!(all.coverage().selected_files(), 4);
-    assert_eq!(all.coverage().excluded_enumerated_files(), 0);
-    assert_eq!(all.coverage().not_applicable_files(), 3);
-    assert!(normal
-        .diagnostics()
-        .iter()
-        .all(|d| d.file() != Some("store.jks")));
+    assert_eq!(normal.coverage().selected_files(), 1);
+    assert_eq!(normal.coverage().excluded_enumerated_files(), 3);
+    assert_eq!(normal.coverage().not_applicable_files(), 0);
+    assert_eq!(all.coverage().selected_files(), 3);
+    assert_eq!(all.coverage().excluded_enumerated_files(), 1);
+    assert_eq!(all.coverage().not_applicable_files(), 2);
+    for document in [&normal, &all] {
+        assert!(document
+            .diagnostics()
+            .iter()
+            .any(|d| d.file() == Some("store.jks")
+                && d.code() == pqc_scan_core::DiagnosticCode::ExcludedPath));
+    }
 }
 #[test]
 fn finite_ast_work_budget_keeps_already_obtained_hits() {

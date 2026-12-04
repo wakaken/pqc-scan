@@ -1,0 +1,68 @@
+# One-time extraction receipt: retain draft status until independent admission.
+from pathlib import Path
+import hashlib, json, re
+root=Path('tasks/088/evidence/primary-sources')
+curated=Path('knowledge/curated')
+
+def load(path): return json.loads(path.read_text())
+def save(path, value): path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+def audit(id, body, evidence): return dict(id=id,verification='draft',reviewed_by=None,reviewed_at=None,evidence=evidence,valid_from=None,valid_until=None,supersedes=[],body=body)
+def ev(id,locator,scope): return dict(source_ref=id,locator=locator,scope=scope)
+receipts=load(root/'receipts-curl.json')+load(root/'receipts-library-errata.json')
+ids={'S203':'src:fips203-2024','S204':'src:fips204-2024','S205':'src:fips205-2024','CSOR':'src:nist-csor-20261202'}
+sources=[]
+for receipt in receipts:
+ name=receipt['id'];id=ids.get(name,'src:reference-'+name.lower())
+ path=Path(receipt['path']);assert hashlib.sha256(path.read_bytes()).hexdigest()==receipt['sha256']
+ nist=receipt['url'].startswith(('https://csrc.nist.gov/','https://nvlpubs.nist.gov/'))
+ body=dict(kind='source',authority='primary',publisher='NIST' if nist else 'IANA' if name=='IANA-TLS' else 'IETF RFC Editor' if re.fullmatch('R[0-9]+',name) else 'OpenSSL Project' if name.startswith('OPENSSL') else 'Oracle' if name.startswith('JAVA') else 'Original authors',document={'S203':'FIPS 203','S204':'FIPS 204','S205':'FIPS 205'}.get(name,name),edition='2024-08-13' if name in ['S203','S204','S205'] else '3.5 documentation snapshot' if name=='OPENSSL35-MLKEM' else 'Java SE 25 documentation snapshot' if name=='JAVA25-NAMES' else 'Pinned retrieval '+receipt['retrieved_at'],publication_status='potential_updates_not_official_amendment' if 'ERRATA' in name else 'final' if name in ['S203','S204','S205'] else 'source_snapshot_status_not_inferred',uri=receipt['url'],retrieved_at=receipt['retrieved_at'][:10],sha256=receipt['sha256'],license='Metadata only in runtime KB; original source terms apply to retained research bytes.')
+ sources.append(audit(id,body,[]))
+save(curated/'sources/primary.yml',sources)
+algorithms=load(curated/'algorithms/initial.yml');identifiers=load(curated/'detection/identifiers.yml');claims=load(curated/'assessments/initial.yml')
+audit_rows=[]
+for algorithm in algorithms:
+ name=algorithm['body']['legacy']['identifier']
+ source='S203' if name.startswith('ML-KEM') else 'S204' if name.startswith('ML-DSA') else 'S205' if name.startswith('SLH-DSA') else None
+ if source is None:continue
+ locator={'S203':'Sections 1, 3.1 and 8; Tables 2 and 3','S204':'Sections 1, 3.1 and 4; Tables 1 and 2','S205':'Sections 1, 10.2 and 11; Table 2'}[source]
+ text=(root/(source+'.curl.extracted.txt')).read_text()
+ assert name in text
+ evidence=[ev(ids[source],locator,'Scheme identity and exact parameter-set names; no implementation validation, deployed capability or prehash equivalence.')]
+ if algorithm['body']['upstream']:evidence.append(ev('src:cyclonedx',algorithm['body']['upstream']['family'],'Registry identity/classification only.'))
+ algorithm['evidence']=evidence
+ for claim in claims:
+  if claim['body']['subject_ref']!=algorithm['id']:continue
+  prop=claim['body']['property']
+  if prop in ['construction','standardization','purpose','quantum','parameters_known']:
+   claim['evidence']=[ev(ids[source],locator,'Named scheme and chosen parameter-set interpretation only; generic family parameters remain unresolved; no deployed security attestation.')]
+   if source in ['S203','S204']:claim['evidence'].append(ev('src:reference-'+source.lower()+'-errata','All populated issue rows in pinned potential-updates workbook','Reviewed for identity, purpose and size facts; no cryptographic implementation is executed by this tool.'))
+   audit_rows.append(dict(id=claim['id'],source=ids[source],locator=locator,status='main_source_cross_check_complete_independent_admission_pending'))
+ for binding in identifiers:
+  if binding['body']['target_ref']!=algorithm['id']:continue
+  key=binding['body']['key']
+  if key=='named:'+name or key in ['source.recognized:'+name,'source.source_api:'+name]:binding['evidence']=evidence
+  if key.startswith('oid:'):
+   # CSOR separates pure and prehash namespaces. Match exact ASN.1 entries.
+   symbol=('id-alg-'+name.lower()) if name.startswith('ML-KEM') else 'id-'+name.lower()
+   csor=(root/'CSOR.curl.html').read_text()
+   match=re.search(re.escape(symbol)+r' OBJECT IDENTIFIER ::= \{ (kems|sigAlgs) ([0-9]+) \}',csor)
+   assert match, (name,key)
+   expected='2.16.840.1.101.3.4.'+('4.' if match[1]=='kems' else '3.')+match[2]
+   assert key=='oid:'+expected,(key,expected)
+   binding['evidence']=[ev(ids['CSOR'],symbol,'Exact pure-algorithm OID identity only; prehash namespaces are separate. ASN.1 parameter rules require separate facts.')]
+   audit_rows.append(dict(id=binding['id'],source=ids['CSOR'],locator=symbol,status='exact_primary_oid_cross_check_complete_independent_admission_pending'))
+# Numeric lengths transcribed from source tables and cross-checked against their rows.
+lengths={'ML-KEM-512':(800,None,'S203'),'ML-KEM-768':(1184,None,'S203'),'ML-KEM-1024':(1568,None,'S203'),'ML-DSA-44':(1312,2420,'S204'),'ML-DSA-65':(1952,3309,'S204'),'ML-DSA-87':(2592,4627,'S204')}
+for hash_name in ['SHA2','SHAKE']:
+ for param,pk,sig in [('128s',32,7856),('128f',32,17088),('192s',48,16224),('192f',48,35664),('256s',64,29792),('256f',64,49856)]:lengths['SLH-DSA-'+hash_name+'-'+param]=(pk,sig,'S205')
+extra=[]
+for name,(pk,sig,src) in lengths.items():
+ for prop,value in [('public_key_bytes',pk),('signature_bytes',sig)]:
+  if value is None:continue
+  locator='Section 8, Table 3' if src=='S203' else 'Section 4, Table 2' if src=='S204' else 'Section 11, Table 2'
+  id='claim:'+name.lower()+'-'+prop.replace('_','-')
+  extra.append(audit(id,dict(kind='assessment',subject_ref='alg:'+name.lower(),property=prop,value={'type':'integer','value':value},when=[]),[ev(ids[src],locator,'Fixed encoded public-key/signature byte length for the exact named parameter set; excludes key seeds, ASN.1 wrappers and protocol framing.')]))
+  audit_rows.append(dict(id=id,source=ids[src],locator=locator,status='main_table_transcription_complete_independent_admission_pending'))
+save(curated/'algorithms/initial.yml',algorithms);save(curated/'detection/identifiers.yml',identifiers);save(curated/'assessments/initial.yml',claims);save(curated/'assessments/pqc-encoding.yml',extra)
+save(root/'pqc-cross-check.json',dict(scope='PQC names, pure OID identities, primitive attributes and encoded lengths only; not all existing knowledge',verification_promotion=False,records=audit_rows,errata={'S203':'Two populated issue rows concern Appendix A zeta indexing and an Algorithm 15 comment; no change to admitted candidate names or sizes.','S204':'Twelve populated issue rows cover notation, links, algorithms, bounds and repetition statistics. Candidate identity/purpose and Table 2 key/signature lengths remain distinct from these issues. Do not use the repetition values as security facts.'}))
+print(json.dumps({'primary_sources':len(sources),'pqc_encoding_candidates':len(extra),'cross_checked_candidates':len(audit_rows),'verification_promotion':False}))

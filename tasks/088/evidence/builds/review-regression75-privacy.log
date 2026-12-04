@@ -1,0 +1,13 @@
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+error: lifetime may not live long enough
+   --> crates/pqc_scan_detectors/src/tree_sitter_detector/source_privacy.rs:709:76
+    |
+706 |                 let fields = |record: &pqc_scan_knowledge::Record| match &record.body {
+    |                                       -                          - return type of closure is std::option::Option<&'2 BTreeMap<std::string::String, std::string::String>>
+    |                                       |
+    |                                       let's call the lifetime of this reference `'1`
+...
+709 |                     } if language.as_deref().is_none_or(|v| v == "php") => Some(values),
+    |                                                                            ^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+
+error: could not compile `pqc_scan_detectors` (lib) due to 1 previous error

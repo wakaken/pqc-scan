@@ -1,5 +1,4 @@
 # Understanding reports
-
 [日本語](REPORTS.ja.md) · [README](https://github.com/wakaken/pqc-scan/blob/develop/README.md)
 
 This guide explains how to review scan results and choose a report.
@@ -16,7 +15,6 @@ Reports show findings, locations and suggested next steps. The inspection overvi
 - [Capture richer inventory](#inventory)
 - [Export CycloneDX 1.7](#cyclonedx)
 - [Compare inventories](#diff)
-- [Use local policy assessment](#assessment)
 - [Reassess saved evidence](#saved-assessment)
 - [Read SARIF locations](#sarif-locations)
 
@@ -25,7 +23,7 @@ Reports show findings, locations and suggested next steps. The inspection overvi
 ## Review findings
 
 Open `report.html` in a browser and follow these four steps. The screenshots use
-v0.4.0 with the public `examples/python` sample. Counts, paths and code belong to
+v0.6.0 in light mode with the public `examples/python` sample. Counts, paths and code belong to
 this example; they do not establish deployed use.
 
 ### 1. Check what was inspected
@@ -35,7 +33,7 @@ files needing follow-up. If inspection is unfinished, open the reasons and file
 examples to decide what to inspect next. **Scope and exclusions** records the
 size limit, test exclusion and other conditions used for this scan.
 
-![Check inspection scope, completion and severity distribution](../images/v0.4/report-01-overview-en.jpg)
+![Check inspection scope, completion and severity distribution](../images/v0.6/report-01-overview-en.jpg)
 
 All four files were analyzed in this example. Completed inspection or zero findings
 does not establish project-wide safety or completed PQC migration. The top totals
@@ -48,11 +46,11 @@ severity, risk, rule and file filters. This example searches `RS256` and selects
 the rule and `src/security/token_service.py`, leaving two matching findings.
 You can also choose a file from the **Files** tree.
 
-![Filter by search text, rule and file](../images/v0.4/report-02-filters-en.jpg)
+![Filter by search text, rule and file](../images/v0.6/report-02-filters-en.jpg)
 
 Use **Show all results** to clear the conditions. PQC references are included in
 **Inventory**, so check that view when investigating algorithms already referenced
-in the project. Filters affect the display, not saved data or global/tree totals.
+in the project. Filters change visible results and tree badges, while saved data and the top summary stay unchanged. A file with informational findings can have a zero badge in the candidate view; switch to **All** or **Inventory** before concluding there are no references.
 
 ### 3. Open a location and read the evidence and actions
 
@@ -61,7 +59,7 @@ surrounding source and **Check** guidance. Establish whether the reference belon
 to application code, configuration, dependencies, an example or a test.
 **Matched rules** retains the rules that matched this location.
 
-![Read the location, matched text, source context and actions](../images/v0.4/report-03-evidence-en.jpg)
+![Read the location, matched text, source context and actions](../images/v0.6/report-03-evidence-en.jpg)
 
 `ALGORITHM = "RS256"` in this example establishes a name reference, not execution
 of a signing operation or the effective configuration. Read **Recommended Actions** and **Shared checks and planning** and verify the runtime, library and
@@ -74,58 +72,7 @@ facts confirmed at an individual location.
 example checks. The sidebar's **Rule explanations** link also opens explanations. The rule selector includes short explanations.
 Escape or **Close** returns to the original link while retaining your filters.
 
-![Open the RS256 rule explanation and review its checks](../images/v0.4/report-04-rules-en.jpg)
-
-### Search and file-display reference
-
-| Need | Control or interpretation |
-|---|---|
-| Switch between risk candidates and inventory | Use **View**. Clearing every condition includes informational findings |
-| Hide test results | **Show test code results** defaults to checked. Uncheck it to hide matching test paths/filenames; it does not identify just the inline tests in mixed files |
-| Collapse a panel | **Search conditions** and **Files** open and close independently without clearing filters. On narrow screens, filters move above the list |
-| Select a file | The tree contains only files with findings. Selection applies an exact file condition combined with other filters. Badges count all occurrences, including inventory, not vulnerabilities |
-| Read a long path | Scroll horizontally within the tree or hover a folder/file for the full path. Blue folder icons, document icons and a leading blue marker distinguish folders, files and the selected file. Names and counts remain readable without icons |
-| Browse more results | Rules and locations have separate 20-item pages. Finding headings use descriptions; find rule IDs in **Matched rules** or the rule filter |
-| Read shared actions | Identical guidance is linked once. Recommendations with the same action ID but different content remain distinct |
-
-**Scope and exclusions** records test exclusion and `.pqcignore`. Mixed Rust files
-remain analyzed while syntax-proven test-only findings are omitted, so file counts
-may not decrease and source context can include adjacent tests. See
-[scan exclusion settings](SCANNING.md#exclude-test-code).
-
-If inspection is incomplete, review diagnostics for the cause, affected files and next checks.
-Available findings are retained, but areas with no findings may not have been inspected.
-
-### Print, offline reading and Markdown
-
-| Reading mode | Content and required files |
-|---|---|
-| Print | All findings and expanded evidence, regardless of filters or pagination, using the light palette. Search/file panels are omitted |
-| Offline | Search, language switching and embedded rule help need no external scripts or connection. Long reference URLs wrap within the report |
-| Without JavaScript | All findings in the initial language remain available through native disclosures. Search/file panels are hidden. Keep `report.rules.html` alongside `report.html` for rule explanations |
-| Markdown | Rule/location indexes link to evidence. Source excerpts and examples normalize line endings and indent every line, keeping embedded HTML syntax inside code |
-
-### Language, theme and timestamps
-
-HTML carries both English and Japanese copy. Switch language and Light/Dark theme
-in the report while retaining filters, pages, opened locations, selected file, panel visibility and
-folder expansion. Light is the default; explicit theme choices are saved locally
-when browser storage is available.
-
-HTML creation times use the viewer's timezone while preserving the original instant. Without JavaScript, and in Markdown,
-the generation host's local time and explicit offset are shown. Machine timestamps
-do not change. There is no IP/geolocation lookup or external translation request.
-
-`--lang ja` selects the initial HTML language and Markdown language; English
-(`--lang en`) is the default.
-
-```bash
-pqc-scan scan . --lang ja --format all --out-dir /path/to/reports/product-scan-ja --rules-dir /path/to/pqc-scan/rules
-```
-
-Custom rules or actions lacking Japanese copy show a notice and retain the original
-text. Language selection does not rewrite JSON, SARIF, CBOM, dependency SBOM, IDs,
-paths, source code, algorithm names or reference URLs.
+![Open the RS256 rule explanation and review its checks](../images/v0.6/report-04-rules-en.jpg)
 
 <a id="pqc-findings"></a>
 
@@ -164,10 +111,6 @@ certificate settings, and peer compatibility. A signature change also requires
 compatible keys and a way to distribute public keys. Validate operation and
 interoperability in a test environment before production deployment.
 
-`CERT_EXPIRY_2026_OR_BEFORE` identifies certificates expiring before January 1,
-2027 UTC. To check expiry at scan time, review the actual expiry date and
-`CERT_EXPIRED` findings.
-
 <a id="choose-report"></a>
 
 ## Choose a report
@@ -182,36 +125,30 @@ interoperability in a test environment before production deployment.
 | `cbom.json` | Every report format | Track the cryptographic findings by algorithm, location, risk and guidance |
 | `dependency-sbom.json` | Every report format | Track dependencies extracted from manifests, locks and supplied SBOMs |
 | `scan.inventory.v1.json` | `--inventory-json` | Keep typed observations, assets and links to legacy findings |
-| `scan.assessment.v1.json` | Inventory plus `--policy-profile migration-review-v1` | Review a separate local advisory assessment |
+| `scan.assessment.v2.json` | Inventory plus `--policy-profile migration-review-v2` | Review a separate local advisory assessment |
+| `scan.knowledge.v1.json` | Every scan | Retain the selected KB, sources and exact output hashes |
 | `diagnostics.json` | `--diagnostics` | Check inspection scope, coverage and safe failure reasons |
 | `cbom.cdx-1.7.json`, `dependency-sbom.cdx-1.7.json` | `--cyclonedx-17` | Exchange separate CycloneDX 1.7 cryptographic and software inventories |
 
-`--format all` selects the six original files plus the companion `report.rules.html` (seven files). Inventory, diagnostics and CycloneDX still require their own options. A single selected report format still writes both flat inventory files. `--lang en|ja` changes HTML/Markdown only.
-Use a fresh output directory for comparisons; files from previous runs are not automatically removed.
+Use `--format all` to save eight files together, including rule explanations and a record of the cryptographic knowledge base used.
+Even when you select a single report format, `cbom.json` and `dependency-sbom.json` are still saved.
+To add detailed inventory, diagnostics or CycloneDX files, specify the corresponding options in the table.
 
-To request the six default files plus inventory, diagnostics and both CycloneDX
-exports and the HTML rule guide (eleven files in total):
+Choose the HTML and Markdown language with `--lang en|ja`.
+Files from previous runs are not automatically removed, so use a new output directory for each scan when comparing results.
+
+The following command saves the eight standard files plus native inventory, diagnostics and both
+CycloneDX exports, for a total of twelve files:
 
 ```bash
 pqc-scan scan /path/to/your-product --format all --inventory-json --diagnostics --cyclonedx-17 --lang en --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
 ```
-
-A policy assessment is an additional, separate opt-in. Product version 0.5.0 is separate from Inventory v1, SARIF 2.1.0 and CycloneDX 1.7; it does not rename these formats. Separate
-probe reports are described in the [probe guide](PROBING.md).
 
 ### Why counts differ
 
 HTML and Markdown may group repeated findings for the same location, algorithm
 and issue. JSON, SARIF and inventories retain individual records, so counts may
 differ. File counts and finding counts are not vulnerability counts.
-
-### What CBOM and SBOM mean here
-
-An SBOM (Software Bill of Materials) lists software components and dependencies. A CBOM (Cryptographic Bill of Materials) lists cryptographic algorithms and usages.
-For instance, a dependency record can show that a crypto library is declared, while a cryptographic finding can point to an algorithm reference in a source file. Use both to connect dependency investigation with code/configuration review, without treating either as proof of runtime use.
-
-`dependency-sbom.json` and `cbom.json` are pqc-scan's flat JSON inventories. They are not CycloneDX/SPDX documents or exhaustive runtime inventories. Reading an existing CycloneDX/SPDX SBOM is supported. The separate opt-in CycloneDX export is described below.
-Use `scan.inventory.v1.json` when you need richer observations and provenance alongside the legacy findings.
 
 <a id="inventory"></a>
 ## Capture richer inventory
@@ -234,7 +171,7 @@ The scanner does not install packages or resolve dependencies.
 <a id="cyclonedx"></a>
 ## Export CycloneDX 1.7
 
-Use `--cyclonedx-17` to exchange inventory with tools accepting CycloneDX 1.7:
+To use cryptographic asset and dependency information in tools that support CycloneDX 1.7, add `--cyclonedx-17`:
 
 ```bash
 pqc-scan scan . --cyclonedx-17 --rules-dir /path/to/pqc-scan/rules --out-dir /path/to/new-output
@@ -267,37 +204,6 @@ A finding that disappears is not proof of remediation. Ambiguous matches and
 differences without evidence of inspection remain unresolved. If a possible file
 move is suggested, check the original records and the change.
 
-<a id="assessment"></a>
-
-## Use local policy assessment
-
-HTML starts with selected/analyzed/follow-up file counts, actual exclusion settings
-and file-size limits. Failed, incomplete and unknown checks remain distinct;
-unrecorded excluded populations are never presented as a complete total.
-With `--diagnostics`, a closed details section groups reasons and shows at most
-three example paths per reason. Per-observation IDs, assurance and usage ledgers
-are omitted from HTML; exact records remain in inventory JSON and Markdown.
-HTML does not display advisory policy decisions. It focuses on inspection
-status, finding locations, checks and next steps. Explicitly requested policy
-results and reasons remain in assessment JSON and Markdown.
-
-`--inventory-json --policy-profile migration-review-v1` adds a separate
-`scan.assessment.v1.json` with quantum/classical concerns, observation certainty,
-usage, priority and purpose-specific candidate prerequisites. Existing reports,
-inventory JSON, severity and exit codes remain unchanged. This is local advisory
-migration review, not compliance or deployed-security assurance, with no deadlines.
-Unknown/incomplete inspection cannot yield a clean pass; current inventory v1
-cannot yield aggregate Pass.
-
-```bash
-pqc-scan scan . --inventory-json --policy-profile migration-review-v1 --rules-dir ./rules
-```
-
-Optional `--assessment-context ./context.json` supplies typed local context, e.g.
-`{"version":1,"use_case":"jwt"}`. Missing support stays unknown; provided values are
-unverified operator claims. Dependency presence does not prove PQC readiness.
-See [scope, prerequisites and context fields](https://github.com/wakaken/pqc-scan/blob/develop/docs/architecture/LOCAL-ASSESSMENT-V1.md).
-
 <a id="saved-assessment"></a>
 
 ## Review an organization's migration response from saved evidence
@@ -320,7 +226,7 @@ pqc-scan assess saved.inventory.v1.json --input-format inventory-v1 \
 Open `migration.assessment.html` in the output directory using a browser. This
 is generated directly by assess; no Markdown conversion, QA server or `serve`
 command is required. The browser does not open automatically. The command also
-writes `migration.assessment.md` and `migration.assessment.v1.json`. See the
+writes `migration.assessment.md` and `migration.assessment.v2.json`. See the
 [saved-input guide](SAVED-EVIDENCE.md) for formats and context preparation.
 
 For browser input through saving, follow the [eight illustrated steps](SCANNING.md#web-migration-walkthrough). The sections below explain the generated migration review.
@@ -386,6 +292,47 @@ safety or that no action is needed.
 SARIF 2.1.0 lets compatible development tools display finding locations.
 File, line and column are included when known; an unknown column leaves the line
 available. Selecting SARIF does not change finding IDs or locations in other outputs.
+See the [actual JSON examples](#export-examples) below for reading fields.
+
+<a id="export-examples"></a>
+
+### Inspect actual SARIF and CBOM JSON
+
+From a source checkout, generate the same kinds of output shown below with the
+public Python sample (the sample itself is not in the binary archive):
+
+```sh
+pqc-scan scan ./examples/python --rules-dir ./rules/default \
+  --format all --out-dir /path/to/reports/python-example
+```
+
+Open `report.sarif` and `cbom.json` in a JSON-capable editor or viewer. The images
+below are JSON excerpts of actual v0.6.0 output, displayed in a generic local
+viewer. They are not pqc-scan HTML screens or GitHub Code Scanning screenshots.
+Both languages use the same machine-readable field names and values.
+
+![Actual first SARIF result with rule ID and source location](../images/v0.6/sarif-json.jpg)
+
+In `runs[0].results`, read `ruleId`, `level`, `message` and `locations` together.
+This first result is `JWT_PS256` at `config/security.yml`, line 6, column 21.
+`level: "error"` is a SARIF finding level, not a CLI execution failure.
+The message includes the evidence limits and migration guidance. A location
+is a static reference, not verified runtime use. See the original file before acting.
+
+![Actual first entry of the flat CBOM with algorithm, usage and location](../images/v0.6/cbom-json.jpg)
+
+`cbom.json` is an array. Each entry records `component`, `algorithm`,
+`usage_type`, `location`, `quantum_risk` and `migration_hint`. The example records
+`PS256` at the same location. `component` here is a grouping label, not proof of
+an installed software package; `usage_type` is the finding category, not a
+verified deployment purpose. `quantum_risk` classifies the reference.
+
+For SARIF alone, select `--format sarif`; the flat `cbom.json` and
+`dependency-sbom.json` are still written, together with the KB receipt.
+For a CycloneDX CBOM, add `--cyclonedx-17` and open **`cbom.cdx-1.7.json`**.
+It uses `bomFormat: "CycloneDX"`, `specVersion: "1.7"`, typed components and
+`cryptoProperties`; it is a different document from the flat `cbom.json` shown
+above. Read its `pqc-scan` properties and conversion-loss notes too.
 
 <a id="versions-and-identity"></a>
 
@@ -394,7 +341,7 @@ available. Selecting SARIF does not change finding IDs or locations in other out
 Identical findings produced with the same binary, rules, input and settings can
 be compared by ID. Version upgrades or changes to inputs and settings can change
 IDs and counts. Compare binary/rule versions, selected scope and settings together.
-See the [v0.5.0 compatibility notes](../releases/v0.5.0.md#compatibility).
+See the [v0.6.0 compatibility notes](../releases/v0.6.0.md#compatibility).
 
 ## Interpreting source-only records
 
@@ -411,13 +358,13 @@ establish that no action is needed.
 
 ## Protected source excerpts
 
+From v0.6, known private-key paths and keystores are excluded before reading and
+private-key header findings are retired. Excluded paths belong to the scope and
+diagnostics, not to completed inspection or findings proving secret exposure.
+Masking remains necessary for unidentified files, mixed bundles and secrets embedded
+in source/configuration. See [secret file exclusions and limits](SCANNING.md#secret-files).
+
 Source excerpts show the detected line and up to two lines before and after it.
 Ordinary code remains visible while recognized credentials and private or shared
 key values are masked. Regions that cannot be inspected sufficiently may be
 withheld more broadly. A mask alone does not establish that a valid private key was found.
-
-This feature does not find and hide every secret. Review the report before
-sharing it. File paths and public-key information may also contain information
-that is sensitive within your organization.
-
-Saved reports keep their contents. Rescan to obtain current source excerpts.

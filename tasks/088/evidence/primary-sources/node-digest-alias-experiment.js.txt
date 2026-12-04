@@ -1,0 +1,10 @@
+// Independent API interpretation experiment; never prints or exports key material.
+const c = require("node:crypto");
+const { privateKey, publicKey } = c.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+const data = Buffer.from("pqc-scan source interpretation fixture");
+const signer = c.createSign("RSA-SHA256");
+signer.update(data);
+const signature = signer.sign(privateKey);
+const verifier = c.createVerify("RSA-SHA256");
+verifier.update(data);
+process.stdout.write(JSON.stringify({node:process.version,openssl:process.versions.openssl,platform:process.platform,architecture:process.arch,keyType:publicKey.asymmetricKeyType,verified:verifier.verify(publicKey,signature)}) + "\n");

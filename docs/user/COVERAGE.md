@@ -27,6 +27,9 @@ The following files provide relevant library and version information:
 - Go: `go.mod`
 - JavaScript/TypeScript: `package.json`, `package-lock.json`, `pnpm-lock.yaml`
 - Python: `requirements.txt`, `Pipfile.lock`, `poetry.lock`
+- PHP: `composer.json`, `composer.lock`
+- C#: `*.csproj`, `Directory.Packages.props`, `Directory.Build.props`, `packages.config`, `packages.lock.json`, `global.json`
+- C/C++: `vcpkg.json`, `vcpkg-configuration.json`, `conanfile.txt`, `conan.lock`, and literal references in `CMakeLists.txt` / `*.cmake`
 
 Declared versions are distinguished from versions recorded in lockfiles.
 Dynamically determined values are not treated as confirmed values. Finding a
@@ -42,18 +45,18 @@ components and packages; they do not verify installation state.
 
 <a id="certificates"></a>
 
-## Certificates and key markers
+## Public certificates and keys
 
 Public certificates in `.pem`, `.crt`, `.cer` and `.der` provide signature and
 public-key algorithms, supported key sizes/curves and validity periods.
 Certificate signatures and public keys are shown separately. Expiry checks use
 the scan time; they do not establish trust or use by a live endpoint.
 
-For `.p12`/`.pfx`, readable public certificates are inspected. Password entry and
-decryption are not supported. Check incomplete-inspection notices for unreadable contents.
-
-RSA, PKCS#8 and OpenSSH private-key headers are also detected. This does not
-decrypt private keys or verify their validity.
+Private-key scanning and header findings are removed in v0.6. PKCS#12/PFX and
+other known key stores are excluded before reading. Scan separately exported
+public certificates instead; do not supply private keys or passwords.
+Cryptographic API references and public-key references remain supported.
+See [secret file exclusions and limits](SCANNING.md#secret-files).
 
 <a id="configuration"></a>
 
@@ -63,7 +66,8 @@ Supported configurations include Kubernetes/Ingress, nginx, Apache httpd, Envoy,
 Istio, HAProxy and Traefik. Checks cover TLS, cipher suites and key-exchange groups.
 These are file settings, not confirmed algorithms in a live connection.
 
-There are 139 built-in rules. Use the matching bundled `rules/default` directory.
+There are 135 built-in rules. Use the matching bundled `rules/default` directory.
+For detection definitions from another KB, [validate it and export matching rules](KNOWLEDGE.md).
 
 <a id="source-limits"></a>
 <a id="source-facts"></a>

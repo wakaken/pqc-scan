@@ -95,6 +95,37 @@ fn policy_tables_require_applicability_purpose_and_declared_support() {
         .iter()
         .any(|p| p.name == "issuer_and_trust_store_support")));
 }
+
+#[test]
+fn knowledge_catalog_candidates_require_declared_classical_use() {
+    let rsa = assess_algorithm("RSA", &BTreeMap::new());
+    assert!(candidates(&rsa, &AssessmentContext::default()).is_empty());
+    let signing = AssessmentContext::from_json(r#"{"version":1,"use_case":"signature"}"#).unwrap();
+    let choices = candidates(&rsa, &signing);
+    assert_eq!(
+        choices
+            .iter()
+            .map(|c| c.identifier.as_str())
+            .collect::<Vec<_>>(),
+        vec!["ML-DSA", "SLH-DSA"]
+    );
+    assert!(choices.iter().all(|c| c.purpose == Purpose::Signature));
+    assert!(choices
+        .iter()
+        .all(|c| c.prerequisites.iter().all(|p| p.claimed_support.is_none())));
+    for use_case in ["encryption", "hashing"] {
+        let context =
+            AssessmentContext::from_json(&format!(r#"{{"version":1,"use_case":"{use_case}"}}"#))
+                .unwrap();
+        assert!(candidates(&rsa, &context).is_empty());
+    }
+    // The initial catalog contains migrations from classical schemes. It does
+    // not invent a replacement merely because an existing PQC name is present.
+    assert!(candidates(&assess_algorithm("ML-DSA-65", &BTreeMap::new()), &signing).is_empty());
+    let encryption =
+        AssessmentContext::from_json(r#"{"version":1,"use_case":"encryption"}"#).unwrap();
+    assert!(candidates(&assess_algorithm("AES-256", &BTreeMap::new()), &encryption).is_empty());
+}
 #[test]
 fn context_is_strict_bounded_and_does_not_echo_sensitive_values() {
     for input in [
@@ -228,7 +259,7 @@ fn inventory_policy_retains_certificate_components_and_never_transfers_purpose_o
         pqc_scan_core::policy::evaluate(
             &malformed,
             &AssessmentContext::default(),
-            "migration-review-v1",
+            "migration-review-v2",
         )
         .unwrap(),
     )
@@ -243,7 +274,7 @@ fn inventory_policy_retains_certificate_components_and_never_transfers_purpose_o
         .contains(&json!("certificate_signature_purpose_mismatch")));
     assert_eq!(invalid["assessments"][2]["algorithm"]["quantum"], "unknown");
     let context = AssessmentContext::default();
-    let report = pqc_scan_core::policy::evaluate(&cert, &context, "migration-review-v1").unwrap();
+    let report = pqc_scan_core::policy::evaluate(&cert, &context, "migration-review-v2").unwrap();
     let j = serde_json::to_value(report).unwrap();
     let c = &j["assessments"][2];
     assert_eq!(c["algorithm"]["quantum"], "vulnerable");
@@ -256,7 +287,7 @@ fn inventory_policy_retains_certificate_components_and_never_transfers_purpose_o
     assert_eq!(
         j,
         serde_json::to_value(
-            pqc_scan_core::policy::evaluate(&cert, &context, "migration-review-v1").unwrap()
+            pqc_scan_core::policy::evaluate(&cert, &context, "migration-review-v2").unwrap()
         )
         .unwrap()
     );
@@ -282,7 +313,7 @@ fn inventory_policy_retains_certificate_components_and_never_transfers_purpose_o
         )
     ]));
     let r = serde_json::to_value(
-        pqc_scan_core::policy::evaluate(&pq, &pki, "migration-review-v1").unwrap(),
+        pqc_scan_core::policy::evaluate(&pq, &pki, "migration-review-v2").unwrap(),
     )
     .unwrap();
     assert_eq!(r["asset_policies"][0]["candidates"], json!([]));
@@ -291,7 +322,7 @@ fn inventory_policy_retains_certificate_components_and_never_transfers_purpose_o
     assert_ne!(r["evaluation"]["decision"], "pass");
     let empty = inventory_with(json!([]));
     assert_eq!(
-        pqc_scan_core::policy::evaluate(&empty, &context, "migration-review-v1")
+        pqc_scan_core::policy::evaluate(&empty, &context, "migration-review-v2")
             .unwrap()
             .decision(),
         Decision::Indeterminate

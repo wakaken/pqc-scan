@@ -1,6 +1,6 @@
 use super::{
-    assess_primitive, bounded, schema, target, technical, Error, InputFormat, InputReference,
-    ObservationFacts, RegistryFact, Result, SavedEvidence, SourceReference, Target,
+    bounded, schema, target, Error, InputFormat, InputReference, ObservationFacts, RegistryFact,
+    Result, SavedEvidence, SourceReference, Target,
 };
 use crate::{
     assessment::{AlgorithmAssessment, Purpose},
@@ -12,7 +12,12 @@ use std::{
     net::{IpAddr, SocketAddr},
 };
 
-pub(super) fn project(value: Value, format: InputFormat, hash: String) -> Result<SavedEvidence> {
+pub(super) fn project(
+    value: Value,
+    format: InputFormat,
+    hash: String,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<SavedEvidence> {
     use std::sync::OnceLock;
     static TLS: OnceLock<Result<jsonschema::Validator>> = OnceLock::new();
     static OFFERS: OnceLock<Result<jsonschema::Validator>> = OnceLock::new();
@@ -49,12 +54,14 @@ pub(super) fn project(value: Value, format: InputFormat, hash: String) -> Result
         protocol: Some(string(&value["protocol"])?.into()),
     };
     let targets = match format {
-        InputFormat::TlsV1 => tls(&value, &input)?,
-        InputFormat::SshOffersV1 => offers(&value, &input)?,
-        InputFormat::SshKexV1 => kex(&value, &input)?,
+        InputFormat::TlsV1 => tls(&value, &input, knowledge)?,
+        InputFormat::SshOffersV1 => offers(&value, &input, knowledge)?,
+        InputFormat::SshKexV1 => kex(&value, &input, knowledge)?,
         _ => return Err(Error::UnsupportedFormat),
     };
     Ok(SavedEvidence {
+        knowledge: None,
+        reprojection: None,
         input,
         targets,
         scan_references: Default::default(),
@@ -191,60 +198,49 @@ fn envelope(v: &Value) -> Result<()> {
     Ok(())
 }
 
-const VERSIONS: &[(u16, &str)] = &[(771, "TLSv1_2"), (772, "TLSv1_3")];
-const SUITES: &[(u16, &str)] = &[
-    (4865, "TLS13_AES_128_GCM_SHA256"),
-    (4866, "TLS13_AES_256_GCM_SHA384"),
-    (4867, "TLS13_CHACHA20_POLY1305_SHA256"),
-    (0xc02b, "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"),
-    (0xc02c, "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"),
-    (0xc02f, "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"),
-    (0xc030, "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"),
-    (0xcca8, "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"),
-    (0xcca9, "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256"),
-];
-fn registry(v: &Value, table: &[(u16, &str)]) -> Result<RegistryFact> {
+fn registry(
+    v: &Value,
+    namespace: &str,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<RegistryFact> {
     let id = v["id"]
         .as_u64()
         .filter(|n| *n <= 65535)
         .ok_or(Error::InvalidInput)? as u16;
     let name = string(&v["name"])?;
-    let expected = table.iter().find(|(n, _)| *n == id).map(|(_, name)| *name);
-    if expected.is_some_and(|expected| name != expected)
-        || table.iter().any(|(n, known)| *known == name && *n != id)
-    {
-        return Err(Error::ContradictorySavedFacts);
-    }
     Ok(RegistryFact {
         id,
-        name: expected.unwrap_or("unknown").into(),
+        name: knowledge
+            .registry_name(namespace, id as u64, name)?
+            .unwrap_or_else(|| "unknown".into()),
     })
 }
-fn group(v: &Value) -> Result<(RegistryFact, &'static str, AlgorithmAssessment)> {
+fn group(
+    v: &Value,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<(RegistryFact, String, AlgorithmAssessment)> {
     let id = v["id"]
         .as_u64()
         .filter(|n| *n <= 65535)
         .ok_or(Error::InvalidInput)?;
     let name = string(&v["name"])?;
-    let (expected, class, algorithm) = technical::tls_group(id);
-    if expected.is_some_and(|s| s != name)
-        || [23, 24, 29, 4587, 4588, 4589, 25497, 25498]
-            .iter()
-            .any(|n| *n != id && technical::tls_group(*n).0 == Some(name))
-    {
-        return Err(Error::ContradictorySavedFacts);
-    }
+    let expected = knowledge.registry_name("tls.group", id, name)?;
+    let (_, class, algorithm) = knowledge.protocol(&format!("tls.group:{id}"));
     Ok((
         RegistryFact {
             id: id as u16,
-            name: expected.unwrap_or("unknown").into(),
+            name: expected.unwrap_or_else(|| "unknown".into()),
         },
         class,
         algorithm,
     ))
 }
 
-fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
+fn tls(
+    v: &Value,
+    input: &InputReference,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<Vec<Target>> {
     let d = &v["details"];
     let profile = &d["client_profile"];
     let verification = &d["verification"];
@@ -271,19 +267,19 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
         .as_array()
         .ok_or(Error::InvalidInput)?
     {
-        registry(item, VERSIONS)?;
+        registry(item, "tls.version", knowledge)?;
     }
     for item in profile["cipher_suites"]
         .as_array()
         .ok_or(Error::InvalidInput)?
     {
-        registry(item, SUITES)?;
+        registry(item, "tls.cipher_suite", knowledge)?;
     }
     for item in profile["key_exchange_groups"]
         .as_array()
         .ok_or(Error::InvalidInput)?
     {
-        group(item)?;
+        group(item, knowledge)?;
     }
     let verified = d["handshake_complete"] == true
         && d["verification"]["certificate_chain_and_name"] == "verified"
@@ -328,11 +324,14 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
     let mut algorithm = AlgorithmAssessment::unknown();
     if verified {
         let n = &d["negotiated"];
-        let version = registry(&n["version"], VERSIONS)?;
-        let suite = registry(&n["cipher_suite"], SUITES)?;
-        if (version.id == 772
-            && SUITES.iter().any(|(id, _)| *id == suite.id)
-            && !(4865..=4867).contains(&suite.id))
+        let version = registry(&n["version"], "tls.version", knowledge)?;
+        let suite = registry(&n["cipher_suite"], "tls.cipher_suite", knowledge)?;
+        // This is a saved-wire consistency check for the existing TLS1.2/1.3
+        // collector, independent of whether algorithm knowledge is available.
+        // Frozen v1 collector wire constraints remain input validation, even
+        // when no KB assertion is admitted. This grants no algorithm facts.
+        const V1_TLS12_ONLY_SUITES: &[u16] = &[0xc02b, 0xc02c, 0xc02f, 0xc030, 0xcca8, 0xcca9];
+        if (version.id == 772 && V1_TLS12_ONLY_SUITES.contains(&suite.id))
             || (version.id == 771 && (4865..=4867).contains(&suite.id))
         {
             return Err(Error::ContradictorySavedFacts);
@@ -354,12 +353,12 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
         reference.protocol_version = Some(version);
         reference.cipher_suite = Some(suite);
         if !n["key_exchange_group"].is_null() {
-            let (fact, class, a) = group(&n["key_exchange_group"])?;
+            let (fact, class, a) = group(&n["key_exchange_group"], knowledge)?;
             // Original collectors classified obsolete IDs as unknown. Preserve
             // that saved vocabulary while the new mapping identifies the draft.
             let legacy_draft_unknown =
-                matches!(fact.id, 25497 | 25498) && n["group_classification"] == "unknown";
-            if n["group_classification"] != class && !legacy_draft_unknown {
+                knowledge.allows_unknown_class(fact.id) && n["group_classification"] == "unknown";
+            if class != "unknown" && n["group_classification"] != class && !legacy_draft_unknown {
                 return Err(Error::ContradictorySavedFacts);
             }
             if reference
@@ -393,7 +392,7 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
         algorithm,
         observation.clone(),
         "unknown",
-        Some("F07"),
+        knowledge.source("F07"),
         true,
     )];
     let certificates = d["peer_certificates"]
@@ -470,12 +469,16 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
                     parameters.insert("named_curve_oid".into(), curve.into());
                 }
             }
-            if !technical::parameters_consistent(cert[field].as_str().unwrap_or(""), &parameters) {
-                return Err(Error::ContradictorySavedFacts);
+            let identifier = cert[field].as_str().unwrap_or("");
+            if field == "signature_oid" {
+                parameters.insert("observed_role".into(), "certificate_signature".into());
             }
-            let mut a = assess_primitive(cert[field].as_str().unwrap_or(""), &parameters);
-            if field == "signature_oid" && matches!(a.identifier.as_str(), "RSA" | "EC") {
-                a.purpose = Purpose::Signature;
+            let mut a = knowledge.assess("oid", identifier, &parameters);
+            if a.classical_concerns
+                .iter()
+                .any(|c| c == "contradictory_parameters")
+            {
+                return Err(Error::ContradictorySavedFacts);
             }
             if field == "signature_oid"
                 && !matches!(a.purpose, Purpose::Signature | Purpose::Unknown)
@@ -483,7 +486,9 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
                 a.classical_concerns
                     .push("certificate_signature_purpose_mismatch".into());
             }
-            a.source_ids.push("F08".into());
+            if let Some(source) = knowledge.source("F08") {
+                a.source_ids.push(source.into());
+            }
             let reference = SourceReference {
                 attempt_id: Some(1),
                 role: role.into(),
@@ -512,7 +517,7 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
                 a,
                 facts,
                 "unknown",
-                Some("F08"),
+                knowledge.source("F08"),
                 true,
             ));
         }
@@ -520,7 +525,11 @@ fn tls(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
     Ok(targets)
 }
 
-fn offers(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
+fn offers(
+    v: &Value,
+    input: &InputReference,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<Vec<Target>> {
     let d = &v["details"];
     let present = !d["offers"].is_null();
     if present != (d["assurance"] == "unauthenticated_advertisement")
@@ -552,7 +561,7 @@ fn offers(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
                 .enumerate()
             {
                 let name = string(name)?;
-                if technical::marker(name) {
+                if knowledge.marker(name) {
                     continue;
                 }
                 let reference = SourceReference {
@@ -569,10 +578,10 @@ fn offers(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
                 targets.push(target(
                     input,
                     reference,
-                    technical::ssh(name, host),
+                    ssh(name, host, knowledge),
                     observation.clone(),
                     "unknown",
-                    Some("F09"),
+                    knowledge.source("F09"),
                     true,
                 ));
             }
@@ -590,14 +599,18 @@ fn offers(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
             AlgorithmAssessment::unknown(),
             observation,
             "unknown",
-            Some("F09"),
+            knowledge.source("F09"),
             true,
         ));
     }
     Ok(targets)
 }
 
-fn kex(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
+fn kex(
+    v: &Value,
+    input: &InputReference,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> Result<Vec<Target>> {
     let completed = v["outcome"] == "completed";
     let observation = ObservationFacts {
         method: "ssh_saved_kex".into(),
@@ -616,7 +629,7 @@ fn kex(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
         ("host_signature", "host_signature", true),
     ] {
         let a = if completed {
-            technical::ssh(string(&v["details"][field])?, host)
+            ssh(string(&v["details"][field])?, host, knowledge)
         } else {
             AlgorithmAssessment::unknown()
         };
@@ -632,9 +645,22 @@ fn kex(v: &Value, input: &InputReference) -> Result<Vec<Target>> {
             a,
             observation.clone(),
             "unknown",
-            Some(if host { "F09" } else { "F10" }),
+            knowledge.source(if host { "F09" } else { "F10" }),
             true,
         ));
     }
     Ok(targets)
+}
+
+fn ssh(
+    name: &str,
+    host: bool,
+    knowledge: &super::knowledge::Evaluation<'_>,
+) -> AlgorithmAssessment {
+    knowledge
+        .protocol(&format!(
+            "ssh.{}:{name}",
+            if host { "host_signature" } else { "kex" }
+        ))
+        .2
 }

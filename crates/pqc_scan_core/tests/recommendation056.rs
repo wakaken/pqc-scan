@@ -55,7 +55,8 @@ fn bc_example_names_supported_provider_and_new_signature_key_material() {
     assert!(!after.contains("BCPQC"));
     assert!(after.contains("initSign(mlDsaPrivateKey)"));
     let steps = a.steps.join(" ");
-    assert!(steps.contains("1.85") && steps.contains("Verify"));
+    assert!(steps.contains("1.85") && steps.contains("verify the resolved version"));
+    assert!(steps.contains("not an installation recommendation"));
 }
 
 #[test]

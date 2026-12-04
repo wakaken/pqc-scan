@@ -87,6 +87,8 @@ pub(super) fn accepts(file: &ScannableFile) -> bool {
 pub(super) fn inspect(
     file: &ScannableFile,
     repo: Option<&RepositoryContext>,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
 ) -> anyhow::Result<Parsed> {
     let Some(text) = file.text.as_deref() else {
         return parse::failure(Failure::Unsupported);
@@ -102,8 +104,8 @@ pub(super) fn inspect(
         | "vcpkg-configuration.json"
         | "conanfile.txt"
         | "conan.lock"
-        | "CMakeLists.txt" => c_family::inspect(file, text),
-        _ if file.ext() == Some("cmake") => c_family::inspect(file, text),
+        | "CMakeLists.txt" => c_family::inspect(file, text, knowledge, consulted),
+        _ if file.ext() == Some("cmake") => c_family::inspect(file, text, knowledge, consulted),
         _ => nuget::inspect(file, text, repo),
     }
 }

@@ -4,7 +4,10 @@ mod parser;
 #[cfg(feature = "runtime")]
 mod runtime;
 
-pub use model::{AlgorithmCandidate, SshClientProfile, SshObservation, SshOffers, SshProbe};
+pub use model::{
+    AlgorithmCandidate, KnowledgeAlgorithmCandidate, SelectedSshObservation, SshClientProfile,
+    SshObservation, SshOffers, SshProbe,
+};
 pub use parser::{
     encode_kexinit, encode_packet, parse_identification, parse_kexinit, parse_packet,
 };

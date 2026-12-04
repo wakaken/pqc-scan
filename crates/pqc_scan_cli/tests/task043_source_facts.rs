@@ -40,6 +40,7 @@ fn local_rsa_source_positions_spans_and_secret_masking_survive_exports() {
         "dependency-sbom.json",
         "diagnostics.json",
         "scan.inventory.v1.json",
+        "scan.knowledge.v1.json",
     ];
     expected.sort();
     assert_eq!(names, expected);

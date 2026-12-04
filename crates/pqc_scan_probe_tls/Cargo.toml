@@ -11,6 +11,7 @@ test-fixtures = ["runtime", "dep:rcgen"]
 runtime = ["dep:rustls", "dep:aws-lc-rs", "dep:webpki-roots", "dep:pqc_scan_detectors", "dep:pem", "dep:sha2", "dep:hex", "pqc_scan_core/probe-transport"]
 
 [dependencies]
+pqc_scan_knowledge = { path = "../pqc_scan_knowledge" }
 anyhow.workspace = true
 serde.workspace = true
 pqc_scan_core = { path = "../pqc_scan_core" }
@@ -25,5 +26,6 @@ hex = { workspace = true, optional = true }
 rcgen = { version = "=0.14.7", default-features = false, features = ["aws_lc_rs"], optional = true }
 
 [dev-dependencies]
+pqc_scan_knowledge = { path = "../pqc_scan_knowledge", features = ["test-support"] }
 serde_json.workspace = true
 jsonschema = { version = "=0.29.1", default-features = false }

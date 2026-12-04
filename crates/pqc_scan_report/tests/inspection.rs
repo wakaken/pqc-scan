@@ -145,7 +145,7 @@ fn explicit_policy_stays_in_markdown_and_never_changes_ordinary_html() {
     let policy = pqc_scan_core::policy::evaluate(
         doc.native().unwrap(),
         &Default::default(),
-        pqc_scan_core::policy::PROFILE_ID,
+        pqc_scan_core::policy::KNOWLEDGE_PROFILE_ID,
     )
     .unwrap();
     for lang in [ReportLanguage::Ja, ReportLanguage::En] {
@@ -169,7 +169,7 @@ fn explicit_policy_stays_in_markdown_and_never_changes_ordinary_html() {
         let html = fs::read_to_string(assessed.join("report.html")).unwrap();
         assert_eq!(fs::read_to_string(plain.join("report.html")).unwrap(), html);
         for hidden in [
-            "migration-review-v1",
+            "migration-review-v2",
             "ローカルの参考評価",
             "Local advisory assessment",
             "assessment-summary",
@@ -177,7 +177,7 @@ fn explicit_policy_stays_in_markdown_and_never_changes_ordinary_html() {
             assert!(!html.contains(hidden));
         }
         let md = fs::read_to_string(assessed.join("report.md")).unwrap();
-        assert!(md.contains("migration-review-v1"));
+        assert!(md.contains("migration-review-v2"));
         assert!(md.contains("indeterminate"));
         for reason in &policy.evaluation().reasons {
             assert!(md.contains(reason));
@@ -328,7 +328,7 @@ fn assurance_usage_and_per_asset_policy_keep_exact_observation_bindings() {
     let policy = pqc_scan_core::policy::evaluate(
         doc.native().unwrap(),
         &Default::default(),
-        pqc_scan_core::policy::PROFILE_ID,
+        pqc_scan_core::policy::KNOWLEDGE_PROFILE_ID,
     )
     .unwrap();
     let mut altered = serde_json::to_value(doc.native().unwrap()).unwrap();
@@ -337,7 +337,7 @@ fn assurance_usage_and_per_asset_policy_keep_exact_observation_bindings() {
     let mismatched = pqc_scan_core::policy::evaluate(
         &altered,
         &Default::default(),
-        pqc_scan_core::policy::PROFILE_ID,
+        pqc_scan_core::policy::KNOWLEDGE_PROFILE_ID,
     )
     .unwrap();
     assert!(write_document_reports(
@@ -585,7 +585,7 @@ fn html_prioritizes_coverage_and_omits_internal_observation_and_asset_tables() {
     let policy = pqc_scan_core::policy::evaluate(
         doc.native().unwrap(),
         &Default::default(),
-        pqc_scan_core::policy::PROFILE_ID,
+        pqc_scan_core::policy::KNOWLEDGE_PROFILE_ID,
     )
     .unwrap();
     for lang in [ReportLanguage::Ja, ReportLanguage::En] {

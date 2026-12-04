@@ -36,6 +36,124 @@ impl Resolver for NoDns {
     }
 }
 static N: AtomicU64 = AtomicU64::new(0);
+
+#[test]
+fn selected_tls_runtime_never_uses_unrelated_bundled_metadata() {
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "selected_tls_runtime_worker",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env("PQC_SELECTED_TLS_WORKER", "1")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn selected_tls_runtime_worker() {
+    if std::env::var_os("PQC_SELECTED_TLS_WORKER").is_none() {
+        return;
+    }
+    assert!(!pqc_scan_knowledge::bundled_is_initialized());
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../knowledge");
+    let a = Arc::new(pqc_scan_knowledge::KnowledgeSnapshot::load(&root).unwrap());
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+    let mut files = std::collections::BTreeMap::new();
+    for entry in manifest["files"].as_array_mut().unwrap() {
+        let name = entry["path"].as_str().unwrap().to_owned();
+        let mut bytes = std::fs::read(root.join(&name)).unwrap();
+        if entry["role"] == "curated" {
+            let mut rows: Vec<serde_json::Value> = serde_json::from_slice(&bytes).unwrap();
+            let mut changed = false;
+            for row in &mut rows {
+                if row["body"]["adapter"] == "public-der.v1"
+                    || (row["body"]["adapter"] == "saved-protocol.v1"
+                        && row["body"]["key"] == "tls.group:29")
+                {
+                    // A synthetic withdrawal, not a new assertion or production admission.
+                    row["verification"] = "draft".into();
+                    row["reviewed_by"] = serde_json::Value::Null;
+                    row["reviewed_at"] = serde_json::Value::Null;
+                    changed = true;
+                }
+            }
+            if changed {
+                bytes = serde_json::to_vec(&rows).unwrap();
+                entry["sha256"] = pqc_scan_knowledge::sha256(&bytes).into();
+            }
+        }
+        files.insert(name, bytes);
+    }
+    files.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest).unwrap(),
+    );
+    let b = Arc::new(pqc_scan_knowledge::KnowledgeSnapshot::from_files(files).unwrap());
+    assert_ne!(a.digest(), b.digest());
+    let f = fixture(false, 0);
+    for (knowledge, registered) in [(a, true), (b, false)] {
+        let probe = TlsProbe::new_with_knowledge(
+            &TlsOptions {
+                verification_name: "localhost".into(),
+                ca_file: Some(f.ca.clone()),
+            },
+            knowledge,
+        )
+        .unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = server(
+            listener,
+            &f,
+            rustls::crypto::aws_lc_rs::kx_group::X25519,
+            false,
+            false,
+            None,
+            Some("localhost".into()),
+        );
+        let (target, budget) = target(port, ProbeLimits::default(), Cancellation::new());
+        let report = probe.run_with_knowledge(target, budget);
+        assert!(server.join().unwrap());
+        report.validate().unwrap();
+        let v = serde_json::to_value(&report).unwrap();
+        assert_eq!(v["details"]["handshake_complete"], true);
+        assert_eq!(
+            v["details"]["verification"]["certificate_chain_and_name"],
+            "verified"
+        );
+        assert_eq!(v["details"]["negotiated"]["key_exchange_group"]["id"], 29);
+        assert_eq!(
+            v["details"]["negotiated"]["group_classification"],
+            if registered { "classical" } else { "unknown" }
+        );
+        if registered {
+            assert_eq!(v["outcome"], "completed");
+            assert!(!report.details.knowledge_record_ids().is_empty());
+            assert!(report
+                .details
+                .knowledge_record_ids()
+                .iter()
+                .any(|id| id.contains("protocol-tls-group-29")));
+        } else {
+            assert_eq!(v["outcome"], "partial");
+            assert!(v["details"]["peer_certificates"][0]["key_bits"].is_null());
+            assert!(report.details.knowledge_record_ids().is_empty());
+        }
+        assert!(
+            !pqc_scan_knowledge::bundled_is_initialized(),
+            "selected TLS initialized unrelated bundled metadata"
+        );
+    }
+}
+
 struct Fixture {
     ca: PathBuf,
     chain: Vec<CertificateDer<'static>>,

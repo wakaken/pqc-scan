@@ -215,7 +215,10 @@ fn cpp_direct_initializer_retains_nested_request_with_unambiguous_nullptr_argume
         assert_eq!(algorithm_names(&native, observations[0]), vec!["RSA"]);
         assert_eq!(observations[0]["assurance"], "syntactic");
         assert_eq!(observations[0]["usage"], "referenced");
-        assert!(legacy.to_string().contains("EVP_PKEY_CTX_new_id("));
+        assert!(
+            legacy.to_string().contains("EVP_PKEY_CTX_new_id("),
+            "{legacy:#}"
+        );
     }
 }
 

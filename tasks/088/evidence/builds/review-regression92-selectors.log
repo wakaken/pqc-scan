@@ -1,0 +1,37 @@
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Finished `test` profile [unoptimized] target(s) in 2.43s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_detectors-51a812372def5b56)
+
+running 6 tests
+test source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector ... FAILED
+test source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector ... FAILED
+test source_facts::selectors_tests::a_matcher_alone_cannot_invent_unregistered_api_knowledge ... ok
+test source_facts::selectors_tests::jwt_option_analysis_charges_argument_bytes_and_keeps_truncation_visible ... ok
+test source_facts::selectors_tests::rust_tls_only_selection_does_not_consume_disabled_pqc_candidate_budget ... ok
+test source_facts::selectors_tests::quoting_and_partial_algorithm_names_do_not_forge_a_selected_argument ... ok
+
+failures:
+
+---- source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector stdout ----
+
+thread 'source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector' (46968697) panicked at crates/pqc_scan_detectors/src/source_facts/selectors_tests.rs:123:9:
+assertion `left == right` failed
+  left: 0
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector stdout ----
+
+thread 'source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector' (46968696) panicked at crates/pqc_scan_detectors/src/source_facts/selectors_tests.rs:110:5:
+assertion `left == right` failed
+  left: 0
+ right: 2
+
+
+failures:
+    source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector
+    source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 55 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `-p pqc_scan_detectors --lib`

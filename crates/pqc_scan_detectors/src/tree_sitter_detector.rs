@@ -54,12 +54,7 @@ impl Detector for TreeSitterDetector {
     ) -> Result<DetectorOutcome> {
         let budget = crate::DetectorBudget::default();
         self.detect_source(file, rules, observe, budget, repository)
-            .map(|outcome| {
-                outcome
-                    .with_display_ranges(display_references::ranges(file, budget.max_ast_nodes))
-                    .with_sensitive_ranges(source_privacy::ranges(file, budget.max_ast_nodes))
-                    .with_typed_source_references_only(source_privacy::typed_only(file, rules))
-            })
+            .map(|outcome| decorate_source_outcome(outcome, file, rules, budget))
     }
     fn detect_observed(&self, file: &ScannableFile, rules: &RuleSet) -> Result<DetectorOutcome> {
         self.detect_internal(file, rules, true, crate::DetectorBudget::default())
@@ -74,12 +69,7 @@ impl TreeSitterDetector {
         budget: crate::DetectorBudget,
     ) -> Result<DetectorOutcome> {
         self.detect_source(file, rules, observe, budget, None)
-            .map(|outcome| {
-                outcome
-                    .with_display_ranges(display_references::ranges(file, budget.max_ast_nodes))
-                    .with_sensitive_ranges(source_privacy::ranges(file, budget.max_ast_nodes))
-                    .with_typed_source_references_only(source_privacy::typed_only(file, rules))
-            })
+            .map(|outcome| decorate_source_outcome(outcome, file, rules, budget))
     }
     fn detect_source(
         &self,
@@ -176,13 +166,40 @@ impl TreeSitterDetector {
             && rules
                 .get("TS_RSA_KEY_SIZE_LITERAL")
                 .is_some_and(|r| r.kind == RuleKind::TreeSitter && scope_matches(&r.scope, "java"));
+        let mut alias_knowledge = std::collections::BTreeSet::new();
+        let constructor_types: std::collections::BTreeSet<_> = if rsa_constructors {
+            rules
+                .knowledge()
+                .detections_with_prefix(
+                    "lookup.v1",
+                    "source.java.parameter_constructor:",
+                    &rules.knowledge().manifest().reference_date,
+                )
+                .filter_map(|record| {
+                    let pqc_scan_knowledge::Body::Detection { key, language, .. } = &record.body
+                    else {
+                        return None;
+                    };
+                    alias_knowledge.insert(record.id.clone());
+                    if language
+                        .as_deref()
+                        .is_some_and(|language| language != "java")
+                    {
+                        return None;
+                    }
+                    key.strip_prefix("source.java.parameter_constructor:")
+                })
+                .collect()
+        } else {
+            Default::default()
+        };
         let positions = is_new_language(language_name)
             .then(|| positions::Positions::new(text, budget.max_ast_nodes));
         let (mut candidates, mut status, mut constructors) = collect_candidate_nodes(
             text,
             &tree,
             budget,
-            rsa_constructors,
+            &constructor_types,
             language_name,
             file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
             positions.as_ref(),
@@ -195,7 +212,7 @@ impl TreeSitterDetector {
                 text,
                 &original_tree,
                 budget,
-                rsa_constructors,
+                &constructor_types,
                 language_name,
                 file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
                 positions.as_ref(),
@@ -237,6 +254,34 @@ impl TreeSitterDetector {
             language_name,
             budget.max_ast_nodes,
             budget.max_ast_candidates,
+            |module| {
+                let Some(kb) = rules.shared_knowledge() else {
+                    return source_api::legacy_supported_module(module);
+                };
+                let mut prefix = module;
+                loop {
+                    if let Some(record) =
+                        kb.detection("lookup.v1", &format!("source.python.alias_module:{prefix}"))
+                    {
+                        alias_knowledge.insert(record.id.clone());
+                        if let pqc_scan_knowledge::Body::Detection {
+                            language, values, ..
+                        } = &record.body
+                        {
+                            if language.as_deref() == Some("python")
+                                && (prefix == module
+                                    || values.get("descendants").is_some_and(|v| v == "true"))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                    let Some((parent, _)) = prefix.rsplit_once('.') else {
+                        return false;
+                    };
+                    prefix = parent;
+                }
+            },
         );
         if binding_limited {
             status = DetectorStatus::Truncated;
@@ -322,6 +367,20 @@ impl TreeSitterDetector {
                     continue;
                 }
 
+                // The Ruby adapter filters argument spans; the legacy matcher
+                // retains exact locations, evidence and observation identity.
+                let ruby_pqc = rules.source_binding(rule).is_some_and(|(handler, _)| {
+                    handler == pqc_scan_knowledge::SourceHandler::RubyPqc
+                });
+                let ruby_arguments: std::collections::BTreeSet<_> = if ruby_pqc {
+                    facts
+                        .rule_matches(rule, rules)
+                        .iter()
+                        .map(|hit| (hit.start + 1, hit.end - 1))
+                        .collect()
+                } else {
+                    Default::default()
+                };
                 let regex = match rule.compiled_pattern() {
                     Some(v) => v,
                     None => {
@@ -354,7 +413,7 @@ impl TreeSitterDetector {
                     {
                         continue;
                     }
-                    if facts.replaces(rule) {
+                    if facts.replaces(rule, rules) {
                         break;
                     }
                     if language_name == "python"
@@ -433,6 +492,9 @@ impl TreeSitterDetector {
                             status = DetectorStatus::Truncated;
                             continue;
                         };
+                        if ruby_pqc && !ruby_arguments.contains(&(source_start, source_end)) {
+                            continue;
+                        }
                         let dedup_key = (source_start, source_end);
                         if dedup.contains(&dedup_key) {
                             continue;
@@ -457,11 +519,11 @@ impl TreeSitterDetector {
                             };
                             metadata.insert("reference_kind".into(), kind.into());
                         }
-                        if let Some(fact) = facts
-                            .rule_matches(rule)
+                        let source_fact = facts
+                            .rule_matches(rule, rules)
                             .iter()
-                            .find(|f| f.start == source_start && f.end == source_end)
-                        {
+                            .find(|f| f.start == source_start && f.end == source_end);
+                        if let Some(fact) = source_fact {
                             metadata.insert("source_resolution".into(), fact.reason.into());
                         }
                         metadata.insert("scope".to_string(), rule.scope.clone());
@@ -491,15 +553,30 @@ impl TreeSitterDetector {
                             },
                         });
                         if observe {
-                            let draft = pqc_scan_core::ObservationDraft::source(
+                            let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                                 out.last().expect("accepted detection"),
                                 pqc_scan_core::ObservationMethod::AstPattern,
                                 hit.as_str(),
                                 Some((source_start, source_end)),
+                                rules,
                             )
                             .with_algorithm_references(
-                                facts.references_at(rule, source_start, source_end),
+                                facts.references_at(rule, source_start, source_end, rules),
                             );
+                            let draft = if rules.shared_knowledge().is_some()
+                                && matches!(
+                                    language_name,
+                                    "python" | "javascript" | "typescript" | "rust"
+                                ) {
+                                match source_fact.filter(|f| f.source_api_typed) {
+                                    Some(f) => {
+                                        draft.with_source_api_references(&f.algorithm_references)
+                                    }
+                                    None => draft,
+                                }
+                            } else {
+                                draft
+                            };
                             observations.push(if is_new_language(language_name) {
                                 draft.with_code_point_columns()
                             } else {
@@ -510,9 +587,9 @@ impl TreeSitterDetector {
                     }
                 }
                 for found in facts
-                    .rule_matches(rule)
+                    .rule_matches(rule, rules)
                     .iter()
-                    .filter(|_| !constructor_pass)
+                    .filter(|_| !constructor_pass && !ruby_pqc)
                 {
                     if dedup.iter().any(|&(start, end)| {
                         if is_new_language(language_name) {
@@ -573,13 +650,25 @@ impl TreeSitterDetector {
                         },
                     };
                     if observe {
-                        let draft = pqc_scan_core::ObservationDraft::source(
+                        let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                             &detection,
                             pqc_scan_core::ObservationMethod::AstPattern,
                             raw,
                             Some((found.start, found.end)),
+                            rules,
                         )
                         .with_algorithm_references(&found.algorithm_references);
+                        let draft = if rules.shared_knowledge().is_some()
+                            && matches!(
+                                language_name,
+                                "python" | "javascript" | "typescript" | "rust"
+                            )
+                            && found.source_api_typed
+                        {
+                            draft.with_source_api_references(&found.algorithm_references)
+                        } else {
+                            draft
+                        };
                         observations.push(if is_new_language(language_name) {
                             let mut draft =
                                 draft.with_source_api_references(&found.algorithm_references);
@@ -588,7 +677,12 @@ impl TreeSitterDetector {
                             {
                                 draft = draft.with_source_api_display_name(name);
                             }
-                            let draft = if let Some(reference) = found.source_library {
+                            let draft = if rules.shared_knowledge().is_some() {
+                                match found.safe_preview.as_deref() {
+                                    Some(label) => draft.with_source_library_name(label),
+                                    None => draft,
+                                }
+                            } else if let Some(reference) = found.source_library {
                                 draft.with_source_library_reference(reference)
                             } else {
                                 draft
@@ -624,9 +718,12 @@ impl TreeSitterDetector {
         } else {
             Vec::new()
         };
+        alias_knowledge.extend(facts.knowledge_record_ids.iter().cloned());
         let outcome = DetectorOutcome::new(out, status)
+            .with_knowledge_records(alias_knowledge)
             .with_observations(observations)
             .with_test_ranges(test_ranges)
+            .with_public_algorithm_ranges(facts.public_algorithm_ranges.clone())
             .with_sensitive_ranges(facts.sensitive_ranges.clone());
         Ok(if positions.as_ref().is_some_and(|p| !p.complete) {
             outcome.with_limit(
@@ -648,11 +745,63 @@ impl TreeSitterDetector {
     }
 }
 
+fn decorate_source_outcome(
+    outcome: DetectorOutcome,
+    file: &ScannableFile,
+    rules: &RuleSet,
+    budget: crate::DetectorBudget,
+) -> DetectorOutcome {
+    let mut consulted = outcome.knowledge_record_ids().clone();
+    let ranges = match rules.shared_knowledge() {
+        Some(kb) => source_privacy::ranges_with_knowledge(
+            file,
+            budget.max_ast_nodes,
+            Some(kb),
+            &mut consulted,
+            if file
+                .text
+                .as_deref()
+                .and_then(|text| resolve_language(&file.path, text))
+                .is_some_and(|(_, language)| {
+                    matches!(
+                        language,
+                        "python"
+                            | "javascript"
+                            | "typescript"
+                            | "rust"
+                            | "csharp"
+                            | "php"
+                            | "c"
+                            | "cpp"
+                            | "ruby"
+                    )
+                })
+            {
+                outcome.sensitive_ranges()
+            } else {
+                &[]
+            },
+        ),
+        None => source_privacy::ranges(file, budget.max_ast_nodes),
+    };
+    let display_ranges = display_references::ranges_with_knowledge(
+        file,
+        budget.max_ast_nodes,
+        rules.knowledge(),
+        &mut consulted,
+    );
+    outcome
+        .with_knowledge_records(consulted)
+        .with_display_ranges(display_ranges)
+        .with_sensitive_ranges(ranges)
+        .with_typed_source_references_only(source_privacy::typed_only(file, rules))
+}
+
 fn collect_candidate_nodes<'a>(
     text: &'a str,
     tree: &tree_sitter::Tree,
     budget: crate::DetectorBudget,
-    rsa_constructors: bool,
+    constructor_types: &std::collections::BTreeSet<&str>,
     language: &str,
     ambiguous_cpp: bool,
     positions: Option<&positions::Positions>,
@@ -726,12 +875,16 @@ fn collect_candidate_nodes<'a>(
             // must not resolve the header's configured language.
             status = DetectorStatus::Partial;
         }
-        let constructor = rsa_constructors
+        let constructor = !constructor_types.is_empty()
             && kind == "object_creation_expression"
             && node
                 .child_by_field_name("type")
                 .and_then(|n| n.utf8_text(text.as_bytes()).ok())
-                .is_some_and(|name| name.rsplit('.').next() == Some("RSAKeyGenParameterSpec"));
+                .is_some_and(|name| {
+                    name.rsplit('.')
+                        .next()
+                        .is_some_and(|name| constructor_types.contains(name))
+                });
         if !is_semantic_node_kind(kind) && !new_semantic_node(language, kind) && !constructor {
             continue;
         }

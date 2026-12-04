@@ -23,7 +23,15 @@ class EvidenceWorkflowTests(unittest.TestCase):
     def test_event_selection_and_paused_protocol_policy_remain_explicit(self):
         text = WORKFLOW.read_text()
         self.assertIn("github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'", text)
-        self.assertEqual(text.count("github.event_name == 'push' && github.ref == 'refs/heads/develop'"),2)
+        baseline = re.search(r'^  baseline:\n(.*?)(?=^  \w+:|\Z)', text, re.M | re.S)[1]
+        self.assertIn("if: ${{ false && ((github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch') }}", baseline)
+        scan = re.search(r'^  scan:\n(.*?)(?=^  \w+:|\Z)', text, re.M | re.S)[1]
+        conditions = [line.strip() for line in scan.splitlines() if line.startswith('    if:')]
+        self.assertEqual(len(conditions), 1)
+        self.assertIn(conditions[0], {
+            "if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch' }}",
+            "if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')) || github.event_name == 'workflow_dispatch' }}",
+        })
         protocols = text.split('  protocols:\n',1)[1].split('  baseline:\n',1)[0]
         self.assertIn('if: ${{ false }}', protocols)
         self.assertNotIn('schedule:',text)

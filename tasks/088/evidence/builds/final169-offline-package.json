@@ -1,0 +1,101 @@
+{
+  "archive_sha256": "3950d04caa52e80a6ba0f38748f2d183d8dbc643a20d57b6380fe4c2913df901",
+  "binary_sha256": "35d967ab1f76154073b32f977d8ae6d23928ba976696b8bcba38a176f368c3e7",
+  "network_policy": "macOS sandbox-exec deny network* for every invocation",
+  "knowledge": {
+    "assessment_catalog_version": "2.0.0",
+    "data_version": "0.6.0",
+    "generated_default_rules": {
+      "basis": "sorted_deserialized_rule_definitions_json",
+      "compiled_sha256": "63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721",
+      "digest_match": true,
+      "expected_sha256": "63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721"
+    },
+    "publication_admission": "verified",
+    "records": {
+      "draft": 0,
+      "rejected": 0,
+      "verified": 3193
+    },
+    "schema_version": 1,
+    "sha256": "21ea6d14dfa15df0ab305cc08d732c197d426b10c4ffc728e3d175245c769388",
+    "structural_validation": "passed",
+    "upstream_commit": "5fee6af48d43c751dc6a5b31138f06af2b10bac5"
+  },
+  "checks": [
+    {
+      "name": "bundled-info",
+      "arguments": [
+        "kb",
+        "info"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"assessment_catalog_version\": \"2.0.0\",\n  \"data_version\": \"0.6.0\",\n  \"generated_default_rules\": {\n    \"basis\": \"sorted_deserialized_rule_definitions_json\",\n    \"compiled_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\",\n    \"digest_match\": true,\n    \"expected_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\"\n  },\n  \"publication_admission\": \"verified\",\n  \"records\": {\n    \"draft\": 0,\n    \"rejected\": 0,\n    \"verified\": 3193\n  },\n  \"schema_version\": 1,\n  \"sha256\": \"21ea6d14dfa15df0ab305cc08d732c197d426b10c4ffc728e3d175245c769388\",\n  \"structural_validation\": \"passed\",\n  \"upstream_commit\": \"5fee6af48d43c751dc6a5b31138f06af2b10bac5\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "explicit-info",
+      "arguments": [
+        "kb",
+        "info",
+        "--kb-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/pqc-scan-0.6.0-aarch64-apple-darwin-static/knowledge"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"assessment_catalog_version\": \"2.0.0\",\n  \"data_version\": \"0.6.0\",\n  \"generated_default_rules\": {\n    \"basis\": \"sorted_deserialized_rule_definitions_json\",\n    \"compiled_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\",\n    \"digest_match\": true,\n    \"expected_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\"\n  },\n  \"publication_admission\": \"verified\",\n  \"records\": {\n    \"draft\": 0,\n    \"rejected\": 0,\n    \"verified\": 3193\n  },\n  \"schema_version\": 1,\n  \"sha256\": \"21ea6d14dfa15df0ab305cc08d732c197d426b10c4ffc728e3d175245c769388\",\n  \"structural_validation\": \"passed\",\n  \"upstream_commit\": \"5fee6af48d43c751dc6a5b31138f06af2b10bac5\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "publishable",
+      "arguments": [
+        "kb",
+        "validate",
+        "/tmp/pqc-kb-offline-uvy8o6qp/pqc-scan-0.6.0-aarch64-apple-darwin-static/knowledge",
+        "--publishable"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"assessment_catalog_version\": \"2.0.0\",\n  \"data_version\": \"0.6.0\",\n  \"generated_default_rules\": {\n    \"basis\": \"sorted_deserialized_rule_definitions_json\",\n    \"compiled_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\",\n    \"digest_match\": true,\n    \"expected_sha256\": \"63fa14cb15b81a8cf935b4cc3319d858711d38cf09ee2098fbe716ef9cca0721\"\n  },\n  \"publication_admission\": \"verified\",\n  \"records\": {\n    \"draft\": 0,\n    \"rejected\": 0,\n    \"verified\": 3193\n  },\n  \"schema_version\": 1,\n  \"sha256\": \"21ea6d14dfa15df0ab305cc08d732c197d426b10c4ffc728e3d175245c769388\",\n  \"structural_validation\": \"passed\",\n  \"upstream_commit\": \"5fee6af48d43c751dc6a5b31138f06af2b10bac5\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "explicit-scan",
+      "arguments": [
+        "scan",
+        "/tmp/pqc-kb-offline-uvy8o6qp/input",
+        "--kb-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/pqc-scan-0.6.0-aarch64-apple-darwin-static/knowledge",
+        "--rules-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/pqc-scan-0.6.0-aarch64-apple-darwin-static/rules",
+        "--format",
+        "json",
+        "--inventory-json",
+        "--out-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/scan"
+      ],
+      "exit_code": 0,
+      "stdout": "written /tmp/pqc-kb-offline-uvy8o6qp/scan/report.json\nwritten /tmp/pqc-kb-offline-uvy8o6qp/scan/cbom.json\nwritten /tmp/pqc-kb-offline-uvy8o6qp/scan/dependency-sbom.json\nwritten /tmp/pqc-kb-offline-uvy8o6qp/scan/scan.inventory.v1.json\nwritten /tmp/pqc-kb-offline-uvy8o6qp/scan/scan.knowledge.v1.json\ntotal findings: 3\nscanned files: 2\nskipped files: 0\n",
+      "stderr": "note: ignore and traversal policies may leave files unenumerated; inspection completeness applies within scope. Zero findings does not establish repository-wide safety.\n"
+    },
+    {
+      "name": "old-v1-explicit-reassessment",
+      "arguments": [
+        "assess",
+        "/Users/waka/development/pqc/pqc-scan-evidence/task088-kb-quality/browser-old-v1/scan.inventory.v1.json",
+        "--input-format",
+        "inventory-v1",
+        "--as-of",
+        "2026-12-03T00:00:00Z",
+        "--kb-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/pqc-scan-0.6.0-aarch64-apple-darwin-static/knowledge",
+        "--out-dir",
+        "/tmp/pqc-kb-offline-uvy8o6qp/assessment"
+      ],
+      "exit_code": 0,
+      "stdout": "written migration.assessment.v2.json migration.assessment.md migration.assessment.html\n",
+      "stderr": ""
+    }
+  ],
+  "expected_scan_findings": 3,
+  "saved_v1_to_assessment_v2": true,
+  "source_tree_used_at_runtime": false
+}

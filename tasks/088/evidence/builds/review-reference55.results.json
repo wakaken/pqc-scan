@@ -1,0 +1,31 @@
+{
+  "source_head": "95403b0a57fd05e4d53718bb4dcb6b6c1bf14b8f",
+  "dirty": true,
+  "relevant_source_sha256": {
+    "crates/pqc_scan_knowledge/src/validation.rs": "3837a517350cd1d0727dac2c11faf16bee49b9b20b551977b3efd1bad33bb8d6",
+    "crates/pqc_scan_knowledge/src/validation/source.rs": "0693eb193456fb756ffb8776e05b901f9926da8f4cd1aaaaa66e541d8837a02b",
+    "crates/pqc_scan_knowledge/src/tests.rs": "1a0935b95a9ace9f60530d3a435d695f985f190ee00d93d39e596b7062457fc3",
+    "crates/pqc_scan_cli/tests/knowledge_data_updates/php.rs": "17103fe07e5c85e1ee16576421a12058a30fbc97ae086195824e28134e81921c",
+    "crates/pqc_scan_cli/tests/knowledge_data_updates.rs": "5ba6b1d571376b5b3fc1aad3ac25360c8c74423b29dcceaa56b1ff7a02c7a753"
+  },
+  "binary_sha256": "b7f43a97a2ea5bc9fa4d6c717863632684158007a70703f0e4a7f885f8df05b0",
+  "commands": [
+    {
+      "command": "cargo test --locked --offline -p pqc_scan_knowledge --target-dir target/kb-default reference_only_php_keygen",
+      "exit": 0,
+      "log": "review-reference53-keygen.log"
+    },
+    {
+      "command": "cargo test --locked --offline -p pqc_scan_cli --test knowledge_data_updates --target-dir target/kb-default same_executable_retains_compat_keygen_reference",
+      "exit": 0,
+      "log": "review-reference55-compat.log"
+    }
+  ],
+  "env": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "fixture_scope": "Closed synthetic KB with existing finite handler; not production knowledge admission. Fixture builder clears all curated production rows before adding synthetic records. Later production admissions do not alter this test data or Rust implementation.",
+  "pending": "Default regressions, combined final checks and test review"
+}

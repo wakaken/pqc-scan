@@ -23,7 +23,7 @@ pub fn write_migration_assessment_json(
 ) -> anyhow::Result<PathBuf> {
     report.validate_for(evidence, context)?;
     let bytes = migration_json_bytes(report)?;
-    let path = out_dir.join(MIGRATION_JSON);
+    let path = out_dir.join(report.json_file_name());
     evidence.validate_output_paths(context, std::slice::from_ref(&path))?;
     pqc_scan_core::safe_output::create_dir_all(out_dir)
         .map_err(|_| anyhow::anyhow!("output_unavailable"))?;
@@ -102,8 +102,44 @@ pub fn write_migration_assessment_reports_with_label_and_progress(
     out_dir: &Path,
     language: crate::ReportLanguage,
     label: Option<&str>,
-    mut progress: impl FnMut(MigrationReportProgress),
+    progress: impl FnMut(MigrationReportProgress),
 ) -> anyhow::Result<Vec<PathBuf>> {
+    Ok(write_selected_reports(
+        report, evidence, context, out_dir, language, label, progress,
+    )?
+    .into_iter()
+    .map(|r| r.path)
+    .collect())
+}
+
+/// Explicit v2 writer; receipts hash the exact published bytes without reopening paths.
+pub fn write_knowledge_migration_assessment_reports(
+    report: &MigrationAssessment,
+    evidence: &SavedEvidence,
+    context: Option<&MigrationContext>,
+    out_dir: &Path,
+    language: crate::ReportLanguage,
+    label: Option<&str>,
+    progress: impl FnMut(MigrationReportProgress),
+) -> anyhow::Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
+    anyhow::ensure!(
+        report.knowledge().is_some(),
+        "knowledge_assessment_requires_v2"
+    );
+    write_selected_reports(
+        report, evidence, context, out_dir, language, label, progress,
+    )
+}
+
+fn write_selected_reports(
+    report: &MigrationAssessment,
+    evidence: &SavedEvidence,
+    context: Option<&MigrationContext>,
+    out_dir: &Path,
+    language: crate::ReportLanguage,
+    label: Option<&str>,
+    mut progress: impl FnMut(MigrationReportProgress),
+) -> anyhow::Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     crate::migration_html::validate_label(label)?;
     progress(MigrationReportProgress::Validating);
     report.validate_for(evidence, context)?;
@@ -126,26 +162,29 @@ pub fn write_migration_assessment_reports_with_label_and_progress(
         evidence.scan_references(),
     )?;
     let paths = vec![
-        out_dir.join(MIGRATION_JSON),
+        out_dir.join(report.json_file_name()),
         out_dir.join(crate::migration_markdown::MIGRATION_MARKDOWN),
         out_dir.join(crate::migration_html::MIGRATION_HTML),
     ];
     evidence.validate_output_paths(context, &paths)?;
     pqc_scan_core::safe_output::create_dir_all(out_dir)
         .map_err(|_| anyhow::anyhow!("output_unavailable"))?;
+    let mut receipts = Vec::new();
     for (completed, (path, bytes)) in paths.iter().zip([json, markdown, html]).enumerate() {
         progress(MigrationReportProgress::Writing {
             completed,
             total: 3,
         });
-        pqc_scan_core::safe_output::write(path, bytes)
-            .map_err(|_| anyhow::anyhow!("output_unavailable"))?;
+        receipts.push(
+            pqc_scan_core::safe_output::write_with_receipt(path, bytes)
+                .map_err(|_| anyhow::anyhow!("output_unavailable"))?,
+        );
     }
     progress(MigrationReportProgress::Writing {
         completed: 3,
         total: 3,
     });
-    Ok(paths)
+    Ok(receipts)
 }
 
 #[cfg(test)]

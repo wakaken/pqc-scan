@@ -2,6 +2,14 @@
 
 This contract covers bounded, recognized syntax in local static scans and report exports. It is not a general secret detector. All regression payloads are synthetic, invalid key material; no real keys, decryption or protocol connections are needed.
 
+## Pre-read boundary in v0.6
+
+Known secret-key paths and keystores are excluded before content reads, with no
+scan-scope override. This contract still applies to ambiguously named files,
+mixed bundles and embedded secrets that enter bounded static inspection. Privacy
+marker recognition only protects presentation; it does not emit private-key
+findings or parse private-key bodies. See [the path policy and residual limits](../user/SCANNING.md#secret-files).
+
 ## Collection to export
 
 1. Core records only private-block line ranges and named credential value positions from the original immutable source snapshot before detector callbacks. Payloads and secret digests are not retained in this context index.
@@ -21,7 +29,7 @@ This contract covers bounded, recognized syntax in local static scans and report
 
 ## Recognized syntax
 
-Private BEGIN/END markers: RSA, generic PKCS#8 PRIVATE KEY, OpenSSH, EC, DSA and ENCRYPTED PRIVATE KEY. Unterminated blocks protect through EOF; orphan END markers conservatively protect preceding lines. This is masking coverage, not valid-key parsing or an expansion of key detection formats.
+Private BEGIN/END markers: RSA, generic PKCS#8 PRIVATE KEY, OpenSSH, EC, DSA and ENCRYPTED PRIVATE KEY. Unterminated blocks protect through EOF; orphan END markers conservatively protect preceding lines. This is masking coverage only; it neither validates keys nor restores the retired private-key detector.
 
 Named literal assignments support password/passwd/secret/token/api_key/apikey/api_token/access_token/client_secret/private_key/key_material/authorization/secret_key/secret_access_key, case-insensitively, with underscore/hyphen prefixes. Single-line quoted literals (including escaped characters), quoted PHP/Ruby-style credential keys with `=>`, bounded ASCII bare literals, Bearer/Basic tokens, HTTP(S) userinfo and named query values are recognized. Quoted-key handling does not treat ordinary JavaScript arrow parameters as credential assignments. Supported source ASTs also protect literal credential/key array initializers under the same finite field-name policy; computed expressions keep their public arguments. Named credential initializers inspect up to256 wrapper levels and conservatively protect the right-hand side beyond that limit. Caller-provided metadata retains the existing arbitrary-prefix credential suffix policy, including dotted and Unicode prefixes. Query values extend to an ampersand, fragment or textual delimiter and include dots/percent encoding. Code expressions and common keywords are preserved. Existing long base64-like whole fragments also receive conservative masking.
 

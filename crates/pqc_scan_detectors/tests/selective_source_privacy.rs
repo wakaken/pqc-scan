@@ -235,7 +235,7 @@ fn secret_roles_and_wrapped_local_values_remain_private() {
         ("cs", "using System.Security.Cryptography; class C{void M(){var material=\"SYNTH087_ROLE_KEY\";MLKem.ImportPrivateSeed(MLKemAlgorithm.MLKem768,material);}}"),
         ("c", "void f(){const char *material=\"SYNTH087_ROLE_KEY\";EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519,NULL,(material),32);}"),
         ("c", "void f(){const char *material=\"SYNTH087_ROLE_KEY\";EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519,NULL,(unsigned char*)material,32);}"),
-        ("cs", "using System.Security.Cryptography; class C{void M(){RSA.CreateFromEncryptedPem(\"SYNTH087_ROLE_KEY\",\"SYNTH087_PASSWORD\");}}"),
+        ("cs", "using System.Security.Cryptography; class C{void M(){var rsa=RSA.Create();rsa.ImportFromEncryptedPem(\"SYNTH087_ROLE_KEY\",\"SYNTH087_PASSWORD\");}}"),
         ("php", "<?php $k=\\PQCrypto\\MLKem768\\DecapsulationKey::fromBytes('SYNTH087_ROLE_KEY');$k->decapsulate($ct);"),
     ] {
         let d=scan(source,ext,false);assert!(!serde_json::to_string(d.legacy()).unwrap().contains("SYNTH087_"),"{source}");
@@ -365,7 +365,7 @@ fn key_conversion_with_variable_expression_does_not_lose_initializer_protection(
 fn php_private_aliases_are_protected_and_public_key_aliases_stay_readable() {
     for source in [
         "<?php use PQCrypto\\MLDSA44\\SigningKey as SK; $k=SK::fromBytes('SYNTH087_ALIAS'); $k->sign('public message');",
-        "<?php use ParagonIE\\PQCrypto\\MLKem768\\DecapsulationKey as DK; $k=DK::fromBytes('SYNTH087_ALIAS'); $k->decapsulate($ct);",
+        "<?php use PQCrypto\\MLKem768\\DecapsulationKey as DK; $k=DK::fromBytes('SYNTH087_ALIAS'); $k->decapsulate($ct);",
         "<?php use function openssl_sign as signIt; signIt('public message',$sig,'SYNTH087_ALIAS');",
         "<?php use function sodium_crypto_sign_detached as sig; sig('public message','SYNTH087_ALIAS');",
     ] {
@@ -373,7 +373,7 @@ fn php_private_aliases_are_protected_and_public_key_aliases_stay_readable() {
     }
     for source in [
         "<?php use PQCrypto\\MLDSA44\\VerifyingKey as VK; $k=VK::fromBytes('PUBLIC087_ALIAS_KEY'); $k->verify($m,$s);",
-        "<?php use ParagonIE\\PQCrypto\\MLKem768\\EncapsulationKey as EK; $k=EK::fromBytes('PUBLIC087_ALIAS_KEY'); $k->encapsulate();",
+        "<?php use PQCrypto\\MLKem768\\EncapsulationKey as EK; $k=EK::fromBytes('PUBLIC087_ALIAS_KEY'); $k->encapsulate();",
     ] {
         let d=scan(source,"php",false);assert!(serde_json::to_string(d.legacy()).unwrap().contains("PUBLIC087_ALIAS_KEY"),"{source}");
     }
