@@ -126,14 +126,21 @@ def main():
         compiler = Path(invoke(['rustc', '--print', 'sysroot']).decode().strip()) / 'bin/rustc'
         command = [str(compiler), '--edition=2021', '--test', '--crate-name',
                    'pqc_temporal_witness_tests', str(Path(__file__).with_name('temporal_witness.rs')),
-                   '-C', 'debuginfo=0', '-D', 'warnings', '-o', str(binary), *externs]
+                   '-C', 'debuginfo=0', '-C', 'strip=debuginfo', '-D', 'warnings',
+                   '-o', str(binary), *externs]
         for search in sorted(searches):
             command.extend(['-L', search if '=' in search else 'dependency=' + search])
         environment = {**os.environ, 'PQC_TEMPORAL_PRODUCT_SOURCE': str(ROOT)}
         subprocess.run(command, cwd=ROOT, env=environment, check=True)
-        digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+        raw = binary.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        binary_bytes = len(raw)
+        print(json.dumps({'kind': 'temporal-witness-ci-build', 'binarySha256': digest,
+                          'binaryBytes': binary_bytes, 'target': triple,
+                          'strip': 'debuginfo'}), flush=True)
         subprocess.run([str(binary), '--test-threads=1'], cwd=ROOT, env=environment, check=True)
         print(json.dumps({'kind': 'temporal-witness-ci-tests', 'binarySha256': digest,
+                          'binaryBytes': binary_bytes,
                           'scope': 'Synthetic first-party regression tests only',
                           'corpusRuns': 0, 'performanceMeasurements': False}))
 
