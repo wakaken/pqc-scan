@@ -57,6 +57,28 @@ class HostBoundaryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.snapshot(root, base/'oversized')
 
+    def test_snapshot_retains_only_frozen_task_inputs_and_rejects_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp); root = base/'repository'; root.mkdir()
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            names = set(runner.FROZEN_SOURCE_FILES) | {
+                prefix+'case.json' for prefix in runner.FROZEN_SOURCE_DIRS}
+            excluded = {'tasks/076/evidence/unrelated/report.json',
+                        'tasks/080/evidence/review1-reproduction/other.c',
+                        'tasks/076/evidence/corpus/.env'}
+            for name in names | excluded:
+                source = root/name; source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text('{}\n')
+            bindings = runner.snapshot(root, base/'snapshot')
+            self.assertEqual(set(bindings), names)
+            for name in names:
+                self.assertEqual((base/'snapshot'/name).read_bytes(), b'{}\n')
+                self.assertEqual((base/'snapshot'/name).stat().st_mode & 0o222, 0)
+            source = root/next(iter(names)); source.unlink()
+            source.symlink_to(root/next(iter(excluded)))
+            with self.assertRaises(ValueError):
+                runner.snapshot(root, base/'linked')
+
     def test_retired_miri_cases_are_rejected_before_container_work(self):
         from unittest import mock
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(

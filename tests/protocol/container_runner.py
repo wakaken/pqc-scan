@@ -17,12 +17,22 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_DIRS = {'crates', 'knowledge', 'rules', 'schemas', 'tests', 'tasks', 'shell', 'examples'}
 ALLOWED_FILES = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.gitignore', 'README.md', 'README.ja.md', 'LICENSE', 'docs/quality/rules/RULE-QUALITY-METADATA.json'}
-# These frozen synthetic JSON inputs are consumed by migration071_shapes.rs;
-# preserve all other historical task evidence exclusions.
+# Frozen synthetic inputs consumed by integration tests; unrelated historical
+# task evidence stays excluded.
 STUDY_SHAPE_FIXTURES = {'tasks/071/evidence/study-v2/manifest.json'} | {
     f'tasks/071/evidence/study-v2/S{pair:02}{side}/{kind}.json'
     for pair in range(1, 13) for side in 'AB' for kind in ('input', 'context')
 }
+FROZEN_SOURCE_FILES = {
+    'tasks/076/evidence/CORPUS-CASES.json',
+    'tasks/076/evidence/DEPENDENCY-MATRIX.json',
+    'tasks/082/evidence/INTEGRATION-EXPECTATIONS.json',
+    'tasks/080/evidence/review1-reproduction/inputs/digest-out.c',
+    'tasks/080/evidence/review1-reproduction/inputs/pointer-out.c',
+}
+FROZEN_SOURCE_DIRS = ('tasks/076/evidence/corpus/',
+                      'tasks/076/evidence/dependency-corpus/',
+                      'tasks/076/evidence/old-seven/')
 ENV = {'PATH':'/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
        'HOME':'/scratch/home', 'TMPDIR':'/scratch/tmp', 'CARGO_HOME':'/scratch/cargo',
        'RUSTUP_HOME':'/usr/local/rustup', 'CARGO_NET_OFFLINE':'true', 'CARGO_BUILD_JOBS':'2',
@@ -78,9 +88,11 @@ def snapshot(root, destination):
         if name not in ALLOWED_FILES and path.parts[0] not in ALLOWED_DIRS:
             continue
         # Task outputs are historical records, not build inputs. Keep only the
-        # direct definitions, their guide and the exact frozen shape-test inputs.
+        # direct definitions, their guide and the frozen integration-test inputs.
         if (path.parts[0] == 'tasks' and name != 'tasks/README.md'
                 and name not in STUDY_SHAPE_FIXTURES
+                and name not in FROZEN_SOURCE_FILES
+                and not name.startswith(FROZEN_SOURCE_DIRS)
                 and not re.fullmatch(r'tasks/[0-9]{3}/task\.yaml', name)):
             continue
         if any(p == '.git' or p.startswith('.env') or p == '__pycache__' for p in path.parts):
