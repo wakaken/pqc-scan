@@ -12,7 +12,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(Path(__file__).parent))
-from evidence_identity import source_identity, same_source, reference, resolve
+from evidence_identity import source_identity, same_source, reference, resolve, PRODUCT
 
 
 class CompactEvidenceTests(unittest.TestCase):
@@ -25,6 +25,21 @@ class CompactEvidenceTests(unittest.TestCase):
         self.git(root, 'config', 'user.email', 'identity@example.invalid')
         self.git(root, 'add', '.')
         self.git(root, 'commit', '-qm', 'fixture')
+
+    def test_product_identity_detects_each_embedded_renderer_asset_change(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            assets = [root / f'crates/pqc_scan_report/src/compact.{extension}' for extension in ('js', 'css')]
+            for asset in assets:
+                asset.parent.mkdir(parents=True, exist_ok=True)
+                asset.write_bytes(b'original renderer asset')
+            self.initialize(root)
+            before = source_identity(root, PRODUCT)
+            for asset in assets:
+                asset.write_bytes(b'changed renderer asset')
+                self.assertFalse(same_source(before, source_identity(root, PRODUCT)))
+                asset.write_bytes(b'original renderer asset')
+                self.assertTrue(same_source(before, source_identity(root, PRODUCT)))
 
     def test_clean_sources_use_git_objects_and_dirty_identity_survives_commit(self):
         with tempfile.TemporaryDirectory() as temporary:
