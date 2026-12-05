@@ -20,11 +20,12 @@ function yaml(relative) {
 
 const workflow = yaml('.github/workflows/pqc-scan.yml');
 const setup = yaml('.github/actions/quality-setup/action.yml');
-const required = ['preflight', 'rust-default', 'rust-all-features', 'python-checks', 'scan'];
+const stages = ['preflight', 'rust-default', 'rust-all-features', 'python-checks', 'scan'];
+const required = ['changes', 'docs', ...stages];
 
-function expression(value, github) {
+function expression(value, github, needs = { changes: { outputs: { mode: 'full' } } }) {
   return vm.runInNewContext(value.replace(/^\$\{\{\s*|\s*\}\}$/g, ''), {
-    github, always: () => true,
+    github, needs, always: () => true,
     format: (template, value) => template.replace('{0}', value),
   });
 }
@@ -37,6 +38,7 @@ function context(event, branch = 'feature', pr = 17, run = 123) {
 test('actual triggers preserve main/develop scanning and all PR quality coverage', () => {
   assert.deepEqual(workflow.on.push.branches, ['main', 'develop']);
   assert.equal(workflow.on.pull_request, '');
+  assert.equal(workflow.on.push['paths-ignore'], undefined);
   assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'));
   assert.ok(!Object.hasOwn(workflow.on, 'schedule'));
   assert.ok(!fs.existsSync(path.join(root, '.github/workflows/release-quality.yml')));
@@ -58,11 +60,13 @@ test('gate rejects every required failure, cancellation, omission and unexpected
     const needs = Object.fromEntries(required.map(name => [name, { result:
       (event === 'push' && name !== 'scan') || (event === 'pull_request' && name === 'scan')
         ? 'skipped' : 'success' }]));
+    needs.changes = { result: 'success', outputs: { mode: event === 'push' ? 'push' : 'full' } };
+    needs.docs = { result: 'skipped' };
     assert.doesNotThrow(() => verify(event, needs));
     for (const name of required) {
       for (const result of ['failure', 'cancelled', 'skipped', 'success', undefined]) {
         if (result === needs[name].result) continue;
-        assert.throws(() => verify(event, { ...needs, [name]: { result } }));
+        assert.throws(() => verify(event, { ...needs, [name]: { ...needs[name], result } }));
       }
       const missing = { ...needs }; delete missing[name];
       assert.throws(() => verify(event, missing));
@@ -83,11 +87,15 @@ test('actual dependency graph runs shared checks once and gates every required s
   assert.equal(gate.env.NEEDS_JSON, '${{ toJSON(needs) }}');
   assert.equal(gate.if, undefined);
   assert.equal(gate['continue-on-error'], undefined);
-  for (const name of required.filter(n => !['preflight', 'scan'].includes(n))) {
+  for (const name of stages.filter(n => !['preflight', 'scan'].includes(n))) {
     assert.equal(workflow.jobs[name].needs, 'preflight');
     assert.equal(workflow.jobs[name].if, undefined);
   }
-  const commands = required.map(name => workflow.jobs[name]).flatMap(j => j.steps || [])
+  assert.equal(workflow.jobs.preflight.needs, 'changes');
+  assert.equal(expression(workflow.jobs.preflight.if, context('pull_request'), { changes: { outputs: { mode: 'docs' } } }), false);
+  assert.equal(expression(workflow.jobs.docs.if, context('pull_request'), { changes: { outputs: { mode: 'docs' } } }), true);
+  assert.equal(workflow.jobs.changes.outputs.mode, '${{ steps.plan.outputs.mode }}');
+  const commands = stages.map(name => workflow.jobs[name]).flatMap(j => j.steps || [])
     .map(s => s.run || '').join('\n');
   for (const command of ['node --test shell/', 'benchmark/temporal_reassessment/ci.py',
     "'-B', 'scripts/quality-with-performance-held.py'", 'unittest discover -s tests/distribution']) {
@@ -141,7 +149,7 @@ test('cache only retains dependencies and required stages retain partial evidenc
     'inputs.configuration', 'dev-incremental0-flags0', 'Cargo.lock', 'rust-toolchain.toml']) {
     assert.ok(cache.with.key.includes(key), key);
   }
-  for (const name of required.filter(n => n !== 'scan')) {
+  for (const name of stages.filter(n => n !== 'scan')) {
     const upload = workflow.jobs[name].steps.find(s => s.uses?.startsWith('actions/upload-artifact@'));
     assert.equal(upload.if, 'always()');
     assert.equal(upload.with['retention-days'], '30');
@@ -168,4 +176,16 @@ test('a failing Cargo check survives log capture and fails the stage', t => {
       assert.match(result.stdout, /synthetic-check-failure/);
     }
   }
+});
+
+
+test('self-scan drives the single release build and verifies binary identity', () => {
+  const commands = workflow.jobs.scan.steps.map(s => s.run || '').join('\n');
+  assert.equal((commands.match(/cargo build/g) || []).length, 1);
+  assert.ok(!commands.includes('cargo run'));
+  assert.match(commands, /cargo build --package pqc_scan_cli --bin pqc-scan --release --locked/);
+  assert.match(commands, /\.\/target\/release\/pqc-scan\s+scan/);
+  assert.match(commands, /sha256sum --check \.\/pqc-report\/scanner.sha256/);
+  const evidence = workflow.jobs.scan.steps.find(s => s.name === 'Preserve full self-scan evidence');
+  assert.ok(evidence.with.path.includes('scanner.sha256'));
 });

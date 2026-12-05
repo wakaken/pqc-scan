@@ -60,6 +60,7 @@ For documentation-only changes:
 
 For CI, scripts or packaging changes:
 
+- Follow [CI selection and required checks](CI.md) for workflow changes.
 - Run the relevant syntax checks, script tests and packaging checks.
 - Validate affected workflows or produced artifacts as required.
 - Local checks do not substitute for required CI execution.
