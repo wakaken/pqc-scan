@@ -44,6 +44,16 @@ Known secret-key paths and keystores must be excluded before opening, with no sc
 - keep agent-facing document references aligned with the actual repository layout
 - when renaming or relocating docs, update `AGENTS.md` and related knowledge docs in the same change
 - keep this document focused on prescriptive guidance; move reusable repository structures to `docs/PATTERNS.md`
+- keep English/Japanese end-user documentation (`README.md`, `README.ja.md`,
+  `docs/user/`) factually synchronized when affected behavior changes
+- write newly authored or revised developer documentation in English, including
+  task prose and docs outside `docs/user/`; preserve commands, identifiers, quoted
+  material and historical records in their original form and language
+- keep `AGENTS.md` concise: always-on constraints and conditional references;
+  verification/completion belongs in `docs/agent/VERIFICATION.md`, storage in
+  `docs/agent/STORAGE.md`, report acceptance in `docs/agent/REPORTS.md`
+- update affected summaries, owning guides and links together; do not duplicate
+  general workflow prompts or create unnecessary process reports
 
 ## User-Facing Reports
 
