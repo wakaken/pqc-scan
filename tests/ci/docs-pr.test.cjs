@@ -35,6 +35,11 @@ test('fenced examples are distinguished from prose and non-executable diagrams',
   assert.deepEqual(examples('# prose\n```mermaid\ngraph LR; A-->B\n```\n'), []);
   assert.equal(examples('```sh\ncargo test\n```\n').length, 1);
   assert.notDeepEqual(examples('```sh\ncargo test\n```'), examples('```sh\ncargo build\n```'));
+  for (const [before, after] of [
+    ['> ```sh\n> cargo test\n> ```', '> ```sh\n> cargo build\n> ```'],
+    ['    ```sh\n    cargo test\n    ```', '    ```sh\n    cargo build\n    ```'],
+    ['- ```sh\n  cargo test\n  ```', '- ```sh\n  cargo build\n  ```'],
+  ]) assert.notDeepEqual(examples(before), examples(after));
   assert.throws(() => examples('```sh\ncargo test'));
 });
 
@@ -104,6 +109,12 @@ test('real Git classification handles deleted/renamed inputs and fails closed wi
   fs.appendFileSync(path.join(root, 'README.md'), '\n```sh\ncargo test\n```\n');
   git('add', 'README.md'); git('commit', '-qm', 'executable example');
   assert.equal(JSON.parse(run(head, git('rev-parse', 'HEAD')).stdout).mode, 'full');
+  for (const nested of ['> ```sh\n> cargo build\n> ```\n', '    ```sh\n    cargo build\n    ```\n']) {
+    const previous = git('rev-parse', 'HEAD');
+    fs.appendFileSync(path.join(root, 'README.md'), '\n' + nested);
+    git('add', 'README.md'); git('commit', '-qm', 'nested executable example');
+    assert.equal(JSON.parse(run(previous, git('rev-parse', 'HEAD')).stdout).mode, 'full');
+  }
   git('mv', 'app.rs', 'renamed.md'); git('commit', '-qm', 'rename source');
   const renamed = run(head, git('rev-parse', 'HEAD'));
   assert.equal(renamed.status, 0, renamed.stderr);

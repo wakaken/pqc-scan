@@ -25,6 +25,11 @@ function examples(text) {
     if (!fence && marker) {
       fence = marker[1];
       lines = /^(?:mermaid|text|plaintext)\s*$/.test(marker[2].trim()) ? null : [line];
+    } else if (!fence && /`{3,}|~{3,}/.test(line)) {
+      // Nested/list/blockquote fences and ambiguous inline delimiters need a
+      // Markdown parser to classify precisely. Any change in such a document
+      // conservatively requires full validation instead of risking a false skip.
+      return [text];
     } else if (fence && marker && marker[1][0] === fence[0] &&
         marker[1].length >= fence.length && !marker[2].trim()) {
       if (lines) result.push([...lines, line].join('\n'));

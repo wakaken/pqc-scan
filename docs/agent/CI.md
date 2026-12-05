@@ -13,7 +13,8 @@ Repository guidance still requires independent review for executable changes.
 - PRs changing only Markdown under `docs/`, `prompts/`, `.agents/`, the root
   README pair, AGENTS/SECURITY or `tasks/README.md` use the documentation path.
 - Changes to fenced examples require full validation. Mermaid/text/plaintext
-  blocks are treated as prose. Empty, mixed or unrecognized change sets use full
+  blocks are treated as prose. Nested or ambiguous fence syntax is conservatively
+  treated as executable. Empty, mixed or unrecognized change sets use full
   validation; an invalid classification fails the final gate.
 - Documentation checks validate UTF-8, conflict markers, closed fences, changed
   file whitespace and local inline-link destinations outside code blocks.
