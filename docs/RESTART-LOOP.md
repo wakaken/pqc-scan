@@ -1,3 +1,10 @@
+> **Retired permanently (2026-12-05).** This document is historical reference only.
+> Its process, role assignments, retry limits, review stages and reviewer budgets
+> are not active, even when linked by an old task or skill. Follow
+> [AGENTS.md](../AGENTS.md) for current instructions. Retirement does not complete or
+> cancel existing tasks, waive original acceptance criteria or alter past evidence.
+> The text below describes the retired process, not current requirements.
+
 # Restart pilot
 
 This protocol applies only to the restart baseline and task 014. Run roles

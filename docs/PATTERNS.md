@@ -130,20 +130,20 @@ Current example:
 ## Documentation Synchronization Pattern
 
 Pattern:
-- when renaming docs or changing workflow terms, update all agent-facing references in the same patch
-- keep core working rules and activity-based reading triggers in `AGENTS.md`, detailed verification/review/report rules in `docs/agent/`, and the shared review request template in `docs/agent/REVIEWER.md`
-- treat `AGENTS.md` as the owner of core constraints and the linked guides as owners of detailed procedures; update affected summaries, details and references in the same change, preserving constraints in both
-- keep the lifecycle summary in `AGENTS.md` aligned with detailed definitions in `docs/TASK-LIFECYCLE.md`; link to those definitions from `tasks/README.md` rather than duplicating them
-- preserve completed task records and past review evidence, including historical prompt paths
+- keep project constraints in `AGENTS.md`, validation/completion in `docs/agent/VERIFICATION.md`, storage in `docs/agent/STORAGE.md` and report requirements in `docs/agent/REPORTS.md`
+- do not prescribe a general development harness or model selection in repository prompts
+- update active links together when documentation moves; `AGENTS.md` is the single project instruction entry point
+- keep `tasks/README.md` as the existing record-layout reference; retired lifecycle/review documents are historical references, not execution requirements
+- preserve completed task records, past review evidence and their historical paths
 
 Why it works here:
-- agents depend on these files as operational inputs
-- inconsistent wording causes workflow mistakes and duplicate repair work
+- agents need one active source for project constraints
+- old records must remain understandable without reactivating their workflow
 
-Current example:
+Current examples:
 - `AGENTS.md`
-- `docs/TASK-LIFECYCLE.md`
-- `docs/agent/REVIEWER.md`
+- `docs/agent/VERIFICATION.md`
+- `docs/agent/REPORTS.md`
 
 ---
 
@@ -152,8 +152,8 @@ Current example:
 Pattern:
 - keep each task definition in `tasks/<ID>/task.yaml`, with plans, results and reviews beside it and raw evidence under `tasks/<ID>/evidence/`
 - discover only the numbered task directories and their direct `task.yaml`; do not treat YAML inside evidence as task definitions
-- keep tasks small; responsibility labels describe work performed by the main agent
-- let Planner move tasks to `planned`, Executor to `in-progress`, Reviewer review the implementation, and Evaluator close the loop with `done`
+- preserve historical status transitions and responsibility labels without imposing the retired role sequence on new work
+- use the existing record layout when explicitly working on an existing task; do not create numbered tasks solely for process metadata
 - use `blocked` when progress depends on unavailable validation or human decisions
 
 Why it works here:

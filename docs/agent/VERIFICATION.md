@@ -1,8 +1,8 @@
 # Verification and Completion
 
-These are mandatory details of [AGENTS.md](../../AGENTS.md). Read this file
-before any change and before claiming completion, including documentation-only
-work. Apply every relevant change category; overlapping categories accumulate.
+These are product quality requirements under [AGENTS.md](../../AGENTS.md).
+This guide specifies validation coverage, evidence and completion gates.
+Apply every relevant change category; overlapping categories accumulate.
 
 # Development and Verification
 
@@ -85,6 +85,11 @@ For user-facing behavior:
 - Use assertions that establish observable requirements and relevant failures.
 - Do not claim an unexecuted, unavailable or failed check passed.
 
+## Storage Policy
+
+Follow [storage policy](STORAGE.md) before generating build outputs, reports,
+evidence or downloads. Required validation coverage remains unchanged.
+
 ## Reusing Evidence After Changes
 
 Compare final source, inputs, configuration and environment with the recorded run.
@@ -101,14 +106,15 @@ affected checks to run again. These examples do not waive any required check:
 Checks required by the change categories above must have applicable passing
 evidence for final source. An unchanged file alone does not establish this:
 dependencies, generated inputs and invoked binaries can change its behavior.
-Use the [review revision rules](REVIEWS.md#revisions-and-resumption) to determine
-whether the existing reviewer must confirm affected conclusions.
+Reassess independent review conclusions when later changes affect the reviewed
+source or its evidence. Obtain scoped independent reassessment when those
+conclusions no longer apply; self-review does not replace independent assessment.
 
 # Completion and Partial Results
 
 Mark a task `done` only when every original acceptance criterion and required
 deliverable has been implemented and verified with evidence matching the
-final source, including the required review stages.
+final source, including required independent assessment.
 
 - An artifact list, passing tests or a limited review does not establish
   completion of requirements outside its scope.
