@@ -5,6 +5,7 @@ set -euo pipefail
 python3 -B scripts/quality-with-performance-held.py --repo . \
   --out-dir target/ci-evidence/preflight/inventory --list-only
 python3 -I -B tests/ci/test_quality_performance_hold.py
+python3 -I -B tests/ci/test_evidence_identity.py
 python3 -B -m unittest discover -s tests/quality -p test_evidence.py -v
 python3 -B -m unittest discover -s tests/quality -p test_ci053.py -v
 python3 -B -m unittest discover -s tests/quality -p test_temporal_ci_artifacts.py -v

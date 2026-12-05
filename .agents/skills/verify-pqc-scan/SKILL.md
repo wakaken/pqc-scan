@@ -18,7 +18,7 @@ Run from the repository root on a POSIX host with Python 3 and rustup. Cargo sel
 
 Success prints `Evidence retained at` with a fresh absolute run directory and exits 0. Read `manifest.json` and command logs before claiming success. A retained directory alone can belong to a failed attempt. Follow the storage policy in `docs/agent/STORAGE.md`. Reuse an applicable successful run before launching another smoke run. Guidance-only, script-only and CI-only edits do not automatically require a new CLI smoke run.
 
-The existing helper still creates `target/verification/smoke-*/cargo-default` and does not remove that compiler cache. Budget for that fresh build before invoking it; do not run it for every reviewer/retry. The tiny synthetic reports are intentional cross-format acceptance. After completion and evidence validation, retain the receipt/reports and any required identified binary, then remove only that run's newly created disposable compiler intermediates under the storage policy. Do not launch this helper merely to regenerate a missing historical report.
+Without `CARGO_TARGET_DIR`, the helper creates `target/verification/smoke-*/cargo-default`. Set an explicitly compatible, idle `CARGO_TARGET_DIR` to reuse a sequential default-feature cache. CI uses the existing preflight cache and retains the small receipt/reports under `target/ci-evidence/cli-smoke`. Do not run the helper for every reviewer/retry. The tiny synthetic reports are intentional cross-format acceptance. After completion and evidence validation, retain the receipt/reports and any required identified binary, then remove only that run's newly created disposable compiler intermediates under the storage policy. Do not launch this helper merely to regenerate a missing historical report.
 
 ## Doctor
 
@@ -65,7 +65,7 @@ Run only applicable additional Node/Python/script suites and package checks from
 
 ## Evidence
 
-`manifest.json` records the revision, Git dirty status, SHA-256 of every tracked and nonignored untracked file, a canonical file-map hash, tool versions, feature/profile/thread settings, exact argv/cwd/exit codes, binary hash, assertions, artifact hashes, and cleanup status. It captures source before and after the run and fails if it changes. Finalize edits before running. Preserve attributable outcomes and required raw evidence for failures/reruns; do not preserve every compiler cache or duplicate report body by default.
+`manifest.json` version 2 records the Git revision, scoped Git source identity, tool versions, feature/profile/thread settings, exact argv/cwd/exit codes, binary hash, assertions, artifact hashes, and cleanup status. Clean files use existing Git object IDs; changed/untracked inputs are checked without serializing a per-file hash inventory. Task history and unrelated evidence are outside this source scope. It captures source before and after the run and fails if it changes. Finalize edits before running. Preserve attributable outcomes and required raw evidence for failures/reruns; do not preserve every compiler cache or duplicate report body by default.
 
 The retained `inputs/` contain only synthetic fixtures. `reports/en`, `reports/ja`, and `reports/negative` contain the real CLI outputs. Command stdout and stderr are separate files. The fixture proves one Rust RS256 reference with `JWT_RS256` at `app.rs:1` and one benign negative. It does not prove universal crypto detection, readiness, or absence of risk. Inventory legacy associations and SARIF rule/count correspondence are asserted. Official schema validity and broader reference integrity use existing contract tests in the feature map.
 
@@ -77,7 +77,7 @@ Reassess evidence after changes using the verification guide. A source hash chan
 
 ## Cleanup
 
-The helper kills and reaps only each command's own process group and removes its temporary scan fixtures on success or failure. Its current implementation retains the run directory including Cargo output; this is not a requirement to keep that cache forever. Apply the storage policy after checking the manifest and source/binary bindings. Keep required failure evidence and original measurements. Clean only new run-owned disposable intermediates after their processes exit; do not remove historical evidence, pre-existing caches or another task's output to gain space. Do not write a separate cleanup report when the existing receipt/chat can record it.
+The helper kills and reaps only each command's own process group and removes its temporary scan fixtures on success or failure. Without an explicit cache directory it retains the run directory including Cargo output; this is not a requirement to keep that cache forever. Apply the storage policy after checking the manifest and source/binary bindings. Keep required failure evidence and original measurements. Clean only new run-owned disposable intermediates after their processes exit; do not remove historical evidence, pre-existing caches or another task's output to gain space. Do not write a separate cleanup report when the existing receipt/chat can record it.
 
 For HTML, stop only the dedicated server PID you started when viewing is complete unless the requested viewing workflow keeps it alive. Preserve the user's report tab and give its loopback URL. No scanner daemon exists to stop.
 

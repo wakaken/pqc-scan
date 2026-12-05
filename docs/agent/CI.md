@@ -43,3 +43,36 @@ After reviewing and testing the policy, apply `.github/branch-protection.json`
 to main and develop using GitHub's branch-protection API. Read back both settings
 and verify strict checks, app identity, PR requirements and administrator coverage.
 The JSON is the desired policy; changing the file alone does not change GitHub.
+
+## Compact source and evidence records
+
+New verification manifests use a scoped Git source identity instead of a file-to-
+SHA-256 inventory. Clean inputs use Git's existing blob IDs; changed, untracked
+and ignored inputs are checked with native Git object IDs without writing objects.
+Only the aggregate identity, scope, count, revision and compact dirty state are stored. Equivalent
+scope content may be reused across different revisions; Git metadata is trusted,
+not a cryptographic attestation of an arbitrary local filesystem.
+
+A Git supporting `check-attr --source=HEAD` and the checked index stat format is
+required; unsupported Git behavior fails explicitly. Git stat-cache nanoseconds are compared explicitly; weak stat options and filesystem
+monitor shortcuts are overridden. Hidden index flags, symlinks, submodules, content filters, encoding/line-ending
+conversions and oversized changed inputs are rejected rather than silently omitted.
+Python bytecode caches and build outputs outside the declared source scope are
+not source inputs. The performance-hold policy seals the Python population with
+one compact identity and binds the identity helper as a reviewed tool artifact;
+legacy version-2 policies remain readable. Held tests and classification gates
+must not be weakened when changing storage.
+
+New measurements reference one hash-bound environment.json. Study comparisons
+reference original study artifacts; OSS invocations reference the canonical build
+receipt instead of copying its source inventory. Quality-index source/review
+inventories reference the unchanged catalog by hash and JSON pointer. Keep those
+canonical files when moving/retaining a run; a missing or changed reference is an
+error. Legacy inline environments, source bindings and archived evidence retain
+their original interpretation, without being relabelled as current validation.
+
+Binary/archive/report digests, reviewed self-scan inputs/results, external frozen
+corpora and compiler-witness admission bindings remain integrity controls.
+Product IDs, certificate fingerprints, knowledge manifests and cache HMACs are
+outside this developer-record storage change. Historical artifact bytes/hashes
+remain unchanged; references to mutable old tools may move to exact-byte archives.

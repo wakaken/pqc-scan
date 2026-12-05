@@ -36,7 +36,7 @@ def main():
     root = args.repo.resolve(strict=True)
     policy = json.loads(args.policy.read_text())
     held, expected = policy['heldTests'], policy['expectedTests']
-    if (policy['schemaVersion'] != 2 or not held or not expected
+    if (policy['schemaVersion'] not in (2, 3) or not held or not expected
             or len(held) != len(set(held)) or len(expected) != len(set(expected))):
         raise ValueError('invalid test policy')
     if policy['sourceRoots'] != ['benchmark', 'tests', 'scripts']:
@@ -46,18 +46,30 @@ def main():
     paths = {str(path.relative_to(root)): path
              for directory in policy['sourceRoots']
              for path in (root / directory).rglob('*.py')}
-    if set(paths) != set(policy['sourcePins']):
-        raise ValueError('source path set changed; policy review required')
+    if policy['schemaVersion'] == 2:
+        if set(paths) != set(policy['sourcePins']):
+            raise ValueError('source path set changed; policy review required')
+    else:
+        tool = Path(__file__).with_name('evidence_identity.py')
+        if tool.is_symlink() or not tool.is_file() or tool.stat().st_size > 16*1024*1024:
+            raise ValueError('unsafe source identity tool')
+        tool_bytes = tool.read_bytes()
+        if hashlib.sha256(tool_bytes).hexdigest() != policy.get('identityToolSha256'):
+            raise ValueError('source identity tool changed; policy review required')
+        identity = {'__name__': 'held_source_identity', '__file__': str(tool)}
+        exec(compile(tool_bytes, str(tool), 'exec'), identity)
+        actual = identity['source_identity'](root, policy['sourceRoots'], ('.py',))
+        if not identity['same_source'](actual, policy.get('sourceIdentity')):
+            raise ValueError('source snapshot changed; policy review required')
     inventory = []
     for name, path in sorted(paths.items()):
         if path.is_symlink() or not path.resolve(strict=True).is_relative_to(root):
             raise ValueError('unsafe source pin')
-        content = path.read_bytes()
-        if hashlib.sha256(content).hexdigest() != policy['sourcePins'][name]:
+        if policy['schemaVersion'] == 2 and hashlib.sha256(path.read_bytes()).hexdigest() != policy['sourcePins'][name]:
             raise ValueError('source pin changed; policy review required')
         if path.parent != root / 'tests/quality' or not path.name.startswith('test_'):
             continue
-        tree = ast.parse(content, filename=name)
+        tree = ast.parse(path.read_bytes(), filename=name)
         if any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == 'load_tests'
                for node in ast.walk(tree)):
             raise ValueError('unclassified load_tests hook; policy review required')

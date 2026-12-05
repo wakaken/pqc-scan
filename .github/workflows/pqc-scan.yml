@@ -83,6 +83,8 @@ jobs:
           python3 benchmark/temporal_reassessment/ci.py 2>&1 | tee target/ci-evidence/temporal.log
       - name: Build source-bound default scanner for Node integration controls
         run: cargo build --workspace --locked
+      - name: Verify compact real CLI evidence using the existing default build cache
+        run: python3 -B .agents/skills/verify-pqc-scan/scripts/verify.py smoke
       - name: Test report navigation and self-scan preparation
         run: node --test shell/*.test.cjs tests/report-ui/*.test.cjs 2>&1 | tee target/ci-evidence/node.log
       - name: Test distribution safety

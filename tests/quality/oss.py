@@ -307,14 +307,31 @@ def _scanner_binding(request):
     if receipt.get('binarySha256') != bytes_digest(binary) or receipt.get('rulesSha256') != digest(rules):
         raise ValueError('Build receipt disagrees with binary or frozen rules')
     return dict(binary=_reference(binary), rules=rules, rulesSha256=digest(rules),
-                buildReceipt=_reference(request.build_receipt), productSource=receipt['source'],
+                buildReceipt=_reference(request.build_receipt), productSource={'$ref': 'buildReceipt', 'pointer': '/source'},
                 features=receipt.get('features'), buildProfile=receipt.get('buildProfile'))
+
+
+def product_source(scanner):
+    source = scanner['productSource']
+    if source == {'$ref': 'buildReceipt', 'pointer': '/source'}:
+        binding = scanner['buildReceipt']
+        # The existing bounded receipt is canonical; never learn a replacement
+        # digest from a changed file or silently accept a missing source.
+        path = pathlib.Path(binding['path'])
+        source = run.resolve({'$ref': path.name, 'sha256': binding['sha256']}, path.parent)['source']
+    if not isinstance(source, dict) or not source:
+        raise ValueError('Missing build source identity')
+    return source
 
 
 def _harness():
     paths = [pathlib.Path(__file__), REPO/'benchmark/entry.py']
     paths += [REPO/'tests/quality'/name for name in ('run.py', 'evaluate.py', 'external.py', 'task050/study.py')]
-    return {str(p.relative_to(REPO)): bytes_digest(p) for p in paths}
+    paths.append(REPO/'scripts/evidence_identity.py')
+    identity = run.source_identity(REPO, tuple(str(p.relative_to(REPO)) for p in paths))
+    for key in ('revision', 'dirty', 'dirtyCount'):
+        identity.pop(key, None)  # Scope content survives commit/staging changes.
+    return identity
 
 
 def _file_bindings(directory):
