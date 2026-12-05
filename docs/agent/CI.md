@@ -43,3 +43,5 @@ After reviewing and testing the policy, apply `.github/branch-protection.json`
 to main and develop using GitHub's branch-protection API. Read back both settings
 and verify strict checks, app identity, PR requirements and administrator coverage.
 The JSON is the desired policy; changing the file alone does not change GitHub.
+
+Documentation-only validation runs also exercise the required final gate.
