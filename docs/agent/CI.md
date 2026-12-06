@@ -66,7 +66,7 @@ must not be weakened when changing storage.
 New measurements reference one hash-bound environment.json. Study comparisons
 reference original study artifacts; OSS invocations reference the canonical build
 receipt instead of copying its source inventory. Quality-index source/review
-inventories reference the unchanged catalog by hash and JSON pointer. Keep those
+inventories reference the canonical catalog by hash and JSON pointer. Keep those
 canonical files when moving/retaining a run; a missing or changed reference is an
 error. Legacy inline environments, source bindings and archived evidence retain
 their original interpretation, without being relabelled as current validation.
@@ -76,3 +76,5 @@ corpora and compiler-witness admission bindings remain integrity controls.
 Product IDs, certificate fingerprints, knowledge manifests and cache HMACs are
 outside this developer-record storage change. Historical artifact bytes/hashes
 remain unchanged; references to mutable old tools may move to exact-byte archives.
+This migration updated two tool-artifact paths and added their archival relocation
+records in the catalog; original measurements, hashes and review bindings were preserved.
