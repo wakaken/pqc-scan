@@ -9,7 +9,7 @@ import sys
 
 from evaluate import (bytes_digest, check_coverage, digest, load_truth, order_digest,
                       safe_relative, score, semantic_digest, validate_corpus)
-from run import distributions
+from run import distributions, source_identity, PRODUCT, HARNESS, resolve, same_source
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 COUNTS = ('tp', 'fp', 'fn', 'tn', 'positive', 'negative', 'ambiguous',
@@ -178,6 +178,22 @@ def supported_scope(path, repo, directory, data, truth, findings, language_by_fi
     return result
 
 
+def validate_legacy_source(environment, repo, annotation=False):
+    expected_runtime = runtime_bindings(repo)
+    if (environment.get('runtimeSourceBindings') != expected_runtime
+            or environment.get('runtimeSourceDigest') != digest(expected_runtime)):
+        raise ValueError('Measured runtime source population/digest differs from checkout')
+    harness = environment.get('harnessBindings', {})
+    if environment.get('harnessDigest') != digest(harness):
+        raise ValueError('Measurement harness digest differs from bindings')
+    required_harness = ['tests/quality/evaluate.py', 'tests/quality/run.py']
+    if annotation:
+        required_harness += ['tests/quality/taxonomy.py']
+    for name in required_harness:
+        if harness.get(name) != bytes_digest(repo/name):
+            raise ValueError('Missing or changed measurement evaluator/runner binding')
+
+
 def build_assessment(baseline, repo=REPO, reference=None, corpus_dir=None, applicability=None):
     from taxonomy import select_corpus
     corpus_directory = select_corpus(repo, corpus_dir)
@@ -190,20 +206,13 @@ def build_assessment(baseline, repo=REPO, reference=None, corpus_dir=None, appli
         raise ValueError('Baseline does not bind the current truth/corpus')
     if summary.get('corpusDirectory', 'tests/quality') != str(corpus_directory.relative_to(repo)):
         raise ValueError('Baseline corpus directory differs from selected corpus')
-    environment = summary['environment']
-    expected_runtime = runtime_bindings(repo)
-    if (environment.get('runtimeSourceBindings') != expected_runtime
-            or environment.get('runtimeSourceDigest') != digest(expected_runtime)):
-        raise ValueError('Measured runtime source population/digest differs from checkout')
-    harness = environment.get('harnessBindings', {})
-    if environment.get('harnessDigest') != digest(harness):
-        raise ValueError('Measurement harness digest differs from bindings')
-    required_harness = ['tests/quality/evaluate.py', 'tests/quality/run.py']
-    if data.get('annotationVersion'):
-        required_harness += ['tests/quality/taxonomy.py']
-    for name in required_harness:
-        if harness.get(name) != bytes_digest(repo/name):
-            raise ValueError('Missing or changed measurement evaluator/runner binding')
+    environment = resolve(summary['environment'], baseline)
+    if 'sourceIdentity' in environment:
+        if not same_source(source_identity(repo, PRODUCT), environment['sourceIdentity']) or not same_source(source_identity(repo, HARNESS), environment.get('harnessIdentity')):
+            raise ValueError('Measured Git source identity differs from checkout')
+    else:
+        validate_legacy_source(environment, repo, bool(data.get('annotationVersion')))
+
     if summary['corpusInput'] != corpus_input(data, repo, 1):
         raise ValueError('Measured input binding differs from corpus')
     repeats = summary['repeatability']
@@ -284,8 +293,8 @@ def build_assessment(baseline, repo=REPO, reference=None, corpus_dir=None, appli
         raise ValueError('Missing artifact taxonomy')
     findings = reports[0]['findings']
     groups = {k: metrics(v) for k, v in summary['accuracy']['groups'].items()}
-    result = dict(model='PQS-QAM/1', measuredHead=summary['environment']['head']['stdout'],
-                  environment=summary['environment'], corpusVersion=data['corpusVersion'],
+    result = dict(model='PQS-QAM/1', storageVersion=2, measuredHead=environment['head']['stdout'],
+                  environmentReference=dict(path=str(baseline/'summary.json'), sha256=bytes_digest(baseline/'summary.json'), pointer='/environment'), corpusVersion=data['corpusVersion'],
                   corpusSha256=summary['corpusSha256'], truthSha256=summary['truthSha256'],
                   sourceSummarySha256=bytes_digest(baseline/'summary.json'), rawBindings=bindings,
                   reporterSha256=bytes_digest(pathlib.Path(__file__)), ruleMetadataSha256=bytes_digest(metadata_path),

@@ -12,6 +12,14 @@ import tarfile
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / 'scripts/package-release.py'
 
 class PackageTests(unittest.TestCase):
+    def setUp(self):
+        # These transport fixtures have no repository/build; Git identity and
+        # drift controls have dedicated real-Git tests in tests/ci/.
+        mocked = patch.object(self.mod, 'source_identity', return_value={
+            'kind': 'fixture-git-source-identity', 'snapshot': 'fixture'})
+        mocked.start()
+        self.addCleanup(mocked.stop)
+
     @classmethod
     def setUpClass(cls):
         spec = importlib.util.spec_from_file_location('package_release', SCRIPT)

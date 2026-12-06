@@ -1,7 +1,9 @@
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import run
 
@@ -60,10 +62,25 @@ class MeasurementTests(unittest.TestCase):
             run.validate_corpus(data, repo)
 
     def test_environment_binds_embedded_renderer_source_assets(self):
-        env = run.environment(pathlib.Path(sys.executable).resolve())
-        for asset in ['crates/pqc_scan_report/src/compact.js', 'crates/pqc_scan_report/src/compact.css']:
-            self.assertIn(asset, env["runtimeSourceBindings"])
-            self.assertEqual(env["runtimeSourceBindings"][asset], run.bytes_digest(run.REPO / asset))
+        with tempfile.TemporaryDirectory(prefix="pqc023-source-") as name:
+            root = pathlib.Path(name)
+            assets = [root / f'crates/pqc_scan_report/src/compact.{extension}' for extension in ('js', 'css')]
+            for asset in assets:
+                asset.parent.mkdir(parents=True, exist_ok=True)
+                asset.write_bytes(b'original renderer asset')
+            for args in [('init', '-q'), ('config', 'user.name', 'Source test'),
+                         ('config', 'user.email', 'source@example.invalid'),
+                         ('add', '.'), ('commit', '-qm', 'fixture')]:
+                subprocess.run(['git', *args], cwd=root, check=True, capture_output=True)
+            with mock.patch.object(run, 'REPO', root), mock.patch.object(run, 'command_text', return_value={}):
+                env = run.environment(pathlib.Path(sys.executable).resolve(), collect_performance=False)
+            self.assertNotIn('runtimeSourceBindings', env)
+            for asset in assets:
+                original = asset.read_bytes()
+                asset.write_bytes(b'changed renderer asset')
+                self.assertFalse(run.same_source(env['sourceIdentity'], run.source_identity(root, run.PRODUCT)))
+                asset.write_bytes(original)
+                self.assertTrue(run.same_source(env['sourceIdentity'], run.source_identity(root, run.PRODUCT)))
 
     def test_distribution_keeps_all_samples_and_nulls_unavailable_resources(self):
         values = [{"wallSeconds": x, "cpuSeconds": None, "peakRssBytes": None} for x in [1, 3, 2]]

@@ -179,7 +179,7 @@ def preflight_invocation(binding, required_artifacts=None, binary_aliases=()):
     if 'buildReceipt' in scanner:
         build = bound_json(_relocated(scanner['buildReceipt'], binary_aliases))
         require(build['binarySha256'] == scanner['binary']['sha256'] and build['rulesSha256'] == scanner['rulesSha256'] and
-                build['source'] == scanner['productSource'], 'E_PREFLIGHT_BUILD')
+                (build['source'] == scanner['productSource'] or scanner['productSource'] == {'$ref': 'buildReceipt', 'pointer': '/source'}), 'E_PREFLIGHT_BUILD')
     for attempt_name, (_, terminal, bindings) in terminals.items():
         artifacts = terminal['artifacts']
         required = bindings['configuration']['requiredArtifacts']
