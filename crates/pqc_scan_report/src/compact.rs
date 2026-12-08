@@ -9,7 +9,8 @@ use pqc_scan_core::{Finding, RecommendedAction, ScanResult};
 
 use crate::{japanese, ReportLanguage};
 
-use crate::grouping::{group_findings as groups, key, rank, RuleGroup};
+use crate::grouping::{group_findings as groups, rank, RuleGroup};
+use crate::guidance_view;
 
 fn inventory(finding: &Finding) -> bool {
     finding.severity.as_str() == "info" || finding.risk.as_str() == "quantum-safe"
@@ -103,11 +104,15 @@ fn action(
     file: &str,
     lang: ReportLanguage,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
+    finding_id: &str,
 ) -> RecommendedAction {
     let mut action = action.clone();
     if let Some(knowledge) = knowledge {
         let locale = label(lang, "en", "ja");
-        if let Some(record) = knowledge.action_message(&action, locale) {
+        if let Some(record) =
+            guidance_view::message(document, finding_id, &action, Some(knowledge), locale)
+        {
             if let pqc_scan_knowledge::Body::Message {
                 fields,
                 steps,
@@ -175,6 +180,7 @@ fn next(
     group: &RuleGroup<'_>,
     lang: ReportLanguage,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
 ) -> String {
     let display = text(f, lang, knowledge);
     let prefer_hint = knowledge.map_or_else(
@@ -194,7 +200,10 @@ fn next(
     f.recommended_actions
         .iter()
         .filter(|a| {
-            !group.shared_keys.contains(&key(a)) && !a.action_id.ends_with("readiness-note")
+            !group
+                .shared_keys
+                .contains(&guidance_view::identity(document, f, a, knowledge))
+                && !a.action_id.ends_with("readiness-note")
         })
         .min_by_key(|a| match a.priority.as_str() {
             "immediate" => 0,
@@ -202,7 +211,17 @@ fn next(
             "planned" => 2,
             _ => 3,
         })
-        .map(|a| action(a, &f.location.file, lang, knowledge).title)
+        .map(|a| {
+            action(
+                a,
+                &f.location.file,
+                lang,
+                knowledge,
+                document,
+                &f.finding_id,
+            )
+            .title
+        })
         .unwrap_or(display.migration_hint)
 }
 
@@ -236,8 +255,20 @@ pub(crate) fn html_report_with_context(
     let page = crate::presentation::page(&en, &ja, lang);
     let report = pqc_scan_core::safe_output::write_with_receipt(path, page)?;
     let guide = crate::presentation::page(
-        &rule_guide(result, ReportLanguage::En, &report_url, knowledge)?,
-        &rule_guide(result, ReportLanguage::Ja, &report_url, knowledge)?,
+        &rule_guide(
+            result,
+            ReportLanguage::En,
+            &report_url,
+            knowledge,
+            context.map(|c| c.document),
+        )?,
+        &rule_guide(
+            result,
+            ReportLanguage::Ja,
+            &report_url,
+            knowledge,
+            context.map(|c| c.document),
+        )?,
         lang,
     );
     let guide = pqc_scan_core::safe_output::write_with_receipt(&guide_path, guide)?;
@@ -261,10 +292,13 @@ fn html_view(
     });
     let knowledge = captured.or(default_presentation.as_ref());
     let raw = result;
-    let view = crate::deduplicated::project_with_knowledge(raw, knowledge);
+    let document = context.map(|c| c.document);
+    let view = crate::deduplicated::project_with_document(raw, knowledge, document);
     let result = &view.result;
     let guide_groups = groups(raw);
-    let groups = groups(result);
+    let groups = crate::grouping::group_findings_with_key(result, |f, a| {
+        guidance_view::identity(document, f, a, knowledge)
+    });
     let title = label(
         lang,
         "PQC Migration Scan Report",
@@ -420,7 +454,7 @@ fn html_view(
                     .join(" "),
                 f.location.file
             );
-            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"occ-match\">{}</span><span class=\"next-step\">{}: {}</span></summary><p class=\"finding-description\">{}</p><p>{}: {}</p><p>{}: {}</p><p>{}: <code>{}</code></p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),h(&short(&f.evidence.r#match,90)),label(lang,"Next","対応"),h(&short(&next(f,group,lang,knowledge),150)),h(&display.description),label(lang,"Risk","判断の目安"),risk(lang,f.risk.as_str()),label(lang,"Check","確認すること"),h(&display.migration_hint),label(lang,"Evidence","検出した記述"),h(&f.evidence.r#match))?;
+            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"occ-match\">{}</span><span class=\"next-step\">{}: {}</span></summary><p class=\"finding-description\">{}</p><p>{}: {}</p><p>{}: {}</p><p>{}: <code>{}</code></p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),h(&short(&f.evidence.r#match,90)),label(lang,"Next","対応"),h(&short(&next(f,group,lang,knowledge,document),150)),h(&display.description),label(lang,"Risk","判断の目安"),risk(lang,f.risk.as_str()),label(lang,"Check","確認すること"),h(&display.migration_hint),label(lang,"Evidence","検出した記述"),h(&f.evidence.r#match))?;
             writeln!(
                 out,
                 "<details class=\"matched-rules\" id=\"matched-rules-{index}\"><summary>{} ({})</summary>",
@@ -447,7 +481,12 @@ fn html_view(
             if let Some(snippet) = &f.source_snippet {
                 writeln!(
                     out,
-                    "<div class=\"snippet-wrap\"><div class=\"code-lines\">"
+                    "<h4>{}</h4><div class=\"snippet-wrap\"><div class=\"code-lines\">",
+                    label(
+                        lang,
+                        "Detected source (redacted)",
+                        "検出した実ソース（保護処理済み）"
+                    )
                 )?;
                 for line in &snippet.lines {
                     writeln!(out,"<span class=\"{}\"><span class=\"ln\">{}</span><span class=\"tx\">{}</span></span>",if line.highlighted{"line hl"}else{"line"},line.line,h(&line.text))?;
@@ -471,15 +510,23 @@ fn html_view(
             )?;
             let mut seen = BTreeSet::new();
             for (action_index, a) in f.recommended_actions.iter().enumerate() {
-                let k = key(a);
+                let k = guidance_view::identity(document, f, a, knowledge);
                 if group.shared_keys.contains(&k) || !seen.insert(k) {
                     continue;
                 }
                 render_html_action(
                     &mut out,
-                    &action(a, &f.location.file, lang, knowledge),
+                    &action(
+                        a,
+                        &f.location.file,
+                        lang,
+                        knowledge,
+                        document,
+                        &f.finding_id,
+                    ),
                     lang,
                     &format!("finding-{index}-action-{action_index}"),
+                    &guidance_view::paragraphs(document, &f.finding_id, a, knowledge, lang),
                 )?;
             }
             if f.recommended_actions.is_empty() {
@@ -500,7 +547,15 @@ fn html_view(
                 writeln!(
                     out,
                     "<li><a href=\"#shared-{g}-{i}\">{}</a></li>",
-                    h(&action(a, &f.location.file, lang, knowledge).title)
+                    h(&action(
+                        a,
+                        &f.location.file,
+                        lang,
+                        knowledge,
+                        document,
+                        &f.finding_id
+                    )
+                    .title)
                 )?;
             }
             if !group.shared.is_empty() {
@@ -536,9 +591,23 @@ fn html_view(
                 writeln!(out, "<section id=\"shared-{g}-{i}\" tabindex=\"-1\">")?;
                 render_html_action(
                     &mut out,
-                    &action(a, &group.occurrences[0].location.file, lang, knowledge),
+                    &action(
+                        a,
+                        &group.occurrences[0].location.file,
+                        lang,
+                        knowledge,
+                        document,
+                        &group.occurrences[0].finding_id,
+                    ),
                     lang,
                     &format!("shared-{g}-{i}-references"),
+                    &guidance_view::paragraphs(
+                        document,
+                        &group.occurrences[0].finding_id,
+                        a,
+                        knowledge,
+                        lang,
+                    ),
                 )?;
                 writeln!(out, "</section>")?;
             }
@@ -557,7 +626,7 @@ fn html_view(
             )
         )?;
     }
-    writeln!(out, "</section></div><dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"",knowledge)?)?;
+    writeln!(out, "</section></div><dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"",knowledge,document)?)?;
     Ok(out)
 }
 
@@ -566,11 +635,12 @@ fn rule_guide(
     lang: ReportLanguage,
     report_url: &str,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
 ) -> Result<String> {
     let mut out = String::new();
     writeln!(out, "<main class=\"container rule-guide\" data-report-view lang=\"{}\"><header class=\"top\"><div><p class=\"eyebrow\">pqc-scan / {}</p><h1>{}</h1></div><a href=\"{report_url}?lang={}\">{}</a></header><p>{}</p>",label(lang,"en","ja"),label(lang,"Reference","解説"),label(lang,"Rule explanations","ルールの説明"),label(lang,"en","ja"),label(lang,"Back to report","レポートに戻る"),label(lang,"Rules found in this report. Findings identify references to investigate, not confirmed vulnerabilities or runtime use.","このレポートで検出されたルールを説明します。所見は調査の手掛かりであり、脆弱性や稼働時の利用を確定するものではありません。"))?;
     writeln!(out,"<section class=\"rule-guide-intro\"><h2>{}</h2><p>{}</p><p>{}</p></section>",label(lang,"How to read the labels","表示の読み方"),label(lang,"Severity prioritizes investigation; it is not a count of confirmed vulnerabilities. Risk describes the matched cryptographic signal. Informational PQC references do not establish migration completion.","重大度は調査の優先順位です。確認済みの脆弱性の数ではありません。リスクは一致した暗号の手掛かりを分類します。PQC方式の参照も移行完了を保証しません。"),label(lang,"Review the file role (product, test, fixture or documentation), source context and actual deployment before applying the suggested action.","推奨対応を適用する前に、製品・テスト・fixture・文書のどこにある記述か、周辺コードと実際の稼働環境を確認してください。"))?;
-    let projection = crate::deduplicated::project_with_knowledge(result, knowledge);
+    let projection = crate::deduplicated::project_with_document(result, knowledge, document);
     let projected_groups = groups(&projection.result);
     let groups = groups(result);
     if groups.is_empty() {
@@ -598,7 +668,7 @@ fn rule_guide(
             .iter()
             .map(|f| risk(lang, f.risk.as_str()))
             .collect();
-        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl><h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a></section>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len(),label(lang,"Example follow-up; confirm the advice at each location","確認事項の例（各検出箇所の案内も確認してください）"),h(&next(group.occurrences[0], group,lang, knowledge)),label(lang,"en","ja"),label(lang,"View locations and evidence","検出箇所と根拠を見る"))?;
+        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl><h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a></section>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len(),label(lang,"Example follow-up; confirm the advice at each location","確認事項の例（各検出箇所の案内も確認してください）"),h(&next(group.occurrences[0], group,lang, knowledge, None)),label(lang,"en","ja"),label(lang,"View locations and evidence","検出箇所と根拠を見る"))?;
     }
     writeln!(out, "</main>")?;
     Ok(out)
@@ -640,6 +710,7 @@ fn render_html_action(
     a: &RecommendedAction,
     lang: ReportLanguage,
     disclosure_id: &str,
+    paragraphs: &[(&str, String)],
 ) -> Result<()> {
     writeln!(
         out,
@@ -652,12 +723,24 @@ fn render_html_action(
         writeln!(out, "<li>{}</li>", h(s))?;
     }
     writeln!(out, "</ol>")?;
+    for (heading, text) in paragraphs {
+        writeln!(
+            out,
+            "<p class=\"guidance-condition\"><strong>{}</strong>: {}</p>",
+            h(heading),
+            h(text)
+        )?;
+    }
     if !a.references.is_empty() || !a.code_examples.is_empty() {
         writeln!(
             out,
             "<details id=\"{}\"><summary>{}</summary>",
             h(disclosure_id),
-            label(lang, "References and examples", "参考資料・変更例")
+            label(
+                lang,
+                "References and reference examples",
+                "参考資料・参考例"
+            )
         )?;
         for url in &a.references {
             if url.starts_with("https://") || url.starts_with("http://") {
@@ -671,16 +754,14 @@ fn render_html_action(
                 writeln!(out, "<p>{}</p>", h(url))?;
             }
         }
-        for example in &a.code_examples {
-            writeln!(
-                out,
-                "<p>{} ({})</p><pre><code>{}</code></pre><p>{}</p><pre><code>{}</code></pre>",
-                label(lang, "Before", "変更前"),
-                h(&example.language),
-                h(&example.before),
-                label(lang, "After", "変更後"),
-                h(&example.after)
-            )?;
+        for (i, example) in a.code_examples.iter().enumerate() {
+            let id = format!("{disclosure_id}-after-{i}");
+            writeln!(out, "<div class=\"reference-example\"><p>{}</p><div class=\"example-comparison\"><section><h5>{} ({})</h5><pre tabindex=\"0\"><code>{}</code></pre></section><section><h5 id=\"{id}-label\">{}</h5><pre tabindex=\"0\" id=\"{id}\" data-reference-after aria-labelledby=\"{id}-label\"><code>{}</code></pre><button type=\"button\" data-copy-after=\"{id}\" aria-describedby=\"{id}-status\">{}</button><p id=\"{id}-status\" data-copy-status role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p><noscript><p>{}</p></noscript></section></div></div>",
+                label(lang, "Reference examples, not the detected source or an automatic patch. Review the prerequisites and adapt to your environment.", "参考例です。検出した実ソースや自動修正パッチではありません。前提条件を確認し、利用環境に合わせて検討してください。"),
+                label(lang, "Reference before", "参考例：変更前"), h(&example.language), h(&example.before),
+                label(lang, "Reference after", "参考例：変更後"), h(&example.after),
+                label(lang, "Copy after example only", "変更後の参考例だけをコピー"),
+                label(lang, "Select the after example and copy it manually.", "変更後の参考例を選択して、手動でコピーしてください。"))?;
         }
         writeln!(out, "</details>")?;
     }
@@ -710,9 +791,12 @@ pub(crate) fn markdown_report_with_context(
         )
     });
     let knowledge = captured.or(default_presentation.as_ref());
-    let view = crate::deduplicated::project_with_knowledge(result, knowledge);
+    let document = context.map(|c| c.document);
+    let view = crate::deduplicated::project_with_document(result, knowledge, document);
     let result = &view.result;
-    let groups = groups(result);
+    let groups = crate::grouping::group_findings_with_key(result, |f, a| {
+        guidance_view::identity(document, f, a, knowledge)
+    });
     let mut out = String::new();
     let inv = result.findings.iter().filter(|f| inventory(f)).count();
     writeln!(
@@ -805,15 +889,15 @@ pub(crate) fn markdown_report_with_context(
         }
     }
     // The catalog deduplicates payloads across the document, not just rule groups.
-    let mut catalog: Vec<(&RecommendedAction, &str)> = Vec::new();
+    let mut catalog: Vec<(&RecommendedAction, &Finding)> = Vec::new();
     let mut action_ids = BTreeMap::new();
     for group in &groups {
         for f in &group.occurrences {
             for a in &f.recommended_actions {
-                let k = key(a);
+                let k = guidance_view::identity(document, f, a, knowledge);
                 if let std::collections::btree_map::Entry::Vacant(entry) = action_ids.entry(k) {
                     entry.insert(catalog.len());
-                    catalog.push((a, &f.location.file));
+                    catalog.push((a, f));
                 }
             }
         }
@@ -839,18 +923,26 @@ pub(crate) fn markdown_report_with_context(
                 "|<a id=\"finding-{index}\"></a>[{}](#finding-{index})|{}|{}",
                 m(&location(f, lang)),
                 m(&short(&f.evidence.r#match, 90)),
-                m(&next(f, group, lang, knowledge))
+                m(&next(f, group, lang, knowledge, document))
             )?;
             let mut seen = BTreeSet::new();
             for a in &f.recommended_actions {
-                let k = key(a);
-                if group.shared_keys.contains(&k) || !seen.insert(k.clone()) {
+                let k = guidance_view::identity(document, f, a, knowledge);
+                if !seen.insert(k.clone()) {
                     continue;
                 }
                 write!(
                     out,
                     " / [{}](#action-{})",
-                    m(&action(a, &f.location.file, lang, knowledge).title),
+                    m(&action(
+                        a,
+                        &f.location.file,
+                        lang,
+                        knowledge,
+                        document,
+                        &f.finding_id
+                    )
+                    .title),
                     action_ids[&k]
                 )?;
             }
@@ -884,8 +976,17 @@ pub(crate) fn markdown_report_with_context(
                 writeln!(
                     out,
                     "- [{}](#action-{})",
-                    m(&action(a, &group.occurrences[0].location.file, lang, knowledge).title),
-                    action_ids[&key(a)]
+                    m(&action(
+                        a,
+                        &group.occurrences[0].location.file,
+                        lang,
+                        knowledge,
+                        document,
+                        &group.occurrences[0].finding_id
+                    )
+                    .title),
+                    action_ids
+                        [&guidance_view::identity(document, group.occurrences[0], a, knowledge)]
                 )?;
             }
         }
@@ -916,7 +1017,15 @@ pub(crate) fn markdown_report_with_context(
                     out,
                     "\n<a id=\"source-{}\"></a>\n\n### {}\n",
                     start + offset,
-                    m(&location(f, lang))
+                    format_args!(
+                        "{} · {}",
+                        label(
+                            lang,
+                            "Detected source (redacted)",
+                            "検出した実ソース（保護処理済み）"
+                        ),
+                        m(&location(f, lang))
+                    )
                 )?;
                 for line in &snippet.lines {
                     writeln!(
@@ -940,9 +1049,21 @@ pub(crate) fn markdown_report_with_context(
         }
     }
     writeln!(out,"\n## {}\n\n{}\n",label(lang,"Action details","対応案の詳細"),label(lang,"Each location links only to its applicable action. Identical payloads are printed once.","各検出箇所から、その箇所に該当する対応案だけを参照します。同じ内容は一度だけ掲載します。"))?;
-    for (i, (a, file)) in catalog.iter().enumerate() {
+    for (i, (a, f)) in catalog.iter().enumerate() {
         writeln!(out, "<a id=\"action-{i}\"></a>\n")?;
-        render_md_action(&mut out, &action(a, file, lang, knowledge), lang)?;
+        render_md_action(
+            &mut out,
+            &action(
+                a,
+                &f.location.file,
+                lang,
+                knowledge,
+                document,
+                &f.finding_id,
+            ),
+            lang,
+            &guidance_view::paragraphs(document, &f.finding_id, a, knowledge, lang),
+        )?;
     }
     writeln!(
         out,
@@ -957,7 +1078,12 @@ pub(crate) fn markdown_report_with_context(
     Ok(pqc_scan_core::safe_output::write_with_receipt(path, out)?)
 }
 
-fn render_md_action(out: &mut String, a: &RecommendedAction, lang: ReportLanguage) -> Result<()> {
+fn render_md_action(
+    out: &mut String,
+    a: &RecommendedAction,
+    lang: ReportLanguage,
+    paragraphs: &[(&str, String)],
+) -> Result<()> {
     writeln!(
         out,
         "\n#### {} ({})\n\n{}\n",
@@ -968,20 +1094,26 @@ fn render_md_action(out: &mut String, a: &RecommendedAction, lang: ReportLanguag
     for (i, step) in a.steps.iter().enumerate() {
         writeln!(out, "{}. {}", i + 1, m(step))?;
     }
+    for (heading, text) in paragraphs {
+        writeln!(out, "\n**{}**: {}\n", m(heading), m(text))?;
+    }
     if !a.references.is_empty() {
         writeln!(out, "\n{}:\n", label(lang, "References", "参考資料"))?;
         for url in &a.references {
             writeln!(out, "- {}", m(url))?;
         }
     }
+    if !a.code_examples.is_empty() {
+        writeln!(out, "\n{}\n", label(lang, "Reference examples, not the detected source or an automatic patch. Review the prerequisites and adapt to your environment.", "参考例です。検出した実ソースや自動修正パッチではありません。前提条件を確認し、利用環境に合わせて検討してください。"))?;
+    }
     for e in &a.code_examples {
         writeln!(
             out,
             "\n{} ({})\n\n    {}\n\n{}\n\n    {}\n",
-            label(lang, "Before", "変更前"),
+            label(lang, "Reference before", "参考例：変更前"),
             m(&e.language),
             md_code(&e.before),
-            label(lang, "After", "変更後"),
+            label(lang, "Reference after", "参考例：変更後"),
             md_code(&e.after)
         )?;
     }

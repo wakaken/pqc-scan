@@ -318,7 +318,7 @@ When the same local job has the original scan report, **Open scan finding** link
 
 **Save input (JSON)** shows retrieval status and explains failures. After download starts, check your browser’s download location for `migration-context.json`. Retry from the current result if retrieval fails.
 
-Also choose **Save KB version and sources** to retain `scan.knowledge.v1.json` with the assessment.
+Also choose **Save KB version and sources** to retain `scan.knowledge.v2.json` with the assessment.
 
 At the top, **Save report (HTML)** saves the readable report and **Save input (JSON)** saves reusable context declarations. **Save assessment data** at the bottom saves the complete evaluation, not reusable context.
 
@@ -387,7 +387,7 @@ See [interrupted processing](#web-recovery) for failures, connection loss and cl
 | Per-folder results | Open the completed card's scan report in a new tab, or proceed to migration review when available |
 | Earlier results | Start/results history is newest first, showing project/import name, request time in Japan time and status. Unknown historical names/times are labelled |
 | Return to the same result | **Back to results** does not rescan. New report tabs carry language/theme while preserving this page's input |
-| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v1.json`; `--migration` also writes `scan.inventory.v1.json`. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
+| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v2.json`; `--migration` also writes `scan.inventory.v1.json`. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
 | Downloads/offline reading | Fetch corresponding filenames under the report URL. Keep `report.html` and `report.rules.html` together |
 
 History belongs only to the current server session. Check report-generation

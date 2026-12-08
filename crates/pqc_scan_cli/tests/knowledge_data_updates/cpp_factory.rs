@@ -117,11 +117,9 @@ fn same_executable_registers_cpp_factory_and_keeps_namespace_redefinitions_unkno
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "Ed448"
             && a["algorithm"]["quantum"] == "vulnerable"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["factory", "selector", "receiver"] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
+        assert!(trace_records(&receipt, root)
             .iter()
             .any(|r| r["id"] == format!("det:synthetic-cpp-{id}")));
     }

@@ -18,7 +18,7 @@
 別のローカルKBを使う場合は、そのKBを指定してください。\
 出力は `migration.assessment.v2.json` で、v1の保存済み入力も引き続き読み込めます。
 
-結果を再現できるよう、使用したKB一式と `scan.knowledge.v1.json` を保存してください。\
+結果を再現できるよう、使用したKB一式と `scan.knowledge.v2.json` を保存してください。\
 詳しくは[KBの選択と再評価](KNOWLEDGE.ja.md)を参照してください。\
 以下の画面例は、出力形式のバージョンが変更される前のものです。
 
@@ -191,7 +191,7 @@ HTMLはコマンドが直接生成するため、Markdownからの変換やプ�
 再評価に別のKBを使う場合は、`assess` に `--kb-dir /path/to/reviewed-knowledge` を加えます。\
 同じ入力でもKBや評価日時が変わると判断が変わるため、以前の結果の再現とは区別してください。
 
-CLIでは `scan.knowledge.v1.json` も出力します。\
+CLIでは `scan.knowledge.v2.json` も出力します。\
 ブラウザでは「KBの版と出典を保存」で取得できます。\
 元の検出結果、評価用の入力データ、評価結果、使用したKBと一緒に保管してください。
 

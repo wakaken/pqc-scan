@@ -235,9 +235,54 @@ fn human_headers_omit_internal_explanations_but_keep_findings_and_inspection_sta
                 .unwrap()
                 .matches("data-finding-id=")
                 .count(),
-            2 // RS256 is one item with three supporting rules; rustls remains separate.
+            3 // Distinct selected guidance stays occurrence-bound; equal-bound JWT records still share one row.
         );
         assert_eq!(scan.findings().len(), 4);
+        let active = html
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        let rows: Vec<_> = active.split("class=\"occurrence\"").skip(1).collect();
+        let sets: Vec<_> = rows
+            .iter()
+            .map(|row| {
+                row.split("data-rules=\"")
+                    .nth(1)
+                    .unwrap()
+                    .split('"')
+                    .next()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(
+            sets,
+            vec![
+                "[&quot;JWT_RS256&quot;,&quot;TS_JWT_RSA_ALGS&quot;]",
+                "[&quot;API_JOSE_RSA_ALG&quot;]",
+                "[&quot;TS_NODE_RSA_USAGE&quot;]"
+            ]
+        );
+        let webcrypto = if lang == "en" {
+            "Check Node.js minor version and WebCrypto PQC capabilities"
+        } else {
+            "Node.jsのバージョンとWebCryptoの対応方式を確認する"
+        };
+        assert!(
+            rows[0].contains(webcrypto),
+            "{lang}: equal-bound row retains WebCrypto guidance"
+        );
+        assert!(!rows[1].contains(webcrypto));
+        assert!(!rows[2].contains(webcrypto));
+        let mut ids = std::collections::BTreeSet::new();
+        for finding in scan.findings() {
+            assert!(ids.insert(finding["finding_id"].as_str().unwrap()));
+            assert_eq!(
+                finding["location"],
+                serde_json::json!({"file":"algorithm.ts","line":1,"column":14})
+            );
+            assert_eq!(finding["evidence"]["match"], "RS256");
+        }
+        assert_eq!(ids.len(), 4);
         assert!(html.contains("API_JOSE_RSA_ALG"));
         assert!(html.contains("TS_JWT_RSA_ALGS"));
         assert!(html.contains("data-inspection-status=\"partial\""));

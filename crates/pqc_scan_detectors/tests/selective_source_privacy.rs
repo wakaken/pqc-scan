@@ -8,6 +8,71 @@ use std::{
 fn scan(source: &str, ext: &str, wide: bool) -> pqc_scan_core::ScanDocument {
     scan_budget(source, ext, wide, None)
 }
+
+#[test]
+fn literal_jwt_options_remain_readable_without_exposing_payload_key_or_other_options() {
+    let source = "import jwt from 'jsonwebtoken'; jwt.sign({secret:'SYNTH087_PAYLOAD'},'SYNTH087_JWT_KEY',{algorithm:'RS256',header:{alg:'RS256',kid:'SYNTH087_KID'},audience:'SYNTH087_AUDIENCE'});";
+    for ext in ["js", "ts"] {
+        for wide in [false, true] {
+            let doc = scan(source, ext, wide);
+            let text = doc
+                .legacy()
+                .findings
+                .iter()
+                .find_map(|f| f.source_snippet.as_ref())
+                .unwrap()
+                .lines
+                .iter()
+                .map(|l| l.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(text.contains("from 'jsonwebtoken'"), "public module hidden");
+            assert!(text.contains("jwt.sign("), "API hidden");
+            assert!(
+                text.contains("algorithm:'RS256'") && text.contains("alg:'RS256'"),
+                "public algorithms hidden"
+            );
+            assert!(!serde_json::to_string(doc.legacy())
+                .unwrap()
+                .contains("SYNTH087_"));
+        }
+    }
+    // Identical bytes in a key/payload must not acquire the option's exception.
+    let doc = scan(
+        "import jwt from 'jsonwebtoken'; jwt.sign('RS256','RS256',{algorithm:'RS256'});",
+        "js",
+        false,
+    );
+    let text = &doc
+        .legacy()
+        .findings
+        .iter()
+        .find_map(|f| f.source_snippet.as_ref())
+        .unwrap()
+        .lines[0]
+        .text;
+    assert_eq!(text.matches("RS256").count(), 1);
+}
+
+#[test]
+fn ambiguous_jwt_options_and_bindings_keep_the_conservative_privacy_boundary() {
+    for source in [
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256','algorithm':'RS512'});",
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256',...options});",
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256',__proto__:{header:{alg:'HS256'}}});",
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256',header:{__proto__:{alg:'HS256'}}});",
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256',header:{alg:'RS512'}});",
+        "import jwt from 'jsonwebtoken'; jwt.sign({},'SYNTH087_KEY',{['algorithm']:'RS256'});",
+        "import jwt from 'jsonwebtoken'; jwt.sign=fake; jwt.sign({},'SYNTH087_KEY',{algorithm:'RS256'});",
+        "import jwt from 'jsonwebtoken'; const sign=jwt.sign; sign=fake; sign({},'SYNTH087_KEY',{algorithm:'RS256'});",
+        "import jwt from 'jsonwebtoken'; let k='SYNTH087_KEY'; let alias=k; jwt.sign({},alias,{algorithm:'RS256'});",
+    ] {
+        let doc = scan(source, "js", false);
+        assert!(!serde_json::to_string(doc.legacy()).unwrap().contains("SYNTH087_"));
+        let text = doc.legacy().findings.iter().filter_map(|f| f.source_snippet.as_ref()).flat_map(|s| &s.lines).map(|l| l.text.as_str()).collect::<String>();
+        assert!(!text.contains("algorithm:'RS256'"), "ambiguous call acquired public exception");
+    }
+}
 fn scan_budget(
     source: &str,
     ext: &str,
@@ -1077,5 +1142,45 @@ fn ruby_scalar_long_material_survives_node_and_alias_exhaustion() {
                 .any(|range| range.start <= start && range.end >= start + "FAKE_LONG_LIMIT".len()),
             "unprotected long initializer at node limit {limit}"
         );
+    }
+}
+
+#[test]
+fn cumulative_jwt_budget_exhaustion_restores_full_argument_protection() {
+    use pqc_scan_core::{Detector, DetectorStatus, ScannableFile};
+    use pqc_scan_detectors::{
+        regex_detector::RegexDetector, tree_sitter_detector::TreeSitterDetector, DetectorBudget,
+    };
+    let args = "({},'SYNTH087_KEY',{algorithm:'RS256'})";
+    let source = format!(
+        "import jwt from 'jsonwebtoken'; {}",
+        format!("jwt.sign{args};").repeat(3)
+    );
+    let file = ScannableFile::from_bytes("budget.js".into(), source.as_bytes().to_vec());
+    let rules =
+        RuleSet::load_from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules")).unwrap();
+    let budget = DetectorBudget {
+        max_ast_match_bytes: args.len() + 1,
+        ..Default::default()
+    };
+    let outcomes = [
+        TreeSitterDetector::with_budget(budget)
+            .detect_detailed(&file, &rules)
+            .unwrap(),
+        RegexDetector::with_budget(budget)
+            .detect_detailed(&file, &rules)
+            .unwrap(),
+    ];
+    for outcome in outcomes {
+        assert_eq!(outcome.status(), DetectorStatus::Truncated);
+        assert!(outcome
+            .detections()
+            .iter()
+            .any(|f| f.rule_id == "TS_NODE_JOSE_USAGE" || f.rule_id == "JWT_RS256"));
+        for value in ["'RS256'", "'SYNTH087_KEY'"] {
+            let start = source.find(value).unwrap();
+            assert!(outcome.sensitive_ranges().iter().any(|r| r.start <= start && r.end >= start + value.len()),
+                "earlier call must retain key protection and withdraw the public algorithm exception");
+        }
     }
 }

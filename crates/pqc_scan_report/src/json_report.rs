@@ -32,6 +32,45 @@ pub fn write_json_report(
         .with_context(|| format!("failed to write {}", path.display()))
 }
 
+pub fn write_document_json_report(
+    document: &ScanDocument,
+    sanitized: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
+    let actions: Vec<Vec<_>> = sanitized
+        .findings
+        .iter()
+        .map(|finding| {
+            finding
+                .recommended_actions
+                .iter()
+                .map(|action| {
+                    crate::remediation::project(Some(document), &finding.finding_id, action)
+                })
+                .collect()
+        })
+        .collect();
+    if !actions
+        .iter()
+        .flatten()
+        .any(|action| action.remediation.is_some())
+    {
+        return write_json_report(sanitized, path);
+    }
+    // Preserve the legacy serializer's f32 spelling (to_value widens to f64).
+    let mut value: serde_json::Value = serde_json::from_str(&serde_json::to_string(sanitized)?)?;
+    for (actions, projected) in actions
+        .iter()
+        .zip(value["findings"].as_array_mut().expect("findings array"))
+    {
+        if !actions.is_empty() {
+            projected["recommended_actions"] = serde_json::to_value(actions)?;
+        }
+    }
+    pqc_scan_core::safe_output::write_with_receipt(path, serde_json::to_string_pretty(&value)?)
+        .with_context(|| format!("failed to write {}", path.display()))
+}
+
 pub fn write_cbom(
     result: &ScanResult,
     path: &Path,

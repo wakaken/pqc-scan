@@ -4,6 +4,7 @@ mod deduplicated;
 pub use cyclonedx::{write_cyclonedx_17, write_cyclonedx_17_with_receipts};
 mod file_tree;
 mod grouping;
+mod guidance_view;
 mod html_report;
 mod inspection;
 mod presentation;
@@ -40,6 +41,7 @@ pub use migration_report::{
     write_migration_assessment_reports_with_progress, MigrationReportProgress,
     MAX_MIGRATION_REPORT_BYTES, MIGRATION_JSON,
 };
+mod remediation;
 mod sarif_report;
 
 use std::path::{Path, PathBuf};
@@ -252,7 +254,15 @@ fn publish_reports_context(
     for selected in format.expand() {
         let receipt = match selected {
             ReportFormat::Json => {
-                json_report::write_json_report(&sanitized, &out_dir.join("report.json"))?
+                if let Some(context) = context {
+                    json_report::write_document_json_report(
+                        context.document,
+                        &sanitized,
+                        &out_dir.join("report.json"),
+                    )?
+                } else {
+                    json_report::write_json_report(&sanitized, &out_dir.join("report.json"))?
+                }
             }
             ReportFormat::Html => {
                 let path = out_dir.join("report.html");
@@ -282,7 +292,15 @@ fn publish_reports_context(
                 }
             }
             ReportFormat::Sarif => {
-                sarif_report::write_sarif_report(&sanitized, &out_dir.join("report.sarif"))?
+                if let Some(context) = context {
+                    sarif_report::write_sarif_report_with_document(
+                        &sanitized,
+                        Some(context.document),
+                        &out_dir.join("report.sarif"),
+                    )?
+                } else {
+                    sarif_report::write_sarif_report(&sanitized, &out_dir.join("report.sarif"))?
+                }
             }
             ReportFormat::All => continue,
         };

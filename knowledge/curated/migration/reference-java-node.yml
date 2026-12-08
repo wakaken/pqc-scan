@@ -1,0 +1,1048 @@
+[
+  {
+    "id": "guidance:reference-java-jca",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "standard_jdk"
+        }
+      ],
+      "order": 160,
+      "terminal": false,
+      "action_ref": "action:reference-java-jca-en"
+    }
+  },
+  {
+    "id": "guidance:reference-java-bc",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "bouncycastle"
+        }
+      ],
+      "order": 170,
+      "terminal": false,
+      "action_ref": "action:reference-java-bc-en"
+    }
+  },
+  {
+    "id": "guidance:reference-node-crypto-js",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "javascript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "javascript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:crypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "crypto.Sign.sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 180,
+      "terminal": false,
+      "action_ref": "action:reference-node-crypto-js-en"
+    }
+  },
+  {
+    "id": "guidance:reference-node-crypto-ts",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "typescript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "typescript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:crypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "crypto.Sign.sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 181,
+      "terminal": false,
+      "action_ref": "action:reference-node-crypto-ts-en"
+    }
+  },
+  {
+    "id": "guidance:reference-node-webcrypto-js",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "javascript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "javascript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:webcrypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "generate_keypair"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 190,
+      "terminal": false,
+      "action_ref": "action:reference-node-webcrypto-js-en"
+    }
+  },
+  {
+    "id": "guidance:reference-node-webcrypto-ts",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "typescript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "typescript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:webcrypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "generate_keypair"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 191,
+      "terminal": false,
+      "action_ref": "action:reference-node-webcrypto-ts-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-java-jca",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "standard_jdk"
+        }
+      ],
+      "order": 162,
+      "terminal": false,
+      "action_ref": "action:alternative-java-jca-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-java-bc",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "bouncycastle"
+        }
+      ],
+      "order": 172,
+      "terminal": false,
+      "action_ref": "action:alternative-java-bc-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-node-crypto-js",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "javascript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "javascript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:crypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "crypto.Sign.sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 182,
+      "terminal": false,
+      "action_ref": "action:alternative-node-crypto-js-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-node-crypto-ts",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "typescript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "typescript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:crypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "crypto.Sign.sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 183,
+      "terminal": false,
+      "action_ref": "action:alternative-node-crypto-ts-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-node-webcrypto-js",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "javascript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "javascript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:webcrypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "generate_keypair"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 192,
+      "terminal": false,
+      "action_ref": "action:alternative-node-webcrypto-js-en"
+    }
+  },
+  {
+    "id": "guidance:alternative-node-webcrypto-ts",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "typescript",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "typescript"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "node:webcrypto"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "generate_keypair"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 193,
+      "terminal": false,
+      "action_ref": "action:alternative-node-webcrypto-ts-en"
+    }
+  },
+  {
+    "id": "guidance:java-bc-runtime-upgrade",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "bouncycastle"
+        },
+        {
+          "operator": "equal",
+          "field": "project.runtime.java.kind",
+          "value": "exact_declaration"
+        },
+        {
+          "operator": "version_range",
+          "field": "project.runtime.java.declared_version",
+          "min": "0.0.0",
+          "max_exclusive": "8.0.0"
+        }
+      ],
+      "order": 169,
+      "terminal": false,
+      "action_ref": "action:java-bc-runtime-upgrade-en"
+    }
+  },
+  {
+    "id": "guidance:java-bc-build-target-upgrade",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Purpose-specific RSA signature migration, not JWT or encryption",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "java",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "java"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "java.security"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "java.security.Signature.getInstance"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "prepare_signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.implementation",
+          "value": "bouncycastle"
+        },
+        {
+          "operator": "equal",
+          "field": "project.build.java.kind",
+          "value": "exact_declaration"
+        },
+        {
+          "operator": "version_range",
+          "field": "project.build.java.declared_version",
+          "min": "0.0.0",
+          "max_exclusive": "8.0.0"
+        }
+      ],
+      "order": 169,
+      "terminal": false,
+      "action_ref": "action:java-bc-runtime-upgrade-en"
+    }
+  }
+]

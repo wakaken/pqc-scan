@@ -131,7 +131,13 @@ fn base64_like(text: &str) -> bool {
 pub fn redact_text(input: &str) -> String {
     redact(input).into_owned()
 }
+pub(crate) fn redact_reference_text(input: &str) -> String {
+    redact_with_context(input, true).into_owned()
+}
 fn redact(input: &str) -> Cow<'_, str> {
+    redact_with_context(input, false)
+}
+fn redact_with_context(input: &str, reference: bool) -> Cow<'_, str> {
     if has_private_marker(input) {
         return Cow::Borrowed(PRIVATE);
     }
@@ -147,7 +153,7 @@ fn redact(input: &str) -> Cow<'_, str> {
         Cow::Borrowed(input)
     };
     let queries = query_value().replace_all(&urls, "${prefix}[masked-sensitive-value]");
-    let structured = redact_structured(&queries);
+    let structured = redact_structured(&queries, reference);
     let replaced = assignment().replace_all(&structured, |c: &regex::Captures<'_>| {
         let value = &c["value"];
         if !literal(value) {
@@ -597,6 +603,7 @@ fn private_material_name(name: &str) -> bool {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum InspectionRegion {
     Source,
+    ReferenceExample,
     LiteralData,
     CommentData,
 }
@@ -615,7 +622,10 @@ fn structured_ranges(
         return std::iter::once(0..text.len()).collect();
     }
     *remaining_bytes -= text.len();
-    if region != InspectionRegion::Source {
+    if matches!(
+        region,
+        InspectionRegion::LiteralData | InspectionRegion::CommentData
+    ) {
         static PRINTED_PRIVATE_HEADER: OnceLock<Regex> = OnceLock::new();
         let header = PRINTED_PRIVATE_HEADER.get_or_init(|| {
             Regex::new(r"(?i)\bPrivate-Key[ \t]*:[^\r\n]*(?:[\r\n]+|\\[rn])+[ \t]*(?://|#|\*)?[ \t]*(?:priv|privateExponent|prime1|prime2|exponent1|exponent2|coefficient)[ \t]*:").expect("fixed printed private-key header")
@@ -745,7 +755,12 @@ fn structured_ranges(
             if let Some(end) = lexed.value_end(text, value) {
                 let range = tokens[value].span.start..end;
                 if private {
-                    ranges.push(range);
+                    if region != InspectionRegion::ReferenceExample
+                        || name != "private_key"
+                        || !filename_reference(&text[range.clone()])
+                    {
+                        ranges.push(range);
+                    }
                 } else if let Some(object) = object {
                     short_fields.push((object, range));
                 }
@@ -783,8 +798,40 @@ fn structured_ranges(
     ranges
 }
 
-fn redact_structured(input: &str) -> Cow<'_, str> {
-    let ranges = structured_private_ranges(input);
+// Only reference examples can retain a sole Envoy DataSource filename. Inline
+// material, additional fields, nested strings and inspected source stay protected.
+fn filename_reference(value: &str) -> bool {
+    if value.len() > 4096 {
+        return false;
+    }
+    let lexed = SourceTokens::new(value, true);
+    if lexed.tokens.len() != 5
+        || !lexed.symbol(0, b'{')
+        || !lexed.symbol(2, b':')
+        || !lexed.symbol(4, b'}')
+    {
+        return false;
+    }
+    let Ok(serde_json::Value::Object(fields)) = serde_json::from_str(value) else {
+        return false;
+    };
+    let Some(path) = fields.get("filename").and_then(serde_json::Value::as_str) else {
+        return false;
+    };
+    fields.len() == 1
+        && path.starts_with('/')
+        && path.len() > 1
+        && path
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/_.-".contains(&b))
+}
+fn redact_structured(input: &str, reference: bool) -> Cow<'_, str> {
+    let ranges = if reference {
+        let mut remaining = input.len().saturating_mul(8);
+        structured_ranges(input, 0, InspectionRegion::ReferenceExample, &mut remaining)
+    } else {
+        structured_private_ranges(input)
+    };
     if ranges.is_empty() {
         return Cow::Borrowed(input);
     }
@@ -939,8 +986,8 @@ fn sanitize_finding(finding: &mut Finding, sensitive: bool) {
             field(s);
         }
         for example in &mut action.code_examples {
-            field(&mut example.before);
-            field(&mut example.after);
+            example.before = redact_reference_text(&example.before);
+            example.after = redact_reference_text(&example.after);
         }
     }
 }
@@ -2645,3 +2692,82 @@ PUBLIC"######,
 #[cfg(test)]
 #[path = "../tests/support/privacy_quality.rs"]
 mod individual_quality;
+
+#[cfg(test)]
+mod reference_example_tests {
+    use super::*;
+    #[test]
+    fn reference_filename_survives_without_exempting_inspected_source_or_secrets() {
+        let safe = r#"{"private_key": {"filename": "/tmp/peer.key"}}"#;
+        assert_eq!(redact_reference_text(safe), safe);
+        assert_eq!(redact_reference_text(&redact_reference_text(safe)), safe);
+        assert!(!redact_text(safe).contains("/tmp/peer.key"));
+        assert!(!redact_source_text(safe).contains("/tmp/peer.key"));
+        let dump = "expected = r#\"ED25519 Private-Key:\npriv:\n  11:22:33:44:55:66:77:88\npub:\n  04:ca:fe:00\"#; PUBLIC_TAIL();";
+        assert_eq!(redact_reference_text(dump), redact_text(dump));
+        assert!(redact_reference_text(dump).contains("PUBLIC_TAIL"));
+        assert!(!redact_reference_text(dump).contains("11:22:33:44"));
+        for secret in [
+            r#"{"private_key": {"inline_string": "sensitive_canary"}}"#,
+            r#"{"private_key": {"filename": "/tmp/peer.key", "inline_string": "sensitive_canary"}}"#,
+            r#"{"private_key": {"filename": "sensitive_canary", "filename": "/tmp/peer.key"}}"#,
+            r#"{"private_key": "sensitive_canary"}"#,
+            r#"{"private_key": {"filename": "/tmp/sensitive_canary?token=x"}}"#,
+            r#"{"secret": {"filename": "/tmp/sensitive_canary"}}"#,
+        ] {
+            assert!(
+                !redact_reference_text(secret).contains("sensitive_canary"),
+                "{secret}"
+            );
+        }
+        let mixed = format!(
+            r#"{safe}
+password="sensitive_canary""#
+        );
+        let redacted = redact_reference_text(&mixed);
+        assert!(redacted.contains("/tmp/peer.key"));
+        assert!(!redacted.contains("sensitive_canary"));
+    }
+
+    #[test]
+    fn reference_filename_does_not_escape_data_regions_or_path_bounds() {
+        let safe = r#"{"private_key":{"filename":"/tmp/peer.key"}}"#;
+        for text in [
+            format!("/* {safe} */"),
+            serde_json::to_string(safe).unwrap(),
+        ] {
+            assert!(!redact_reference_text(&text).contains("peer.key"));
+        }
+        for path in [
+            "relative_canary.key".to_owned(),
+            "/tmp/日本語_canary.key".into(),
+            "/tmp/control_canary\n.key".into(),
+            format!("/tmp/oversize_canary{}", "x".repeat(4096)),
+        ] {
+            let text = serde_json::json!({"private_key":{"filename":path}}).to_string();
+            assert!(!redact_reference_text(&text).contains("canary"));
+        }
+    }
+    #[test]
+    fn reference_filename_is_preserved_only_in_action_examples() {
+        let safe = r#"{"private_key":{"filename":"/tmp/peer.key"}}"#;
+        let mut finding: Finding = serde_json::from_value(serde_json::json!({
+            "finding_id":"reference", "rule_id":"CONTROL", "category":"Control",
+            "risk":"quantum-uncertain", "severity":"low", "confidence":0.5,
+            "description":safe, "migration_hint":safe,
+            "location":{"file":"owned.yaml","line":1,"column":1},
+            "evidence":{"type":"regex_match","match":safe,"snippet_preview":safe,"metadata":{}},
+            "source_snippet":{"lines":[{"line":1,"text":safe,"highlighted":true}]},
+            "recommended_actions":[{"action_id":"reference.test","title":"Reference","priority":"low","rationale":"Review", "code_examples":[{"language":"json","before":safe,"after":safe}]}]
+        })).unwrap();
+        sanitize_finding(&mut finding, false);
+        sanitize_finding(&mut finding, false);
+        let examples = &finding.recommended_actions[0].code_examples[0];
+        assert_eq!(examples.before, safe);
+        assert_eq!(examples.after, safe);
+        finding.recommended_actions.clear();
+        assert!(!serde_json::to_string(&finding)
+            .unwrap()
+            .contains("peer.key"));
+    }
+}

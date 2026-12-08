@@ -30,8 +30,10 @@ fn bundled_and_explicit_data_have_identical_validated_identity() {
     assert_eq!(b, e);
     assert_eq!(b["structural_validation"], "passed");
     assert_eq!(b["publication_admission"], "verified");
-    // Prior 3271 minus 15 retired detection/message/recommendation records.
-    assert_eq!(b["records"]["verified"], 3256);
+    // Task098 ended at3676. Task099 adds64 independently fact/fixture-reviewed
+    // records:27 sources (19 primary,8 execution),8 capabilities,16 messages,
+    // 8 routes and5 source descriptors; the existing nginx descriptor is updated.
+    assert_eq!(b["records"]["verified"], 3740);
     assert_eq!(b["records"]["draft"], 0);
     assert_eq!(b["records"]["rejected"], 0);
 }

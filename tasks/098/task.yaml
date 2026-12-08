@@ -1,0 +1,97 @@
+id: 098
+title: Build verified native and Ruby OpenSSL reference examples
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Build verified native and Ruby OpenSSL reference examples. Registered as a future work definition only;
+  no implementation, example execution or completion is established by this registration.
+quality_requirements:
+- C09
+- C10
+depends_on:
+- 094
+target_components:
+- knowledge/curated/messages/
+- knowledge/curated/migration/
+- knowledge/curated/capabilities/
+- tasks/098/
+acceptance:
+- 'Deliver complete C09 (C/C++ OpenSSL): TLS group configuration compiled and run as both C and C++; check return
+  values, provider/build premises and dedicated negotiation.'
+- 'Deliver complete C10 (Ruby OpenSSL): TLS group configuration using verified wrapper/backend methods and dedicated
+  negotiation, including unavailable-method/backend controls.'
+- For every owned C clause, use only real documented APIs/settings pinned by task091; reject fictitious names, pseudocode,
+  undefined helpers and unsupported options. Historical JWT placeholders cannot be adopted.
+- Bind each displayed example/excerpt to the reviewed owned fixture, including imports, initialization and key provisioning/transfer,
+  and record code/environment/dependency hashes, commands and exits.
+- 'Execute meaningful positive and negative behavior, not compilation alone: successful signing/verification plus
+  tamper rejection or configuration load plus dedicated negotiation and relevant incompatible cases. Never weaken
+  authentication/cryptographic checks or count skipped positive operations as success.'
+- Admit paired EN/JA data and operation-specific Capability/Source references independently only after required
+  execution passes. Conditional may describe missing user conditions only for such a working recipe.
+- Keep scanned code and its dependencies unexecuted/unfetched and never execute arbitrary external-KB content/commands.
+  Use fixed dedicated fixtures/commands and ephemeral test keys without logging secrets.
+- Pass source-bound selection and report projection regressions, including exact/boundary/missing/conflicting/wrong-purpose/library/API/configuration
+  contexts. An unavailable or failed mandatory family keeps this task unfinished; strategy text is not a substitute.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for C09, C10.
+- tasks/098/RESULTS.md (future; created only when work produces actual results)
+- tasks/098/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Implement native OpenSSL and Ruby wrapper group-configuration recipes using the exact API/edition pins.
+- Compile/run both C and C++ fixtures; execute Ruby and dedicated TLS negotiation with return-value/method/provider/backend
+  negative checks.
+- Admit EN/JA knowledge without assuming a backend capability automatically exists in the wrapper.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- For changed report presentation/interaction, follow docs/agent/REPORTS.md with actual EN/JA browser/viewport/keyboard/clipboard/offline-loaded
+  observations; DOM tests do not replace them.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - C09
+  - C10
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+completion_record:
+  date: '2026-12-07'
+  scope: C09 native OpenSSL C/C++ and C10 Ruby OpenSSL verified references only.
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 53805b7d5a88acb6834f1470a560c347854faeae51b80a0e7be9996aa809d76b
+  results: tasks/098/RESULTS.md
+  independent_review: tasks/098/REVIEW.md
+  technical_receipt: tasks/098/evidence/20261207-openssl-01/independent-technical-final5.json
+  technical_receipt_sha256: b523272476519783de5757c0a6c81739c8ab7c88d5384e5d6f8f4be972254e69
+  validation_index: tasks/098/evidence/20261207-openssl-01/validation-index-final5.json
+  validation_index_sha256: 5c27d3657c11917ff73902a9666e22ae13027071d5d628f38d2e43be4ca93319
+  final_cli_sha256: 234d3ef2996aecda337408808a8eb89852efc2689a73c0c2e58534052c877aab
+  verification_boundary: Approved selected-source full tests; original-root historical task_ids failure remains failed.
+  preservation: Original criteria, planning record, prior tasks and all historical evidence retained; no099+ work or commit/push/merge/publication.

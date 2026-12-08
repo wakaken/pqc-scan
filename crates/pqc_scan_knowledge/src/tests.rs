@@ -5,6 +5,9 @@ use std::collections::BTreeMap;
 #[path = "protocol_tests.rs"]
 mod protocol;
 
+#[path = "remediation_tests.rs"]
+mod remediation;
+
 fn files() -> BTreeMap<String, Vec<u8>> {
     BUNDLED_FILES
         .iter()
@@ -55,7 +58,16 @@ fn fixture() -> Vec<Value> {
 }
 fn package(records: Vec<Value>) -> BTreeMap<String, Vec<u8>> {
     let mut f = files();
-    let manifest: Manifest = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    let mut manifest_value: Value = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    manifest_value["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|v| v != "remediation-guidance.v1");
+    f.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest_value).unwrap(),
+    );
+    let manifest: Manifest = serde_json::from_value(manifest_value).unwrap();
     for entry in manifest
         .files
         .iter()
@@ -2143,3 +2155,6 @@ fn cache_reuses_only_current_authenticated_complete_knowledge() {
     let rotated = KnowledgeSnapshot::from_files_cached(original, &root.0).unwrap();
     assert_eq!(fingerprint(&first), fingerprint(&rotated));
 }
+
+#[path = "occurrence_tests.rs"]
+mod occurrence_context;

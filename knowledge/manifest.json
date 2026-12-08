@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "data_version": "0.6.0",
+  "data_version": "0.6.1",
   "reference_date": "2026-12-02",
   "required_capabilities": [
     "display-text.v1",
@@ -11,12 +11,17 @@
     "inventory-identity.v1",
     "lookup.v1",
     "message-capability.v1",
+    "middleware-reference-context.v1",
+    "native-tls-reference-context.v1",
     "php-reference-only-keygen.v1",
     "probe-identity.v1",
     "public-der.v1",
     "regex.v1",
+    "remediation-guidance.v1",
+    "remediation-transition.v1",
     "report-equivalence.v1",
     "saved-protocol.v1",
+    "signature-reference-context.v1",
     "source-definitions.v1",
     "source-facts.v1",
     "source-provenance.v1",
@@ -130,6 +135,31 @@
       "role": "curated"
     },
     {
+      "path": "curated/capabilities/reference-go-rustls.yml",
+      "sha256": "d25f6a4e0e9c66918f560e63b8ac3379a08956ebf3191cf2787f764e2a194fff",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/reference-java-node.yml",
+      "sha256": "8b4555f5282c79b375da98efc9960097b9e1d691303f8850ae235de3d9f14020",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/reference-middleware.yml",
+      "role": "curated",
+      "sha256": "9b144125fe1f8a39745e7f341162b4e8b7c853ea4d65781d2ed1794e5d316eb4"
+    },
+    {
+      "path": "curated/capabilities/reference-openssl-ruby.yml",
+      "role": "curated",
+      "sha256": "ffba64e03e4586a30b08749c0a2a4e2493dee5bfb882ecf963ae965b069e93dc"
+    },
+    {
+      "path": "curated/capabilities/reference-python-dotnet.yml",
+      "role": "curated",
+      "sha256": "775913e2721082097b68e5561deaf50169f81e2e57cae4474493d16aed8d7259"
+    },
+    {
       "path": "curated/capabilities/ruby.yml",
       "sha256": "ddb14ec2416565edb86d8ebecb44d1b93c26ea2d6b4b89b8a31fe1b7c55313bf",
       "role": "curated"
@@ -141,7 +171,7 @@
     },
     {
       "path": "curated/detection/advice-flags.yml",
-      "sha256": "19be6e4996fb5a7020c4a4ce5478640b1c49a391bb1ecaaee17baede9bf88c1e",
+      "sha256": "c2308bde8eb38e7ef61d24a6607d6c57ff6d6038a5589a366d9a38d27f2da03d",
       "role": "curated"
     },
     {
@@ -225,6 +255,11 @@
       "role": "curated"
     },
     {
+      "path": "curated/detection/occurrence-context.yml",
+      "sha256": "0869e5b0e2bf0b47e934ce87f9e4c2390927479b14035af44da356e5101b983b",
+      "role": "curated"
+    },
+    {
       "path": "curated/detection/php-api.yml",
       "sha256": "842dbfd7c4f316472ad3fe4a4df12406866a8be2b54baddaa9156e29be0c343f",
       "role": "curated"
@@ -248,6 +283,31 @@
       "path": "curated/detection/python-imports.yml",
       "sha256": "be7fba70f72c02a75deda226fa546c4cb81332ff20ba5c94c42d6f9f53504918",
       "role": "curated"
+    },
+    {
+      "path": "curated/detection/reference-go-rustls.yml",
+      "sha256": "7aad8ff1c633e75908906edefabf4297f24cd517ae55f165131ebd3b3c1b4a6f",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/reference-java-node.yml",
+      "sha256": "7674387f53a8c020ef0d6d3ef12d48ff5e573826bf55c2852ca5eafe1a56da6e",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/reference-middleware.yml",
+      "role": "curated",
+      "sha256": "2b0e8490c1d08ba0af903b975a855993ce617a8ec953f7faa73f629e5fa90778"
+    },
+    {
+      "path": "curated/detection/reference-openssl-ruby.yml",
+      "role": "curated",
+      "sha256": "1a047544f01cb62057a12c0f5c883ea8c887b65c1db4dfd01f215fac4babaf8f"
+    },
+    {
+      "path": "curated/detection/reference-python-dotnet.yml",
+      "role": "curated",
+      "sha256": "424d0934fb7ba1e47c22aebc30c9d446928d5c6d05044d1ced3d2f80066dbf04"
     },
     {
       "path": "curated/detection/ruby-api.yml",
@@ -296,7 +356,37 @@
     },
     {
       "path": "curated/messages/recommendations.yml",
-      "sha256": "240a3fb42762875e29ec99f97de8cbd591985ea8b615cf87ad1a4b4bc1e76b55",
+      "sha256": "6827206ff872c3d5b20dd07aa52c6c72357235b010dddbbc0b7d66732d8d20e6",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/reference-go-rustls.yml",
+      "sha256": "e59a54b372cc1677f2907591bb5115f54f3ba05a9417ae23f484c1f68eb1f255",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/reference-java-node.yml",
+      "sha256": "28c7de15c4380cbe8e5bd28b0104068ed20907fd2b1ab2d3231e1c3da7bec742",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/reference-middleware.yml",
+      "role": "curated",
+      "sha256": "354790c63842c4aeed9188cb9b62445ea94c3d7e07a1779e1d39d50ffda92bc3"
+    },
+    {
+      "path": "curated/messages/reference-openssl-ruby.yml",
+      "role": "curated",
+      "sha256": "425bc8888aa78a687b6c2e57a0c6522e011ac503f12cb8c2923ea02e1cfae946"
+    },
+    {
+      "path": "curated/messages/reference-python-dotnet.yml",
+      "role": "curated",
+      "sha256": "6457968f8c66563b7a3a8f42cea1b4ea3aa62a67b2ba59b313a1bca3fe58e470"
+    },
+    {
+      "path": "curated/messages/remediation-strategies.yml",
+      "sha256": "14ca8b4b0192428f9c9069e52f21d595f6a4dacaaed7c7b54146afefef11affa",
       "role": "curated"
     },
     {
@@ -321,7 +411,37 @@
     },
     {
       "path": "curated/migration/recommendation-policy.yml",
-      "sha256": "87ab25dd53b41a0dcd50952de6fe00ffbec2db819d606ea8e7bc2d7bab1e02b0",
+      "sha256": "ade280797a0710a5367c9a21a0bf40e0fc6703c7015dd6788744215377bc7f77",
+      "role": "curated"
+    },
+    {
+      "path": "curated/migration/reference-go-rustls.yml",
+      "sha256": "20282b1cb79cc01ff7946f17ea661636ce1be5d7278cd4b81725154dd545325c",
+      "role": "curated"
+    },
+    {
+      "path": "curated/migration/reference-java-node.yml",
+      "sha256": "71250753e252f528658cd04e80faa15ae15da86f8572d957260570fef1889643",
+      "role": "curated"
+    },
+    {
+      "path": "curated/migration/reference-middleware.yml",
+      "role": "curated",
+      "sha256": "37e600a01db65159f5b88941ca562f26e6beb7cf3b9743052b4d7f893783f5eb"
+    },
+    {
+      "path": "curated/migration/reference-openssl-ruby.yml",
+      "role": "curated",
+      "sha256": "df2e3802effd7df3aceec14323b4300aeeb407de390dacab158ab8f68f48fc61"
+    },
+    {
+      "path": "curated/migration/reference-python-dotnet.yml",
+      "role": "curated",
+      "sha256": "9d59380b2b778a8ca5c2df8f87c814dd29fa6f37ebb666ee4a4fb5a4c4803147"
+    },
+    {
+      "path": "curated/migration/remediation-strategies.yml",
+      "sha256": "df0c513c660ee9e61208fbf1cb7043357a798f2f91ee8b5bb2284b9a8f62abe9",
       "role": "curated"
     },
     {
@@ -495,6 +615,31 @@
       "role": "curated"
     },
     {
+      "path": "curated/sources/reference-go-rustls.yml",
+      "sha256": "335662a8c5ffdb834287cd081bf0afb168845faa060876db6377fd9f013a2ae4",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/reference-java-node.yml",
+      "sha256": "b3eec50a349a6aedf2e1d84208f62f4e688226e5c8f5d8ad4d11bbe3ce0a3aab",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/reference-middleware.yml",
+      "role": "curated",
+      "sha256": "97ad8ba71909e77673c55063ce6b197908a671252472651854caca0fbad32d1c"
+    },
+    {
+      "path": "curated/sources/reference-openssl-ruby.yml",
+      "role": "curated",
+      "sha256": "78be57179923b33a5b598a5cba6c93746f8d1be0476eb08cfa07401c4ab74115"
+    },
+    {
+      "path": "curated/sources/reference-python-dotnet.yml",
+      "role": "curated",
+      "sha256": "3bb96b914e2fa063f54586ea882f2f8ad1e9df563aa0befbf0684922450604c7"
+    },
+    {
       "path": "curated/sources/release-closure.yml",
       "sha256": "d77a09a45dd7f17fa4cac5b07d8c2e31711d6fa6f2545941fe020bfaee331e1d",
       "role": "curated"
@@ -556,7 +701,7 @@
     },
     {
       "path": "schemas/records-v1.schema.json",
-      "sha256": "514ae6fdc47da9b52fa5e7f46cca2f3e60966c3d7e51a7025b964afe8f68f9fa",
+      "sha256": "894fcb716e5e3f520709c5756defb1cf605a57273d17770da0c431d1ebb404e2",
       "role": "schema"
     },
     {

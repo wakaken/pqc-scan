@@ -52,7 +52,8 @@ fn text_fields(record: &Record) -> impl Iterator<Item = (&str, bool)> {
                         "example.before",
                         "example.after",
                     ]
-                    .contains(&key.as_str()),
+                    .contains(&key.as_str())
+                        || crate::remediation::is_text(key),
                 )
             })
             .chain(steps.iter().map(|s| (s.as_str(), true)))
@@ -62,6 +63,7 @@ fn text_fields(record: &Record) -> impl Iterator<Item = (&str, bool)> {
 /// Direct factual references for validation and update impact reporting.
 pub fn message_dependencies(record: &Record) -> Result<BTreeSet<&str>> {
     let mut refs = BTreeSet::new();
+    refs.extend(crate::remediation::dependencies(record).map(|(_, id)| id));
     let mut count = 0;
     for (text, allowed) in text_fields(record) {
         let parts = substitutions(text)?;
@@ -73,6 +75,18 @@ pub fn message_dependencies(record: &Record) -> Result<BTreeSet<&str>> {
             return Err(Error::ResourceLimit);
         }
         refs.extend(parts.into_iter().map(|(_, _, id, _)| id));
+    }
+    Ok(refs)
+}
+
+pub(crate) fn substitution_dependencies(record: &Record) -> Result<BTreeSet<(&str, &str)>> {
+    let mut refs = BTreeSet::new();
+    for (text, _) in text_fields(record) {
+        refs.extend(
+            substitutions(text)?
+                .into_iter()
+                .map(|(_, _, id, property)| (id, property)),
+        );
     }
     Ok(refs)
 }
@@ -132,6 +146,11 @@ impl KnowledgeSnapshot {
     ) -> Option<(Record, BTreeSet<String>)> {
         let record = self.verified_at(&record.id, date)?;
         let mut used = BTreeSet::from([record.id.clone()]);
+        used.extend(
+            crate::remediation::current_dependencies(record, |id| self.record(id), date)?
+                .into_iter()
+                .map(str::to_owned),
+        );
         let mut render = |text: &str| -> Option<String> {
             let mut output = String::new();
             let mut offset = 0;

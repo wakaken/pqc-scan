@@ -376,6 +376,14 @@ Behavior:
 - adds language/runtime-specific migration suggestions
 - includes references and optional before/after code examples
 
+Occurrence context is carried separately through the detector outcome and pipeline.
+Exact parser bindings and admitted KB descriptors supply finite `occurrence.*`
+premises; source text, confidence and caller metadata cannot mint these facts.
+Nearest-project `project.*` declarations retain exact/constraint/missing/conflict
+states and use bounded no-follow scope discovery. They do not change Finding or
+observation identities, assurance, runtime installation claims or legacy outputs.
+See [the descriptor and scope contract](../knowledge/README.md#occurrence-descriptors-and-scoped-declarations).
+
 ## Source Snippet Enrichment
 
 For each finding:
@@ -391,8 +399,11 @@ For each finding:
 ## Reporting Layer
 
 The internal grouping model retains every occurrence and its own action list,
-including missing-snippet findings. Shared guidance is the intersection of full
-serialized action payloads, not action IDs. A common compact renderer serves both
+including missing-snippet findings. Shared guidance is the intersection of full serialized action payloads, private
+selected supplements (including unresolved conditions and migration role/plan),
+and both selected locale identities. Coincident projection preserves distinct
+source snippet content and unavailable states. Exact occurrence bindings supply
+localized conditions; legacy custom copy keeps its unconfirmed fallback. A common compact renderer serves both
 languages, with native expandable details and an offline script for filters,
 20-item pagination and deep links. Machine serialization does not depend on this
 presentation model. Script behavior has dependency-free Node test-double coverage;
@@ -409,12 +420,21 @@ remain language-independent. No runtime translation service is used.
 
 - full machine-readable scan result
 - includes findings, recommendations, source snippets, summary
+- document-aware writers add optional action.remediation v2; legacy-only writers
+  retain their original JSON contract. The focused schema is
+  `schemas/remediation-v2.schema.json`; the historical v1 schema is retained and inventory/assessment schemas stay unchanged.
+- private bound guidance retains the selected message identity, alongside the
+  existing recipe and sanitized action payload, so occurrence-specific locale
+  projection never resolves an ambiguous English payload to a different recipe.
+  Canonical machine metadata is English and sanitized before serialization.
 
 ### HTML (`report.html`)
 
 - analyst-friendly report UI
 - severity badges, finding metadata, recommendation blocks
-- line-numbered source snippets with highlighted hit line
+- line-numbered redacted actual source snippets with highlighted hit line
+- separate responsive reference before/after comparison, after-only clipboard
+  copying, localized live status and focused selection for manual-copy fallback
 
 ### Markdown (`report.md`)
 
@@ -425,7 +445,12 @@ remain language-independent. No runtime translation service is used.
 
 - GitHub code scanning compatible output
 - maps severity to SARIF levels (`error`/`warning`/`note`)
-- includes migration hint and recommended action summary
+- retains migration hint, existing message and recommended action title summary
+- document-aware result properties.guidance contains all occurrence actions and
+  optional remediation metadata. Rule help contains an advisory explanation plus
+  the full-payload intersection shared by every occurrence of that rule.
+- reference before/after code is never emitted as fixes or artifactChanges;
+  native observations, CBOM and dependency SBOM are unchanged.
 
 ### CBOM / Dependency SBOM
 
@@ -643,3 +668,59 @@ using-declaration shadows without instantiation/import resolution.
 The existing source-fact registry also binds two additive implementation/construction rules to the installed YAML fingerprints. Definitions, conditional guards and canonical composite components remain syntactic references with no execution or conformance claim. Explicit C/C++ fragment suffixes are parsed without preprocessing. The narrow C++ declarator repair requires nullptr to rule out a parameter declaration; C# identical-name handling requires identical canonical declared types. Opaque XML/chain declared classes can survive settings mutations without retaining an algorithm or claiming policy success.
 
 Display-only classification covers comments and literal Received headers, including bounded TLS tokens whose preview is masked. Original source coordinates and the exact masking function must corroborate reconstruction. Only human projections explain the reference kind, use state and coincident records; public JSON/native schema and policy inputs are unchanged.
+
+## Remediation selection (task094)
+
+The selected-snapshot recommendation path separates trusted occurrence matching
+from directly referenced target Capability conditions. Execution-receipt evidence
+binds the literal example and operation references before matched/conditional can
+be selected; neither a verified flag nor a manifest declaration proves execution
+or installed support. Unsupported, conflicting, false or source-unknown concrete
+candidates are excluded, leaving explicit code-free strategy candidates available.
+Legacy scanner-selected examples without admission are suppressed; supplied legacy
+results are not rematched. A private ScanDocument map binds finding/action IDs and
+normalized action payloads to recipe identity, applicability, explanation paragraphs,
+unresolved conditions and capability references. Public existing construction,
+identity, risk/assurance and serialized formats remain unchanged. See the authoring
+[admission contract](../knowledge/README.md#recipe-selection-and-execution-receipt-admission).
+
+The task095 revision adds `remediation-transition.v1`: source-preserving primary
+routes, explicit code-free alternatives, and an after-upgrade reference evaluated
+against separate `target.*` conditions. Current scoped declarations supply only
+bounded numeric upgrade/check explanations and never installed support. A private
+bound plan and role extend ScanDocument through additive accessors, preserving
+existing public struct construction and v1 recipe semantics. KnowledgePresentation
+binds the full selected action payload to the same plan in each admitted locale.
+Java context resolves supported imports and provider selectors; Node WebCrypto
+context enriches only an existing RSA-PSS key-generation finding. No new finding,
+classification, risk/assurance or observation identity is introduced. Unknown,
+shadowed, mutated or ambiguous ownership keeps code-free advice. Exact fixture
+editions are execution provenance rather than required JDK distribution changes.
+
+Task096 uses that same transition contract for authenticated Go crypto/tls and
+rustls/aws-lc-rs references. Context attaches only to an existing suite finding
+whose same bounded config/provider construction has a recognized classical group
+override. File-level preparation and disjoint top-level function indices avoid
+whole-AST collection per finding. Known effective FIPS/provider/feature/version
+incompatibility excludes code; missing target premises remain conditional only
+for independently executed recipes. Detection, source masking, identities and
+public construction remain unchanged. See [task096](../tasks/096/RESULTS.md).
+
+
+## Public guidance and knowledge citations (task100 naming follow-up)
+
+Private selection/admission identities remain in the immutable KB and ScanDocument.
+Remediation v2 exports readable condition descriptions, capabilities and primary
+citations instead of graph keys, matcher paths and local evidence locations.
+SARIF common-help intersection still compares private recipe/message identity as
+well as the full public payload; identity is not serialized into help text.
+
+The versioned scan.knowledge.v2.json receipt describes consulted records, binds
+canonical record bytes by SHA-256 and links to numbered public source entries.
+Source numbers are receipt-local and checked for closure; duplicate descriptions
+cannot conflate distinct records or sources. Consultation is not applicability.
+Historical v1 schemas/receipts are retained. Current saved-evidence machine IDs,
+Finding/asset IDs and user-supplied names remain reference-integrity contracts;
+human Markdown uses source editions/numbered links instead of displaying raw IDs.
+Owned display examples use public aliases and confirmation text with fresh exact
+execution/admission receipts; no renderer rewrites executable example bytes.

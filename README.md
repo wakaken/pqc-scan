@@ -226,7 +226,7 @@ With `--format all`, the CLI saves these files:
 | `report.sarif` | Pass findings to SARIF-compatible tools |
 | `cbom.json` | Review the cryptographic findings inventory |
 | `dependency-sbom.json` | Review the software dependency inventory |
-| `scan.knowledge.v1.json` | Retain the cryptographic knowledge base edition, sources and output hashes |
+| `scan.knowledge.v2.json` | Retain the cryptographic knowledge base edition, sources and output hashes |
 
 HTML and Markdown combine equivalent findings at the same location and retain
 matched rules in the details. Inspection totals count files.
@@ -268,7 +268,7 @@ Choose the save action for the content you need:
 | Save report (HTML) | The migration review report for later reading |
 | Save input (JSON) | Purpose, usage and other input for reassessment |
 | Save assessment data | The complete evaluation; separate from the input JSON used for reassessment |
-| Save cryptographic knowledge base version and sources | `scan.knowledge.v1.json` for retaining the assessment basis |
+| Save cryptographic knowledge base version and sources | `scan.knowledge.v2.json` for retaining the assessment basis |
 
 **Save input (JSON)** shows retrieval status.
 After the download starts, check your browser’s download location for `migration-context.json`.

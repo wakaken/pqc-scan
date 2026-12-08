@@ -207,6 +207,124 @@ fn namespace(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> bool {
             && (crypto_module(ctx, v) || namespace(ctx, v, depth + 1))
     })
 }
+// Node-owned namespaces only. A browser/global `crypto` is never assumed.
+fn webcrypto_namespace(ctx: &Context<'_, '_>, node: Node<'_>, subtle: bool, depth: usize) -> bool {
+    if depth > MAX_DEPTH {
+        return false;
+    }
+    let node = unwrap_expression(node);
+    let wanted = if subtle { "subtle" } else { "webcrypto" };
+    if node.kind() == "member_expression" {
+        let Some(object) = node.child_by_field_name("object") else {
+            return false;
+        };
+        let Some(property) = node.child_by_field_name("property") else {
+            return false;
+        };
+        return ctx.source(property) == wanted
+            && if subtle {
+                webcrypto_namespace(ctx, object, false, depth + 1)
+            } else {
+                namespace(ctx, object, depth + 1)
+            };
+    }
+    if node.kind() != "identifier" {
+        return false;
+    }
+    let Some(binding) = ctx
+        .lookup(node, ctx.source(node))
+        .filter(|b| ctx.unchanged(b))
+    else {
+        return false;
+    };
+    if !subtle && binding.imported.as_deref() == Some("api:webcrypto") {
+        return true;
+    }
+    let Some(value) = binding.value.filter(|v| v.start_byte() < node.start_byte()) else {
+        return false;
+    };
+    if let Some(projection) = binding.projection.as_deref() {
+        return projection == wanted
+            && if subtle {
+                webcrypto_namespace(ctx, value, false, depth + 1)
+            } else {
+                crypto_module(ctx, value) || namespace(ctx, value, depth + 1)
+            };
+    }
+    webcrypto_namespace(ctx, value, subtle, depth + 1)
+}
+
+fn webcrypto_member_write(ctx: &Context<'_, '_>, left: Node<'_>) -> bool {
+    let mut root = left;
+    for _ in 0..MAX_DEPTH {
+        if !matches!(root.kind(), "member_expression" | "subscript_expression") {
+            break;
+        }
+        let Some(object) = root.child_by_field_name("object") else {
+            return true;
+        };
+        root = object;
+    }
+    matches!(root.kind(), "member_expression" | "subscript_expression")
+        || left.id() != root.id()
+            && (namespace(ctx, root, 0)
+                || webcrypto_namespace(ctx, root, false, 0)
+                || webcrypto_namespace(ctx, root, true, 0))
+}
+
+fn webcrypto_reference(
+    ctx: &Context<'_, '_>,
+    node: Node<'_>,
+    mutated: bool,
+) -> Option<(String, Vec<String>)> {
+    if mutated {
+        return None;
+    }
+    let function = node.child_by_field_name("function")?;
+    if function.kind() != "member_expression" {
+        return None;
+    }
+    let property = function.child_by_field_name("property")?;
+    let object = function.child_by_field_name("object")?;
+    if ctx.source(property) != "generateKey" || !webcrypto_namespace(ctx, object, true, 0) {
+        return None;
+    }
+    let algorithm = argument_at(node, 0)?;
+    if algorithm.kind() != "object" {
+        return None;
+    }
+    let pairs: Vec<_> = children(algorithm);
+    if pairs.iter().any(|n| n.kind() != "pair") {
+        return None;
+    }
+    let mut keys = std::collections::BTreeSet::new();
+    let mut names = Vec::new();
+    for pair in &pairs {
+        let key = pair.child_by_field_name("key")?;
+        let key = if key.kind() == "property_identifier" {
+            ctx.source(key)
+        } else {
+            literal(ctx.text, key)?
+        };
+        if !keys.insert(key) {
+            return None;
+        }
+        if key == "name" {
+            names.push(pair);
+        }
+    }
+    if names.len() != 1 {
+        return None;
+    }
+    let name = names[0]
+        .child_by_field_name("value")
+        .and_then(|n| literal(ctx.text, n))?;
+    let values = ctx.knowledge_values(&format!("source.node.webcrypto.algorithm:{name}"))?;
+    Some((
+        values.get("api")?.clone(),
+        vec![values.get("source_api")?.clone()],
+    ))
+}
 fn canonical(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize) -> Option<String> {
     if depth > MAX_DEPTH {
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
@@ -618,7 +736,15 @@ pub(super) fn inspect<'a>(
             _ => {}
         }
     }
+    let mut webcrypto_mutated = false;
     for node in &nodes {
+        if node.kind() == "unary_expression"
+            && ctx.source(*node).trim_start().starts_with("delete ")
+        {
+            webcrypto_mutated |= node
+                .child_by_field_name("argument")
+                .is_some_and(|left| webcrypto_member_write(ctx, left));
+        }
         if matches!(
             node.kind(),
             "assignment_expression" | "augmented_assignment_expression" | "update_expression"
@@ -627,6 +753,7 @@ pub(super) fn inspect<'a>(
                 .child_by_field_name("left")
                 .or_else(|| node.child_by_field_name("argument"))
             {
+                webcrypto_mutated |= webcrypto_member_write(ctx, left);
                 for (name, _) in pattern_names(left, ctx.text, 0) {
                     ctx.mark_write(left, &name);
                 }
@@ -650,6 +777,11 @@ pub(super) fn inspect<'a>(
         let Some(function) = node.child_by_field_name("function") else {
             continue;
         };
+        if let Some((api, algorithms)) = webcrypto_reference(ctx, *node, webcrypto_mutated) {
+            facts
+                .reference_contexts
+                .push((node.start_byte(), node.end_byte(), api, algorithms));
+        }
         if let Some(name) = canonical(ctx, function, 0) {
             {
                 if let Some(arguments) = node.child_by_field_name("arguments") {
@@ -692,6 +824,12 @@ pub(super) fn inspect<'a>(
                                     targets.first().copied(),
                                     selector_index(ctx, &name).unwrap_or(0),
                                 );
+                                facts.bind_context(
+                                    "PQC_NODE_API",
+                                    node.start_byte(),
+                                    format!("source.node.api:{name}"),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                                );
                                 if let Some(hit) = facts
                                     .hits
                                     .get_mut("PQC_NODE_API")
@@ -712,6 +850,12 @@ pub(super) fn inspect<'a>(
                                     key.generation_reason(),
                                     Some(key.algorithm),
                                     selector_index(ctx, &name).unwrap_or(0),
+                                );
+                                facts.bind_context(
+                                    "TS_NODE_RSA_USAGE",
+                                    node.start_byte(),
+                                    format!("source.node.api:{name}"),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
                                 );
                             }
                         }
@@ -739,6 +883,12 @@ pub(super) fn inspect<'a>(
                         key.reason(),
                         key.algorithm,
                         selector_index(ctx, &name).unwrap_or(0),
+                    );
+                    facts.bind_context(
+                        "API_NODE_CRYPTO_SIGN_RSA",
+                        node.start_byte(),
+                        format!("source.node.api:{name}"),
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
                     );
                 }
             }
@@ -773,6 +923,22 @@ pub(super) fn inspect<'a>(
                             Some(key.algorithm),
                             index,
                         );
+                        let binding = if reference.id() == node.id() {
+                            Some(format!("source.node.receiver:{method}"))
+                        } else {
+                            reference
+                                .child_by_field_name("function")
+                                .and_then(|f| canonical(ctx, f, 0))
+                                .map(|name| format!("source.node.api:{name}"))
+                        };
+                        if let Some(binding) = binding {
+                            facts.bind_context(
+                                id,
+                                reference.start_byte(),
+                                binding,
+                                pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                            );
+                        }
                     }
                 }
             }

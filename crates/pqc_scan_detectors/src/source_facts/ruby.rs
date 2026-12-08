@@ -498,6 +498,12 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         if let Some(hit) = facts.hits.get_mut(ID).and_then(|v| v.get_mut(before)) {
             hit.algorithm_references = values;
         }
+        facts.bind_context(
+            ID,
+            node.start_byte(),
+            "source.ruby.constructor:OpenSSL::Cipher:new".into(),
+            pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+        );
     }
 }
 

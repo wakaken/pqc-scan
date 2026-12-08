@@ -222,7 +222,142 @@ fn algorithm(ctx: &Context<'_, '_>, options: Node<'_>) -> Option<String> {
     }
     Some(name.into())
 }
+
+// Public presentation is narrower than detection: only closed literal data can
+// avoid the unresolved-key fallback. No variable, getter or expression is read.
+fn closed_literal(node: Node<'_>, depth: usize) -> bool {
+    if depth > MAX_DEPTH {
+        return false;
+    }
+    match node.kind() {
+        "string" | "number" | "true" | "false" | "null" => true,
+        "object" => children(node).into_iter().all(|pair| {
+            pair.kind() == "pair"
+                && pair
+                    .child_by_field_name("key")
+                    .is_some_and(|key| key.kind() == "property_identifier")
+                && pair
+                    .child_by_field_name("value")
+                    .is_some_and(|value| closed_literal(value, depth + 1))
+        }),
+        "array" => children(node)
+            .into_iter()
+            .all(|value| closed_literal(value, depth + 1)),
+        _ => false,
+    }
+}
+
+fn literal_owner(ctx: &Context<'_, '_>, function: Node<'_>) -> bool {
+    let owner = if function.kind() == "member_expression"
+        && function
+            .child_by_field_name("property")
+            .is_some_and(|n| ctx.source(n) == "sign")
+    {
+        function.child_by_field_name("object")
+    } else if function.kind() == "identifier" {
+        Some(function)
+    } else {
+        None
+    };
+    let Some(owner) = owner.filter(|n| n.kind() == "identifier") else {
+        return false;
+    };
+    let Some(binding) = ctx
+        .lookup(owner, ctx.source(owner))
+        .filter(|b| ctx.unchanged(b))
+    else {
+        return false;
+    };
+    if !matches!(
+        binding.imported.as_deref(),
+        Some("@jsonwebtoken" | "jwt:sign")
+    ) {
+        return false;
+    }
+    // A finite presentation-only exemption. Aliases or imports beyond this
+    // envelope retain existing conservative masking, not guessed ownership.
+    let Some(mut declaration) = ctx
+        .nodes
+        .iter()
+        .take(512)
+        .copied()
+        .find(|n| n.id() == binding.id)
+    else {
+        return false;
+    };
+    for _ in 0..5 {
+        if declaration.kind() == "import_statement" {
+            return declaration
+                .child_by_field_name("source")
+                .is_some_and(|n| matches!(ctx.source(n), "'jsonwebtoken'" | "\"jsonwebtoken\""));
+        }
+        let Some(parent) = declaration.parent() else {
+            return false;
+        };
+        declaration = parent;
+    }
+    false
+}
+
+fn literal_presentation(
+    ctx: &Context<'_, '_>,
+    args: Node<'_>,
+) -> Option<Vec<std::ops::Range<usize>>> {
+    if args.named_child_count() != 3
+        || args.end_byte() - args.start_byte() > ctx.budget.max_ast_match_bytes
+    {
+        return None;
+    }
+    let payload = args.named_child(0)?;
+    let key = args.named_child(1)?;
+    let options = args.named_child(2)?;
+    if ![payload, key, options]
+        .into_iter()
+        .all(|n| closed_literal(n, 0))
+    {
+        return None;
+    }
+    let name = algorithm(ctx, options)?;
+    // These are public JOSE identifiers, not arbitrary catalog-supplied text.
+    if !matches!(
+        name.as_str(),
+        "RS256" | "RS384" | "RS512" | "PS256" | "PS384" | "PS512"
+    ) || option_field(ctx, "algorithm") != Some("algorithm")
+        || option_field(ctx, "header") != Some("header")
+        || option_field(ctx, "header_algorithm") != Some("alg")
+    {
+        return None;
+    }
+    let mut ranges = vec![key.byte_range()];
+    if payload.kind() != "object" || payload.named_child_count() != 0 {
+        ranges.push(payload.byte_range());
+    }
+    for pair in children(options) {
+        let field = ctx.source(pair.child_by_field_name("key")?);
+        if field == "__proto__" {
+            return None;
+        }
+        let value = pair.child_by_field_name("value")?;
+        match field {
+            "algorithm" => {}
+            "header" if value.kind() == "object" => {
+                for pair in children(value) {
+                    if ctx.source(pair.child_by_field_name("key")?) == "__proto__" {
+                        return None;
+                    }
+                    if ctx.source(pair.child_by_field_name("key")?) != "alg" {
+                        ranges.push(pair.child_by_field_name("value")?.byte_range());
+                    }
+                }
+            }
+            _ => ranges.push(value.byte_range()),
+        }
+    }
+    Some(ranges)
+}
+
 pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
+    let changed = namespace_may_change(ctx);
     // Presentation protection is independent of algorithm resolution and
     // namespace stability. A possible known signing origin may hold key data.
     {
@@ -233,12 +368,26 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                     .is_some_and(|f| signing_origin(ctx, f, 0, false))
             {
                 if let Some(arguments) = node.child_by_field_name("arguments") {
-                    facts.sensitive_ranges.push(arguments.byte_range());
+                    let precise = (!changed
+                        && !ctx.truncated.get()
+                        && !facts.truncated
+                        && !facts.is_partial()
+                        && node
+                            .child_by_field_name("function")
+                            .is_some_and(|n| signing(ctx, n, 0) && literal_owner(ctx, n)))
+                    .then(|| literal_presentation(ctx, arguments))
+                    .flatten();
+                    if let Some(ranges) = precise {
+                        facts.jwt_literal_arguments.push(arguments.byte_range());
+                        facts.sensitive_ranges.extend(ranges);
+                    } else {
+                        facts.sensitive_ranges.push(arguments.byte_range());
+                    }
                 }
             }
         }
     }
-    if namespace_may_change(ctx) {
+    if changed {
         return;
     }
     let mut remaining_bytes = ctx.budget.max_ast_match_bytes;
@@ -275,6 +424,12 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         };
         let next = facts.hits.get(ID).map_or(0, Vec::len);
         facts.callee(ID, node, "explicit_jsonwebtoken_signing_options");
+        facts.bind_context(
+            ID,
+            node.start_byte(),
+            "source.jose.method:sign".into(),
+            pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+        );
         if let Some(hit) = facts.hits.get_mut(ID).and_then(|hits| hits.get_mut(next)) {
             hit.source_api_typed = true;
             hit.algorithm_references.push(name.clone());

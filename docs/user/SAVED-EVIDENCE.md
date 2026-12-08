@@ -12,7 +12,7 @@ Neither reassessment path rescans source or contacts endpoints.
 
 New evaluations use the fixed bundled KB unless a local package is explicitly
 selected. Output is `migration.assessment.v2.json`; v1 saved-input formats remain
-readable. Keep the exact KB and `scan.knowledge.v1.json` for replay. See
+readable. Keep the exact KB and `scan.knowledge.v2.json` for replay. See
 [KB selection and replay](KNOWLEDGE.md). The older screenshots below show the
 workflow before this output-version change.
 
@@ -181,7 +181,7 @@ reasons and declarations used by the decision; no separate declaration/source
 ledger is appended.
 
 To reassess with another KB, add `--kb-dir /path/to/reviewed-knowledge` to `assess`.
-The CLI also writes `scan.knowledge.v1.json`; in the browser choose **Save KB
+The CLI also writes `scan.knowledge.v2.json`; in the browser choose **Save KB
 version and sources**. Retain it with inputs, context, assessment and the exact KB.
 A changed KB or evaluation time can change decisions even when the saved input
 is unchanged; distinguish this from replay of an earlier result.

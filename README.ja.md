@@ -249,7 +249,7 @@ CLIで `--format all` を指定すると、次のファイルを保存します�
 | `report.sarif` | SARIF対応ツールへ検出結果を渡す |
 | `cbom.json` | 暗号利用の検出結果を一覧で確認する |
 | `dependency-sbom.json` | ソフトウェアの依存関係を一覧で確認する |
-| `scan.knowledge.v1.json` | 使用した暗号知識ベースの版・出典と、出力ファイルのハッシュを保存する |
+| `scan.knowledge.v2.json` | 使用した暗号知識ベースの版・出典と、出力ファイルのハッシュを保存する |
 
 HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、より具体的に一致したルールを残します。\
 検査対象の件数はファイル数です。
@@ -293,7 +293,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 | レポートを保存（HTML） | 後から閲覧するための移行確認レポート |
 | 入力内容を保存（JSON） | 用途・利用状況など、再評価に使う入力内容 |
 | 評価データを保存 | 全件の評価結果。<br>再評価用の入力JSONとは別のファイルです。 |
-| 暗号知識ベースの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v1.json` |
+| 暗号知識ベースの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v2.json` |
 
 「入力内容を保存（JSON）」を押すとダウンロードの状況を表示します。\
 保存開始のメッセージが表示されたら、ブラウザの保存先で `migration-context.json` を確認してください。\

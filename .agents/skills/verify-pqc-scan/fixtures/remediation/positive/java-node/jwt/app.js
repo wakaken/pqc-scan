@@ -1,0 +1,1 @@
+import jwt from 'jsonwebtoken'; jwt.sign({},'synthetic-input',{algorithm:'RS256'});

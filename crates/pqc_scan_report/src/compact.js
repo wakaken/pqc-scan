@@ -157,6 +157,52 @@
     if (severity.value === 'info' || risk.value === 'quantum-safe') mode.value = 'all';
     page = 0; pages.clear(); refresh();
   });
+  const copying = new WeakSet();
+  async function copyAfter(button) {
+    if (copying.has(button)) return;
+    const example = button.closest('.reference-example');
+    const after = example?.querySelector('[data-reference-after]');
+    const status = example?.querySelector('[data-copy-status]');
+    if (!after || !status || after.id !== button.dataset.copyAfter) return;
+    const code = after.querySelector('code');
+    if (!code) return;
+    copying.add(button);
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = '';
+    try {
+      if (!window.isSecureContext || !navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = choose('After example copied.', '変更後の参考例をコピーしました。');
+    } catch {
+      let manual = example.querySelector('[data-manual-copy]');
+      try {
+        if (!manual) {
+          manual = document.createElement('textarea');
+          manual.setAttribute('data-manual-copy', '');
+          manual.setAttribute('readonly', '');
+          manual.setAttribute('aria-label', choose('Manual copy: after example only', '手動コピー：変更後の参考例だけ'));
+          manual.setAttribute('aria-describedby', status.id);
+          manual.id = after.id + '-manual';
+          after.after(manual);
+        }
+        manual.value = code.textContent;
+        after.hidden = true;
+        manual.focus();
+        manual.select();
+        status.textContent = choose(
+          'Copy unavailable or denied. The manual-copy field contains the complete after example and is selected. Press Ctrl+C or Command+C.',
+          'コピーを利用できないか、許可されませんでした。手動コピー欄の変更後全文を選択しました。Ctrl+CまたはCommand+Cでコピーしてください。');
+      } catch {
+        (manual || after).focus();
+        status.textContent = choose(
+          'Copy unavailable or denied. Select the complete after example in the manual-copy field or code block, then copy it manually.',
+          'コピーを利用できないか、許可されませんでした。手動コピー欄またはコード欄で変更後の全文を選択し、手動でコピーしてください。');
+      }
+    } finally {
+      copying.delete(button);
+      button.setAttribute('aria-busy', 'false');
+    }
+  }
   root.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (link && root.contains(link) && link.matches('a')) {
@@ -175,6 +221,7 @@
     }
     const button = event.target.closest('button');
     if (!button || !root.contains(button)) return;
+    if (button.matches('[data-copy-after]')) { copyAfter(button); return; }
     if (button.matches('[data-tree-file], [data-tree-clear]')) {
       fileFilter.value = button.dataset.treeFile || ''; page = 0; pages.clear();
     } else if (button.matches('[data-reset]')) reset();

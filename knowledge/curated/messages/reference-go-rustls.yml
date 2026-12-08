@@ -1,0 +1,456 @@
+[
+  {
+    "id": "action:reference-go-tls-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review096",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurvePreferences / RootCAs / ServerName / VersionTLS13",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-release",
+        "locator": "crypto/tls / X25519MLKEM768",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-connect",
+        "locator": "func DialWithDialer; func Server",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-cert-pool",
+        "locator": "func NewCertPool; func (s *CertPool) AddCert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-parser",
+        "locator": "func ParseCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-conn",
+        "locator": "func (c *Conn) SetDeadline; func (c *Conn) Read; func (c *Conn) ConnectionState",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-certificate",
+        "locator": "func CreateCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-defaults",
+        "locator": "func defaultCurvePreferences; tlsmlkem.Value(); defaultCurvePreferencesFIPS",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-tls-policy",
+        "locator": "if fips140.Enabled; func Required()",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-runtime-policy",
+        "locator": "case \"on\", \"only\":; case \"debug\":; case \"off\", \"\":",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-execution-go-tls",
+        "locator": "tasks/096/evidence/20261207-tls-01/go-v9.json",
+        "scope": "remediation.execution.v1:2b83b341962304850f7de91c56212bf1f58eef8aaef388d5b4bdc7b75d1d50a6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.go-tls",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.go-tls",
+        "title": "Review the classical group override in Go standard TLS",
+        "priority": "advisory",
+        "rationale": "Review the classical group override in Go standard TLS",
+        "remediation.kind": "code",
+        "example.language": "go",
+        "example.before": "package example\n\nimport (\n    \"crypto/tls\"\n    \"crypto/x509\"\n    \"fmt\"\n    \"net\"\n    \"time\"\n)\n\n// Connect uses a root certificate provisioned through an authenticated channel.\n// X25519 fallback is explicitly allowed; success alone does not prove hybrid KEX.\nfunc Connect(address, hostname string, rootDER []byte) (uint16, error) {\n    root, err := x509.ParseCertificate(rootDER)\n    if err != nil { return 0, err }\n    roots := x509.NewCertPool()\n    roots.AddCert(root)\n    config := &tls.Config{\n        CipherSuites: []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256},\n        MinVersion: tls.VersionTLS13,\n        RootCAs: roots,\n        ServerName: hostname,\n        CurvePreferences: []tls.CurveID{tls.X25519},\n    }\n    conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 5*time.Second}, \"tcp\", address, config)\n    if err != nil { return 0, err }\n    defer conn.Close()\n    if err := conn.SetDeadline(time.Now().Add(5*time.Second)); err != nil { return 0, err }\n    var reply [1]byte\n    if _, err := conn.Read(reply[:]); err != nil { return 0, err }\n    if reply[0] != 'K' { return 0, fmt.Errorf(\"unexpected peer response\") }\n    return conn.ConnectionState().Version, nil\n}\n",
+        "example.after": "package example\n\nimport (\n    \"crypto/tls\"\n    \"crypto/x509\"\n    \"fmt\"\n    \"net\"\n    \"time\"\n)\n\n// Connect uses a root certificate provisioned through an authenticated channel.\n// X25519 fallback is explicitly allowed; success alone does not prove hybrid KEX.\nfunc Connect(address, hostname string, rootDER []byte) (uint16, error) {\n    root, err := x509.ParseCertificate(rootDER)\n    if err != nil { return 0, err }\n    roots := x509.NewCertPool()\n    roots.AddCert(root)\n    config := &tls.Config{\n        CipherSuites: []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256},\n        MinVersion: tls.VersionTLS13,\n        RootCAs: roots,\n        ServerName: hostname,\n        CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},\n    }\n    conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 5*time.Second}, \"tcp\", address, config)\n    if err != nil { return 0, err }\n    defer conn.Close()\n    if err := conn.SetDeadline(time.Now().Add(5*time.Second)); err != nil { return 0, err }\n    var reply [1]byte\n    if _, err := conn.Read(reply[:]); err != nil { return 0, err }\n    if reply[0] != 'K' { return 0, fmt.Errorf(\"unexpected peer response\") }\n    return conn.ConnectionState().Version, nil\n}\n",
+        "remediation.prerequisites": "Keep crypto/tls; update to a supported Go 1.24-or-later release when required. This exact example was executed on Go 1.24.0; check the deployed release/build separately, without pinning or downgrading to the test version. Provision the trusted root certificate through an authenticated channel and supply the expected hostname.",
+        "remediation.cautions": "CurvePreferences order does not guarantee preference. Defaults can offer hybrid too; distinguish tlsmlkem from explicit overrides. The example explicitly permits X25519 fallback. Connection success alone is not hybrid proof. Go 1.24 has no public ConnectionState.CurveID. tlsmlkem=0 disables even explicitly listed hybrid groups; check the effective setting. This example requires non-FIPS TLS; preserve mandatory FIPS policy and assess a separate supported route. The TLS1.2 RSA suite is an entry point for inspecting this configuration, not a suite to replace with a hybrid suite. Hybrid key exchange does not imply PQC certificate authentication.",
+        "remediation.validation": "Use a dedicated peer permitting only TLS 1.3 and X25519MLKEM768, with certificate and hostname verification enabled. Reject nonoverlapping groups, wrong trust and wrong hostnames; record classical fallback separately.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.go",
+        "remediation.migration.minimum_version": "1.24.0",
+        "remediation.migration.tested_version": "1.24.0",
+        "remediation.capability.configure_groups": "cap:guidance-go124-explicit-hybrid-group-configuration"
+      },
+      "steps": [
+        "Keep crypto/tls; update to a supported Go 1.24-or-later release when required. This exact example was executed on Go 1.24.0; check the deployed release/build separately, without pinning or downgrading to the test version. Provision the trusted root certificate through an authenticated channel and supply the expected hostname.",
+        "CurvePreferences order does not guarantee preference. Defaults can offer hybrid too; distinguish tlsmlkem from explicit overrides. The example explicitly permits X25519 fallback. Connection success alone is not hybrid proof. Go 1.24 has no public ConnectionState.CurveID. tlsmlkem=0 disables even explicitly listed hybrid groups; check the effective setting. This example requires non-FIPS TLS; preserve mandatory FIPS policy and assess a separate supported route. The TLS1.2 RSA suite is an entry point for inspecting this configuration, not a suite to replace with a hybrid suite. Hybrid key exchange does not imply PQC certificate authentication.",
+        "Use a dedicated peer permitting only TLS 1.3 and X25519MLKEM768, with certificate and hostname verification enabled. Reject nonoverlapping groups, wrong trust and wrong hostnames; record classical fallback separately."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/golang/go/go1.24.0/src/crypto/tls/common.go"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-go-tls-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review096",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurvePreferences / RootCAs / ServerName / VersionTLS13",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-release",
+        "locator": "crypto/tls / X25519MLKEM768",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-connect",
+        "locator": "func DialWithDialer; func Server",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-cert-pool",
+        "locator": "func NewCertPool; func (s *CertPool) AddCert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-parser",
+        "locator": "func ParseCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-conn",
+        "locator": "func (c *Conn) SetDeadline; func (c *Conn) Read; func (c *Conn) ConnectionState",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-certificate",
+        "locator": "func CreateCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-defaults",
+        "locator": "func defaultCurvePreferences; tlsmlkem.Value(); defaultCurvePreferencesFIPS",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-tls-policy",
+        "locator": "if fips140.Enabled; func Required()",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-runtime-policy",
+        "locator": "case \"on\", \"only\":; case \"debug\":; case \"off\", \"\":",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-execution-go-tls",
+        "locator": "tasks/096/evidence/20261207-tls-01/go-v9.json",
+        "scope": "remediation.execution.v1:2b83b341962304850f7de91c56212bf1f58eef8aaef388d5b4bdc7b75d1d50a6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.go-tls",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.go-tls",
+        "title": "Go標準TLSの古典group制限を見直す",
+        "priority": "advisory",
+        "rationale": "Go標準TLSの古典group制限を見直す",
+        "remediation.kind": "code",
+        "example.language": "go",
+        "example.before": "package example\n\nimport (\n    \"crypto/tls\"\n    \"crypto/x509\"\n    \"fmt\"\n    \"net\"\n    \"time\"\n)\n\n// Connect uses a root certificate provisioned through an authenticated channel.\n// X25519 fallback is explicitly allowed; success alone does not prove hybrid KEX.\nfunc Connect(address, hostname string, rootDER []byte) (uint16, error) {\n    root, err := x509.ParseCertificate(rootDER)\n    if err != nil { return 0, err }\n    roots := x509.NewCertPool()\n    roots.AddCert(root)\n    config := &tls.Config{\n        CipherSuites: []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256},\n        MinVersion: tls.VersionTLS13,\n        RootCAs: roots,\n        ServerName: hostname,\n        CurvePreferences: []tls.CurveID{tls.X25519},\n    }\n    conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 5*time.Second}, \"tcp\", address, config)\n    if err != nil { return 0, err }\n    defer conn.Close()\n    if err := conn.SetDeadline(time.Now().Add(5*time.Second)); err != nil { return 0, err }\n    var reply [1]byte\n    if _, err := conn.Read(reply[:]); err != nil { return 0, err }\n    if reply[0] != 'K' { return 0, fmt.Errorf(\"unexpected peer response\") }\n    return conn.ConnectionState().Version, nil\n}\n",
+        "example.after": "package example\n\nimport (\n    \"crypto/tls\"\n    \"crypto/x509\"\n    \"fmt\"\n    \"net\"\n    \"time\"\n)\n\n// Connect uses a root certificate provisioned through an authenticated channel.\n// X25519 fallback is explicitly allowed; success alone does not prove hybrid KEX.\nfunc Connect(address, hostname string, rootDER []byte) (uint16, error) {\n    root, err := x509.ParseCertificate(rootDER)\n    if err != nil { return 0, err }\n    roots := x509.NewCertPool()\n    roots.AddCert(root)\n    config := &tls.Config{\n        CipherSuites: []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256},\n        MinVersion: tls.VersionTLS13,\n        RootCAs: roots,\n        ServerName: hostname,\n        CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},\n    }\n    conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 5*time.Second}, \"tcp\", address, config)\n    if err != nil { return 0, err }\n    defer conn.Close()\n    if err := conn.SetDeadline(time.Now().Add(5*time.Second)); err != nil { return 0, err }\n    var reply [1]byte\n    if _, err := conn.Read(reply[:]); err != nil { return 0, err }\n    if reply[0] != 'K' { return 0, fmt.Errorf(\"unexpected peer response\") }\n    return conn.ConnectionState().Version, nil\n}\n",
+        "remediation.prerequisites": "crypto/tlsを維持し、必要ならGo 1.24以降の対応版へ更新してください。実行例はGo 1.24.0で検証しました。配備版・ビルドの対応は別途確認し、検証版への固定やダウングレードは行わないでください。信頼するroot証明書を認証済みの経路で配布し、接続先hostnameを指定します。",
+        "remediation.cautions": "CurvePreferencesの配列順は優先順位を保証しません。既定設定もhybridを提供できますが、tlsmlkemと明示overrideを区別してください。例はX25519 fallbackを明示的に許可します。接続成功だけではhybridの証明になりません。Go 1.24には公開ConnectionState.CurveIDがありません。tlsmlkem=0では明示したhybrid groupも無効になるため、実効設定を確認してください。この例は非FIPS TLS向けです。FIPS必須環境ではポリシーを維持したまま別の対応策を評価してください。 TLS1.2のRSA suiteは同じ設定を調べる入口であり、hybrid suiteへの置換対象ではありません。hybrid鍵交換はPQC証明書認証を意味しません。",
+        "remediation.validation": "TLS 1.3かつX25519MLKEM768だけを許す専用peerで、証明書・hostname検証を有効にした接続を確認してください。非重複group、誤ったtrust・hostnameは拒否し、古典fallbackは別結果として記録します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.go",
+        "remediation.migration.minimum_version": "1.24.0",
+        "remediation.migration.tested_version": "1.24.0",
+        "remediation.capability.configure_groups": "cap:guidance-go124-explicit-hybrid-group-configuration"
+      },
+      "steps": [
+        "crypto/tlsを維持し、必要ならGo 1.24以降の対応版へ更新してください。実行例はGo 1.24.0で検証しました。配備版・ビルドの対応は別途確認し、検証版への固定やダウングレードは行わないでください。信頼するroot証明書を認証済みの経路で配布し、接続先hostnameを指定します。",
+        "CurvePreferencesの配列順は優先順位を保証しません。既定設定もhybridを提供できますが、tlsmlkemと明示overrideを区別してください。例はX25519 fallbackを明示的に許可します。接続成功だけではhybridの証明になりません。Go 1.24には公開ConnectionState.CurveIDがありません。tlsmlkem=0では明示したhybrid groupも無効になるため、実効設定を確認してください。この例は非FIPS TLS向けです。FIPS必須環境ではポリシーを維持したまま別の対応策を評価してください。 TLS1.2のRSA suiteは同じ設定を調べる入口であり、hybrid suiteへの置換対象ではありません。hybrid鍵交換はPQC証明書認証を意味しません。",
+        "TLS 1.3かつX25519MLKEM768だけを許す専用peerで、証明書・hostname検証を有効にした接続を確認してください。非重複group、誤ったtrust・hostnameは拒否し、古典fallbackは別結果として記録します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/golang/go/go1.24.0/src/crypto/tls/common.go"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-rustls-tls-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review096",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group / default_provider / CryptoProvider",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "aws_lc_rs / prefer-post-quantum / std / tls12",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-common-state",
+        "locator": "negotiated_key_exchange_group / protocol_version",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-builder",
+        "locator": "pub fn with_root_certificates; pub fn with_no_client_auth",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ClientConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-config-builder",
+        "locator": "pub fn with_protocol_versions",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-root-store",
+        "locator": "pub fn empty(); pub fn add(&mut self, der: CertificateDer",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-verifier",
+        "locator": "fn verify_server_cert; verify_server_name",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-stream",
+        "locator": "pub struct StreamOwned; pub fn new(conn: C, sock: T); fn read(&mut self",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-builder",
+        "locator": "pub fn with_no_client_auth; pub fn with_single_cert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-lib",
+        "locator": "pub fn generate_simple_self_signed",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-key-pair",
+        "locator": "pub fn serialize_der",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-certificate",
+        "locator": "pub fn der(&self)",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-webpki-verify",
+        "locator": "pub fn verify_server_name; verify_for_usage",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ServerConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-pki-types111-server-name",
+        "locator": "impl TryFrom<String> for ServerName; TryFrom<&'a str> for ServerName",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-execution-rustls-tls",
+        "locator": "tasks/096/evidence/20261207-tls-01/rust-default-v6.json",
+        "scope": "remediation.execution.v1:636dc9d1fe9b708b7230fc9cf9f1741fda7fd99343a623b8969ba960aa5f383e"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.rustls-tls",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.rustls-tls",
+        "title": "Review the classical group override with the rustls aws-lc provider",
+        "priority": "advisory",
+        "rationale": "Review the classical group override with the rustls aws-lc provider",
+        "remediation.kind": "code",
+        "example.language": "rust",
+        "example.before": "use std::{error::Error, io::Read, net::{SocketAddr, TcpStream}, sync::Arc, time::Duration};\nuse rustls::{ClientConnection, NamedGroup, RootCertStore, StreamOwned};\nuse rustls::pki_types::{CertificateDer, ServerName};\n\n// The root certificate must arrive through an authenticated provisioning channel.\n// Provider defaults include classical groups; success alone is not hybrid proof.\npub fn connect(address: SocketAddr, hostname: &str, root: Vec<u8>) -> Result<NamedGroup, Box<dyn Error>> {\n    let mut roots = RootCertStore::empty();\n    roots.add(CertificateDer::from(root))?;\n    let mut provider = rustls::crypto::aws_lc_rs::default_provider();\n    provider.kx_groups = std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519];\n    provider.cipher_suites = std::vec![\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256,\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\n    ];\n    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(provider))\n        .with_protocol_versions(&[&rustls::version::TLS13])?\n        .with_root_certificates(roots)\n        .with_no_client_auth();\n    let socket = TcpStream::connect_timeout(&address, Duration::from_secs(5))?;\n    socket.set_read_timeout(Some(Duration::from_secs(5)))?;\n    socket.set_write_timeout(Some(Duration::from_secs(5)))?;\n    let connection = ClientConnection::new(Arc::new(config), ServerName::try_from(hostname.to_owned())?)?;\n    let mut stream = StreamOwned::new(connection, socket);\n    let mut reply = [0u8; 1];\n    stream.read_exact(&mut reply)?;\n    if reply != [b'K'] { return Err(\"unexpected peer response\".into()); }\n    if stream.conn.protocol_version() != Some(rustls::ProtocolVersion::TLSv1_3) {\n        return Err(\"TLS 1.3 required\".into());\n    }\n    Ok(stream.conn.negotiated_key_exchange_group().ok_or(\"missing negotiated group\")?.name())\n}\n",
+        "example.after": "use std::{error::Error, io::Read, net::{SocketAddr, TcpStream}, sync::Arc, time::Duration};\nuse rustls::{ClientConnection, NamedGroup, RootCertStore, StreamOwned};\nuse rustls::pki_types::{CertificateDer, ServerName};\n\n// The root certificate must arrive through an authenticated provisioning channel.\n// X25519 fallback is explicitly allowed; success alone is not hybrid proof.\npub fn connect(address: SocketAddr, hostname: &str, root: Vec<u8>) -> Result<NamedGroup, Box<dyn Error>> {\n    let mut roots = RootCertStore::empty();\n    roots.add(CertificateDer::from(root))?;\n    let mut provider = rustls::crypto::aws_lc_rs::default_provider();\n    provider.kx_groups = std::vec![\n        rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768,\n        rustls::crypto::aws_lc_rs::kx_group::X25519,\n    ];\n    provider.cipher_suites = std::vec![\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256,\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\n    ];\n    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(provider))\n        .with_protocol_versions(&[&rustls::version::TLS13])?\n        .with_root_certificates(roots)\n        .with_no_client_auth();\n    let socket = TcpStream::connect_timeout(&address, Duration::from_secs(5))?;\n    socket.set_read_timeout(Some(Duration::from_secs(5)))?;\n    socket.set_write_timeout(Some(Duration::from_secs(5)))?;\n    let connection = ClientConnection::new(Arc::new(config), ServerName::try_from(hostname.to_owned())?)?;\n    let mut stream = StreamOwned::new(connection, socket);\n    let mut reply = [0u8; 1];\n    stream.read_exact(&mut reply)?;\n    if reply != [b'K'] { return Err(\"unexpected peer response\".into()); }\n    if stream.conn.protocol_version() != Some(rustls::ProtocolVersion::TLSv1_3) {\n        return Err(\"TLS 1.3 required\".into());\n    }\n    Ok(stream.conn.negotiated_key_exchange_group().ok_or(\"missing negotiated group\")?.name())\n}\n",
+        "remediation.prerequisites": "Keep rustls and the explicitly selected aws-lc-rs provider; check the scoped crate declaration and update that route and its features when needed before using this future-target example. Execution used Rust 1.93.1, rustls 0.23.27, aws-lc-rs 1.13.0 and aws-lc-sys 0.28.2, non-FIPS, with the frozen lock and aws_lc_rs, prefer-post-quantum, std and tls12 features. Provision the root certificate through an authenticated channel and preserve hostname verification.",
+        "remediation.cautions": "prefer-post-quantum changes provider default preference; hybrid remains available without it. Explicit example groups and default preference are separate. X25519 fallback is explicitly permitted. Switching to ring, FIPS or another backend is a separate migration. Dependency presence does not establish the selected provider or negotiated outcome. The TLS1.2 RSA suite is an entry point for inspecting this configuration, not a suite to replace with a hybrid suite. Hybrid key exchange does not imply PQC certificate authentication.",
+        "remediation.validation": "Connect to a dedicated TLS 1.3 peer and observe X25519MLKEM768 using negotiated_key_exchange_group. Reject nonoverlap, wrong trust/hostname and an empty provider; distinguish ring incompatibility, feature disabling and classical fallback.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.rustls",
+        "remediation.migration.minimum_version": "0.23.27",
+        "remediation.migration.tested_version": "0.23.27",
+        "remediation.capability.configure_groups": "cap:guidance-rustls027-explicit-hybrid-group-configuration",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-rustls027-inspect-negotiated-group"
+      },
+      "steps": [
+        "Keep rustls and the explicitly selected aws-lc-rs provider; check the scoped crate declaration and update that route and its features when needed before using this future-target example. Execution used Rust 1.93.1, rustls 0.23.27, aws-lc-rs 1.13.0 and aws-lc-sys 0.28.2, non-FIPS, with the frozen lock and aws_lc_rs, prefer-post-quantum, std and tls12 features. Provision the root certificate through an authenticated channel and preserve hostname verification.",
+        "prefer-post-quantum changes provider default preference; hybrid remains available without it. Explicit example groups and default preference are separate. X25519 fallback is explicitly permitted. Switching to ring, FIPS or another backend is a separate migration. Dependency presence does not establish the selected provider or negotiated outcome. The TLS1.2 RSA suite is an entry point for inspecting this configuration, not a suite to replace with a hybrid suite. Hybrid key exchange does not imply PQC certificate authentication.",
+        "Connect to a dedicated TLS 1.3 peer and observe X25519MLKEM768 using negotiated_key_exchange_group. Reject nonoverlap, wrong trust/hostname and an empty provider; distinguish ring incompatibility, feature disabling and classical fallback."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/rustls/rustls/v/0.23.27/rustls/src/common_state.rs"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-rustls-tls-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review096",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group / default_provider / CryptoProvider",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "aws_lc_rs / prefer-post-quantum / std / tls12",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-common-state",
+        "locator": "negotiated_key_exchange_group / protocol_version",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-builder",
+        "locator": "pub fn with_root_certificates; pub fn with_no_client_auth",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ClientConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-config-builder",
+        "locator": "pub fn with_protocol_versions",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-root-store",
+        "locator": "pub fn empty(); pub fn add(&mut self, der: CertificateDer",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-verifier",
+        "locator": "fn verify_server_cert; verify_server_name",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-stream",
+        "locator": "pub struct StreamOwned; pub fn new(conn: C, sock: T); fn read(&mut self",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-builder",
+        "locator": "pub fn with_no_client_auth; pub fn with_single_cert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-lib",
+        "locator": "pub fn generate_simple_self_signed",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-key-pair",
+        "locator": "pub fn serialize_der",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-certificate",
+        "locator": "pub fn der(&self)",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-webpki-verify",
+        "locator": "pub fn verify_server_name; verify_for_usage",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ServerConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-pki-types111-server-name",
+        "locator": "impl TryFrom<String> for ServerName; TryFrom<&'a str> for ServerName",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-execution-rustls-tls",
+        "locator": "tasks/096/evidence/20261207-tls-01/rust-default-v6.json",
+        "scope": "remediation.execution.v1:636dc9d1fe9b708b7230fc9cf9f1741fda7fd99343a623b8969ba960aa5f383e"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.rustls-tls",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.rustls-tls",
+        "title": "rustlsのaws-lc providerで古典group制限を見直す",
+        "priority": "advisory",
+        "rationale": "rustlsのaws-lc providerで古典group制限を見直す",
+        "remediation.kind": "code",
+        "example.language": "rust",
+        "example.before": "use std::{error::Error, io::Read, net::{SocketAddr, TcpStream}, sync::Arc, time::Duration};\nuse rustls::{ClientConnection, NamedGroup, RootCertStore, StreamOwned};\nuse rustls::pki_types::{CertificateDer, ServerName};\n\n// The root certificate must arrive through an authenticated provisioning channel.\n// Provider defaults include classical groups; success alone is not hybrid proof.\npub fn connect(address: SocketAddr, hostname: &str, root: Vec<u8>) -> Result<NamedGroup, Box<dyn Error>> {\n    let mut roots = RootCertStore::empty();\n    roots.add(CertificateDer::from(root))?;\n    let mut provider = rustls::crypto::aws_lc_rs::default_provider();\n    provider.kx_groups = std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519];\n    provider.cipher_suites = std::vec![\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256,\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\n    ];\n    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(provider))\n        .with_protocol_versions(&[&rustls::version::TLS13])?\n        .with_root_certificates(roots)\n        .with_no_client_auth();\n    let socket = TcpStream::connect_timeout(&address, Duration::from_secs(5))?;\n    socket.set_read_timeout(Some(Duration::from_secs(5)))?;\n    socket.set_write_timeout(Some(Duration::from_secs(5)))?;\n    let connection = ClientConnection::new(Arc::new(config), ServerName::try_from(hostname.to_owned())?)?;\n    let mut stream = StreamOwned::new(connection, socket);\n    let mut reply = [0u8; 1];\n    stream.read_exact(&mut reply)?;\n    if reply != [b'K'] { return Err(\"unexpected peer response\".into()); }\n    if stream.conn.protocol_version() != Some(rustls::ProtocolVersion::TLSv1_3) {\n        return Err(\"TLS 1.3 required\".into());\n    }\n    Ok(stream.conn.negotiated_key_exchange_group().ok_or(\"missing negotiated group\")?.name())\n}\n",
+        "example.after": "use std::{error::Error, io::Read, net::{SocketAddr, TcpStream}, sync::Arc, time::Duration};\nuse rustls::{ClientConnection, NamedGroup, RootCertStore, StreamOwned};\nuse rustls::pki_types::{CertificateDer, ServerName};\n\n// The root certificate must arrive through an authenticated provisioning channel.\n// X25519 fallback is explicitly allowed; success alone is not hybrid proof.\npub fn connect(address: SocketAddr, hostname: &str, root: Vec<u8>) -> Result<NamedGroup, Box<dyn Error>> {\n    let mut roots = RootCertStore::empty();\n    roots.add(CertificateDer::from(root))?;\n    let mut provider = rustls::crypto::aws_lc_rs::default_provider();\n    provider.kx_groups = std::vec![\n        rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768,\n        rustls::crypto::aws_lc_rs::kx_group::X25519,\n    ];\n    provider.cipher_suites = std::vec![\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256,\n        rustls::crypto::aws_lc_rs::cipher_suite::TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\n    ];\n    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(provider))\n        .with_protocol_versions(&[&rustls::version::TLS13])?\n        .with_root_certificates(roots)\n        .with_no_client_auth();\n    let socket = TcpStream::connect_timeout(&address, Duration::from_secs(5))?;\n    socket.set_read_timeout(Some(Duration::from_secs(5)))?;\n    socket.set_write_timeout(Some(Duration::from_secs(5)))?;\n    let connection = ClientConnection::new(Arc::new(config), ServerName::try_from(hostname.to_owned())?)?;\n    let mut stream = StreamOwned::new(connection, socket);\n    let mut reply = [0u8; 1];\n    stream.read_exact(&mut reply)?;\n    if reply != [b'K'] { return Err(\"unexpected peer response\".into()); }\n    if stream.conn.protocol_version() != Some(rustls::ProtocolVersion::TLSv1_3) {\n        return Err(\"TLS 1.3 required\".into());\n    }\n    Ok(stream.conn.negotiated_key_exchange_group().ok_or(\"missing negotiated group\")?.name())\n}\n",
+        "remediation.prerequisites": "rustlsと明示選択したaws-lc-rs providerを維持します。所属プロジェクトのcrate指定を確認し、必要な版・featureを更新した後の参考例です。実行環境はRust 1.93.1、rustls 0.23.27、aws-lc-rs 1.13.0、aws-lc-sys 0.28.2、非FIPSです。固定lockとaws_lc_rs・prefer-post-quantum・std・tls12 featuresで検証しました。信頼するroot証明書を認証済み経路で配布し、hostname検証を維持してください。",
+        "remediation.cautions": "prefer-post-quantumはprovider既定groupの優先順を変えます。無効でもhybrid自体は利用可能です。例の明示group設定と既定優先順は別です。X25519 fallbackを明示的に許可しています。ringやFIPS、別backendへの変更は別の移行です。依存関係の存在から実providerや交渉結果を推定しないでください。 TLS1.2のRSA suiteは同じ設定を調べる入口であり、hybrid suiteへの置換対象ではありません。hybrid鍵交換はPQC証明書認証を意味しません。",
+        "remediation.validation": "専用TLS 1.3 peerと接続し、negotiated_key_exchange_groupでX25519MLKEM768を確認してください。非重複group、誤ったtrust・hostname、groupのないproviderを拒否し、ringとhybrid専用peerの不一致、feature無効化、古典fallbackを区別します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.rustls",
+        "remediation.migration.minimum_version": "0.23.27",
+        "remediation.migration.tested_version": "0.23.27",
+        "remediation.capability.configure_groups": "cap:guidance-rustls027-explicit-hybrid-group-configuration",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-rustls027-inspect-negotiated-group"
+      },
+      "steps": [
+        "rustlsと明示選択したaws-lc-rs providerを維持します。所属プロジェクトのcrate指定を確認し、必要な版・featureを更新した後の参考例です。実行環境はRust 1.93.1、rustls 0.23.27、aws-lc-rs 1.13.0、aws-lc-sys 0.28.2、非FIPSです。固定lockとaws_lc_rs・prefer-post-quantum・std・tls12 featuresで検証しました。信頼するroot証明書を認証済み経路で配布し、hostname検証を維持してください。",
+        "prefer-post-quantumはprovider既定groupの優先順を変えます。無効でもhybrid自体は利用可能です。例の明示group設定と既定優先順は別です。X25519 fallbackを明示的に許可しています。ringやFIPS、別backendへの変更は別の移行です。依存関係の存在から実providerや交渉結果を推定しないでください。 TLS1.2のRSA suiteは同じ設定を調べる入口であり、hybrid suiteへの置換対象ではありません。hybrid鍵交換はPQC証明書認証を意味しません。",
+        "専用TLS 1.3 peerと接続し、negotiated_key_exchange_groupでX25519MLKEM768を確認してください。非重複group、誤ったtrust・hostname、groupのないproviderを拒否し、ringとhybrid専用peerの不一致、feature無効化、古典fallbackを区別します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/rustls/rustls/v/0.23.27/rustls/src/common_state.rs"
+      ]
+    }
+  }
+]

@@ -69,7 +69,7 @@ pub fn write_saved(
     out_dir: &Path,
 ) -> Result<OutputReceipt> {
     assessment.validate_for(evidence, context)?;
-    evidence.validate_output_paths(context, &[out_dir.join("scan.knowledge.v1.json")])?;
+    evidence.validate_output_paths(context, &[out_dir.join("scan.knowledge.v2.json")])?;
     write_receipt(
         kb,
         assessment.knowledge_record_ids(),
@@ -113,28 +113,32 @@ fn write_receipt(
     out_dir: &Path,
 ) -> Result<OutputReceipt> {
     let mut sources = BTreeSet::new();
-    let records: Vec<_> = consulted
+    let mut consulted_records = Vec::new();
+    for id in consulted {
+        let record = kb.verified(id).context("knowledge_trace_unresolved")?;
+        sources.extend(record.evidence.iter().map(|e| e.source_ref.clone()));
+        consulted_records.push(record);
+    }
+    let source_numbers: BTreeMap<_, _> = sources
+        .iter()
+        .enumerate()
+        .map(|(i, id)| (id.as_str(), i + 1))
+        .collect();
+    let records: Vec<_> = consulted_records.into_iter().map(|record| {
+        let refs: BTreeSet<_> = record.evidence.iter().map(|e|source_numbers[e.source_ref.as_str()]).collect();
+        json!({"description":pqc_scan_core::knowledge::public::record_title(kb,record),"sha256":pqc_scan_knowledge::sha256(&serde_json::to_vec(record).expect("serializable knowledge record")),"sources":refs})
+    }).collect();
+    let source_records: Vec<_> = sources
         .iter()
         .map(|id| {
-            let record = kb.verified(id).context("knowledge_trace_unresolved")?;
-            let refs: BTreeSet<_> = record
-                .evidence
-                .iter()
-                .map(|e| e.source_ref.clone())
-                .collect();
-            sources.extend(refs.iter().cloned());
-            Ok(json!({"id":id,"source_ids":refs}))
+            let record = kb.verified(id).context("knowledge_source_unresolved")?;
+            let source = pqc_scan_core::knowledge::public::source(record)
+                .context("knowledge_source_invalid")?;
+            let mut source = serde_json::to_value(source)?;
+            source["number"] = json!(source_numbers[id.as_str()]);
+            Ok(source)
         })
         .collect::<Result<_>>()?;
-    // Sources are root records; their bytes and immutable edition are already
-    // covered by the KB package digest. No output files are reopened here.
-    let source_records: Vec<_> = sources.iter().map(|id| {
-        let record = kb.verified(id).context("knowledge_source_unresolved")?;
-        let Body::Source { publisher, document, edition, uri, sha256, authority, .. } = &record.body else {
-            anyhow::bail!("knowledge_source_invalid");
-        };
-        Ok(json!({"id":id,"publisher":publisher,"document":document,"edition":edition,"uri":uri,"sha256":sha256,"authority":authority}))
-    }).collect::<Result<_>>()?;
     let mut artifacts = BTreeMap::new();
     for receipt in outputs {
         let name = receipt
@@ -168,7 +172,7 @@ fn write_receipt(
         .map(|f| json!({"path":f.path,"sha256":f.sha256}))
         .collect();
     let value = json!({
-        "schema_version":1,
+        "schema_version":2,
         "knowledge":{"data_version":kb.manifest().data_version,"schema_version":kb.manifest().schema_version,
             "sha256":kb.digest(),"upstream_commit":kb.manifest().upstream.commit,"upstream_files":upstream},
         "rules":rules,
@@ -179,7 +183,7 @@ fn write_receipt(
         "artifacts":{"hash_basis":"published_bytes_captured_at_write_time_excludes_this_receipt","files":artifacts}
     });
     Ok(pqc_scan_core::safe_output::write_with_receipt(
-        &out_dir.join("scan.knowledge.v1.json"),
+        &out_dir.join("scan.knowledge.v2.json"),
         serde_json::to_vec_pretty(&value)?,
     )?)
 }

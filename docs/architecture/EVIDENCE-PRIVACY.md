@@ -68,3 +68,14 @@ do not prove native equivalence.
 Opaque/obfuscated content, arbitrary secret names, encoded field names, unsupported assignment syntax and secret-bearing structural fields are outside this bounded contract. Free-form caller results cannot recover private block context lost before construction. Public certificate fingerprints/subjects/endpoints are existing typed facts, not automatically secret; consumers must assess their own distribution policy. URLs may remain public and identifiable after credentials are removed. Conservative fallback can remove benign text in an uninspected source region. Supported PHP/C#/C/C++ key-input roles protect literal key expressions and explicit same-function initializers (bounded alias following, with conservative literal-initializer protection when alias/expression/node limits prevent resolving a key input); public messages, variable references and selectors do not establish new typed crypto facts. Export-only presentation privacy does not change the existing native suppression policy. Named literals include camel-case spellings and multiline quoted values. Canary success proves the exercised paths, not universal absence of secrets.
 
 See [task evidence](../../tasks/029/TASK-029-EVIDENCE-PRIVACY.md) for validation and independent review.
+
+## JWT literal presentation refinement (task095)
+
+A direct unchanged `jsonwebtoken` import/sign binding can retain public RSA JOSE
+algorithm/header literals when all three arguments are a bounded closed literal
+tree and option/header properties are unambiguous. Payload (except an empty
+object), key and every other option/header value remain sensitive ranges.
+Variables, expressions, computed/quoted/spread properties, ambiguous ownership,
+parser recovery and resource limits retain the prior conservative path. The
+cross-file pass does not replace an already-protected direct call with a broader
+span. Public presentation does not alter detection, framed identity or risk.

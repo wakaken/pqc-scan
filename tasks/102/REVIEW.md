@@ -1,0 +1,10 @@
+# Task102 independent integrated assessment
+
+Reviewer: `/root/acceptance_audit`. The [integrated technical assessment](evidence/20261208-integrated-01/independent-technical-completion.json) approves implementation correctness, test adequacy and all original technical acceptance for RG01-RG30 and C01-C15/21subcases. It records no findings. Final record/status/evidence correspondence is separately bound by `evidence/20261208-integrated-01/independent-terminal.json` in the [evidence directory](evidence/20261208-integrated-01/). Earlier component approvals retain their original scope.
+
+- [Component applicability and all family subcases](independent-component-audit.md): original RG01-RG20/RG24/RG27, exact21case operation receipts,84ENJA fixture/display regions, current KB/source applicability and final workspace/configuration reuse.
+- [KB-only same-binary update](evidence/20261208-integrated-01/independent-kb-ab-result.json): independent pre-execution fixed-fixture review, factual admission and final10command/output/fact reconciliation.
+- [Integrated safety and compatibility](evidence/20261208-integrated-01/independent-safety-result.json): executed-helper integrity, retained verification rerun, privacy/boundary/no-execution controls, arbitrary KB data and original machine/native compatibility.
+- [Frozen resources and measured differences](evidence/20261208-integrated-01/independent-resource-result.json):80raw process records/60ABBA sample statistics, actual coarse phases,10canonical cross-format runs, exact KB/package reconstruction, finite limits and individually approved095privacy/action differences.
+
+Historical failed/limited evidence remains separate from current passing evidence. The integrated assessment includes actual browser applicability, exact final-source test reuse, all-row/family applicability and the scoped safety/resource/KB judgments. Terminal correspondence independently binds the final done state, bilingual documents, results/review, source, storage and immutable evidence index; it is not author self-approval.

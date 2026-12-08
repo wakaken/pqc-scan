@@ -72,11 +72,9 @@ fn same_executable_uses_one_changed_version_fact_for_advice_selection_and_copy()
             assert!(actions.is_empty());
         }
         let receipt: Value =
-            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v1.json")).unwrap())
+            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
                 .unwrap();
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
+        assert!(trace_records(&receipt, root)
             .iter()
             .any(|r| r["id"] == "cap:synthetic-baseline"));
     }
@@ -161,11 +159,9 @@ fn same_executable_renders_both_locales_from_one_capability_fact_and_traces_it()
             assert!(html.contains(&format!("文書上の下限は{minimum}です")));
             assert!(html.contains("配備先の対応は不明です"));
             let receipt: Value =
-                serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v1.json")).unwrap())
+                serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
                     .unwrap();
-            assert!(receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            assert!(trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == "cap:synthetic-message-version"));
         } else {

@@ -215,6 +215,7 @@ fn conditional(mut node: Node<'_>) -> bool {
     true
 }
 fn emit(
+    ctx: &Context<'_, '_>,
     facts: &mut Facts,
     rules: &SourceRules<'_>,
     node: Node<'_>,
@@ -235,6 +236,22 @@ fn emit(
                 "C/C++ cryptographic source reference"
             },
         );
+        if node.kind() == "call_expression" {
+            if let Some(function) = node.child_by_field_name("function") {
+                let Some(name) = function_name(ctx, function) else {
+                    return;
+                };
+                let key = format!("source.c.api:{}", name.trim_start_matches("::"));
+                if ctx.knowledge_values(&key).is_some() {
+                    facts.bind_context(
+                        id,
+                        node.start_byte(),
+                        key,
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                    );
+                }
+            }
+        }
     }
 }
 fn standalone_token(text: &str, node: Node<'_>) -> bool {
@@ -401,6 +418,7 @@ pub(super) fn inspect(
                         if scope_matches && top_level && binding_available {
                             if let Some(algorithm) = ctx.knowledge_target(&key) {
                                 emit(
+                                    ctx,
                                     facts,
                                     rules,
                                     name,
@@ -419,6 +437,7 @@ pub(super) fn inspect(
                 let key = format!("source.c.conditional:{}", ctx.bounded_source(name));
                 if let Some(algorithm) = ctx.knowledge_target(&key) {
                     emit(
+                        ctx,
                         facts,
                         rules,
                         name,
@@ -452,6 +471,7 @@ pub(super) fn inspect(
                 if let Some(label) = label {
                     let before = facts.hits.get(TLS).map_or(0, Vec::len);
                     emit(
+                        ctx,
                         facts,
                         rules,
                         *node,
@@ -475,6 +495,7 @@ pub(super) fn inspect(
                     let key = values.constructor(call, 0);
                     let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
                     emit(
+                        ctx,
                         facts,
                         rules,
                         call,
@@ -564,6 +585,7 @@ pub(super) fn inspect(
                 }
                 let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
                 emit(
+                    ctx,
                     facts,
                     rules,
                     *node,
@@ -586,6 +608,7 @@ pub(super) fn inspect(
                 if let Some(key) = values.key(receiver, node.start_byte(), 0) {
                     if cpp_operation_allowed(ctx, key.role, method) {
                         emit(
+                            ctx,
                             facts,
                             rules,
                             *node,
@@ -621,6 +644,7 @@ pub(super) fn inspect(
             "X509_verify_cert" | "Botan::PK_Signer" | "Botan::PK_Verifier"
         ) {
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -632,6 +656,7 @@ pub(super) fn inspect(
         }
         if let Some(algorithm) = low_level(ctx, name) {
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -644,6 +669,7 @@ pub(super) fn inspect(
         if configuration(ctx, name) {
             let before = facts.hits.get(API).map_or(0, Vec::len);
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -668,6 +694,9 @@ pub(super) fn inspect(
             if let Some(hit) = facts.hits.get_mut(API).and_then(|h| h.get_mut(before)) {
                 if let Some(reference) = &reference {
                     hit.safe_preview = Some(reference.label());
+                    if let Some(groups) = reference.marker().strip_prefix("source_tls_group_ref:") {
+                        hit.context_algorithms = groups.split(':').map(str::to_owned).collect();
+                    }
                 }
                 hit.source_configuration = reference;
             }
@@ -684,6 +713,7 @@ pub(super) fn inspect(
             }
             let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -734,6 +764,7 @@ pub(super) fn inspect(
             rule_id(ctx, algorithm)
         };
         emit(
+            ctx,
             facts,
             rules,
             *node,

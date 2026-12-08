@@ -1,0 +1,70 @@
+[
+  {
+    "id": "det:task097-context-python",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task097-pyca480-rsa-docs",
+        "locator": "Direct RSA key binding plus signature use; generation alone does not establish purpose",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "source_api",
+      "language": "python",
+      "key": "source.remediation.rule:TS_PY_RSA_USAGE:rsa.generate_private_key",
+      "target_ref": null,
+      "values": {
+        "binding_ref": "det:rule-ts_py_rsa_usage",
+        "kind": "api_call_reference",
+        "library": "cryptography",
+        "api": "rsa.generate_private_key",
+        "operation": "generate_keypair",
+        "purpose": "signature"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:task097-context-csharp",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task097-dotnet100-rsa",
+        "locator": "Direct RSA key binding plus signature use; generation alone does not establish purpose",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "source_api",
+      "language": "csharp",
+      "key": "source.remediation.source.csharp.class:System.Security.Cryptography.RSA:api_call_reference:System.Security.Cryptography.RSA.SignData",
+      "target_ref": null,
+      "values": {
+        "binding_ref": "det:csharp-1",
+        "kind": "api_call_reference",
+        "library": "dotnet",
+        "api": "System.Security.Cryptography.RSA.SignData",
+        "operation": "sign",
+        "purpose": "signature"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  }
+]

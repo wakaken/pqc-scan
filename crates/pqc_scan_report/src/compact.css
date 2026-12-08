@@ -75,7 +75,7 @@ button { cursor: pointer; font-size: 12px; font-weight: 600; background: #f6f8fa
 button:hover { background: #eef1f4; border-color: #8c959f; }
 button:disabled { cursor: default; opacity: .55; }
 summary { cursor: pointer; overflow-wrap: anywhere; }
-summary:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0969da; outline-offset: 3px; }
+summary:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0969da; outline-offset: 3px; }
 .results { min-width: 0; }
 .results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 32px; margin-bottom: 10px; }
 .results-heading h2 { font-size: 16px; margin: 0; }
@@ -109,6 +109,15 @@ nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10
 .occ-match { display: block; color: var(--muted); font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; margin: 3px 0 0 15px; }
 .next-step { display: none; }
 .action { border-left: 2px solid var(--border); padding: 2px 12px; margin: 14px 0; }
+.action, .reference-example, .example-comparison > section { min-width: 0; overflow-wrap: anywhere; }
+.example-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.example-comparison h5 { margin: 10px 0 6px; font-size: 13px; }
+.example-comparison pre { max-height: 32rem; margin-top: 0; white-space: pre; }
+.example-comparison button { min-height: 44px; }
+[data-manual-copy] { display: block; width: 100%; height: 20rem; max-height: 32rem; resize: vertical; overflow: auto; white-space: pre; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); background: var(--card); border: 1px solid var(--border); padding: 12px; }
+[data-copy-status] { min-height: 1.5em; color: var(--muted); }
+@media (max-width: 1000px) { .example-comparison { grid-template-columns: minmax(0, 1fr); } }
+@media print { .example-comparison { display: block; } .example-comparison pre { max-height: none; } [data-copy-after], [data-copy-status], [data-manual-copy] { display: none !important; } [data-reference-after][hidden] { display: block !important; } }
 .shared { margin-top: 14px; background: #f6f8fa; border-radius: 6px; padding: 8px 12px; }
 .shared > summary { padding: 2px 0; font-size: 12px; font-weight: 600; }
 .snippet-wrap { margin-top: 12px; min-width: 0; }

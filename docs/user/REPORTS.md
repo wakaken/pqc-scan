@@ -66,6 +66,44 @@ of a signing operation or the effective configuration. Read **Recommended Action
 peer conditions before considering a change. Shared guidance is separate from
 facts confirmed at an individual location.
 
+Recognized nginx, OpenSSH client/server, Apache TLS virtual-host, HAProxy
+frontend/backend and Envoy downstream/upstream settings can include reference
+configurations for the environment after required updates. Reference before and Reference after are
+classical and hybrid communication controls, not patches for your source.
+Check the actual product/backend/build and peer support before using them. Keep
+CA, DNS-name and SSH host-key/user authentication, and verify each proxy TLS leg
+separately. Hybrid key exchange does not imply PQC certificate or host-key
+authentication. Includes, templates and ambiguous or unsupported configuration
+contexts may receive checks without a concrete example.
+
+Source-bound Envoy examples currently require unambiguous block YAML. JSON, flow
+YAML and other unsupported contexts can still produce findings, but do not select
+a concrete example. The displayed JSON reference configurations themselves were
+executed in the dedicated environment.
+
+The **Detected source (redacted)** block contains the captured source context;
+**Reference before** and **Reference after** are separate illustrations. Follow the
+location's action or shared-guidance link, then read **Applicability**,
+**Prerequisites**, **Cautions** and **Validation**. Unconfirmed conditions remain
+visible. Primary migration paths and alternatives are labeled separately; an
+example for a future environment does not confirm that an upgrade is complete.
+
+Open **References and reference examples** to compare the examples. They appear
+side by side on wide screens and vertically on narrow screens. **Copy after
+example only** copies the complete after text, excluding the source, before
+example, labels and line numbers. The result is announced next to the button.
+If browser copying is unavailable or denied, a read-only manual-copy field containing the complete after text receives focus and
+is selected for manual copying with Ctrl+C or Command+C. With JavaScript disabled,
+select and copy that text manually. Long examples scroll within their own blocks.
+
+Use Tab to reach links, disclosures, code blocks and copy buttons; Enter or Space
+activates native disclosures and buttons. Language and theme controls work locally.
+Source and example code remain unchanged when switching languages. Custom text or
+missing translations retain their original wording with a fallback notice.
+Markdown preserves the same guidance and links from each occurrence to its action
+details; copying controls are specific to HTML. Reference examples are advisory,
+not automatic patches or evidence of a verified deployment.
+
 ### 4. Check the meaning of a rule
 
 **About this rule** opens its meaning, category, severity/risk for this scan and
@@ -126,7 +164,7 @@ interoperability in a test environment before production deployment.
 | `dependency-sbom.json` | Every report format | Track dependencies extracted from manifests, locks and supplied SBOMs |
 | `scan.inventory.v1.json` | `--inventory-json` | Keep typed observations, assets and links to legacy findings |
 | `scan.assessment.v2.json` | Inventory plus `--policy-profile migration-review-v2` | Review a separate local advisory assessment |
-| `scan.knowledge.v1.json` | Every scan | Retain the selected KB, sources and exact output hashes |
+| `scan.knowledge.v2.json` | Every scan | Retain the selected KB, sources and exact output hashes |
 | `diagnostics.json` | `--diagnostics` | Check inspection scope, coverage and safe failure reasons |
 | `cbom.cdx-1.7.json`, `dependency-sbom.cdx-1.7.json` | `--cyclonedx-17` | Exchange separate CycloneDX 1.7 cryptographic and software inventories |
 
@@ -135,6 +173,22 @@ Even when you select a single report format, `cbom.json` and `dependency-sbom.js
 To add detailed inventory, diagnostics or CycloneDX files, specify the corresponding options in the table.
 
 Choose the HTML and Markdown language with `--lang en|ja`.
+
+CLI JSON actions may include optional `remediation` metadata for the exact selected
+recipe: static applicability, prerequisites, cautions, validation, unresolved
+conditions, capability descriptions, document citations and a proposed upgrade path when present.
+Guidance metadata stays in English with either `--lang` value; source and code
+are retained as supplied. Missing metadata means
+applicability is unconfirmed. Existing action fields remain available to older
+readers; the optional object has a [focused schema](../../schemas/remediation-v2.schema.json).
+`matched` describes satisfied static premises; `conditional` requires checking
+unconfirmed target conditions. Reference examples are advisory and are not patches.
+
+Remediation format 2 describes checks in words, such as confirming the cryptographic
+backend version or peer support. Private knowledge-record keys and development
+task numbers are not included. Source citations give document names, editions and
+public URLs; local execution evidence is identified as such without repository paths.
+Older format-1 reports remain readable using their retained schema.
 Files from previous runs are not automatically removed, so use a new output directory for each scan when comparing results.
 
 The following command saves the eight standard files plus native inventory, diagnostics and both
@@ -294,6 +348,13 @@ File, line and column are included when known; an unknown column leaves the line
 available. Selecting SARIF does not change finding IDs or locations in other outputs.
 See the [actual JSON examples](#export-examples) below for reading fields.
 
+Each result's `properties.guidance` retains every occurrence action, including
+steps, references, reference code and optional remediation metadata. Existing
+messages and `properties.recommended_actions` title summaries remain unchanged.
+Rule `help.text` contains advisory reading guidance and only action payloads shared
+by every occurrence of that rule; different conditions stay with their own results.
+No reference example is emitted as `fixes` or `artifactChanges`.
+
 <a id="export-examples"></a>
 
 ### Inspect actual SARIF and CBOM JSON
@@ -368,3 +429,9 @@ Source excerpts show the detected line and up to two lines before and after it.
 Ordinary code remains visible while recognized credentials and private or shared
 key values are masked. Regions that cannot be inspected sufficiently may be
 withheld more broadly. A mask alone does not establish that a valid private key was found.
+
+For a directly imported jsonwebtoken signing call whose three arguments are fully
+inspectable literal data, the module/API and recognized RSA JOSE `algorithm` /
+header `alg` remain readable. The key, nonempty payload and other option values
+stay masked. Variables, expressions, ambiguous bindings/options and inspection
+limits retain conservative protection; this is not a general secret detector.

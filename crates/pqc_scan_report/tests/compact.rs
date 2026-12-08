@@ -415,3 +415,31 @@ fn deep_tree_hover_paths_are_complete_and_escape_attribute_text() {
     assert!(html.contains("data-tree-file=\"test-framework/oauth/src/main/java/org/keycloak/testframework/oauth/&lt;unsafe&gt;&quot;&amp;/OAuthIdentityProvider.java\""));
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn coincident_records_preserve_source_available_and_unavailable_states() {
+    let root = std::env::temp_dir().join(format!("pqc-source-state-{}", std::process::id()));
+    let mut raw = result(2);
+    raw.findings[0].location.line = 1;
+    raw.findings[1] = raw.findings[0].clone();
+    raw.findings[1].finding_id = "different-source-state".into();
+    raw.findings[1].source_snippet=Some(serde_json::from_value(serde_json::json!({"start_line":1,"end_line":1,"lines":[{"line":1,"text":"PUBLIC_SOURCE_CONTEXT","highlighted":true}]})).unwrap());
+    let mut different = raw.findings[1].clone();
+    different.finding_id = "different-source-content".into();
+    different.source_snippet.as_mut().unwrap().lines[0].text = "DIFFERENT_PUBLIC_CONTEXT".into();
+    raw.findings.push(different);
+    write_reports_with_language(&raw, &root, ReportFormat::All, ReportLanguage::En).unwrap();
+    let html = fs::read_to_string(root.join("report.html")).unwrap();
+    let active = html
+        .split("<template data-report-translation")
+        .next()
+        .unwrap();
+    assert_eq!(active.matches("class=\"occurrence\"").count(), 3);
+    assert!(active.contains("Source context unavailable"));
+    assert!(active.contains("PUBLIC_SOURCE_CONTEXT"));
+    assert!(active.contains("DIFFERENT_PUBLIC_CONTEXT"));
+    let md = fs::read_to_string(root.join("report.md")).unwrap();
+    assert!(md.contains("Source unavailable"));
+    assert!(md.contains("PUBLIC_SOURCE_CONTEXT"));
+    fs::remove_dir_all(root).unwrap();
+}

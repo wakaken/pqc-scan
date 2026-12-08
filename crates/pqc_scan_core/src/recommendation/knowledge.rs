@@ -8,9 +8,14 @@ pub(crate) fn annotate(
     profile: &RuntimeProfile,
     kb: &KnowledgeSnapshot,
     trace: &mut BTreeSet<String>,
-) -> BTreeMap<String, Option<String>> {
+    scoped: &BTreeMap<String, Premises>,
+) -> (
+    BTreeMap<String, Option<String>>,
+    super::guidance::GuidanceMap,
+) {
     let date = &kb.manifest().reference_date;
     let mut variants = BTreeMap::new();
+    let mut guidance = super::guidance::GuidanceMap::new();
     let flags = kb.advice_flags(date);
     let mut dependency_facts = Premises::new();
     for record in &flags {
@@ -31,6 +36,9 @@ pub(crate) fn annotate(
     for finding in findings {
         finding.recommended_actions.clear();
         let mut facts = premises(finding, profile);
+        if let Some(context) = scoped.get(&finding.finding_id) {
+            facts.extend(context.clone());
+        }
         facts.extend(dependency_facts.clone());
         for record in &flags {
             let Body::Detection { values, .. } = &record.body else {
@@ -64,26 +72,51 @@ pub(crate) fn annotate(
                 unreachable!()
             };
             let mut applied = action_ref.is_none();
-            if let Some((message, used)) = action_ref
+            if let Some((mut message, used)) = action_ref
                 .as_deref()
                 .and_then(|id| kb.verified_at(id, date))
                 .and_then(|record| kb.render_message(record, date))
             {
-                applied = true;
                 let Body::Message { action_id, .. } = &message.body else {
                     unreachable!()
                 };
+                let action_id = action_id.clone();
                 trace.extend(used);
                 for locale in ["en", "ja"] {
-                    if let Some(message) = kb.message_at(action_id, locale, date) {
+                    if let Some(message) = kb.message_at(&action_id, locale, date) {
                         if let Some((_, used)) = kb.render_message(message, date) {
                             trace.extend(used);
                         }
                     }
                 }
-                let Some(action) = crate::knowledge::action_from_message(&message) else {
+                let selection = kb.select_recipe(
+                    record,
+                    kb.verified_at(action_ref.as_deref().expect("message reference"), date)
+                        .expect("current rendered message"),
+                    &facts,
+                    date,
+                );
+                let migration = pqc_scan_knowledge::migration_plan(&message, &facts);
+                if let Some(plan) = &migration {
+                    plan.project(&mut message);
+                }
+                let Some(mut action) = crate::knowledge::action_from_message(&message) else {
                     continue;
                 };
+                let concrete =
+                    selection.applicability != pqc_scan_knowledge::GuidanceApplicability::Strategy;
+                if !concrete {
+                    if matches!(&message.body, Body::Message { fields, .. } if fields.get("remediation.kind").is_some_and(|k| k != "strategy"))
+                    {
+                        continue;
+                    }
+                    action.code_examples.clear();
+                }
+                // New advice terminates only for a newly retained matched recipe.
+                // Existing code-free safety stops preserve legacy semantics.
+                applied = selection.applicability
+                    == pqc_scan_knowledge::GuidanceApplicability::Matched
+                    || matches!(&message.body, Body::Message { fields, .. } if !fields.contains_key("remediation.kind") && !fields.contains_key("example.after"));
                 if !finding
                     .recommended_actions
                     .iter()
@@ -98,15 +131,37 @@ pub(crate) fn annotate(
                     if selected.as_deref() != Some(action_id.as_str()) {
                         *selected = None;
                     }
+                    guidance.insert(
+                        (finding.finding_id.clone(), action.action_id.clone()),
+                        super::guidance::BoundGuidance::new(
+                            &record.id, &message, selection, &action,
+                        )
+                        .with_migration(migration),
+                    );
                     finding.recommended_actions.push(action);
+                } else {
+                    applied = false;
                 }
             }
             if *terminal && applied {
                 break;
             }
         }
+        // Stable role groups keep the admitted primary route visible first.
+        // Existing actions keep their relative order; v1 packages have no roles.
+        // Collection/terminal semantics above are unchanged.
+        finding.recommended_actions.sort_by_key(|action| {
+            match guidance
+                .get(&(finding.finding_id.clone(), action.action_id.clone()))
+                .and_then(|bound| bound.role)
+            {
+                Some(pqc_scan_knowledge::MigrationRole::Primary) => 0,
+                None => 1,
+                Some(pqc_scan_knowledge::MigrationRole::Alternative) => 2,
+            }
+        });
     }
-    variants
+    (variants, guidance)
 }
 
 fn merge_flag(facts: &mut Premises, fact: &str, matched: bool) {

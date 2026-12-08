@@ -9,6 +9,8 @@ mod display_text;
 mod java_constructor;
 #[path = "knowledge_data_updates/protocol.rs"]
 mod protocol;
+#[path = "knowledge_data_updates/remediation.rs"]
+mod remediation;
 #[path = "knowledge_data_updates/rsa_modulus.rs"]
 mod rsa_modulus;
 #[path = "knowledge_data_updates/ruby_pqc.rs"]
@@ -19,6 +21,114 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
+
+// Decode a v2 integrity trace against the exact test package. Private IDs stay
+// test-side; the exported receipt contains descriptions, digests and citations.
+fn trace_records(receipt: &Value, root: &Path) -> Vec<Value> {
+    let digest = receipt["knowledge"]["sha256"].as_str().unwrap();
+    let mut candidates = Vec::new();
+    for entry in std::fs::read_dir(root).unwrap() {
+        let entry = entry.unwrap();
+        if entry.file_type().unwrap().is_dir() && entry.path().join("manifest.json").is_file() {
+            if let Ok(kb) = pqc_scan_knowledge::KnowledgeSnapshot::load(&entry.path()) {
+                candidates.push(kb);
+            }
+        }
+    }
+    let bundled = pqc_scan_knowledge::bundled();
+    let kb = candidates
+        .iter()
+        .find(|kb| kb.digest() == digest)
+        .unwrap_or_else(|| {
+            assert_eq!(bundled.digest(), digest);
+            bundled
+        });
+    let by_hash: BTreeMap<_, _> = kb
+        .records()
+        .map(|r| {
+            (
+                pqc_scan_knowledge::sha256(&serde_json::to_vec(r).unwrap()),
+                r.id.clone(),
+            )
+        })
+        .collect();
+    let sources = receipt["trace"]["sources"].as_array().unwrap();
+    assert!(sources
+        .iter()
+        .enumerate()
+        .all(|(i, s)| s["number"] == i + 1 && s.get("id").is_none()));
+    receipt["trace"]["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            assert!(r.get("id").is_none() && r.get("source_ids").is_none());
+            assert!(r["description"].as_str().is_some_and(|s| !s.is_empty()));
+            assert!(r["sources"].as_array().unwrap().iter().all(|n| n
+                .as_u64()
+                .is_some_and(|i| i >= 1 && i <= sources.len() as u64)));
+            let id = by_hash
+                .get(r["sha256"].as_str().unwrap())
+                .expect("trace must refer to the exact selected KB record");
+            let record = kb.record(id).unwrap();
+            let expected: std::collections::BTreeSet<_> = record
+                .evidence
+                .iter()
+                .map(|e| {
+                    serde_json::to_value(
+                        pqc_scan_core::knowledge::public::source(kb.record(&e.source_ref).unwrap())
+                            .unwrap(),
+                    )
+                    .unwrap()
+                    .to_string()
+                })
+                .collect();
+            let actual: std::collections::BTreeSet<_> = r["sources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|n| {
+                    let mut source = sources[n.as_u64().unwrap() as usize - 1].clone();
+                    source.as_object_mut().unwrap().remove("number");
+                    // Compare the complete public citation, including title, URL,
+                    // edition and authority, rather than accepting any valid number.
+                    source.to_string()
+                })
+                .collect();
+            assert_eq!(
+                actual, expected,
+                "trace source number must name the selected record's actual evidence"
+            );
+            json!({"id":id})
+        })
+        .collect()
+}
+
+#[test]
+fn public_trace_rejects_a_valid_number_for_the_wrong_source() {
+    let fixture = Fixture::new();
+    let kb = pqc_scan_knowledge::bundled();
+    let record = kb.records().find(|r| r.evidence.len() == 1).unwrap();
+    let mut source = serde_json::to_value(
+        pqc_scan_core::knowledge::public::source(
+            kb.record(&record.evidence[0].source_ref).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    source["number"] = json!(1);
+    let mut receipt = json!({"knowledge":{"sha256":kb.digest()},"trace":{"records":[{"description":"Selected knowledge","sha256":pqc_scan_knowledge::sha256(&serde_json::to_vec(record).unwrap()),"sources":[1]}],"sources":[source]}});
+    assert_eq!(trace_records(&receipt, &fixture.0).len(), 1);
+    let mut wrong = receipt["trace"]["sources"][0].clone();
+    wrong["number"] = json!(2);
+    wrong["title"] = json!("A different valid document citation");
+    receipt["trace"]["sources"]
+        .as_array_mut()
+        .unwrap()
+        .push(wrong);
+    receipt["trace"]["records"][0]["sources"] = json!([2]);
+    assert!(std::panic::catch_unwind(|| trace_records(&receipt, &fixture.0)).is_err());
+}
 
 struct Fixture(PathBuf);
 static NEXT_FIXTURE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -126,6 +236,26 @@ fn package_edition(destination: &Path, additional: Vec<Value>, catalog_edition: 
             entry["sha256"] = json!(pqc_scan_knowledge::sha256(&bytes));
             files.insert(name, bytes);
         }
+    }
+    // The synthetic package just cleared all production records, including
+    // occurrence descriptors; declare only the semantics used by this fixture.
+    manifest["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|cap| cap != "remediation-guidance.v1");
+    if additional.iter().any(|r| {
+        r["body"]["fields"]
+            .as_object()
+            .is_some_and(|fields| fields.keys().any(|k| k.starts_with("remediation.")))
+    }) {
+        manifest["required_capabilities"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!("remediation-guidance.v1"));
+        manifest["required_capabilities"]
+            .as_array_mut()
+            .unwrap()
+            .sort_by(|a, b| a.as_str().cmp(&b.as_str()));
     }
     let path = "curated/detection/synthetic-test.yml";
     let bytes = serde_json::to_vec(&additional).unwrap();
@@ -301,17 +431,15 @@ fn same_executable_consumes_added_api_identity_assessment_and_presentation_data(
         "{:?}",
         validator.iter_errors(&v2).collect::<Vec<_>>()
     );
-    let provenance = read("b-out/scan.knowledge.v1.json");
+    let provenance = read("b-out/scan.knowledge.v2.json");
     assert_eq!(provenance["knowledge"]["sha256"], v2["knowledge"]["sha256"]);
     assert_eq!(provenance["evaluation"]["schema_version"], 2);
     let manifest: Value =
         serde_json::from_slice(&std::fs::read(root.join("b-kb/manifest.json")).unwrap()).unwrap();
     assert_eq!(provenance["rules"]["sha256"], manifest["generated_rules"]);
-    let ids: Vec<_> = provenance["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let ids: Vec<_> = trace_records(&provenance, root)
         .iter()
-        .map(|r| r["id"].as_str().unwrap())
+        .map(|r| r["id"].as_str().unwrap().to_owned())
         .collect();
     for id in [
         "alg:synthetic-ed448",
@@ -321,15 +449,18 @@ fn same_executable_consumes_added_api_identity_assessment_and_presentation_data(
         "det:synthetic-java-handler",
         "action:synthetic-java-en",
     ] {
-        assert!(ids.contains(&id), "missing consulted knowledge record {id}");
+        assert!(
+            ids.iter().any(|found| found == id),
+            "missing consulted knowledge record {id}"
+        );
     }
     assert_eq!(
-        provenance["trace"]["sources"][0]["id"],
-        "src:synthetic-ed448"
+        provenance["trace"]["sources"][0]["title"],
+        "Synthetic test input"
     );
     let published = provenance["artifacts"]["files"].as_object().unwrap();
     assert!(published.contains_key("scan.assessment.v2.json"));
-    assert!(!published.contains_key("scan.knowledge.v1.json"));
+    assert!(!published.contains_key("scan.knowledge.v2.json"));
     for (name, receipt) in published {
         let bytes = std::fs::read(root.join("b-out").join(name)).unwrap();
         assert_eq!(receipt["sha256"], pqc_scan_knowledge::sha256(&bytes));
@@ -338,7 +469,7 @@ fn same_executable_consumes_added_api_identity_assessment_and_presentation_data(
     let schema: Value = serde_json::from_slice(
         &std::fs::read(
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../schemas/knowledge-v1.schema.json"),
+                .join("../../schemas/knowledge-v2.schema.json"),
         )
         .unwrap(),
     )
@@ -518,10 +649,8 @@ fn same_executable_adds_cipher_selector_and_preserves_mode_without_pqc_replaceme
         .unwrap()
         .iter()
         .all(|p| p["candidates"].as_array().unwrap().is_empty()));
-    let receipt = read("b-out/scan.knowledge.v1.json");
-    assert!(receipt["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let receipt = read("b-out/scan.knowledge.v2.json");
+    assert!(trace_records(&receipt, root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-cipher-ctr"));
 }
@@ -611,17 +740,13 @@ fn same_executable_adds_a_c_api_and_keeps_shadowing_and_argument_privacy() {
         .is_empty());
     let displayed = std::fs::read_to_string(root.join("b-out/report.json")).unwrap();
     assert!(displayed.contains("RSA_check_key_ex"));
-    let provenance = read("b-out/scan.knowledge.v1.json");
-    assert!(provenance["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let provenance = read("b-out/scan.knowledge.v2.json");
+    assert!(trace_records(&provenance, root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-c-display"));
-    let receipt = read("shadow-out/scan.knowledge.v1.json");
+    let receipt = read("shadow-out/scan.knowledge.v2.json");
     assert!(
-        receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
+        trace_records(&receipt, root)
             .iter()
             .any(|r| r["id"] == "det:synthetic-c-check-key"),
         "condition/shadowing checks must be traceable even with no retained finding"
@@ -716,12 +841,10 @@ fn same_executable_adds_public_der_identity_and_shape_constraints() {
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "Ed25519"
             && a["algorithm"]["quantum"] == "vulnerable"));
-    let receipt = read("b", "scan.knowledge.v1.json");
-    let ids: Vec<_> = receipt["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let receipt = read("b", "scan.knowledge.v2.json");
+    let ids: Vec<_> = trace_records(&receipt, root)
         .iter()
-        .map(|r| r["id"].as_str().unwrap())
+        .map(|r| r["id"].as_str().unwrap().to_owned())
         .collect();
     for id in [
         "det:synthetic-der-public_key",
@@ -729,7 +852,10 @@ fn same_executable_adds_public_der_identity_and_shape_constraints() {
         "claim:synthetic-ed25519-public_key_bytes",
         "claim:synthetic-ed25519-signature_bytes",
     ] {
-        assert!(ids.contains(&id), "missing public DER query {id}");
+        assert!(
+            ids.iter().any(|found| found == id),
+            "missing public DER query {id}"
+        );
     }
     // A changed length never suppresses the public OID finding or known quantum
     // exposure. It makes extraction incomplete, not a cryptographic rejection.
@@ -787,7 +913,7 @@ fn same_executable_adds_public_der_identity_and_shape_constraints() {
             assert!(names.contains(&"Ed25519"));
         }
         let receipt: Value =
-            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v1.json")).unwrap())
+            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
                 .unwrap();
         assert!(receipt["rules"].is_null());
         assert_eq!(
@@ -930,16 +1056,12 @@ fn same_executable_adds_python_import_resolution_and_keeps_alias_privacy() {
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "ML-KEM-768"
             && a["algorithm"]["quantum"] == "designed_resistant"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in [
         "det:synthetic-python-module",
         "det:synthetic-python-generation",
     ] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|r| r["id"] == id));
+        assert!(trace_records(&receipt, root).iter().any(|r| r["id"] == id));
     }
     for file in std::fs::read_dir(root.join("b-out")).unwrap() {
         assert!(
@@ -1043,17 +1165,13 @@ fn same_executable_adds_node_key_selector_and_preserves_scope_and_privacy() {
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "Ed448"
             && a["algorithm"]["quantum"] == "vulnerable"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in [
         "det:synthetic-node-module",
         "det:synthetic-node-api",
         "det:synthetic-node-type",
     ] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|r| r["id"] == id));
+        assert!(trace_records(&receipt, root).iter().any(|r| r["id"] == id));
     }
     for file in std::fs::read_dir(root.join("b-out")).unwrap() {
         let bytes = std::fs::read(file.unwrap().path()).unwrap();
@@ -1194,12 +1312,10 @@ fn same_executable_adds_rust_crate_types_and_keeps_local_names_unknown() {
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "ML-KEM-768"
             && a["algorithm"]["quantum"] == "designed_resistant"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["crate", "type", "generation", "encapsulate", "decapsulate"] {
         assert!(
-            receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == format!("det:synthetic-rust-{id}")),
             "missing {id}"
@@ -1372,12 +1488,10 @@ fn same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations()
         .all(|a| a["algorithm"]["identifier"] != "ML-KEM-768"
             && a["algorithm"]["identifier"] != "ML-KEM-Lookalike"
             && a["algorithm"]["quantum"] != "designed_resistant"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["class", "parameter", "factory", "operation"] {
         assert!(
-            receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == format!("det:synthetic-csharp-{id}")),
             "missing {id}"
@@ -1504,12 +1618,10 @@ fn same_executable_adds_php_key_type_and_preserves_unknown_signature_keys() {
         .unwrap()
         .iter()
         .all(|a| a["algorithm"]["identifier"] != "DSA" && a["algorithm"]["identifier"] != "RSA"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["generate", "sign", "dsa-selector"] {
         assert!(
-            receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == format!("det:synthetic-php-{id}")),
             "missing {id}"

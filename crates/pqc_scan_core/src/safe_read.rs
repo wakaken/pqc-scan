@@ -37,6 +37,116 @@ fn invalid() -> io::Error {
     )
 }
 
+/// Metadata-only discovery anchored to the same no-follow directory walk as
+/// source reads. Excluded contents are never opened or returned.
+#[cfg(unix)]
+pub(crate) fn project_boundaries(
+    root: &Path,
+    directory: &Path,
+    names: &[&str],
+    dynamic_ecosystem: Option<&str>,
+) -> io::Result<Vec<std::path::PathBuf>> {
+    use std::ffi::{CStr, CString};
+    use std::os::fd::{AsRawFd, IntoRawFd};
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let parts: Vec<_> = directory
+        .strip_prefix(root)
+        .map_err(|_| invalid())?
+        .components()
+        .collect();
+    if parts.len() > 128 || parts.iter().any(|p| !matches!(p, Component::Normal(_))) {
+        return Err(invalid());
+    }
+    let held = open(root, &parts)?;
+    if !held.metadata()?.is_dir() {
+        return Err(invalid());
+    }
+    let mut found = Vec::new();
+    if let Some(ecosystem) = dynamic_ecosystem {
+        // SAFETY: fdopendir takes ownership only on success. No path is followed.
+        let fd = held.into_raw_fd();
+        let stream = unsafe { libc::fdopendir(fd) };
+        if stream.is_null() {
+            unsafe {
+                libc::close(fd);
+            }
+            return Err(io::Error::last_os_error());
+        }
+        struct Stream(*mut libc::DIR);
+        impl Drop for Stream {
+            fn drop(&mut self) {
+                unsafe {
+                    libc::closedir(self.0);
+                }
+            }
+        }
+        let stream = Stream(stream);
+        for _ in 0..258 {
+            // SAFETY: live owned DIR; copy the name before the next call.
+            #[cfg(target_os = "macos")]
+            let errno = unsafe { libc::__error() };
+            #[cfg(target_os = "linux")]
+            let errno = unsafe { libc::__errno_location() };
+            #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+            return Err(invalid());
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            let entry = unsafe {
+                *errno = 0;
+                libc::readdir(stream.0)
+            };
+            #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+            let entry: *mut libc::dirent = std::ptr::null_mut();
+            if entry.is_null() {
+                #[cfg(any(target_os = "macos", target_os = "linux"))]
+                if unsafe { *errno } != 0 {
+                    return Err(io::Error::last_os_error());
+                }
+                return Ok(found);
+            }
+            let name = unsafe { CStr::from_ptr((*entry).d_name.as_ptr()) }.to_bytes();
+            let path = directory.join(std::ffi::OsString::from_vec(name.to_vec()));
+            if crate::recommendation::project::manifest_ecosystem(&path) == Some(ecosystem) {
+                found.push(path);
+            }
+        }
+        return Err(invalid());
+    }
+    for name in names {
+        let name_c = CString::new(std::ffi::OsStr::new(name).as_bytes()).map_err(|_| invalid())?;
+        let mut metadata = std::mem::MaybeUninit::<libc::stat>::uninit();
+        // SAFETY: held directory fd, one NUL-terminated component, writable stat.
+        if unsafe {
+            libc::fstatat(
+                held.as_raw_fd(),
+                name_c.as_ptr(),
+                metadata.as_mut_ptr(),
+                libc::AT_SYMLINK_NOFOLLOW,
+            )
+        } == 0
+        {
+            found.push(directory.join(name));
+        } else {
+            let error = io::Error::last_os_error();
+            if error.kind() != io::ErrorKind::NotFound {
+                return Err(error);
+            }
+        }
+    }
+    Ok(found)
+}
+#[cfg(not(unix))]
+pub(crate) fn project_boundaries(
+    _root: &Path,
+    _directory: &Path,
+    _names: &[&str],
+    _dynamic_ecosystem: Option<&str>,
+) -> io::Result<Vec<std::path::PathBuf>> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "no-follow project metadata unavailable",
+    ))
+}
+
 #[cfg(unix)]
 fn open(root: &Path, parts: &[Component<'_>]) -> io::Result<File> {
     use std::ffi::CString;

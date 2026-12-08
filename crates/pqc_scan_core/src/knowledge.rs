@@ -1,5 +1,6 @@
 //! Explicit-snapshot assessment bridge. KB-based results require the v2 envelope.
 mod presentation;
+pub mod public;
 use crate::assessment::{
     AlgorithmAssessment, AttackModel, ComponentAssessment, Purpose, QuantumExposure,
 };

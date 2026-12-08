@@ -134,7 +134,7 @@ mod tests {
         assert!(rendered.contains("Migrate to ML-KEM"));
         assert!(rendered.contains("Remove RSA fallback before rollout"));
         assert!(rendered.contains("https://example.com/spec"));
-        assert!(rendered.contains("Before (yaml)"));
+        assert!(rendered.contains("Reference before (yaml)"));
         assert!(rendered.contains("cipher: RSA|PKCS1"));
         assert!(rendered.contains("cipher: ML-KEM"));
 

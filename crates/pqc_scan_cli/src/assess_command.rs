@@ -55,7 +55,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
     )?;
     evidence.validate_output_paths(
         context.as_ref(),
-        &[args.out_dir.join("scan.knowledge.v1.json")],
+        &[args.out_dir.join("scan.knowledge.v2.json")],
     )?;
     let receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
         &report,
