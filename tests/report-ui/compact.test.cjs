@@ -6,7 +6,7 @@ const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const source = readFileSync(require('node:path').join(__dirname, '../../crates/pqc_scan_report/src/compact.js'), 'utf8');
 
-function report(spec, hash = '', modal = false) {
+function report(spec, hash = '', modal = false, modalLinks = true) {
   let activeElement = null;
   const node = (dataset = {}) => ({dataset, hidden: false, open: false, value: '', textContent: '', listeners: {},
     addEventListener(type, fn) { this.listeners[type] = fn; },
@@ -28,12 +28,13 @@ function report(spec, hash = '', modal = false) {
     dialog.showModal = () => { dialog.open = true; };
     dialog.close = () => { dialog.open = false; dialog.listeners.close?.(); };
     dialog.contains = link => link.inDialog === true;
+    dialog.getBoundingClientRect = () => ({left:100, right:300, top:100, bottom:300});
   }
   const explanation = index => ({cloneNode() {
     const anchor = node();
     anchor.href = `report.html#rule-${index}`;
     anchor.getAttribute = name => anchor[name];
-    const anchors = index === null ? [] : [anchor];
+    const anchors = index === null || !modalLinks ? [] : [anchor];
     return {removeAttribute(){},querySelectorAll:selector=>selector==='a[href]'?anchors:[]};
   }});
   const explanations = modal ? {content:{querySelectorAll:selector=>
@@ -54,12 +55,12 @@ function report(spec, hash = '', modal = false) {
     rule.rows = rows.map((data,i) => {
       const row = node({rules:JSON.stringify([`RULE_${g}`]),inventory:'false',severity:'high',risk:'quantum-vulnerable',file:'a.py',search:`RULE_${g} a.py`,...data});
       row.id = `finding-${g}-${i}`; row.tagName = 'DETAILS'; row.parentElement = rule;
-      row.closest = s => s === '[data-rule]' ? rule : row;
-      row.querySelector = () => row;
+      row.closest = s => s === '[data-rule]' ? rule : s === '[data-occ-panel]' ? null : row;
+      row.querySelector = s => s === 'summary' ? row : null;
       if (data.matchedRuleId) {
         row.matchedDetails = {...node(), tagName:'DETAILS', parentElement:row};
         row.matchedRule = {...node(), id:data.matchedRuleId, parentElement:row.matchedDetails,
-          closest:s=>s==='[data-rule]' ? rule : row, querySelector:()=>null};
+          closest:s=>s==='[data-rule]' ? rule : s==='[data-occ-panel]' ? null : row, querySelector:()=>null};
       }
       return row;
     });
@@ -83,12 +84,15 @@ function report(spec, hash = '', modal = false) {
   ui['data-file-tree'].querySelectorAll=()=>treeDirectories;
   const details = rules.flatMap(r => [r,...r.rows.flatMap(row =>
     row.matchedRule ? [row, row.matchedDetails, row.matchedRule] : [row])]);
-  root.querySelectorAll = s => s === '[data-rule]' ? rules : s === '[data-tree-file]' ? treeFiles : details;
+  root.querySelectorAll = s => s === '[data-rule]' ? rules : s === '[data-tree-file]' ? treeFiles : s === '[data-finding-id]' ? rules.flatMap(r=>r.rows) : s === 'details' ? details : [];
   root.contains = n => n === root || details.includes(n);
   const window = node();
   const document = {addEventListener(){},get activeElement(){return activeElement;},documentElement:{lang:'en'},querySelector:()=>root,getElementById:id=>details.find(n=>n.id===id)};
   runInNewContext(source,{document,window,location:{hash}});
   return {ui,rules,controls,window,root,treeFiles,treeDirectories,dialog,close,body,document,
+    pointer(type, x, y, props = {}) {
+      dialog.listeners[type]?.({target:dialog,clientX:x,clientY:y,button:0,isPrimary:true,pointerId:1,detail:1,...props});
+    },
     keydown(key, modifiers = {}) {
       const event = {key,defaultPrevented:false,...modifiers,preventDefault(){this.defaultPrevented=true;}};
       dialog.listeners.keydown?.(event);
@@ -314,6 +318,59 @@ test('rule help leaves other keys, modified Tab and closed-dialog keys unhandled
  r.close.focus();
  assert.equal(r.keydown('Tab',{shiftKey:true}).defaultPrevented,false);
  assert.equal(r.document.activeElement,r.close);
+});
+
+test('a primary press and click outside any dialog edge closes and restores the opener',()=>{
+ for(const [x,y] of [[99,150],[301,150],[150,99],[150,301]]) {
+  const r=report([[{}]],'',true,false);r.input('data-search','a.py');
+  const opener=r.link('0');
+  r.pointer('pointerdown',x,y);r.pointer('click',x,y);
+  assert.equal(r.dialog.open,false);assert.equal(r.document.activeElement,opener);
+  assert.equal(r.ui['data-search'].value,'a.py');
+ }
+});
+
+test('dialog content, padding, border and cross-boundary drags stay open',()=>{
+ for(const [start,end] of [
+  [[150,150],[50,150]], [[50,150],[150,150]],
+  [[101,101],[101,101]], [[100,150],[100,150]], [[300,150],[300,150]]
+ ]) {
+  const r=report([[{}]],'',true,false);r.link('0');
+  r.pointer('pointerdown',...start);r.pointer('click',...end);
+  assert.equal(r.dialog.open,true);
+ }
+ const r=report([[{}]],'',true,false);r.link('0');
+ r.pointer('pointerdown',50,150);r.pointer('click',50,150,{target:r.close});
+ assert.equal(r.dialog.open,true);
+});
+
+test('canceled, secondary, mismatched and keyboard clicks cannot dismiss or leave a stale press',()=>{
+ const cases=[
+  r=>r.pointer('pointerdown',50,150,{button:2}),
+  r=>r.pointer('pointerdown',50,150,{isPrimary:false}),
+  r=>{r.pointer('pointerdown',50,150);r.pointer('pointercancel',50,150);},
+  r=>{r.pointer('pointerdown',50,150);r.pointer('pointerdown',150,150);},
+  r=>{r.pointer('pointerdown',50,150);r.pointer('click',50,150,{pointerId:2});},
+  r=>{r.pointer('pointerdown',50,150);r.pointer('click',50,150,{detail:0});},
+  r=>{r.pointer('pointerdown',50,150);r.pointer('click',50,150,{button:2});},
+  r=>{r.pointer('pointerdown',50,150);r.close.listeners.click();r.link('0');},
+ ];
+ for(const prepare of cases) {
+  const r=report([[{}]],'',true,false);r.link('0');prepare(r);
+  r.pointer('click',50,150);assert.equal(r.dialog.open,true);
+ }
+});
+
+test('footerless individual and all-rule dialogs cycle only Close in either direction',()=>{
+ for(const help of ['0','all']) {
+  const r=report([[{}],[{}]],'',true,false);r.link(help);
+  assert.equal(r.body.querySelectorAll('a[href]').length,0);
+  for(const shiftKey of [false,true]) {
+   assert.equal(r.keydown('Tab',{shiftKey}).defaultPrevented,true);
+   assert.equal(r.document.activeElement,r.close);
+  }
+  assert.equal(r.keydown('Escape').defaultPrevented,false);
+ }
 });
 
 test('a matched-rule hash opens and focuses that individual finding inside a merged occurrence', () => {

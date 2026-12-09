@@ -524,3 +524,303 @@ fn identical_actions_with_different_unresolved_subsets_are_not_shared() {
         assert!(!html.contains("project.runtime.node.declared_version"));
     }
 }
+
+#[test]
+fn structured_condition_details_preserve_ranges_fields_scopes_and_public_sources() {
+    let scratch = Scratch::new();
+    scratch.input("app.py",include_str!("../../../.agents/skills/verify-pqc-scan/fixtures/remediation/positive/python-dotnet/py-exact/app.py"));
+    scratch.input("requirements.txt", "cryptography==48.0.0\n");
+    let original = scratch.document();
+    let (finding, action) = original
+        .legacy()
+        .findings
+        .iter()
+        .find_map(|f| {
+            f.recommended_actions
+                .iter()
+                .find(|a| a.action_id == "reference.pyca-mldsa")
+                .map(|a| (f, a))
+        })
+        .unwrap();
+    let capability = original
+        .remediation_guidance(&finding.finding_id, action)
+        .unwrap()
+        .capability_refs
+        .iter()
+        .next()
+        .unwrap()
+        .clone();
+    let kb = modified_kb(|_, records| {
+        for row in records {
+            if row["id"] == capability {
+                let checks = row["body"]["when"].as_array_mut().unwrap();
+                checks.push(json!({"operator":"equal","field":"custom.a_b","value":"requires authenticated provisioning"}));
+                checks.push(json!({"operator":"equal","field":"custom.a.b","value":"requires hostname validation"}));
+                checks.push(json!({"operator":"version_range","field":"backend.version","min":"3.5.0","max_exclusive":"4.0.0"}));
+                checks.push(json!({"operator":"version_range","field":"backend.version","min":"4.0.0","max_exclusive":"5.0.0"}));
+            }
+        }
+    });
+    let document = scratch.document_with(kb);
+    for (name, lang) in [
+        ("scoped-en", ReportLanguage::En),
+        ("scoped-ja", ReportLanguage::Ja),
+    ] {
+        let (html, _) = scratch.human(&document, name, lang);
+        let active = html
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        assert!(active.contains("custom.a_b"));
+        assert!(active.contains("custom.a.b"));
+        assert!(active.contains("requires authenticated provisioning"));
+        assert!(active.contains("requires hostname validation"));
+        assert!(active.contains("[3.5.0, 4.0.0)"));
+        assert!(active.contains("[4.0.0, 5.0.0)"));
+        assert!(active.contains("condition-citation"));
+        assert!(active.contains("SHA256"));
+        assert!(!active.contains(&capability));
+        assert!(active.contains("data-occ-panel=\"technical\""));
+        assert!(active.contains("data-reference-action=\"reference.pyca-mldsa\""));
+        let evidence = active
+            .split("class=\"action-evidence\"")
+            .skip(1)
+            .map(|s| s.split("</section>").next().unwrap())
+            .find(|s| s.contains("custom.a_b"))
+            .unwrap();
+        let source_items: Vec<_> = evidence
+            .split("<li class=\"condition-citation\">")
+            .skip(1)
+            .map(|s| s.split("</li>").next().unwrap())
+            .collect();
+        assert!(!source_items.is_empty());
+        assert!(!evidence.contains("<dt>Unconfirmed prerequisite</dt>"));
+        assert!(!evidence.contains("<dt>未確認の条件（原文）</dt>"));
+        for row in evidence
+            .split("<tr>")
+            .skip(1)
+            .map(|s| s.split("</tr>").next().unwrap())
+            .filter(|s| s.contains("colspan="))
+        {
+            assert!(row.contains("colspan=\"3\""));
+            assert!(
+                row.ends_with("</td><td>—</td>"),
+                "unknown state must occupy the State column, not Sources"
+            );
+        }
+
+        assert_eq!(
+            source_items
+                .iter()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len(),
+            source_items.len()
+        );
+        assert!(
+            evidence.contains("<td>custom.a_b</td>")
+                || evidence.contains("<code>custom.a_b</code>")
+        );
+        // Every numbered source body is rendered once, while every row retains
+        // the sources for its own exact capability scope.
+        let kb = document.knowledge_presentation().unwrap();
+        let (f, a) = document
+            .legacy()
+            .findings
+            .iter()
+            .find_map(|f| {
+                f.recommended_actions
+                    .iter()
+                    .find(|a| a.action_id == "reference.pyca-mldsa")
+                    .map(|a| (f, a))
+            })
+            .unwrap();
+        let guidance = document.remediation_guidance(&f.finding_id, a).unwrap();
+        for (scope, id) in guidance.capability_refs.iter().enumerate() {
+            let record = kb.record(id).unwrap();
+            let expected: std::collections::BTreeSet<_> = record
+                .evidence
+                .iter()
+                .filter_map(|e| {
+                    kb.record(&e.source_ref)
+                        .and_then(|r| pqc_scan_core::knowledge::public::citation(r, &e.locator))
+                })
+                .map(|c| {
+                    source_items
+                        .iter()
+                        .position(|body| {
+                            body.contains(&c.sha256)
+                                && body.contains(c.locator.as_deref().unwrap_or(""))
+                        })
+                        .unwrap()
+                        + 1
+                })
+                .collect();
+            let scope_label = format!(
+                "{} {}",
+                if lang == ReportLanguage::Ja {
+                    "適用範囲"
+                } else {
+                    "Scope"
+                },
+                scope + 1
+            );
+            for row in evidence
+                .split("<tr>")
+                .skip(1)
+                .filter(|row| row.split("</tr>").next().unwrap().contains(&scope_label))
+            {
+                let row = row.split("</tr>").next().unwrap();
+                let cells: Vec<_> = row
+                    .split("<td>")
+                    .skip(1)
+                    .map(|s| s.split("</td>").next().unwrap())
+                    .collect();
+                assert_eq!(cells.len(), 6);
+                for n in &expected {
+                    assert!(
+                        cells[5].contains(&format!("[{n}]")),
+                        "scope source association lost"
+                    );
+                }
+                let actual = cells[5]
+                    .split('[')
+                    .skip(1)
+                    .map(|s| s.split(']').next().unwrap().parse::<usize>().unwrap())
+                    .collect::<std::collections::BTreeSet<_>>();
+                assert_eq!(
+                    actual, expected,
+                    "sources from different capability scopes must not leak into this row"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn reviewed_compact_copy_never_overrides_custom_or_updated_message_constraints() {
+    let scratch = Scratch::new();
+    scratch.input(
+        "nginx.conf",
+        "http {\n server {\n ssl_protocols TLSv1.1;\n }\n}\n",
+    );
+    let original = scratch.document();
+    let (html, _) = scratch.human(&original, "reviewed-compact", ReportLanguage::En);
+    assert!(html
+        .split("<template")
+        .next()
+        .unwrap()
+        .contains("class=\"material-constraints\""));
+    let kb = modified_kb(|_, rows| {
+        for row in rows {
+            if row["body"]["kind"] == "message"
+                && row["body"]["language"] == "en"
+                && row["body"]["fields"]["output_id"] == "reference.nginx-tls"
+            {
+                let text = row["body"]["fields"]["remediation.prerequisites"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+                row["body"]["fields"]["remediation.prerequisites"] =
+                    json!(format!("{text} CUSTOM103_AUTHENTICATION_CONSTRAINT"));
+            }
+        }
+    });
+    let doc = scratch.document_with(kb);
+    let (html, _) = scratch.human(&doc, "updated-original", ReportLanguage::En);
+    let active = html.split("<template").next().unwrap();
+    assert!(!active.contains("class=\"material-constraints\""));
+    let guide = active
+        .split("data-occ-panel=\"guidance\"")
+        .nth(1)
+        .unwrap()
+        .split("data-occ-panel=\"technical\"")
+        .next()
+        .unwrap();
+    assert!(guide.contains("CUSTOM103_AUTHENTICATION_CONSTRAINT"));
+}
+
+#[test]
+fn hidden_plans_preserve_canonical_localized_payloads() {
+    let scratch = Scratch::new();
+    scratch.input("py/app.py",include_str!("../../../.agents/skills/verify-pqc-scan/fixtures/remediation/positive/python-dotnet/py-exact/app.py"));
+    scratch.input("py/requirements.txt", "cryptography==48.0.0\n");
+    scratch.input("node/app.cjs",include_str!("../../../.agents/skills/verify-pqc-scan/fixtures/remediation/positive/java-node/crypto-js/app.cjs"));
+    scratch.input("dotnet/app.cs",include_str!("../../../.agents/skills/verify-pqc-scan/fixtures/remediation/positive/python-dotnet/cs-exact/app.cs"));
+    let kb = modified_kb(|_, records| {
+        for r in records {
+            if matches!(
+                r["id"].as_str(),
+                Some("action:legacy-advice-31-en" | "action:legacy-advice-35-en")
+            ) {
+                r["body"]["fields"] = json!({"output_id":"runtime.verify-pqc-capabilities","title":"Same English runtime plan","priority":"planned","rationale":"Same English reason"});
+                r["body"]["steps"] = json!(["Same English check"]);
+                r["body"]["references"] = json!([]);
+            }
+        }
+    });
+    let doc = scratch.document_with(kb);
+    let runtime = |prefix: &str| {
+        doc.legacy()
+            .findings
+            .iter()
+            .filter(|f| f.location.file.starts_with(prefix))
+            .find_map(|f| {
+                f.recommended_actions
+                    .iter()
+                    .find(|a| a.title == "Same English runtime plan")
+                    .map(|a| (f, a))
+            })
+            .unwrap()
+    };
+    let (py, pa) = runtime("py/");
+    let (node, na) = runtime("node/");
+    assert_eq!(
+        serde_json::to_value(pa).unwrap(),
+        serde_json::to_value(na).unwrap(),
+        "the entire canonical English payload must match"
+    );
+    assert_eq!(pa.priority, na.priority);
+    let localized = |(f, a): (&pqc_scan_core::Finding, &pqc_scan_core::RecommendedAction)| {
+        doc.remediation_message(&f.finding_id, a, "ja")
+            .or_else(|| {
+                doc.knowledge_presentation()
+                    .unwrap()
+                    .action_message(a, "ja")
+            })
+            .unwrap()
+    };
+    let pyja = localized((py, pa));
+    let nodeja = localized((node, na));
+    match (&pyja.body, &nodeja.body) {
+        (
+            pqc_scan_knowledge::Body::Message { steps: ps, .. },
+            pqc_scan_knowledge::Body::Message { steps: ns, .. },
+        ) => assert_ne!(ps, ns, "Japanese steps differ"),
+        _ => panic!("expected actual localized messages"),
+    }
+    for (name, lang) in [
+        ("hidden-plan-en", ReportLanguage::En),
+        ("hidden-plan-ja", ReportLanguage::Ja),
+    ] {
+        let (html, markdown) = scratch.human(&doc, name, lang);
+        let active = html
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        assert!(!active.contains("<h3>Same English runtime plan</h3>"));
+        assert!(!active.contains("class=\"migration-plan\""));
+        assert!(!active.contains("class=\"plan-navigation\""));
+        if lang == ReportLanguage::En {
+            assert!(markdown.matches("Same English runtime plan").count() >= 2);
+            assert!(markdown.contains("Same English check"));
+        } else {
+            for message in [&pyja, &nodeja] {
+                if let pqc_scan_knowledge::Body::Message { steps, .. } = &message.body {
+                    for step in steps {
+                        assert!(markdown.contains(step), "Japanese plan step was lost");
+                    }
+                }
+            }
+        }
+    }
+}

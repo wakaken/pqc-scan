@@ -6,6 +6,9 @@ use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::OnceLock,
 };
+#[path = "privacy/source_containers.rs"]
+mod source_containers;
+
 const PRIVATE: &str = "[masked-private-key-material]";
 const SENSITIVE: &str = "[masked-sensitive-content]";
 const VALUE: &str = "[masked-sensitive-value]";
@@ -972,7 +975,23 @@ fn sanitize_finding(finding: &mut Finding, sensitive: bool) {
     field(&mut finding.description);
     field(&mut finding.migration_hint);
     if let Some(snippet) = &mut finding.source_snippet {
+        // Caller-provided snapshots need the same multiline privacy envelope.
+        // Display order/coordinates stay intact; joining does not assert that
+        // omitted source lines were inspected or reconstruct missing content.
+        let joined = snippet
+            .lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let protected = redact_source_text(&joined);
+        let mut parts = protected.split('\n');
         for line in &mut snippet.lines {
+            let count = line.text.matches('\n').count() + 1;
+            line.text = (0..count)
+                .map(|_| parts.next().unwrap_or(SENSITIVE))
+                .collect::<Vec<_>>()
+                .join("\n");
             evidence_field(&mut line.text);
         }
     }
@@ -1185,6 +1204,7 @@ impl SourcePrivacy {
         out.add_sensitive_ranges(text, &multiline);
         let mut presentation = Self::default();
         presentation.add_sensitive_ranges(text, &structured_private_ranges(text));
+        presentation.add_sensitive_ranges(text, &source_containers::sensitive_ranges(text));
         out.export_credentials = presentation.credentials;
         out
     }

@@ -41,6 +41,9 @@ pub use migration_report::{
     write_migration_assessment_reports_with_progress, MigrationReportProgress,
     MAX_MIGRATION_REPORT_BYTES, MIGRATION_JSON,
 };
+mod guidance_compact;
+mod guidance_html;
+mod reference_diff;
 mod remediation;
 mod sarif_report;
 

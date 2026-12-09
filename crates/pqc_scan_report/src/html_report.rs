@@ -420,9 +420,11 @@ mod tests {
         assert!(rendered.contains("TLS &lt;RSA&gt; &amp; fallback"));
         assert!(rendered.contains("service&lt;prod&gt;.yaml"));
         assert!(rendered.contains("gateway&amp;edge.yaml"));
-        assert!(rendered.contains("[masked-private-key-material] &lt;sensitive&gt;"));
-        assert!(rendered.contains("[masked-sensitive-content] &amp; sample"));
-        assert!(rendered.contains("Recommended Actions"));
+        // Evidence digests are omitted from occurrence summaries and Overview;
+        // the separately protected source below still exercises HTML escaping.
+        assert!(!rendered.contains("[masked-private-key-material] &lt;sensitive&gt;"));
+        assert!(!rendered.contains("[masked-sensitive-content] &amp; sample"));
+        assert!(rendered.contains("data-occ-panel=\"guidance\""));
         assert!(rendered.contains("Adopt &lt;ML-KEM&gt; &amp; rotate"));
         assert!(rendered.contains("Replace &quot;RSA&quot; &lt;soon&gt; &amp; avoid fallback"));
         assert!(rendered.contains("https://example.com/guide?mode=html&amp;v=1"));

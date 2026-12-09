@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from verify import ROOT, doctor, sha, source
+from verify_occurrence_html import verify_html
 
 FIXTURES = Path(__file__).resolve().parents[1] / 'fixtures/remediation'
 EXPECTED = {
@@ -158,6 +159,8 @@ def run(binary=None):
                     '--repository-scope', 'verification/remediation', '--lang', lang, '--out-dir', dest])
             require(sha(binary) == binary_hash, label + ': binary unchanged')
             report = read(dest, 'report.json')
+            html_checks = verify_html((dest / 'report.html').read_text(), report)
+            require(html_checks['reference_pairs'] > 0 if label != 'comments' else html_checks['reference_pairs'] == 0, label + ': HTML tabs and complete reference hunk reconstruction')
             reports[label] = report
             actions = [a for f in report['findings'] for a in f.get('recommended_actions', [])]
             concrete = [a for a in actions if a.get('code_examples')]

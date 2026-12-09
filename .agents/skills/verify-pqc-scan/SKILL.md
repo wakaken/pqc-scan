@@ -78,6 +78,8 @@ its original toolchain/profile/flags. On this checkout the known compatible
 settings are `CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
 CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=2`.
 
+The internal executable helper is `scripts/verify_remediation.py`; its HTML contract helper `scripts/verify_occurrence_html.py` checks occurrence tabs, exact full reference pairs and rendered diff reconstruction. These checks do not replace real-browser observations.
+
 The internal executable helper is `scripts/verify_remediation.py`; the public
 entry point is `scripts/verify.py remediation`. `--binary /absolute/pqc-scan`
 can reuse an identified normal build. In that mode the receipt's source identity

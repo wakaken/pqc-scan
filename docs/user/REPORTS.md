@@ -22,9 +22,10 @@ Reports show findings, locations and suggested next steps. The inspection overvi
 
 ## Review findings
 
-Open `report.html` in a browser and follow these four steps. The screenshots use
-v0.6.0 in light mode with the public `examples/python` sample. Counts, paths and code belong to
-this example; they do not establish deployed use.
+Open `report.html` in a browser and follow these four steps. The overview and
+filter screenshots use v0.6.0 with the public `examples/python` sample. The source and rule-dialog
+screenshots show the updated dependency presentation with a Maven example.
+Counts, paths and code belong to these examples; they do not establish deployed use.
 
 ### 1. Check what was inspected
 
@@ -54,17 +55,17 @@ in the project. Filters change visible results and tree badges, while saved data
 
 ### 3. Open a location and read the evidence and actions
 
-Expand the finding heading, then its filename and position. Read the **Evidence**,
-surrounding source and **Check** guidance. Establish whether the reference belongs
+Expand the finding heading, then its filename and position. Read the
+source context and **Check** guidance. Establish whether the reference belongs
 to application code, configuration, dependencies, an example or a test.
 **Matched rules** retains the rules that matched this location.
 
-![Read the location, matched text, source context and actions](../images/v0.6/report-03-evidence-en.jpg)
+![Read the location, source context and checks](../images/v0.6/report-header-en.jpg)
 
-`ALGORITHM = "RS256"` in this example establishes a name reference, not execution
-of a signing operation or the effective configuration. Read **Recommended Actions** and **Shared checks and planning** and verify the runtime, library and
-peer conditions before considering a change. Shared guidance is separate from
-facts confirmed at an individual location.
+A dependency declaration identifies a library and version, not the cryptographic
+operations actually used or enabled. Read the location’s **Guidance** and
+**Technical details**, then verify the runtime, library and peer conditions
+before considering a change.
 
 Recognized nginx, OpenSSH client/server, Apache TLS virtual-host, HAProxy
 frontend/backend and Envoy downstream/upstream settings can include reference
@@ -81,36 +82,48 @@ YAML and other unsupported contexts can still produce findings, but do not selec
 a concrete example. The displayed JSON reference configurations themselves were
 executed in the dedicated environment.
 
-The **Detected source (redacted)** block contains the captured source context;
-**Reference before** and **Reference after** are separate illustrations. Follow the
-location's action or shared-guidance link, then read **Applicability**,
-**Prerequisites**, **Cautions** and **Validation**. Unconfirmed conditions remain
-visible. Primary migration paths and alternatives are labeled separately; an
-example for a future environment does not confirm that an upgrade is complete.
+Each location has **Overview**, **Guidance** and **Technical details** tabs.
+Overview opens first, showing severity, protected source and the next useful
+check. It uses the detected line and up to two captured context lines on each
+side. Missing positions and unavailable context remain explicit; the report does
+not reopen files. Technical details retains all captured context, each matched rule’s risk and rule evidence. Dependency names, versions and ordinary settings remain readable in source excerpts. Recognized credentials and private values are masked. Encoded or malformed regions that cannot be separated safely remain protected.
 
-Open **References and reference examples** to compare the examples. They appear
-side by side on wide screens and vertically on narrow screens. **Copy after
-example only** copies the complete after text, excluding the source, before
-example, labels and line numbers. The result is announced next to the button.
-If browser copying is unavailable or denied, a read-only manual-copy field containing the complete after text receives focus and
-is selected for manual copying with Ctrl+C or Command+C. With JavaScript disabled,
-select and copy that text manually. Long examples scroll within their own blocks.
+Guidance compares the selected **Reference before** and **Reference after** with
+a unified diff. Old/new line numbers and −/+ signs distinguish removed and added
+lines. Every changed block is included with two context lines; omitted unchanged
+lines are labeled. Applicability, primary/alternative paths and material cautions
+remain above the comparison. Reviewed bundled guidance uses a short **Key constraints** paragraph; follow **Full original constraints, sources and environment** for the complete premises and tested environment. Changed or custom guidance keeps its supplied wording. Unconfirmed conditions are grouped by their exact
+operation and scope, retaining distinct predicates and version ranges. Open
+Technical details for original conditions, steps, sources and validation context. Labeled fields separate the reason, prerequisites, cautions and validation. The applicability table keeps each scope, typed condition, confirmation state and numbered source association; each source is listed once per action. Original step order and repeated operations are retained.
+An example for a future environment does not confirm that an upgrade is complete.
 
-Use Tab to reach links, disclosures, code blocks and copy buttons; Enter or Space
-activates native disclosures and buttons. Language and theme controls work locally.
-Source and example code remain unchanged when switching languages. Custom text or
-missing translations retain their original wording with a fallback notice.
-Markdown preserves the same guidance and links from each occurrence to its action
-details; copying controls are specific to HTML. Reference examples are advisory,
-not automatic patches or evidence of a verified deployment.
+Open **Full reference before and after / Copy** to read complete code. **Copy after
+example only** copies the complete after text, including its final newline and
+excluding source, before code, labels and line numbers. A separate before-only
+button copies the complete before reference. The result is announced next to the
+button. If copying is unavailable or denied, a read-only field receives focus
+with the full selected reference ready for Ctrl+C or Command+C. Long code scrolls
+inside its block. Full references retain their original line endings. The browser may normalize line endings to LF in the manual-copy field; check the full reference when exact CRLF text matters. Identical/partial pairs and unavailable examples are explained;
+when comparison limits are exceeded, use the full references instead.
+
+Use Tab to reach the tabs, links, disclosures, code blocks and copy buttons.
+Within a tab list, Left/Right switches sections; Home/End selects the first/last
+section. Each location keeps its own selection. Deep links reveal the containing
+section even when filters or pagination hid it. Enter or Space activates native
+buttons and disclosures. Without JavaScript all three sections remain readable.
+Language and theme controls work locally; source and reference code are never
+translated. Custom text or missing translations retain their original wording.
+Markdown retains the same guidance content and occurrence links, with its existing
+text layout. Reference comparisons are advisory and are not source patches or
+proof of deployment support. No code is applied automatically.
 
 ### 4. Check the meaning of a rule
 
-**About this rule** opens its meaning, category, severity/risk for this scan and
-example checks. The sidebar's **Rule explanations** link also opens explanations. The rule selector includes short explanations.
-Escape or **Close** returns to the original link while retaining your filters.
+**About this rule**, to the left of severity in the finding header, opens its meaning, category, severity/risk for this scan and
+occurrence count. The sidebar's **Rule explanations** link also opens explanations. The rule selector includes short explanations.
+In the dialog, click outside, press Escape or choose **Close** to return to the original link while retaining your filters. Without JavaScript, the link opens a separate explanation page; use **Back to report**.
 
-![Open the RS256 rule explanation and review its checks](../images/v0.6/report-04-rules-en.jpg)
+![Open the rule explanation and review its classification and counts](../images/v0.6/report-rule-dialog-en.jpg)
 
 <a id="pqc-findings"></a>
 

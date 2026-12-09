@@ -1,5 +1,21 @@
 # pqc-scan v0.6.1 remediation guidance roadmap
 
+## 2026-12-09 selective source and report presentation follow-up
+
+The requested follow-up shows dependency names, versions and ordinary settings from the inspected source while protecting recognized credentials and private values. It removes occurrence evidence digests and the Overview evidence row, and hides project-wide migration planning. Per-location checks and reference examples remain. Final-source default/all-feature artifact coverage, actual bilingual browser checks and compatibility verification passed; independent implementation-correctness and test-adequacy assessment accepted this final follow-up. See [results](../../../../tasks/103/SELECTIVE-SOURCE.md) and [independent assessment](../../../../tasks/103/SELECTIVE-SOURCE-REVIEW.md). Earlier 103/101/102 records below remain historical; v0.6.1 release remains **HOLD**.
+
+## 2026-12-08 task103 common planning and technical-detail follow-up
+
+The authorized follow-up lists common migration planning once report-wide, retains location-specific checks/reference examples, and presents technical conditions, states and source associations in tables and labeled fields. Final-source default/all-feature tests, actual EN/JA browser observations and non-HTML compatibility pass; independent implementation-correctness and test-adequacy assessment accepted the final follow-up. See [follow-up results](../../../../tasks/103/FOLLOWUP.md) and [independent assessment](../../../../tasks/103/FOLLOWUP-REVIEW.md). Original103/101/102acceptance records below remain historical; v0.6.1release remains **HOLD**.
+
+## 2026-12-08 task103 technical acceptance
+
+[Task103](../../../../tasks/103/task.yaml) is complete: each detection location has Overview, Guidance and Technical details, bounded diffs between reference examples, scoped condition summaries, and explicit full-reference expansion/copy. Final-source automated tests, real EN/JA browser observations and non-HTML compatibility passed independent correctness/test-adequacy assessment. [Results](../../../../tasks/103/RESULTS.md) and [independent assessment](../../../../tasks/103/REVIEW.md) retain all17acceptance dispositions and source/artifact evidence. This is technical task acceptance; v0.6.1release remains **HOLD**, with no publication approval. Task101/102 history and the original registration below are preserved.
+
+## 2026-12-08 task103 presentation follow-up
+
+[Task103](../../../../tasks/103/task.yaml) is planned from the supplied prompt and mock: occurrence overview/guidance/technical-detail tabs, reference diffs, condition summaries and explicit full-code disclosure. Preserve completed101/102 history and original acceptance; detection, assessment and machine output remain unchanged. Implementation/verification starts in a separate chat; definition alone establishes no completion. Release preparation/publication remains separate.
+
 ## 2026-12-08 task102 integrated acceptance
 
 Task102 completes technical verification of all RG01-RG30 and fifteen families/twenty-one language-role subcases on the unchanged final101product source. Actual same-binary KB-only updates, integrated safety/compatibility and the frozen091resource comparisons passed independent correctness/test-adequacy assessment. Earlier final-source workspace/optional-feature and real EN/JA browser evidence remains applicable only within the verified source/input/binary boundaries; new hostile-display browser observations supplement it. [Results](../../../../tasks/102/RESULTS.md) and [independent assessment](../../../../tasks/102/REVIEW.md) retain measurements, individually explained differences and final correspondence. [Task102](../../../../tasks/102/task.yaml) owns completion status. Earlier dated registration/status notes below remain historical. These results neither publish a release nor establish user-environment support, production deployment or unmeasured general OSS quality; held work remains held.

@@ -119,8 +119,6 @@ fn strategy_and_caller_reference_copy_reach_both_languages_without_changing_mach
         for text in [
             "no concrete recipe is justified by this reference alone",
             "new ML-DSA key pair",
-            "construction",
-            "encoding",
             "ECDHE_RSA",
             "not TLS 1.3",
         ] {
@@ -133,7 +131,6 @@ fn strategy_and_caller_reference_copy_reach_both_languages_without_changing_mach
             "この参照だけでは具体的な置換例は選べません",
             "新しいML-DSA鍵ペア",
             "BC",
-            "構成と符号化形式",
             "ECDHE_RSA",
             "TLS 1.3には適用",
         ] {
@@ -141,6 +138,15 @@ fn strategy_and_caller_reference_copy_reach_both_languages_without_changing_mach
                 ja.contains(text),
                 "missing Japanese prerequisite {text} in {file}"
             );
+        }
+        // Project-wide PKI planning remains in Markdown/data; its HTML section
+        // was removed by the user. Location-specific advice above stays.
+        if file == "report.md" {
+            assert!(en.contains("construction") && en.contains("encoding"));
+            assert!(ja.contains("構成と符号化形式"));
+        } else {
+            assert!(!en.contains("Identify the exact certificate construction and encoding"));
+            assert!(!ja.contains("具体的な構成と符号化形式を選び"));
         }
         assert!(!en.contains("signWithPqc"));
         assert!(!ja.contains("signWithPqc"));

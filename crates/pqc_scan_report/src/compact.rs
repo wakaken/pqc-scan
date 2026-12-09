@@ -148,6 +148,15 @@ fn short(value: &str, max: usize) -> String {
     }
     s.replace(['\n', '\r'], " ")
 }
+fn concise_title(description: &str) -> String {
+    let first = description.split("。").next().unwrap_or(description);
+    let first = first
+        .strip_suffix("への参照が見つかりました")
+        .or_else(|| first.strip_suffix("が見つかりました"))
+        .unwrap_or(first);
+    short(first, 80)
+}
+
 fn h(s: &str) -> String {
     japanese::html(s)
 }
@@ -261,6 +270,7 @@ pub(crate) fn html_report_with_context(
             &report_url,
             knowledge,
             context.map(|c| c.document),
+            RuleGuideMode::Standalone,
         )?,
         &rule_guide(
             result,
@@ -268,6 +278,7 @@ pub(crate) fn html_report_with_context(
             &report_url,
             knowledge,
             context.map(|c| c.document),
+            RuleGuideMode::Standalone,
         )?,
         lang,
     );
@@ -276,6 +287,86 @@ pub(crate) fn html_report_with_context(
 }
 
 const FILTER_ICON: &str = r#"<svg class="panel-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18M6 12h12M9 19h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"#;
+
+struct ReportPlan<'a> {
+    finding: &'a Finding,
+    action: &'a RecommendedAction,
+    locations: BTreeMap<usize, String>,
+    aliases: BTreeSet<String>,
+}
+
+fn plan_copy_key(
+    plan: &ReportPlan<'_>,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
+) -> Option<String> {
+    let f = plan.finding;
+    let a = plan.action;
+    let mut copies = Vec::new();
+    for lang in [ReportLanguage::En, ReportLanguage::Ja] {
+        if !crate::guidance_html::conditions(document, f, a, lang)
+            .details
+            .is_empty()
+        {
+            return None;
+        }
+        copies.push((
+            action(
+                a,
+                &f.location.file,
+                lang,
+                knowledge,
+                document,
+                &f.finding_id,
+            ),
+            guidance_view::paragraphs(document, &f.finding_id, a, knowledge, lang),
+        ));
+    }
+    // Share literal copy only. Every private identity remains a separate binding.
+    Some(format!(
+        "{}|{:?}|{:?}|{:?}|{}",
+        a.priority,
+        document
+            .and_then(|d| d.remediation_guidance(&f.finding_id, a))
+            .map(|g| g.applicability),
+        document.and_then(|d| d.migration_role(&f.finding_id, a)),
+        document.and_then(|d| d.migration_guidance(&f.finding_id, a)),
+        serde_json::to_string(&copies).expect("serializable localized advice")
+    ))
+}
+
+type PlanBindings<'a, 'data> = Vec<(usize, &'a ReportPlan<'data>)>;
+
+fn plan_copy_groups<'a, 'data>(
+    catalog: &'a BTreeMap<String, ReportPlan<'data>>,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
+) -> Vec<PlanBindings<'a, 'data>> {
+    let mut groups = Vec::new();
+    let mut indices = BTreeMap::new();
+    for (binding, plan) in catalog.values().enumerate() {
+        let key = plan_copy_key(plan, knowledge, document)
+            .unwrap_or_else(|| format!("private-binding:{binding}"));
+        let group = *indices.entry(key).or_insert_with(|| {
+            groups.push(Vec::new());
+            groups.len() - 1
+        });
+        groups[group].push((binding, plan));
+    }
+    groups
+}
+
+fn report_plan(action: &RecommendedAction) -> bool {
+    action.code_examples.is_empty()
+        && matches!(
+            action.action_id.as_str(),
+            "plan.hybrid-migration"
+                | "dependency.track-pqc-readiness"
+                | "runtime.verify-pqc-capabilities"
+                | "pki.hybrid-certificate-roadmap"
+                | "cryptoapi.abstraction-layer"
+        )
+}
 
 fn html_view(
     result: &ScanResult,
@@ -409,6 +500,7 @@ fn html_view(
     }
     writeln!(out, "</select></label><label class=\"test-results-option\"><input type=\"checkbox\" data-show-tests checked>{}</label><button type=\"button\" data-reset>{}</button></div></details>{}</aside><section class=\"results\" id=\"findings\" tabindex=\"-1\" aria-label=\"{}\"><div class=\"results-heading\"><h2>{}</h2><p data-report-status role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p></div>", label(lang,"Show test code results","テストコードの結果を表示"),label(lang,"Clear all filters","条件をすべて解除"), crate::file_tree::render(result, lang), label(lang,"Findings","検出結果"), label(lang,"Findings","検出結果"))?;
     writeln!(out,"<noscript><p>{}</p></noscript><p class=\"empty-state\" data-empty hidden>{}</p><p class=\"print-note\">{}</p><nav data-group-pager hidden aria-label=\"{}\"><button type=\"button\" data-prev>{}</button><span data-page></span><button type=\"button\" data-next>{}</button></nav>",label(lang,"JavaScript is unavailable. All findings are shown below; native details still work. Interactive filters and pagination are unavailable.","JavaScriptを使わない場合は、全件を表示します。折りたたみは開けますが、検索・絞り込み・ページ切替は使えません。"),label(lang,"No findings match these filters. Clear the filters to see the full report.","条件に一致する検出はありません。条件を解除すると全体の結果を確認できます。"),label(lang,"Print view includes all findings, regardless of screen filters or pagination.","印刷には、画面の絞り込みやページに関係なく、すべての検出結果を含みます。"),label(lang,"Rule pages","ルール一覧のページ"),label(lang,"Previous","前へ"),label(lang,"Next","次へ"))?;
+    let mut plan_catalog: BTreeMap<String, ReportPlan<'_>> = BTreeMap::new();
     let mut finding_index = 0;
     let mut related: BTreeMap<(&str, usize, usize), BTreeSet<usize>> = BTreeMap::new();
     for (g, group) in groups.iter().enumerate() {
@@ -430,13 +522,12 @@ fn html_view(
             .as_str();
         let guide_index = guide_groups.iter().position(|r| r.id == group.id).unwrap();
         let total = group.occurrences.len();
-        writeln!(out,"<details class=\"rule-card\" id=\"rule-{g}\" data-rule data-rule-id=\"{}\" data-page-size=\"20\"><summary><span class=\"rule-title\"><strong>{}</strong></span><span class=\"sev {max_s}\">{}</span><span class=\"count\">{} {}</span><span class=\"rule-meta\">{} {} · {} <span data-match-count>{total} / {total}</span></span></summary><div class=\"rule-body\"><p>{}</p>",h(group.id),h(&short(&representative.description,110)),severity(lang,max_s),group.occurrences.len(),label(lang,"hits","件"),label(lang,"Files","ファイル"),group.occurrences.iter().map(|f|&f.location.file).collect::<BTreeSet<_>>().len(),label(lang,"matches","表示対象"),h(&representative.migration_hint))?;
-        writeln!(
-            out,
-            "<p><a class=\"rule-guide-link\" data-rule-help=\"{guide_index}\" href=\"{guide_url}?lang={}#rule-{guide_index}\">{}</a></p>",
+        let help_link = format!(
+            "<a class=\"rule-guide-link rule-header-link\" data-rule-help=\"{guide_index}\" href=\"{guide_url}?lang={}#rule-{guide_index}\">{}</a>",
             label(lang, "en", "ja"),
             label(lang, "About this rule", "このルールの説明")
-        )?;
+        );
+        writeln!(out,"<details class=\"rule-card\" id=\"rule-{g}\" data-rule data-rule-id=\"{}\" data-page-size=\"20\"><summary><span class=\"rule-title\"><strong>{}</strong></span>{help_link}<span class=\"sev {max_s}\">{}</span><span class=\"count\">{} {}</span><span class=\"rule-meta\">{} {} <span data-match-count hidden title=\"{}\">{total} / {total}</span></span></summary><div class=\"rule-body\">",h(group.id),h(&concise_title(&representative.description)),severity(lang,max_s),group.occurrences.len(),label(lang,if total==1 {"hit"} else {"hits"},"件"),label(lang,"Files","ファイル"),group.occurrences.iter().map(|f|&f.location.file).collect::<BTreeSet<_>>().len(),label(lang,"matches","表示対象"))?;
         writeln!(out,"<h4>{}</h4><nav data-occ-pager hidden><button type=\"button\" data-occ-prev>{}</button><span data-occ-status aria-live=\"polite\"></span><button type=\"button\" data-occ-next>{}</button></nav><div data-occurrence-list>",label(lang,"Locations and next steps","検出箇所と対応"),label(lang,"Previous locations","前の箇所"),label(lang,"Next locations","次の箇所"))?;
         for f in &group.occurrences {
             let index = finding_index;
@@ -454,31 +545,54 @@ fn html_view(
                     .join(" "),
                 f.location.file
             );
-            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"occ-match\">{}</span><span class=\"next-step\">{}: {}</span></summary><p class=\"finding-description\">{}</p><p>{}: {}</p><p>{}: {}</p><p>{}: <code>{}</code></p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),h(&short(&f.evidence.r#match,90)),label(lang,"Next","対応"),h(&short(&next(f,group,lang,knowledge,document),150)),h(&display.description),label(lang,"Risk","判断の目安"),risk(lang,f.risk.as_str()),label(lang,"Check","確認すること"),h(&display.migration_hint),label(lang,"Evidence","検出した記述"),h(&f.evidence.r#match))?;
+            writeln!(out,"<details class=\"occurrence\" id=\"finding-{index}\" data-finding-id=\"{}\" data-rules=\"{}\" data-inventory=\"{}\" data-severity=\"{}\" data-risk=\"{}\" data-search=\"{}\" data-file=\"{}\" data-test=\"{}\"><summary><code>{}</code><span class=\"next-step\">{}: {}</span></summary>{}<section id=\"finding-{index}-overview\" data-occ-panel=\"overview\" tabindex=\"0\"><h4>{}</h4><p class=\"finding-description\">{}</p>",h(&f.finding_id),h(&serde_json::to_string(&rule_ids)?),inventory(f),f.severity.as_str(),f.risk.as_str(),h(&search),h(&f.location.file),pqc_scan_core::file_selection::is_test_path(Path::new(&f.location.file)),h(&location(f,lang)),label(lang,"Next","対応"),h(&short(&next(f,group,lang,knowledge,document),150)),occurrence_tabs(index,lang),label(lang,"Overview","概要"),h(&display.description))?;
+            let mut technical = String::new();
             writeln!(
                 out,
-                "<details class=\"matched-rules\" id=\"matched-rules-{index}\"><summary>{} ({})</summary>",
+                "<p><strong>{}</strong>: {}</p>",
+                label(lang, "Severity", "重大度"),
+                severity(lang, f.severity.as_str())
+            )?;
+            writeln!(
+                technical,
+                "<section class=\"matched-rules\" id=\"matched-rules-{index}\"><h5>{} ({})</h5>",
                 label(lang, "Matched rules", "一致したルール"),
                 originals.len()
             )?;
             for original in originals {
                 let copy = text(original, lang, knowledge);
                 writeln!(
-                    out,
-                    "<section id=\"scan-match-{}\" tabindex=\"-1\"><h4>{}</h4><p><code>{}</code> · {}</p><p>{}</p></section>",
+                    technical,
+                    "<section id=\"scan-match-{}\" tabindex=\"-1\"><h4>{}</h4><p><code>{}</code> · {}</p><p>{}: {}</p><p>{}</p></section>",
                     h(&original.finding_id),
                     h(&copy.description),
                     h(&original.rule_id),
                     severity(lang, original.severity.as_str()),
+                    label(lang, "Risk", "判断の目安"),
+                    risk(lang, original.risk.as_str()),
                     h(&copy.migration_hint)
                 )?;
             }
-            writeln!(out, "</details>")?;
+            writeln!(technical, "</section>")?;
             let overlaps = view.coincident_records(f);
             if overlaps > 1 {
-                writeln!(out,"<p class=\"coincident-records\">{}: {overlaps} · {}</p>",label(lang,"Detection records at this location","この位置の検出記録"),label(lang,"Review the distinct rules and evidence. These records are not necessarily independent cryptographic uses.","異なるルールと根拠を確認してください。記録の件数は、独立した暗号利用の数とは限りません。"))?;
+                writeln!(technical,"<p class=\"coincident-records\">{}: {overlaps} · {}</p>",label(lang,"Detection records at this location","この位置の検出記録"),label(lang,"Review the distinct rules and evidence. These records are not necessarily independent cryptographic uses.","異なるルールと根拠を確認してください。記録の件数は、独立した暗号利用の数とは限りません。"))?;
             }
             if let Some(snippet) = &f.source_snippet {
+                writeln!(technical,"<details id=\"finding-{index}-source\"><summary>{}</summary><pre tabindex=\"0\"><code>",label(lang,"Full captured source context (redacted)","取得済みの実ソース全文（保護処理済み）"))?;
+                for line in &snippet.lines {
+                    writeln!(
+                        technical,
+                        "{}: {}",
+                        if line.line == 0 {
+                            "?".into()
+                        } else {
+                            line.line.to_string()
+                        },
+                        h(&line.text)
+                    )?;
+                }
+                writeln!(technical, "</code></pre></details>")?;
                 writeln!(
                     out,
                     "<h4>{}</h4><div class=\"snippet-wrap\"><div class=\"code-lines\">",
@@ -488,10 +602,30 @@ fn html_view(
                         "検出した実ソース（保護処理済み）"
                     )
                 )?;
-                for line in &snippet.lines {
-                    writeln!(out,"<span class=\"{}\"><span class=\"ln\">{}</span><span class=\"tx\">{}</span></span>",if line.highlighted{"line hl"}else{"line"},line.line,h(&line.text))?;
+                let known = f.location.line > 0
+                    && snippet
+                        .lines
+                        .iter()
+                        .any(|line| line.line == f.location.line);
+                if !known {
+                    writeln!(
+                        out,
+                        "<p>{}</p>",
+                        label(
+                            lang,
+                            "Source position is unknown; showing the captured protected context.",
+                            "ソース位置は不明です。取得済みの保護された範囲を表示します。"
+                        )
+                    )?;
                 }
-                writeln!(out, "</div></div>")?;
+                for line in snippet.lines.iter().filter(|line| {
+                    !known
+                        || (line.line >= f.location.line.saturating_sub(2)
+                            && line.line <= f.location.line.saturating_add(2))
+                }) {
+                    writeln!(out,"<span class=\"{}\"><span class=\"ln\">{}</span><span class=\"tx\">{}</span></span>",if line.highlighted{"line hl"}else{"line"},if line.line == 0 { "?".into() } else {line.line.to_string()},crate::reference_diff::highlight(&line.text))?;
+                }
+                writeln!(out, "</div></div><p class=\"source-limit\">{} <a href=\"#finding-{index}-source\">{}</a></p>",label(lang,"Captured context only; longer or unavailable content is not reconstructed.","取得済みの範囲を表示します。省略・未取得の内容は復元しません。"),label(lang,"Full captured context","取得済みの範囲をすべて見る"))?;
             } else {
                 writeln!(
                     out,
@@ -503,16 +637,51 @@ fn html_view(
                     )
                 )?;
             }
-            writeln!(
-                out,
-                "<h4>{}</h4>",
-                label(lang, "Recommended Actions", "この箇所の対応")
-            )?;
+            writeln!(out, "<p><strong>{}</strong>: {}</p><a href=\"#finding-{index}-guidance\">{}</a></section><section id=\"finding-{index}-guidance\" data-occ-panel=\"guidance\" tabindex=\"0\"><h4>{}</h4>",label(lang,"Check","確認すること"),h(&next(f,group,lang,knowledge,document)),label(lang,"Open guidance","対応ガイドを見る"),label(lang,"Guidance","対応ガイド"))?;
             let mut seen = BTreeSet::new();
             for (action_index, a) in f.recommended_actions.iter().enumerate() {
                 let k = guidance_view::identity(document, f, a, knowledge);
-                if group.shared_keys.contains(&k) || !seen.insert(k) {
+                if report_plan(a) {
+                    let entry = plan_catalog.entry(k).or_insert_with(|| ReportPlan {
+                        finding: f,
+                        action: a,
+                        locations: BTreeMap::new(),
+                        aliases: BTreeSet::new(),
+                    });
+                    entry.locations.insert(index, location(f, lang));
+                    entry
+                        .aliases
+                        .insert(format!("finding-{index}-action-{action_index}"));
+                    entry
+                        .aliases
+                        .insert(format!("finding-{index}-action-{action_index}-technical"));
                     continue;
+                }
+                if !seen.insert(k) {
+                    continue;
+                }
+                if std::ptr::eq(*f, group.occurrences[0]) {
+                    for (shared_index, shared) in group.shared.iter().enumerate() {
+                        if guidance_view::identity(document, f, shared, knowledge)
+                            == guidance_view::identity(document, f, a, knowledge)
+                        {
+                            if shared_index == 0 {
+                                writeln!(out,"<span id=\"shared-group-{g}\" data-anchor-alias=\"finding-{index}-action-{action_index}\"></span>")?;
+                            }
+                            for (old_suffix, new_suffix) in [
+                                ("", ""),
+                                ("-references", ""),
+                                ("-references-technical", "-technical"),
+                            ] {
+                                writeln!(out,"<span id=\"shared-{g}-{shared_index}{old_suffix}\" data-anchor-alias=\"finding-{index}-action-{action_index}{new_suffix}\"></span>")?;
+                            }
+                            for example_index in 0..a.code_examples.len() {
+                                for side in ["before", "after"] {
+                                    writeln!(out,"<span id=\"shared-{g}-{shared_index}-references-{side}-{example_index}\" data-anchor-alias=\"finding-{index}-action-{action_index}-{side}-{example_index}\"></span>")?;
+                                }
+                            }
+                        }
+                    }
                 }
                 render_html_action(
                     &mut out,
@@ -527,40 +696,27 @@ fn html_view(
                     lang,
                     &format!("finding-{index}-action-{action_index}"),
                     &guidance_view::paragraphs(document, &f.finding_id, a, knowledge, lang),
+                    &crate::guidance_html::conditions(document, f, a, lang),
+                    &mut technical,
                 )?;
             }
             if f.recommended_actions.is_empty() {
                 writeln!(out, "<p>{}</p>", h(&display.migration_hint))?;
             }
-            if !group.shared.is_empty() {
+            // A location with strategy-only advice still gets its own concrete rule hint.
+            if f.recommended_actions.iter().all(report_plan) && !f.recommended_actions.is_empty() {
                 writeln!(
                     out,
-                    "<p>{}</p><ul>",
+                    "<p class=\"location-check\">{}</p><p class=\"no-reference\">{}</p>",
+                    h(&display.migration_hint),
                     label(
                         lang,
-                        "Shared checks and planning (not verified facts about this line):",
-                        "共通の確認・計画（この行で確認済みの事実ではありません）："
+                        "No applicable reference example is available for this location.",
+                        "この箇所に適用できる参考コードはありません。"
                     )
                 )?;
             }
-            for (i, a) in group.shared.iter().enumerate() {
-                writeln!(
-                    out,
-                    "<li><a href=\"#shared-{g}-{i}\">{}</a></li>",
-                    h(&action(
-                        a,
-                        &f.location.file,
-                        lang,
-                        knowledge,
-                        document,
-                        &f.finding_id
-                    )
-                    .title)
-                )?;
-            }
-            if !group.shared.is_empty() {
-                writeln!(out, "</ul>")?;
-            }
+            writeln!(out,"</section><section id=\"finding-{index}-technical\" data-occ-panel=\"technical\" tabindex=\"0\"><h4>{}</h4>{technical}",label(lang,"Technical details","技術詳細"))?;
             let other = &related[&(f.location.file.as_str(), f.location.line, f.location.column)];
             if other.len() > 1 {
                 writeln!(
@@ -577,41 +733,23 @@ fn html_view(
                 }
                 writeln!(out, "</p>")?;
             }
-            writeln!(out, "</details>")?;
+            writeln!(out, "</section></details>")?;
         }
         writeln!(out, "</div>")?;
-        if !group.shared.is_empty() {
-            writeln!(
-                out,
-                "<details class=\"shared\" id=\"shared-group-{g}\"><summary>{} ({})</summary>",
-                label(lang, "Shared checks and planning", "共通の確認・計画"),
-                group.shared.len()
-            )?;
-            for (i, a) in group.shared.iter().enumerate() {
-                writeln!(out, "<section id=\"shared-{g}-{i}\" tabindex=\"-1\">")?;
-                render_html_action(
-                    &mut out,
-                    &action(
-                        a,
-                        &group.occurrences[0].location.file,
-                        lang,
-                        knowledge,
-                        document,
-                        &group.occurrences[0].finding_id,
-                    ),
-                    lang,
-                    &format!("shared-{g}-{i}-references"),
-                    &guidance_view::paragraphs(
-                        document,
-                        &group.occurrences[0].finding_id,
-                        a,
-                        knowledge,
-                        lang,
-                    ),
-                )?;
-                writeln!(out, "</section>")?;
+        // Preserve historical shared anchors, including material no longer shared visually.
+        // Generic plans acquire aliases in the report-wide catalog; local examples resolve here.
+        for (i, a) in group.shared.iter().enumerate() {
+            let key = guidance_view::identity(document, group.occurrences[0], a, knowledge);
+            if let Some(entry) = plan_catalog.get_mut(&key) {
+                if i == 0 {
+                    entry.aliases.insert(format!("shared-group-{g}"));
+                }
+                entry.aliases.insert(format!("shared-{g}-{i}"));
+                entry.aliases.insert(format!("shared-{g}-{i}-references"));
+                entry
+                    .aliases
+                    .insert(format!("shared-{g}-{i}-references-technical"));
             }
-            writeln!(out, "</details>")?;
         }
         writeln!(out, "</div></details>")?;
     }
@@ -626,8 +764,46 @@ fn html_view(
             )
         )?;
     }
-    writeln!(out, "</section></div><dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"",knowledge,document)?)?;
+    writeln!(out, "</section></div>")?;
+    // Keep historical deep links functional without displaying generic plans.
+    // A former shared binding resolves to its first exact occurrence; an old
+    // occurrence-specific alias retains its own location.
+    if let Some(first) = plan_catalog.values().flat_map(|p| p.locations.keys()).min() {
+        writeln!(out, "<span hidden id=\"migration-plan\" data-anchor-alias=\"finding-{first}-technical\"></span>")?;
+    }
+    for (n, bindings) in plan_copy_groups(&plan_catalog, knowledge, document)
+        .iter()
+        .enumerate()
+    {
+        let first = bindings[0]
+            .1
+            .locations
+            .keys()
+            .next()
+            .expect("plan location");
+        writeln!(out, "<span hidden id=\"migration-plan-{n}\" data-anchor-alias=\"finding-{first}-technical\"></span>")?;
+        for (binding, scoped) in bindings {
+            let first = scoped.locations.keys().next().expect("plan location");
+            writeln!(out, "<span hidden id=\"plan-binding-{binding}\" data-anchor-alias=\"finding-{first}-technical\"></span>")?;
+            for id in &scoped.aliases {
+                let index = id
+                    .strip_prefix("finding-")
+                    .and_then(|s| s.split('-').next())
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .filter(|i| scoped.locations.contains_key(i))
+                    .unwrap_or(*first);
+                writeln!(out, "<span hidden id=\"{}\" data-anchor-alias=\"finding-{index}-technical\"></span>", h(id))?;
+            }
+        }
+    }
+    writeln!(out, "<dialog class=\"rule-dialog\" data-rule-dialog aria-label=\"{}\"><header><h2>{}</h2><button type=\"button\" data-close-rule-dialog>{}</button></header><div data-rule-dialog-body></div></dialog><template data-rule-explanations>{}</template></main>", label(lang,"Rule explanations","ルールの説明"),label(lang,"Rule explanations","ルールの説明"),label(lang,"Close","閉じる"),rule_guide(raw,lang,"",knowledge,document,RuleGuideMode::Dialog)?)?;
     Ok(out)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RuleGuideMode {
+    Standalone,
+    Dialog,
 }
 
 fn rule_guide(
@@ -636,6 +812,7 @@ fn rule_guide(
     report_url: &str,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
     document: Option<&pqc_scan_core::ScanDocument>,
+    mode: RuleGuideMode,
 ) -> Result<String> {
     let mut out = String::new();
     writeln!(out, "<main class=\"container rule-guide\" data-report-view lang=\"{}\"><header class=\"top\"><div><p class=\"eyebrow\">pqc-scan / {}</p><h1>{}</h1></div><a href=\"{report_url}?lang={}\">{}</a></header><p>{}</p>",label(lang,"en","ja"),label(lang,"Reference","解説"),label(lang,"Rule explanations","ルールの説明"),label(lang,"en","ja"),label(lang,"Back to report","レポートに戻る"),label(lang,"Rules found in this report. Findings identify references to investigate, not confirmed vulnerabilities or runtime use.","このレポートで検出されたルールを説明します。所見は調査の手掛かりであり、脆弱性や稼働時の利用を確定するものではありません。"))?;
@@ -668,7 +845,22 @@ fn rule_guide(
             .iter()
             .map(|f| risk(lang, f.risk.as_str()))
             .collect();
-        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl><h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a></section>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len(),label(lang,"Example follow-up; confirm the advice at each location","確認事項の例（各検出箇所の案内も確認してください）"),h(&next(group.occurrences[0], group,lang, knowledge, None)),label(lang,"en","ja"),label(lang,"View locations and evidence","検出箇所と根拠を見る"))?;
+        writeln!(out,"<section class=\"rule-explanation\" id=\"rule-{g}\" tabindex=\"-1\"><h2>{}</h2><code>{}</code><p>{}</p><dl><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd><dt>{}</dt><dd>{}</dd></dl>",h(&f.description),h(group.id),h(&f.migration_hint),label(lang,"Category","分類"),h(&f.category),label(lang,"Observed severities","今回の重大度"),h(&severities.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Observed risks","今回のリスク"),h(&risks.into_iter().collect::<Vec<_>>().join(", ")),label(lang,"Occurrences","検出箇所"),group.occurrences.len())?;
+        if mode == RuleGuideMode::Standalone {
+            writeln!(
+                out,
+                "<h3>{}</h3><p>{}</p><a href=\"{report_url}?lang={}#rule-{report_group}\">{}</a>",
+                label(
+                    lang,
+                    "Example follow-up; confirm the advice at each location",
+                    "確認事項の例（各検出箇所の案内も確認してください）"
+                ),
+                h(&next(group.occurrences[0], group, lang, knowledge, None)),
+                label(lang, "en", "ja"),
+                label(lang, "View locations and evidence", "検出箇所と根拠を見る")
+            )?;
+        }
+        writeln!(out, "</section>")?;
     }
     writeln!(out, "</main>")?;
     Ok(out)
@@ -705,65 +897,278 @@ fn render_severity_distribution(
     Ok(())
 }
 
+fn occurrence_tabs(index: usize, lang: ReportLanguage) -> String {
+    let mut out = String::from("<nav class=\"occurrence-tabs\" data-occ-tabs hidden>");
+    for (key, en, ja) in [
+        ("overview", "Overview", "概要"),
+        ("guidance", "Guidance", "対応ガイド"),
+        ("technical", "Technical details", "技術詳細"),
+    ] {
+        write!(out,"<button type=\"button\" id=\"finding-{index}-tab-{key}\" data-occ-tab=\"{key}\" aria-controls=\"finding-{index}-{key}\">{}</button>",label(lang,en,ja)).unwrap();
+    }
+    out.push_str("</nav>");
+    out
+}
+
+fn render_action_facts(
+    out: &mut String,
+    a: &RecommendedAction,
+    paragraphs: &[(&str, String)],
+    lang: ReportLanguage,
+    id: &str,
+    typed_conditions: bool,
+) -> Result<()> {
+    writeln!(out, "<dl class=\"guidance-facts\">")?;
+    if !a.rationale.is_empty() {
+        writeln!(
+            out,
+            "<dt>{}</dt><dd id=\"{}-reason\" tabindex=\"-1\">{}</dd>",
+            label(lang, "Reason", "対応を検討する理由"),
+            h(id),
+            h(&a.rationale)
+        )?;
+    }
+    // Identical prose can carry several meanings. Keep all semantic labels and
+    // refer to the original ordered step rather than printing its text again.
+    let mut facts: Vec<(&str, Vec<&str>)> = Vec::new();
+    for (heading, text) in paragraphs {
+        if typed_conditions
+            && matches!(
+                *heading,
+                "Unconfirmed prerequisite" | "未確認の条件（原文）"
+            )
+        {
+            continue;
+        }
+        if let Some((_, labels)) = facts.iter_mut().find(|(value, _)| *value == text) {
+            if !labels.contains(heading) {
+                labels.push(heading);
+            }
+        } else {
+            facts.push((text, vec![heading]));
+        }
+    }
+    for (text, labels) in facts {
+        writeln!(out, "<dt>{}</dt><dd>", h(&labels.join(" / ")))?;
+        if text == a.rationale {
+            writeln!(
+                out,
+                "<a href=\"{}\">{}</a>",
+                format_args!("#{}-reason", h(id)),
+                label(lang, "See reason above", "上の理由の説明")
+            )?;
+        } else if let Some(index) = a.steps.iter().position(|step| step == text) {
+            writeln!(
+                out,
+                "<a href=\"{}\">{} {}</a>",
+                format_args!("#{}-step-{index}", h(id)),
+                label(lang, "Step", "手順"),
+                index + 1
+            )?;
+        } else {
+            writeln!(out, "{}", h(text))?;
+        }
+        writeln!(out, "</dd>")?;
+    }
+    if !a.steps.is_empty() {
+        writeln!(
+            out,
+            "<dt>{}</dt><dd><ol>",
+            label(lang, "Original steps", "確認・作業の手順")
+        )?;
+        for (index, step) in a.steps.iter().enumerate() {
+            writeln!(
+                out,
+                "<li id=\"{}-step-{index}\" tabindex=\"-1\">{}</li>",
+                h(id),
+                h(step)
+            )?;
+        }
+        writeln!(out, "</ol></dd>")?;
+    }
+    writeln!(out, "</dl>")?;
+    Ok(())
+}
+
+fn render_references(out: &mut String, references: &[String], lang: ReportLanguage) -> Result<()> {
+    if references.is_empty() {
+        return Ok(());
+    }
+    writeln!(
+        out,
+        "<div class=\"guidance-references\"><h5>{}</h5><ul>",
+        label(lang, "Sources and references", "出典・参考資料")
+    )?;
+    let mut seen = BTreeSet::new();
+    for url in references {
+        if seen.insert(url) {
+            if url.starts_with("https://") || url.starts_with("http://") {
+                writeln!(
+                    out,
+                    "<li><a href=\"{}\" rel=\"noopener noreferrer\">{}</a></li>",
+                    h(url),
+                    h(url)
+                )?;
+            } else {
+                writeln!(out, "<li>{}</li>", h(url))?;
+            }
+        }
+    }
+    writeln!(out, "</ul></div>")?;
+    Ok(())
+}
+
 fn render_html_action(
     out: &mut String,
     a: &RecommendedAction,
     lang: ReportLanguage,
     disclosure_id: &str,
     paragraphs: &[(&str, String)],
+    conditions: &crate::guidance_html::Conditions,
+    technical: &mut String,
 ) -> Result<()> {
-    writeln!(
-        out,
-        "<section class=\"action\"><h4>{} <span class=\"badge\">{}</span></h4><p>{}</p><ol>",
-        h(&a.title),
-        h(&a.priority),
-        h(&a.rationale)
-    )?;
-    for s in &a.steps {
-        writeln!(out, "<li>{}</li>", h(s))?;
+    writeln!(out,"<section class=\"action\" id=\"{}\" tabindex=\"-1\"><h4>{} <span class=\"badge\">{}</span></h4>",h(disclosure_id),h(&a.title),h(&a.priority))?;
+    // Original custom steps are retained verbatim, including composite premises.
+    // Exact duplicates of separately projected admitted paragraphs are displayed once.
+    let mut seen = BTreeSet::new();
+    for (heading, text) in paragraphs
+        .iter()
+        .filter(|(heading, _)| {
+            !matches!(
+                *heading,
+                "Unconfirmed prerequisite" | "未確認の条件（原文）" | "Validation" | "変更後の検証"
+            )
+        })
+        .filter(|(heading, _)| {
+            conditions.compact.is_none()
+                || !matches!(
+                    *heading,
+                    "Prerequisites"
+                        | "前提条件"
+                        | "Cautions"
+                        | "注意点"
+                        | "Applicability"
+                        | "適用条件"
+                        | "Migration path"
+                        | "移行経路"
+                        | "Example target"
+                        | "参考例の対象"
+                )
+        })
+    {
+        if seen.insert(text.as_str()) {
+            writeln!(
+                out,
+                "<p class=\"guidance-condition\"><strong>{}</strong>: {}</p>",
+                h(heading),
+                h(text)
+            )?;
+        }
     }
-    writeln!(out, "</ol>")?;
-    for (heading, text) in paragraphs {
+    if let Some(compact) = &conditions.compact {
+        writeln!(out,"<p class=\"compact-applicability\"><strong>{}</strong></p><p class=\"material-constraints\"><strong>{}</strong>: {}</p><p><a href=\"#{}-technical\">{}</a></p>",h(&compact.status),label(lang,"Key constraints","重要な条件"),h(&compact.constraints),h(disclosure_id),label(lang,"Full original constraints, sources and environment","条件の原文・出典・検証環境"))?;
+    }
+    if conditions.compact.is_some() {
+        writeln!(out,"<p class=\"deployment-version\">{}</p>",label(lang,"Tested editions are reference evidence. Do not downgrade; revalidate the supported deployment release.","検証版は参考情報です。ダウングレードせず、配備する対応版で再検証してください。"))?;
+    }
+    if !a.code_examples.is_empty() {
+        let unique: Vec<_> = a
+            .steps
+            .iter()
+            .filter(|step| !paragraphs.iter().any(|(_, text)| text == *step))
+            .collect();
+        if !unique.is_empty() {
+            writeln!(
+                out,
+                "<details class=\"additional-constraints\" {}><summary>{}</summary><ol>",
+                if conditions.details.is_empty() {
+                    "open"
+                } else {
+                    ""
+                },
+                label(
+                    lang,
+                    "Additional steps and environment checks",
+                    "追加手順・環境の確認"
+                )
+            )?;
+            for step in unique {
+                writeln!(out, "<li>{}</li>", h(step))?;
+            }
+            writeln!(out, "</ol></details>")?;
+        }
+    }
+    if !conditions.summary.is_empty() {
         writeln!(
             out,
-            "<p class=\"guidance-condition\"><strong>{}</strong>: {}</p>",
+            "<p class=\"condition-summary\"><a href=\"{}\">{}</a></p>",
+            format_args!("#{}-technical", h(disclosure_id)),
+            label(
+                lang,
+                "Review unconfirmed conditions and evidence",
+                "未確認の条件と根拠を確認する"
+            )
+        )?;
+    }
+    writeln!(
+        technical,
+        "<section class=\"action-evidence\" id=\"{}-technical\" tabindex=\"-1\"><h5>{}</h5>",
+        h(disclosure_id),
+        h(&a.title)
+    )?;
+    render_action_facts(
+        technical,
+        a,
+        paragraphs,
+        lang,
+        disclosure_id,
+        !conditions.details.is_empty(),
+    )?;
+    writeln!(technical, "{}", conditions.details)?;
+    render_references(technical, &a.references, lang)?;
+    writeln!(technical, "</section>")?;
+    // Material constraints stay above comparison; long raw steps are reachable
+    // directly in Technical details without a disclosure chain around the diff.
+    if a.code_examples.is_empty() {
+        writeln!(
+            out,
+            "<p class=\"no-reference\">{}</p><p>{}</p><ol>",
+            label(
+                lang,
+                "No reference code is supplied for this guidance.",
+                "この案内に参考コードはありません。"
+            ),
+            h(&a.rationale)
+        )?;
+        for step in &a.steps {
+            if seen.insert(step.as_str()) {
+                writeln!(out, "<li>{}</li>", h(step))?;
+            }
+        }
+        writeln!(out, "</ol>")?;
+    }
+    for (i, example) in a.code_examples.iter().enumerate() {
+        let id = format!("{disclosure_id}-after-{i}");
+        let before_id = format!("{disclosure_id}-before-{i}");
+        writeln!(out,"<div class=\"reference-example\" data-reference-action=\"{}\"><p>{}</p><h5>{} ({})</h5>{}<details class=\"full-reference\"><summary>{}</summary><div class=\"example-comparison\"><section><h5 id=\"{before_id}-label\">{}</h5><pre tabindex=\"0\" id=\"{before_id}\" data-reference-before aria-labelledby=\"{before_id}-label\"><code>{}</code></pre><button type=\"button\" data-copy-before=\"{before_id}\" aria-describedby=\"{before_id}-status\">{}</button><p id=\"{before_id}-status\" data-copy-status role=\"status\" aria-live=\"polite\"></p></section><section><h5 id=\"{id}-label\">{}</h5><pre tabindex=\"0\" id=\"{id}\" data-reference-after aria-labelledby=\"{id}-label\"><code>{}</code></pre><button type=\"button\" data-copy-after=\"{id}\" aria-describedby=\"{id}-status\">{}</button><p id=\"{id}-status\" data-copy-status role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p><noscript><p>{}</p></noscript></section></div></details></div>",
+            h(&a.action_id),label(lang,"Reference-to-reference comparison, not a patch for the detected source. Review key provisioning and all dependent changes before adapting it.","参考例同士の比較です。検出した実ソースのパッチではありません。鍵の配布と関連する変更全体を確認して検討してください。"),
+            label(lang,"Reference changes","参考例の変更箇所"),h(&example.language),
+            crate::reference_diff::html(&example.before,&example.after,lang),
+            label(lang,"Full reference before and after / Copy","変更前後の参考例全文・コピー"),
+            label(lang,"Reference before","参考例：変更前"),h(&example.before).replace('\r', "&#13;"),label(lang,"Copy before example only","変更前の参考例だけをコピー"),
+            label(lang,"Reference after","参考例：変更後"),h(&example.after).replace('\r', "&#13;"),label(lang,"Copy after example only","変更後の参考例だけをコピー"),
+            label(lang,"Select the complete reference and copy it manually.","参考例の全文を選択して、手動でコピーしてください。"))?;
+    }
+    for (heading, text) in paragraphs
+        .iter()
+        .filter(|(heading, _)| matches!(*heading, "Validation" | "変更後の検証"))
+    {
+        writeln!(
+            out,
+            "<p class=\"guidance-validation\"><strong>{}</strong>: {}</p>",
             h(heading),
             h(text)
         )?;
-    }
-    if !a.references.is_empty() || !a.code_examples.is_empty() {
-        writeln!(
-            out,
-            "<details id=\"{}\"><summary>{}</summary>",
-            h(disclosure_id),
-            label(
-                lang,
-                "References and reference examples",
-                "参考資料・参考例"
-            )
-        )?;
-        for url in &a.references {
-            if url.starts_with("https://") || url.starts_with("http://") {
-                writeln!(
-                    out,
-                    "<p><a href=\"{}\" rel=\"noopener noreferrer\">{}</a></p>",
-                    h(url),
-                    h(url)
-                )?;
-            } else {
-                writeln!(out, "<p>{}</p>", h(url))?;
-            }
-        }
-        for (i, example) in a.code_examples.iter().enumerate() {
-            let id = format!("{disclosure_id}-after-{i}");
-            writeln!(out, "<div class=\"reference-example\"><p>{}</p><div class=\"example-comparison\"><section><h5>{} ({})</h5><pre tabindex=\"0\"><code>{}</code></pre></section><section><h5 id=\"{id}-label\">{}</h5><pre tabindex=\"0\" id=\"{id}\" data-reference-after aria-labelledby=\"{id}-label\"><code>{}</code></pre><button type=\"button\" data-copy-after=\"{id}\" aria-describedby=\"{id}-status\">{}</button><p id=\"{id}-status\" data-copy-status role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p><noscript><p>{}</p></noscript></section></div></div>",
-                label(lang, "Reference examples, not the detected source or an automatic patch. Review the prerequisites and adapt to your environment.", "参考例です。検出した実ソースや自動修正パッチではありません。前提条件を確認し、利用環境に合わせて検討してください。"),
-                label(lang, "Reference before", "参考例：変更前"), h(&example.language), h(&example.before),
-                label(lang, "Reference after", "参考例：変更後"), h(&example.after),
-                label(lang, "Copy after example only", "変更後の参考例だけをコピー"),
-                label(lang, "Select the after example and copy it manually.", "変更後の参考例を選択して、手動でコピーしてください。"))?;
-        }
-        writeln!(out, "</details>")?;
     }
     writeln!(out, "</section>")?;
     Ok(())
@@ -1118,4 +1523,151 @@ fn render_md_action(
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod followup_facts_tests {
+    use super::*;
+    #[test]
+    fn repeated_text_retains_semantic_labels_and_ordered_step_multiplicity() {
+        let a = RecommendedAction {
+            action_id: "custom".into(),
+            title: "Custom".into(),
+            priority: "planned".into(),
+            rationale: "reason".into(),
+            steps: vec!["prepare".into(), "verify".into(), "prepare".into()],
+            references: vec![],
+            code_examples: vec![],
+        };
+        let mut out = String::new();
+        render_action_facts(
+            &mut out,
+            &a,
+            &[
+                ("Prerequisites", "prepare".into()),
+                ("Cautions", "prepare".into()),
+                ("Validation", "verify".into()),
+            ],
+            ReportLanguage::En,
+            "facts",
+            false,
+        )
+        .unwrap();
+        assert!(out.contains("Prerequisites / Cautions"));
+        assert!(out.contains("Validation"));
+        assert_eq!(out.matches(">prepare</li>").count(), 2);
+        assert!(
+            out.find("id=\"facts-step-0\"").unwrap() < out.find("id=\"facts-step-1\"").unwrap()
+        );
+        assert!(
+            out.find("id=\"facts-step-1\"").unwrap() < out.find("id=\"facts-step-2\"").unwrap()
+        );
+        assert!(out.contains("href=\"#facts-step-0\""));
+        assert!(!out.contains("<dd>prepare</dd>"));
+    }
+}
+
+#[cfg(test)]
+mod plan_copy_tests {
+    use super::*;
+    #[test]
+    fn literal_copy_sharing_retains_seven_private_bindings_and_separates_priority_or_copy() {
+        let f:Finding=serde_json::from_value(serde_json::json!({"finding_id":"fixture","rule_id":"TEST","category":"crypto","risk":"quantum-uncertain","severity":"medium","confidence":0.5,"description":"desc","migration_hint":"check","location":{"file":"fixture.txt","line":1,"column":1},"evidence":{"type":"regex_match","match":"redacted","snippet_preview":"redacted","metadata":{}},"recommended_actions":[],"source_snippet":null})).unwrap();
+        let a = RecommendedAction {
+            action_id: "cryptoapi.abstraction-layer".into(),
+            title: "Same copy".into(),
+            priority: "planned".into(),
+            rationale: "same reason".into(),
+            steps: vec!["prepare".into()],
+            references: vec![],
+            code_examples: vec![],
+        };
+        let mut variants = vec![a; 9];
+        variants[7].priority = "immediate".into();
+        variants[8].steps = vec!["a different original step".into()];
+        let catalog: BTreeMap<_, _> = variants
+            .iter()
+            .enumerate()
+            .map(|(i, a)| {
+                (
+                    format!("distinct-private-binding-{i}"),
+                    ReportPlan {
+                        finding: &f,
+                        action: a,
+                        locations: BTreeMap::from([(i, format!("fixture:{i}"))]),
+                        aliases: BTreeSet::from([format!("shared-{i}-0")]),
+                    },
+                )
+            })
+            .collect();
+        let groups = plan_copy_groups(&catalog, None, None);
+        assert_eq!(groups.len(), 3);
+        assert_eq!(groups[0].len(), 7);
+        assert_eq!(
+            groups[0]
+                .iter()
+                .map(|(binding, _)| *binding)
+                .collect::<Vec<_>>(),
+            (0..7).collect::<Vec<_>>()
+        );
+        for (i, plan) in &groups[0] {
+            assert_eq!(plan.locations.len(), 1);
+            assert!(plan.locations.contains_key(i));
+            assert!(plan.aliases.contains(&format!("shared-{i}-0")));
+        }
+        assert_eq!(groups[1][0].0, 7);
+        assert_eq!(groups[2][0].0, 8);
+    }
+}
+
+#[cfg(test)]
+mod typed_plan_copy_guard_tests {
+    use super::*;
+    #[test]
+    fn real_typed_conditions_prevent_literal_copy_sharing() {
+        let root = std::env::temp_dir().join(format!("pqc-plan-condition-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("app.py"),include_str!("../../../.agents/skills/verify-pqc-scan/fixtures/remediation/positive/python-dotnet/py-exact/app.py")).unwrap();
+        std::fs::write(root.join("requirements.txt"), "cryptography==48.0.0\n").unwrap();
+        let rules = pqc_scan_rules::RuleSet::load_matchers_from_dir(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules"),
+        )
+        .unwrap()
+        .with_knowledge(pqc_scan_knowledge::bundled_shared());
+        let doc = pqc_scan_core::scan_repository_native(
+            &pqc_scan_core::ScanConfig {
+                root: root.clone(),
+                threads: 1,
+                ..Default::default()
+            },
+            &rules,
+            &pqc_scan_detectors::default_detectors(),
+            &pqc_scan_core::NativeOptions::new(Some("guidance/static")).unwrap(),
+        )
+        .unwrap();
+        let (f, a) = doc
+            .legacy()
+            .findings
+            .iter()
+            .find_map(|f| {
+                f.recommended_actions
+                    .iter()
+                    .find(|a| a.action_id == "reference.pyca-mldsa")
+                    .map(|a| (f, a))
+            })
+            .unwrap();
+        let plan = ReportPlan {
+            finding: f,
+            action: a,
+            locations: BTreeMap::new(),
+            aliases: BTreeSet::new(),
+        };
+        for lang in [ReportLanguage::En, ReportLanguage::Ja] {
+            assert!(!crate::guidance_html::conditions(Some(&doc), f, a, lang)
+                .details
+                .is_empty());
+        }
+        assert!(plan_copy_key(&plan,doc.knowledge_presentation(),Some(&doc)).is_none(),"the copy-sharing boundary itself rejects real typed conditions, independent of generic-plan admission");
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

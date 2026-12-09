@@ -86,6 +86,36 @@ fn status(f: &Fixture, name: &str, text: &str) -> anyhow::Result<DetectorStatus>
         .status())
 }
 
+// Public source paths/hosts are now readable under the explicit user override.
+// Every other legacy/native fact must still omit arbitrary locator material.
+fn assert_legacy_locator_source_only(legacy: &Value, allowed_public: &[&str]) {
+    let mut facts = legacy.clone();
+    for finding in facts["findings"].as_array_mut().unwrap() {
+        for text in finding["source_snippet"]["lines"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|l| l["text"].as_str())
+            .chain(finding["evidence"]["snippet_preview"].as_str())
+        {
+            let mut checked = text.to_owned();
+            for public in allowed_public {
+                checked = checked.replace(public, "");
+            }
+            assert!(
+                !checked.contains("CANARY_TOKEN"),
+                "unapproved credential/locator escaped source protection: {checked}"
+            );
+        }
+        finding.as_object_mut().unwrap().remove("source_snippet");
+        finding["evidence"]["snippet_preview"] = Value::Null;
+    }
+    assert!(
+        !facts.to_string().contains("CANARY_TOKEN"),
+        "locator promoted outside source: {facts}"
+    );
+}
+
 #[test]
 fn all_formats_distinguish_valid_empty_malformed_duplicate_and_future_editions() {
     let f = Fixture::new();
@@ -475,7 +505,7 @@ fn malformed_siblings_survive_without_unsafe_identity_or_version_promotion() {
         let (doc, legacy) = f.native(name, text);
         assert!(!named(&doc, wanted).is_empty());
         assert!(!doc.to_string().contains("CANARY_TOKEN"));
-        assert!(!legacy.to_string().contains("CANARY_TOKEN"));
+        assert_legacy_locator_source_only(&legacy, &["https://CANARY_TOKEN"]);
     }
 }
 
@@ -496,7 +526,8 @@ fn custom_composer_repository_declarations_never_fabricate_registry_identity() {
         .unwrap()
         .iter()
         .all(|d| d["purl"] == ""));
-    assert!(!legacy.to_string().contains("CANARY_TOKEN"));
+    assert!(!doc.to_string().contains("CANARY_TOKEN"));
+    assert_legacy_locator_source_only(&legacy, &["../CANARY_TOKEN"]);
 }
 
 #[test]
@@ -678,10 +709,12 @@ fn all_frozen_dependency_inputs_keep_their_original_status_and_scoped_facts() {
             !native.to_string().contains("CANARY_TOKEN"),
             "{id}: {native}"
         );
-        assert!(
-            !legacy.to_string().contains("CANARY_TOKEN"),
-            "{id}: {legacy}"
-        );
+        let public_locators: &[&str] = match id {
+            "nuget-conditional" => &["https://CANARY_TOKEN.invalid/a.props"],
+            "vcpkg-config" | "cmake-literals" => &["https://CANARY_TOKEN.invalid"],
+            _ => &[],
+        };
+        assert_legacy_locator_source_only(&legacy, public_locators);
         assert!(!native.to_string().contains("CANARY_NOT_A_KEY"));
         for record in &records {
             assert_eq!(record.as_object().unwrap().len(), 6, "{id}");

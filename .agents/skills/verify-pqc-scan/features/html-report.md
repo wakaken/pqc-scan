@@ -57,7 +57,7 @@ labels and line numbers. Permission denial must expose a focused readonly manual
 field with the entire after text selected. `node --test
 shell/compact-report.test.cjs tests/report-ui/compact.test.cjs
 crates/pqc_scan_report/tests/migration-navigation.test.cjs` exercises the actual
-embedded compact script and saved-evidence navigation; these 94 cases are not real
+embedded compact script and saved-evidence navigation (99 cases at this follow-up); these are not real
 browser/OS clipboard proof. Real native copy/paste remains separate. Do not forge
 browser APIs to claim a real permission failure. Preserve the active user report
 tab; reset temporary viewport overrides and stop only the run's own server.
@@ -85,3 +85,67 @@ loopback report navigation remains available. Verify that the active browser
 enforces them before claiming restricted-resource loading; headers alone do not
 prove enforcement or a machine-wide offline state. Retain server log/headers, exact page hashes and
 screenshots; stop only this server's process after the journey.
+
+### Task103 occurrence sections and reference diffs
+
+The Remediation helper now checks all emitted complete reference pairs and
+reconstructs after-text from every rendered diff row/coordinate. This static
+check is not browser acceptance. Run the report crate tests and compact Node
+suites, including independent per-card Arrow/Home/End navigation and hash reveal.
+Inspect Overview first, then Guidance without another disclosure around the diff.
+Check Python and C examples by actual file/action content, all21reference cases,
+long/distant hunks, missing/partial/identical references and large-input fallback.
+Open Full reference before and after / Copy explicitly. Verify both labeled
+copy targets against exact complete protected code and terminal LF, with native
+manual fallback where genuinely denied/unavailable. Inspect Technical details for
+all captured source, exact conditions, operation scopes and citations. Compare
+fixed-input non-HTML artifacts without hiding semantic differences. Repeat real
+EN/JA, desktop/390px, light/dark, keyboard, deep-link-after-filter/page and loaded
+external-resource-restricted journeys; retain actual captures and page hashes.
+
+For OS clipboard evidence, navigate and click the report through native app
+controls, then use native Command+C/Command+V into the owned paste page. Browser
+automation may use a virtual clipboard; never relabel that as an OS paste or use
+API replacement to manufacture a permission failure. Record actual policy denial
+and readonly full selection separately. Full-code DOM text preserves CRLF; a
+textarea manual field can normalize it to LF, which must be stated explicitly.
+CSP-only no-script controls prove blocked page scripts/readable sections, not a
+global browser JavaScript preference. A positive/negative cross-origin resource
+control plus a stopped run-owned report server can prove scoped loaded operation;
+it does not establish machine-wide Internet disconnection. Reset viewport overrides.
+
+Task103 also observed native Chrome's unavailable-API fallback at
+`http://0.0.0.0:8765/en/report.html` while the report-only server remained bound
+to `127.0.0.1` (replace the port with the owned run's port). On this macOS host
+the address reached that same server, but Chrome treated the HTTP origin as
+untrustworthy. This is a scoped browser control, not permission denial or a
+portable promise. Do not expand the server binding; first verify reachability
+and the actual selected readonly fallback. Use native app copy/paste before
+attaching browser automation, then compare the pasted value with the protected
+final JSON reference including terminal LF. If the platform/browser cannot
+reproduce it, keep that mandatory observation unfinished.
+
+The2026-12-09 user override removes visible Project migration planning, its navigation and generic plan bodies, plus the occurrence summary digest and Overview Evidence row. Verify absence in actual EN/JA views; preserve source-specific checks/examples/no-reference states and underlying machine/Markdown actions. Historical per-occurrence aliases retain their location; old shared/global/binding links deterministically reveal the first exact scoped Technical panel. Exercise filtered/paged/cold/Back/keyboard navigation after the redirect.
+
+For selective source presentation, verify actual manifest/config snippets across supported families (including Maven/Gemfile/requirements/Cargo/JSON and ordinary source languages). Dependency names, versions and normal settings must remain readable; credentials/private values never appear in exports/clipboard. Use synthetic positive/negative XML named values/attributes/CDATA/entities, escaped/non-UTF8 locator syntax, credential YAML blocks/sequences/anchors, malformed and bounded fallback, Unicode/CRLF and post-detector disk mutation. Filename-only snapshot tests do not prove native parser coverage. Keep typed dependency locator metadata omitted; compare native facts/IDs/risk/ordering independently of intentionally changed source/preview fields. Caller-provided multiline source must keep its privacy envelope and original row annotations.
+
+Technical fields retain semantic labels, original step order/multiplicity and exact typed condition/source associations. Cold-load old full-code aliases must focus the real PRE without stealing reader-selected controls. Reuse historical copier/diff/restriction observations only when the invoked bytes/inputs remain applicable, recording that scope separately from fresh final-page observations.
+
+
+Latest header/Overview presentation: the About this rule link is inside each
+rule-card summary immediately before severity. Verify pointer/Enter activation
+opens the embedded explanation without toggling a closed/open card, Escape returns
+focus, and native no-script navigation reaches the standalone rule page. On narrow
+screens title may occupy a preceding line, but the link stays immediately before
+severity. Overview omits the Risk row; Technical retains each original matched
+record's risk, and filter/data/rule-dialog/machine/Markdown risk stays unchanged.
+
+
+Rule dialog light dismissal: a primary pointer press AND click outside the native
+border rectangle closes and restores the opener. Inside content/padding/border,
+inside-to-outside or outside-to-inside drag, canceled/secondary/mismatched presses
+and keyboard-generated clicks must not dismiss. Verify actual mouse and Escape,
+Close, repeated open/close and only-Close Tab/ShiftTab for both individual/all help.
+Dialog explanations omit the example-follow-up heading/action and location link;
+standalone/no-script explanations keep their navigation. Main report guidance,
+reference code and machine/Markdown facts remain unchanged.

@@ -786,10 +786,9 @@ fn inspect_file(
         .into_iter()
         .map(|draft| draft.bind_to_inspected_file(&file.path, relative))
         .collect();
-    if !detections.is_empty()
-        && !crate::classifier::is_dependency_manifest(&file.path)
-        && !crate::classifier::is_sbom_file(&file.path)
-    {
+    // Every admitted text family uses the protected inspected snapshot. The
+    // fallback loader still withholds dependency containers without a snapshot.
+    if !detections.is_empty() {
         if let Some(text) = &file.text {
             source_privacy.capture_source(text);
         }
