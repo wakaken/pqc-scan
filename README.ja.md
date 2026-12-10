@@ -82,8 +82,8 @@ v0.6から秘密鍵ファイルのスキャンと秘密鍵ヘッダーの検出�
 - バージョンを固定したオフラインの[暗号知識ベース](docs/user/KNOWLEDGE.ja.md)を使い、別のローカル暗号知識ベースを選択したり、使用したバージョンを記録したりできます。
 - 暗号の用途・利用状況を入力し、PQCへの移行に必要な確認事項を整理できます。
 
-v0.6.0は組み込み135ルールを備えています。\
-変更点は[v0.6.0のリリースノート](docs/releases/v0.6.0.ja.md)を参照してください。\
+v0.6.1は組み込み137ルールを備えています。\
+変更点は[v0.6.1のリリースノート](docs/releases/v0.6.1.ja.md)を参照してください。\
 スキャナー・ルール・暗号知識ベースは同じ配布物のものを使い、別の暗号知識ベースを選ぶ場合は[暗号知識ベースの更新手順](docs/user/KNOWLEDGE.ja.md)に従ってください。
 
 レポートでは通常の引数と前後のコードを表示し、認識できた秘密情報をマスクします。\
@@ -184,19 +184,21 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 検出結果を展開すると、検出箇所、根拠となるコード、推奨する確認事項が表示されます。ルールの意味は解説ページで確認できます。\
 日本語・英語の切り替え、ライト・ダーク表示、閲覧環境のタイムゾーンでの時刻表示もオフラインで利用できます。
 
-過去に実施したKeycloak、Kubernetes、OpenSSLのスキャン結果です。\
-検出箇所と前後のソースコードを開いています。
+Keycloak、Kubernetes、OpenSSLの各プロジェクトから、以下のファイルを選び、v0.6.1でスキャンした例です。\
+検出箇所と前後のソースコードを開いています。\
+件数は対象ファイル内の検出件数です。\
+OpenSSLの例には、解析を完了できていない箇所があります。
 
 ### Keycloak
 
 `KeyUtils.java`のRSA鍵処理（70行目）を開いた例です。
 
-![Keycloakの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-keycloak-light-ja.jpg)
+![Keycloakの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-keycloak-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![Keycloakの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-keycloak-dark-ja.jpg)
+![Keycloakの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-keycloak-dark-ja.jpg)
 
 </details>
 
@@ -204,12 +206,12 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 
 `pki_helpers.go`のRSA鍵生成（597行目）を開いた例です。
 
-![Kubernetesの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-kubernetes-light-ja.jpg)
+![Kubernetesの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-kubernetes-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![Kubernetesの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-kubernetes-dark-ja.jpg)
+![Kubernetesの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-kubernetes-dark-ja.jpg)
 
 </details>
 
@@ -217,12 +219,12 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 
 `rsa_gen.c`のRSA鍵生成APIの定義（42行目）を開いた例です。
 
-![OpenSSLの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-openssl-light-ja.jpg)
+![OpenSSLの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-openssl-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![OpenSSLの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-openssl-dark-ja.jpg)
+![OpenSSLの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-openssl-dark-ja.jpg)
 
 </details>
 

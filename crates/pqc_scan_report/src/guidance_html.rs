@@ -10,6 +10,7 @@ use std::{
 pub(crate) struct Conditions {
     pub summary: String,
     pub compact: Option<crate::guidance_compact::Compact>,
+    pub strategy: Option<Vec<String>>,
     pub details: String,
 }
 
@@ -107,6 +108,8 @@ pub(crate) fn conditions(
 ) -> Conditions {
     let mut out = Conditions {
         summary: String::new(),
+        strategy: document
+            .and_then(|doc| crate::guidance_compact::strategy_steps(doc, finding, action, lang)),
         compact: document
             .and_then(|doc| crate::guidance_compact::constraints(doc, finding, action, lang)),
         details: String::new(),

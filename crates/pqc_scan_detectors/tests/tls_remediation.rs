@@ -43,6 +43,134 @@ fn known(out: &pqc_scan_core::DetectorOutcome) -> Vec<&Premises> {
 const GO: &str = include_str!("fixtures/task096/client.go");
 const RUST: &str = include_str!("fixtures/task096/client.rs");
 #[test]
+fn go_group_list_is_a_native_reference_without_claiming_config_assignment() {
+    let source = "package example\nimport \"crypto/tls\"\nfunc Groups() []tls.CurveID { return []tls.CurveID{tls.X25519} }";
+    let out = inspect("go", source);
+    let list = out
+        .source_occurrences()
+        .iter()
+        .map(|o| o.premises())
+        .find(|p| p.get("occurrence.api").map(String::as_str) == Some("tls.CurveID"))
+        .unwrap();
+    assert_eq!(list["occurrence.operation"], "group_preferences");
+    assert_eq!(list["occurrence.purpose"], "tls_key_agreement");
+    for source in [
+        source.replace("tls.X25519}", "tls.X25519,}"),
+        source.replace("tls.X25519}", "/* policy */ tls.X25519, /* end */}"),
+        source.replace("Groups", "UnrelatedTransportPolicy"),
+    ] {
+        assert!(
+            inspect("go", &source).source_occurrences().iter().any(|o| {
+                o.premises().get("occurrence.api").map(String::as_str) == Some("tls.CurveID")
+            }),
+            "{source}"
+        );
+    }
+    for text in [
+        source.replace("crypto/tls", "other/tls"),
+        source.replace("func Groups()", "func Groups(tls any)"),
+        source.replace(
+            "[]tls.CurveID{tls.X25519}",
+            "[]tls.CurveID{tls.X25519MLKEM768, tls.X25519}",
+        ),
+        source.replace(
+            "return []tls.CurveID{tls.X25519}",
+            "return []other.CurveID{tls.X25519}",
+        ),
+        format!("package example\n// {source:?}"),
+    ] {
+        assert!(
+            !inspect("go", &text)
+                .detections()
+                .iter()
+                .any(|d| d.rule_id == "TS_GO_CLASSICAL_GROUP_REFERENCE"),
+            "{text}"
+        );
+    }
+}
+#[test]
+fn rustls_struct_group_override_does_not_require_rsa_or_aes_cipher_suites() {
+    let source = "fn main() { let config = rustls::crypto::CryptoProvider { cipher_suites: std::vec![rustls::crypto::aws_lc_rs::cipher_suite::TLS13_CHACHA20_POLY1305_SHA256], kx_groups: std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519], ..rustls::crypto::aws_lc_rs::default_provider() }; println!(\"application output\"); }";
+    let out = inspect("rs", source);
+    assert!(!known(&out).is_empty(), "{:?}", out.source_occurrences());
+    for source in [
+        source.replace("kx_group::X25519]", "kx_group::X25519,]"),
+        source.replace("kx_group::X25519]", "kx_group::X25519, /* local policy */]"),
+        source.replace(
+            "rustls::crypto::CryptoProvider",
+            "rustls :: crypto :: CryptoProvider",
+        ),
+        source
+            .replace("config", "unrelated_transport_policy")
+            .replace("main", "assemble"),
+        source.replace("println!", "std::println!"),
+        format!(
+            "use injected::println;\n{}",
+            source.replace("println!", "std::println!")
+        ),
+    ] {
+        assert!(!known(&inspect("rs", &source)).is_empty(), "{source}");
+    }
+    for source in [
+        source.replace("rustls::crypto::CryptoProvider", "custom::CryptoProvider"),
+        source.replace("std::vec!", "custom!"),
+        source.replace("aws_lc_rs::default_provider()", "ring::default_provider()"),
+        source.replace("kx_groups:", "other_groups:"),
+        source.replace("fn main()", "fn main(rustls: Other)"),
+        format!("mod rustls {{}}\n{source}"),
+        source.replace("kx_group::X25519]", "kx_group::X25519MLKEM768]"),
+        format!("use injected::install; install!();\n{source}"),
+        format!("use injected::println;\n{source}"),
+        format!("use injected::install as println;\n{source}"),
+        format!("include!(\"foreign_namespace.rs\");\n{source}"),
+        source.replace("kx_group::X25519]", "kx_group::X /*X25519*/ 25519]"),
+        source.replace("kx_group::X25519]", "kx_group: /*X25519*/ :X25519]"),
+    ] {
+        let out = inspect("rs", &source);
+        assert!(known(&out).is_empty(), "{source}");
+        assert!(
+            !out.detections()
+                .iter()
+                .any(|d| d.rule_id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE"),
+            "{source}"
+        );
+    }
+}
+#[test]
+fn rustls_group_context_keeps_many_structs_and_reports_preparation_limits() {
+    let provider = "rustls::crypto::CryptoProvider { kx_groups: std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519], ..rustls::crypto::aws_lc_rs::default_provider() }";
+    for count in [32, 33] {
+        let body = (0..count)
+            .map(|i| format!("let p{i} = {provider};"))
+            .collect::<String>();
+        let out = inspect("rs", &format!("fn main() {{{body}}}"));
+        assert_eq!(
+            out.detections()
+                .iter()
+                .filter(|d| d.rule_id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE")
+                .count(),
+            count
+        );
+    }
+    let duplicate = format!("fn main() {{ let p = rustls::crypto::CryptoProvider {{ {} ..rustls::crypto::aws_lc_rs::default_provider() }}; }}", "kx_groups: std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519],".repeat(2000));
+    assert!(known(&inspect("rs", &duplicate)).is_empty());
+    let large = format!(
+        "// {}\nfn main() {{ let p = {provider}; }}",
+        "x".repeat(512 * 1024)
+    );
+    let out = inspect("rs", &large);
+    assert_eq!(out.status(), pqc_scan_core::DetectorStatus::Truncated);
+    let nodes = format!(
+        "fn main() {{ {} let p = {provider}; }}",
+        "let x=0;".repeat(15_000)
+    );
+    assert!(nodes.len() < 512 * 1024);
+    assert_eq!(
+        inspect("rs", &nodes).status(),
+        pqc_scan_core::DetectorStatus::Truncated
+    );
+}
+#[test]
 fn exact_config_and_provider_are_bound_to_existing_suite_occurrence() {
     for (ext, text) in [("go", GO), ("rs", RUST)] {
         let out = inspect(ext, text);
@@ -103,7 +231,14 @@ fn different_shadowed_dynamic_or_mutated_settings_do_not_bind() {
         format!("mod std {{}}\n{RUST}"),
         format!("use attacker::*;\n{RUST}"),
     ] {
-        assert!(known(&inspect("rs", &source)).is_empty(), "{source}");
+        let out = inspect("rs", &source);
+        assert!(known(&out).is_empty(), "{source}");
+        assert!(
+            !out.detections()
+                .iter()
+                .any(|d| d.rule_id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE"),
+            "{source}"
+        );
     }
 }
 
@@ -239,11 +374,19 @@ fn suite_names_in_comments_or_computed_values_never_become_api_references() {
                 .detections()
                 .iter()
                 .any(|d| d.rule_id == "TS_TLS_RSA_CIPHER_LITERAL"));
-            assert!(out.source_occurrences().iter().all(|o| o
-                .premises()
-                .get("occurrence.kind")
-                .map(String::as_str)
-                != Some("api_call_reference")));
+            for occurrence in out.source_occurrences() {
+                let facts = occurrence.premises();
+                if facts.get("occurrence.kind").map(String::as_str) == Some("api_call_reference") {
+                    // The independent explicit native group list remains a
+                    // reference; the computed suite name must not become one.
+                    assert_eq!(
+                        facts.get("occurrence.api").map(String::as_str),
+                        Some("tls.CurveID")
+                    );
+                    assert_eq!(facts["occurrence.operation"], "group_preferences");
+                    assert_eq!(facts["occurrence.algorithm_ref"], "alg:x25519");
+                }
+            }
         }
     }
     for duplicated in [
@@ -270,4 +413,62 @@ fn suite_names_in_comments_or_computed_values_never_become_api_references() {
         ),
     );
     assert!(known(&inspect("go", &separate)).is_empty());
+}
+
+#[test]
+fn modified_native_group_rule_keeps_custom_matching_without_native_provenance() {
+    for (language, id, text) in [
+        (
+            "go",
+            "TS_GO_CLASSICAL_GROUP_REFERENCE",
+            "package main\nfunc main(){ MARKER() }",
+        ),
+        (
+            "rs",
+            "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+            "fn main(){ MARKER(); }",
+        ),
+    ] {
+        let dir = std::env::temp_dir().join(format!(
+            "pqc-group-custom-{}-{language}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("custom.yml"), format!("- id: {id}\n  kind: tree_sitter\n  category: TLS\n  severity: medium\n  risk: quantum-uncertain\n  confidence: 0.8\n  pattern: MARKER\n  scope: {}\n  migration_hint: Inspect the custom match.\n  description: Custom syntax match.\n", if language=="rs" {"rust"} else {"go"})).unwrap();
+        let rules = RuleSet::load_matchers_from_dir(&dir)
+            .unwrap()
+            .with_knowledge(knowledge());
+        let out = TreeSitterDetector
+            .detect_detailed(
+                &ScannableFile::from_bytes(
+                    format!("input.{language}").into(),
+                    text.as_bytes().to_vec(),
+                ),
+                &rules,
+            )
+            .unwrap();
+        assert!(
+            out.detections().iter().any(|d| d.rule_id == id),
+            "custom matcher must retain generic matching"
+        );
+        assert!(out.source_occurrences().iter().all(|o| o
+            .premises()
+            .get("occurrence.binding")
+            .map(String::as_str)
+            != Some("known")));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn go_group_preparation_limits_are_reported_without_concrete_guidance() {
+    let source = "package main\nimport \"crypto/tls\"\nfunc Groups() []tls.CurveID { return []tls.CurveID{tls.X25519} }";
+    let large = format!("// {}\n{source}", "x".repeat(512 * 1024));
+    let out = inspect("go", &large);
+    assert_eq!(out.status(), pqc_scan_core::DetectorStatus::Truncated);
+    assert!(out.source_occurrences().iter().all(|o| o
+        .premises()
+        .get("occurrence.api")
+        .map(String::as_str)
+        != Some("tls.CurveID")));
 }

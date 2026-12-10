@@ -250,5 +250,116 @@
       "terminal": false,
       "action_ref": "action:reference-rustls-tls-en"
     }
+  },
+  {
+    "id": "guidance:go-native-group-list",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurvePreferences / RootCAs / ServerName / VersionTLS13",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-release",
+        "locator": "crypto/tls / X25519MLKEM768",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-connect",
+        "locator": "func DialWithDialer; func Server",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-cert-pool",
+        "locator": "func NewCertPool; func (s *CertPool) AddCert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-parser",
+        "locator": "func ParseCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-conn",
+        "locator": "func (c *Conn) SetDeadline; func (c *Conn) Read; func (c *Conn) ConnectionState",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-certificate",
+        "locator": "func CreateCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-defaults",
+        "locator": "func defaultCurvePreferences; tlsmlkem.Value(); defaultCurvePreferencesFIPS",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-tls-policy",
+        "locator": "if fips140.Enabled; func Required()",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-runtime-policy",
+        "locator": "case \"on\", \"only\":; case \"debug\":; case \"off\", \"\":",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "go",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "go"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "crypto/tls"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "tls.CurveID"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "group_preferences"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "tls_key_agreement"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:x25519"
+        }
+      ],
+      "order": 243,
+      "terminal": false,
+      "action_ref": "action:reference-go-tls-en"
+    }
   }
 ]

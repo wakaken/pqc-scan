@@ -2663,7 +2663,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "OpenJDK introduced ML-KEM in JDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}} and ML-DSA in JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}. Verify the selected provider and protocol separately.",
+        "migration_hint": "A PQC API is referenced. Check that the deployed JDK and provider support the requested PQC API, then test key generation and the operation used by the application.",
         "description": "Standard PQC algorithm requested through Java APIs; runtime success is not established.",
         "next_step": "hint"
       },
@@ -2705,7 +2705,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "Go introduced crypto/mlkem in {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}} and crypto/mldsa in {{kb:cap:go127-ml-dsa-signature#version_min}}. Verify actual call sites and the deployed version.",
+        "migration_hint": "A PQC package is referenced. Check that the deployed Go version supports the requested API, then test key generation and key establishment or signing/verification at the actual call sites.",
         "description": "Standard Go PQC package imported; import alone does not prove negotiated protection.",
         "next_step": "hint"
       },
@@ -2742,7 +2742,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "Node crypto introduced ML-DSA in {{kb:cap:node-keygen-ml-dsa-65#version_min}}, ML-KEM in {{kb:cap:node-keygen-ml-kem-768#version_min}} and SLH-DSA in {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. These documented APIs require OpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}} or later; confirm build and runtime support.",
+        "migration_hint": "A PQC key-generation API is referenced. Check support for the requested algorithm in the deployed Node.js and OpenSSL build, then test key generation and the signing/verification or key-establishment operation used by the application.",
         "description": "Node-style PQC key generation call; bindings and actual execution require confirmation.",
         "next_step": "hint"
       },
@@ -2779,7 +2779,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.75",
-        "migration_hint": "Node WebCrypto introduced ML-KEM and ML-DSA in {{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}, requiring OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}} or later. Check the exact runtime and browser support separately.",
+        "migration_hint": "A WebCrypto-style call requests a PQC algorithm. Check support for that algorithm in the actual Node.js or browser environment, then test key generation and the operation used by the application.",
         "description": "WebCrypto-style PQC algorithm request; this is not proof of browser support.",
         "next_step": "hint"
       },
@@ -2821,7 +2821,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.8",
-        "migration_hint": "cryptography introduced ML-KEM and ML-DSA in {{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}, initially with AWS-LC or BoringSSL. OpenSSL support was added in {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later; verify the selected backend and build.",
+        "migration_hint": "A PQC key-generation API is referenced. Check support in the deployed cryptography build and backend, then test key generation and the signing/verification or key-establishment operation used by the application.",
         "description": "Python PQC key generation reference; backend support is not established.",
         "next_step": "hint"
       },
@@ -2922,7 +2922,7 @@
         "severity": "medium",
         "risk": "quantum-uncertain",
         "confidence": "0.8",
-        "migration_hint": "Go introduced default X25519MLKEM768 offers in {{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.",
+        "migration_hint": "Before changing tlsmlkem=0 or CurvePreferences, check hybrid key-exchange support in the deployed Go version and the peer, then test the resulting connection.",
         "description": "Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides.",
         "next_step": "hint"
       },
@@ -3038,7 +3038,7 @@
         "severity": "info",
         "risk": "quantum-uncertain",
         "confidence": "0.6",
-        "migration_hint": "Check resolved versions, features and backend. rustls {{kb:cap:rustls27-hybrid-preferred#version_min}} documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} added OpenSSL PQC support with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later. Dependency presence does not prove enabled protection.",
+        "migration_hint": "Check whether PQC is available by inspecting the resolved library version, enabled features, backend and actual API calls.",
         "description": "Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding."
       },
       "steps": [],
@@ -3225,7 +3225,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": "0.6",
-        "migration_hint": "A standardized PQC name or hybrid group is referenced. Check implementation, parameter set, provider and actual use; this is not proof of execution, FIPS conformance or product security.",
+        "migration_hint": "A PQC algorithm name was found. Check whether it is used by an active cryptographic operation or TLS configuration, then test that operation in the deployment environment.",
         "description": "Standard PQC algorithm or hybrid group name referenced; API execution, enabled state and conformance are not established.",
         "next_step": "hint"
       },
@@ -4526,6 +4526,68 @@
         "confidence": "0.6",
         "migration_hint": "Confirm the purpose and protocol of this EdDSA reference; a name establishes neither JWT usage nor active signing. Assess compatible PQC signature options for the actual use.",
         "description": "EdDSA algorithm reference in source; this is a classical public-key algorithm."
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-go-classical-group-reference-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurveID; CurvePreferences",
+        "scope": "Native TLS group list reference only, not proof that a returned list is installed or negotiated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_GO_CLASSICAL_GROUP_REFERENCE",
+      "language": "en",
+      "fields": {
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": "0.8",
+        "migration_hint": "Review opt-in classical-only native TLS group lists with the deployed Go version and compatible peers. A returned list is not proof of an applied configuration.",
+        "description": "Explicit native tls.CurveID X25519-only list; effective configuration and peer negotiation require confirmation."
+      },
+      "steps": [],
+      "references": []
+    }
+  },
+  {
+    "id": "action:rule-ts-rustls-classical-group-reference-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "CryptoProvider.kx_groups; aws_lc_rs::kx_group::X25519",
+        "scope": "Explicit source reference and provider configuration; no runtime or deployed protection assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "rule.TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+      "language": "en",
+      "fields": {
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": "0.8",
+        "migration_hint": "Review explicit rustls X25519 group restrictions with the selected provider and compatible peers. Preserve certificate validation and verify the negotiated key exchange.",
+        "description": "Explicit rustls CryptoProvider X25519-only group configuration; runtime use, provider availability and peer behavior require confirmation."
       },
       "steps": [],
       "references": []

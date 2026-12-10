@@ -1032,12 +1032,7 @@ fn make_finding_id(
 }
 
 fn relativize_path(root: &std::path::Path, path: &str) -> String {
-    let path_obj = std::path::Path::new(path);
-    path_obj
-        .strip_prefix(root)
-        .unwrap_or(path_obj)
-        .to_string_lossy()
-        .into_owned()
+    walker::relative_path(root, std::path::Path::new(path))
 }
 
 fn build_cbom(findings: &[Finding]) -> Vec<CbomEntry> {
@@ -1172,7 +1167,19 @@ fn attach_source_snippets(
             {
                 CachedSnippetSource::MaskedSensitiveFile
             } else {
-                load_snippet_source(root, &root.join(&rel_file), max_bytes)
+                load_snippet_source(
+                    root,
+                    &if root.is_file()
+                        && root.file_name().is_some_and(|n| {
+                            std::path::Path::new(n) == std::path::Path::new(&rel_file)
+                        })
+                    {
+                        root.to_path_buf()
+                    } else {
+                        root.join(&rel_file)
+                    },
+                    max_bytes,
+                )
             }
         });
 
@@ -1698,6 +1705,42 @@ mod tests {
         );
         fs::remove_dir_all(left).unwrap();
         fs::remove_dir_all(right).unwrap();
+    }
+
+    #[test]
+    fn single_file_input_retains_basename_snippet_and_directory_identity() {
+        let root = temp_dir("single-file-name");
+        let path = root.join("日本 app.js");
+        fs::write(&path, "RS256").unwrap();
+        let rules = test_rules();
+        let file_doc = scan_repository_detailed(
+            &test_config(path.clone()),
+            &rules,
+            &[Arc::new(CompleteDetector)],
+        )
+        .unwrap();
+        let dir_doc = scan_repository_detailed(
+            &test_config(root.clone()),
+            &rules,
+            &[Arc::new(CompleteDetector)],
+        )
+        .unwrap();
+        let file = &file_doc.legacy().findings[0];
+        let directory = &dir_doc.legacy().findings[0];
+        assert_eq!(file.location.file, "日本 app.js");
+        assert_eq!(file.finding_id, directory.finding_id);
+        assert_eq!(file.source_snippet.as_ref().unwrap().lines[0].text, "RS256");
+        assert_eq!(
+            crate::identity::relative_path(&path, path.to_str().unwrap()).as_deref(),
+            Some("日本 app.js")
+        );
+        assert_eq!(
+            ScannableFile::from_bytes(path.clone(), b"RS256".to_vec()).as_relative_path(&path),
+            "日本 app.js"
+        );
+        // Equal directories are not treated as a named source file.
+        assert!(walker::relative_path(&root, &root).is_empty());
+        fs::remove_dir_all(root).unwrap();
     }
 
     struct CompleteDetector;

@@ -1,0 +1,167 @@
+[
+  {
+    "id": "cap:displayed-php85-mldsa65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "php:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "8.5.13"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "3.5.10"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:displayed-php85-mldsa65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "php:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "8.5.13"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "3.5.10"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:displayed-php85-mldsa65-export_public_key",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "php:openssl",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "8.5.13"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "3.5.10"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs"
+      ]
+    }
+  }
+]

@@ -53,6 +53,68 @@ fn imported_calls_keep_distinct_operations_without_executing_source() {
 }
 
 #[test]
+fn node_signature_options_preserve_only_unambiguous_generated_key_provenance() {
+    for ext in ["js", "ts"] {
+        for (options, expected) in [
+            (
+                "{key: pair.privateKey, padding: c.constants.RSA_PKCS1_PSS_PADDING}",
+                true,
+            ),
+            ("{'key': pair.privateKey}", true),
+            ("{\"key\": pair.privateKey}", true),
+            (
+                "{key: pair.privateKey, 'padding': c.constants.RSA_PKCS1_PSS_PADDING}",
+                true,
+            ),
+            ("{key: pair.privateKey, 'key': other}", false),
+            (r"{key: pair.privateKey, k\u0065y: other}", false),
+            (r"{key: pair.privateKey, 'k\u0065y': other}", false),
+            ("{key: pair.privateKey, get padding() { return 6 }}", false),
+            ("{key: pair.privateKey, set padding(v) {} }", false),
+            ("{key: other}", false),
+            ("{key: {key: pair.privateKey}}", false),
+            ("{key: pair.privateKey, ...other}", false),
+            ("{...other, key: pair.privateKey}", false),
+            ("{key: pair.privateKey, key: other}", false),
+            ("{get key() { return pair.privateKey }}", false),
+            ("{[name]: pair.privateKey}", false),
+        ] {
+            let source = format!("import * as c from 'node:crypto'; const pair=c.generateKeyPairSync('rsa',{{modulusLength:2048}}); const s=c.createSign('SHA256'); s.sign({options});");
+            let out = inspect(&format!("input.{ext}"), &source, false);
+            let has_rsa_sign = known(&out).iter().any(|p| {
+                p.get("occurrence.api").map(String::as_str) == Some("crypto.Sign.sign")
+                    && p.get("occurrence.algorithm_ref").map(String::as_str) == Some("alg:rsa")
+            });
+            assert_eq!(has_rsa_sign, expected, "{ext}: {options}");
+            let verify_source = source
+                .replace("createSign", "createVerify")
+                .replace("s.sign(", "s.verify(")
+                .replace("pair.privateKey", "pair.publicKey");
+            let verify_out = inspect(&format!("input.{ext}"), &verify_source, false);
+            assert_eq!(
+                known(&verify_out).iter().any(|p| {
+                    p.get("occurrence.api").map(String::as_str) == Some("crypto.Verify.verify")
+                        && p.get("occurrence.algorithm_ref").map(String::as_str) == Some("alg:rsa")
+                }),
+                expected,
+                "verify {ext}: {options}"
+            );
+            for mutation in ["pair.privateKey = other;", "pair = other;"] {
+                let changed = source.replace("s.sign(", &format!("{mutation} s.sign("));
+                let changed_out = inspect(&format!("input.{ext}"), &changed, false);
+                assert!(
+                    !known(&changed_out)
+                        .iter()
+                        .any(|p| p.get("occurrence.api").map(String::as_str)
+                            == Some("crypto.Sign.sign")),
+                    "{changed}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn names_comments_strings_shadowing_and_dependencies_never_become_calls() {
     for source in [
         "// c.generateKeyPairSync('rsa')\nconst label='RSA';",
@@ -566,6 +628,8 @@ fn node_webcrypto_generation_enriches_existing_key_size_finding_only() {
             format!("const {{webcrypto}}=require('node:crypto'); function f(webcrypto) {{ return webcrypto.subtle.generateKey({object},false,['sign','verify']); }}"),
             format!("const {{webcrypto}}=require('node:crypto'); webcrypto=other; webcrypto.subtle.generateKey({object},false,['sign','verify']);"),
             format!("const {{webcrypto}}=require('node:crypto'); webcrypto.subtle.generateKey({},false,['encrypt','decrypt']);", object.replace("RSA-PSS", "RSA-OAEP")),
+            format!("const {{webcrypto}}=require('node:crypto'); webcrypto.subtle.generateKey({},false,['sign','verify']);", object.replace("name:'RSA-PSS'", r"name:'RSA-PSS',n\u0061me:'ECDSA'")),
+            format!("const {{webcrypto}}=require('node:crypto'); webcrypto.subtle.generateKey({},false,['sign','verify']);", object.replace("name:'RSA-PSS'", r"name:'RSA-PSS','n\u0061me':'ECDSA'")),
         ] {
             assert!(!known(&inspect(&format!("app.{ext}"), &source, false)).iter().any(|p| p.get("occurrence.library").map(String::as_str) == Some("node:webcrypto")), "{source}");
         }
@@ -616,4 +680,78 @@ fn webcrypto_nested_mutation_and_algorithm_overrides_keep_existing_hits_but_not_
     assert!(known(&inspect("app.js", &source, false))
         .iter()
         .any(|p| p.get("occurrence.library").map(String::as_str) == Some("node:webcrypto")));
+}
+
+#[test]
+fn php_native_locally_generated_rsa_signature_has_concrete_routing_identity() {
+    let out = inspect("input.php", "<?php class Example { function sign() { $key = openssl_pkey_new(['private_key_bits'=>2048,'private_key_type'=>OPENSSL_KEYTYPE_RSA]); $data='example'; openssl_sign($data, $signature, $key, 'sha256'); } }", false);
+    let facts = known(&out);
+    assert!(
+        facts.iter().any(
+            |p| p.get("occurrence.api").map(String::as_str) == Some("openssl_sign")
+                && p.get("occurrence.algorithm_ref").map(String::as_str) == Some("alg:rsa")
+                && p.get("occurrence.purpose").map(String::as_str) == Some("signature")
+        ),
+        "{facts:?}"
+    );
+}
+
+#[test]
+fn php_native_recipe_requires_known_rsa_signature_and_preserves_unknown_cases() {
+    use pqc_scan_core::{scan_repository_detailed, ScanConfig};
+    use std::sync::Arc;
+    let root =
+        std::env::temp_dir().join(format!("pqc-php-native-selection-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let source="<?php $key=openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA]); openssl_sign('message',$sig,$key,OPENSSL_ALGO_SHA256);";
+    for (text, expected) in [
+        (source.to_string(), true),
+        (
+            "<?php openssl_sign('message',$sig,$unknown,OPENSSL_ALGO_SHA256);".into(),
+            false,
+        ),
+        (
+            source.replace("OPENSSL_KEYTYPE_RSA", "OPENSSL_KEYTYPE_EC"),
+            false,
+        ),
+        (
+            format!(
+                "<?php function openssl_sign($a,$b,$c,$d) {{}} {}",
+                source.strip_prefix("<?php ").unwrap()
+            ),
+            false,
+        ),
+        (
+            source.replace(
+                "openssl_sign('message',$sig,$key,OPENSSL_ALGO_SHA256)",
+                "openssl_public_encrypt('message',$sig,$key)",
+            ),
+            false,
+        ),
+    ] {
+        let file = root.join("app.php");
+        std::fs::write(&file, text).unwrap();
+        let detectors: Vec<Arc<dyn Detector>> = vec![Arc::new(TreeSitterDetector)];
+        let doc = scan_repository_detailed(
+            &ScanConfig {
+                root: file,
+                threads: 1,
+                ..Default::default()
+            },
+            &rules(),
+            &detectors,
+        )
+        .unwrap();
+        let concrete = doc
+            .legacy()
+            .findings
+            .iter()
+            .flat_map(|f| &f.recommended_actions)
+            .any(|a| a.action_id == "reference.php-openssl-mldsa" && !a.code_examples.is_empty());
+        assert_eq!(
+            concrete, expected,
+            "known RSA sign is required; a digest name does not establish key type"
+        );
+    }
+    std::fs::remove_dir_all(root).unwrap();
 }

@@ -35,10 +35,13 @@ pub(crate) fn valid_scope(value: &str) -> bool {
 pub(crate) fn relative_path(root: &std::path::Path, value: &str) -> Option<String> {
     use std::path::Component;
     let path = std::path::Path::new(value);
-    let relative = path
-        .strip_prefix(root)
-        .ok()
-        .or_else(|| (!path.is_absolute()).then_some(path))?;
+    let relative = if path.strip_prefix(root).is_ok() {
+        crate::walker::relative_file_path(root, path)
+    } else if !path.is_absolute() {
+        path
+    } else {
+        return None;
+    };
     let mut parts = Vec::new();
     for part in relative.components() {
         match part {

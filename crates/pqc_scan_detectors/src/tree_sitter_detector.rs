@@ -345,6 +345,9 @@ impl TreeSitterDetector {
         let mut observations = Vec::new();
         let mut source_occurrences = Vec::new();
         let tls_context_ready = tls_context::prepare(&tree, text, language_name, rules);
+        if tls_context_ready.limit.is_some() {
+            status = DetectorStatus::Truncated;
+        }
         let python_signature_ready = python_signature::prepare(&tree, text, language_name);
         let java_context_ready = reference_context::java_ready(&tree, text, language_name);
         let mut out = Vec::new();
@@ -412,6 +415,30 @@ impl TreeSitterDetector {
                 };
                 let mut examined = if constructor_pass { rsa_examined } else { 0 };
                 'candidates: for candidate in pass_candidates {
+                    if language_name == "go"
+                        && rule.id == "TS_GO_CLASSICAL_GROUP_REFERENCE"
+                        && rules.detection_binding(rule).is_some_and(|record| {
+                            record.id == "det:rule-go-classical-group-reference"
+                        })
+                        && !tls_context_ready.contains_go_group(
+                            candidate.byte_start,
+                            candidate.byte_start + candidate.text.len(),
+                        )
+                    {
+                        continue;
+                    }
+                    if language_name == "rust"
+                        && rule.id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE"
+                        && rules.detection_binding(rule).is_some_and(|record| {
+                            record.id == "det:rule-rustls-classical-group-reference"
+                        })
+                        && !tls_context_ready.contains_rustls_group(
+                            candidate.byte_start,
+                            candidate.byte_start + candidate.text.len(),
+                        )
+                    {
+                        continue;
+                    }
                     // Java constructors are included for the existing RSA parameter
                     // rule only; other rules retain their original candidate scope.
                     if candidate.kind == "object_creation_expression"
@@ -841,6 +868,8 @@ impl TreeSitterDetector {
                 budget.max_ast_nodes,
                 positions.as_ref().map_or(0, |p| p.entries()),
             )
+        } else if let Some((reason, limit, processed)) = tls_context_ready.limit {
+            outcome.with_limit(reason, limit, processed)
         } else if let Some((reason, limit, processed)) = facts.limit_reason {
             outcome.with_limit(reason, limit, processed)
         } else if status == DetectorStatus::Truncated {

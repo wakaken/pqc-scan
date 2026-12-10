@@ -272,6 +272,20 @@ fn webcrypto_member_write(ctx: &Context<'_, '_>, left: Node<'_>) -> bool {
                 || webcrypto_namespace(ctx, root, true, 0))
 }
 
+fn static_property_name<'c>(ctx: &'c Context<'_, '_>, node: Node<'_>) -> Option<&'c str> {
+    // An escaped spelling can overwrite a canonical property at runtime.
+    // Leave the whole object unresolved rather than treating it as another name.
+    if node.kind() == "property_identifier" {
+        let name = ctx.source(node);
+        return (!name.is_empty()
+            && name
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$')))
+        .then_some(name);
+    }
+    literal(ctx.text, node).filter(|name| name.is_ascii())
+}
+
 fn webcrypto_reference(
     ctx: &Context<'_, '_>,
     node: Node<'_>,
@@ -301,11 +315,7 @@ fn webcrypto_reference(
     let mut names = Vec::new();
     for pair in &pairs {
         let key = pair.child_by_field_name("key")?;
-        let key = if key.kind() == "property_identifier" {
-            ctx.source(key)
-        } else {
-            literal(ctx.text, key)?
-        };
+        let key = static_property_name(ctx, key)?;
         if !keys.insert(key) {
             return None;
         }
@@ -549,6 +559,32 @@ fn tracked_key<'c>(
         return tracked_key(ctx, value, depth + 1);
     }
     None
+}
+fn signature_key<'c>(ctx: &'c Context<'_, '_>, node: Node<'_>) -> Option<TrackedKey<'c>> {
+    let node = unwrap_expression(node);
+    // Native Sign/Verify accept an options object containing the actual key.
+    // Only an unambiguous literal is safe: spreads, accessors and duplicate
+    // key properties can replace the apparent key at runtime.
+    if node.kind() == "object" {
+        let mut key = None;
+        for property in children(node) {
+            if property.kind().contains("comment") {
+                continue;
+            }
+            if property.kind() != "pair" {
+                return None;
+            }
+            let name = static_property_name(ctx, property.child_by_field_name("key")?)?;
+            if name == "key" {
+                if key.is_some() {
+                    return None;
+                }
+                key = property.child_by_field_name("value");
+            }
+        }
+        return key.and_then(|key| tracked_key(ctx, key, 0));
+    }
+    tracked_key(ctx, node, 0)
 }
 fn signer<'a>(
     ctx: &Context<'a, '_>,
@@ -912,7 +948,7 @@ pub(super) fn inspect<'a>(
         let Some(key_index) = receiver_key_index(ctx, method) else {
             continue;
         };
-        if let Some(key) = argument_at(*node, key_index).and_then(|key| tracked_key(ctx, key, 0)) {
+        if let Some(key) = argument_at(*node, key_index).and_then(|key| signature_key(ctx, key)) {
             for id in ["TS_NODE_RSA_USAGE", "API_NODE_CRYPTO_SIGN_RSA"] {
                 for (reference, index) in [(factory, factory_index), (*node, key_index)] {
                     {

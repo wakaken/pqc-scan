@@ -19,15 +19,16 @@ EXPECTED = {
     'reference.node-crypto-js', 'reference.node-crypto-ts',
     'reference.node-webcrypto-js', 'reference.node-webcrypto-ts',
     'reference.go-tls', 'reference.rustls-tls', 'reference.pyca-mldsa',
-    'reference.dotnet-mldsa', 'reference.openssl-c', 'reference.openssl-cxx',
+    'reference.php-openssl-mldsa', 'reference.dotnet-mldsa', 'reference.openssl-c', 'reference.openssl-cxx',
     'reference.ruby-tls', 'reference.nginx-tls', 'reference.openssh-client',
     'reference.openssh-server', 'reference.apache-server',
     'reference.haproxy-frontend', 'reference.haproxy-backend',
     'reference.envoy-downstream', 'reference.envoy-upstream',
 }
-CODE = {'.java', '.cjs', '.js', '.ts', '.go', '.rs', '.py', '.cs', '.c', '.cpp', '.rb'}
+CODE = {'.java', '.cjs', '.js', '.ts', '.go', '.rs', '.py', '.cs', '.c', '.cpp', '.rb', '.php'}
 CONFIG = {'nginx.conf', 'httpd.conf', 'haproxy.cfg', 'envoy.yaml', 'ssh_config', 'sshd_config'}
 EXPECTED_PATHS = {
+    'reference.php-openssl-mldsa': {'php-native/app.php'},
     'reference.java-jca': {'java-node/standard/BeforeJca.java'},
     'reference.java-bc': {'java-node/bc/BeforeBc.java'},
     'reference.node-crypto-js': {'java-node/crypto-js/app.cjs'},

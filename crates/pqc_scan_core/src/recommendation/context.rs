@@ -394,11 +394,7 @@ impl SourceOccurrence {
     fn key(&self, root: &Path) -> Key {
         (
             self.rule.clone(),
-            Path::new(&self.file)
-                .strip_prefix(root)
-                .unwrap_or(Path::new(&self.file))
-                .to_string_lossy()
-                .into_owned(),
+            crate::walker::relative_path(root, Path::new(&self.file)),
             self.line,
             self.column,
             self.matched_hash,

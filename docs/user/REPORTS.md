@@ -22,10 +22,7 @@ Reports show findings, locations and suggested next steps. The inspection overvi
 
 ## Review findings
 
-Open `report.html` in a browser and follow these four steps. The overview and
-filter screenshots use v0.6.0 with the public `examples/python` sample. The source and rule-dialog
-screenshots show the updated dependency presentation with a Maven example.
-Counts, paths and code belong to these examples; they do not establish deployed use.
+Open `report.html` in a browser and follow these four steps. The screenshots use v0.6.1 and the same Keycloak, Kubernetes and OpenSSL source locations as the README, with one complete source file per project. They cover selected files, not entire projects. Counts, paths and code do not establish deployed use. The OpenSSL report retains incomplete inspection.
 
 ### 1. Check what was inspected
 
@@ -34,20 +31,20 @@ files needing follow-up. If inspection is unfinished, open the reasons and file
 examples to decide what to inspect next. **Scope and exclusions** records the
 size limit, test exclusion and other conditions used for this scan.
 
-![Check inspection scope, completion and severity distribution](../images/v0.6/report-01-overview-en.jpg)
+![Check inspection scope, completion and severity distribution](../images/v0.6/v061-oss-guide-report-01-overview-en.jpg)
 
-All four files were analyzed in this example. Completed inspection or zero findings
+The Keycloak example has one selected and analyzed file. Completed inspection or zero findings
 does not establish project-wide safety or completed PQC migration. The top totals
 and severity chart continue to show the whole report after filtering.
 
 ### 2. Narrow down the findings
 
 Use **Search conditions** to combine an algorithm/description/filename search with
-severity, risk, rule and file filters. This example searches `RS256` and selects
-the rule and `src/security/token_service.py`, leaving two matching findings.
+severity, risk, rule and file filters. The Kubernetes example searches `RSA` and selects
+`TS_GO_RSA_USAGE` and `cmd/kubeadm/app/util/pkiutil/pki_helpers.go`, leaving two matching findings.
 You can also choose a file from the **Files** tree.
 
-![Filter by search text, rule and file](../images/v0.6/report-02-filters-en.jpg)
+![Filter by search text, rule and file](../images/v0.6/v061-oss-guide-report-02-filters-en.jpg)
 
 Use **Show all results** to clear the conditions. PQC references are included in
 **Inventory**, so check that view when investigating algorithms already referenced
@@ -60,12 +57,20 @@ source context and **Check** guidance. Establish whether the reference belongs
 to application code, configuration, dependencies, an example or a test.
 **Matched rules** retains the rules that matched this location.
 
-![Read the location, source context and checks](../images/v0.6/report-header-en.jpg)
+The source and rule-dialog examples below show OpenSSL `crypto/rsa/rsa_gen.c`, line 42.
+
+![Read the location, source context and checks](../images/v0.6/v061-oss-guide-report-header-en.jpg)
 
 A dependency declaration identifies a library and version, not the cryptographic
 operations actually used or enabled. Read the location’s **Guidance** and
 **Technical details**, then verify the runtime, library and peer conditions
 before considering a change.
+
+Reference selection uses recognized APIs, key provenance and operation purpose,
+not project names, paths or application variable names. A supported runtime alone
+does not establish a source binding: unresolved aliases, dynamic settings and
+unsupported syntax can receive checks without replacement code. Apply the shown
+conditions to your own key lifecycle, protocol and caller before adapting a reference.
 
 Recognized nginx, OpenSSH client/server, Apache TLS virtual-host, HAProxy
 frontend/backend and Envoy downstream/upstream settings can include reference
@@ -85,17 +90,31 @@ executed in the dedicated environment.
 Each location has **Overview**, **Guidance** and **Technical details** tabs.
 Overview opens first, showing severity, protected source and the next useful
 check. It uses the detected line and up to two captured context lines on each
-side. Missing positions and unavailable context remain explicit; the report does
+side. For TLS 1.0/1.1 name references, first confirm whether the effective
+configuration enables that protocol before considering its removal.
+Missing positions and unavailable context remain explicit; the report does
 not reopen files. Technical details retains all captured context, each matched rule’s risk and rule evidence. Dependency names, versions and ordinary settings remain readable in source excerpts. Recognized credentials and private values are masked. Encoded or malformed regions that cannot be separated safely remain protected.
 
 Guidance compares the selected **Reference before** and **Reference after** with
 a unified diff. Old/new line numbers and −/+ signs distinguish removed and added
 lines. Every changed block is included with two context lines; omitted unchanged
-lines are labeled. Applicability, primary/alternative paths and material cautions
-remain above the comparison. Reviewed bundled guidance uses a short **Key constraints** paragraph; follow **Full original constraints, sources and environment** for the complete premises and tested environment. Changed or custom guidance keeps its supplied wording. Unconfirmed conditions are grouped by their exact
-operation and scope, retaining distinct predicates and version ranges. Open
-Technical details for original conditions, steps, sources and validation context. Labeled fields separate the reason, prerequisites, cautions and validation. The applicability table keeps each scope, typed condition, confirmation state and numbered source association; each source is listed once per action. Original step order and repeated operations are retained.
-An example for a future environment does not confirm that an upgrade is complete.
+lines are labeled. Conditions needed before applying an example appear above
+its diff; validation follows below. Advice without code shows the next checks as
+steps. Reviewed bundled advice uses concise copy; changed or custom advice keeps
+its supplied wording. Each action in Guidance has one **Conditions and sources** link to
+Technical details. When a reference is available, general environment and optional
+library investigations remain in Technical details. Without a concrete action,
+Guidance starts with the check for the detected location. Optional library advice
+does not establish that the library is in use.
+
+Technical details owns detection evidence, applicability confirmation states,
+sources and tested environments. It links to original steps or validation already
+shown in Guidance instead of repeating them. When Guidance uses a reviewed
+summary, the original steps and conditions remain in Technical details. The
+applicability table retains each scope, typed condition, confirmation state and
+numbered source association. Each source is listed once per action. Original step
+order and repeated operations are retained. An example for a future environment
+does not confirm that an upgrade is complete.
 
 Open **Full reference before and after / Copy** to read complete code. **Copy after
 example only** copies the complete after text, including its final newline and
@@ -123,7 +142,7 @@ proof of deployment support. No code is applied automatically.
 occurrence count. The sidebar's **Rule explanations** link also opens explanations. The rule selector includes short explanations.
 In the dialog, click outside, press Escape or choose **Close** to return to the original link while retaining your filters. Without JavaScript, the link opens a separate explanation page; use **Back to report**.
 
-![Open the rule explanation and review its classification and counts](../images/v0.6/report-rule-dialog-en.jpg)
+![Open the rule explanation and review its classification and counts](../images/v0.6/v061-oss-guide-report-rule-dialog-en.jpg)
 
 <a id="pqc-findings"></a>
 
@@ -142,6 +161,10 @@ Risk labels describe the matched signal:
 TLS guidance prefers TLS 1.3, retaining securely configured TLS 1.2 only for an identified interoperability need. PQC override settings receive setting-specific checks rather than an assertion of RSA usage.
 
 ### Why PQC-related references appear
+
+PQC guidance identifies where a reference is used and which operation to test in the deployment environment. An algorithm name alone does not establish execution or completed migration.
+
+HTML group headers show **PQC detected** when every underlying record is classified as PQC, `info` and `quantum-safe`. This identifies a reference in code, a certificate or another input; it does not assert verified runtime support or completed migration. Severity and machine-readable classifications remain unchanged.
 
 The results include references to ML-KEM (key establishment), ML-DSA and SLH-DSA (signatures), as well as old draft names such as Kyber and Dilithium. These help locate code and dependencies that may already be involved in migration work.
 For example:
@@ -311,9 +334,9 @@ Open **Other checks**, when present, to review the remaining items. Undetermined
 urgency needs more information and does not mean low risk. A test-only declaration
 alone does not resolve known concerns. Work items are paged 20 at a time.
 
-The example below uses saved Kubernetes evidence with explicit JWT purpose, usage and planning declarations. Start-by and migration deadline are separate; each phase states its condition for proceeding. These dates and counts belong to this example, not every project.
+The example below uses four Kubernetes source records with a demonstration declaration of Certificates / PKI and Unknown usage. Urgency remains undetermined. Check the effective algorithm and settings at the listed locations, then reassess.
 
-![Schedule and three-step migration plan](../images/v0.4/migration-plan-en.jpg)
+![Kubernetes migration decisions and next checks](../images/v0.6/v061-oss-guide-web-06-review-en.jpg)
 
 ### Check dates and declarations
 
@@ -372,32 +395,31 @@ No reference example is emitted as `fixes` or `artifactChanges`.
 
 ### Inspect actual SARIF and CBOM JSON
 
-From a source checkout, generate the same kinds of output shown below with the
-public Python sample (the sample itself is not in the binary archive):
+The images below use Kubernetes `cmd/kubeadm/app/util/pkiutil/pki_helpers.go`. To generate the same formats for your own Kubernetes checkout, specify its path and the bundled rules. The pictured scan includes only this file; counts depend on your selected scope and revision:
 
 ```sh
-pqc-scan scan ./examples/python --rules-dir ./rules/default \
-  --format all --out-dir /path/to/reports/python-example
+pqc-scan scan /path/to/kubernetes --rules-dir /path/to/pqc-scan/rules \
+  --format all --out-dir /path/to/reports/kubernetes
 ```
 
 Open `report.sarif` and `cbom.json` in a JSON-capable editor or viewer. The images
-below are JSON excerpts of actual v0.6.0 output, displayed in a generic local
+below are JSON excerpts of actual v0.6.1 output, displayed in a generic local
 viewer. They are not pqc-scan HTML screens or GitHub Code Scanning screenshots.
 Both languages use the same machine-readable field names and values.
 
-![Actual first SARIF result with rule ID and source location](../images/v0.6/sarif-json.jpg)
+![Actual first SARIF result with rule ID and source location](../images/v0.6/v061-oss-guide-sarif-json.jpg)
 
 In `runs[0].results`, read `ruleId`, `level`, `message` and `locations` together.
-This first result is `JWT_PS256` at `config/security.yml`, line 6, column 21.
+The shown result is `GO_TLS_RSA_IMPORT` at `cmd/kubeadm/app/util/pkiutil/pki_helpers.go`, line 25, column 3.
 `level: "error"` is a SARIF finding level, not a CLI execution failure.
 The message includes the evidence limits and migration guidance. A location
 is a static reference, not verified runtime use. See the original file before acting.
 
-![Actual first entry of the flat CBOM with algorithm, usage and location](../images/v0.6/cbom-json.jpg)
+![Actual first entry of the flat CBOM with algorithm, usage and location](../images/v0.6/v061-oss-guide-cbom-json.jpg)
 
 `cbom.json` is an array. Each entry records `component`, `algorithm`,
 `usage_type`, `location`, `quantum_risk` and `migration_hint`. The example records
-`PS256` at the same location. `component` here is a grouping label, not proof of
+`crypto/rsa` at the same location. `component` here is a grouping label, not proof of
 an installed software package; `usage_type` is the finding category, not a
 verified deployment purpose. `quantum_risk` classifies the reference.
 

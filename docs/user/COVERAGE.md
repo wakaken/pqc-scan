@@ -66,7 +66,7 @@ Supported configurations include Kubernetes/Ingress, nginx, Apache httpd, Envoy,
 Istio, HAProxy and Traefik. Checks cover TLS, cipher suites and key-exchange groups.
 These are file settings, not confirmed algorithms in a live connection.
 
-There are 135 built-in rules. Use the matching bundled `rules/default` directory.
+There are 137 built-in rules. Use the matching bundled `rules/default` directory.
 For detection definitions from another KB, [validate it and export matching rules](KNOWLEDGE.md).
 
 <a id="source-limits"></a>

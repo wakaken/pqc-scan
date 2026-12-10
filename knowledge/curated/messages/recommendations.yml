@@ -970,7 +970,7 @@
         "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Check the deployed JDK and provider for the required ML-DSA or ML-KEM operation. If unavailable, evaluate a supported runtime/provider upgrade and verify protocol compatibility.",
         "Pilot compatibility testing in CI before production migration."
       ],
       "references": [
@@ -1022,7 +1022,7 @@
         "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "配備先のJDKとプロバイダーが、必要なML-DSA・ML-KEMの操作に対応しているか確認してください。未対応の場合は対応版への更新を検討し、プロトコルの互換性も確認してください。",
         "本番への適用前にCIで互換性を試してください。"
       ],
       "references": [
@@ -1068,7 +1068,7 @@
         "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Check the deployed JDK and provider for the required ML-DSA or ML-KEM operation. If unavailable, evaluate a supported runtime/provider upgrade and verify protocol compatibility.",
         "Pilot compatibility testing in CI before production migration."
       ],
       "references": [
@@ -1120,7 +1120,7 @@
         "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "配備先のJDKとプロバイダーが、必要なML-DSA・ML-KEMの操作に対応しているか確認してください。未対応の場合は対応版への更新を検討し、プロトコルの互換性も確認してください。",
         "本番への適用前にCIで互換性を試してください。"
       ],
       "references": [
@@ -4061,7 +4061,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect GODEBUG=tlsmlkem=0 at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4113,7 +4113,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],
@@ -4164,7 +4164,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect groups= / ecdh_curves= at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4221,7 +4221,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],
@@ -4267,7 +4267,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect jdk.tls.namedGroups at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4319,7 +4319,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],

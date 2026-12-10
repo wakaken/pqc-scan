@@ -1,0 +1,790 @@
+{
+  "captured_on": "2026-12-10",
+  "timezone": "Asia/Tokyo",
+  "product_version": "0.6.1",
+  "browser_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "browser_version_limit": "Reduced actual User-Agent exposes Chrome158.0.0.0; full patch version not exposed.",
+  "binary": "target/release/pqc-scan",
+  "binary_sha256": "1ebeaba1fdb064b123cd71125584497fc50cf642a3c6287fef1885bfa986be6d",
+  "source_head": "87b2bb77a80435a027ccc3e7d0ad238ceefc57e8",
+  "source_dirty": true,
+  "input_origins": [
+    {
+      "name": "keycloak",
+      "repository": "keycloak/keycloak",
+      "revision": "18559075f50c8934d315035aea0c9a96314d37a9",
+      "source_path": "common/src/main/java/org/keycloak/common/util/KeyUtils.java",
+      "sha256": "2b89ded142678e7de19e086bd9c3dc4b28775dc3f3874623a0ea35a5c8e2f416",
+      "bytes": 3661,
+      "command": [
+        "gh",
+        "api",
+        "repos/keycloak/keycloak/contents/common/src/main/java/org/keycloak/common/util/KeyUtils.java?ref=18559075f50c8934d315035aea0c9a96314d37a9"
+      ],
+      "exit": 0,
+      "scope": "one complete pinned source file, not whole repository"
+    },
+    {
+      "name": "kubernetes",
+      "repository": "kubernetes/kubernetes",
+      "revision": "a0594a28a435f392360f5e6b360cfc9e156d5ef3",
+      "source_path": "cmd/kubeadm/app/util/pkiutil/pki_helpers.go",
+      "sha256": "891fcfd5b081452cdb166f4873bd48d16c718f2ddde2ca3b7403f383b116b693",
+      "bytes": 25075,
+      "command": [
+        "gh",
+        "api",
+        "repos/kubernetes/kubernetes/contents/cmd/kubeadm/app/util/pkiutil/pki_helpers.go?ref=a0594a28a435f392360f5e6b360cfc9e156d5ef3"
+      ],
+      "exit": 0,
+      "scope": "one complete pinned source file, not whole repository"
+    },
+    {
+      "name": "openssl",
+      "repository": "openssl/openssl",
+      "revision": "18d0baa70de7c59d0df5b899122335c93ccbe0e8",
+      "source_path": "crypto/rsa/rsa_gen.c",
+      "sha256": "d59d98345f045dc1fd69dc3cd9c7671831ddc73deeca4551cb11cd48e14625bf",
+      "bytes": 23845,
+      "command": [
+        "gh",
+        "api",
+        "repos/openssl/openssl/contents/crypto/rsa/rsa_gen.c?ref=18d0baa70de7c59d0df5b899122335c93ccbe0e8"
+      ],
+      "exit": 0,
+      "scope": "one complete pinned source file, not whole repository"
+    }
+  ],
+  "evidence_directory": "/Users/waka/development/pqc/pqc-scan-evidence/v061-oss-document-captures-20261210",
+  "scope": "One complete pinned source file each from Keycloak, Kubernetes and OpenSSL. No sample code. OpenSSL partial inspection is retained.",
+  "capture_method": "Direct Chrome screenshots at default 1640x1076; recorded document clips, no pixel edits.",
+  "scan_reuse": "Static reports and twelve README images reuse matching v0.6.1 evidence; the local migration server freshly scanned the same three files and reimported its Kubernetes inventory/context.",
+  "declarations": "Four Kubernetes source records; kubeadm-key-review; Certificates / PKI; Unknown usage; docs-reviewer and times are demonstration declarations, not verified deployment.",
+  "save_limits": "Save-started notices observed. Import uses exact server-produced files; browser downloaded bytes/path not verified.",
+  "images": [
+    {
+      "file": "v061-oss-guide-cbom-json.jpg",
+      "sha256": "e0eea3d09c8654b96474046427ddcde69d10f2e38a9148f7079be427dece3b0b",
+      "bytes": 45579,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/cbom-json.html",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-01-overview-en.jpg",
+      "sha256": "6199d8b4887685944a687b2db0df3fbe2d9fcc5207e755e98414dd25790b35dc",
+      "bytes": 85529,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/keycloak/report.html?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-01-overview-ja.jpg",
+      "sha256": "80d46000c540aa5d155a810cd0e526788414c16a1e64b0ede1fa0749ef16bb0f",
+      "bytes": 83518,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/keycloak/report.html?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-02-filters-en.jpg",
+      "sha256": "3265c859877fd1348481e3dba7d3714a4c61f960d6f086f33f4125c444628f01",
+      "bytes": 80681,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/kubernetes/report.html?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-02-filters-ja.jpg",
+      "sha256": "4e1777234f77589e87aa59650009842c6295d38db13e65b35a4b254efbacfe04",
+      "bytes": 79118,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/kubernetes/report.html?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-header-en.jpg",
+      "sha256": "f678b6075db92316bbe250976dcae90a862e80b1ce47d70b0291cf9a622056e6",
+      "bytes": 80014,
+      "width": 1410,
+      "height": 740,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 115,
+          "y": 455,
+          "width": 1410,
+          "height": 740
+        }
+      },
+      "page": "http://127.0.0.1:61955/openssl/report.html?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-header-ja.jpg",
+      "sha256": "f209f4b2bb0e7dcfe582a1f04772b2d08317c4e911419c9fd74e453a571abd3c",
+      "bytes": 74068,
+      "width": 1410,
+      "height": 740,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 115,
+          "y": 455,
+          "width": 1410,
+          "height": 740
+        }
+      },
+      "page": "http://127.0.0.1:61955/openssl/report.html?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-rule-dialog-en.jpg",
+      "sha256": "a1c6af78612badb934a575083af6e2f4ad261bdc6b01af5ffc42574839663adb",
+      "bytes": 98877,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/openssl/report.html?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-report-rule-dialog-ja.jpg",
+      "sha256": "4467bd702b782ff8a7ffdf0f809751f7aac38e282e88288693de10e2a6cd1c7d",
+      "bytes": 101352,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/openssl/report.html?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-sarif-json.jpg",
+      "sha256": "a1f1a0f7789d1c98a7a0feb5ac9f0fb0e83746d0e2265441fdd842ae2e4843cb",
+      "bytes": 71808,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61955/sarif-json.html",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-01-save-en.jpg",
+      "sha256": "f79713600fc348104868047728905d699e9c64e26178c52dec565dbe91dd7856",
+      "bytes": 99014,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-01-save-ja.jpg",
+      "sha256": "d5f710575be6f52a2bf4e77fb4085e4e82fb3489e421b2b34a48d7e65af06e74",
+      "bytes": 89153,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-02-load-en.jpg",
+      "sha256": "b5749e45c82b65bc59bdec896893c27e9c101646f7b4f6b38f160ccfa7b150d8",
+      "bytes": 45157,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-02-load-ja.jpg",
+      "sha256": "234218f57c10909d430a4a4f70ce5a1261c048193cb802950913f853bb9338ad",
+      "bytes": 50143,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-03-context-en.jpg",
+      "sha256": "916fca78a3996a5e1dae30ee46da0cd0add45d2cf49df20d4d173bcd9fd85716",
+      "bytes": 64565,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&result=4",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-03-context-ja.jpg",
+      "sha256": "b66a6f445a9272ae73b3117ed6e66adc0f3fbb50ff46e7b7c857afe0cee1a14a",
+      "bytes": 66216,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&result=4",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-04-review-en.jpg",
+      "sha256": "a55f0d28b08bf69ee2f918c5af80e04273348975a2b53ae803c5e1710c956075",
+      "bytes": 97292,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&result=4",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-saved-04-review-ja.jpg",
+      "sha256": "9e594797f8947e38776dd5f989bfa27bf6587055b0a89917572ab2b0d03a30df",
+      "bytes": 88075,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&result=4",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-01-folders-en.jpg",
+      "sha256": "7900456d78b7cd663320ccb702798824a4d6fb0801357afe94f1c4aa4d5b87b9",
+      "bytes": 43279,
+      "width": 1480,
+      "height": 796,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 423,
+          "width": 1480,
+          "height": 796
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-01-folders-ja.jpg",
+      "sha256": "34c4dcc0e1a5fe85c8a28b75c7fd69f25d88555d71eb2d5532bb47e97840530b",
+      "bytes": 44160,
+      "width": 1480,
+      "height": 796,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 423,
+          "width": 1480,
+          "height": 796
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-02-results-en.jpg",
+      "sha256": "b653622babdde5e65a4ccedfb4bf67341fcb574290d034a14232faa6281099e0",
+      "bytes": 57590,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-02-results-ja.jpg",
+      "sha256": "8c268449b9d43f90332f98cfe2d2e7d28e781694ac473fa84294093061ab4c52",
+      "bytes": 56254,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-03-overview-en.jpg",
+      "sha256": "f3d61f047c19f2d2c8a762e223a2c5ece27e5671c3d8738f631e96dac4f0b733",
+      "bytes": 45364,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-03-overview-ja.jpg",
+      "sha256": "09ae9244f00785289c28dd8d65f1ab69f332aecab5aa17650580ee1101d0d520",
+      "bytes": 47105,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-04-purpose-en.jpg",
+      "sha256": "cd8f77bf96d1f87d634ab6f246c1e364e0bbbfffd50e04382509cbc454c7c691",
+      "bytes": 52160,
+      "width": 1480,
+      "height": 689,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 637,
+          "width": 1480,
+          "height": 689
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&result=2",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-04-purpose-ja.jpg",
+      "sha256": "f67ee07d62643cb0f5f7a897bb0579f9d825d7c516fc6909ddf4a99b29314279",
+      "bytes": 48473,
+      "width": 1480,
+      "height": 689,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 637,
+          "width": 1480,
+          "height": 689
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&result=2",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-05-validity-en.jpg",
+      "sha256": "ddfddb452c58e9e57174c1120b0956faf1c83c76d78e8b15e04f18b0bb049f72",
+      "bytes": 37166,
+      "width": 1480,
+      "height": 549,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 1880,
+          "width": 1480,
+          "height": 549
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&result=2",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-05-validity-ja.jpg",
+      "sha256": "343308abf4c69bbb52f4c39e82a8feccc979800b9c9a71fb8ea023bdb5a00d42",
+      "bytes": 40821,
+      "width": 1480,
+      "height": 571,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "clip": {
+          "x": 80,
+          "y": 1880,
+          "width": 1480,
+          "height": 571
+        }
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&result=2",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-06-review-en.jpg",
+      "sha256": "447091486bc12a2b396ed9bfc10549bdd0d7b1ecbed075b89fa4d13f12e14ba2",
+      "bytes": 99011,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-06-review-ja.jpg",
+      "sha256": "393289a19258589e4edba04b6b21214385d709b98dd49f340d144f096292c092",
+      "bytes": 86599,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-07-locations-en.jpg",
+      "sha256": "161e5859f755cf77f09178b6e072701b109448c919e17be7d519902f83108049",
+      "bytes": 89666,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-07-locations-ja.jpg",
+      "sha256": "1e293b0ac7ec9f9ca4d3566742a98e1232342c28452a4a02d0c9a9e2c89174eb",
+      "bytes": 87782,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-08-save-en.jpg",
+      "sha256": "f79713600fc348104868047728905d699e9c64e26178c52dec565dbe91dd7856",
+      "bytes": 99014,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-08-save-ja.jpg",
+      "sha256": "d5f710575be6f52a2bf4e77fb4085e4e82fb3489e421b2b34a48d7e65af06e74",
+      "bytes": 89153,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-evaluation-time-en.jpg",
+      "sha256": "8770206cced62592c330885aacf55d17d6b1d09cf19bf59e2503de2c81597f66",
+      "bytes": 79914,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=en&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-guide-web-evaluation-time-ja.jpg",
+      "sha256": "c034d3b2a41a6ceb00227140dbe30a089a36f91fd08c43c5417a455d0ac7d4f7",
+      "bytes": 87122,
+      "width": 1484,
+      "height": 1073,
+      "viewport": {
+        "height": 1073,
+        "width": 1484
+      },
+      "capture_options": {
+        "fullPage": false
+      },
+      "page": "http://127.0.0.1:61952/[private-session]/?lang=ja&theme=light&results=1%2C2%2C3",
+      "capture_status": "new screenshot"
+    },
+    {
+      "file": "v061-oss-keycloak-dark-en.jpg",
+      "sha256": "c9f7d538ba3fa130190e1751a1d9800f3c6da0c3bbf2d31a66a7c8f66b3bf896",
+      "bytes": 84258,
+      "width": 1410,
+      "height": 650,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-keycloak-dark-ja.jpg",
+      "sha256": "84d8304567ad4f8eb8769fb4934807c7979652a20496369c2a9657832845c569",
+      "bytes": 84308,
+      "width": 1410,
+      "height": 650,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-keycloak-light-en.jpg",
+      "sha256": "e43111b64b559dff5cda439043987a8898be7cedba15565125700c21e6fc5f02",
+      "bytes": 83192,
+      "width": 1410,
+      "height": 650,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-keycloak-light-ja.jpg",
+      "sha256": "9a17a86bb9c12cc7f8f7d03218278671cd900a1d723d198f4e6c55953aa29f54",
+      "bytes": 83234,
+      "width": 1410,
+      "height": 650,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-kubernetes-dark-en.jpg",
+      "sha256": "73d2c86f3457e4de61f92820f4352f9c5fa598bc65f8cfe37333cf5606f4b099",
+      "bytes": 91670,
+      "width": 1410,
+      "height": 800,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-kubernetes-dark-ja.jpg",
+      "sha256": "5ccb8a3c27c62fa1cc4d2ef19dae47f4fd861744b8fe07e25c1bf6f256038441",
+      "bytes": 89080,
+      "width": 1410,
+      "height": 800,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-kubernetes-light-en.jpg",
+      "sha256": "2420a61a55e7d92bddc1b11b1b1bb50134a4eb0b92bb6d205bd2c0bea605876f",
+      "bytes": 91769,
+      "width": 1410,
+      "height": 800,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-kubernetes-light-ja.jpg",
+      "sha256": "1af717e0e5653140935a70edee49b677d71298ed934fcc56f793577611935946",
+      "bytes": 89474,
+      "width": 1410,
+      "height": 800,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-openssl-dark-en.jpg",
+      "sha256": "5c4fda3e2eb167dbc20882a8cf4e4b85323a6a5f31620adc405496a0ecfb8e0c",
+      "bytes": 90232,
+      "width": 1410,
+      "height": 740,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-openssl-dark-ja.jpg",
+      "sha256": "df8a6293887562dae56d461b6fc40bf35138ad49b6c7f6705e2ee3e2175d1998",
+      "bytes": 84672,
+      "width": 1410,
+      "height": 740,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-openssl-light-en.jpg",
+      "sha256": "eaed2daedbfca03d53a0c658ef424f9d06c686a83cfe4710e9ab4e4a6987313b",
+      "bytes": 89416,
+      "width": 1410,
+      "height": 740,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    },
+    {
+      "file": "v061-oss-openssl-light-ja.jpg",
+      "sha256": "c95f107adc8596b903b45c6484c878974bb18a0c891e04782613c6753c8e9bdf",
+      "bytes": 83921,
+      "width": 1410,
+      "height": 740,
+      "capture_status": "reused current v0.6.1 OSS README screenshot",
+      "prior_manifest": "CAPTURES-v061-20261210.json"
+    }
+  ]
+}

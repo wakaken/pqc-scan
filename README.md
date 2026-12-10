@@ -79,7 +79,7 @@ See [excluded secret files and limits](docs/user/SCANNING.md#secret-files).
 - Uses a fixed offline [cryptographic knowledge base](docs/user/KNOWLEDGE.md), with explicit local package selection and recorded editions.
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
-v0.6.0 includes 135 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
+v0.6.1 includes 137 built-in rules. See the [v0.6.1 release notes](docs/releases/v0.6.1.md)
 for changes. Use the scanner, rules and cryptographic knowledge base from the same bundle; follow the [cryptographic knowledge base update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
 
 Reports retain ordinary arguments and surrounding code while masking recognized
@@ -164,18 +164,18 @@ for constraints and options.
 
 The scan HTML report includes a severity summary, rule groups, search/filters, and a file tree with finding counts. Expand findings for locations, source evidence and recommended checks; follow the rule guide for explanations. Language (English/Japanese), light/dark theme and browser-local time display work offline.
 
-These are saved scan results for Keycloak, Kubernetes and OpenSSL, with findings expanded to show the matching source lines and surrounding code.
+These examples were scanned with v0.6.1, selecting the file shown for each project. Findings are expanded to show the matching source lines and surrounding code. Counts refer to the selected file; the OpenSSL example includes incomplete inspection.
 
 ### Keycloak
 
 RSA key handling in `KeyUtils.java`, line 70.
 
-![Keycloak finding and source code in light mode](docs/images/v0.6/oss-keycloak-light-en.jpg)
+![Keycloak finding and source code in light mode](docs/images/v0.6/v061-oss-keycloak-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![Keycloak finding and source code in dark mode](docs/images/v0.6/oss-keycloak-dark-en.jpg)
+![Keycloak finding and source code in dark mode](docs/images/v0.6/v061-oss-keycloak-dark-en.jpg)
 
 </details>
 
@@ -183,12 +183,12 @@ RSA key handling in `KeyUtils.java`, line 70.
 
 RSA key generation in `pki_helpers.go`, line 597.
 
-![Kubernetes finding and source code in light mode](docs/images/v0.6/oss-kubernetes-light-en.jpg)
+![Kubernetes finding and source code in light mode](docs/images/v0.6/v061-oss-kubernetes-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![Kubernetes finding and source code in dark mode](docs/images/v0.6/oss-kubernetes-dark-en.jpg)
+![Kubernetes finding and source code in dark mode](docs/images/v0.6/v061-oss-kubernetes-dark-en.jpg)
 
 </details>
 
@@ -196,12 +196,12 @@ RSA key generation in `pki_helpers.go`, line 597.
 
 RSA key-generation API definition in `rsa_gen.c`, line 42.
 
-![OpenSSL finding and source code in light mode](docs/images/v0.6/oss-openssl-light-en.jpg)
+![OpenSSL finding and source code in light mode](docs/images/v0.6/v061-oss-openssl-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![OpenSSL finding and source code in dark mode](docs/images/v0.6/oss-openssl-dark-en.jpg)
+![OpenSSL finding and source code in dark mode](docs/images/v0.6/v061-oss-openssl-dark-en.jpg)
 
 </details>
 

@@ -65,6 +65,8 @@ pub(crate) fn validate_source_context(
         .strip_prefix("source.remediation.")
         .ok_or(Error::InvalidData)?;
     let native_tls = source_key == "rule:PQC_RUBY_CLASSICAL_GROUPS:OpenSSL::SSL::SSLContext.groups"
+        || source_key == "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups"
+        || source_key == "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID"
         || source_key == "source.c.api:SSL_CTX_set1_groups_list:api_call_reference";
     if native_tls
         && !manifest
@@ -168,6 +170,12 @@ pub(crate) fn validate_source_context(
                     || matches!((language.as_deref(), values.get("api").map(String::as_str)),
                         (Some("go"), Some("tls.Config.CurvePreferences")) | (Some("rust"), Some("rustls.aws_lc_rs.kx_groups")))
                         && matches!(&binding.body, Body::Detection { key, .. } if key == "TS_TLS_RSA_CIPHER_LITERAL")
+                    || language.as_deref() == Some("rust") && native_tls
+                        && values.get("api").map(String::as_str) == Some("rustls.aws_lc_rs.kx_groups")
+                        && matches!(&binding.body, Body::Detection { key, .. } if key == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE")
+                    || language.as_deref() == Some("go") && native_tls
+                        && values.get("api").map(String::as_str) == Some("tls.CurveID")
+                        && matches!(&binding.body, Body::Detection { key, .. } if key == "TS_GO_CLASSICAL_GROUP_REFERENCE")
                     || language.is_none() && manifest.required_capabilities.iter().any(|c| c == crate::migration::CAPABILITY) && values.get("api").map(String::as_str) == Some("webcrypto.subtle.generateKey"))
         {
             return Err(Error::UnsupportedCapability);
@@ -347,6 +355,7 @@ pub(crate) fn validate_source_context(
             "prepare_signature",
             "construct_cipher",
             "configure_groups",
+            "group_preferences",
             "configure_ssh_kex",
             "configure_protocols",
             "configure_ciphers",
@@ -435,6 +444,7 @@ pub(crate) fn purpose(operation: &str) -> Option<&str> {
         "key_agreement" => Some("key_agreement"),
         "configure_ssh_kex" => Some("ssh_key_agreement"),
         "configure_groups"
+        | "group_preferences"
         | "default_offer"
         | "tls_offer"
         | "preferred_tls_offer"

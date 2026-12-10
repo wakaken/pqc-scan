@@ -33,7 +33,9 @@ fn bundled_and_explicit_data_have_identical_validated_identity() {
     // Task098 ended at3676. Task099 adds64 independently fact/fixture-reviewed
     // records:27 sources (19 primary,8 execution),8 capabilities,16 messages,
     // 8 routes and5 source descriptors; the existing nginx descriptor is updated.
-    assert_eq!(b["records"]["verified"], 3740);
+    // Displayed-remediation validation adds 23 independently reviewed records:
+    // 6 sources, 3 capabilities, 6 messages, 3 routes and 5 detection descriptors.
+    assert_eq!(b["records"]["verified"], 3763);
     assert_eq!(b["records"]["draft"], 0);
     assert_eq!(b["records"]["rejected"], 0);
 }

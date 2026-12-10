@@ -136,10 +136,9 @@ fn guidance_does_not_change_existing_detection_or_inspection_budgets() {
             .unwrap()
             .ends_with("reference-openssl-ruby.yml")
     });
-    manifest["required_capabilities"]
-        .as_array_mut()
-        .unwrap()
-        .retain(|v| v != "native-tls-reference-context.v1");
+    // Other native Go/rustls contexts also use this capability now. Keep it
+    // while removing only the C/Ruby descriptors under comparison.
+
     let mut files: BTreeMap<String, Vec<u8>> = manifest["files"]
         .as_array()
         .unwrap()
@@ -310,4 +309,94 @@ fn actual_gem_declarations_project_to_canonical_ruby_library_without_sibling_lea
             ("missing/app.rb".into(), DeclaredVersion::Missing),
         ])
     );
+}
+
+#[test]
+fn ruby_server_native_p256_context_keeps_role_and_key_agreement_identity() {
+    let source = "require 'openssl'\ncontext = OpenSSL::SSL::SSLContext.new\ncontext.groups = 'P-256'\nif secure\n context.cert = certificate\n context.key = private_key\n context.ssl_version = :TLSv1_2\n context.options = OpenSSL::SSL::SSLContext::DEFAULT_PARAMS[:options]\n context.ciphers = OpenSSL::SSL::SSLContext::DEFAULT_PARAMS[:ciphers]\n context.alpn_protocols = ['h2']\n server = OpenSSL::SSL::SSLServer.new(tcp, context)\nend\n";
+    let conditional = format!(
+        "require 'openssl'\nif secure\n{}\nend",
+        source
+            .strip_prefix("require 'openssl'\n")
+            .unwrap()
+            .replace("if secure\n", "")
+            .strip_suffix("end\n")
+            .unwrap()
+    );
+    assert_eq!(
+        known(&inspect(
+            "rb",
+            &conditional.replace("\ncontext", "\n  context")
+        )),
+        1,
+        "conditional context must not require changing the plain application path"
+    );
+    let split = "require 'openssl'\nif secure\n context = OpenSSL::SSL::SSLContext.new\nelse\n context.groups = 'P-256'\nend";
+    assert_eq!(known(&inspect("rb", split)), 0);
+    let out = inspect("rb", source);
+    assert_eq!(known(&out), 1, "{:?}", out.source_occurrences());
+    let p = out.source_occurrences()[0].premises();
+    assert_eq!(p["occurrence.algorithm_ref"], "curve:p-256");
+    for text in [
+        source.replace("require 'openssl'", "require \"openssl\""),
+        source.replace("require 'openssl'", "require('openssl')"),
+        source.replace("SSLContext.new", "SSLContext.new()"),
+        source.replace("SSLContext.new", "SSLContext . new( # comment\n)"),
+        source.replace("context.groups", "context . groups"),
+        source.replace("context", "transport_policy"),
+    ] {
+        assert_eq!(known(&inspect("rb", &text)), 1, "{text}");
+    }
+    for text in [
+        source.replace("SSLContext.new", "OtherContext.new"),
+        source.replace("require 'openssl'", "loader.require('openssl')"),
+        source.replace("require 'openssl'", "require(dynamic)"),
+        source.replace("require 'openssl'", "require('openssl', other)"),
+        source.replace("SSLContext.new", "SSLContext.new(dynamic)"),
+        source.replace("SSLContext.new", "SSLContext.new { |c| foreign(c) }"),
+        source.replace(
+            "SSLServer.new(tcp, context)",
+            "OtherServer.new(tcp, context)",
+        ),
+        source.replace(
+            "context.groups = 'P-256'",
+            "context = other\ncontext.groups = 'P-256'",
+        ),
+        format!("OpenSSL = Other\n{source}"),
+        source.replace("context.groups = 'P-256'", "context.groups = dynamic"),
+        source.replace(
+            "context.groups = 'P-256'",
+            "context.groups = 'X25519MLKEM768'",
+        ),
+        source.replace(
+            "context.groups = 'P-256'",
+            "other(context)\ncontext.groups = 'P-256'",
+        ),
+        source.replace(
+            "context.cert = certificate",
+            "context.define_singleton_method(:groups=) { |x| }",
+        ),
+        source.replace(
+            "context.cert = certificate",
+            "OpenSSL::SSL::SSLContext::DEFAULT_PARAMS[:options] = unsafe_options",
+        ),
+        source.replace(
+            "context.cert = certificate",
+            "params = OpenSSL::SSL::SSLContext::DEFAULT_PARAMS",
+        ),
+        source.replace(
+            "context.cert = certificate",
+            "klass = OpenSSL::SSL::SSLServer",
+        ),
+        source.replace(
+            "context.cert = certificate",
+            "OpenSSL::SSL::SSLServer.singleton_class",
+        ),
+        source.replace(
+            "context.groups = 'P-256'",
+            "klass = OpenSSL::SSL::SSLContext\ncontext.groups = 'P-256'",
+        ),
+    ] {
+        assert_eq!(known(&inspect("rb", &text)), 0, "{text}");
+    }
 }

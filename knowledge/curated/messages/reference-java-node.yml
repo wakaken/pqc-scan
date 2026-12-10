@@ -310,8 +310,8 @@
   {
     "id": "action:reference-node-crypto-js-en",
     "verification": "verified",
-    "reviewed_by": "/root/review_095",
-    "reviewed_at": "2026-12-06",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
     "valid_from": null,
     "valid_until": null,
     "supersedes": [],
@@ -335,6 +335,16 @@
         "source_ref": "src:node-25.9.0-crypto",
         "locator": "keyObject.export(spki,der); crypto.createPublicKey",
         "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-js",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-js-execution.json",
+        "scope": "remediation.execution.v1:f66d761926c93e3f1cc794f8a2854c811640373650e9c10f2cfe940d454fa119"
       }
     ],
     "body": {
@@ -348,11 +358,11 @@
         "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
         "remediation.kind": "code",
         "remediation.prerequisites": "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
-        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
-        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys.",
         "example.language": "javascript",
         "example.before": "const { generateKeyPairSync, createSign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
-        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
         "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
         "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
         "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
@@ -366,8 +376,8 @@
       },
       "steps": [
         "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
-        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
-        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys."
       ],
       "references": [
         "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
@@ -377,8 +387,8 @@
   {
     "id": "action:reference-node-crypto-js-ja",
     "verification": "verified",
-    "reviewed_by": "/root/review_095",
-    "reviewed_at": "2026-12-06",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
     "valid_from": null,
     "valid_until": null,
     "supersedes": [],
@@ -402,6 +412,16 @@
         "source_ref": "src:node-25.9.0-crypto",
         "locator": "keyObject.export(spki,der); crypto.createPublicKey",
         "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-js",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-js-execution.json",
+        "scope": "remediation.execution.v1:f66d761926c93e3f1cc794f8a2854c811640373650e9c10f2cfe940d454fa119"
       }
     ],
     "body": {
@@ -415,11 +435,11 @@
         "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
         "remediation.kind": "code",
         "remediation.prerequisites": "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
-        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
-        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。",
         "example.language": "javascript",
         "example.before": "const { generateKeyPairSync, createSign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
-        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
         "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
         "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
         "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
@@ -433,8 +453,8 @@
       },
       "steps": [
         "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
-        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
-        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。"
       ],
       "references": [
         "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
@@ -444,8 +464,8 @@
   {
     "id": "action:reference-node-crypto-ts-en",
     "verification": "verified",
-    "reviewed_by": "/root/review_095",
-    "reviewed_at": "2026-12-06",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
     "valid_from": null,
     "valid_until": null,
     "supersedes": [],
@@ -469,6 +489,16 @@
         "source_ref": "src:node-25.9.0-crypto",
         "locator": "keyObject.export(spki,der); crypto.createPublicKey",
         "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-ts",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-ts-execution.json",
+        "scope": "remediation.execution.v1:81525ce31b4ba1f6721060ccdd8ea2e982e8bb73f3cdfe0a84c803429c5f589e"
       }
     ],
     "body": {
@@ -482,11 +512,11 @@
         "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
         "remediation.kind": "code",
         "remediation.prerequisites": "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
-        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
-        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys.",
         "example.language": "typescript",
         "example.before": "import { generateKeyPairSync, createSign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\n",
-        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
+        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
         "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
         "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
         "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
@@ -500,8 +530,8 @@
       },
       "steps": [
         "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
-        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
-        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys."
       ],
       "references": [
         "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
@@ -511,8 +541,8 @@
   {
     "id": "action:reference-node-crypto-ts-ja",
     "verification": "verified",
-    "reviewed_by": "/root/review_095",
-    "reviewed_at": "2026-12-06",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
     "valid_from": null,
     "valid_until": null,
     "supersedes": [],
@@ -536,6 +566,16 @@
         "source_ref": "src:node-25.9.0-crypto",
         "locator": "keyObject.export(spki,der); crypto.createPublicKey",
         "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-ts",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-ts-execution.json",
+        "scope": "remediation.execution.v1:81525ce31b4ba1f6721060ccdd8ea2e982e8bb73f3cdfe0a84c803429c5f589e"
       }
     ],
     "body": {
@@ -549,11 +589,11 @@
         "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
         "remediation.kind": "code",
         "remediation.prerequisites": "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
-        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
-        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。",
         "example.language": "typescript",
         "example.before": "import { generateKeyPairSync, createSign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\n",
-        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
+        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
         "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
         "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
         "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
@@ -567,8 +607,8 @@
       },
       "steps": [
         "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
-        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
-        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。"
       ],
       "references": [
         "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"

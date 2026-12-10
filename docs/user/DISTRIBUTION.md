@@ -3,7 +3,7 @@
 [日本語](DISTRIBUTION.ja.md) · [README](https://github.com/wakaken/pqc-scan/blob/develop/README.md)
 
 This guide explains installation on macOS Apple Silicon (`aarch64-apple-darwin`).
-See the [v0.6.0 release notes](../releases/v0.6.0.md) for changes.
+See the [v0.6.1 release notes](../releases/v0.6.1.md) for changes.
 
 <a id="release-status"></a>
 
@@ -16,8 +16,8 @@ The compressed distribution file (`.tar.gz`) bundles the executable, rules and u
 
 | Variant | Filename | Features |
 |---|---|---|
-| `static` | `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz` | Local scanning, local web interface and migration review |
-| `network` | `pqc-scan-0.6.0-aarch64-apple-darwin-network.tar.gz` | All static features plus explicit TLS/SSH endpoint diagnostics |
+| `static` | `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz` | Local scanning, local web interface and migration review |
+| `network` | `pqc-scan-0.6.1-aarch64-apple-darwin-network.tar.gz` | All static features plus explicit TLS/SSH endpoint diagnostics |
 
 Download both the compressed file and its matching `.sha256` file separately from
 **Assets** on the same release page. The `.sha256` file checks the downloaded
@@ -26,8 +26,8 @@ Its name is the compressed filename with `.sha256` appended.
 
 For example, download these two files for `static`:
 
-- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz`
-- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz.sha256`
+- `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz`
+- `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz.sha256`
 
 For endpoint diagnostics, follow the [TLS/SSH guide](PROBING.md).
 Binaries for other operating systems or CPUs and installation through crates.io are outside this scope.
@@ -109,8 +109,8 @@ Building may require dependency downloads. Keep report output outside the scanne
 
 ## Upgrade and rollback
 
-1. Extract the new bundle into a separate empty directory. Retain the previous binary, rules and knowledge together; do not overlay bundles. Review the [v0.6 compatibility notes](../releases/v0.6.0.md#compatibility), especially assessment JSON v2.
-2. Check `--help`, `rules list` and a scan of a nonsecret folder with the new binary.
+1. Extract the new bundle into a separate empty directory. Retain the previous binary, rules and knowledge together; do not overlay bundles. Review the [v0.6.1 compatibility notes](../releases/v0.6.1.md#compatibility), including reference-example conditions and output formats.
+2. Check `--version`, `--help`, `rules list` and a scan of a nonsecret folder with the new binary.
 3. Switch paths after checking, and retain settings and reports for comparison.
 4. To roll back, use the previous bundle's path.
 

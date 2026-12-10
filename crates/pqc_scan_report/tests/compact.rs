@@ -73,6 +73,78 @@ fn result(count: usize) -> ScanResult {
 }
 
 #[test]
+fn literal_tls_references_require_configuration_confirmation_before_remediation() {
+    let root = std::env::temp_dir().join(format!("pqc-tls-reference-{}", std::process::id()));
+    let mut scan = result(4);
+    for (finding, rule) in scan.findings.iter_mut().zip([
+        "TLS_VERSION_1_0",
+        "TLS_VERSION_1_1",
+        "NGINX_SSL_PROTOCOLS_LEGACY",
+        "TLS_VERSION_1_0",
+    ]) {
+        finding.rule_id = rule.into();
+        finding.migration_hint = "Disable enabled legacy protocols".into();
+    }
+    for index in [0, 1, 3] {
+        scan.findings[index].description = format!(
+            "TLS 1.{} name referenced; effective configuration and runtime use are not established.",
+            usize::from(index == 1)
+        );
+        scan.findings[index].migration_hint = "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.".into();
+    }
+    scan.findings[3]
+        .evidence
+        .metadata
+        .insert("reference_kind".into(), "display_text".into());
+    for (name, language, check, commentary) in [
+        (
+            "en",
+            ReportLanguage::En,
+            "Check whether this reference enables a legacy protocol in the effective configuration. If enabled:",
+            "This text alone does not establish cryptographic use.",
+        ),
+        (
+            "ja",
+            ReportLanguage::Ja,
+            "この記述が実際の設定で旧TLSを有効にするものか確認してください。有効な場合：",
+            "この文言だけでは暗号処理での利用は確認できません。",
+        ),
+    ] {
+        let output = root.join(name);
+        write_reports_with_language(&scan, &output, ReportFormat::All, language).unwrap();
+        let html = fs::read_to_string(output.join("report.html")).unwrap();
+        for index in 0..4 {
+            let overview = html
+                .split(&format!("data-finding-id=\"occurrence-{index}\""))
+                .nth(1)
+                .unwrap()
+                .split("data-occ-panel=\"overview\"")
+                .nth(1)
+                .unwrap()
+                .split("</section>")
+                .next()
+                .unwrap();
+            assert_eq!(overview.contains(check), index < 2, "index {index}: {overview}");
+            if index == 3 {
+                assert!(overview.contains(commentary));
+                assert!(!overview.contains("Disable enabled legacy protocols"));
+            } else if index == 2 {
+                assert!(overview.contains("Java only"));
+            } else {
+                assert!(overview.contains("TLS 1.3"));
+            }
+        }
+        let machine: serde_json::Value =
+            serde_json::from_slice(&fs::read(output.join("report.json")).unwrap()).unwrap();
+        let expected: serde_json::Value =
+            serde_json::from_str(&serde_json::to_string(&scan.findings).unwrap()).unwrap();
+        assert_eq!(machine["findings"], expected);
+        assert!(fs::read_to_string(output.join("report.md")).unwrap().contains(check));
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn overlapping_non_equivalent_records_are_explained_without_merging_machine_evidence() {
     let root = std::env::temp_dir().join(format!("pqc-overlap-{}", std::process::id()));
     let mut raw = result(2);

@@ -10,7 +10,7 @@ Read this index before selecting Regression or Full journeys. Each feature file 
 | [Rendered HTML reports](html-report.md) | Loopback browser, search/filter/reset, details, rule explanations, keyboard, languages, and offline layout. |
 | [Corpus and OSS quality](oss-quality.md) | Existing frozen in-tree corpora and separately available full OSS coordinator with source-bound evidence. |
 
-Smoke and the v0.6.1 Remediation journey are automated by `../scripts/verify.py`; the latter drives 21 static language/role cases and public v2 exports. The other entries compose repository harnesses and browser observations; they do not claim all paths were exercised. Optional probes, `serve`, inventory `diff`, context, and migration-assessment workflows remain additional affected-feature checks through their existing CLI integration tests and user guides. Expand this map when work changes those journeys.
+Smoke and the v0.6.1 Remediation journey are automated by `../scripts/verify.py`; the latter drives 22 static language/role cases and public v2 exports. The other entries compose repository harnesses and browser observations; they do not claim all paths were exercised. Optional probes, `serve`, inventory `diff`, context, and migration-assessment workflows remain additional affected-feature checks through their existing CLI integration tests and user guides. Expand this map when work changes those journeys.
 
 Source and live evidence are recorded per feature. These journeys do not claim
 that every bullet, optional probe or cryptographic environment was rerun. Current

@@ -4643,5 +4643,31 @@
       "values": {},
       "rule": null
     }
+  },
+  {
+    "id": "det:displayed-source-p256",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1, secp256r1",
+        "scope": "Map explicit P-256 TLS group spelling to the existing named-curve identity only; no operation support claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.source_api:P-256",
+      "target_ref": "curve:p-256",
+      "values": {},
+      "rule": null
+    }
   }
 ]

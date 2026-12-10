@@ -45,7 +45,7 @@ unavailable clipboard manual selection, keyboard focus/live status, long code
 scrolling, EN/JA, 390px/desktop, light/dark and external-network-restricted reload.
 Keep task101's source-bound browser evidence distinct from DOM tests.
 
-Use the fresh `remediation-*` reports for all 21 references, not Smoke's single
+Use the fresh `remediation-*` reports for all 22 references, not Smoke's single
 `app.rs:1` location. Locate a visible occurrence by its actual file/action content
 rather than a hardcoded finding number or the first Node result (which may be a
 strategy-only digest reference). Normal recipes are Conditional; a separately
@@ -93,7 +93,14 @@ reconstructs after-text from every rendered diff row/coordinate. This static
 check is not browser acceptance. Run the report crate tests and compact Node
 suites, including independent per-card Arrow/Home/End navigation and hash reveal.
 Inspect Overview first, then Guidance without another disclosure around the diff.
-Check Python and C examples by actual file/action content, all21reference cases,
+The tab labels are not repeated as panel headings. Guidance shows actionable
+checks or reference prerequisites/diff/validation, with one Conditions and sources
+link per action. Inspect the Rust reference and code-free .NET strategy in EN/JA;
+assessment state, original API/version notes and source evidence belong in Technical
+details. Original steps/validation already shown in Guidance are linked from
+Technical rather than duplicated. Check changed/custom message fallback and
+cross-tab condition, validation and step links, including same-hash navigation.
+Check Python and C examples by actual file/action content, all22reference cases,
 long/distant hunks, missing/partial/identical references and large-input fallback.
 Open Full reference before and after / Copy explicitly. Verify both labeled
 copy targets against exact complete protected code and terminal LF, with native
@@ -149,3 +156,5 @@ Close, repeated open/close and only-Close Tab/ShiftTab for both individual/all h
 Dialog explanations omit the example-follow-up heading/action and location link;
 standalone/no-script explanations keep their navigation. Main report guidance,
 reference code and machine/Markdown facts remain unchanged.
+
+Verify real-OSS ECDH/raw-API guidance starts with its location check rather than only an optional protocol-library strategy. Reviewed optional library strategies belong in Technical; reviewed general environment cards also move there when that same location has a reference. Preserve custom/changed cards and every code alternative in Guidance. Exercise old action/summary/shared aliases to the moved Technical owner, including same-hash focus.

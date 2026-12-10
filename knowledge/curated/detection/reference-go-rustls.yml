@@ -186,5 +186,193 @@
       "message_ref": null,
       "rule": null
     }
+  },
+  {
+    "id": "det:rustls-classical-group-struct-context",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "kx_group / default_provider / CryptoProvider",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:library-history-rustls27-cargo",
+        "locator": "aws_lc_rs / prefer-post-quantum / std / tls12",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-common-state",
+        "locator": "negotiated_key_exchange_group / protocol_version",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-builder",
+        "locator": "pub fn with_root_certificates; pub fn with_no_client_auth",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-client-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ClientConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-config-builder",
+        "locator": "pub fn with_protocol_versions",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-root-store",
+        "locator": "pub fn empty(); pub fn add(&mut self, der: CertificateDer",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-verifier",
+        "locator": "fn verify_server_cert; verify_server_name",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-stream",
+        "locator": "pub struct StreamOwned; pub fn new(conn: C, sock: T); fn read(&mut self",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-builder",
+        "locator": "pub fn with_no_client_auth; pub fn with_single_cert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-lib",
+        "locator": "pub fn generate_simple_self_signed",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-key-pair",
+        "locator": "pub fn serialize_der",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rcgen0132-certificate",
+        "locator": "pub fn der(&self)",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-webpki-verify",
+        "locator": "pub fn verify_server_name; verify_for_usage",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-rustls027-server-connection",
+        "locator": "pub fn builder_with_provider; pub fn new(config: Arc<ServerConfig>",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-pki-types111-server-name",
+        "locator": "impl TryFrom<String> for ServerName; TryFrom<&'a str> for ServerName",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "source_api",
+      "language": "rust",
+      "key": "source.remediation.rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups",
+      "values": {
+        "binding_ref": "det:rule-rustls-classical-group-reference",
+        "kind": "api_call_reference",
+        "library": "rustls",
+        "api": "rustls.aws_lc_rs.kx_groups",
+        "operation": "configure_groups",
+        "purpose": "tls_key_agreement"
+      },
+      "target_ref": null,
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:go-native-group-list-context",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurvePreferences / RootCAs / ServerName / VersionTLS13",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-release",
+        "locator": "crypto/tls / X25519MLKEM768",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-connect",
+        "locator": "func DialWithDialer; func Server",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-cert-pool",
+        "locator": "func NewCertPool; func (s *CertPool) AddCert",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-parser",
+        "locator": "func ParseCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-conn",
+        "locator": "func (c *Conn) SetDeadline; func (c *Conn) Read; func (c *Conn) ConnectionState",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-x509-certificate",
+        "locator": "func CreateCertificate",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-tls-defaults",
+        "locator": "func defaultCurvePreferences; tlsmlkem.Value(); defaultCurvePreferencesFIPS",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-tls-policy",
+        "locator": "if fips140.Enabled; func Required()",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      },
+      {
+        "source_ref": "src:task096-go124-fips-runtime-policy",
+        "locator": "case \"on\", \"only\":; case \"debug\":; case \"off\", \"\":",
+        "scope": "Exact TLS configuration API and conditions; no deployed peer negotiation or PQC certificate-authentication claim."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "source_api",
+      "language": "go",
+      "key": "source.remediation.rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID",
+      "values": {
+        "binding_ref": "det:rule-go-classical-group-reference",
+        "kind": "api_call_reference",
+        "library": "crypto/tls",
+        "api": "tls.CurveID",
+        "operation": "group_preferences",
+        "purpose": "tls_key_agreement"
+      },
+      "target_ref": null,
+      "message_ref": null,
+      "rule": null
+    }
   }
 ]

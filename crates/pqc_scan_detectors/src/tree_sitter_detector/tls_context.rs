@@ -1,4 +1,4 @@
-//! Context for existing suite findings only. No new detection or runtime inference.
+//! Bounded native TLS configuration context; no runtime inference.
 use pqc_scan_core::{
     recommendation::context::{SourceKind, SourceOccurrence},
     Detection,
@@ -24,6 +24,39 @@ fn nodes(root: Node<'_>) -> Option<Vec<Node<'_>>> {
 }
 fn raw<'a>(node: Node<'_>, text: &'a str) -> Option<&'a str> {
     text.get(node.byte_range())
+}
+fn syntax_equal(node: Node<'_>, text: &str, expected: &str) -> bool {
+    let mut pending = vec![node];
+    let mut expected = expected.as_bytes();
+    while let Some(node) = pending.pop() {
+        if node.kind().contains("comment") {
+            continue;
+        }
+        if node.child_count() == 0 {
+            let Some(value) = raw(node, text) else {
+                return false;
+            };
+            let word = |c: &u8| c.is_ascii_alphanumeric() || *c == b'_';
+            let length = if expected.first().is_some_and(word) {
+                expected.iter().take_while(|c| word(c)).count()
+            } else if expected.starts_with(b"::") || expected.starts_with(b"..") {
+                2
+            } else {
+                usize::from(!expected.is_empty())
+            };
+            if value.as_bytes() != &expected[..length] {
+                return false;
+            }
+            expected = &expected[length..];
+        } else {
+            pending.extend(
+                (0..node.child_count())
+                    .rev()
+                    .filter_map(|i| node.child(u32::try_from(i).ok()?)),
+            );
+        }
+    }
+    expected.is_empty()
 }
 fn ancestor<'a>(mut node: Node<'a>, kind: &str) -> Option<Node<'a>> {
     while node.kind() != kind {
@@ -56,7 +89,24 @@ struct Function<'a> {
 }
 pub(super) struct Prepared<'a> {
     ready: bool,
+    pub(super) limit: Option<(&'static str, usize, usize)>,
+    rustls_groups: Vec<(usize, usize)>,
+    go_groups: Vec<(usize, usize)>,
     functions: BTreeMap<usize, Function<'a>>,
+}
+impl Prepared<'_> {
+    pub(super) fn contains_rustls_group(&self, start: usize, end: usize) -> bool {
+        let index = self.rustls_groups.partition_point(|&(a, _)| a <= start);
+        index
+            .checked_sub(1)
+            .is_some_and(|i| end <= self.rustls_groups[i].1)
+    }
+    pub(super) fn contains_go_group(&self, start: usize, end: usize) -> bool {
+        let index = self.go_groups.partition_point(|&(a, _)| a <= start);
+        index
+            .checked_sub(1)
+            .is_some_and(|i| end <= self.go_groups[i].1)
+    }
 }
 
 pub(super) fn prepare<'a>(
@@ -67,8 +117,25 @@ pub(super) fn prepare<'a>(
 ) -> Prepared<'a> {
     let mut prepared = Prepared {
         ready: false,
+        limit: None,
+        rustls_groups: Vec::new(),
+        go_groups: Vec::new(),
         functions: BTreeMap::new(),
     };
+    let native_go_groups = language == "go"
+        && rules
+            .get("TS_GO_CLASSICAL_GROUP_REFERENCE")
+            .and_then(|r| rules.detection_binding(r))
+            .is_some_and(|r| r.id == "det:rule-go-classical-group-reference");
+    let native_groups = native_go_groups
+        || language == "rust"
+            && rules
+                .get("TS_RUSTLS_CLASSICAL_GROUP_REFERENCE")
+                .and_then(|r| rules.detection_binding(r))
+                .is_some_and(|r| r.id == "det:rule-rustls-classical-group-reference");
+    if native_groups && text.len() > 512 * 1024 {
+        prepared.limit = Some(("tls_group_context_bytes", 512 * 1024, text.len()));
+    }
     if !["go", "rust"].contains(&language)
         || text.len() > 512 * 1024
         || tree.root_node().has_error()
@@ -87,12 +154,19 @@ pub(super) fn prepare<'a>(
             &format!("source.remediation.rule:TS_TLS_RSA_CIPHER_LITERAL:{api}"),
         )
         .is_none()
+        && !native_groups
     {
         return prepared;
     }
     let Some(all) = nodes(tree.root_node()) else {
+        if native_groups {
+            prepared.limit = Some(("tls_group_context_nodes", 100_000, 100_000));
+        }
         return prepared;
     };
+    if language == "rust" {
+        prepared.rustls_groups = rustls_struct_groups(&all, text).unwrap_or_default();
+    }
     let ready = if language == "go" {
         let imports: Vec<_> = all
             .iter()
@@ -123,6 +197,18 @@ pub(super) fn prepare<'a>(
                             != Some("std::vec")
             })
     };
+    if ready && language == "go" {
+        for &node in all.iter().filter(|n| n.kind() == "composite_literal") {
+            if syntax_equal(node, text, "[]tls.CurveID{tls.X25519}")
+                || syntax_equal(node, text, "[]tls.CurveID{tls.X25519,}")
+            {
+                prepared
+                    .go_groups
+                    .push((node.start_byte(), node.end_byte()));
+            }
+        }
+        prepared.go_groups.sort_unstable();
+    }
     if !ready {
         return prepared;
     }
@@ -176,6 +262,38 @@ pub(super) fn occurrence(
     language: &str,
     prepared: &Prepared<'_>,
 ) -> Option<SourceOccurrence> {
+    if language == "go" && d.rule_id == "TS_GO_CLASSICAL_GROUP_REFERENCE" {
+        return prepared
+            .contains_go_group(span.0, span.1)
+            .then(|| {
+                SourceOccurrence::from_source_binding(
+                    d,
+                    span,
+                    "go",
+                    SourceKind::ApiCall,
+                    "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID",
+                    &["X25519".into()],
+                    rules,
+                )
+            })
+            .flatten();
+    }
+    if language == "rust" && d.rule_id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE" {
+        return prepared
+            .contains_rustls_group(span.0, span.1)
+            .then(|| {
+                SourceOccurrence::from_source_binding(
+                    d,
+                    span,
+                    "rust",
+                    SourceKind::ApiCall,
+                    "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups",
+                    &["X25519".into()],
+                    rules,
+                )
+            })
+            .flatten();
+    }
     if !prepared.ready || d.rule_id != "TS_TLS_RSA_CIPHER_LITERAL" {
         return None;
     }
@@ -325,4 +443,124 @@ pub(super) fn occurrence(
         &["X25519".into()],
         rules,
     )
+}
+
+fn rustls_struct_groups(all: &[Node<'_>], text: &str) -> Option<Vec<(usize, usize)>> {
+    // These standard expression macros cannot introduce namespace bindings.
+    // Unknown/item-including macros and imported overrides remain unresolved.
+    const STANDARD_EXPRESSION_MACROS: &[&str] = &[
+        "println",
+        "eprintln",
+        "print",
+        "eprint",
+        "format",
+        "format_args",
+        "write",
+        "writeln",
+        "assert",
+        "assert_eq",
+        "assert_ne",
+        "debug_assert",
+        "debug_assert_eq",
+        "debug_assert_ne",
+        "matches",
+        "vec",
+        "panic",
+        "todo",
+        "unreachable",
+        "unimplemented",
+        "dbg",
+        "env",
+        "option_env",
+        "include_str",
+        "include_bytes",
+        "concat",
+        "stringify",
+        "file",
+        "line",
+        "column",
+        "module_path",
+        "cfg",
+    ];
+    let imported_macros: std::collections::BTreeSet<_> = all
+        .iter()
+        .filter(|n| n.kind() == "use_declaration")
+        .filter_map(|n| raw(*n, text))
+        .flat_map(|s| s.split(|c: char| !c.is_alphanumeric() && c != '_'))
+        .filter(|name| STANDARD_EXPRESSION_MACROS.contains(name))
+        .collect();
+    if !unshadowed(all, text, "rustls", "rust")
+        || !unshadowed(all, text, "std", "rust")
+        || all.iter().any(|node| {
+            matches!(
+                node.kind(),
+                "macro_definition" | "attribute_item" | "inner_attribute_item"
+            ) || node.kind() == "use_declaration"
+                && raw(*node, text).is_some_and(|s| s.contains('*'))
+                || node.kind() == "macro_invocation"
+                    && node
+                        .child_by_field_name("macro")
+                        .and_then(|n| raw(n, text))
+                        .map(compact)
+                        .is_none_or(|name| {
+                            !name
+                                .strip_prefix("std::")
+                                .is_some_and(|name| STANDARD_EXPRESSION_MACROS.contains(&name))
+                                && (!STANDARD_EXPRESSION_MACROS.contains(&name.as_str())
+                                    || imported_macros.contains(name.as_str()))
+                        })
+        })
+    {
+        return None;
+    }
+    let mut spans = Vec::new();
+    for &expression in all.iter().filter(|n| n.kind() == "struct_expression") {
+        if expression
+            .child_by_field_name("name")
+            .is_none_or(|n| !syntax_equal(n, text, "rustls::crypto::CryptoProvider"))
+        {
+            continue;
+        }
+        let fields = expression.child_by_field_name("body")?;
+        let mut group_count = 0;
+        let mut default_count = 0;
+        let mut group = None;
+        for field in fields.named_children(&mut fields.walk()) {
+            if field.kind() == "field_initializer"
+                && field
+                    .child_by_field_name("field")
+                    .and_then(|n| raw(n, text))
+                    == Some("kx_groups")
+            {
+                group_count += 1;
+                if syntax_equal(
+                    field,
+                    text,
+                    "kx_groups:std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519]",
+                ) || syntax_equal(
+                    field,
+                    text,
+                    "kx_groups:std::vec![rustls::crypto::aws_lc_rs::kx_group::X25519,]",
+                ) {
+                    group = Some(field);
+                }
+            }
+            if field.kind() == "base_field_initializer"
+                && syntax_equal(
+                    field,
+                    text,
+                    "..rustls::crypto::aws_lc_rs::default_provider()",
+                )
+            {
+                default_count += 1;
+            }
+        }
+        if group_count == 1 && default_count == 1 {
+            if let Some(field) = group {
+                spans.push((field.start_byte(), field.end_byte()));
+            }
+        }
+    }
+    spans.sort_unstable();
+    Some(spans)
 }

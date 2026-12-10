@@ -39,7 +39,7 @@ Choose the narrowest applicable mode, then add every check required by the chang
 | Mode | Required scope | Completion meaning |
 | --- | --- | --- |
 | Smoke | Run the helper. It drives help, version, rules list, positive and negative scans, English/Japanese reports, native inventory, SARIF, CBOM, CycloneDX headers, invalid language and invalid size. | A small real CLI/export proof. Browser, detector families beyond the fixture, official schemas, corpus accuracy, and optional features remain untested. |
-| Remediation | Run `verify.py remediation`: all fifteen families/twenty-one source-role/language cases, EN/JA v2 guidance/knowledge receipts, comment negatives, publishable KB and current/retired policy controls. | Static selection/export proof only; dedicated cryptographic operations, same-binary KB A/B, rendered browser acceptance and performance remain separate. |
+| Remediation | Run `verify.py remediation`: all twenty-two source-role/language cases, EN/JA v2 guidance/knowledge receipts, comment negatives, publishable KB and current/retired policy controls. | Static selection/export proof only; dedicated cryptographic operations, same-binary KB A/B, rendered browser acceptance and performance remain separate. |
 | Regression | Smoke plus Remediation when guidance changes, then affected feature-map commands, positive/negative/error/compatibility cases, and rendered browser observations when required. | Evidence covers the changed behavior and its callers. Add the workspace checks required by the change category. |
 | Full | Regression plus all applicable workspace/tooling checks, optional-feature configurations, in-tree quality corpora, and required HTML journeys. Add actual OSS evaluation only when its frozen external inputs and coordinator are available. | Report every required result separately. A missing OSS population, browser check, CI job, or feature configuration remains unexecuted. |
 
@@ -91,7 +91,7 @@ metadata identifies the normal build executable/profile/features; supplied-binar
 configuration remains explicitly unknown without its external producer receipt. After a failed drive, read its
 retained receipt/logs and rerun Doctor before any further drive.
 
-Owned static fixtures under `fixtures/remediation/positive` cover all 21 mandatory
+Owned static fixtures under `fixtures/remediation/positive` cover all 22 mandatory
 subcases. `origins.json` fixes the complete file set and hashes (historical origin paths
 are provenance, not runtime dependencies); links and unlisted/changed files fail before scanning. These programs are
 only scanned. Generated comment-only controls retain declarations but cannot
