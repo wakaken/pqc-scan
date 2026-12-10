@@ -11,7 +11,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use pqc_scan_core::{pipeline, NativeOptions, ScanConfig};
 use pqc_scan_detectors::default_detectors;
 use pqc_scan_report::{write_assessment_json, ReportFormat, ReportLanguage};
-use pqc_scan_rules::{RuleSet, Severity};
+use pqc_scan_rules::Severity;
 mod assess_command;
 mod context_command;
 mod diff_command;
@@ -24,6 +24,7 @@ mod knowledge_provenance;
     feature = "probe-ssh-kex"
 ))]
 mod probe_command;
+mod rule_selection;
 mod serve;
 
 #[cfg(feature = "probe-transport")]
@@ -108,8 +109,9 @@ struct ScanArgs {
     #[arg(long, default_value = "./pqc-report")]
     out_dir: PathBuf,
 
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Override the selected knowledge's built-in rules with an explicit directory.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
 
     #[arg(long, value_enum)]
     fail_on: Option<FailOnArg>,
@@ -162,16 +164,24 @@ enum RulesCommand {
 
 #[derive(Debug, Parser)]
 struct RulesListArgs {
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Use external rules instead of the bundled rules.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
+    /// Select a complete offline knowledge package instead of the bundled edition.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Parser)]
 struct RulesShowArgs {
     rule_id: String,
 
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Use external rules instead of the bundled rules.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
+    /// Select a complete offline knowledge package instead of the bundled edition.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -388,24 +398,17 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     } else {
         pqc_scan_core::policy::AssessmentContext::default()
     };
-    let rules = RuleSet::load_matchers_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
     anyhow::ensure!(
         knowledge.is_none() || args.kb_dir.is_none(),
         "duplicate_knowledge_selection"
     );
-    let rules = if let Some(snapshot) = knowledge {
-        rules.with_knowledge(snapshot)
+    let knowledge = if let Some(snapshot) = knowledge {
+        snapshot
     } else {
-        rules.with_knowledge(knowledge_cache::load(
-            args.kb_dir.as_deref(),
-            Some(&args.path),
-        )?)
+        knowledge_cache::load(args.kb_dir.as_deref(), Some(&args.path))?
     };
-
-    if rules.is_empty() {
-        anyhow::bail!("no rules found under {}", args.rules_dir.display());
-    }
+    let rules = rule_selection::load(args.rules_dir.as_deref(), knowledge)?;
+    anyhow::ensure!(!rules.is_empty(), "no rules found in selected rule set");
 
     let config = ScanConfig {
         root: args.path,
@@ -562,8 +565,10 @@ fn write_scope_note<W: Write>(not_enumerated: bool, stderr: &mut W) -> std::io::
 }
 
 fn list_rules_cmd<WOut: Write>(args: RulesListArgs, stdout: &mut WOut) -> Result<ExitStatus> {
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    let rules = rule_selection::load(
+        args.rules_dir.as_deref(),
+        knowledge_cache::load(args.kb_dir.as_deref(), None)?,
+    )?;
 
     writeln!(stdout, "rules loaded: {}", rules.len())?;
     let counts = rules.counts_by_kind();
@@ -583,16 +588,20 @@ fn list_rules_cmd<WOut: Write>(args: RulesListArgs, stdout: &mut WOut) -> Result
 }
 
 fn show_rule_cmd<WOut: Write>(args: RulesShowArgs, stdout: &mut WOut) -> Result<ExitStatus> {
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    let rules = rule_selection::load(
+        args.rules_dir.as_deref(),
+        knowledge_cache::load(args.kb_dir.as_deref(), None)?,
+    )?;
+    let source = args
+        .rules_dir
+        .as_deref()
+        .or(args.kb_dir.as_deref())
+        .map(|path| path.display().to_string())
+        .unwrap_or_else(|| "bundled knowledge".to_owned());
 
-    let rule = rules.get(&args.rule_id).with_context(|| {
-        format!(
-            "rule '{}' not found under {}",
-            args.rule_id,
-            args.rules_dir.display()
-        )
-    })?;
+    let rule = rules
+        .get(&args.rule_id)
+        .with_context(|| format!("rule '{}' not found under {}", args.rule_id, source))?;
 
     writeln!(stdout, "id: {}", rule.id)?;
     writeln!(stdout, "kind: {:?}", rule.kind)?;

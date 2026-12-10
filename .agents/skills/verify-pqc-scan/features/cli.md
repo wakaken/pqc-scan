@@ -6,7 +6,9 @@ Help, version, `scan`, `rules list`, `rules show`, argument validation, severity
 
 ## How to get to it (user POV)
 
-Run `pqc-scan --help`, `pqc-scan scan --help`, `pqc-scan rules list --rules-dir rules`, and `pqc-scan rules show JWT_RS256 --rules-dir rules` from the checkout. Use absolute rule paths outside it.
+Run `pqc-scan --help`, `pqc-scan scan --help`, `pqc-scan rules list`, and
+`pqc-scan rules show JWT_RS256` from any directory. The executable uses
+embedded rules and knowledge; explicit `--rules-dir PATH` selects external rules.
 
 ## Driving it with the CLI
 
@@ -26,10 +28,14 @@ perform network probes or select arbitrary user contexts automatically.
 
 ## Gotchas
 
-`rules list/show` accept `--rules-dir`, not `--kb-dir`. To inspect rules from a
-selected KB, export them to a fresh directory using `kb export-rules`, then use
-that directory. Some older user-guide examples may still show the unsupported
-flag; trust the actual command help and report that guide drift separately.
+The executable accepts `--kb-dir` on `scan`, `serve` and `rules list/show`.
+Without `--rules-dir`, matchers come from that selected knowledge snapshot, with
+no ambient `./rules` discovery. Updated v0.6.1 downloads include this behavior; earlier downloads retain the
+original external-rule requirement. `cargo test -p pqc_scan_cli --test single_binary --test
+knowledge_data_updates --locked` covers a copied executable, selected-package
+matchers, explicit overrides, invalid selections and the local Web scan.
+An empty explicit directory remains valid for `rules list` (zero rules), while
+`scan` and `serve` reject it.
 
 
 Argument errors use the product's top-level exit mapping, not clap's usual exit code. Successful scan execution does not mean no findings. Missing rules and unwritable or unsafe output paths are failures. Use existing `context_template`, `inventory_diff`, `migration_assess`, and `serve` integration tests when those separate commands change. Do not use a static-scan smoke pass as probe/network verification.

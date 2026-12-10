@@ -55,19 +55,24 @@ Review reports before sharing and keep sensitive input outside the selected scop
 
 ```bash
 # Scan the specified path and write findings in the selected formats.
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir PATH] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
 
 # List the available rules.
-pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules list [--rules-dir PATH] [--kb-dir PATH]
 
 # Show details for the specified rule.
-pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules show <rule-id> [--rules-dir PATH] [--kb-dir PATH]
 
 # Compare the before/after inventories and write a diff report.
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
-Defaults are `--format all`, `--lang en`, `--out-dir ./pqc-report`, `--rules-dir ./rules` and `--threads 0` (automatic thread selection). No finding threshold or completeness gate is enabled by default. Paths are resolved from the current working directory.
+Defaults are `--format all`, `--lang en`, `--out-dir ./pqc-report` and `--threads 0` (automatic thread selection). No finding threshold or completeness gate is enabled by default. Paths are resolved from the current working directory.
+
+The updated v0.6.1 uses embedded rules and knowledge when `--rules-dir` is omitted.
+With `--kb-dir`, default rules come from that selected package. An ambient `./rules`
+is not loaded automatically. Replace earlier v0.6.1 downloads to use this behavior;
+see [standalone executable installation](DISTRIBUTION.md#standalone-executable).
 
 `--repository-scope` requires `--inventory-json`; `--policy-profile` also requires it. `--assessment-context` requires an explicit policy profile. Use `pqc-scan scan --help` for the complete option list.
 
@@ -101,7 +106,8 @@ of output files. Store reports where others cannot modify them.
 
 ### Recommended usage from your product repository
 
-When running `pqc-scan` inside your own product repository (not inside the `pqc-scan` repo), use an **absolute path** for `--rules-dir`.
+When explicitly selecting external rules from another repository, use an
+**absolute path** for `--rules-dir`.
 
 ```bash
 pqc-scan scan . --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules

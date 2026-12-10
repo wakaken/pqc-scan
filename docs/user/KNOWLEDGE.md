@@ -160,16 +160,15 @@ directory to reclaim it; subsequent operations rebuild entries as needed.
 
 ## Scan with an updated package
 
-Use a reviewed package from a source you trust. If its detection definitions have
-changed, export its associated default rules into a fresh directory, then select
-both directories for the scan:
+Use a reviewed package from a source you trust. Select it with `--kb-dir`;
+omitting `--rules-dir` uses that package’s default rules:
 
 ```bash
-pqc-scan kb export-rules --kb-dir ./updated-knowledge --out-dir ./updated-rules
-pqc-scan scan . --kb-dir ./updated-knowledge --rules-dir ./updated-rules/default \
+pqc-scan scan . --kb-dir ./updated-knowledge \
   --inventory-json --policy-profile migration-review-v2 --out-dir ./pqc-report
 ```
 
+Use `kb export-rules` if you need editable rule files.
 Keep your custom rules separately. A copied rule ID alone does not activate a
 built-in source adapter; the captured matcher definition must also match.
 New API names that fit existing adapters can be added through data. New syntax,

@@ -67,21 +67,27 @@ v0.6から、既知の秘密鍵名・形式のファイルを、内容を読み�
 
 ```bash
 # 指定したパスをスキャンし、検出結果を指定した形式で出力します。
-pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir ./rules] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
+pqc-scan scan <path> [--format json|html|md|sarif|all] [--lang en|ja] [--out-dir ./pqc-report] [--rules-dir PATH] [--kb-dir PATH] [--fail-on high|critical] [--threads N] [--max-file-size-mib N] [--diagnostics] [--require-complete] [--include-non-scannable] [--exclude-tests] [--cyclonedx-17] [--inventory-json] [--repository-scope ID] [--policy-profile migration-review-v2] [--assessment-context PATH]
 
 # 利用できるルールの一覧を表示します。
-pqc-scan rules list [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules list [--rules-dir PATH] [--kb-dir PATH]
 
 # 指定したルールの詳細を表示します。
-pqc-scan rules show <rule-id> [--rules-dir ./rules] [--kb-dir PATH]
+pqc-scan rules show <rule-id> [--rules-dir PATH] [--kb-dir PATH]
 
 # 変更前後の棚卸しを比較し、差分レポートを出力します。
 pqc-scan diff <before-inventory> <after-inventory> --repository-scope ID --out-dir DIR
 ```
 
-既定値は `--format all`、`--lang en`、`--out-dir ./pqc-report`、`--rules-dir ./rules`、`--threads 0`（自動選択）です。\
+既定値は `--format all`、`--lang en`、`--out-dir ./pqc-report`、`--threads 0`（自動選択）です。\
 検出結果の重大度や検査が完了したかどうかによる終了判定は、オプションで指定した場合だけ有効になります。\
 相対パスは実行時の作業ディレクトリを基準にします。
+
+更新後のv0.6.1は、`--rules-dir` を省略すると内蔵のルールと暗号知識ベースを使います。\
+`--kb-dir` を指定した場合は、そのパッケージの標準ルールを使います。\
+作業ディレクトリの `./rules` は自動では読み込みません。\
+以前にダウンロードしたv0.6.1は、新しい配布物へ差し替えてください。\
+[実行ファイル1つで使える版の案内](DISTRIBUTION.ja.md#standalone-executable)も参照してください。
 
 `--repository-scope` と `--policy-profile` には `--inventory-json` が必要です。\
 `--assessment-context` は評価方針を指定したときだけ使えます。\
@@ -128,7 +134,7 @@ macOSのシステム管理下にある `/tmp`・`/var`・`/etc` は利用でき�
 
 ### プロダクトリポジトリでの推奨実行方法
 
-`pqc-scan` を自分のプロダクトリポジトリ内（`pqc-scan` リポジトリ外）で実行する場合は、`--rules-dir` に **絶対パス** を指定してください。
+別のリポジトリにある外部ルールを使う場合は、`--rules-dir` に **絶対パス** を指定してください。
 
 ```bash
 pqc-scan scan . --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules

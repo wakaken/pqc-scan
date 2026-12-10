@@ -153,15 +153,14 @@ PQC_SCAN_NO_KB_CACHE=1 pqc-scan scan ./src --format json --out-dir ./pqc-report
 ## 更新したKBでスキャンする
 
 信頼できる提供元から入手した、レビュー済みのKBを使ってください。\
-検出定義が変わっている場合は、対応するデフォルトルールを新しいディレクトリへ出力します。\
-スキャン時には、KBとルールの両方を指定してください。
+`--kb-dir` でKBを選び、`--rules-dir` を省略すると、そのKBの標準ルールを使います。
 
 ```bash
-pqc-scan kb export-rules --kb-dir ./updated-knowledge --out-dir ./updated-rules
-pqc-scan scan . --kb-dir ./updated-knowledge --rules-dir ./updated-rules/default \
+pqc-scan scan . --kb-dir ./updated-knowledge \
   --inventory-json --policy-profile migration-review-v2 --out-dir ./pqc-report
 ```
 
+編集用のルールファイルが必要な場合は、`kb export-rules` で書き出せます。\
 独自のカスタムルールは、別に保存してください。\
 同じルールIDを付けただけでは組み込みのソース解析は有効にならず、読み込んだ検出定義も一致する必要があります。
 

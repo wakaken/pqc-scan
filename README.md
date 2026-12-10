@@ -110,7 +110,9 @@ cd /path/to/pqc-scan
 cargo install --locked --path crates/pqc_scan_cli
 ```
 
-Keep this checkout's `rules` directory after installation; the scan needs it.
+The executable embeds the default rules and knowledge, so it works on its own.
+The updated v0.6.1 downloads include this behavior; replace earlier downloads
+using the [installation guide](docs/user/DISTRIBUTION.md#standalone-executable).
 Check the installation with `pqc-scan --help` or `pqc-scan --version`.
 If the command is not found, check that `~/.cargo/bin` is in `PATH`.
 
@@ -119,11 +121,10 @@ If the command is not found, check that `~/.cargo/bin` is in `PATH`.
 Use the `pqc-scan` command installed above. Replace these paths for your environment:
 
 - `/path/to/your-product`: the project folder to inspect
-- `/path/to/pqc-scan/rules`: the absolute path to the rules directory you retained
 - `/path/to/reports/product-scan`: a new report directory outside the scanned project
 
 ```bash
-pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
+pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan
 ```
 
 Add `--lang ja` to produce Japanese HTML and Markdown.
@@ -145,7 +146,7 @@ To select folders and scan in your browser, continue with the next section.
 After installing from source, start the local server with the command below. For a binary archive, see the [installation guide](docs/user/DISTRIBUTION.md#use-the-browser-interface).
 
 ```bash
-pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --root /path/to/projects
 ```
 
 1. The default browser opens the start page. If it does not, copy the complete `http://127.0.0.1:8787/<session>/` URL printed in the terminal into your browser.
@@ -246,7 +247,7 @@ Enter the purpose and usage of detected cryptography to see what to do for
 migration to PQC and when to proceed. After installing from source, start it with:
 
 ```bash
-pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --migration --root /path/to/projects
 ```
 
 1. Select folders in the opened page and scan them, then choose **Review migration**.
