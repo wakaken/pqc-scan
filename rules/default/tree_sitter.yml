@@ -168,3 +168,25 @@
   pattern: (?i)\bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\b
   scope: java,javascript,typescript,python,go,rust,ruby
   description: RSA-family TLS cipher suite literals detected in AST nodes.
+
+- id: TS_RUSTLS_CLASSICAL_GROUP_REFERENCE
+  kind: tree_sitter
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.8
+  migration_hint: Review explicit rustls X25519 group restrictions with the selected provider and compatible peers. Preserve certificate validation and verify the negotiated key exchange.
+  pattern: '\bX25519\b'
+  scope: rust
+  description: Explicit rustls CryptoProvider X25519-only group configuration; runtime use, provider availability and peer behavior require confirmation.
+
+- id: TS_GO_CLASSICAL_GROUP_REFERENCE
+  kind: tree_sitter
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.8
+  migration_hint: Review opt-in classical-only native TLS group lists with the deployed Go version and compatible peers. A returned list is not proof of an applied configuration.
+  pattern: '\btls\.X25519\b'
+  scope: go
+  description: Explicit native tls.CurveID X25519-only list; effective configuration and peer negotiation require confirmation.

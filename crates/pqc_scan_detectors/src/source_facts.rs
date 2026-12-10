@@ -2,6 +2,7 @@
 //! Unrelated/custom patterns retain the generic matching path.
 mod bindings;
 mod c_family;
+pub(crate) mod configuration;
 mod context;
 mod cross_file;
 mod csharp;
@@ -61,8 +62,69 @@ pub(crate) struct SourceMatch {
     pub(crate) source_configuration:
         Option<pqc_scan_core::observation::SourceConfigurationReference>,
     retained_prefix_bytes: usize,
+    pub(crate) callee_start: Option<usize>,
+    context_algorithms: Vec<String>,
+    context_binding: Option<(String, pqc_scan_core::recommendation::context::SourceKind)>,
 }
 impl SourceMatch {
+    pub(crate) fn occurrence(
+        &self,
+        span: (usize, usize),
+        detection: &pqc_scan_core::Detection,
+        rules: &RuleSet,
+        language: &str,
+    ) -> Option<pqc_scan_core::recommendation::context::SourceOccurrence> {
+        use pqc_scan_core::recommendation::context::{SourceKind, SourceOccurrence};
+        if let Some((key, kind)) = &self.context_binding {
+            if !self.context_algorithms.is_empty() {
+                if let Some(context) = SourceOccurrence::from_source_binding(
+                    detection,
+                    span,
+                    language,
+                    *kind,
+                    &format!("{key}:api_call_reference"),
+                    &self.context_algorithms,
+                    rules,
+                ) {
+                    return Some(context);
+                }
+            }
+            if let Some(context) = SourceOccurrence::from_source_binding(
+                detection,
+                span,
+                language,
+                *kind,
+                key,
+                if self.context_algorithms.is_empty() {
+                    &self.algorithm_references
+                } else {
+                    &self.context_algorithms
+                },
+                rules,
+            ) {
+                return Some(context);
+            }
+        }
+        let kind = if matches!(
+            self.reason,
+            "explicit_rust_pqc_import"
+                | "explicit_rust_crate_symbol"
+                | "include_reference_not_linked_or_enabled"
+                | "implementation_definition_not_api_call"
+        ) {
+            SourceKind::Symbol
+        } else {
+            SourceKind::Unknown
+        };
+        SourceOccurrence::from_parser_algorithms(
+            detection,
+            span,
+            language,
+            kind,
+            &self.algorithm_references,
+            rules,
+        )
+    }
     pub fn budget_bytes(&self) -> usize {
         self.end - self.start + self.retained_prefix_bytes
     }
@@ -78,10 +140,56 @@ pub(crate) struct Facts {
     partial_causes: PartialCauses,
     pub sensitive_ranges: Vec<std::ops::Range<usize>>,
     pub public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
+    jwt_literal_arguments: Vec<std::ops::Range<usize>>,
+    reference_contexts: Vec<(usize, usize, String, Vec<String>)>,
     remaining_candidates: Option<usize>,
     remaining_bytes: Option<usize>,
 }
 impl Facts {
+    /// Enrich only an existing accepted detection; never creates a hit or
+    /// observation. Call identity is proved by the bounded language parser.
+    pub(crate) fn reference_occurrence(
+        &self,
+        span: (usize, usize),
+        detection: &pqc_scan_core::Detection,
+        rules: &RuleSet,
+        language: &str,
+    ) -> Option<pqc_scan_core::recommendation::context::SourceOccurrence> {
+        let matches: Vec<_> = self
+            .reference_contexts
+            .iter()
+            .filter(|(start, end, _, _)| *start <= span.0 && span.1 <= *end)
+            .collect();
+        if matches.len() != 1 {
+            return None;
+        }
+        let (_, _, api, algorithms) = matches[0];
+        pqc_scan_core::recommendation::context::SourceOccurrence::from_source_binding(
+            detection,
+            span,
+            language,
+            pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+            &format!("rule:{}:{api}", detection.rule_id),
+            algorithms,
+            rules,
+        )
+    }
+    fn bind_context(
+        &mut self,
+        id: &str,
+        start: usize,
+        key: String,
+        kind: pqc_scan_core::recommendation::context::SourceKind,
+    ) {
+        if let Some(hit) = self
+            .hits
+            .get_mut(id)
+            .and_then(|v| v.last_mut())
+            .filter(|hit| hit.start == start)
+        {
+            hit.context_binding = Some((key, kind));
+        }
+    }
     pub fn mark_partial(&mut self, cause: PartialCause) {
         self.partial_causes.insert(cause);
     }
@@ -122,6 +230,9 @@ impl Facts {
                 source_library: None,
                 source_configuration: None,
                 retained_prefix_bytes: 0,
+                context_binding: None,
+                context_algorithms: Vec::new(),
+                callee_start: None,
             });
         }
     }
@@ -224,6 +335,12 @@ impl Facts {
         self.push(id, node.start_byte(), end, reason);
         if let Some(hit) = self.hits.get_mut(id).and_then(|h| h.get_mut(before)) {
             hit.source_api_typed = true;
+            hit.callee_start = Some(
+                function
+                    .child_by_field_name("property")
+                    .unwrap_or(function)
+                    .start_byte(),
+            );
             if let Some(algorithm) = algorithm {
                 hit.algorithm_references.push(algorithm.into());
             }
@@ -355,12 +472,20 @@ pub(crate) fn inspect_in_repository(
         facts.partial_causes.extend(added.partial_causes);
         facts.sensitive_ranges.extend(added.sensitive_ranges);
         facts
+            .jwt_literal_arguments
+            .extend(added.jwt_literal_arguments);
+        facts
             .public_algorithm_ranges
             .extend(added.public_algorithm_ranges);
         facts.truncated |= added.truncated;
         facts.limit_reason = facts.limit_reason.or(added.limit_reason);
         facts.remaining_candidates = added.remaining_candidates;
         facts.remaining_bytes = added.remaining_bytes;
+    }
+    if facts.truncated || facts.is_partial() {
+        facts
+            .sensitive_ranges
+            .extend(facts.jwt_literal_arguments.iter().cloned());
     }
     facts
 }

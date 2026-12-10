@@ -123,7 +123,7 @@ class OssBenchmarkTests(unittest.TestCase):
         self.assertTrue(first['inspectionComplete'])
         self.assertFalse(first['evaluationComplete'])
         self.assertIsNone(first['rows'][0]['assessment']['accuracy'])
-        self.assertEqual(first['scanner']['productSource'], {'revision':'saved-product-source'})
+        self.assertEqual(oss.product_source(first['scanner']), {'revision':'saved-product-source'})
         self.assertIn('Coordinator', first['coordinatorEnvironment']['provenanceRole'])
         second = self.run_request(resume=True)
         self.assertTrue(second['rows'][0]['reused'])

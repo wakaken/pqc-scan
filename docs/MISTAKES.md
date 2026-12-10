@@ -88,3 +88,13 @@ child environment boundary merely to collect coverage.
 ### Miriのbuild script失敗を依存crateの非対応と早合点しない
 
 固定版Cargo/Miriでは汎用target runnerがhostのbuild scriptにも適用され、native ELFをMiri用JSONとして誤読する場合がありました。依存なしのbuild.rs有無で再現を比較し、生成物の形式と同版工具のhost/target処理を照合します。今回の固定版ではhost runnerの明示で解消しました。対処後も、元crateでの試験、工具の正負対照、OS/FFIの制約と時間上限は別に確認します。[044の追加調査](../tasks/044/TASK-044-MIRI-FOLLOWUP.md)を参照してください。
+
+## Guidance lookups can consume legacy detection budgets
+
+Repeating a name/binding lookup merely to select migration guidance can exhaust
+shared detector fuel earlier, drop later findings and turn Complete into Truncated.
+Task097 reproduced this with two small RSA signing references at budgets465/526.
+Carry private provenance from the original resolution and let guidance read it;
+do not increase or refund resource limits to hide the regression. Compare legacy
+findings, inspection state and diagnostics with guidance disabled across bounded
+budgets. Keep the actual unknown/partial states and old evidence distinct.

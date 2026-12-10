@@ -283,9 +283,28 @@ def write_index(result, output, *, existing=False):
             raise ValueError('Integrated evidence output already exists')
     else:
         output.mkdir(parents=True, exist_ok=False)
-    (output/'quality-evidence-index.json').write_text(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)+'\n')
+    # Keep the original catalog as the canonical source inventory. Repeated
+    # inventories are references in new outputs; legacy catalog readers and
+    # applicability checks above remain unchanged.
+    compact = json.loads(json.dumps(result))
+    compact['storageVersion'] = 2
+    for i, record in enumerate(compact['records']):
+        record.pop('sourceBindings', None)
+        record['sourceBindingReference'] = dict(**{'$ref': 'catalog'}, pointer=f'/records/{i}/sourceBindings')
+        for j, review in enumerate(record.get('reviews', [])):
+            if 'sourceBindings' in review:
+                review.pop('sourceBindings')
+                review['sourceBindingReference'] = dict(**{'$ref': 'catalog'}, pointer=f'/records/{i}/reviews/{j}/sourceBindings')
+    for i, record in enumerate(compact['testEvidence']):
+        record.pop('measuredSourceBindings', None)
+        record['sourceBindingReference'] = dict(**{'$ref': 'catalog'}, pointer=f'/records/{i}/sourceBindings')
+        for j, review in enumerate(record.get('reviews', [])):
+            if 'sourceBindings' in review:
+                review.pop('sourceBindings')
+                review['sourceBindingReference'] = dict(**{'$ref': 'catalog'}, pointer=f'/records/{i}/reviews/{j}/sourceBindings')
+    (output/'quality-evidence-index.json').write_text(json.dumps(compact, indent=2, ensure_ascii=False, allow_nan=False)+'\n')
     (output/'test-evidence-index.json').write_text(json.dumps(dict(model=result['model'], catalog=result['catalog'],
-        records=result['testEvidence']), indent=2, ensure_ascii=False, allow_nan=False)+'\n')
+        storageVersion=2, records=compact['testEvidence']), indent=2, ensure_ascii=False, allow_nan=False)+'\n')
     rows = ['# Integrated quality assessment', '',
             f"{len(result['requirements'])} requirements accounted for; {len(result['records'])} evidence records. Release decision: **{result['releaseDecision']}**.", '',
             '| Requirement | Status | Owner task | Evidence records | Reason |', '|---|---|---|---|---|']

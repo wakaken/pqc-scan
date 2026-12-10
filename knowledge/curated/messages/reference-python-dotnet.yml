@@ -1,0 +1,260 @@
+[
+  {
+    "id": "action:reference-pyca-mldsa-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey.generate / sign; MLDSA65PublicKey.verify / public_bytes_raw / from_public_bytes",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-pyca480-rsa-docs",
+        "locator": "RSA generate_private_key / sign / PSS",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-execution-pyca-mldsa",
+        "locator": "tasks/097/evidence/20261207-signatures-01/python-positive-v3.json",
+        "scope": "remediation.execution.v1:cfa0d63a0e40032487ff34ed1709c7ff3b6774260e7157ba023638190c95a26f"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.pyca-mldsa",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.pyca-mldsa",
+        "title": "Migrate RSA signatures to ML-DSA with cryptography",
+        "priority": "advisory",
+        "rationale": "Migrate RSA signatures to ML-DSA with cryptography",
+        "remediation.kind": "code",
+        "example.language": "python",
+        "example.before": "from cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\nmessage = b\"owned signature migration example\"\nprivate_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)\nsignature = private_key.sign(\n    message,\n    padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),\n    hashes.SHA256(),\n)\npublic_key = private_key.public_key()\npublic_key.verify(\n    signature, message,\n    padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),\n    hashes.SHA256(),\n)\n",
+        "example.after": "from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm\nfrom cryptography.hazmat.primitives.asymmetric.mldsa import (\n    MLDSA65PrivateKey, MLDSA65PublicKey,\n)\n\nmessage = b\"owned signature migration example\"\ntry:\n    private_key = MLDSA65PrivateKey.generate()\nexcept UnsupportedAlgorithm:\n    raise SystemExit(\"ML-DSA-65 is unavailable in this cryptography backend\")\n\n# Provision this new public key through an authenticated channel in production.\n# This in-memory transfer is only a standalone reference example.\npublic_bytes = private_key.public_key().public_bytes_raw()\nverifier = MLDSA65PublicKey.from_public_bytes(public_bytes)\nsignature = private_key.sign(message)\ntry:\n    verifier.verify(signature, message)\nexcept InvalidSignature:\n    raise SystemExit(\"Signature rejected\")\n",
+        "remediation.prerequisites": "Keep cryptography and update that implementation and backend when needed. This example ran on Python 3.12.12 with the cryptography 48.0.0 wheel and its bundled OpenSSL 4.0.0. Inspect the loaded backend; the system libssl version does not establish wheel support.",
+        "remediation.cautions": "Generate new ML-DSA-65 keys; RSA keys cannot be reused. The example transfers a public key within one process. In deployment, provision the 1952-byte raw public key and algorithm identity through an authenticated channel. Distinguish UnsupportedAlgorithm on an unsupported backend, provider configuration failures, ValueError for invalid public encoding and InvalidSignature for mismatch; none permits continuing as success. This is a non-JWT signature reference. Check JWT, TLS and certificate support separately. Do not downgrade to the test edition; revalidate the supported release being deployed.",
+        "remediation.validation": "Generate and sign, then verify with a public-only verifier. Separately reject a changed message, modified or truncated signature, wrong key, invalid public encoding and unsupported environment.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.cryptography",
+        "remediation.migration.minimum_version": "48.0.0",
+        "remediation.migration.tested_version": "48.0.0",
+        "remediation.capability.sign": "cap:pyca48-openssl-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:pyca48-openssl-ml-dsa-65-verify",
+        "remediation.capability.generate_keypair": "cap:pyca48-openssl-ml-dsa-65-generate-keypair",
+        "remediation.capability.export_public_key": "cap:guidance-pyca480-raw-public-export",
+        "remediation.capability.import_public_key": "cap:guidance-pyca480-raw-public-import"
+      },
+      "steps": [
+        "Keep cryptography and update that implementation and backend when needed. This example ran on Python 3.12.12 with the cryptography 48.0.0 wheel and its bundled OpenSSL 4.0.0. Inspect the loaded backend; the system libssl version does not establish wheel support.",
+        "Generate new ML-DSA-65 keys; RSA keys cannot be reused. The example transfers a public key within one process. In deployment, provision the 1952-byte raw public key and algorithm identity through an authenticated channel. Distinguish UnsupportedAlgorithm on an unsupported backend, provider configuration failures, ValueError for invalid public encoding and InvalidSignature for mismatch; none permits continuing as success. This is a non-JWT signature reference. Check JWT, TLS and certificate support separately. Do not downgrade to the test edition; revalidate the supported release being deployed.",
+        "Generate and sign, then verify with a public-only verifier. Separately reject a changed message, modified or truncated signature, wrong key, invalid public encoding and unsupported environment."
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-pyca-mldsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey.generate / sign; MLDSA65PublicKey.verify / public_bytes_raw / from_public_bytes",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-pyca480-rsa-docs",
+        "locator": "RSA generate_private_key / sign / PSS",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-execution-pyca-mldsa",
+        "locator": "tasks/097/evidence/20261207-signatures-01/python-positive-v3.json",
+        "scope": "remediation.execution.v1:cfa0d63a0e40032487ff34ed1709c7ff3b6774260e7157ba023638190c95a26f"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.pyca-mldsa",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.pyca-mldsa",
+        "title": "cryptographyでRSA署名からML-DSAへ移行する",
+        "priority": "advisory",
+        "rationale": "cryptographyでRSA署名からML-DSAへ移行する",
+        "remediation.kind": "code",
+        "example.language": "python",
+        "example.before": "from cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import padding, rsa\n\nmessage = b\"owned signature migration example\"\nprivate_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)\nsignature = private_key.sign(\n    message,\n    padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),\n    hashes.SHA256(),\n)\npublic_key = private_key.public_key()\npublic_key.verify(\n    signature, message,\n    padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.DIGEST_LENGTH),\n    hashes.SHA256(),\n)\n",
+        "example.after": "from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm\nfrom cryptography.hazmat.primitives.asymmetric.mldsa import (\n    MLDSA65PrivateKey, MLDSA65PublicKey,\n)\n\nmessage = b\"owned signature migration example\"\ntry:\n    private_key = MLDSA65PrivateKey.generate()\nexcept UnsupportedAlgorithm:\n    raise SystemExit(\"ML-DSA-65 is unavailable in this cryptography backend\")\n\n# Provision this new public key through an authenticated channel in production.\n# This in-memory transfer is only a standalone reference example.\npublic_bytes = private_key.public_key().public_bytes_raw()\nverifier = MLDSA65PublicKey.from_public_bytes(public_bytes)\nsignature = private_key.sign(message)\ntry:\n    verifier.verify(signature, message)\nexcept InvalidSignature:\n    raise SystemExit(\"Signature rejected\")\n",
+        "remediation.prerequisites": "cryptographyの実装系列を維持し、必要ならML-DSA対応版とbackendへ更新してください。この例はPython 3.12.12、cryptography 48.0.0 wheel、wheel内OpenSSL 4.0.0で実行しました。システムのlibssl版から対応を推定せず、実際に読み込むbackendを確認してください。",
+        "remediation.cautions": "RSA鍵は再利用せず、新しいML-DSA-65鍵を生成します。例の公開鍵転送は同一プロセス内です。配備時は1952-byte raw公開鍵と方式の識別情報を認証済み経路で検証側へ渡してください。未対応backendのUnsupportedAlgorithm、provider設定エラー、公開鍵形式のValueError、署名不一致のInvalidSignatureは区別し、成功として継続しないでください。 この例は非JWTの署名用です。JWT・TLS・証明書への対応は別途確認してください。検証版へのダウングレードは行わず、配備する対応版で再検証してください。",
+        "remediation.validation": "鍵生成・署名の後、公開鍵だけを持つ検証器で正しい署名を確認してください。本文改ざん、署名改ざん・切り詰め、別鍵、不正な公開鍵形式と未対応環境は拒否されることを個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.cryptography",
+        "remediation.migration.minimum_version": "48.0.0",
+        "remediation.migration.tested_version": "48.0.0",
+        "remediation.capability.sign": "cap:pyca48-openssl-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:pyca48-openssl-ml-dsa-65-verify",
+        "remediation.capability.generate_keypair": "cap:pyca48-openssl-ml-dsa-65-generate-keypair",
+        "remediation.capability.export_public_key": "cap:guidance-pyca480-raw-public-export",
+        "remediation.capability.import_public_key": "cap:guidance-pyca480-raw-public-import"
+      },
+      "steps": [
+        "cryptographyの実装系列を維持し、必要ならML-DSA対応版とbackendへ更新してください。この例はPython 3.12.12、cryptography 48.0.0 wheel、wheel内OpenSSL 4.0.0で実行しました。システムのlibssl版から対応を推定せず、実際に読み込むbackendを確認してください。",
+        "RSA鍵は再利用せず、新しいML-DSA-65鍵を生成します。例の公開鍵転送は同一プロセス内です。配備時は1952-byte raw公開鍵と方式の識別情報を認証済み経路で検証側へ渡してください。未対応backendのUnsupportedAlgorithm、provider設定エラー、公開鍵形式のValueError、署名不一致のInvalidSignatureは区別し、成功として継続しないでください。 この例は非JWTの署名用です。JWT・TLS・証明書への対応は別途確認してください。検証版へのダウングレードは行わず、配備する対応版で再検証してください。",
+        "鍵生成・署名の後、公開鍵だけを持つ検証器で正しい署名を確認してください。本文改ざん、署名改ざん・切り詰め、別鍵、不正な公開鍵形式と未対応環境は拒否されることを個別に確認します。"
+      ],
+      "references": [
+        "https://cryptography.io/en/48.0.0/hazmat/primitives/asymmetric/mldsa/"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-dotnet-mldsa-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "MLDsa.IsSupported / GenerateKey / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo; Experimental SYSLIB5006 on SPKI APIs",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-rsa",
+        "locator": "RSA.Create / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-experimentals",
+        "locator": "PostQuantumCryptographyDiagId = SYSLIB5006",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-execution-dotnet-mldsa",
+        "locator": "tasks/097/evidence/20261207-signatures-01/dotnet-positive-v3.json",
+        "scope": "remediation.execution.v1:55872295854dfc8258decc07099b58e9612631f974e1248b4fccdf81a78560f6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.dotnet-mldsa",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.dotnet-mldsa",
+        "title": "Migrate RSA signatures to ML-DSA with built-in .NET APIs",
+        "priority": "advisory",
+        "rationale": "Migrate RSA signatures to ML-DSA with built-in .NET APIs",
+        "remediation.kind": "code",
+        "example.language": "csharp",
+        "example.before": "using System;\nusing System.Security.Cryptography;\nusing System.Text;\n\nbyte[] message = Encoding.UTF8.GetBytes(\"owned signature migration example\");\nusing RSA signer = RSA.Create(3072);\nbyte[] signature = signer.SignData(message, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);\nbyte[] publicKeyInfo = signer.ExportSubjectPublicKeyInfo();\nusing RSA verifier = RSA.Create();\nverifier.ImportSubjectPublicKeyInfo(publicKeyInfo, out int bytesRead);\nif (bytesRead != publicKeyInfo.Length) throw new CryptographicException(\"Trailing public-key data\");\nif (!verifier.VerifyData(message, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))\n    throw new CryptographicException(\"Signature rejected\");\nConsole.WriteLine(\"RSA-PSS sign/public-only verify: PASS\");\n",
+        "example.after": "using System;\nusing System.Security.Cryptography;\nusing System.Text;\n\nif (!MLDsa.IsSupported)\n    throw new PlatformNotSupportedException(\"ML-DSA is unavailable on this platform/backend\");\n\nbyte[] message = Encoding.UTF8.GetBytes(\"owned signature migration example\");\nusing MLDsa signer = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);\n// Provision this new public key through an authenticated channel in production.\n// This in-memory transfer is only a standalone reference example.\n// These .NET 10 SPKI APIs are experimental (SYSLIB5006).\n#pragma warning disable SYSLIB5006\nbyte[] publicKeyInfo = signer.ExportSubjectPublicKeyInfo();\nusing MLDsa verifier = MLDsa.ImportSubjectPublicKeyInfo(publicKeyInfo);\n#pragma warning restore SYSLIB5006\nbyte[] signature = signer.SignData(message);\nif (!verifier.VerifyData(message, signature))\n    throw new CryptographicException(\"Signature rejected\");\n\n// Dedicated negative controls; never print key or signature material.\nbyte[] changed = (byte[])message.Clone();\nchanged[0] ^= 1;\nif (verifier.VerifyData(changed, signature)) throw new Exception(\"Tampering accepted\");\nusing MLDsa other = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);\nif (other.VerifyData(message, signature)) throw new Exception(\"Wrong key accepted\");\nbyte[] brokenSignature = (byte[])signature.Clone();\nbrokenSignature[0] ^= 1;\nif (verifier.VerifyData(message, brokenSignature)) throw new Exception(\"Bad signature accepted\");\nif (verifier.VerifyData(message, signature[..^1])) throw new Exception(\"Truncated signature accepted\");\ntry { verifier.SignData(message); throw new Exception(\"Public-only key signed\"); }\ncatch (CryptographicException) { }\ntry\n{\n#pragma warning disable SYSLIB5006\n    using MLDsa invalid = MLDsa.ImportSubjectPublicKeyInfo(new byte[] { 0x30, 0x00 });\n#pragma warning restore SYSLIB5006\n    throw new Exception(\"Invalid encoding accepted\");\n}\ncatch (CryptographicException) { }\nConsole.WriteLine(\"ML-DSA-65 keygen/sign/public-only verify: PASS; tamper/wrong-key/bad-signature/public-only-sign/invalid-encoding rejection: PASS\");\n",
+        "remediation.prerequisites": "Keep the built-in .NET API family and update to .NET 10 and a compatible platform/backend when needed. Execution used SDK 10.0.100, runtime 10.0.0, Alpine 3.22.2 linux/arm64 and OpenSSL libcrypto3 3.5.4-r0. MLDsa.IsSupported=true still requires actual key generation, signing and verification.",
+        "remediation.cautions": "Generate new ML-DSA-65 keys; RSA keys cannot be reused. Provision public keys through an authenticated channel; the SPKI transfer here is within one process. The .NET 10.0.0 SPKI import/export APIs are experimental (SYSLIB5006). Only their lines acknowledge that diagnostic; no stable encoding or protocol interoperability is promised. Distinguish PlatformNotSupportedException on unsupported platforms/backends from CryptographicException for invalid encoding. IsSupported=false or a skipped operation is not success. This is a non-JWT signature reference. Check JWT, TLS and certificate support separately. Do not downgrade to the test edition; revalidate the supported release being deployed.",
+        "remediation.validation": "Generate and sign, then verify with a public-only verifier. Separately reject a changed message, modified or truncated signature, wrong key, invalid public encoding and unsupported environment.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.dotnet",
+        "remediation.migration.minimum_version": "10.0.0",
+        "remediation.migration.tested_version": "10.0.0",
+        "remediation.capability.sign": "cap:dotnet10-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:dotnet10-ml-dsa-65-verify",
+        "remediation.capability.generate_keypair": "cap:dotnet10-ml-dsa-65-generate-keypair",
+        "remediation.capability.export_public_key": "cap:guidance-dotnet100-spki-public-export",
+        "remediation.capability.import_public_key": "cap:guidance-dotnet100-spki-public-import"
+      },
+      "steps": [
+        "Keep the built-in .NET API family and update to .NET 10 and a compatible platform/backend when needed. Execution used SDK 10.0.100, runtime 10.0.0, Alpine 3.22.2 linux/arm64 and OpenSSL libcrypto3 3.5.4-r0. MLDsa.IsSupported=true still requires actual key generation, signing and verification.",
+        "Generate new ML-DSA-65 keys; RSA keys cannot be reused. Provision public keys through an authenticated channel; the SPKI transfer here is within one process. The .NET 10.0.0 SPKI import/export APIs are experimental (SYSLIB5006). Only their lines acknowledge that diagnostic; no stable encoding or protocol interoperability is promised. Distinguish PlatformNotSupportedException on unsupported platforms/backends from CryptographicException for invalid encoding. IsSupported=false or a skipped operation is not success. This is a non-JWT signature reference. Check JWT, TLS and certificate support separately. Do not downgrade to the test edition; revalidate the supported release being deployed.",
+        "Generate and sign, then verify with a public-only verifier. Separately reject a changed message, modified or truncated signature, wrong key, invalid public encoding and unsupported environment."
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mldsa?view=net-10.0"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-dotnet-mldsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "MLDsa.IsSupported / GenerateKey / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo; Experimental SYSLIB5006 on SPKI APIs",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-rsa",
+        "locator": "RSA.Create / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-experimentals",
+        "locator": "PostQuantumCryptographyDiagId = SYSLIB5006",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-execution-dotnet-mldsa",
+        "locator": "tasks/097/evidence/20261207-signatures-01/dotnet-positive-v3.json",
+        "scope": "remediation.execution.v1:55872295854dfc8258decc07099b58e9612631f974e1248b4fccdf81a78560f6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.dotnet-mldsa",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.dotnet-mldsa",
+        "title": ".NET標準APIでRSA署名からML-DSAへ移行する",
+        "priority": "advisory",
+        "rationale": ".NET標準APIでRSA署名からML-DSAへ移行する",
+        "remediation.kind": "code",
+        "example.language": "csharp",
+        "example.before": "using System;\nusing System.Security.Cryptography;\nusing System.Text;\n\nbyte[] message = Encoding.UTF8.GetBytes(\"owned signature migration example\");\nusing RSA signer = RSA.Create(3072);\nbyte[] signature = signer.SignData(message, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);\nbyte[] publicKeyInfo = signer.ExportSubjectPublicKeyInfo();\nusing RSA verifier = RSA.Create();\nverifier.ImportSubjectPublicKeyInfo(publicKeyInfo, out int bytesRead);\nif (bytesRead != publicKeyInfo.Length) throw new CryptographicException(\"Trailing public-key data\");\nif (!verifier.VerifyData(message, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))\n    throw new CryptographicException(\"Signature rejected\");\nConsole.WriteLine(\"RSA-PSS sign/public-only verify: PASS\");\n",
+        "example.after": "using System;\nusing System.Security.Cryptography;\nusing System.Text;\n\nif (!MLDsa.IsSupported)\n    throw new PlatformNotSupportedException(\"ML-DSA is unavailable on this platform/backend\");\n\nbyte[] message = Encoding.UTF8.GetBytes(\"owned signature migration example\");\nusing MLDsa signer = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);\n// Provision this new public key through an authenticated channel in production.\n// This in-memory transfer is only a standalone reference example.\n// These .NET 10 SPKI APIs are experimental (SYSLIB5006).\n#pragma warning disable SYSLIB5006\nbyte[] publicKeyInfo = signer.ExportSubjectPublicKeyInfo();\nusing MLDsa verifier = MLDsa.ImportSubjectPublicKeyInfo(publicKeyInfo);\n#pragma warning restore SYSLIB5006\nbyte[] signature = signer.SignData(message);\nif (!verifier.VerifyData(message, signature))\n    throw new CryptographicException(\"Signature rejected\");\n\n// Dedicated negative controls; never print key or signature material.\nbyte[] changed = (byte[])message.Clone();\nchanged[0] ^= 1;\nif (verifier.VerifyData(changed, signature)) throw new Exception(\"Tampering accepted\");\nusing MLDsa other = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);\nif (other.VerifyData(message, signature)) throw new Exception(\"Wrong key accepted\");\nbyte[] brokenSignature = (byte[])signature.Clone();\nbrokenSignature[0] ^= 1;\nif (verifier.VerifyData(message, brokenSignature)) throw new Exception(\"Bad signature accepted\");\nif (verifier.VerifyData(message, signature[..^1])) throw new Exception(\"Truncated signature accepted\");\ntry { verifier.SignData(message); throw new Exception(\"Public-only key signed\"); }\ncatch (CryptographicException) { }\ntry\n{\n#pragma warning disable SYSLIB5006\n    using MLDsa invalid = MLDsa.ImportSubjectPublicKeyInfo(new byte[] { 0x30, 0x00 });\n#pragma warning restore SYSLIB5006\n    throw new Exception(\"Invalid encoding accepted\");\n}\ncatch (CryptographicException) { }\nConsole.WriteLine(\"ML-DSA-65 keygen/sign/public-only verify: PASS; tamper/wrong-key/bad-signature/public-only-sign/invalid-encoding rejection: PASS\");\n",
+        "remediation.prerequisites": ".NET標準APIの系列を維持し、必要なら.NET 10と対応platform/backendへ更新してください。この例はSDK 10.0.100、runtime 10.0.0、Alpine 3.22.2 linux/arm64、OpenSSL libcrypto3 3.5.4-r0で実行しました。MLDsa.IsSupportedがtrueでも、実際の鍵生成・署名・検証が必要です。",
+        "remediation.cautions": "RSA鍵は再利用せず、新しいML-DSA-65鍵を生成します。公開鍵は認証済み経路で配布してください。例のSPKI転送は同一プロセス内です。.NET 10.0.0のSPKI import/exportは実験的API（SYSLIB5006）です。該当行だけで診断を明示的に受け入れており、安定した形式・protocol互換性を保証しません。未対応platform/backendのPlatformNotSupportedExceptionと不正なencodingのCryptographicExceptionを区別し、IsSupported=falseやskipを成功に数えないでください。 この例は非JWTの署名用です。JWT・TLS・証明書への対応は別途確認してください。検証版へのダウングレードは行わず、配備する対応版で再検証してください。",
+        "remediation.validation": "鍵生成・署名の後、公開鍵だけを持つ検証器で正しい署名を確認してください。本文改ざん、署名改ざん・切り詰め、別鍵、不正な公開鍵形式と未対応環境は拒否されることを個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.dotnet",
+        "remediation.migration.minimum_version": "10.0.0",
+        "remediation.migration.tested_version": "10.0.0",
+        "remediation.capability.sign": "cap:dotnet10-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:dotnet10-ml-dsa-65-verify",
+        "remediation.capability.generate_keypair": "cap:dotnet10-ml-dsa-65-generate-keypair",
+        "remediation.capability.export_public_key": "cap:guidance-dotnet100-spki-public-export",
+        "remediation.capability.import_public_key": "cap:guidance-dotnet100-spki-public-import"
+      },
+      "steps": [
+        ".NET標準APIの系列を維持し、必要なら.NET 10と対応platform/backendへ更新してください。この例はSDK 10.0.100、runtime 10.0.0、Alpine 3.22.2 linux/arm64、OpenSSL libcrypto3 3.5.4-r0で実行しました。MLDsa.IsSupportedがtrueでも、実際の鍵生成・署名・検証が必要です。",
+        "RSA鍵は再利用せず、新しいML-DSA-65鍵を生成します。公開鍵は認証済み経路で配布してください。例のSPKI転送は同一プロセス内です。.NET 10.0.0のSPKI import/exportは実験的API（SYSLIB5006）です。該当行だけで診断を明示的に受け入れており、安定した形式・protocol互換性を保証しません。未対応platform/backendのPlatformNotSupportedExceptionと不正なencodingのCryptographicExceptionを区別し、IsSupported=falseやskipを成功に数えないでください。 この例は非JWTの署名用です。JWT・TLS・証明書への対応は別途確認してください。検証版へのダウングレードは行わず、配備する対応版で再検証してください。",
+        "鍵生成・署名の後、公開鍵だけを持つ検証器で正しい署名を確認してください。本文改ざん、署名改ざん・切り詰め、別鍵、不正な公開鍵形式と未対応環境は拒否されることを個別に確認します。"
+      ],
+      "references": [
+        "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.mldsa?view=net-10.0"
+      ]
+    }
+  }
+]

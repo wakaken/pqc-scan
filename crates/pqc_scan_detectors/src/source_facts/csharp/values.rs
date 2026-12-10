@@ -2,7 +2,7 @@
 use super::super::context::children;
 use super::super::PartialCause;
 use super::names::Names;
-use super::{class_info, compatible, factory_method, parameter, unique_kind, Key, Kind};
+use super::{class_info, compatible, factory_method, parameter, unique_kind, Key, Kind, RsaOrigin};
 use std::collections::HashMap;
 use tree_sitter::Node;
 #[derive(Clone)]
@@ -389,16 +389,39 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             "identifier" => {
                 let b = self.binding(node)?;
                 if let Some(key) = &b.known {
-                    return Some(key.clone());
+                    let mut key = key.clone();
+                    key.rsa_origin = RsaOrigin::Unknown;
+                    return Some(key);
                 }
                 if let Some(rhs) = b.value {
-                    let value = self.value(rhs, depth + usize::from(rhs.kind() == "identifier"));
+                    let mut value =
+                        self.value(rhs, depth + usize::from(rhs.kind() == "identifier"));
                     if let (Some(hint), Some(value)) = (b.hint, value.as_ref()) {
                         if hint.family() != value.kind.family() {
                             self.names
                                 .mark_partial(PartialCause::UnresolvedCryptoBinding);
                             return None;
                         }
+                    }
+                    if let Some(key) = &mut value {
+                        // Carry existing resolution evidence; guidance must not
+                        // spend the shared detector fuel by resolving it again.
+                        let direct_type = rhs.parent()
+                            .filter(|n| n.kind() == "variable_declarator")
+                            .and_then(|n| n.parent())
+                            .and_then(|n| n.child_by_field_name("type"))
+                            .is_some_and(|ty| self.names.ctx.source(ty) == "var"
+                                || b.hint.is_some_and(|kind| matches!(kind, Kind::Configured {
+                                    binding_key: Some("source.csharp.class:System.Security.Cryptography.RSA"), ..
+                                })));
+                        key.rsa_origin = if key.rsa_origin == RsaOrigin::Factory
+                            && rhs.kind() == "invocation_expression"
+                            && direct_type
+                        {
+                            RsaOrigin::Declaration
+                        } else {
+                            RsaOrigin::Unknown
+                        };
                     }
                     return value.or_else(|| b.hint.and_then(Kind::key));
                 }
@@ -442,6 +465,20 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 continue;
             }
             let mut key = kind.key()?;
+            if method == "Create"
+                && function
+                    .child_by_field_name("name")
+                    .is_some_and(|n| self.names.ctx.source(n) == "Create")
+                && matches!(
+                    kind,
+                    Kind::Configured {
+                        binding_key: Some("source.csharp.class:System.Security.Cryptography.RSA"),
+                        ..
+                    }
+                )
+            {
+                key.rsa_origin = RsaOrigin::Factory;
+            }
             if matches!(kind.semantics(), Kind::Pqc(_))
                 && super::factory_selects_parameter(self.names.ctx, kind, method)
             {

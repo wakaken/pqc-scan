@@ -1,21 +1,12 @@
 name: pqc-scan
 
 on:
-  # Keep this list limited to prose: docs/ also contains executable CI inputs.
-  # If these checks become required, use job-level gating instead of skipping
-  # the entire workflow, which would leave required checks pending.
   push:
     branches:
       - main
       - develop
-    paths-ignore:
-      - 'README.md'
-      - 'README.ja.md'
-      - 'AGENTS.md'
-      - 'SECURITY.md'
-      - 'docs/**/*.md'
-      - 'prompts/**/*.md'
-      - 'tasks/README.md'
+  # Always report quality; select documentation checks at job level so the
+  # required check never remains pending because of a workflow path filter.
   pull_request:
   workflow_dispatch:
 
@@ -36,8 +27,40 @@ defaults:
     shell: bash
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Classify changed inputs conservatively
+        id: plan
+        run: node scripts/ci-change-plan.cjs
+
+  docs:
+    needs: changes
+    if: ${{ needs.changes.outputs.mode == 'docs' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check documentation and lightweight gate controls
+        run: |
+          node --test tests/ci/docs-pr.test.cjs
+          node scripts/ci-docs.cjs
+
   preflight:
-    if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    needs: changes
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.mode == 'full' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -60,6 +83,8 @@ jobs:
           python3 benchmark/temporal_reassessment/ci.py 2>&1 | tee target/ci-evidence/temporal.log
       - name: Build source-bound default scanner for Node integration controls
         run: cargo build --workspace --locked
+      - name: Verify compact real CLI evidence using the existing default build cache
+        run: python3 -B .agents/skills/verify-pqc-scan/scripts/verify.py smoke
       - name: Test report navigation and self-scan preparation
         run: node --test shell/*.test.cjs tests/report-ui/*.test.cjs 2>&1 | tee target/ci-evidence/node.log
       - name: Test distribution safety
@@ -164,7 +189,7 @@ jobs:
           path: target/ci-evidence/
 
   quality:
-    needs: [preflight, rust-default, rust-all-features, python-checks, scan]
+    needs: [changes, docs, preflight, rust-default, rust-all-features, python-checks, scan]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -295,7 +320,7 @@ jobs:
         run: >-
           python3 tests/quality/report.py --corpus-dir tests/quality/expanded-v2
           --baseline target/quality-expanded-v2
-          --applicability tests/quality/applicability-v06-release-20261204/assessment.json
+          --applicability tests/quality/applicability-v061-release-20261210/assessment.json
           --out-dir target/quality-expanded-v2-assessment
       - name: Measure missing lock-format controls
         run: >-
@@ -351,8 +376,12 @@ jobs:
         with:
           toolchain: 1.93.1
 
-      - name: Build
-        run: cargo build --workspace --release --locked
+      - name: Build self-scan executable once
+        run: |
+          cargo build --package pqc_scan_cli --bin pqc-scan --release --locked
+          mkdir -p ./pqc-report
+          git rev-parse HEAD > ./pqc-report/source-revision.txt
+          sha256sum target/release/pqc-scan > ./pqc-report/scanner.sha256
 
       - name: Prepare product self-scan input
         run: |
@@ -363,12 +392,13 @@ jobs:
 
       - name: Run pqc-scan on product input
         run: >-
-          cargo run --locked --bin pqc-scan --
+          ./target/release/pqc-scan
           scan "$RUNNER_TEMP/pqc-self-scan/input" --format sarif --diagnostics
           --out-dir ./pqc-report --rules-dir ./rules
 
       - name: Verify every declared product input was scanned
         run: |
+          sha256sum --check ./pqc-report/scanner.sha256
           python3 scripts/prepare-self-scan.py --verify --root . --out-dir "$RUNNER_TEMP/pqc-self-scan" --diagnostics ./pqc-report/diagnostics.json
           cp "$RUNNER_TEMP/pqc-self-scan/verification.json" ./pqc-report/self-scan-verification.json
 
@@ -415,6 +445,8 @@ jobs:
             ./pqc-report/self-scan-verification.json
             ./pqc-report/self-scan-expectations.json
             ./pqc-report/diagnostics.json
+            ./pqc-report/scanner.sha256
+            ./pqc-report/source-revision.txt
 
       - name: Upload Dependency SBOM
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

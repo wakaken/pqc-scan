@@ -730,8 +730,8 @@
   {
     "id": "action:legacy-advice-10-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -758,17 +758,16 @@
       "language": "en",
       "fields": {
         "output_id": "java.bouncycastle-pqc",
-        "title": "Provide BouncyCastle PQC fallback path",
+        "title": "Check BouncyCastle version, provider and operation prerequisites",
         "rationale": "BouncyCastle can be used as a pragmatic transition option when standard runtime support is unavailable or incomplete.",
         "priority": "near-term",
-        "example.after": "// BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}} API example: verify the resolved release/provider supports this name.\nSecurity.addProvider(new BouncyCastleProvider());\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\n// mlDsaPrivateKey must not be the previous RSA key.\nSignature sig = Signature.getInstance(\"ML-DSA-65\", \"BC\");\nsig.initSign(mlDsaPrivateKey);",
-        "example.before": "Security.addProvider(new BouncyCastleProvider());\nSignature sig = Signature.getInstance(\"SHA256withRSA\", \"BC\");",
-        "example.language": "java"
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "The API example was checked against BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}}, provider BC. Select a maintained release and verify the resolved version, deployed JDK, provider, algorithm name and parameter; this historical example is not an installation recommendation.",
+        "Review the BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}} BC-provider documentation, then verify the resolved dependency, deployed JDK, provider, operation and parameters. This guidance is not an execution-verified replacement example.",
         "Select explicit ML-DSA / ML-KEM parameter sets for the intended purpose. Generate new algorithm-compatible keys and provision matching public keys and encodings to verifiers; never reuse RSA key material.",
-        "Document provider ordering and FIPS/compliance impact."
+        "Document provider ordering and FIPS/compliance impact.",
+        "Distinguish signing, encryption, key agreement, certificate signatures and JOSE. JCA/BC primitive availability does not establish JWT algorithm identifiers or interoperability."
       ],
       "references": [
         "https://github.com/bcgit/bc-java/tree/r1rv85",
@@ -779,8 +778,8 @@
   {
     "id": "action:legacy-advice-10-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -812,18 +811,17 @@
       "language": "ja",
       "fields": {
         "output_id": "java.bouncycastle-pqc",
-        "title": "BouncyCastleによるPQC対応を検討する",
+        "title": "BouncyCastleの版・プロバイダー・操作の条件を確認する",
         "rationale": "標準APIを使えない環境では、ライブラリによる対応が移行候補になります。",
         "priority": "near-term",
         "priority_label": "早めに対応",
-        "example.after": "// BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}} API example: verify the resolved release/provider supports this name.\nSecurity.addProvider(new BouncyCastleProvider());\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\n// mlDsaPrivateKey must not be the previous RSA key.\nSignature sig = Signature.getInstance(\"ML-DSA-65\", \"BC\");\nsig.initSign(mlDsaPrivateKey);",
-        "example.before": "Security.addProvider(new BouncyCastleProvider());\nSignature sig = Signature.getInstance(\"SHA256withRSA\", \"BC\");",
-        "example.language": "java"
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "例のAPIはBC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}}のBCプロバイダーで確認したものです。この過去版のインストール推奨ではありません。保守対象のリリースを選び、解決済みの版と配備先JDKでプロバイダー・方式名・パラメーターを確認してください。",
+        "BC Java {{kb:cap:bcjava185-ml-dsa-65-sign#version_min}}のBCプロバイダーに関するAPI資料を確認し、実際の依存版・JDK・プロバイダー・操作・パラメーターを照合してください。これは動作検証済みの置換例ではありません。",
         "用途に合うパラメーターセットを選び、新しいML-DSA鍵ペアなど、方式に対応した鍵を生成してください。RSA鍵を流用せず、公開鍵と符号化形式を検証側へ配備してください。",
-        "プロバイダーの優先順位とFIPSなどの運用要件への影響を記録してください。"
+        "プロバイダーの優先順位とFIPSなどの運用要件への影響を記録してください。",
+        "署名、暗号化、鍵共有、証明書署名、JOSEの用途を分けてください。JCAやBCのプリミティブ対応だけでJWTライブラリのアルゴリズム識別子や相互運用性は判断できません。"
       ],
       "references": [
         "https://github.com/bcgit/bc-java/tree/r1rv85",
@@ -834,8 +832,8 @@
   {
     "id": "action:legacy-advice-11-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -862,18 +860,17 @@
       "language": "en",
       "fields": {
         "output_id": "java.jca-ml-dsa-ml-kem",
-        "title": "Use Java standard JCA names for ML-DSA / ML-KEM",
+        "title": "Check Java JCA provider and operation prerequisites",
         "rationale": "Modern JDKs expose standardized PQC algorithm names through JCA, reducing vendor lock-in.",
         "priority": "near-term",
-        "example.after": "// JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}+: provision a new ML-DSA key pair for the selected parameter set.\n// mlDsaPrivateKey is its private key, never the previous RSA key.\n// Provision the matching public key and encoding to verifiers before rollout.\nSignature sig = Signature.getInstance(\"ML-DSA\");\nsig.initSign(mlDsaPrivateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();\n// Keep legacy verification only under the explicit migration policy.",
-        "example.before": "Signature sig = Signature.getInstance(\"SHA256withRSA\");\nsig.initSign(privateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();",
-        "example.language": "java"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Select an explicit parameter set and generate a new ML-DSA key pair; never reuse RSA key material.",
         "Provision matching public keys and required JOSE/PKI encodings to all verifiers before switching signers to ML-DSA where policy allows.",
         "ML-KEM is a key-establishment primitive. Verify protocol bindings and deployed JSSE hybrid TLS support separately; JEP 496 does not establish TLS integration.",
-        "Keep dual verification during migration to preserve compatibility."
+        "Keep dual verification during migration to preserve compatibility.",
+        "Distinguish signing, encryption, key agreement, certificate signatures and JOSE. JCA/BC primitive availability does not establish JWT algorithm identifiers or interoperability."
       ],
       "references": [
         "https://openjdk.org/jeps/496",
@@ -884,8 +881,8 @@
   {
     "id": "action:legacy-advice-11-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -917,19 +914,18 @@
       "language": "ja",
       "fields": {
         "output_id": "java.jca-ml-dsa-ml-kem",
-        "title": "Java標準のPQC APIへの移行を検討する",
+        "title": "JavaのJCAプロバイダーと操作の条件を確認する",
         "rationale": "対応するJDKでは、JCAの標準方式名でML-DSA・ML-KEMを指定できます。",
         "priority": "near-term",
         "priority_label": "早めに対応",
-        "example.after": "// JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}+: provision a new ML-DSA key pair for the selected parameter set.\n// mlDsaPrivateKey is its private key, never the previous RSA key.\n// Provision the matching public key and encoding to verifiers before rollout.\nSignature sig = Signature.getInstance(\"ML-DSA\");\nsig.initSign(mlDsaPrivateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();\n// Keep legacy verification only under the explicit migration policy.",
-        "example.before": "Signature sig = Signature.getInstance(\"SHA256withRSA\");\nsig.initSign(privateKey);\nsig.update(payload);\nbyte[] signature = sig.sign();",
-        "example.language": "java"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "パラメーターセットを選び、新しいML-DSA鍵ペアを生成してください。RSAの鍵を流用しないでください。",
         "署名側を切り替える前に、対応する公開鍵とJOSE・PKIの符号化形式をすべての検証側へ配備してください。",
         "ML-KEMは鍵共有に使う方式です。TLSなどの対応は別に確認してください。",
-        "旧方式の検証を残す条件と廃止時期は、移行方針として明示してください。"
+        "旧方式の検証を残す条件と廃止時期は、移行方針として明示してください。",
+        "署名、暗号化、鍵共有、証明書署名、JOSEの用途を分けてください。JCAやBCのプリミティブ対応だけでJWTライブラリのアルゴリズム識別子や相互運用性は判断できません。"
       ],
       "references": [
         "https://openjdk.org/jeps/496",
@@ -940,8 +936,8 @@
   {
     "id": "action:legacy-advice-12-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -968,12 +964,13 @@
       "language": "en",
       "fields": {
         "output_id": "java.runtime-upgrade-for-pqc",
-        "title": "Upgrade Java runtime baseline for standard PQC APIs",
-        "rationale": "Detected Java version appears older than JDK releases with standardized PQC APIs.",
-        "priority": "planned"
+        "title": "Review the declared Java baseline before deciding on an upgrade",
+        "rationale": "The scoped Java declaration is below the documented standard PQC API baseline. Verify the deployed version and provider before deciding whether to upgrade.",
+        "priority": "planned",
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Check the deployed JDK and provider for the required ML-DSA or ML-KEM operation. If unavailable, evaluate a supported runtime/provider upgrade and verify protocol compatibility.",
         "Pilot compatibility testing in CI before production migration."
       ],
       "references": [
@@ -985,8 +982,8 @@
   {
     "id": "action:legacy-advice-12-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1018,13 +1015,14 @@
       "language": "ja",
       "fields": {
         "output_id": "java.runtime-upgrade-for-pqc",
-        "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する",
+        "title": "Javaの宣言版と配備先を確認し、必要なら更新する",
         "rationale": "宣言されたJavaの版は、文書上の標準PQC API追加版より前です。配備先の実際の版とプロバイダーを確認してください。",
         "priority": "planned",
-        "priority_label": "計画して対応"
+        "priority_label": "計画して対応",
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "配備先のJDKとプロバイダーが、必要なML-DSA・ML-KEMの操作に対応しているか確認してください。未対応の場合は対応版への更新を検討し、プロトコルの互換性も確認してください。",
         "本番への適用前にCIで互換性を試してください。"
       ],
       "references": [
@@ -1036,8 +1034,8 @@
   {
     "id": "action:legacy-advice-13-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1066,10 +1064,11 @@
         "output_id": "java.runtime-upgrade-for-pqc",
         "title": "Check Java runtime baseline for standard PQC APIs",
         "rationale": "The Java version is unknown; verify the deployed runtime before selecting a PQC API baseline.",
-        "priority": "planned"
+        "priority": "planned",
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDK added ML-DSA and ML-KEM primitives in JDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}} and {{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}} respectively. Verify the deployed provider, operation and protocol support.",
+        "Check the deployed JDK and provider for the required ML-DSA or ML-KEM operation. If unavailable, evaluate a supported runtime/provider upgrade and verify protocol compatibility.",
         "Pilot compatibility testing in CI before production migration."
       ],
       "references": [
@@ -1081,8 +1080,8 @@
   {
     "id": "action:legacy-advice-13-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1117,10 +1116,11 @@
         "title": "Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する",
         "rationale": "バージョンが不明な場合は、配備先のJavaを確認してください。宣言されたバージョンだけでは実環境のAPI対応は確定しません。",
         "priority": "planned",
-        "priority_label": "計画して対応"
+        "priority_label": "計画して対応",
+        "remediation.kind": "strategy"
       },
       "steps": [
-        "OpenJDKのML-DSA・ML-KEMプリミティブは、それぞれJDK {{kb:cap:openjdk24-ml-dsa-65-sign#version_min}}・{{kb:cap:openjdk24-ml-kem-768-encapsulate#version_min}}で追加されました。配備先のプロバイダー、操作、通信規約の対応を確認してください。",
+        "配備先のJDKとプロバイダーが、必要なML-DSA・ML-KEMの操作に対応しているか確認してください。未対応の場合は対応版への更新を検討し、プロトコルの互換性も確認してください。",
         "本番への適用前にCIで互換性を試してください。"
       ],
       "references": [
@@ -1547,8 +1547,8 @@
   {
     "id": "action:legacy-advice-18-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1578,14 +1578,12 @@
         "title": "Check Node.js minor version and WebCrypto PQC capabilities",
         "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
         "priority": "near-term",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "javascript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
         "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
-        "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        "Before changing JWT signatures, verify the exact JOSE algorithm identifier, key encoding, JWT library and every verifier. Primitive API availability alone does not establish JWT interoperability."
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1595,8 +1593,8 @@
   {
     "id": "action:legacy-advice-18-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1632,14 +1630,12 @@
         "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
         "priority": "near-term",
         "priority_label": "早めに対応",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "javascript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
         "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
-        "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        "JWTの署名方式を変える前に、JOSEのアルゴリズム識別子、鍵形式、JWTライブラリとすべての検証側の対応を確認してください。プリミティブのAPIだけではJWTの相互運用性を判断できません。"
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1649,8 +1645,8 @@
   {
     "id": "action:legacy-advice-19-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1677,17 +1673,15 @@
       "language": "en",
       "fields": {
         "output_id": "node.webcrypto.pqc",
-        "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
-        "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+        "title": "Review the declared Node.js target before deciding on an upgrade",
+        "rationale": "The scoped Node.js declaration is below the documented API boundary. Verify the actual runtime and backend before deciding whether to upgrade. Primitive support does not establish JWT compatibility.",
         "priority": "planned",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "javascript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
         "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
-        "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        "Before changing JWT signatures, verify the exact JOSE algorithm identifier, key encoding, JWT library and every verifier. Primitive API availability alone does not establish JWT interoperability."
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1697,8 +1691,8 @@
   {
     "id": "action:legacy-advice-19-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1730,18 +1724,16 @@
       "language": "ja",
       "fields": {
         "output_id": "node.webcrypto.pqc",
-        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
-        "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+        "title": "Node.jsの宣言版と配備先を確認し、必要なら更新する",
+        "rationale": "このプロジェクトのNode.js宣言版は文書上のAPI追加版より前です。配備先の実際のランタイム・バックエンドを確認して更新の要否を判断してください。プリミティブとJWTの互換性は別に確認します。",
         "priority": "planned",
         "priority_label": "計画して対応",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "javascript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
         "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
-        "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        "JWTの署名方式を変える前に、JOSEのアルゴリズム識別子、鍵形式、JWTライブラリとすべての検証側の対応を確認してください。プリミティブのAPIだけではJWTの相互運用性を判断できません。"
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1751,8 +1743,8 @@
   {
     "id": "action:legacy-advice-20-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1782,14 +1774,12 @@
         "title": "Check Node.js minor version and WebCrypto PQC capabilities",
         "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
         "priority": "near-term",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "typescript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
         "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
-        "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        "Before changing JWT signatures, verify the exact JOSE algorithm identifier, key encoding, JWT library and every verifier. Primitive API availability alone does not establish JWT interoperability."
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1799,8 +1789,8 @@
   {
     "id": "action:legacy-advice-20-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1836,14 +1826,12 @@
         "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
         "priority": "near-term",
         "priority_label": "早めに対応",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "typescript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
         "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
-        "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        "JWTの署名方式を変える前に、JOSEのアルゴリズム識別子、鍵形式、JWTライブラリとすべての検証側の対応を確認してください。プリミティブのAPIだけではJWTの相互運用性を判断できません。"
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1853,8 +1841,8 @@
   {
     "id": "action:legacy-advice-21-en",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1881,17 +1869,15 @@
       "language": "en",
       "fields": {
         "output_id": "node.webcrypto.pqc",
-        "title": "Upgrade Node.js runtime for built-in WebCrypto PQC support",
-        "rationale": "Primitive API availability depends on the Node.js runtime and backend; it does not establish JWT compatibility.",
+        "title": "Review the declared Node.js target before deciding on an upgrade",
+        "rationale": "The scoped Node.js declaration is below the documented API boundary. Verify the actual runtime and backend before deciding whether to upgrade. Primitive support does not establish JWT compatibility.",
         "priority": "planned",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "typescript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Documented Node crypto key-generation additions: ML-DSA {{kb:cap:node-keygen-ml-dsa-44#version_min}}, ML-KEM {{kb:cap:node-keygen-ml-kem-768#version_min}}, SLH-DSA {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. Node WebCrypto ML-DSA and ML-KEM key generation was added in {{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}} and {{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}} respectively. Check the exact operation, native OpenSSL/build and parameter support; signing context parameters and browsers require separate checks.",
         "Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.",
-        "Before changing JWT signatures, confirm the exact JOSE algorithm identifier, key encoding, JWT library and all verifiers. signWithPqc is an application pseudocode placeholder; Node/WebCrypto primitive support alone does not establish JWT interoperability."
+        "Before changing JWT signatures, verify the exact JOSE algorithm identifier, key encoding, JWT library and every verifier. Primitive API availability alone does not establish JWT interoperability."
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -1901,8 +1887,8 @@
   {
     "id": "action:legacy-advice-21-ja",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review_094",
+    "reviewed_at": "2026-12-06",
     "evidence": [
       {
         "source_ref": "src:baseline-recommendation",
@@ -1934,18 +1920,16 @@
       "language": "ja",
       "fields": {
         "output_id": "node.webcrypto.pqc",
-        "title": "Node.jsのバージョンとWebCryptoの対応方式を確認する",
-        "rationale": "プリミティブAPIの利用条件と、JWTの互換性は別に確認が必要です。",
+        "title": "Node.jsの宣言版と配備先を確認し、必要なら更新する",
+        "rationale": "このプロジェクトのNode.js宣言版は文書上のAPI追加版より前です。配備先の実際のランタイム・バックエンドを確認して更新の要否を判断してください。プリミティブとJWTの互換性は別に確認します。",
         "priority": "planned",
         "priority_label": "計画して対応",
-        "example.after": "// Application pseudocode only; signWithPqc is a placeholder.\n// Verify JOSE alg/key encoding, JWT library and all verifiers first.\n// This is not a Node/WebCrypto API or an interoperable JWT example.\nconst token = await signWithPqc(payload);",
-        "example.before": "import jwt from \"jsonwebtoken\";\nconst token = jwt.sign(payload, privateKey, { algorithm: \"RS256\" });",
-        "example.language": "typescript"
+        "remediation.kind": "strategy"
       },
       "steps": [
         "Node cryptoの鍵生成APIは、ML-DSAが{{kb:cap:node-keygen-ml-dsa-44#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で追加されています。Node WebCryptoのML-DSA・ML-KEMの鍵生成は、それぞれ{{kb:cap:node-webcrypto-keygen-ml-dsa-44#version_min}}・{{kb:cap:node-webcrypto-keygen-ml-kem-768#version_min}}で追加されています。配備先の操作・OpenSSL・ビルド設定・パラメーターを確認してください。署名のcontext引数やブラウザーの対応は別途確認が必要です。",
         "ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。",
-        "JWT署名を変更する前に、JOSEの方式識別子、鍵の符号化、JWTライブラリと全検証側の対応を確認してください。signWithPqcはアプリケーション側の仮の処理名です。Node・WebCryptoのプリミティブ対応だけでJWTの相互運用は確定しません。"
+        "JWTの署名方式を変える前に、JOSEのアルゴリズム識別子、鍵形式、JWTライブラリとすべての検証側の対応を確認してください。プリミティブのAPIだけではJWTの相互運用性を判断できません。"
       ],
       "references": [
         "https://nodejs.org/api/webcrypto.html"
@@ -4077,7 +4061,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect GODEBUG=tlsmlkem=0 at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4129,7 +4113,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],
@@ -4180,7 +4164,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect groups= / ecdh_curves= at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4237,7 +4221,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],
@@ -4283,7 +4267,7 @@
         "priority": "near-term"
       },
       "steps": [
-        "Inspect jdk.tls.namedGroups at this location and confirm why the override is required.",
+        "Inspect the detected PQC/hybrid override at this location and why it is required.",
         "Verify deployed library and peer support before testing a hybrid group or removing the override.",
         "Check key exchange, TLS protocol version and certificate signatures separately; TLS 1.3 alone does not establish PQC protection."
       ],
@@ -4335,7 +4319,7 @@
         "priority_label": "早めに対応"
       },
       "steps": [
-        "この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。",
+        "この箇所で検出されたPQC・ハイブリッド方式の上書き設定を確認してください。",
         "設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。",
         "鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。"
       ],

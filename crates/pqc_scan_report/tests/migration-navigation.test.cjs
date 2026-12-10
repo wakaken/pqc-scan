@@ -409,27 +409,72 @@ test('zero assessment targets are stated without implying safety',()=>{
   assert.doesNotMatch(f.root.innerHTML,/No matching work items/);
 });
 
-test('blocked JWT work distinguishes cross-file, token recipient and key-selection checks', () => {
+test('blocked JWT checks distinguish cross-file, single-token and same-file algorithm comparisons', () => {
   const f = fixture(5, false, false, s => {
-    const assertion = {id:'jwt', field:'use_case', state:'known', freshness:'active', value:'jwt'};
-    s.claims = [assertion];
+    s.claims = [{id:'jwt', field:'use_case', state:'known', freshness:'active', value:'jwt'}];
     s.targets[2].source_ref.path = 'src/token.ts';
     s.targets[3].source_ref.path = s.targets[4].source_ref.path = 'src/tokens.py';
-    s.targets[4].source_ref.observation_id = 'key-module';
     for (const d of s.decisions) {
       d.applied_claim_ids = ['jwt'];
       d.action.kind = 'unblock';
       d.action.blocking_prerequisites = ['jose','peer','verifiers'];
     }
     s.decisions[3].system_id = s.decisions[4].system_id;
-    return [{members:[0,1]}, {members:[2]}, {members:[3]}, {members:[4]}];
-  }, {scanReferences:{'key-module':{rule:'API_PY_RSA_MODULE'}}});
-  assert.match(f.root.innerHTML, /Compare the signer&#39;s alg/);
-  assert.match(f.root.innerHTML, /Trace where the token is sent/);
-  assert.match(f.root.innerHTML, /Distinguish key generation/);
+    // The final two records contain RSA and ML-DSA references in the same file.
+    // They must share a group to exercise the algorithm-comparison requirement.
+    return [{members:[0,1]}, {members:[2]}, {members:[3,4]}];
+  });
+  for (const [lang, checks] of [
+    ['en', [/Compare the signer&#39;s alg/, /Trace where the token is sent/, /Follow these alg references to the signing provider/]],
+    ['ja', [/同じトークン経路で、署名時の alg と検証側の許可値を照合/, /トークンの送信先をたどる/, /方式名の参照から署名プロバイダーの選択をたどり/]],
+  ]) {
+    f.instance.setLanguage(lang);
+    const cards = f.root.innerHTML.split('<article class="decision-card"').slice(1).map(s => s.split('</article>')[0]);
+    assert.equal(cards.length, 3);
+    for (let i = 0; i < checks.length; i++) {
+      const card = cards.find(html => html.includes(`id="work-${i+1}"`));
+      assert.ok(card, `JWT comparison group ${i+1}`);
+      assert.match(card, checks[i]);
+      for (let j = 0; j < checks.length; j++) if (j !== i) assert.doesNotMatch(card, checks[j]);
+    }
+  }
+  f.instance.setLanguage('en');
   assert.match(f.root.innerHTML, /Peer support/);
   assert.doesNotMatch(f.root.innerHTML, /Peer operator or service provider/);
   assert.match(f.root.innerHTML, /class="decision-reasoning"[\s\S]*Blocking requirements/);
+});
+
+test('an RSA module rule alone does not establish JWT key generation or signing operations', () => {
+  function moduleReference(scanReferences) {
+    return fixture(1, false, false, s => {
+      s.targets[0].technical.identifier = 'RSA';
+      s.targets[0].source_ref.path = 'src/token.py';
+      s.targets[0].source_ref.observation_id = 'module-reference';
+      s.targets[0].observation.method = 'lexical_match';
+      s.targets[0].observation.assurance = 'lexical';
+      s.claims = [{id:'jwt', field:'use_case', state:'known', freshness:'active', value:'jwt'}];
+      s.decisions[0].applied_claim_ids = ['jwt'];
+      s.decisions[0].action.kind = 'unblock';
+      s.decisions[0].action.blocking_prerequisites = ['jose','peer','verifiers'];
+    }, {scanReferences});
+  }
+  const withoutRule = moduleReference({});
+  const withModuleRule = moduleReference({'module-reference':{rule:'API_PY_RSA_MODULE'}});
+  const archivedInput = JSON.stringify(withModuleRule.payload.archive);
+  assert.equal(JSON.stringify(withoutRule.payload.archive), archivedInput);
+  for (const [lang, nextCheck] of [['en', /Trace where the token is sent/], ['ja', /トークンの送信先をたどる/]]) {
+    withoutRule.instance.setLanguage(lang);
+    withModuleRule.instance.setLanguage(lang);
+    assert.match(withModuleRule.root.innerHTML, nextCheck);
+    const nextCheckSection = html => {
+      const section = html.split('<div class="next-checks">')[1];
+      assert.ok(section, 'primary next-check section');
+      return section.split('<div class="card-actions">')[0];
+    };
+    // Rule provenance can be displayed in details, but supplies no key operation.
+    assert.equal(nextCheckSection(withModuleRule.root.innerHTML), nextCheckSection(withoutRule.root.innerHTML));
+  }
+  assert.equal(JSON.stringify(withModuleRule.payload.archive), archivedInput);
 });
 
 test('start-by rendering uses only paired active claims and distinguishes equality from overdue', () => {

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "action:reference-php-openssl-mldsa-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      },
+      {
+        "source_ref": "src:displayed-php-execution",
+        "locator": "displayed-remediation-eight-20261209/php-reference-development/execution.json",
+        "scope": "remediation.execution.v1:3465f88c6fac51abe1fb929995e42ebf18703c369fc3f8aa676047637b500939"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.php-openssl-mldsa",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.php-openssl-mldsa",
+        "title": "Migrate native PHP OpenSSL raw signatures to ML-DSA-65",
+        "priority": "advisory",
+        "rationale": "Migrate native PHP OpenSSL raw signatures to ML-DSA-65",
+        "remediation.kind": "code",
+        "example.language": "php",
+        "example.before": "<?php\nfinal class NativeSignature\n{\n    private static function requireRsa(\\OpenSSLAsymmetricKey $key): void\n    {\n        $details = openssl_pkey_get_details($key);\n        if ($details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA) {\n            throw new \\InvalidArgumentException('An RSA key is required');\n        }\n    }\n    public static function sign(string $message, \\OpenSSLAsymmetricKey $privateKey): string\n    {\n        self::requireRsa($privateKey);\n        if (!openssl_sign($message, $signature, $privateKey, OPENSSL_ALGO_SHA256)) {\n            throw new \\RuntimeException('RSA signing failed');\n        }\n        return $signature;\n    }\n    public static function verify(string $message, string $signature, \\OpenSSLAsymmetricKey $publicKey): bool\n    {\n        self::requireRsa($publicKey);\n        $result = openssl_verify($message, $signature, $publicKey, OPENSSL_ALGO_SHA256);\n        if ($result === -1 || $result === false) throw new \\RuntimeException('Verification backend failed');\n        return $result === 1;\n    }\n}\n",
+        "example.after": "<?php\n// Supply newly provisioned ML-DSA-65 keys; authenticate the public key and algorithm.\n// This raw-signature helper does not define JWT, TLS or certificate compatibility.\nfinal class NativeSignature\n{\n    private static function requireMldsa65(\\OpenSSLAsymmetricKey $key): void\n    {\n        if (PHP_VERSION_ID < 80500) {\n            throw new \\RuntimeException('This reference requires PHP8.5 or newer');\n        }\n        $details = openssl_pkey_get_details($key);\n        if ($details === false || !isset($details['key'])) {\n            throw new \\RuntimeException('Public key export failed');\n        }\n        // Native OpenSSL exports canonical SubjectPublicKeyInfo. Only inspect public bytes.\n        $encoded = preg_replace('/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\\\s+/', '', $details['key']);\n        $der = base64_decode($encoded, true);\n        $prefix = hex2bin('308207b2300b0609608648016503040312038207a100');\n        if ($der === false || strlen($der) !== 1974 || substr($der, 0, 22) !== $prefix) {\n            throw new \\InvalidArgumentException('A canonical ML-DSA-65 public key is required');\n        }\n    }\n    public static function sign(string $message, #[\\SensitiveParameter] \\OpenSSLAsymmetricKey $privateKey): string\n    {\n        self::requireMldsa65($privateKey);\n        // 0 requests the native algorithm without an external digest or prehash.\n        if (!openssl_sign($message, $signature, $privateKey, 0)) {\n            throw new \\RuntimeException('ML-DSA signing failed');\n        }\n        return $signature;\n    }\n    public static function verify(string $message, string $signature, \\OpenSSLAsymmetricKey $publicKey): bool\n    {\n        self::requireMldsa65($publicKey);\n        if (strlen($signature) !== 3309) return false;\n        $result = openssl_verify($message, $signature, $publicKey, 0);\n        if ($result === -1 || $result === false) {\n            throw new \\RuntimeException('ML-DSA verification backend failed');\n        }\n        return $result === 1;\n    }\n}\n",
+        "remediation.prerequisites": "Keep the native PHP OpenSSL interface. This helper was executed on PHP 8.5.13 with linked OpenSSL 3.5.10. Check the loaded provider and test native ML-DSA operations on the deployed supported release; do not downgrade to the tested edition. PHP 8.5 openssl.libctx selects an OpenSSL context; check that context’s provider policy. A successful system OpenSSL command does not establish PHP operation support.",
+        "remediation.cautions": "Provision new ML-DSA-65 keys outside this helper; RSA keys cannot be reused. Import a private native key for sign() and an authenticated public-only key for verify(). Call these methods with the application’s existing canonical message bytes and preserve its transport encoding. Algorithm 0 selects native signing without an external digest. The guard inspects a native public-key re-export, not original input canonicality or trust. This raw-signature helper does not establish JWT, TLS or certificate compatibility.",
+        "remediation.validation": "Invoke sign() and public-only verify() on empty, UTF-8 and 64 KiB messages. Reject a changed message/signature, truncation, wrong key, non-ML-DSA-65 key, public-only signing and unavailable backend. Verify an exported signature with an independent implementation. A loaded helper or syntax check alone is not execution evidence.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.php",
+        "remediation.migration.minimum_version": "8.5.13",
+        "remediation.migration.tested_version": "8.5.13",
+        "remediation.capability.sign": "cap:displayed-php85-mldsa65-sign",
+        "remediation.capability.verify": "cap:displayed-php85-mldsa65-verify",
+        "remediation.capability.export_public_key": "cap:displayed-php85-mldsa65-export_public_key"
+      },
+      "steps": [
+        "Keep the native PHP OpenSSL interface. This helper was executed on PHP 8.5.13 with linked OpenSSL 3.5.10. Check the loaded provider and test native ML-DSA operations on the deployed supported release; do not downgrade to the tested edition. PHP 8.5 openssl.libctx selects an OpenSSL context; check that context’s provider policy. A successful system OpenSSL command does not establish PHP operation support.",
+        "Provision new ML-DSA-65 keys outside this helper; RSA keys cannot be reused. Import a private native key for sign() and an authenticated public-only key for verify(). Call these methods with the application’s existing canonical message bytes and preserve its transport encoding. Algorithm 0 selects native signing without an external digest. The guard inspects a native public-key re-export, not original input canonicality or trust. This raw-signature helper does not establish JWT, TLS or certificate compatibility.",
+        "Invoke sign() and public-only verify() on empty, UTF-8 and 64 KiB messages. Reject a changed message/signature, truncation, wrong key, non-ML-DSA-65 key, public-only signing and unavailable backend. Verify an exported signature with an independent implementation. A loaded helper or syntax check alone is not execution evidence."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/php/php-src/php-8.5.13/ext/openssl/openssl.c",
+        "https://www.rfc-editor.org/rfc/rfc9881.txt"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-php-openssl-mldsa-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      },
+      {
+        "source_ref": "src:displayed-php-execution",
+        "locator": "displayed-remediation-eight-20261209/php-reference-development/execution.json",
+        "scope": "remediation.execution.v1:3465f88c6fac51abe1fb929995e42ebf18703c369fc3f8aa676047637b500939"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.php-openssl-mldsa",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.php-openssl-mldsa",
+        "title": "PHPのOpenSSLによる生の署名をML-DSA-65へ移行する",
+        "priority": "advisory",
+        "rationale": "PHPのOpenSSLによる生の署名をML-DSA-65へ移行する",
+        "remediation.kind": "code",
+        "example.language": "php",
+        "example.before": "<?php\nfinal class NativeSignature\n{\n    private static function requireRsa(\\OpenSSLAsymmetricKey $key): void\n    {\n        $details = openssl_pkey_get_details($key);\n        if ($details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA) {\n            throw new \\InvalidArgumentException('An RSA key is required');\n        }\n    }\n    public static function sign(string $message, \\OpenSSLAsymmetricKey $privateKey): string\n    {\n        self::requireRsa($privateKey);\n        if (!openssl_sign($message, $signature, $privateKey, OPENSSL_ALGO_SHA256)) {\n            throw new \\RuntimeException('RSA signing failed');\n        }\n        return $signature;\n    }\n    public static function verify(string $message, string $signature, \\OpenSSLAsymmetricKey $publicKey): bool\n    {\n        self::requireRsa($publicKey);\n        $result = openssl_verify($message, $signature, $publicKey, OPENSSL_ALGO_SHA256);\n        if ($result === -1 || $result === false) throw new \\RuntimeException('Verification backend failed');\n        return $result === 1;\n    }\n}\n",
+        "example.after": "<?php\n// Supply newly provisioned ML-DSA-65 keys; authenticate the public key and algorithm.\n// This raw-signature helper does not define JWT, TLS or certificate compatibility.\nfinal class NativeSignature\n{\n    private static function requireMldsa65(\\OpenSSLAsymmetricKey $key): void\n    {\n        if (PHP_VERSION_ID < 80500) {\n            throw new \\RuntimeException('This reference requires PHP8.5 or newer');\n        }\n        $details = openssl_pkey_get_details($key);\n        if ($details === false || !isset($details['key'])) {\n            throw new \\RuntimeException('Public key export failed');\n        }\n        // Native OpenSSL exports canonical SubjectPublicKeyInfo. Only inspect public bytes.\n        $encoded = preg_replace('/-----BEGIN PUBLIC KEY-----|-----END PUBLIC KEY-----|\\\\s+/', '', $details['key']);\n        $der = base64_decode($encoded, true);\n        $prefix = hex2bin('308207b2300b0609608648016503040312038207a100');\n        if ($der === false || strlen($der) !== 1974 || substr($der, 0, 22) !== $prefix) {\n            throw new \\InvalidArgumentException('A canonical ML-DSA-65 public key is required');\n        }\n    }\n    public static function sign(string $message, #[\\SensitiveParameter] \\OpenSSLAsymmetricKey $privateKey): string\n    {\n        self::requireMldsa65($privateKey);\n        // 0 requests the native algorithm without an external digest or prehash.\n        if (!openssl_sign($message, $signature, $privateKey, 0)) {\n            throw new \\RuntimeException('ML-DSA signing failed');\n        }\n        return $signature;\n    }\n    public static function verify(string $message, string $signature, \\OpenSSLAsymmetricKey $publicKey): bool\n    {\n        self::requireMldsa65($publicKey);\n        if (strlen($signature) !== 3309) return false;\n        $result = openssl_verify($message, $signature, $publicKey, 0);\n        if ($result === -1 || $result === false) {\n            throw new \\RuntimeException('ML-DSA verification backend failed');\n        }\n        return $result === 1;\n    }\n}\n",
+        "remediation.prerequisites": "PHP標準のOpenSSLを維持します。このヘルパーはPHP 8.5.13・linked OpenSSL 3.5.10で実行しました。配備する対応版のproviderとML-DSAの実処理を確認してください。検証版へのダウングレードは不要です。 PHP 8.5のopenssl.libctxで選択したcontextのprovider方針も確認してください。システムのOpenSSLコマンドで成功しても、PHP側の実処理が対応しているとは限りません。",
+        "remediation.cautions": "ML-DSA-65の鍵を別途用意してください。RSA鍵は流用できません。sign()にはネイティブの秘密鍵オブジェクト、verify()には認証済みの公開鍵だけを渡し、既存アプリの署名対象バイト列と転送用エンコードを維持します。algorithm 0は外部digestなしのネイティブ署名です。鍵の検査はネイティブに再出力した公開鍵の方式を確認するもので、元入力の正規性や信頼性の検証ではありません。JWT・TLS・証明書の互換性は別途確認が必要です。",
+        "remediation.validation": "空・UTF-8・64 KiBのメッセージでsign()と公開鍵だけのverify()を呼びます。本文・署名改ざん、切詰め、別鍵、異なる方式の鍵、公開鍵による署名、未対応backendの失敗を確認し、別実装でも署名を検証します。ヘルパーの読み込みや構文確認だけでは動作確認になりません。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.php",
+        "remediation.migration.minimum_version": "8.5.13",
+        "remediation.migration.tested_version": "8.5.13",
+        "remediation.capability.sign": "cap:displayed-php85-mldsa65-sign",
+        "remediation.capability.verify": "cap:displayed-php85-mldsa65-verify",
+        "remediation.capability.export_public_key": "cap:displayed-php85-mldsa65-export_public_key"
+      },
+      "steps": [
+        "PHP標準のOpenSSLを維持します。このヘルパーはPHP 8.5.13・linked OpenSSL 3.5.10で実行しました。配備する対応版のproviderとML-DSAの実処理を確認してください。検証版へのダウングレードは不要です。 PHP 8.5のopenssl.libctxで選択したcontextのprovider方針も確認してください。システムのOpenSSLコマンドで成功しても、PHP側の実処理が対応しているとは限りません。",
+        "ML-DSA-65の鍵を別途用意してください。RSA鍵は流用できません。sign()にはネイティブの秘密鍵オブジェクト、verify()には認証済みの公開鍵だけを渡し、既存アプリの署名対象バイト列と転送用エンコードを維持します。algorithm 0は外部digestなしのネイティブ署名です。鍵の検査はネイティブに再出力した公開鍵の方式を確認するもので、元入力の正規性や信頼性の検証ではありません。JWT・TLS・証明書の互換性は別途確認が必要です。",
+        "空・UTF-8・64 KiBのメッセージでsign()と公開鍵だけのverify()を呼びます。本文・署名改ざん、切詰め、別鍵、異なる方式の鍵、公開鍵による署名、未対応backendの失敗を確認し、別実装でも署名を検証します。ヘルパーの読み込みや構文確認だけでは動作確認になりません。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/php/php-src/php-8.5.13/ext/openssl/openssl.c",
+        "https://www.rfc-editor.org/rfc/rfc9881.txt"
+      ]
+    }
+  }
+]

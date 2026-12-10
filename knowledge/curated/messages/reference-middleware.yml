@@ -1,0 +1,1100 @@
+[
+  {
+    "id": "action:reference-nginx-tls-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssl354-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-nginx1281-ssl-module",
+        "locator": "ssl_conf_command",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-nginx-ssl-doc",
+        "locator": "ssl_conf_command",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-nginx-tls",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-nginx-v1.json",
+        "scope": "remediation.execution.v1:91d614940a26c4ed66123aba823826997da91b3fa8ea3e9f43a57e1852b03407"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.nginx-tls",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.nginx-tls",
+        "title": "Hybrid key exchange for nginx tls_server",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for nginx tls_server",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "worker_processes 1;\npid /tmp/nginx.pid;\nerror_log /tmp/nginx.log info;\nevents { worker_connections 32; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/client;\n  proxy_temp_path /tmp/proxy;\n  fastcgi_temp_path /tmp/fastcgi;\n  uwsgi_temp_path /tmp/uwsgi;\n  scgi_temp_path /tmp/scgi;\n  server {\n    listen 127.0.0.1:14443 ssl;\n    server_name localhost;\n    ssl_certificate /tmp/peer.pem;\n    ssl_certificate_key /tmp/peer.key;\n    ssl_protocols TLSv1.3;\n    ssl_conf_command Groups X25519;\n    return 200 \"PQC example response\\n\";\n  }\n}\n",
+        "example.after": "worker_processes 1;\npid /tmp/nginx.pid;\nerror_log /tmp/nginx.log info;\nevents { worker_connections 32; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/client;\n  proxy_temp_path /tmp/proxy;\n  fastcgi_temp_path /tmp/fastcgi;\n  uwsgi_temp_path /tmp/uwsgi;\n  scgi_temp_path /tmp/scgi;\n  server {\n    listen 127.0.0.1:14443 ssl;\n    server_name localhost;\n    ssl_certificate /tmp/peer.pem;\n    ssl_certificate_key /tmp/peer.key;\n    ssl_protocols TLSv1.3;\n    ssl_conf_command Groups X25519MLKEM768;\n    return 200 \"PQC example response\\n\";\n  }\n}\n",
+        "remediation.prerequisites": "Keep nginx tls_server; use this configuration after required upgrades. Execution used 1.28.1 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.nginx",
+        "remediation.migration.minimum_version": "1.28.1",
+        "remediation.migration.tested_version": "1.28.1",
+        "remediation.capability.configure_groups": "cap:task099-nginx-tls-configure_groups"
+      },
+      "steps": [
+        "Keep nginx tls_server; use this configuration after required upgrades. Execution used 1.28.1 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CONF_cmd.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-nginx-tls-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssl354-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-nginx1281-ssl-module",
+        "locator": "ssl_conf_command",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-nginx-ssl-doc",
+        "locator": "ssl_conf_command",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-nginx-tls",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-nginx-v1.json",
+        "scope": "remediation.execution.v1:91d614940a26c4ed66123aba823826997da91b3fa8ea3e9f43a57e1852b03407"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.nginx-tls",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.nginx-tls",
+        "title": "nginx tls_serverのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "nginx tls_serverのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "worker_processes 1;\npid /tmp/nginx.pid;\nerror_log /tmp/nginx.log info;\nevents { worker_connections 32; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/client;\n  proxy_temp_path /tmp/proxy;\n  fastcgi_temp_path /tmp/fastcgi;\n  uwsgi_temp_path /tmp/uwsgi;\n  scgi_temp_path /tmp/scgi;\n  server {\n    listen 127.0.0.1:14443 ssl;\n    server_name localhost;\n    ssl_certificate /tmp/peer.pem;\n    ssl_certificate_key /tmp/peer.key;\n    ssl_protocols TLSv1.3;\n    ssl_conf_command Groups X25519;\n    return 200 \"PQC example response\\n\";\n  }\n}\n",
+        "example.after": "worker_processes 1;\npid /tmp/nginx.pid;\nerror_log /tmp/nginx.log info;\nevents { worker_connections 32; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/client;\n  proxy_temp_path /tmp/proxy;\n  fastcgi_temp_path /tmp/fastcgi;\n  uwsgi_temp_path /tmp/uwsgi;\n  scgi_temp_path /tmp/scgi;\n  server {\n    listen 127.0.0.1:14443 ssl;\n    server_name localhost;\n    ssl_certificate /tmp/peer.pem;\n    ssl_certificate_key /tmp/peer.key;\n    ssl_protocols TLSv1.3;\n    ssl_conf_command Groups X25519MLKEM768;\n    return 200 \"PQC example response\\n\";\n  }\n}\n",
+        "remediation.prerequisites": "nginx tls_serverを維持し、必要な更新後にこの設定を使います。検証した版は1.28.1、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.nginx",
+        "remediation.migration.minimum_version": "1.28.1",
+        "remediation.migration.tested_version": "1.28.1",
+        "remediation.capability.configure_groups": "cap:task099-nginx-tls-configure_groups"
+      },
+      "steps": [
+        "nginx tls_serverを維持し、必要な更新後にこの設定を使います。検証した版は1.28.1、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CONF_cmd.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssh-client-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssh100p2-client",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-server",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-defaults",
+        "locator": "mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-openssh-client",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-openssh-v1.json",
+        "scope": "remediation.execution.v1:3bedaa00311dc7f82fd2389b1e39017274c0ac10b7e07cdf258c422fc87319dc"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssh-client",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.openssh-client",
+        "title": "Hybrid key exchange for OpenSSH portable client",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for OpenSSH portable client",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "Host pqc-example\n    HostName 127.0.0.1\n    Port 12222\n    User root\n    IdentityFile /tmp/user\n    IdentitiesOnly yes\n    UserKnownHostsFile /tmp/known_hosts\n    GlobalKnownHostsFile /dev/null\n    StrictHostKeyChecking yes\n    BatchMode yes\n    PasswordAuthentication no\n    KbdInteractiveAuthentication no\n    HostKeyAlgorithms ssh-ed25519\n    KexAlgorithms curve25519-sha256\n    LogLevel DEBUG1\n",
+        "example.after": "Host pqc-example\n    HostName 127.0.0.1\n    Port 12222\n    User root\n    IdentityFile /tmp/user\n    IdentitiesOnly yes\n    UserKnownHostsFile /tmp/known_hosts\n    GlobalKnownHostsFile /dev/null\n    StrictHostKeyChecking yes\n    BatchMode yes\n    PasswordAuthentication no\n    KbdInteractiveAuthentication no\n    HostKeyAlgorithms ssh-ed25519\n    KexAlgorithms mlkem768x25519-sha256\n    LogLevel DEBUG1\n",
+        "remediation.prerequisites": "Keep OpenSSH portable client; use this configuration after required upgrades. Execution used 10.0p2 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin.",
+        "remediation.cautions": "Provision the dedicated sshd host key at /tmp/host and user public key in /root/.ssh/authorized_keys. Client /tmp/user is the corresponding private key; /tmp/known_hosts contains the server public key transferred through an authenticated channel. Set HostName, port, User and paths for the controlled endpoint. Preserve StrictHostKeyChecking and public-key authentication. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssh",
+        "remediation.migration.minimum_version": "10.0p2",
+        "remediation.migration.tested_version": "10.0p2",
+        "remediation.capability.configure_ssh_kex": "cap:task099-openssh-client-configure_ssh_kex"
+      },
+      "steps": [
+        "Keep OpenSSH portable client; use this configuration after required upgrades. Execution used 10.0p2 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin.",
+        "Provision the dedicated sshd host key at /tmp/host and user public key in /root/.ssh/authorized_keys. Client /tmp/user is the corresponding private key; /tmp/known_hosts contains the server public key transferred through an authenticated channel. Set HostName, port, User and paths for the controlled endpoint. Preserve StrictHostKeyChecking and public-key authentication. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P2/ssh_config.5"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssh-client-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssh100p2-client",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-server",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-defaults",
+        "locator": "mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-openssh-client",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-openssh-v1.json",
+        "scope": "remediation.execution.v1:3bedaa00311dc7f82fd2389b1e39017274c0ac10b7e07cdf258c422fc87319dc"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssh-client",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.openssh-client",
+        "title": "OpenSSH portable clientのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "OpenSSH portable clientのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "Host pqc-example\n    HostName 127.0.0.1\n    Port 12222\n    User root\n    IdentityFile /tmp/user\n    IdentitiesOnly yes\n    UserKnownHostsFile /tmp/known_hosts\n    GlobalKnownHostsFile /dev/null\n    StrictHostKeyChecking yes\n    BatchMode yes\n    PasswordAuthentication no\n    KbdInteractiveAuthentication no\n    HostKeyAlgorithms ssh-ed25519\n    KexAlgorithms curve25519-sha256\n    LogLevel DEBUG1\n",
+        "example.after": "Host pqc-example\n    HostName 127.0.0.1\n    Port 12222\n    User root\n    IdentityFile /tmp/user\n    IdentitiesOnly yes\n    UserKnownHostsFile /tmp/known_hosts\n    GlobalKnownHostsFile /dev/null\n    StrictHostKeyChecking yes\n    BatchMode yes\n    PasswordAuthentication no\n    KbdInteractiveAuthentication no\n    HostKeyAlgorithms ssh-ed25519\n    KexAlgorithms mlkem768x25519-sha256\n    LogLevel DEBUG1\n",
+        "remediation.prerequisites": "OpenSSH portable clientを維持し、必要な更新後にこの設定を使います。検証した版は10.0p2、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。",
+        "remediation.cautions": "専用sshdに/tmp/hostのhost keyと/root/.ssh/authorized_keysの公開鍵を用意します。clientの/tmp/userは対応する秘密鍵、/tmp/known_hostsは認証済み経路で受け取ったserver公開鍵です。HostName・port・Userとこれらのパスは管理する接続先に合わせます。StrictHostKeyCheckingと公開鍵認証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssh",
+        "remediation.migration.minimum_version": "10.0p2",
+        "remediation.migration.tested_version": "10.0p2",
+        "remediation.capability.configure_ssh_kex": "cap:task099-openssh-client-configure_ssh_kex"
+      },
+      "steps": [
+        "OpenSSH portable clientを維持し、必要な更新後にこの設定を使います。検証した版は10.0p2、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。",
+        "専用sshdに/tmp/hostのhost keyと/root/.ssh/authorized_keysの公開鍵を用意します。clientの/tmp/userは対応する秘密鍵、/tmp/known_hostsは認証済み経路で受け取ったserver公開鍵です。HostName・port・Userとこれらのパスは管理する接続先に合わせます。StrictHostKeyCheckingと公開鍵認証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P2/ssh_config.5"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssh-server-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssh100p2-client",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-server",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-defaults",
+        "locator": "mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-openssh-server",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-openssh-v1.json",
+        "scope": "remediation.execution.v1:e48f5787c5bbe3e8530efb2d3d5b7c922df4b9ae560aa980ec56abed50b3ccf6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssh-server",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.openssh-server",
+        "title": "Hybrid key exchange for OpenSSH portable server",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for OpenSSH portable server",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "ListenAddress 127.0.0.1\nPort 12222\nHostKey /tmp/host\nPidFile /tmp/sshd.pid\nAuthorizedKeysFile /root/.ssh/authorized_keys\nStrictModes yes\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitEmptyPasswords no\nUsePAM no\nAllowUsers root\nHostKeyAlgorithms ssh-ed25519\nKexAlgorithms curve25519-sha256\nLogLevel VERBOSE\n",
+        "example.after": "ListenAddress 127.0.0.1\nPort 12222\nHostKey /tmp/host\nPidFile /tmp/sshd.pid\nAuthorizedKeysFile /root/.ssh/authorized_keys\nStrictModes yes\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitEmptyPasswords no\nUsePAM no\nAllowUsers root\nHostKeyAlgorithms ssh-ed25519\nKexAlgorithms mlkem768x25519-sha256\nLogLevel VERBOSE\n",
+        "remediation.prerequisites": "Keep OpenSSH portable server; use this configuration after required upgrades. Execution used 10.0p2 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin.",
+        "remediation.cautions": "Provision the dedicated sshd host key at /tmp/host and user public key in /root/.ssh/authorized_keys. Client /tmp/user is the corresponding private key; /tmp/known_hosts contains the server public key transferred through an authenticated channel. Set HostName, port, User and paths for the controlled endpoint. Preserve StrictHostKeyChecking and public-key authentication. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssh",
+        "remediation.migration.minimum_version": "10.0p2",
+        "remediation.migration.tested_version": "10.0p2",
+        "remediation.capability.configure_ssh_kex": "cap:task099-openssh-server-configure_ssh_kex"
+      },
+      "steps": [
+        "Keep OpenSSH portable server; use this configuration after required upgrades. Execution used 10.0p2 with OpenSSL 3.5.4. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin.",
+        "Provision the dedicated sshd host key at /tmp/host and user public key in /root/.ssh/authorized_keys. Client /tmp/user is the corresponding private key; /tmp/known_hosts contains the server public key transferred through an authenticated channel. Set HostName, port, User and paths for the controlled endpoint. Preserve StrictHostKeyChecking and public-key authentication. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P2/ssh_config.5"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssh-server-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-openssh100p2-client",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-server",
+        "locator": "KexAlgorithms; mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssh100p2-defaults",
+        "locator": "mlkem768x25519-sha256",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-openssh-server",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-openssh-v1.json",
+        "scope": "remediation.execution.v1:e48f5787c5bbe3e8530efb2d3d5b7c922df4b9ae560aa980ec56abed50b3ccf6"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssh-server",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.openssh-server",
+        "title": "OpenSSH portable serverのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "OpenSSH portable serverのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "ListenAddress 127.0.0.1\nPort 12222\nHostKey /tmp/host\nPidFile /tmp/sshd.pid\nAuthorizedKeysFile /root/.ssh/authorized_keys\nStrictModes yes\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitEmptyPasswords no\nUsePAM no\nAllowUsers root\nHostKeyAlgorithms ssh-ed25519\nKexAlgorithms curve25519-sha256\nLogLevel VERBOSE\n",
+        "example.after": "ListenAddress 127.0.0.1\nPort 12222\nHostKey /tmp/host\nPidFile /tmp/sshd.pid\nAuthorizedKeysFile /root/.ssh/authorized_keys\nStrictModes yes\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitEmptyPasswords no\nUsePAM no\nAllowUsers root\nHostKeyAlgorithms ssh-ed25519\nKexAlgorithms mlkem768x25519-sha256\nLogLevel VERBOSE\n",
+        "remediation.prerequisites": "OpenSSH portable serverを維持し、必要な更新後にこの設定を使います。検証した版は10.0p2、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。",
+        "remediation.cautions": "専用sshdに/tmp/hostのhost keyと/root/.ssh/authorized_keysの公開鍵を用意します。clientの/tmp/userは対応する秘密鍵、/tmp/known_hostsは認証済み経路で受け取ったserver公開鍵です。HostName・port・Userとこれらのパスは管理する接続先に合わせます。StrictHostKeyCheckingと公開鍵認証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssh",
+        "remediation.migration.minimum_version": "10.0p2",
+        "remediation.migration.tested_version": "10.0p2",
+        "remediation.capability.configure_ssh_kex": "cap:task099-openssh-server-configure_ssh_kex"
+      },
+      "steps": [
+        "OpenSSH portable serverを維持し、必要な更新後にこの設定を使います。検証した版は10.0p2、実際の暗号実装はOpenSSL 3.5.4です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。",
+        "専用sshdに/tmp/hostのhost keyと/root/.ssh/authorized_keysの公開鍵を用意します。clientの/tmp/userは対応する秘密鍵、/tmp/known_hostsは認証済み経路で受け取ったserver公開鍵です。HostName・port・Userとこれらのパスは管理する接続先に合わせます。StrictHostKeyCheckingと公開鍵認証を維持してください。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssh/openssh-portable/V_10_0_P2/ssh_config.5"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-apache-server-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-apache-ssl",
+        "locator": "SSLOpenSSLConfCmd: syntax and server/virtual host context",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl355-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-apache-server",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-apache-v1.json",
+        "scope": "remediation.execution.v1:a126fc662987fc00054857a4f7f62ede899beb98eff33caf0e7b08eac8b15956"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.apache-server",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.apache-server",
+        "title": "Hybrid key exchange for Apache HTTP Server tls_server",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for Apache HTTP Server tls_server",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "ServerRoot /usr/local/apache2\nLoadModule mpm_event_module modules/mod_mpm_event.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule ssl_module modules/mod_ssl.so\nListen 127.0.0.1:14443\nServerName localhost\nPidFile /tmp/httpd.pid\nErrorLog /tmp/httpd.log\nLogLevel info\nUser daemon\nGroup daemon\nDocumentRoot /tmp/www\n<Directory /tmp/www>\n  Require all granted\n</Directory>\n<VirtualHost 127.0.0.1:14443>\n  ServerName localhost\n  SSLEngine on\n  SSLCertificateFile /tmp/peer.pem\n  SSLCertificateKeyFile /tmp/peer.key\n  SSLProtocol -all +TLSv1.3\n  SSLOpenSSLConfCmd Groups X25519\n</VirtualHost>\n",
+        "example.after": "ServerRoot /usr/local/apache2\nLoadModule mpm_event_module modules/mod_mpm_event.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule ssl_module modules/mod_ssl.so\nListen 127.0.0.1:14443\nServerName localhost\nPidFile /tmp/httpd.pid\nErrorLog /tmp/httpd.log\nLogLevel info\nUser daemon\nGroup daemon\nDocumentRoot /tmp/www\n<Directory /tmp/www>\n  Require all granted\n</Directory>\n<VirtualHost 127.0.0.1:14443>\n  ServerName localhost\n  SSLEngine on\n  SSLCertificateFile /tmp/peer.pem\n  SSLCertificateKeyFile /tmp/peer.key\n  SSLProtocol -all +TLSv1.3\n  SSLOpenSSLConfCmd Groups X25519MLKEM768\n</VirtualHost>\n",
+        "remediation.prerequisites": "Keep Apache HTTP Server tls_server; use this configuration after required upgrades. Execution used 2.4.66 with OpenSSL 3.5.5. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Create readable document root /tmp/www with index.html containing the response body PQC example response. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.apache",
+        "remediation.migration.minimum_version": "2.4.66",
+        "remediation.migration.tested_version": "2.4.66",
+        "remediation.capability.configure_groups": "cap:task099-apache-server-configure_groups"
+      },
+      "steps": [
+        "Keep Apache HTTP Server tls_server; use this configuration after required upgrades. Execution used 2.4.66 with OpenSSL 3.5.5. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Create readable document root /tmp/www with index.html containing the response body PQC example response. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/apache/httpd/2.4.66/docs/manual/mod/mod_ssl.xml"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-apache-server-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-apache-ssl",
+        "locator": "SSLOpenSSLConfCmd: syntax and server/virtual host context",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl355-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-apache-server",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-apache-v1.json",
+        "scope": "remediation.execution.v1:a126fc662987fc00054857a4f7f62ede899beb98eff33caf0e7b08eac8b15956"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.apache-server",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.apache-server",
+        "title": "Apache HTTP Server tls_serverのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "Apache HTTP Server tls_serverのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "ServerRoot /usr/local/apache2\nLoadModule mpm_event_module modules/mod_mpm_event.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule ssl_module modules/mod_ssl.so\nListen 127.0.0.1:14443\nServerName localhost\nPidFile /tmp/httpd.pid\nErrorLog /tmp/httpd.log\nLogLevel info\nUser daemon\nGroup daemon\nDocumentRoot /tmp/www\n<Directory /tmp/www>\n  Require all granted\n</Directory>\n<VirtualHost 127.0.0.1:14443>\n  ServerName localhost\n  SSLEngine on\n  SSLCertificateFile /tmp/peer.pem\n  SSLCertificateKeyFile /tmp/peer.key\n  SSLProtocol -all +TLSv1.3\n  SSLOpenSSLConfCmd Groups X25519\n</VirtualHost>\n",
+        "example.after": "ServerRoot /usr/local/apache2\nLoadModule mpm_event_module modules/mod_mpm_event.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule ssl_module modules/mod_ssl.so\nListen 127.0.0.1:14443\nServerName localhost\nPidFile /tmp/httpd.pid\nErrorLog /tmp/httpd.log\nLogLevel info\nUser daemon\nGroup daemon\nDocumentRoot /tmp/www\n<Directory /tmp/www>\n  Require all granted\n</Directory>\n<VirtualHost 127.0.0.1:14443>\n  ServerName localhost\n  SSLEngine on\n  SSLCertificateFile /tmp/peer.pem\n  SSLCertificateKeyFile /tmp/peer.key\n  SSLProtocol -all +TLSv1.3\n  SSLOpenSSLConfCmd Groups X25519MLKEM768\n</VirtualHost>\n",
+        "remediation.prerequisites": "Apache HTTP Server tls_serverを維持し、必要な更新後にこの設定を使います。検証した版は2.4.66、実際の暗号実装はOpenSSL 3.5.5です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/wwwを読み取り可能なdocument rootとして用意し、index.htmlにPQC example responseという応答本文を置きます。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.apache",
+        "remediation.migration.minimum_version": "2.4.66",
+        "remediation.migration.tested_version": "2.4.66",
+        "remediation.capability.configure_groups": "cap:task099-apache-server-configure_groups"
+      },
+      "steps": [
+        "Apache HTTP Server tls_serverを維持し、必要な更新後にこの設定を使います。検証した版は2.4.66、実際の暗号実装はOpenSSL 3.5.5です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/wwwを読み取り可能なdocument rootとして用意し、index.htmlにPQC example responseという応答本文を置きます。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/apache/httpd/2.4.66/docs/manual/mod/mod_ssl.xml"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-haproxy-frontend-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-haproxy-frontend",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-haproxy-v1.json",
+        "scope": "remediation.execution.v1:3830bc688e4811866b14c13d2ef04cbe23499783cf8cd2eeffa63ad2e9a7853f"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.haproxy-frontend",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.haproxy-frontend",
+        "title": "Hybrid key exchange for HAProxy Community frontend",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for HAProxy Community frontend",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "example.after": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519MLKEM768 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "remediation.prerequisites": "Keep HAProxy Community frontend; use this configuration after required upgrades. Execution used 3.2.6 with OpenSSL 3.5.1. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. /tmp/combined.pem is a private file combining the frontend certificate and key. SNI supplies the verified identity when present; verifyhost supplies it only without SNI. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.haproxy",
+        "remediation.migration.minimum_version": "3.2.6",
+        "remediation.migration.tested_version": "3.2.6",
+        "remediation.capability.configure_groups": "cap:task099-haproxy-frontend-configure_groups"
+      },
+      "steps": [
+        "Keep HAProxy Community frontend; use this configuration after required upgrades. Execution used 3.2.6 with OpenSSL 3.5.1. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. /tmp/combined.pem is a private file combining the frontend certificate and key. SNI supplies the verified identity when present; verifyhost supplies it only without SNI. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://www.haproxy.org/download/3.2/src/haproxy-3.2.6.tar.gz"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-haproxy-frontend-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-haproxy-frontend",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-haproxy-v1.json",
+        "scope": "remediation.execution.v1:3830bc688e4811866b14c13d2ef04cbe23499783cf8cd2eeffa63ad2e9a7853f"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.haproxy-frontend",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.haproxy-frontend",
+        "title": "HAProxy Community frontendのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "HAProxy Community frontendのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "example.after": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519MLKEM768 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "remediation.prerequisites": "HAProxy Community frontendを維持し、必要な更新後にこの設定を使います。検証した版は3.2.6、実際の暗号実装はOpenSSL 3.5.1です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/combined.pemはfrontend証明書と秘密鍵を結合した秘密ファイルです。SNIがあればその名前を検証し、verifyhostはSNIがない場合の名前になります。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.haproxy",
+        "remediation.migration.minimum_version": "3.2.6",
+        "remediation.migration.tested_version": "3.2.6",
+        "remediation.capability.configure_groups": "cap:task099-haproxy-frontend-configure_groups"
+      },
+      "steps": [
+        "HAProxy Community frontendを維持し、必要な更新後にこの設定を使います。検証した版は3.2.6、実際の暗号実装はOpenSSL 3.5.1です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/combined.pemはfrontend証明書と秘密鍵を結合した秘密ファイルです。SNIがあればその名前を検証し、verifyhostはSNIがない場合の名前になります。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://www.haproxy.org/download/3.2/src/haproxy-3.2.6.tar.gz"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-haproxy-backend-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-haproxy-backend",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-haproxy-v1.json",
+        "scope": "remediation.execution.v1:aea5ef7ba84b9866468cf6f59e13b96c373c449e563163b992ff0b8e3ef6c9b9"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.haproxy-backend",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.haproxy-backend",
+        "title": "Hybrid key exchange for HAProxy Community backend",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for HAProxy Community backend",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "example.after": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519MLKEM768 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "remediation.prerequisites": "Keep HAProxy Community backend; use this configuration after required upgrades. Execution used 3.2.6 with OpenSSL 3.5.1. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. /tmp/combined.pem is a private file combining the frontend certificate and key. SNI supplies the verified identity when present; verifyhost supplies it only without SNI. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.haproxy",
+        "remediation.migration.minimum_version": "3.2.6",
+        "remediation.migration.tested_version": "3.2.6",
+        "remediation.capability.configure_groups": "cap:task099-haproxy-backend-configure_groups"
+      },
+      "steps": [
+        "Keep HAProxy Community backend; use this configuration after required upgrades. Execution used 3.2.6 with OpenSSL 3.5.1. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used the OpenSSL default provider.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. /tmp/combined.pem is a private file combining the frontend certificate and key. SNI supplies the verified identity when present; verifyhost supplies it only without SNI. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://www.haproxy.org/download/3.2/src/haproxy-3.2.6.tar.gz"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-haproxy-backend-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-haproxy-backend",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-haproxy-v1.json",
+        "scope": "remediation.execution.v1:aea5ef7ba84b9866468cf6f59e13b96c373c449e563163b992ff0b8e3ef6c9b9"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.haproxy-backend",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.haproxy-backend",
+        "title": "HAProxy Community backendのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "HAProxy Community backendのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "text",
+        "example.before": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "example.after": "global\n  log stdout format raw local0\n  nbthread 1\n  ssl-default-bind-curves X25519\n  ssl-default-server-curves X25519\ndefaults\n  log global\n  log-format \"bc_error=%[ssl_bc_err] bc_reason=%[ssl_bc_err_str]\"\n  mode http\n  timeout connect 2s\n  timeout client 3s\n  timeout server 3s\nfrontend ingress\n  bind 127.0.0.1:14443 ssl crt /tmp/combined.pem curves X25519 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n  http-response set-header X-Frontend-Group %[ssl_fc_curve]\n  http-response set-header X-Backend-Group %[ssl_bc_curve]\n  default_backend origin\nbackend origin\n  server dedicated 127.0.0.1:14444 ssl ca-file /tmp/origin-ca.pem verify required verifyhost localhost sni str(localhost) curves X25519MLKEM768 ssl-min-ver TLSv1.3 ssl-max-ver TLSv1.3\n",
+        "remediation.prerequisites": "HAProxy Community backendを維持し、必要な更新後にこの設定を使います。検証した版は3.2.6、実際の暗号実装はOpenSSL 3.5.1です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/combined.pemはfrontend証明書と秘密鍵を結合した秘密ファイルです。SNIがあればその名前を検証し、verifyhostはSNIがない場合の名前になります。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.haproxy",
+        "remediation.migration.minimum_version": "3.2.6",
+        "remediation.migration.tested_version": "3.2.6",
+        "remediation.capability.configure_groups": "cap:task099-haproxy-backend-configure_groups"
+      },
+      "steps": [
+        "HAProxy Community backendを維持し、必要な更新後にこの設定を使います。検証した版は3.2.6、実際の暗号実装はOpenSSL 3.5.1です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はOpenSSL default providerを使用します。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 /tmp/combined.pemはfrontend証明書と秘密鍵を結合した秘密ファイルです。SNIがあればその名前を検証し、verifyhostはSNIがない場合の名前になります。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://www.haproxy.org/download/3.2/src/haproxy-3.2.6.tar.gz"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-envoy-downstream-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-envoy-downstream",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-envoy-v1.json",
+        "scope": "remediation.execution.v1:627442b5b0f54ea7b17b1e689a81ac4c0a873f894aa48ef44dfa2a5e069020b2"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.envoy-downstream",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.envoy-downstream",
+        "title": "Hybrid key exchange for Envoy official non-FIPS downstream",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for Envoy official non-FIPS downstream",
+        "remediation.kind": "configuration",
+        "example.language": "json",
+        "example.before": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "example.after": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519MLKEM768\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "remediation.prerequisites": "Keep Envoy official non-FIPS downstream; use this configuration after required upgrades. Execution used 1.36.4 with BoringSSL 0.20250514.0. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used a non-FIPS BoringSSL build.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Preserve both trusted_ca and the explicit upstream DNS SAN condition; SNI alone does not replace authentication. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.envoy",
+        "remediation.migration.minimum_version": "1.36.4",
+        "remediation.migration.tested_version": "1.36.4",
+        "remediation.capability.configure_groups": "cap:task099-envoy-downstream-configure_groups"
+      },
+      "steps": [
+        "Keep Envoy official non-FIPS downstream; use this configuration after required upgrades. Execution used 1.36.4 with BoringSSL 0.20250514.0. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used a non-FIPS BoringSSL build.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Preserve both trusted_ca and the explicit upstream DNS SAN condition; SNI alone does not replace authentication. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/google/boringssl/0.20250514.0/ssl/ssl_key_share.cc"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-envoy-downstream-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-envoy-downstream",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-envoy-v1.json",
+        "scope": "remediation.execution.v1:627442b5b0f54ea7b17b1e689a81ac4c0a873f894aa48ef44dfa2a5e069020b2"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.envoy-downstream",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.envoy-downstream",
+        "title": "Envoy official non-FIPS downstreamのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "Envoy official non-FIPS downstreamのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "json",
+        "example.before": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "example.after": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519MLKEM768\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "remediation.prerequisites": "Envoy official non-FIPS downstreamを維持し、必要な更新後にこの設定を使います。検証した版は1.36.4、実際の暗号実装はBoringSSL 0.20250514.0です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はBoringSSLの非FIPS buildです。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 upstreamはtrusted_caと明示したDNS SAN条件の両方を維持します。SNIだけで認証を代用しないでください。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.envoy",
+        "remediation.migration.minimum_version": "1.36.4",
+        "remediation.migration.tested_version": "1.36.4",
+        "remediation.capability.configure_groups": "cap:task099-envoy-downstream-configure_groups"
+      },
+      "steps": [
+        "Envoy official non-FIPS downstreamを維持し、必要な更新後にこの設定を使います。検証した版は1.36.4、実際の暗号実装はBoringSSL 0.20250514.0です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はBoringSSLの非FIPS buildです。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 upstreamはtrusted_caと明示したDNS SAN条件の両方を維持します。SNIだけで認証を代用しないでください。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/google/boringssl/0.20250514.0/ssl/ssl_key_share.cc"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-envoy-upstream-en",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-envoy-upstream",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-envoy-v1.json",
+        "scope": "remediation.execution.v1:7e0c848b708a343367056c69fde3149542a81566137d120fdb822269844d3290"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.envoy-upstream",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.envoy-upstream",
+        "title": "Hybrid key exchange for Envoy official non-FIPS upstream",
+        "priority": "advisory",
+        "rationale": "Hybrid key exchange for Envoy official non-FIPS upstream",
+        "remediation.kind": "configuration",
+        "example.language": "json",
+        "example.before": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "example.after": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519MLKEM768\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "remediation.prerequisites": "Keep Envoy official non-FIPS upstream; use this configuration after required upgrades. Execution used 1.36.4 with BoringSSL 0.20250514.0. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used a non-FIPS BoringSSL build.",
+        "remediation.cautions": "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Preserve both trusted_ca and the explicit upstream DNS SAN condition; SNI alone does not replace authentication. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "remediation.validation": "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.envoy",
+        "remediation.migration.minimum_version": "1.36.4",
+        "remediation.migration.tested_version": "1.36.4",
+        "remediation.capability.configure_groups": "cap:task099-envoy-upstream-configure_groups"
+      },
+      "steps": [
+        "Keep Envoy official non-FIPS upstream; use this configuration after required upgrades. Execution used 1.36.4 with BoringSSL 0.20250514.0. Check the current product edition, actually loaded cryptographic implementation, required modules/build and peer support separately. Do not downgrade to the test pin. Verify that the local build enables X25519MLKEM768. Execution used a non-FIPS BoringSSL build.",
+        "Paths belong to the dedicated test environment. Provision a localhost certificate and private key at /tmp/peer.pem and /tmp/peer.key, then transfer the trusted CA to clients through an authenticated channel. Proxy /tmp/origin-ca.pem is the dedicated origin CA. Preserve CA and DNS identity verification. Preserve both trusted_ca and the explicit upstream DNS SAN condition; SNI alone does not replace authentication. Start a separate TLS1.3 origin at 127.0.0.1:14444 with its own localhost certificate, key and dedicated CA. It serves PQC example response at /index.html. Its group stays X25519 for frontend/downstream examples; backend/upstream examples use X25519 Before and X25519MLKEM768 After. Clients connect to 127.0.0.1:14443 and verify the frontend CA and localhost. This is hybrid key establishment, not PQC certificate or host-key authentication.",
+        "Before is the classical control in the same dedicated environment; After is the hybrid control. These are not patches for the detected source. Validate/load the configuration, then prove authenticated application transfer and negotiated group/KEX for the intended role. Separately reject disjoint groups, invalid/unsupported settings, wrong CA/DNS/host key/user key and role/precedence mistakes. Verify each proxy TLS leg independently."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/google/boringssl/0.20250514.0/ssl/ssl_key_share.cc"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-envoy-upstream-ja",
+    "verification": "verified",
+    "reviewed_by": "Independent public-example naming and execution assessment: /root/independent_review (2026-12-08)",
+    "reviewed_at": "2026-12-08",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-execution-envoy-upstream",
+        "locator": "tasks/100/evidence/20261208-public-guidance-01/public-envoy-v1.json",
+        "scope": "remediation.execution.v1:7e0c848b708a343367056c69fde3149542a81566137d120fdb822269844d3290"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.envoy-upstream",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.envoy-upstream",
+        "title": "Envoy official non-FIPS upstreamのhybrid鍵共有設定",
+        "priority": "advisory",
+        "rationale": "Envoy official non-FIPS upstreamのhybrid鍵共有設定",
+        "remediation.kind": "configuration",
+        "example.language": "json",
+        "example.before": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "example.after": "{\n \"static_resources\": {\n  \"listeners\": [\n   {\n    \"name\": \"ingress\",\n    \"address\": {\n     \"socket_address\": {\n      \"address\": \"127.0.0.1\",\n      \"port_value\": 14443\n     }\n    },\n    \"filter_chains\": [\n     {\n      \"filters\": [\n       {\n        \"name\": \"envoy.filters.network.http_connection_manager\",\n        \"typed_config\": {\n         \"@type\": \"type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\",\n         \"stat_prefix\": \"ingress\",\n         \"route_config\": {\n          \"name\": \"local\",\n          \"virtual_hosts\": [\n           {\n            \"name\": \"owned\",\n            \"domains\": [\n             \"localhost\"\n            ],\n            \"routes\": [\n             {\n              \"match\": {\n               \"prefix\": \"/\"\n              },\n              \"route\": {\n               \"cluster\": \"origin\"\n              }\n             }\n            ]\n           }\n          ]\n         },\n         \"http_filters\": [\n          {\n           \"name\": \"envoy.filters.http.router\",\n           \"typed_config\": {\n            \"@type\": \"type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\"\n           }\n          }\n         ]\n        }\n       }\n      ],\n      \"transport_socket\": {\n       \"name\": \"envoy.transport_sockets.tls\",\n       \"typed_config\": {\n        \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\",\n        \"common_tls_context\": {\n         \"tls_params\": {\n          \"tls_minimum_protocol_version\": \"TLSv1_3\",\n          \"tls_maximum_protocol_version\": \"TLSv1_3\",\n          \"ecdh_curves\": [\n           \"X25519\"\n          ]\n         },\n         \"tls_certificates\": [\n          {\n           \"certificate_chain\": {\n            \"filename\": \"/tmp/peer.pem\"\n           },\n           \"private_key\": {\n            \"filename\": \"/tmp/peer.key\"\n           }\n          }\n         ]\n        }\n       }\n      }\n     }\n    ]\n   }\n  ],\n  \"clusters\": [\n   {\n    \"name\": \"origin\",\n    \"connect_timeout\": \"2s\",\n    \"type\": \"STATIC\",\n    \"load_assignment\": {\n     \"cluster_name\": \"origin\",\n     \"endpoints\": [\n      {\n       \"lb_endpoints\": [\n        {\n         \"endpoint\": {\n          \"address\": {\n           \"socket_address\": {\n            \"address\": \"127.0.0.1\",\n            \"port_value\": 14444\n           }\n          }\n         }\n        }\n       ]\n      }\n     ]\n    },\n    \"transport_socket\": {\n     \"name\": \"envoy.transport_sockets.tls\",\n     \"typed_config\": {\n      \"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\",\n      \"sni\": \"localhost\",\n      \"common_tls_context\": {\n       \"tls_params\": {\n        \"tls_minimum_protocol_version\": \"TLSv1_3\",\n        \"tls_maximum_protocol_version\": \"TLSv1_3\",\n        \"ecdh_curves\": [\n         \"X25519MLKEM768\"\n        ]\n       },\n       \"validation_context\": {\n        \"trusted_ca\": {\n         \"filename\": \"/tmp/origin-ca.pem\"\n        },\n        \"match_typed_subject_alt_names\": [\n         {\n          \"san_type\": \"DNS\",\n          \"matcher\": {\n           \"exact\": \"localhost\"\n          }\n         }\n        ]\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"admin\": {\n  \"address\": {\n   \"socket_address\": {\n    \"address\": \"127.0.0.1\",\n    \"port_value\": 19001\n   }\n  }\n }\n}\n",
+        "remediation.prerequisites": "Envoy official non-FIPS upstreamを維持し、必要な更新後にこの設定を使います。検証した版は1.36.4、実際の暗号実装はBoringSSL 0.20250514.0です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はBoringSSLの非FIPS buildです。",
+        "remediation.cautions": "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 upstreamはtrusted_caと明示したDNS SAN条件の両方を維持します。SNIだけで認証を代用しないでください。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "remediation.validation": "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.envoy",
+        "remediation.migration.minimum_version": "1.36.4",
+        "remediation.migration.tested_version": "1.36.4",
+        "remediation.capability.configure_groups": "cap:task099-envoy-upstream-configure_groups"
+      },
+      "steps": [
+        "Envoy official non-FIPS upstreamを維持し、必要な更新後にこの設定を使います。検証した版は1.36.4、実際の暗号実装はBoringSSL 0.20250514.0です。現在の製品版、実際にロードする暗号実装、必要なmodule・buildと接続相手の対応を個別に確認してください。固定版へ下げる指示ではありません。 local buildでX25519MLKEM768が有効であることを確認します。検証環境はBoringSSLの非FIPS buildです。",
+        "パスは専用試験環境のものです。TLSでは/tmp/peer.pemと/tmp/peer.keyにlocalhost用の証明書と秘密鍵を用意し、接続するクライアントへ信頼するCAを認証済みの経路で渡します。proxyの/tmp/origin-ca.pemは別のorigin用CAです。CAとDNS名の検証を維持してください。 upstreamはtrusted_caと明示したDNS SAN条件の両方を維持します。SNIだけで認証を代用しないでください。 127.0.0.1:14444に別のTLS1.3 originを起動し、localhost用証明書、その秘密鍵と別CAを用意します。/index.htmlでPQC example responseを返す相手です。frontend/downstream例のorigin groupはX25519固定、backend/upstream例ではBeforeがX25519、AfterがX25519MLKEM768です。クライアントは127.0.0.1:14443へ接続し、frontend CAとlocalhostを検証します。 この例はhybrid鍵共有であり、PQC証明書・host key認証の例ではありません。",
+        "Beforeは同じ専用環境のclassical通信対照、Afterはhybrid通信対照です。実ソースをそのまま置換する差分ではありません。設定を検証して読み込み、意図した役割で認証付き通信と固定データの転送、合意group/KEXを確かめます。非共通group、無効・未対応設定、誤ったCA・DNS名・host key・ユーザー鍵と役割・優先順位を別々に試験してください。proxyは両区間を個別に確認します。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/google/boringssl/0.20250514.0/ssl/ssl_key_share.cc"
+      ]
+    }
+  }
+]

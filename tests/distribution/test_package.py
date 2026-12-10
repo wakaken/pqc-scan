@@ -12,6 +12,14 @@ import tarfile
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / 'scripts/package-release.py'
 
 class PackageTests(unittest.TestCase):
+    def setUp(self):
+        # These transport fixtures have no repository/build; Git identity and
+        # drift controls have dedicated real-Git tests in tests/ci/.
+        mocked = patch.object(self.mod, 'source_identity', return_value={
+            'kind': 'fixture-git-source-identity', 'snapshot': 'fixture'})
+        mocked.start()
+        self.addCleanup(mocked.stop)
+
     @classmethod
     def setUpClass(cls):
         spec = importlib.util.spec_from_file_location('package_release', SCRIPT)
@@ -118,7 +126,7 @@ class PackageTests(unittest.TestCase):
             required = ['LICENSE', 'SECURITY.md', 'SECURITY.ja.md', 'README.md', 'README.ja.md', 'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md', 'docs/user/DISTRIBUTION.md',
                         'docs/user/DISTRIBUTION.ja.md', 'docs/user/PROBING.md',
                         'docs/user/PROBING.ja.md', 'docs/user/SCANNING.md', 'docs/user/SCANNING.ja.md', 'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md', 'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md', 'docs/releases/v0.2.0.md', 'docs/releases/v0.2.0.ja.md', 'Cargo.lock', 'rust-toolchain.toml',
-                        'third_party/notices/manifest.json', 'third_party/notices/README.md', 'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/web-01-folders-en.jpg', 'docs/images/v0.4/CAPTURES.json']
+                        'third_party/notices/manifest.json', 'third_party/notices/README.md', 'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'schemas/knowledge-v2.schema.json', 'schemas/remediation-v1.schema.json', 'schemas/remediation-v2.schema.json', 'docs/images/v0.4/web-01-folders-en.jpg', 'docs/images/v0.4/CAPTURES.json']
             for name in required:
                 path = root/name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,7 +170,7 @@ class PackageTests(unittest.TestCase):
                 schema = '/schemas/migration-context-v1.schema.json'
                 self.assertTrue(any(n.endswith(schema) for n in names))
                 self.assertEqual(tar.extractfile(next(n for n in names if n.endswith(schema))).read(), b'fixture')
-                for schema in ['assessment-v2.schema.json', 'migration-assessment-v2.schema.json', 'knowledge-v1.schema.json']:
+                for schema in ['assessment-v2.schema.json', 'migration-assessment-v2.schema.json', 'knowledge-v1.schema.json', 'knowledge-v2.schema.json', 'remediation-v1.schema.json', 'remediation-v2.schema.json']:
                     self.assertEqual(tar.extractfile(next(n for n in names if n.endswith('/schemas/'+schema))).read(), b'fixture')
                 for asset in ['web-01-folders-en.jpg', 'CAPTURES.json']:
                     suffix = '/docs/images/v0.4/' + asset
@@ -190,7 +198,7 @@ class PackageTests(unittest.TestCase):
             'docs/user/COVERAGE.md', 'docs/user/COVERAGE.ja.md',
             'docs/user/REPORTS.md', 'docs/user/REPORTS.ja.md',
             'docs/user/SAVED-EVIDENCE.md', 'docs/user/SAVED-EVIDENCE.ja.md', 'docs/user/KNOWLEDGE.md', 'docs/user/KNOWLEDGE.ja.md',
-            'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'docs/images/v0.4/CAPTURES.json',
+            'schemas/migration-context-v1.schema.json', 'schemas/assessment-v2.schema.json', 'schemas/migration-assessment-v2.schema.json', 'schemas/knowledge-v1.schema.json', 'schemas/knowledge-v2.schema.json', 'schemas/remediation-v1.schema.json', 'schemas/remediation-v2.schema.json', 'docs/images/v0.4/CAPTURES.json',
             'Cargo.lock', 'rust-toolchain.toml', 'third_party/notices/manifest.json',
             'third_party/notices/README.md',
         ]

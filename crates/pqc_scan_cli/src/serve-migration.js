@@ -681,7 +681,7 @@
         const knowledge = document.createElement("a");
         knowledge.className = "btn";
         knowledge.href = result.knowledge;
-        knowledge.download = "scan.knowledge.v1.json";
+        knowledge.download = "scan.knowledge.v2.json";
         knowledge.dataset.ja = "KBの版と出典を保存";
         knowledge.dataset.en = "Save KB version and sources";
         knowledge.textContent = t(knowledge.dataset.ja, knowledge.dataset.en);

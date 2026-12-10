@@ -741,7 +741,7 @@ mod tests {
         let (result, stdout, stderr) = run_cli_test(arguments(&plain));
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(plain.join("scan.knowledge.v1.json").is_file());
+        assert!(plain.join("scan.knowledge.v2.json").is_file());
         assert!(!plain.join("diagnostics.json").exists());
         assert!(stderr.contains("unenumerated"), "{stderr}");
         let mut args = arguments(&detailed);
@@ -749,7 +749,7 @@ mod tests {
         let (result, stdout, _) = run_cli_test(args);
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert_eq!(stdout.matches("written ").count(), 9);
-        assert!(detailed.join("scan.knowledge.v1.json").is_file());
+        assert!(detailed.join("scan.knowledge.v2.json").is_file());
         let diagnostics: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(detailed.join("diagnostics.json")).unwrap())
                 .unwrap();
@@ -947,7 +947,7 @@ mod tests {
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(out.join("scan.knowledge.v1.json").is_file());
+        assert!(out.join("scan.knowledge.v2.json").is_file());
         let report: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let hits = report["findings"].as_array().unwrap();
@@ -1012,7 +1012,7 @@ mod tests {
         assert_eq!(result.expect("acceptance scan"), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(out.join("scan.knowledge.v1.json").is_file());
+        assert!(out.join("scan.knowledge.v2.json").is_file());
         let json: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let findings = json["findings"].as_array().unwrap();

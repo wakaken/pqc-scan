@@ -1,0 +1,116 @@
+id: 097
+title: Build verified Python and .NET signature reference examples
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Build verified Python and .NET signature reference examples. Registered as a future work definition
+  only; no implementation, example execution or completion is established by this registration.
+quality_requirements:
+- C07
+- C08
+depends_on:
+- 094
+target_components:
+- knowledge/curated/messages/
+- knowledge/curated/migration/
+- knowledge/curated/capabilities/
+- tasks/097/
+acceptance:
+- 'Deliver complete C07 (Python cryptography): ML-DSA signing/verification and tamper rejection with the documented
+  backend and failure on unsupported backend.'
+- 'Deliver complete C08 (C# .NET): ML-DSA signing/verification, platform support check and tamper rejection; unsupported
+  environments do not count as positive success.'
+- For every owned C clause, use only real documented APIs/settings pinned by task091; reject fictitious names, pseudocode,
+  undefined helpers and unsupported options. Historical JWT placeholders cannot be adopted.
+- Bind each displayed example/excerpt to the reviewed owned fixture, including imports, initialization and key provisioning/transfer,
+  and record code/environment/dependency hashes, commands and exits.
+- 'Execute meaningful positive and negative behavior, not compilation alone: successful signing/verification plus
+  tamper rejection or configuration load plus dedicated negotiation and relevant incompatible cases. Never weaken
+  authentication/cryptographic checks or count skipped positive operations as success.'
+- Admit paired EN/JA data and operation-specific Capability/Source references independently only after required
+  execution passes. Conditional may describe missing user conditions only for such a working recipe.
+- Keep scanned code and its dependencies unexecuted/unfetched and never execute arbitrary external-KB content/commands.
+  Use fixed dedicated fixtures/commands and ephemeral test keys without logging secrets.
+- Pass source-bound selection and report projection regressions, including exact/boundary/missing/conflicting/wrong-purpose/library/API/configuration
+  contexts. An unavailable or failed mandatory family keeps this task unfinished; strategy text is not a substitute.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for C07, C08.
+- tasks/097/RESULTS.md (future; created only when work produces actual results)
+- tasks/097/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Implement pyca cryptography and .NET recipes for exact target signature APIs and backend/platform conditions.
+- Execute signing/verification, tamper rejection and unsupported-backend/platform checks in fixed dedicated environments.
+- Admit EN/JA knowledge; a support check that skips the operation cannot count as the required working positive
+  example.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- For changed report presentation/interaction, follow docs/agent/REPORTS.md with actual EN/JA browser/viewport/keyboard/clipboard/offline-loaded
+  observations; DOM tests do not replace them.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - C07
+  - C08
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+
+completion_record:
+  date: '2026-12-07'
+  scope: C07 Python cryptography and C08 built-in C# .NET only
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 3bb5d4a1028721ee61965016b3dde6c1089c1fca7b7f09c4f1ec30298c88e042
+  results: tasks/097/RESULTS.md
+  independent_review: tasks/097/REVIEW.md
+  technical_assessment: tasks/097/evidence/20261207-signatures-01/independent-technical-final-v3.json
+  final_record_reconciliation: tasks/097/evidence/20261207-signatures-01/independent-post-record-v3.json
+  validation_index: tasks/097/evidence/20261207-signatures-01/validation-index.json
+  verification_boundary: Final selected-source v3 all-feature full checks and affected default checks; independently approved limited reuse of v2 full default. Original-root historical task_ids failure remains recorded.
+  publication: No commit, push, merge or publication performed.
+
+reopening_record:
+  date: '2026-12-07'
+  reason: New C# guidance lookup consumed shared detection fuel and changed legacy detections/inspection at bounded budgets; prior v3 completion is superseded.
+  evidence: tasks/097/evidence/20261207-signatures-01/reopened-budget-preservation-v4.json
+  prior_completion: The original completion_record and all v3 technical/post-record receipts remain historical evidence.
+
+completion_record_v4:
+  date: '2026-12-07'
+  supersedes: Prior v3 completion after the independently confirmed shared-fuel regression.
+  scope: C07 Python cryptography and C08 built-in C# .NET only
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 363a21601c5aa68013d9163feec3ca28dad4074310687eae099e710524597042
+  results: tasks/097/RESULTS.md
+  independent_review: tasks/097/REVIEW.md
+  technical_assessment: tasks/097/evidence/20261207-signatures-01/independent-technical-final-v4.json
+  final_record_reconciliation: tasks/097/evidence/20261207-signatures-01/independent-post-record-v4.json
+  validation_index: tasks/097/evidence/20261207-signatures-01/validation-index-v4.json
+  verification_boundary: Fresh selected-source v4 default/all full workspace checks and affected optional configurations; original-root historical task_ids exit101 is preserved and never called PASS.
+  publication: No commit, push, merge or publication performed.

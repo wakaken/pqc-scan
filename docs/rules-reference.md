@@ -2,9 +2,9 @@
 
 This document lists all built-in detection rules shipped in `rules/default/` and explains severity levels used in reports.
 
-- Total rules: **135**
+- Total rules: **137**
 - Rule files: `cert.yml`, `crypto_api.yml`, `jwt.yml`, `middleware.yml`, `ssh.yml`, `tls.yml`, `tree_sitter.yml`, `pqc.yml`, `php.yml`, `csharp.yml`, `c_family.yml`, `language_dependencies.yml`, `source_references.yml`
-- Kind breakdown: `certificate`: 17, `dependency`: 19, `regex`: 60, `tree_sitter`: 39
+- Kind breakdown: `certificate`: 17, `dependency`: 19, `regex`: 60, `tree_sitter`: 41
 
 ## v0.6 data minimization
 
@@ -374,7 +374,7 @@ See [user scope](user/COVERAGE.md#source-limits) and task080 final-source eviden
 
 ## Static implementation and construction references (task085)
 
-The display-reference additions preserve unrelated rule definitions. Two additive informational, quantum-uncertain rules distinguish facts that must not be reported as API calls or active protection. The report rule guide is generated from rules that produced findings; this catalog lists all 135 built-ins.
+The display-reference additions preserve unrelated rule definitions. Two additive informational, quantum-uncertain rules distinguish facts that must not be reported as API calls or active protection. The report rule guide is generated from rules that produced findings; this catalog lists all 137 built-ins.
 
 | Rule ID | Kind | Scope | Meaning |
 |---|---|---|---|
@@ -393,3 +393,31 @@ modified rules keep generic matching. Registration does not establish installed
 provider support, execution or cryptographic validity. This narrower compatibility
 amendment was explicitly approved by the user on 2026-12-03. Exact call names and
 algorithm spellings belong to the selected KB, not a second consumer table.
+
+## Native classical-only TLS group references
+
+| Rule | Static scope |
+| --- | --- |
+| `TS_GO_CLASSICAL_GROUP_REFERENCE` | An unshadowed `crypto/tls` `[]tls.CurveID{tls.X25519}` list. A helper returning it does not prove installation into `tls.Config`. |
+| `TS_RUSTLS_CLASSICAL_GROUP_REFERENCE` | An explicit supported `rustls::crypto::CryptoProvider` aws_lc_rs `kx_groups` override containing only X25519. It does not require unrelated RSA or AES suite names. |
+
+These bounded native selectors establish source references only. Dynamic values,
+unsupported aliases/providers and modified custom rules cannot inherit native
+provenance. Validate provider support, certificate identity and negotiated key
+exchange separately before treating a migration as operational.
+
+The group-list selectors preserve token boundaries while accepting ordinary
+whitespace, comments and an optional trailing comma. Unknown Rust macros,
+item-including macros and imported overrides of standard expression macros cannot
+establish the native provider context. Ruby OpenSSL contexts recognize literal
+single/double-quoted `require`, optional call parentheses and ordinary property
+spacing through syntax fields; dynamic imports, nonempty constructor arguments,
+rebinding and cross-branch inference remain excluded. These are recognition
+conditions shared across repositories, not exceptions for particular projects.
+
+## Literal property names in Node references
+
+Native signature options and WebCrypto algorithm objects accept canonical
+identifier names and plain ASCII quoted names. Duplicate canonical names,
+escaped identifiers, computed properties, accessors and spreads do not establish
+the required key/algorithm binding. Source is never evaluated to resolve them.

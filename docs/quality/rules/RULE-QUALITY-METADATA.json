@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-12-03",
+  "reviewed_at": "2026-12-10",
   "base_commit": "04719d48d811e305d7ff37d8ae861515271bd2ad",
   "fixture_layer": "compiled_pattern_target_only",
   "license": "MIT; original synthetic fixtures and review text, references linked not copied",
-  "scope": "All 135 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy.",
+  "scope": "137 KB-generated compatibility rules; prior snapshots and measurements retained in native_group_addition, previous_edition and generality_revision. Current Ruby property-spacing controls do not establish effective configuration or universal detection accuracy.",
   "source_files": [
     {
       "path": "rules/default/cert.yml",
@@ -24,7 +24,7 @@
     },
     {
       "path": "rules/default/pqc.yml",
-      "sha256": "40dc2446fddcf078587ada2703e049f6d9e61f1d2456e351dc37742fa3827e85"
+      "sha256": "b3008216f10a2cebeb91c5954bd8f99e1033fb191b7f868ecb3cb9f01b4f1617"
     },
     {
       "path": "rules/default/ssh.yml",
@@ -36,7 +36,7 @@
     },
     {
       "path": "rules/default/tree_sitter.yml",
-      "sha256": "3edd6d127eb93ec7e7f2aff45c6087d93a04812284aac2ad2f0450ad07a09cd1"
+      "sha256": "c244ff51fc157ec8eb587a17c45e26751a644bf4854be94e691983ece41039fe"
     },
     {
       "path": "rules/default/php.yml",
@@ -251,6 +251,18 @@
       "edition": "4814a10bc95da8757d8390c59b0b62d4cc00cb0d",
       "url": "https://github.com/bcgit/bc-csharp/blob/4814a10bc95da8757d8390c59b0b62d4cc00cb0d/crypto/src/crypto/generators/CompositeMLDsaKeyPairGenerator.cs",
       "scope_limit": "Traditional component request in its canonical composite owner; no whole-construction security inference."
+    },
+    "GO124-TLS-GROUPS": {
+      "title": "Go crypto/tls common types and supported groups",
+      "edition": "go1.24.0 released source",
+      "url": "https://raw.githubusercontent.com/golang/go/go1.24.0/src/crypto/tls/common.go",
+      "scope_limit": "Native CurveID/list identity only; not proof that a returned list is installed, negotiated or available in deployment."
+    },
+    "RUSTLS027-PROVIDER": {
+      "title": "rustls cryptographic provider configuration",
+      "edition": "v/0.23.27 released source",
+      "url": "https://raw.githubusercontent.com/rustls/rustls/v/0.23.27/rustls/src/crypto/mod.rs",
+      "scope_limit": "Explicit CryptoProvider kx_groups field and provider identity only; runtime negotiation, certificate authentication and complete alias resolution are separate."
     }
   },
   "rules": [
@@ -1894,7 +1906,7 @@
         "severity": "info",
         "risk": "quantum-uncertain",
         "confidence": 0.6,
-        "migration_hint": "Check resolved versions, features and backend. rustls 0.23.27 documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography 48.0.0 added OpenSSL PQC support with OpenSSL 3.5.0 or later. Dependency presence does not prove enabled protection.",
+        "migration_hint": "Check whether PQC is available by inspecting the resolved library version, enabled features, backend and actual API calls.",
         "pattern": "^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\\s+\\S+\\s+cargo\\b|@noble/post-quantum\\s+\\S+\\s+npm\\b|cryptography\\s+\\S+\\s+pypi\\b|openssl\\s+\\S+\\s+(?:gem|generic|unknown)\\b|org\\.bouncycastle:bcprov-jdk18on\\s+\\S+\\s+maven\\b|github\\.com/cloudflare/circl\\s+\\S+\\s+golang\\b)",
         "scope": "dependency",
         "description": "Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding."
@@ -4026,7 +4038,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.8,
-        "migration_hint": "Go introduced crypto/mlkem in 1.24.0 and crypto/mldsa in 1.27.0. Verify actual call sites and the deployed version.",
+        "migration_hint": "A PQC package is referenced. Check that the deployed Go version supports the requested API, then test key generation and key establishment or signing/verification at the actual call sites.",
         "pattern": "\"crypto/(?:mlkem|mldsa)\"",
         "scope": "go",
         "description": "Standard Go PQC package imported; import alone does not prove negotiated protection."
@@ -4075,7 +4087,7 @@
         "severity": "medium",
         "risk": "quantum-uncertain",
         "confidence": 0.8,
-        "migration_hint": "Go introduced default X25519MLKEM768 offers in 1.24.0. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.",
+        "migration_hint": "Before changing tlsmlkem=0 or CurvePreferences, check hybrid key-exchange support in the deployed Go version and the peer, then test the resulting connection.",
         "pattern": "(?m)^\\s*(?:export\\s+)?GODEBUG\\s*=\\s*['\"]?[^\\n]*\\btlsmlkem=0(?:[,'\"\\s]|$)",
         "scope": "config",
         "description": "Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides."
@@ -4123,7 +4135,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.8,
-        "migration_hint": "OpenJDK introduced ML-KEM in JDK 24.0.0 and ML-DSA in JDK 24.0.0. Verify the selected provider and protocol separately.",
+        "migration_hint": "A PQC API is referenced. Check that the deployed JDK and provider support the requested PQC API, then test key generation and the operation used by the application.",
         "pattern": "\\b(?:KEM|Signature|KeyPairGenerator)\\s*\\.\\s*getInstance\\(\\s*\"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])\"",
         "scope": "java",
         "description": "Standard PQC algorithm requested through Java APIs; runtime success is not established."
@@ -4223,7 +4235,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.8,
-        "migration_hint": "Node crypto introduced ML-DSA in 24.6.0, ML-KEM in 24.7.0 and SLH-DSA in 24.8.0. These documented APIs require OpenSSL 3.5.0 or later; confirm build and runtime support.",
+        "migration_hint": "A PQC key-generation API is referenced. Check support for the requested algorithm in the deployed Node.js and OpenSSL build, then test key generation and the signing/verification or key-establishment operation used by the application.",
         "pattern": "\\bgenerateKeyPair(?:Sync)?\\(\\s*['\"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['\"]",
         "scope": "javascript,typescript",
         "description": "Node-style PQC key generation call; bindings and actual execution require confirmation."
@@ -4274,7 +4286,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.8,
-        "migration_hint": "cryptography introduced ML-KEM and ML-DSA in 47.0.0, initially with AWS-LC or BoringSSL. OpenSSL support was added in 48.0.0 with OpenSSL 3.5.0 or later; verify the selected backend and build.",
+        "migration_hint": "A PQC key-generation API is referenced. Check support in the deployed cryptography build and backend, then test key generation and the signing/verification or key-establishment operation used by the application.",
         "pattern": "\\b(?:mlkem\\.)?MLKEM(?:768|1024)PrivateKey\\.generate\\(|\\b(?:mldsa\\.)?MLDSA(?:44|65|87)PrivateKey\\.generate\\(",
         "scope": "python",
         "description": "Python PQC key generation reference; backend support is not established."
@@ -4374,7 +4386,7 @@
         "risk": "quantum-uncertain",
         "confidence": 0.75,
         "migration_hint": "Review groups= or ecdh_curves= restrictions with the linked TLS library; test hybrid group interoperability.",
-        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\.(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$",
+        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$",
         "scope": "config",
         "description": "Ruby-style group assignment explicitly restricts the recognized list to classical groups."
       },
@@ -4397,7 +4409,7 @@
       "known_gaps": [
         "Only explicit recognized static settings; no effective/negotiated state or custom group resolution."
       ],
-      "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+      "review_status": "Equivalent property-spacing amendment independently assessed; final compiled-pattern and detector checks retained in generality-20261210-r1.",
       "fixtures": [
         {
           "target": "ctx.groups = \"X25519:P-256\"",
@@ -4408,9 +4420,26 @@
           "target": "ctx.groups = \"X25519MLKEM768\"",
           "desired_positive": false,
           "expected_pattern_match": false
+        },
+        {
+          "target": "transport_policy . groups = \"P-256\"",
+          "desired_positive": true,
+          "expected_pattern_match": true
         }
       ],
-      "previous_review_status": "source_classification_review_not_accuracy_certification"
+      "previous_review_status": "source_classification_review_not_accuracy_certification",
+      "previous_generality_snapshot": {
+        "id": "PQC_RUBY_CLASSICAL_GROUPS",
+        "kind": "regex",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.75,
+        "migration_hint": "Review groups= or ecdh_curves= restrictions with the linked TLS library; test hybrid group interoperability.",
+        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\.(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$",
+        "scope": "config",
+        "description": "Ruby-style group assignment explicitly restricts the recognized list to classical groups."
+      }
     },
     {
       "id": "PQC_RUST_API",
@@ -4472,7 +4501,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.75,
-        "migration_hint": "Node WebCrypto introduced ML-KEM and ML-DSA in 24.7.0, requiring OpenSSL 3.5.0 or later. Check the exact runtime and browser support separately.",
+        "migration_hint": "A WebCrypto-style call requests a PQC algorithm. Check support for that algorithm in the actual Node.js or browser environment, then test key generation and the operation used by the application.",
         "pattern": "\\bgenerateKey\\(\\s*\\{\\s*name\\s*:\\s*['\"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['\"]",
         "scope": "javascript,typescript",
         "description": "WebCrypto-style PQC algorithm request; this is not proof of browser support."
@@ -6098,7 +6127,7 @@
         "severity": "info",
         "risk": "quantum-safe",
         "confidence": 0.6,
-        "migration_hint": "A standardized PQC name or hybrid group is referenced. Check implementation, parameter set, provider and actual use; this is not proof of execution, FIPS conformance or product security.",
+        "migration_hint": "A PQC algorithm name was found. Check whether it is used by an active cryptographic operation or TLS configuration, then test that operation in the deployment environment.",
         "pattern": "(?i)\\b(?:ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf]|MLKEM(?:512|768|1024)|MLDSA(?:44|65|87)|ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa_(?:sha2|shake)_(?:128|192|256)[sf]|X25519MLKEM768)\\b",
         "scope": "java,go,javascript,typescript,python,rust,ruby",
         "description": "Standard PQC algorithm or hybrid group name referenced; API execution, enabled state and conformance are not established."
@@ -7110,6 +7139,116 @@
         }
       ],
       "previous_review_status": "source_classification_review_not_accuracy_certification"
+    },
+    {
+      "id": "TS_GO_CLASSICAL_GROUP_REFERENCE",
+      "rule_snapshot": {
+        "id": "TS_GO_CLASSICAL_GROUP_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "go",
+        "pattern": "\\btls\\.X25519\\b",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review opt-in classical-only native TLS group lists with the deployed Go version and compatible peers. A returned list is not proof of an applied configuration.",
+        "description": "Explicit native tls.CurveID X25519-only list; effective configuration and peer negotiation require confirmation."
+      },
+      "purpose": "tls_key_agreement_group_reference",
+      "algorithm_families": [
+        "X25519"
+      ],
+      "quantum": "classical_group_reference_runtime_selection_unconfirmed",
+      "classical": "parameters_provider_and_authentication_not_assessed",
+      "reference_ids": [
+        "GO124-TLS-GROUPS",
+        "NIST-PQ-FAQ"
+      ],
+      "reference_application": "Exact native source identity and classical/PQC distinction; not algorithm support, effective configuration, compliance or runtime protection.",
+      "method_limits": [
+        "These fixtures exercise the compiled regex target only, not the AST native gate.",
+        "Native context parsing is bounded to 512 KiB and 100,000 nodes; limits preserve incomplete inspection rather than inventing binding.",
+        "Go requires an unshadowed standard crypto/tls typed list; a returned list need not be installed. Rust requires the explicit supported aws_lc_rs provider field shape.",
+        "Custom rule definitions retain generic matching and cannot inherit admitted native provenance."
+      ],
+      "known_gaps": [
+        "Aliases, computed group lists, alternative providers and unsupported forms remain unbound.",
+        "Neither an explicit list nor its order establishes hybrid negotiation; verify the actual authenticated connection separately."
+      ],
+      "review_status": "Native context/code/data independently assessed in the owning displayed-remediation validation; current compiled-pattern controls require the source-bound quality_metadata test receipt.",
+      "fixtures": [
+        {
+          "target": "tls.X25519",
+          "desired_positive": true,
+          "expected_pattern_match": true
+        },
+        {
+          "target": "tls.X25519MLKEM768",
+          "desired_positive": false,
+          "expected_pattern_match": false
+        },
+        {
+          "target": "// tls.X25519",
+          "desired_positive": false,
+          "expected_pattern_match": true,
+          "known_gap": "A raw pattern target matches this text; the exact admitted native-context selector must reject commentary or unrelated identifiers, as tested separately."
+        }
+      ]
+    },
+    {
+      "id": "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+      "rule_snapshot": {
+        "id": "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "rust",
+        "pattern": "\\bX25519\\b",
+        "category": "TLS",
+        "severity": "medium",
+        "risk": "quantum-uncertain",
+        "confidence": 0.8,
+        "migration_hint": "Review explicit rustls X25519 group restrictions with the selected provider and compatible peers. Preserve certificate validation and verify the negotiated key exchange.",
+        "description": "Explicit rustls CryptoProvider X25519-only group configuration; runtime use, provider availability and peer behavior require confirmation."
+      },
+      "purpose": "tls_key_agreement_group_reference",
+      "algorithm_families": [
+        "X25519"
+      ],
+      "quantum": "classical_group_reference_runtime_selection_unconfirmed",
+      "classical": "parameters_provider_and_authentication_not_assessed",
+      "reference_ids": [
+        "RUSTLS027-PROVIDER",
+        "NIST-PQ-FAQ"
+      ],
+      "reference_application": "Exact native source identity and classical/PQC distinction; not algorithm support, effective configuration, compliance or runtime protection.",
+      "method_limits": [
+        "These fixtures exercise the compiled regex target only, not the AST native gate.",
+        "Native context parsing is bounded to 512 KiB and 100,000 nodes; limits preserve incomplete inspection rather than inventing binding.",
+        "Go requires an unshadowed standard crypto/tls typed list; a returned list need not be installed. Rust requires the explicit supported aws_lc_rs provider field shape.",
+        "Custom rule definitions retain generic matching and cannot inherit admitted native provenance."
+      ],
+      "known_gaps": [
+        "Aliases, computed group lists, alternative providers and unsupported forms remain unbound.",
+        "Neither an explicit list nor its order establishes hybrid negotiation; verify the actual authenticated connection separately."
+      ],
+      "review_status": "Native context/code/data independently assessed in the owning displayed-remediation validation; current compiled-pattern controls require the source-bound quality_metadata test receipt.",
+      "fixtures": [
+        {
+          "target": "rustls::crypto::aws_lc_rs::kx_group::X25519",
+          "desired_positive": true,
+          "expected_pattern_match": true
+        },
+        {
+          "target": "X25519MLKEM768",
+          "desired_positive": false,
+          "expected_pattern_match": false
+        },
+        {
+          "target": "let X25519 = 1;",
+          "desired_positive": false,
+          "expected_pattern_match": true,
+          "known_gap": "A raw pattern target matches this text; the exact admitted native-context selector must reject commentary or unrelated identifiers, as tested separately."
+        }
+      ]
     }
   ],
   "integrated_develop": "26fa19e7bd2434836d6c4dbed0185f34e15b9e45",
@@ -7184,7 +7323,7 @@
       }
     ]
   },
-  "review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+  "review_status": "Prior content admissions retained; native group context semantics independently assessed. Pattern controls are source-bound definitions whose actual execution is recorded by the current quality_metadata test receipts.",
   "retired_rules_v06": {
     "reason": "User-authorized data minimization: private-key header and PKCS#12 scanning removed before v0.6 release. Historical rows and source bindings retained here; no longer active coverage claims.",
     "previous_source_files": [
@@ -7433,5 +7572,79 @@
       }
     ],
     "previous_scope": "All139 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy."
+  },
+  "native_group_addition": {
+    "reviewed_at": "2026-12-09",
+    "previous_metadata_sha256": "ccb06d92dda5fbc2f02b7001f4bd0f8afef6053d29209ed3541dad6fe3dbf3c2",
+    "previous_scope": "All 135 KB-generated compatibility rules. Previous review/source bindings remain in previous_edition and Git. Current executable snapshots and the exact40 changed definitions are bound by task088 rule-snapshot90-dispositions.json. Pattern controls are not detector accuracy measurements. Current final180 compiled-pattern controls pass for source48665789; these controls and the content admissions do not certify runtime use, safety, or whole-repository detector accuracy.",
+    "previous_reviewed_at": "2026-12-03",
+    "previous_review_status": "KB content independently admitted; current compiled-pattern controls passed; broader evaluation scoped to task088",
+    "previous_source_files": [
+      {
+        "path": "rules/default/cert.yml",
+        "sha256": "baf236b5ec2afb9e873b574928430f2830593a561e325c9c7a5aaa4f17b0204a"
+      },
+      {
+        "path": "rules/default/crypto_api.yml",
+        "sha256": "071f9a5773b0c855669a0463804fd6f21e6477ad529ac4124fa17a9de9f9be99"
+      },
+      {
+        "path": "rules/default/jwt.yml",
+        "sha256": "e7c803f3ed582ea1fad8fe9f7d8d710ef9eda9f5a83be536856ce14e40636473"
+      },
+      {
+        "path": "rules/default/middleware.yml",
+        "sha256": "4e80c68e89ec9aa8e37d154492e371e34d80c31e0d42d9a3acc5b111d8ae9841"
+      },
+      {
+        "path": "rules/default/pqc.yml",
+        "sha256": "40dc2446fddcf078587ada2703e049f6d9e61f1d2456e351dc37742fa3827e85"
+      },
+      {
+        "path": "rules/default/ssh.yml",
+        "sha256": "b0091d299ae73e4e0ed9ff52141abda8002080626bb830771a63308281b1878f"
+      },
+      {
+        "path": "rules/default/tls.yml",
+        "sha256": "a93d496d3e41f1c35d0fd6b6bd311531e0cec234d12f10f3d4d1b286205afa08"
+      },
+      {
+        "path": "rules/default/tree_sitter.yml",
+        "sha256": "3edd6d127eb93ec7e7f2aff45c6087d93a04812284aac2ad2f0450ad07a09cd1"
+      },
+      {
+        "path": "rules/default/php.yml",
+        "sha256": "b519160cfd51be58596a14f08be37ed3e43abeba4845c74f50865722c167936b"
+      },
+      {
+        "path": "rules/default/csharp.yml",
+        "sha256": "434c88d8fa36e482b3d64b2c1ba15b4717b5965fdf544239450312d6062f1cec"
+      },
+      {
+        "path": "rules/default/c_family.yml",
+        "sha256": "26b91fb7c399686797b7e78125fe9d5451480900f4f938da82f88d0eee63fcb5"
+      },
+      {
+        "path": "rules/default/language_dependencies.yml",
+        "sha256": "328ef72f960229b3443fbc78f6a3ca0bc86017ee933b3f3b2200902f2a9d7168"
+      },
+      {
+        "path": "rules/default/source_references.yml",
+        "sha256": "6c1cae25e708ecb5a7f8abe28e34f8f26307c38afa50043022c27524b46c0dcc"
+      }
+    ],
+    "added_rules": [
+      "TS_GO_CLASSICAL_GROUP_REFERENCE",
+      "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE"
+    ],
+    "scope": "Prior 135 row snapshots and historical measurements retained. New controls are compiled-pattern targets only; bounded native-context tests remain separate, not a precision/recall or deployment claim."
+  },
+  "generality_revision": {
+    "date": "2026-12-10",
+    "previous_metadata_sha256": "0f415373e0de6d3a723a962fbe993bc2afee24364cd605a721f37b29c7086fd5",
+    "changed_rule_ids": [
+      "PQC_RUBY_CLASSICAL_GROUPS"
+    ],
+    "scope": "Equivalent Ruby property-spacing syntax; native context independently bound. All other rule rows and prior edition evidence preserved."
   }
 }

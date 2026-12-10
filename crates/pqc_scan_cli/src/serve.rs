@@ -561,7 +561,7 @@ fn report_file(request: Request, state: &State, route: &str) {
             | "migration.assessment.md"
             | "migration.assessment.v1.json"
             | "migration.assessment.v2.json"
-            | "migration.knowledge.v1.json"
+            | "migration.knowledge.v2.json"
             | "migration-context.json"
     );
     if migration_artifact
@@ -580,7 +580,7 @@ fn report_file(request: Request, state: &State, route: &str) {
     if (parts[2] == "migration.assessment.v1.json" && state.knowledge.is_some())
         || ([
             "migration.assessment.v2.json",
-            "migration.knowledge.v1.json",
+            "migration.knowledge.v2.json",
         ]
         .contains(&parts[2])
             && state.knowledge.is_none())
@@ -593,7 +593,7 @@ fn report_file(request: Request, state: &State, route: &str) {
         "migration.assessment.md" if migration_artifact => "text/markdown; charset=utf-8",
         "migration.assessment.v1.json"
         | "migration.assessment.v2.json"
-        | "migration.knowledge.v1.json"
+        | "migration.knowledge.v2.json"
         | "migration-context.json"
             if migration_artifact =>
         {
@@ -605,7 +605,7 @@ fn report_file(request: Request, state: &State, route: &str) {
         | "cbom.json"
         | "dependency-sbom.json"
         | "diagnostics.json"
-        | "scan.knowledge.v1.json" => "application/json; charset=utf-8",
+        | "scan.knowledge.v2.json" => "application/json; charset=utf-8",
         "report.md" => "text/markdown; charset=utf-8",
         _ => {
             json_reply(request, 404, json!({"error":"Not found"}));
@@ -616,8 +616,8 @@ fn report_file(request: Request, state: &State, route: &str) {
     let file = if migration_artifact {
         directory
             .join("migration")
-            .join(if parts[2] == "migration.knowledge.v1.json" {
-                "scan.knowledge.v1.json"
+            .join(if parts[2] == "migration.knowledge.v2.json" {
+                "scan.knowledge.v2.json"
             } else {
                 parts[2]
             })

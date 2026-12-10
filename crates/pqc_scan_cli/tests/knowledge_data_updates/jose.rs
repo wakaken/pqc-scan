@@ -198,12 +198,10 @@ fn same_executable_adds_jose_algorithm_through_pure_relative_wrappers() {
         .any(|f| f["location"]["file"] == "caller.js"
             && f["evidence"]["metadata"]["source_resolution"]
                 == "bounded_relative_esm_signing_reference"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["module", "method", "options", "algorithm", "normalize"] {
         assert!(
-            receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == format!("det:synthetic-jose-{id}")),
             "missing {id}"

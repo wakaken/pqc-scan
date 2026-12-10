@@ -32,7 +32,7 @@ fn result(count: usize) -> ScanResult {
             source_snippet: None,
             recommended_actions: vec![
                 RecommendedAction {
-                    action_id: "shared".into(),
+                    action_id: "plan.hybrid-migration".into(),
                     title: "Shared planning".into(),
                     priority: "planned".into(),
                     rationale: "shared-rationale".into(),
@@ -70,6 +70,78 @@ fn result(count: usize) -> ScanResult {
             skipped_files: 0,
         },
     }
+}
+
+#[test]
+fn literal_tls_references_require_configuration_confirmation_before_remediation() {
+    let root = std::env::temp_dir().join(format!("pqc-tls-reference-{}", std::process::id()));
+    let mut scan = result(4);
+    for (finding, rule) in scan.findings.iter_mut().zip([
+        "TLS_VERSION_1_0",
+        "TLS_VERSION_1_1",
+        "NGINX_SSL_PROTOCOLS_LEGACY",
+        "TLS_VERSION_1_0",
+    ]) {
+        finding.rule_id = rule.into();
+        finding.migration_hint = "Disable enabled legacy protocols".into();
+    }
+    for index in [0, 1, 3] {
+        scan.findings[index].description = format!(
+            "TLS 1.{} name referenced; effective configuration and runtime use are not established.",
+            usize::from(index == 1)
+        );
+        scan.findings[index].migration_hint = "Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.".into();
+    }
+    scan.findings[3]
+        .evidence
+        .metadata
+        .insert("reference_kind".into(), "display_text".into());
+    for (name, language, check, commentary) in [
+        (
+            "en",
+            ReportLanguage::En,
+            "Check whether this reference enables a legacy protocol in the effective configuration. If enabled:",
+            "This text alone does not establish cryptographic use.",
+        ),
+        (
+            "ja",
+            ReportLanguage::Ja,
+            "この記述が実際の設定で旧TLSを有効にするものか確認してください。有効な場合：",
+            "この文言だけでは暗号処理での利用は確認できません。",
+        ),
+    ] {
+        let output = root.join(name);
+        write_reports_with_language(&scan, &output, ReportFormat::All, language).unwrap();
+        let html = fs::read_to_string(output.join("report.html")).unwrap();
+        for index in 0..4 {
+            let overview = html
+                .split(&format!("data-finding-id=\"occurrence-{index}\""))
+                .nth(1)
+                .unwrap()
+                .split("data-occ-panel=\"overview\"")
+                .nth(1)
+                .unwrap()
+                .split("</section>")
+                .next()
+                .unwrap();
+            assert_eq!(overview.contains(check), index < 2, "index {index}: {overview}");
+            if index == 3 {
+                assert!(overview.contains(commentary));
+                assert!(!overview.contains("Disable enabled legacy protocols"));
+            } else if index == 2 {
+                assert!(overview.contains("Java only"));
+            } else {
+                assert!(overview.contains("TLS 1.3"));
+            }
+        }
+        let machine: serde_json::Value =
+            serde_json::from_slice(&fs::read(output.join("report.json")).unwrap()).unwrap();
+        let expected: serde_json::Value =
+            serde_json::from_str(&serde_json::to_string(&scan.findings).unwrap()).unwrap();
+        assert_eq!(machine["findings"], expected);
+        assert!(fs::read_to_string(output.join("report.md")).unwrap().contains(check));
+    }
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
@@ -157,14 +229,15 @@ fn compact_reports_keep_all_locations_and_only_share_identical_actions() {
                 .count(),
             25
         );
-        assert!(html.contains("data-match-count>25 / 25</span>"));
+        assert!(html.contains("data-match-count hidden title="));
+        assert!(html.contains(">25 / 25</span>"));
         assert_eq!(
             html.split("<template")
                 .next()
                 .unwrap()
                 .matches("shared-rationale")
                 .count(),
-            1
+            0
         );
         for i in 0..25 {
             assert!(html.contains(&format!("local-step-{i}")));
@@ -413,5 +486,259 @@ fn deep_tree_hover_paths_are_complete_and_escape_attribute_text() {
     assert!(html.contains("<summary title=\"test-framework/oauth/src/main/java/org/keycloak/testframework/oauth/&lt;unsafe&gt;&quot;&amp;\">"));
     assert!(html.contains("title=\"test-framework/oauth/src/main/java/org/keycloak/testframework/oauth/&lt;unsafe&gt;&quot;&amp;/OAuthIdentityProvider.java\""));
     assert!(html.contains("data-tree-file=\"test-framework/oauth/src/main/java/org/keycloak/testframework/oauth/&lt;unsafe&gt;&quot;&amp;/OAuthIdentityProvider.java\""));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn coincident_records_preserve_source_available_and_unavailable_states() {
+    let root = std::env::temp_dir().join(format!("pqc-source-state-{}", std::process::id()));
+    let mut raw = result(2);
+    raw.findings[0].location.line = 1;
+    raw.findings[1] = raw.findings[0].clone();
+    raw.findings[1].finding_id = "different-source-state".into();
+    raw.findings[1].source_snippet=Some(serde_json::from_value(serde_json::json!({"start_line":1,"end_line":1,"lines":[{"line":1,"text":"PUBLIC_SOURCE_CONTEXT","highlighted":true}]})).unwrap());
+    let mut different = raw.findings[1].clone();
+    different.finding_id = "different-source-content".into();
+    different.source_snippet.as_mut().unwrap().lines[0].text = "DIFFERENT_PUBLIC_CONTEXT".into();
+    raw.findings.push(different);
+    write_reports_with_language(&raw, &root, ReportFormat::All, ReportLanguage::En).unwrap();
+    let html = fs::read_to_string(root.join("report.html")).unwrap();
+    let active = html
+        .split("<template data-report-translation")
+        .next()
+        .unwrap();
+    assert_eq!(active.matches("class=\"occurrence\"").count(), 3);
+    assert!(active.contains("Source context unavailable"));
+    assert!(active.contains("PUBLIC_SOURCE_CONTEXT"));
+    assert!(active.contains("DIFFERENT_PUBLIC_CONTEXT"));
+    let md = fs::read_to_string(root.join("report.md")).unwrap();
+    assert!(md.contains("Source unavailable"));
+    assert!(md.contains("PUBLIC_SOURCE_CONTEXT"));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn generic_plans_are_not_displayed_but_legacy_targets_and_local_checks_survive() {
+    let root = std::env::temp_dir().join(format!("pqc-plan-followup-{}", std::process::id()));
+    let mut raw = result(3);
+    for f in &mut raw.findings {
+        f.recommended_actions[0].action_id = "plan.hybrid-migration".into();
+        f.recommended_actions[0].title = "Scope-specific plan".into();
+    }
+    raw.findings[1].rule_id = "OTHER".into();
+    raw.findings[2].rule_id = "OTHER".into();
+    raw.findings[2].recommended_actions[0].priority = "immediate".into();
+    write_reports_with_language(&raw, &root, ReportFormat::Html, ReportLanguage::En).unwrap();
+    let html = fs::read_to_string(root.join("report.html")).unwrap();
+    let active = html
+        .split("<template data-report-translation")
+        .next()
+        .unwrap();
+    assert!(!active.contains("<h3>Scope-specific plan</h3>"));
+    assert!(!active.contains("class=\"plan-navigation\""));
+    assert!(!active.contains("class=\"migration-plan\""));
+    assert!(!active.contains("Project migration planning"));
+    assert!(active.contains("id=\"finding-2-action-0\" data-anchor-alias=\"finding-2-technical\""));
+    for location in active.split("class=\"occurrence\"").skip(1) {
+        let card = location.split("</details>\n</div>").next().unwrap();
+        let guidance = card
+            .split("data-occ-panel=\"guidance\"")
+            .nth(1)
+            .unwrap()
+            .split("data-occ-panel=\"technical\"")
+            .next()
+            .unwrap();
+        assert!(!guidance.contains("Scope-specific plan"));
+        assert!(!guidance.contains("Shared checks and planning"));
+    }
+    assert!(active.contains("id=\"shared-group-0\""));
+    assert!(active.contains("id=\"plan-binding-0\" data-anchor-alias=\"finding-"));
+    assert!(
+        active.contains("local-step-0")
+            && active.contains("local-step-1")
+            && active.contains("local-step-2")
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn shared_source_specific_code_free_check_stays_at_each_location() {
+    let root = std::env::temp_dir().join(format!("pqc-local-followup-{}", std::process::id()));
+    let mut raw = result(2);
+    for f in &mut raw.findings {
+        f.recommended_actions[0].action_id = "tls.signature-readiness-note".into();
+        f.recommended_actions[0].title = "Check this endpoint signature policy".into();
+        f.recommended_actions[0].steps = vec!["Inspect the endpoint certificate algorithm".into()];
+    }
+    write_reports_with_language(&raw, &root, ReportFormat::Html, ReportLanguage::En).unwrap();
+    let html = fs::read_to_string(root.join("report.html")).unwrap();
+    let active = html
+        .split("<template data-report-translation")
+        .next()
+        .unwrap();
+    assert!(!active.contains("class=\"plan-item\""));
+    assert!(!active.contains("class=\"plan-navigation\""));
+    let rule_intro = active
+        .split("class=\"rule-body\"")
+        .nth(1)
+        .unwrap()
+        .split("class=\"occurrence\"")
+        .next()
+        .unwrap();
+    assert!(
+        !rule_intro.contains("Verify issuer and verifier compatibility"),
+        "a group header must not repeat the occurrence check"
+    );
+
+    for index in 0..2 {
+        let panel = active
+            .split(&format!("id=\"finding-{index}-guidance\""))
+            .nth(1)
+            .unwrap()
+            .split("data-occ-panel=\"technical\"")
+            .next()
+            .unwrap();
+        assert!(panel.contains("Check this endpoint signature policy"));
+        assert!(panel.contains("Inspect the endpoint certificate algorithm"));
+    }
+    assert!(active.contains("id=\"shared-group-0\" data-anchor-alias=\"finding-0-action-0\""));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn all_generic_locations_keep_explicit_no_reference_state_and_specific_hint() {
+    let root =
+        std::env::temp_dir().join(format!("pqc-no-reference-followup-{}", std::process::id()));
+    let mut raw = result(2);
+    for finding in &mut raw.findings {
+        finding.recommended_actions.truncate(1);
+    }
+    for (language, phrase) in [
+        (
+            ReportLanguage::En,
+            "No applicable reference example is available for this location.",
+        ),
+        (
+            ReportLanguage::Ja,
+            "この箇所に適用できる参考コードはありません。",
+        ),
+    ] {
+        write_reports_with_language(&raw, &root, ReportFormat::Html, language).unwrap();
+        let html = fs::read_to_string(root.join("report.html")).unwrap();
+        let active = html
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        let mut cards = 0;
+        for card in active.split("class=\"occurrence\"").skip(1) {
+            let guidance = card
+                .split("data-occ-panel=\"guidance\"")
+                .nth(1)
+                .unwrap()
+                .split("data-occ-panel=\"technical\"")
+                .next()
+                .unwrap();
+            assert!(guidance.contains("class=\"location-check\""));
+            assert!(guidance.contains("Verify issuer and verifier compatibility"));
+            assert_eq!(guidance.matches(phrase).count(), 1);
+            assert!(!guidance.contains("shared-step"));
+            cards += 1;
+        }
+        assert_eq!(cards, 2);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn evidence_digest_is_absent_from_summary_and_overview_in_both_locales() {
+    let root = std::env::temp_dir().join(format!("pqc-no-digest-{}", std::process::id()));
+    let mut raw = result(1);
+    raw.findings[0].evidence.r#match = "ONLY_DIGEST_VALUE".into();
+    for language in [ReportLanguage::En, ReportLanguage::Ja] {
+        write_reports_with_language(&raw, &root, ReportFormat::Html, language).unwrap();
+        let html = fs::read_to_string(root.join("report.html")).unwrap();
+        let active = html
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        let header = active
+            .split("class=\"rule-card\"")
+            .nth(1)
+            .unwrap()
+            .split("</summary>")
+            .next()
+            .unwrap();
+        assert!(header.find("rule-header-link").unwrap() < header.find("class=\"sev ").unwrap());
+        assert_eq!(active.matches("data-rule-help=\"0\"").count(), 1);
+        let card = active.split("class=\"occurrence\"").nth(1).unwrap();
+        let summary = card
+            .split("<summary>")
+            .nth(1)
+            .unwrap()
+            .split("</summary>")
+            .next()
+            .unwrap();
+        let overview = card
+            .split("data-occ-panel=\"overview\"")
+            .nth(1)
+            .unwrap()
+            .split("data-occ-panel=\"guidance\"")
+            .next()
+            .unwrap();
+        assert!(!summary.contains("ONLY_DIGEST_VALUE") && !summary.contains("occ-match"));
+        assert!(!overview.contains("ONLY_DIGEST_VALUE"));
+        assert!(!overview.contains("検出した記述") && !overview.contains("Evidence"));
+        assert!(!overview.contains("判断の目安") && !overview.contains("Risk:"));
+        let technical = card.split("data-occ-panel=\"technical\"").nth(1).unwrap();
+        assert!(technical.contains(if language == ReportLanguage::Ja {
+            "判断の目安: 量子計算によるリスクあり"
+        } else {
+            "Risk: quantum-vulnerable"
+        }));
+        assert!(active.contains("data-risk=\"quantum-vulnerable\""));
+        assert!(
+            overview.contains("source")
+                || overview.contains("Source")
+                || overview.contains("コード")
+        );
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn dialog_explanations_omit_followup_but_standalone_navigation_survives() {
+    let root = std::env::temp_dir().join(format!("pqc-dialog-copy-{}", std::process::id()));
+    for language in [ReportLanguage::En, ReportLanguage::Ja] {
+        write_reports_with_language(&result(1), &root, ReportFormat::Html, language).unwrap();
+        let page = fs::read_to_string(root.join("report.html")).unwrap();
+        let active = page
+            .split("<template data-report-translation")
+            .next()
+            .unwrap();
+        let embedded = active
+            .split("<template data-rule-explanations>")
+            .nth(1)
+            .unwrap();
+        let standalone = fs::read_to_string(root.join("report.rules.html")).unwrap();
+        for text in [
+            "Example follow-up",
+            "確認事項の例",
+            "View locations and evidence",
+            "検出箇所と根拠を見る",
+        ] {
+            assert!(!embedded.contains(text));
+        }
+        assert!(embedded.contains("class=\"rule-explanation\""));
+        assert!(embedded.contains(if language == ReportLanguage::En {
+            "Observed risks"
+        } else {
+            "今回のリスク"
+        }));
+        assert!(standalone.contains(if language == ReportLanguage::En {
+            "View locations and evidence"
+        } else {
+            "検出箇所と根拠を見る"
+        }));
+    }
     fs::remove_dir_all(root).unwrap();
 }

@@ -20,6 +20,9 @@ from evaluate import (bytes_digest, canonical, check_coverage, digest, load_trut
 from taxonomy import select_corpus
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'scripts'))
+from evidence_identity import source_identity, PRODUCT, HARNESS, reference, resolve, same_source
+
 PERFORMANCE_DISABLED = "Disabled by collectPerformance=false"
 
 
@@ -146,13 +149,6 @@ def command_text(command):
 
 
 def environment(binary, *, collect_performance=True):
-    files = [REPO / "Cargo.toml", REPO / "Cargo.lock", REPO / "rust-toolchain.toml"]
-    for root, patterns in [(REPO / "crates", ["*.rs", "*.js", "*.css", "Cargo.toml"]), (REPO / "rules", ["*.yml"])]:
-        for pattern in patterns:
-            files.extend(root.rglob(pattern))
-    runtime = {str(f.relative_to(REPO)): bytes_digest(f) for f in sorted(set(files))}
-    harness = {str(f.relative_to(REPO)): bytes_digest(f) for f in sorted((REPO / "tests/quality").rglob('*'))
-               if f.is_file() and '__pycache__' not in f.parts}
     hardware = {}
     if collect_performance and sys.platform == "darwin":
         for key in ["machdep.cpu.brand_string", "hw.memsize", "hw.ncpu"]:
@@ -171,8 +167,8 @@ def environment(binary, *, collect_performance=True):
                 binary=str(binary), binarySha256=bytes_digest(binary),
                 buildProfile="caller supplied; use --release for published performance baseline",
                 features="workspace defaults, no extra features requested",
-                runtimeSourceBindings=runtime, runtimeSourceDigest=digest(runtime),
-                harnessBindings=harness, harnessDigest=digest(harness),
+                sourceIdentity=source_identity(REPO, PRODUCT),
+                harnessIdentity=source_identity(REPO, HARNESS),
                 clockUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 cachePolicy="first measured run after materialization, then warm; OS cold cache unmeasured" if collect_performance else PERFORMANCE_DISABLED,
                 wallTimer="monotonic, 5 ms child-completion polling; launch/report writing included" if collect_performance else PERFORMANCE_DISABLED)
@@ -219,7 +215,7 @@ def run(args):
             rawOrderStable=len({s["orderDigest"] for s in accuracy_samples}) == 1,
             scoreStable=len({digest(s) for s in scores}) == 1, samples=accuracy_samples)
         if not all(result["repeatability"][k] for k in ["semanticStable", "diagnosticStable", "scoreStable"]):
-            write_json(out / "summary.json", result)
+            write_json(out / "summary.json", dict(result, environment=reference(out / "environment.json", out)))
             raise ValueError("Semantic/diagnostic/accuracy repeatability failed")
         result["benchmarks"] = {}
         if not args.skip_benchmarks:
@@ -244,7 +240,7 @@ def run(args):
                 result["benchmarks"][name] = dict(recipe=recipe, input=info, samples=samples,
                     warmDistribution=distributions(samples[1:]), firstMeasured=samples[0])
                 print(f"Measured {name}: {info['files']} files / {info['bytes']} bytes", flush=True)
-        write_json(out / "summary.json", result)
+        write_json(out / "summary.json", dict(result, environment=reference(out / "environment.json", out)))
     return result
 
 

@@ -199,6 +199,12 @@ pub(super) fn inspect<'a>(
                         &algorithm.into_iter().collect::<Vec<_>>(),
                         "Python cryptographic source reference",
                     );
+                    facts.bind_context(
+                        "PQC_PYTHON_API",
+                        node.start_byte(),
+                        format!("source.python.generation:{name}"),
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                    );
                     // An empty, plain generation call contains no argument
                     // payload. Retain its existing public finding identity.
                     if node

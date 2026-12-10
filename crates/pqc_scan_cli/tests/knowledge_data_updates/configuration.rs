@@ -90,9 +90,7 @@ fn same_executable_registers_public_configuration_without_claiming_negotiation()
         .all(|o| o["evidence"]["marker_kind"]
             .as_str()
             .is_none_or(|m| !m.starts_with("source_tls_group_ref:"))));
-    assert!(read("b-out/scan.knowledge.v1.json")["trace"]["records"]
-        .as_array()
-        .unwrap()
+    assert!(trace_records(&read("b-out/scan.knowledge.v2.json"), root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-config-group"));
 }

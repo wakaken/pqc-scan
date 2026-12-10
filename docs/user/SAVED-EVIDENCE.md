@@ -12,9 +12,8 @@ Neither reassessment path rescans source or contacts endpoints.
 
 New evaluations use the fixed bundled KB unless a local package is explicitly
 selected. Output is `migration.assessment.v2.json`; v1 saved-input formats remain
-readable. Keep the exact KB and `scan.knowledge.v1.json` for replay. See
-[KB selection and replay](KNOWLEDGE.md). The older screenshots below show the
-workflow before this output-version change.
+readable. Keep the exact KB and `scan.knowledge.v2.json` for replay. See
+[KB selection and replay](KNOWLEDGE.md).
 
 | Workflow | Start here |
 |---|---|
@@ -25,8 +24,7 @@ workflow before this output-version change.
 
 ## Saving and reassessing in the browser
 
-The screenshots use v0.4.0 with the public `examples/python` sample. Counts and
-input values are examples, not verified deployed use.
+The screenshots use v0.6.1 with the Kubernetes source file shown in the README and scanning guide. They save and reload its four source records and the demonstration Certificates / PKI declaration with Unknown usage. This is a selected-file example, not verified deployed use or a whole-project assessment.
 
 ### 1. Keep detection results and your input together
 
@@ -34,7 +32,7 @@ After preparing migration review items, choose **Save input (JSON)**. Check the
 **Download started** notice and `migration-context.json` in the browser's download
 location. If retrieval fails, retry from this screen.
 
-![Save input as JSON and check the download-started notice](../images/v0.4/saved-01-save-en.jpg)
+![Save input as JSON and check the download-started notice](../images/v0.6/v061-oss-guide-saved-01-save-en.jpg)
 
 Keep these two files for reassessment:
 
@@ -55,7 +53,7 @@ these results**. On the loaded-results screen, choose **Review migration**, insp
 the overview and choose **Next**. See [local web scanning](SCANNING.md#local-web-scanning)
 for startup instructions.
 
-![Select the saved scan JSON and use these results](../images/v0.4/saved-02-load-en.jpg)
+![Select the saved scan JSON and use these results](../images/v0.6/v061-oss-guide-saved-02-load-en.jpg)
 
 This file supplies detections. Load purpose and usage input on the next screen.
 
@@ -66,7 +64,7 @@ Choose **Use saved input** and select the matching `migration-context.json`
 **When to evaluate**. Choose a specific time only to review a past situation,
 at or after detection collection. Assertions later than that time will not apply.
 
-![Load saved input and confirm the evaluation time](../images/v0.4/saved-03-context-en.jpg)
+![Load saved input and confirm the evaluation time](../images/v0.6/v061-oss-guide-saved-03-context-en.jpg)
 
 Imported fields are retained and read-only on screen. To change them, edit the
 original JSON and import it again. If you have no saved input, choose **New input**
@@ -79,7 +77,7 @@ Choose **Next** to prepare items from the loaded results and input. Check the
 conclusion, evaluation time, **What to do** and **When to proceed**.
 Use **View detection locations** to inspect the saved records and decision evidence.
 
-![Read the reassessment conclusion and next checks](../images/v0.4/saved-04-review-en.jpg)
+![Read the reassessment conclusion and next checks](../images/v0.6/v061-oss-guide-saved-04-review-en.jpg)
 
 **Urgency undetermined** in this example means more information is needed, not
 low risk. Claims without expiry retain unknown validity. See the [report guide](REPORTS.md#saved-assessment)
@@ -181,7 +179,7 @@ reasons and declarations used by the decision; no separate declaration/source
 ledger is appended.
 
 To reassess with another KB, add `--kb-dir /path/to/reviewed-knowledge` to `assess`.
-The CLI also writes `scan.knowledge.v1.json`; in the browser choose **Save KB
+The CLI also writes `scan.knowledge.v2.json`; in the browser choose **Save KB
 version and sources**. Retain it with inputs, context, assessment and the exact KB.
 A changed KB or evaluation time can change decisions even when the saved input
 is unchanged; distinguish this from replay of an earlier result.

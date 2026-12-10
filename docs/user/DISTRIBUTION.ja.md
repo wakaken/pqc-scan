@@ -3,7 +3,7 @@
 [English](DISTRIBUTION.md) · [README](https://github.com/wakaken/pqc-scan/blob/develop/README.ja.md)
 
 macOS Apple Silicon（`aarch64-apple-darwin`）向けの導入方法を説明します。\
-バージョンごとの変更点は[v0.6.0のリリースノート](../releases/v0.6.0.ja.md)を参照してください。
+バージョンごとの変更点は[v0.6.1のリリースノート](../releases/v0.6.1.ja.md)を参照してください。
 
 <a id="release-status"></a>
 
@@ -17,8 +17,8 @@ GitHub Actionsの成果物は、公開済みのリリースとは別のもので
 
 | 構成 | ファイル名 | 使える機能 |
 |---|---|---|
-| `static` | `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz` | ローカルスキャン、ローカルWeb画面、移行確認 |
-| `network` | `pqc-scan-0.6.0-aarch64-apple-darwin-network.tar.gz` | `static` 版の全機能に加え、指定したTLS・SSH接続先の診断 |
+| `static` | `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz` | ローカルスキャン、ローカルWeb画面、移行確認 |
+| `network` | `pqc-scan-0.6.1-aarch64-apple-darwin-network.tar.gz` | `static` 版の全機能に加え、指定したTLS・SSH接続先の診断 |
 
 同じリリースページの **Assets** から、圧縮ファイルと対応する `.sha256` ファイルをダウンロードしてください。\
 `.sha256` は、圧縮ファイルの破損を確認するためのファイルです。\
@@ -26,8 +26,8 @@ GitHub Actionsの成果物は、公開済みのリリースとは別のもので
 
 例：`static`版では、次の2ファイルを取得します。
 
-- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz`
-- `pqc-scan-0.6.0-aarch64-apple-darwin-static.tar.gz.sha256`
+- `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz`
+- `pqc-scan-0.6.1-aarch64-apple-darwin-static.tar.gz.sha256`
 
 TLS・SSH接続先を診断する場合は、[診断ガイド](PROBING.ja.md)に沿って実行してください。\
 他のOS・CPU向けバイナリとcrates.ioからの導入は対象外です。
@@ -119,8 +119,8 @@ pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path
 1. 新しい配布物を別の空ディレクトリに展開します。<br>
    以前の実行ファイル・ルール・暗号知識ベースは、一組で残してください。<br>
    新旧の配布物を同じ場所に上書きして混在させないでください。<br>
-   評価JSONのv2への移行など、[v0.6の互換性に関する注意](../releases/v0.6.0.ja.md#compatibility)も確認します。
-2. 新しい実行ファイルで `--help` と `rules list` を実行し、秘密情報を含まないフォルダをスキャンして動作を確認します。
+   参考例の適用条件や出力形式など、[v0.6.1の互換性に関する注意](../releases/v0.6.1.ja.md#compatibility)も確認します。
+2. 新しい実行ファイルで `--version`、`--help`、`rules list` を実行し、秘密情報を含まないフォルダをスキャンして動作を確認します。
 3. 確認後に利用するパスを切り替え、比較用に設定とレポートを残します。
 4. 差し戻す場合は、以前の配布物のパスを指定します。
 

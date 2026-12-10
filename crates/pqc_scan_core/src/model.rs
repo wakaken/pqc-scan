@@ -177,11 +177,7 @@ impl ScannableFile {
     }
 
     pub fn as_relative_path<'a>(&'a self, root: &'a Path) -> String {
-        self.path
-            .strip_prefix(root)
-            .unwrap_or(&self.path)
-            .to_string_lossy()
-            .into_owned()
+        crate::walker::relative_path(root, &self.path)
     }
 }
 

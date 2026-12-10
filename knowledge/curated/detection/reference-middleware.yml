@@ -1,0 +1,277 @@
+[
+  {
+    "id": "det:task099-context-apache-server",
+    "verification": "verified",
+    "reviewed_by": "/root/facts (independent factual, working-fixture and data admission)",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-apache-ssl",
+        "locator": "SSLOpenSSLConfCmd: syntax and server/virtual host context",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl355-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "configuration",
+      "language": null,
+      "key": "source.remediation.HTTPD_SSLPROTOCOL_LEGACY:tls_server",
+      "target_ref": null,
+      "values": {
+        "kind": "configuration_directive",
+        "library": "apache",
+        "format": "apache",
+        "directive": "SSLProtocol",
+        "role": "tls_server",
+        "operation": "configure_protocols",
+        "purpose": "tls_key_agreement",
+        "binding_ref": "det:rule-httpd_sslprotocol_legacy"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:task099-context-haproxy-frontend",
+    "verification": "verified",
+    "reviewed_by": "/root/facts (independent factual, working-fixture and data admission)",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "configuration",
+      "language": null,
+      "key": "source.remediation.HAPROXY_BIND_TLSV1:frontend",
+      "target_ref": null,
+      "values": {
+        "kind": "configuration_directive",
+        "library": "haproxy",
+        "format": "haproxy",
+        "directive": "bind",
+        "role": "frontend",
+        "operation": "configure_protocols",
+        "purpose": "tls_key_agreement",
+        "binding_ref": "det:rule-haproxy_bind_tlsv1"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:task099-context-haproxy-backend",
+    "verification": "verified",
+    "reviewed_by": "/root/facts (independent factual, working-fixture and data admission)",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-haproxy-build",
+        "locator": "USE_OPENSSL; TARGET=linux-glibc",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-haproxy-config",
+        "locator": "ssl-default-bind-curves; ssl-default-server-curves; curves; verifyhost; ssl_fc_curve; ssl_bc_curve; verify required ca-file",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-openssl351-sslconf",
+        "locator": "Groups; Curves",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "configuration",
+      "language": null,
+      "key": "source.remediation.TLS_VERSION_1_0:backend",
+      "target_ref": null,
+      "values": {
+        "kind": "configuration_directive",
+        "library": "haproxy",
+        "format": "haproxy",
+        "directive": "server",
+        "role": "backend",
+        "operation": "configure_protocols",
+        "purpose": "tls_key_agreement",
+        "binding_ref": "det:rule-tls_version_1_0"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:task099-context-envoy-downstream",
+    "verification": "verified",
+    "reviewed_by": "/root/facts (independent factual, working-fixture and data admission)",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "configuration",
+      "language": null,
+      "key": "source.remediation.ENVOY_TLS_MIN_VERSION_LEGACY:downstream",
+      "target_ref": null,
+      "values": {
+        "kind": "configuration_directive",
+        "library": "envoy",
+        "format": "envoy",
+        "directive": "tls_minimum_protocol_version",
+        "role": "downstream",
+        "operation": "configure_protocols",
+        "purpose": "tls_key_agreement",
+        "binding_ref": "det:rule-envoy_tls_min_version_legacy"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  },
+  {
+    "id": "det:task099-context-envoy-upstream",
+    "verification": "verified",
+    "reviewed_by": "/root/facts (independent factual, working-fixture and data admission)",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task099-boringssl-keyshare",
+        "locator": "X25519MLKEM768; SSL_GROUP_X25519_MLKEM768",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-common",
+        "locator": "TlsParameters.ecdh_curves; CertificateValidationContext.trusted_ca; match_typed_subject_alt_names",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-context",
+        "locator": "SSL_CTX_set1_curves_list; ContextImpl::logHandshake",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-deps",
+        "locator": "boringssl; 0.20250514.0",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-tls",
+        "locator": "UpstreamTlsContext; DownstreamTlsContext; CommonTlsContext",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-bootstrap",
+        "locator": "message Admin; Admin admin",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-cert-validator",
+        "locator": "fail_verify_error; fail_verify_san",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      },
+      {
+        "source_ref": "src:task099-envoy-hcm",
+        "locator": "HttpConnectionManager; route_config; http_filters",
+        "scope": "Exact fixed source/API/configuration role; no deployment or PQC authentication assertion."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "adapter": "lookup.v1",
+      "channel": "configuration",
+      "language": null,
+      "key": "source.remediation.ENVOY_TLS_MIN_VERSION_LEGACY:upstream",
+      "target_ref": null,
+      "values": {
+        "kind": "configuration_directive",
+        "library": "envoy",
+        "format": "envoy",
+        "directive": "tls_minimum_protocol_version",
+        "role": "upstream",
+        "operation": "configure_protocols",
+        "purpose": "tls_key_agreement",
+        "binding_ref": "det:rule-envoy_tls_min_version_legacy"
+      },
+      "message_ref": null,
+      "rule": null
+    }
+  }
+]

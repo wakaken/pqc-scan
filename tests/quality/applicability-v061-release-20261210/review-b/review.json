@@ -1,0 +1,189 @@
+{
+  "reviewer": "independent-applicability-author-B / /root/v061_applicability_b",
+  "modelIdentity": "Inherited OpenAI GPT-6 family as identified by system; exact deployed model version is not exposed to this reviewer. No model override was requested or used.",
+  "timestampUtc": "2026-12-10T07:56:07.946919+00:00",
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "77796ad716aab63d7e134342ecac8a4ea7ba553bcbbe8fbe26cb9683770d5fae",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "a25223faced820e32d03b70905e8fade61116d233354e2070a5e556b5510ce58",
+    "docs/user/COVERAGE.ja.md": "1b0a2d1d352f585e193c68bc2cce5ca356154208e862b1716527637d1363458c",
+    "docs/architecture/STATIC-ANALYSIS.md": "8c542f9c97ce1382c807f3de6bd2a9a6024d1679ec7346a8a830198de43c4637",
+    "crates/pqc_scan_core/src/file_selection.rs": "b3be724d50dfd49371faee1d5519d4ffbaa550be2a592ce735e0846099ccbe66",
+    "crates/pqc_scan_core/src/walker.rs": "08ddefa89d058621f33eb1410b69a513c7ac3e71ced8bbe62895c519d10cb743",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "a988d2588d5ca675efd0ef15ab93fd0b511e8fe68d69eefbe57f32f83f63eafc"
+  },
+  "sourceBased": true,
+  "postObservation": true,
+  "historicalMeasurementsSeen": false,
+  "otherApplicabilityReviewSeen": false,
+  "remainingUnitsReviewed": true,
+  "unresolved": [],
+  "dispositions": [
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_RSA_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_RSA_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_RSA_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_PKCS8_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_PKCS8_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_PKCS8_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_OPENSSH_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_OPENSSH_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "The nominated PRIVATE_KEY_OPENSSH_HEADER property asks for private-key header presence/absence. v0.6 explicitly removes private-key header findings and the default detector list contains no private-key detector. Marker-negative controls are outside the same retired property."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "The nominated CERT_ECDSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "The nominated CERT_ECDSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_3072 property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_3072 property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_3072 property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The nominated CERT_ECDSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "The nominated CERT_P12_CONTAINER property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_3072 property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The nominated CERT_RSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The nominated CERT_ECDSA_SIGNATURE property requires inspecting a .p12/.pfx container. Current path policy excludes that original input before reading, including public-only and malformed containers; neither a certificate attribute nor legacy filename signal is supported."
+    }
+  ],
+  "exposureDisclosure": [
+    "Read original corpus, truth, expanded-v2 protocol, provenance and both original width label records. Original positive, negative, ambiguous and unsupported labels and adjudication/provenance metadata were visible; this is not blind truth.",
+    "Read current new applicability protocol and current source bindings. No prior applicability review, current other-author output, parent evidence/review output, scanner results or numerical historical measurements was opened. Truth evaluationHistory and original label exposure disclosures were read as historical-context metadata.",
+    "Parent task described release-review purpose, corpus counts and required scope; a schema clarification confirmed additional-exclusion overlay semantics without supplying any membership or target exclusion count.",
+    "All 203 identities and all 246 questions inspected. 197 input payloads were read and hash-verified; six PKCS#12/PFX paths were bound from matching original corpus/provenance hashes without reading payload. Public certificates were inspected with nonexecuting openssl x509 decoding, including DER content under CRT/CER names. No specimen was executed/imported, no dependencies installed, and no scanner/performance run performed."
+  ],
+  "auditBindings": {
+    "files.audit.json": "0eda930c79fa96f749e6e7c83fe50f38de4328fbd37fc0cc9aa9b81fe196daca",
+    "questions.audit.json": "75c912c9eb57d1a77f493310167866c8fbbfbd202253c60af5cf0b2d5e96790a"
+  },
+  "summary": {
+    "filesReviewed": 203,
+    "questionsReviewed": 246,
+    "additionalExclusions": 29,
+    "originalLabelsUnchanged": true,
+    "splitsUnchanged": true,
+    "alreadyUnsupportedBoundaryCases": 2,
+    "interpretation": "Dispositions contain additional current retirement/path-policy exclusions; original malformed/unsupported and ambiguous cases remain explicit in per-question audit. No accuracy, blind-gold, population or release-approval claim."
+  }
+}

@@ -40,6 +40,12 @@ while task plans, results, reviews and `evidence/` remain outside build inputs.
 This snapshot boundary does not exclude those files from repository self-scans;
 self-scan expectations require individual review and exact source/result bindings.
 
+Historical-only directories `089` and `090` retain evidence without a current
+`task.yaml`. Task-discovery validation permits that known layout only when the
+directory contains exactly one real `evidence/` directory. A present definition
+is always validated; other missing definitions, additional entries and symlink
+substitutes remain errors. Nested evidence is never parsed as a task definition.
+
 ## Task Definition Fields
 
 - id

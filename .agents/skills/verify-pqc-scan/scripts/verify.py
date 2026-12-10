@@ -20,46 +20,42 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+sys.path.insert(0, str(ROOT / 'scripts'))
+from evidence_identity import source_identity, PRODUCT
+
+
 def source():
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    names = subprocess.check_output(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
-    ).decode().split("\0")
-    hashes = {}
-    for name in sorted(set(names) - {""}):
-        path = ROOT / name
-        if path.is_symlink():
-            hashes[name] = hashlib.sha256(os.readlink(path).encode()).hexdigest()
-        elif path.is_file():
-            hashes[name] = sha(path)
+    return source_identity(ROOT, (*PRODUCT, 'shell', 'scripts', '.agents/skills/verify-pqc-scan'))
+
+
+def doctor(binary, run_command=None):
+    def run(argv):
+        if run_command is None:
+            subprocess.run(argv, cwd=ROOT, check=True)
         else:
-            hashes[name] = None
-    status = subprocess.check_output(["git", "status", "--porcelain=v1", "-z"], cwd=ROOT).decode()
-    return dict(revision=revision, status=status, files=hashes,
-                sha256=hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest())
-
-
-def doctor(binary):
+            run_command(argv)
     for command in (["rustc", "--version"], ["cargo", "--version"]):
-        subprocess.run(command, cwd=ROOT, check=True)
+        run(command)
     if not (ROOT / "rules/default/jwt.yml").is_file():
         raise RuntimeError("Default rules are unavailable")
     if binary:
-        subprocess.run([str(binary), "--version"], cwd=ROOT, check=True)
+        run([str(binary), "--version"])
         print(json.dumps(dict(binary=str(binary), sha256=sha(binary))))
     print("Doctor passed. No scanner process or server is required.")
 
 
 def smoke():
-    base = ROOT / "target/verification"
+    base = ROOT / ("target/ci-evidence/cli-smoke" if os.environ.get("GITHUB_ACTIONS") == "true" else "target/verification")
     base.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="smoke-", dir=base))
     scratch = Path(tempfile.mkdtemp(prefix="pqc-verify-"))
-    manifest = dict(schema_version=1, mode="smoke", status="running", source=source(),
+    manifest = dict(schema_version=2, mode="smoke", status="running", source=source(),
                     platform=platform.platform(), started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     configuration=dict(features="default", profile="debug", threads=1),
                     commands=[], assertions=[], artifacts={}, scratch=str(scratch))
-    env = dict(os.environ, CARGO_TARGET_DIR=str(run / "cargo-default"))
+    target = Path(os.environ.get("CARGO_TARGET_DIR", run / "cargo-default"))
+    target = (ROOT / target).resolve() if not target.is_absolute() else target.resolve()
+    env = dict(os.environ, CARGO_TARGET_DIR=str(target))
 
     def save():
         (run / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -96,7 +92,7 @@ def smoke():
         command("rustc-version", ["rustc", "--version"])
         command("cargo-version", ["cargo", "--version"])
         command("build", ["cargo", "build", "--locked", "--bin", "pqc-scan"])
-        binary = run / "cargo-default/debug/pqc-scan"
+        binary = target / "debug/pqc-scan"
         manifest["binary"] = dict(path=str(binary), sha256=sha(binary))
         command("version", [binary, "--version"])
         command("help", [binary, "--help"])
@@ -151,7 +147,7 @@ def smoke():
                 "Scanner left synthetic input files unchanged")
         require(sha(binary) == manifest["binary"]["sha256"], "Driven binary remained unchanged")
         manifest["source_after"] = source()
-        require(manifest["source"]["sha256"] == manifest["source_after"]["sha256"], "Source remained unchanged during smoke")
+        require(manifest["source"]["snapshot"] == manifest["source_after"]["snapshot"], "Source remained unchanged during smoke")
         manifest["status"] = "passed"
     except BaseException as error:
         manifest["status"] = "failed"
@@ -169,13 +165,16 @@ def smoke():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("doctor", "smoke"))
-    parser.add_argument("--binary", type=Path, help="Existing CLI to inspect in doctor mode")
+    parser.add_argument("mode", choices=("doctor", "smoke", "remediation"))
+    parser.add_argument("--binary", type=Path, help="Existing CLI for doctor or remediation; omission builds the remediation CLI")
     args = parser.parse_args()
     if args.mode == "doctor":
         doctor(args.binary.resolve() if args.binary else None)
-    else:
+    elif args.mode == "smoke":
         smoke()
+    else:
+        from verify_remediation import run
+        run(args.binary.resolve() if args.binary else None)
 
 
 if __name__ == "__main__":
