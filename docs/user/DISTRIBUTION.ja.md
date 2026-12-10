@@ -41,22 +41,23 @@ TLS・SSH接続先を診断する場合は、[診断ガイド](PROBING.ja.md)に
    `FILE.sha256` はダウンロードしたファイル名に置き換え、照合が成功したことを確認します。
 3. 新しい空のディレクトリを用意し、`tar -xzf FILE.tar.gz -C EMPTY_DIRECTORY` で展開します。<br>
    ファイル名と展開先を置き換えてください。
-4. 展開先の `bin/pqc-scan`、`rules/default`、`knowledge/` を一組で使います。<br>
+4. 展開先の `bin/pqc-scan` を直接使うか、PATHの通った場所へコピーします。<br>
+   外部のルールや暗号知識ディレクトリは必須ではありません。<br>
    展開しただけではPATHは変更されません。
 
 配布物には、ルール、ライセンス資料、利用ガイド、画面付き手順とリリースノートが含まれます。\
 以下の `/absolute/path/to/bundle` は展開した配布物の最上位ディレクトリに置き換えてください。
 
 ```sh
-/absolute/path/to/bundle/bin/pqc-scan rules list --rules-dir /absolute/path/to/bundle/rules/default
-/absolute/path/to/bundle/bin/pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path/to/bundle/rules/default --format json --out-dir /absolute/path/outside/repository/reports
+/absolute/path/to/bundle/bin/pqc-scan rules list
+/absolute/path/to/bundle/bin/pqc-scan scan /absolute/path/to/authorized/repository --format json --out-dir /absolute/path/outside/repository/reports
 ```
 
 ## v0.6配布物の暗号知識データ
 
 v0.6の配布物には、バージョンを固定した暗号知識データ（`knowledge/`）も含まれます。\
 マニフェストと独自の知識データに加え、CycloneDX Registryの原本、スキーマ、原本のライセンスを収録しています。\
-実行ファイルとルールとともに保管してください。
+実行ファイルにも内蔵しているため、外部のコピーは内容の確認、明示的な選択、過去の結果の再現に使います。
 
 `PROVENANCE.json` には、暗号知識ベースのバージョンと内容のハッシュを記録します。\
 配布物の作成時に、収録したデータが実行ファイルに同梱された暗号知識ベースと一致し、公開用の検証に合格していることを確認します。
@@ -70,8 +71,8 @@ v0.6の配布物には、バージョンを固定した暗号知識データ（`
 ```
 
 必要なデータがすべて揃った別のローカル暗号知識ベースを使う場合は、スキャン時に `--kb-dir` を指定します。\
-検出定義が更新されている場合は、先に `kb export-rules --kb-dir /absolute/path/to/updated-knowledge --out-dir /absolute/path/to/generated-rules` を実行してください。\
-スキャンには、`--kb-dir /absolute/path/to/updated-knowledge` と `--rules-dir /absolute/path/to/generated-rules/default` を一緒に指定します。
+`--rules-dir` を省略すると、選んだKBの標準ルールを使います。\
+編集用のルールファイルが必要な場合は、`kb export-rules` で書き出せます。
 
 過去の結果を再現できるよう、以前の暗号知識ベースも保管してください。\
 スキャン中に自動で取得・更新することはありません。
@@ -79,7 +80,7 @@ v0.6の配布物には、バージョンを固定した暗号知識データ（`
 ## ブラウザで使う
 
 ```sh
-/absolute/path/to/bundle/bin/pqc-scan serve --root /absolute/path/to/projects --rules-dir /absolute/path/to/bundle/rules/default
+/absolute/path/to/bundle/bin/pqc-scan serve --root /absolute/path/to/projects
 ```
 
 1. ターミナルに表示された完全なセッションURLを開きます。
@@ -91,16 +92,37 @@ v0.6の配布物には、バージョンを固定した暗号知識データ（`
 移行確認も使う場合は、起動時に `--migration` を加えます。\
 詳しい操作は[画面付きの8ステップ](SCANNING.ja.md#web-migration-walkthrough)を参照してください。
 
+<a id="standalone-executable"></a>
+
+## 実行ファイル1つで使う
+
+更新後のv0.6.1配布物は、標準ルールと暗号知識ベースを内蔵しています。\
+インストール後は `pqc-scan` だけをコピーして使えます。\
+以前にダウンロードしたv0.6.1は、新しい配布物へ差し替えてください。\
+バージョンとファイル名は同じですが、SHA256は変わります。\
+圧縮ファイルと対応するチェックサムファイルを一緒にダウンロードしてください。
+
+```sh
+pqc-scan rules list
+pqc-scan scan /absolute/path/to/authorized/repository --out-dir /absolute/path/outside/repository/reports
+pqc-scan serve --root /absolute/path/to/projects
+```
+
+`--rules-dir` を省略すると、選択した暗号知識ベースの標準ルールを使います。\
+作業ディレクトリの `rules/` は自動では読み込みません。\
+独自ルールは `--rules-dir PATH`、別の完全な暗号知識パッケージは `--kb-dir PATH` で指定できます。\
+明示した場所が不正な場合はエラーになり、内蔵データへは切り替わりません。
+
 ## ソースから導入する
 
 リポジトリを取得し、その直下で次のコマンドを実行します。\
 Rustは `rust-toolchain.toml` で指定されたバージョンを使ってください。\
-導入後もルールを参照できるよう、取得したリポジトリを残しておいてください。
+導入後は、外部のルールや暗号知識ディレクトリを必要としません。
 
 ```sh
 cargo install --locked --path crates/pqc_scan_cli
-pqc-scan rules list --rules-dir /absolute/path/to/pqc-scan/rules/default
-pqc-scan scan /absolute/path/to/authorized/repository --rules-dir /absolute/path/to/pqc-scan/rules/default --format all --out-dir /absolute/path/outside/repository/reports
+pqc-scan rules list
+pqc-scan scan /absolute/path/to/authorized/repository --format all --out-dir /absolute/path/outside/repository/reports
 ```
 
 ビルド時には依存パッケージの取得が必要になる場合があります。\

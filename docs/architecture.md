@@ -31,7 +31,8 @@
 
 ## End-to-End Scan Flow
 
-1. Load rules from `rules/default/` (or custom `--rules-dir`)
+1. Load the selected knowledge snapshot (embedded by default); derive its built-in
+   rules, or load an explicitly selected `--rules-dir` override.
 2. Walk repository files with `.gitignore` awareness
 3. Exclude known secret-key/keystore paths before content reads, default paths and large files (default `> 2 MiB`; CLI/UI expose an explicit integer 1–64 MiB selection limit)
 4. Run detectors in parallel (file-level concurrency via `rayon`)

@@ -115,8 +115,10 @@ cd /path/to/pqc-scan
 cargo install --locked --path crates/pqc_scan_cli
 ```
 
-インストール後も、このリポジトリの `rules` ディレクトリを残してください。\
-スキャン時に使います。\
+標準ルールと暗号知識ベースを内蔵しているため、実行ファイルだけで使えます。\
+更新後のv0.6.1配布物にも対応を含めています。\
+以前にダウンロードした場合は、新しい配布物へ差し替えてください。\
+詳しくは[導入ガイド](docs/user/DISTRIBUTION.ja.md#standalone-executable)を参照してください。\
 `pqc-scan --help` または `pqc-scan --version` で導入を確認できます。\
 コマンドが見つからない場合は、`~/.cargo/bin` が `PATH` に含まれているか確認してください。
 
@@ -126,14 +128,13 @@ cargo install --locked --path crates/pqc_scan_cli
 次のパスを自分の環境に合わせて置き換えてください。
 
 - `/path/to/your-product`：調べたいプロジェクトのフォルダ
-- `/path/to/pqc-scan/rules`：手元に残したルールディレクトリの絶対パス
 - `/path/to/reports/product-scan`：レポートの保存先。<br>
   スキャン対象の外に新しいフォルダを指定します
 
 スキャンは以下のコマンドで実行します。
 
 ```bash
-pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
+pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan
 ```
 
 なお、HTML・Markdownを日本語で出力する場合は、コマンドに `--lang ja` を加えます。
@@ -156,7 +157,7 @@ HTMLを別の場所に移して読む場合は、`report.rules.html` も一緒�
 バイナリ版の起動例は[インストールガイド](docs/user/DISTRIBUTION.ja.md#ブラウザで使う)を参照してください。
 
 ```bash
-pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --root /path/to/projects
 ```
 
 1. 既定のブラウザでトップ画面が開きます。<br>
@@ -272,7 +273,7 @@ HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、より�
 ソースからインストールした場合は、次のコマンドで起動します。
 
 ```bash
-pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --migration --root /path/to/projects
 ```
 
 1. 開いた画面で対象フォルダを選び、スキャンします。<br>

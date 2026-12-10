@@ -1682,3 +1682,68 @@ mod presentation;
 
 #[path = "knowledge_data_updates/web.rs"]
 mod web;
+
+// The selected package has a matcher that is absent from the bundled edition.
+#[test]
+fn implicit_rules_follow_the_selected_knowledge_package() {
+    let f = Fixture::new();
+    let kb = f.0.join("selected-kb");
+    let mut rows = records();
+    rows.push(record("det:standalone-fixture", json!({"kind":"detection","channel":"lexical","adapter":"regex.v1","language":null,"key":"STANDALONE_FIXTURE","target_ref":null,"values":{"file":"standalone.yml"},"message_ref":"action:synthetic-java-en","rule":{"id":"STANDALONE_FIXTURE","kind":"regex","scope":"code","pattern":"STANDALONE_ONLY"}}), false));
+    package(&kb, rows);
+    let input = f.0.join("input");
+    std::fs::create_dir(&input).unwrap();
+    std::fs::write(
+        input.join("main.rs"),
+        "const VALUE: &str = \"STANDALONE_ONLY\";\n",
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
+            .args(args)
+            .arg("--kb-dir")
+            .arg(&kb)
+            .env("PQC_SCAN_NO_KB_CACHE", "1")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        output
+    };
+    let listed = run(&["rules", "list"]);
+    assert!(String::from_utf8(listed.stdout)
+        .unwrap()
+        .contains("STANDALONE_FIXTURE"));
+    let shown = run(&["rules", "show", "STANDALONE_FIXTURE"]);
+    assert!(String::from_utf8(shown.stdout)
+        .unwrap()
+        .contains("Test data-driven API registration."));
+    let out = f.0.join("out");
+    run(&[
+        "scan",
+        input.to_str().unwrap(),
+        "--format",
+        "all",
+        "--out-dir",
+        out.to_str().unwrap(),
+    ]);
+    let report: Value =
+        serde_json::from_slice(&std::fs::read(out.join("report.json")).unwrap()).unwrap();
+    assert!(report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|row| row["rule_id"] == "STANDALONE_FIXTURE"));
+    let receipt: Value =
+        serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        receipt["knowledge"]["sha256"],
+        pqc_scan_knowledge::KnowledgeSnapshot::load(&kb)
+            .unwrap()
+            .digest()
+    );
+}
