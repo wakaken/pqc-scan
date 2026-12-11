@@ -1,0 +1,24 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 4.48s
+     Running tests/knowledge_saved.rs (target/kb-default/debug/deps/knowledge_saved-e02c27aa9f460e72)
+
+running 1 test
+test changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure ... FAILED
+
+failures:
+
+---- changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure stdout ----
+
+thread 'changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure' (46942478) panicked at crates/pqc_scan_core/tests/knowledge_saved.rs:231:14:
+called `Result::unwrap()` on an `Err` value: ContradictorySavedFacts
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.82s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test knowledge_saved`

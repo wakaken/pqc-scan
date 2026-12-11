@@ -13,6 +13,7 @@ pub mod diff;
 pub mod error;
 pub mod identity;
 pub mod inventory;
+pub mod knowledge;
 pub mod migration;
 pub mod model;
 pub mod observation;

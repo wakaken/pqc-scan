@@ -12,6 +12,24 @@ use std::io::{self, Read, Write};
 
 impl SshProbe {
     pub fn run(self, target: AuthorizedTarget, budget: ProbeBudget) -> ProbeReport<SshObservation> {
+        let mut report = self.run_raw(target, budget);
+        if let Some(offers) = &report.details.offers {
+            report.details.extension_markers = offers.extension_markers();
+            report.details.kex_candidates = offers.kex_candidates();
+            report.details.host_key_candidates = offers.host_key_candidates();
+        }
+        report
+    }
+    pub fn run_with_knowledge(
+        self,
+        target: AuthorizedTarget,
+        budget: ProbeBudget,
+        knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> ProbeReport<crate::SelectedSshObservation> {
+        self.run_raw(target, budget)
+            .map_details(|d| d.with_knowledge(knowledge))
+    }
+    fn run_raw(self, target: AuthorizedTarget, budget: ProbeBudget) -> ProbeReport<SshObservation> {
         let mut report = self.failed(
             ProbeTarget::authorized(&target),
             budget.limits(),
@@ -78,9 +96,6 @@ impl SshProbe {
             match payload[0] {
                 20 => {
                     let (offers, follows) = parse_kexinit(payload)?;
-                    details.extension_markers = offers.extension_markers();
-                    details.kex_candidates = offers.kex_candidates();
-                    details.host_key_candidates = offers.host_key_candidates();
                     details.offers = Some(offers);
                     details.first_kex_packet_follows = Some(follows);
                     details.assurance = "unauthenticated_advertisement";

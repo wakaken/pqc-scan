@@ -10,19 +10,19 @@ The checkout's quality harness is `tests/quality/run.py` and `tests/quality/repo
 
 ## Driving it with the quality harness
 
-Set `VERIFY_BINARY` to the exact built CLI from a run manifest and `VERIFY_RUN` to a fresh evidence directory. Use the actual profile of that binary. Do not overwrite an old output directory.
+First reuse existing applicable evidence under `docs/agent/VERIFICATION.md`. Select only affected/required corpora, not every listed population. Set `VERIFY_BINARY` to the exact identified CLI, `VERIFY_BUILD_PROFILE` to its recorded build profile, `VERIFY_APPLICABILITY` to the matching currently enabled CI population's applicability file, and `VERIFY_RUN` to a fresh lightweight evidence directory. Do not guess a profile or reuse a historical applicability overlay implicitly. Do not overwrite old evidence or create another full compiler cache for this output directory. Budget retained bytes before launching: the current runner emits all formats per repetition and can create very large reports. Do not invoke it when the task only needs source/guide checks. Existing performance/resource holds remain binding.
 
 ```sh
-python3 tests/quality/run.py --binary "$VERIFY_BINARY" --build-profile debug \
+python3 tests/quality/run.py --binary "$VERIFY_BINARY" --build-profile "${VERIFY_BUILD_PROFILE:?Set the recorded binary build profile}" \
   --corpus-dir tests/quality/expanded-v2 --out-dir "$VERIFY_RUN/expanded-v2" \
   --repeats 3 --skip-benchmarks
 python3 tests/quality/report.py --corpus-dir tests/quality/expanded-v2 \
   --baseline "$VERIFY_RUN/expanded-v2" \
-  --applicability tests/quality/applicability-docs-readability-20261124/assessment.json \
+  --applicability "${VERIFY_APPLICABILITY:?Set the current matching CI applicability file}" \
   --out-dir "$VERIFY_RUN/expanded-v2-assessment"
 ```
 
-Read `.github/workflows/pqc-scan.yml` for the current applicability file before each run. An outdated README is not authority to bypass a source-binding failure. Additional current CI populations are the default baseline, `expanded`, `expanded-v2-lock-controls`, and `task043-corpus-v2`. Reuse the same runner with a separate output for each, pass `--skip-benchmarks`, and use the matching `report.py` invocation from CI. Keep old corpus versions and historical measurements separate. Run relevant quality-harness tests when changing those scripts.
+Read `.github/workflows/pqc-scan.yml` for the current applicability file and enabled/held jobs. An outdated README is not authority to bypass a source-binding failure. Other populations include the default baseline, `expanded`, `expanded-v2-lock-controls`, and `task043-corpus-v2`; this is an index, not an instruction to run all of them. For each required population, reuse the runner with its own output, pass `--skip-benchmarks`, and use its matching `report.py` invocation from CI. Preserve protocol-required raw results, source bindings and original measurements. Do not copy a completed result into another `final`/review directory; reference the canonical run. Retire only new disposable rendered/intermediate copies under the storage policy. Keep historical measurements immutable. Run relevant harness tests when changing those scripts.
 
 For actual OSS evaluation, locate an explicitly supplied checkout containing `benchmark/README.md`, `benchmark/entry.py`, `benchmark/registry.json`, frozen input manifests, and protocol. The currently observed separate worktree is `/Users/waka/.codex/worktrees/oss-crypto-corpus/pqc-scan`; its existence is not a portable precondition. Read its README and WORKFLOW before using it. Its entry command accepts a selected population, frozen binary and rules, matching build receipt, protocol, and a unique output. Bind dirty source, binary SHA-256, rules digest, feature list, and build profile. Preserve fixed upstream commits, file manifests, licenses, subset decisions, and unavailable inputs. Do not copy that work into this branch or change another task's outputs. Do not replace frozen commits with latest clones.
 

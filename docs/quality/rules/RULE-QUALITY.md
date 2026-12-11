@@ -1,15 +1,18 @@
 # Built-in rule quality
 
-[Machine-readable review](RULE-QUALITY-METADATA.json) covers all **139 current
-built-in rules**, not the historical counts in task descriptions. Existing YAML is
-the executable source of truth. This development-only companion is
+[Machine-readable review](RULE-QUALITY-METADATA.json) covers all **135 current
+built-in rules**, not the historical counts in task descriptions. The admitted KB is the authored source of truth;
+YAML files are generated compatibility artifacts. This development-only companion is
 not loaded by the CLI, does not add report fields, and does not certify accuracy.
 
 Each row binds the complete rule snapshot and its source-file SHA-256, then records
 purpose, algorithm family, quantum exposure, separate classical concerns, reference
 editions, method limits, known gaps and synthetic positive/negative pattern-target
 controls. Confidence snapshots are compared in the existing public f32 domain;
-source-byte hashes still bind the exact original confidence spelling and all YAML.
+source-byte hashes bind the current generated YAML. The prior edition and its
+source bindings remain in `previous_edition` and the develop047 Git history.
+Task088 records every changed definition; current regression and final review
+status are explicit and do not inherit the earlier snapshot approval.
 Reference IDs resolve to explicit editions and scope limits. A standard can justify
 a primitive/purpose distinction without validating a source heuristic or vendor
 configuration grammar. No standard text or real private keys are copied.
@@ -92,3 +95,13 @@ by cryptographic-family rationale. Preserve known gaps and current outcomes rath
 than changing expectations to obtain a pass. Apply the
 [rule validation requirements](../../rules-reference.md#validation-and-quality-review)
 when rules or their source bindings change.
+
+## v0.6 secret-file retirement
+
+Three private-key header rules and the PKCS#12 filename rule are retired under
+the user-authorized data-minimization policy. Their original review rows and
+pre-retirement source hashes remain in `retired_rules_v06` in the machine-readable
+companion. Current source bindings and active rows cover 135 rules; no historical
+review identity or quality threshold is rewritten. The retirement's independent
+review and final validation are recorded in
+[the change record](../V06-SECRET-KEY-RETIREMENT-20261204.md).

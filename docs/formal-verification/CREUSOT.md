@@ -12,7 +12,7 @@ The kernel now gathers three flags in one pass instead of three membership scans
 |---|---|---|
 | Policy aggregation | Security-critical; arbitrary-length membership and loop invariants; no allocation or external calls beyond core slice/integer operations | Prove directly now |
 | Diagnostic coverage | Critical scalar classification checked by Kani; counter production is spread across pipeline operations | Next: conservation of terminal file counts |
-| Algorithm assessment | Critical unknown handling, but string normalization, catalog maps and parameter parsing need additional library contracts | Keep existing tests/Kani; scope separately |
+| Algorithm assessment | Critical unknown handling, but string normalization, knowledge lookup and parameter parsing need additional library contracts | Run bundled knowledge regression tests and keep Kani assessment harnesses experimental |
 | Inventory and finding deduplication | Unbounded preservation/idempotence properties would benefit; hash maps, cross references and serialization increase proof boundary | Later, with explicit asset-equivalence specification |
 | Identity and reports | Path normalization, hashing and JSON/HTML dependencies require many external specifications | Defer until input/aggregation contracts are established |
 
@@ -149,7 +149,7 @@ succeed. Finite witnesses test sensitivity; they do not establish mutation cover
 against every possible future defect or prove the specification itself correct.
 
 The existing workflow runs separate Kani and Creusot lanes. Source, contracts,
-proof manifest/lockfile/toolchain/config, runner and workflow changes trigger it.
+proof manifest/lockfile/toolchain/config, knowledge package, runner and workflow changes trigger it.
 Artifacts survive failure; cancellation or failed installation is not a proof.
 Changing the production kernel changes the compiled proof input automatically.
 Changing the specification still requires independent review against requirements.
@@ -157,8 +157,10 @@ Changing the specification still requires independent review against requirement
 ## Results and expansion
 
 See [the dated results](RESULTS.md) for source-bound measurements and review status.
-Kani retains bounded direct checks of policy, coverage and fixed catalog entries;
+Kani retains bounded direct checks of policy and coverage.
 Creusot provides an unbounded direct implementation proof of this one kernel.
+Fixed catalog entries are exercised by bundled knowledge runtime tests.
+The Kani assessment harnesses remain experimental.
 The Lean lane was retired at the maintainer's request; its earlier measurements
 remain historical. Small-domain Rust regression tests remain. All existing tests, fuzzing and corpus evaluations retain their roles.
 

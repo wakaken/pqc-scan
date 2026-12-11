@@ -1,0 +1,30 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+error[E0631]: type mismatch in function arguments
+   --> crates/pqc_scan_core/src/policy.rs:406:75
+    |
+406 |         trace.extend(pqc_scan_knowledge::message_dependencies(action).map(str::to_owned));
+    |                                                                       --- ^^^^^^^^^^^^^
+    |                                                                       |   |
+    |                                                                       |   expected due to this
+    |                                                                       |   found signature defined here
+    |                                                                       required by a bound introduced by this call
+    |
+    = note: expected function signature `fn(std::collections::BTreeSet<&str>) -> _`
+               found function signature `fn(&str) -> _`
+note: required by a bound in `std::result::Result::<T, E>::map`
+   --> /Users/waka/.rustup/toolchains/1.93.1-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/result.rs:833:12
+    |
+831 |     pub const fn map<U, F>(self, op: F) -> Result<U, E>
+    |                  --- required by a bound in this associated function
+832 |     where
+833 |         F: [const] FnOnce(T) -> U + [const] Destruct,
+    |            ^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Result::<T, E>::map`
+help: consider wrapping the function in a closure
+    |
+406 |         trace.extend(pqc_scan_knowledge::message_dependencies(action).map(|arg0: std::collections::BTreeSet<&str>| str::to_owned(/* &str */)));
+    |                                                                           ++++++++++++++++++++++++++++++++++++++++              ++++++++++++
+
+For more information about this error, try `rustc --explain E0631`.
+error: could not compile `pqc_scan_core` (lib) due to 1 previous error

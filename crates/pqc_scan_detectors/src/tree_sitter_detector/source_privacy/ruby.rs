@@ -469,6 +469,7 @@ impl<'tree> Index<'tree> {
         text: &str,
         assignments: &[Assignment<'tree>],
         remaining: usize,
+        registered: &[Node<'tree>],
     ) -> Vec<(Scope, Node<'tree>, bool)> {
         let potential = assignments
             .iter()
@@ -499,6 +500,11 @@ impl<'tree> Index<'tree> {
                     EcOrigin::Absent => None,
                 },
             )
+            .chain(registered.iter().filter_map(|node| {
+                self.contexts
+                    .get(&node.id())
+                    .map(|context| (context.scope, *node, false))
+            }))
             .collect()
     }
 }

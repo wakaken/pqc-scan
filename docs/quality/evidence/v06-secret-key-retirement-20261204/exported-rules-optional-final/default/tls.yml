@@ -1,0 +1,130 @@
+- id: DEP_BORINGSSL
+  kind: dependency
+  category: TLS
+  severity: low
+  risk: quantum-uncertain
+  confidence: 0.4
+  migration_hint: Evaluate BoringSSL PQC experiment paths.
+  pattern: (?i)\bboringssl\b
+  scope: dependency
+  description: BoringSSL dependency detected.
+- id: DEP_BOUNCYCASTLE
+  kind: dependency
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.45
+  migration_hint: Verify BouncyCastle PQC support status.
+  pattern: (?i)\bbouncycastle\b
+  scope: dependency
+  description: BouncyCastle dependency detected.
+- id: DEP_OPENSSL
+  kind: dependency
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.45
+  migration_hint: Review the OpenSSL PQC roadmap.
+  pattern: (?i)\bopenssl\b
+  scope: dependency
+  description: OpenSSL dependency detected.
+- id: GO_TLS_RSA_IMPORT
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.5
+  migration_hint: Identify how crypto/rsa is used. Review PQC migration candidates, protocol support and compatibility for that operation.
+  pattern: \bcrypto/rsa\b
+  scope: code
+  description: Go crypto/rsa import reference detected.
+- id: JAVA_KEYFACTORY_RSA
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.5
+  migration_hint: Phase out RSA-dependent key management.
+  pattern: KeyFactory\.getInstance\(\s*"RSA"
+  scope: code
+  description: Java KeyFactory configured for RSA.
+- id: NODE_TLS_MIN_VERSION
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: non-quantum-risk
+  confidence: 0.65
+  migration_hint: Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.
+  pattern: minVersion\s*:\s*['"]TLSv1(?:[._][01])?['"]
+  scope: code
+  description: Node.js TLS minimum version may be too weak.
+- id: OPENSSL_RSA_API
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.52
+  migration_hint: Confirm whether this name occurs in an active RSA operation. If so, assess an EVP_PKEY-based implementation and provider support for the required migration.
+  pattern: RSA_(generate_key|public_encrypt|private_decrypt)
+  scope: code
+  description: Text matching an OpenSSL RSA API name was found. This match does not establish an API call.
+- id: TLS_CERT_PIN_RSA
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.42
+  migration_hint: Check whether the text belongs to an effective pinning configuration, identify its target and clients, and review migration compatibility.
+  pattern: pin-.*rsa|rsa-pin
+  scope: code
+  description: A pin/RSA-related text reference was found; certificate pinning configuration is unverified.
+- id: TLS_ECDHE_RSA
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.5
+  migration_hint: Plan hybrid PQC key agreement adoption.
+  pattern: TLS_ECDHE_RSA
+  scope: code
+  description: TLS_ECDHE_RSA usage detected.
+- id: TLS_RSA_CIPHER_SUITE
+  kind: regex
+  category: TLS
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.68
+  migration_hint: Identify static RSA key exchange versus RSA authentication in DHE/ECDHE suites; inspect active use before planning compatible hybrid key agreement and PQC authentication.
+  pattern: \bTLS_(?:[A-Z0-9]+_)*RSA_WITH_[A-Z0-9_]+\b
+  scope: code
+  description: RSA-based TLS cipher suite detected.
+- id: TLS_RSA_KEY_EXCHANGE
+  kind: regex
+  category: TLS
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.7
+  migration_hint: Evaluate standardized hybrid key exchange such as X25519MLKEM768 with compatible peers; draft Kyber groups have different wire formats.
+  pattern: \bTLS_RSA_WITH_[A-Z0-9_]+\b
+  scope: code
+  description: TLS RSA key-exchange suite detected.
+- id: TLS_VERSION_1_0
+  kind: regex
+  category: TLS
+  severity: high
+  risk: non-quantum-risk
+  confidence: 0.75
+  migration_hint: Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.
+  pattern: (?:^|[^A-Za-z0-9_])(?P<reference>TLSv1(?:[._]0)?)(?:$|[^A-Za-z0-9_.])
+  scope: code
+  description: TLS 1.0 name referenced; effective configuration and runtime use are not established.
+- id: TLS_VERSION_1_1
+  kind: regex
+  category: TLS
+  severity: high
+  risk: non-quantum-risk
+  confidence: 0.75
+  migration_hint: Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1.
+  pattern: \bTLSv1[._]1\b
+  scope: code
+  description: TLS 1.1 name referenced; effective configuration and runtime use are not established.

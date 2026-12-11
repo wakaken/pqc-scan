@@ -1,0 +1,3005 @@
+[
+  {
+    "id": "cap:openssl35-ml-kem-512-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-512",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-512-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-512",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-768-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-768-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-1024-encapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "encapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-1024-decapsulate",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-mlkem",
+        "locator": "NAME, DESCRIPTION, HISTORY",
+        "scope": "Documented ML-KEM operation introduction in 3.5 only; no installed/deployed capability or compliance inference."
+      },
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION",
+        "scope": "Default-provider keytypes for the three named parameter sets; explicit environment premises must still be provided."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "decapsulate",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_key_and_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-512-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION; EXAMPLES; key generation",
+        "scope": "Default-provider named key-generation API only; deployment remains conditional."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-512",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-768-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION; EXAMPLES; key generation",
+        "scope": "Default-provider named key-generation API only; deployment remains conditional."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-kem-1024-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-openssl35-pkey-mlkem",
+        "locator": "DESCRIPTION; EXAMPLES; key generation",
+        "scope": "Default-provider named key-generation API only; deployment remains conditional."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_kem",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-44-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-44-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-44-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-65-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-87-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-87-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-ml-dsa-87-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-mldsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.ml_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-128f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-192f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-sha2-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-sha2-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-sha2-256f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-sha2-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-128s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-128f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-128f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-192s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-192f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-192f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256s-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256s-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256s-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-256s",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256f-generate-keypair",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "generate_keypair",
+      "algorithm_ref": "alg:slh-dsa-shake-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256f-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "sign",
+      "algorithm_ref": "alg:slh-dsa-shake-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  },
+  {
+    "id": "cap:openssl35-slh-dsa-shake-256f-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-doc",
+        "locator": "NAME; DESCRIPTION; HISTORY; pure named key types",
+        "scope": "Documented default-provider pure algorithm operations in the reviewed minor branch. No deployed build, property selection, successful operation or FIPS validation inferred."
+      },
+      {
+        "source_ref": "src:library-history-openssl35-slhdsa-signature",
+        "locator": "DESCRIPTION; one-shot sign/verify; pure message encoding",
+        "scope": "Pure signatures only; external-mu, prehash and raw encoding are not conflated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "library:openssl",
+      "operation": "verify",
+      "algorithm_ref": "alg:slh-dsa-shake-256f",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "build.slh_dsa",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "property_query",
+          "value": "compatible"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs",
+        "algorithm_available_in_build"
+      ]
+    }
+  }
+]

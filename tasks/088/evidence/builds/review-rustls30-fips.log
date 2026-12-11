@@ -1,0 +1,22 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Finished `test` profile [unoptimized] target(s) in 1.72s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_knowledge-742abee7e1a13cf7)
+
+running 1 test
+test tests::candidate_rustls_defaults_require_explicit_non_fips_builds ... FAILED
+
+failures:
+
+---- tests::candidate_rustls_defaults_require_explicit_non_fips_builds stdout ----
+
+thread 'tests::candidate_rustls_defaults_require_explicit_non_fips_builds' (46753756) panicked at crates/pqc_scan_knowledge/src/tests.rs:226:9:
+assertion failed: matches!(query(&premises), Resolution::NotApplicable)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::candidate_rustls_defaults_require_explicit_non_fips_builds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.88s
+
+error: test failed, to rerun pass `-p pqc_scan_knowledge --lib`

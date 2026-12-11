@@ -127,7 +127,7 @@ fn nameless_dependency_metadata_is_never_exported_as_a_named_component() {
 }
 
 #[test]
-fn undecodable_wide_bom_is_diagnosed_but_pkcs12_is_left_to_its_binary_detector() {
+fn undecodable_wide_bom_is_diagnosed_except_excluded_secret_paths() {
     let rules = RuleSet::default();
     for (name, unsupported) in [
         ("broken.txt", true),

@@ -1,0 +1,833 @@
+   Compiling pqc_scan_probe_tls v0.6.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_probe_tls)
+   Compiling pqc_scan_core v0.6.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_cli v0.6.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 7.41s
+     Running unittests src/main.rs (target/kb-feature-tls/debug/deps/pqc_scan-deb8b8d1251b4f9b)
+
+running 29 tests
+test diff_command::tests::malformed_or_wrong_scope_input_creates_no_output_directory ... ok
+test diff_command::tests::missing_input_and_output_failure_propagate ... ok
+test diff_command::tests::oversized_input_is_rejected_before_output ... ok
+test diff_command::tests::valid_inputs_write_only_separate_diff_artifacts ... ok
+test probe_resolver::tests::resolver_output_is_bounded_and_typed ... ok
+test probe_resolver::tests::slow_resolver_process_is_killed_and_reaped_on_timeout_and_cancellation ... ok
+test serve::failure_test::completed_jobs_retain_scope_for_success_failure_and_both_choices ... ok
+test serve::failure_test::scan_failure_is_recorded_and_releases_the_busy_state ... ok
+test serve::tests::directory_listing_reports_the_exact_thousand_entry_boundary ... ok
+test serve::tests::picker_rejects_traversal_absolute_files_and_links_and_lists_only_directories ... ok
+test serve::tests::request_paths_decode_once_and_reject_invalid_utf8_and_escapes ... ok
+test serve::tests::scan_options_decode_path_once_and_reject_ambiguous_flags ... ok
+test tests::diagnostics_opt_in_exports_complete_coverage_without_changing_legacy_json ... ok
+test tests::explicit_regular_file_scan_retains_findings_and_strict_success ... ok
+test tests::ignored_crypto_warns_about_scope_without_changing_strict_exit ... ok
+test tests::no_scope_note_when_population_is_enumerated ... ok
+test tests::pqc_fixtures_preserve_report_contract_and_do_not_trigger_high_gate ... ok
+test tests::report_language_defaults_to_english_and_rejects_unknown_values ... ok
+test tests::require_complete_accepts_empty_scope_and_operational_errors_stay_errors ... ok
+test tests::require_complete_rejects_broken_ignore_policy_even_with_no_selected_files ... ok
+test tests::require_complete_returns_three_before_finding_threshold_and_keeps_reports ... ok
+test tests::rules_list_command_prints_summary_and_rules ... ok
+test tests::rules_show_command_errors_for_missing_rule_id ... ok
+test tests::rules_show_command_prints_single_rule_details ... ok
+test tests::scan_command_errors_for_missing_rules_dir ... ok
+test tests::scan_command_returns_fail_on_threshold_exit_code ... ok
+test tests::scan_command_writes_requested_report ... ok
+test tests::scan_japanese_language_localizes_human_reports ... ok
+test tests::synthetic_scan_acceptance_checks_all_reports ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.64s
+
+     Running tests/ast_occurrences.rs (target/kb-feature-tls/debug/deps/ast_occurrences-5832fd61be285607)
+
+running 1 test
+test cli_keeps_distinct_occurrence_ids_and_legacy_report_contracts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.55s
+
+     Running tests/audit_remediation.rs (target/kb-feature-tls/debug/deps/audit_remediation-299010339df421dd)
+
+running 11 tests
+test gradle_dynamic_versions_keep_literal_identity_without_resolved_facts ... ok
+test gradle_inline_maps_stop_at_statement_boundaries_outside_quotes ... ok
+test gradle_map_declarations_preserve_constraints_without_resolving_variables ... ok
+test gradle_never_promotes_dynamic_fragments_to_literal_facts ... ok
+test gradle_quoted_commas_do_not_drop_dependency_identity ... ok
+test human_headers_omit_internal_explanations_but_keep_findings_and_inspection_status ... ok
+test jwt_algorithm_names_do_not_claim_active_signing ... ok
+test reference_guidance_does_not_assert_exposure_jwt_issuance_or_missing_hybrid ... ok
+test rsa_sizes_require_rsa_context_not_pqc_names_or_usage_counts ... ok
+test standard_pqc_names_and_registrations_are_inventoried_without_execution_claims ... ok
+test tls_references_do_not_claim_effective_configuration_or_static_rsa_exchange ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.10s
+
+     Running tests/cli_information.rs (target/kb-feature-tls/debug/deps/cli_information-5dfffff15701b805)
+
+running 2 tests
+test informational_flags_succeed_on_stdout_without_error_output ... ok
+test invalid_arguments_keep_the_existing_failure_exit_contract ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/context_template.rs (target/kb-feature-tls/debug/deps/context_template-7694d934d37ddad5)
+
+running 5 tests
+test actual_headless_cli_list_sparse_template_and_assess_roundtrip ... ok
+test invalid_answers_targets_and_times_leave_existing_output_untouched ... ok
+test no_selection_is_unbound_and_each_adopted_format_works ... ok
+test output_name_inode_and_link_boundaries_preserve_input ... ok
+test raw_nested_duplicate_cli_answers_are_rejected_before_any_write ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.87s
+
+     Running tests/cyclonedx_export.rs (target/kb-feature-tls/debug/deps/cyclonedx_export-3d9ebb9e5afe3ad7)
+
+running 1 test
+test cyclonedx_flag_only_adds_two_documents_and_keeps_legacy_machine_content ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+
+     Running tests/dependency_privacy.rs (target/kb-feature-tls/debug/deps/dependency_privacy-ff486714867df0a0)
+
+running 1 test
+test dependency_locator_credentials_are_omitted_from_all_outputs_and_stderr ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/evidence_privacy.rs (target/kb-feature-tls/debug/deps/evidence_privacy-f0b3cfb86dbdc514)
+
+running 7 tests
+test printed_private_key_dumps_are_hidden_in_cli_reports_with_public_hex_controls ... ok
+test private_bodies_and_inline_credentials_never_survive_cli_report_paths ... ok
+test ruby_long_receiver_and_multiline_material_names_are_masked_in_all_exports ... ok
+test ruby_private_scalar_aliases_are_masked_before_clipping_in_all_exports ... ok
+test ruby_private_scalar_comments_captures_and_wrappers_are_masked_in_all_exports ... ok
+test serialized_jwk_and_other_prime_values_are_masked_in_both_languages ... ok
+test structured_private_sources_are_masked_in_every_cli_export ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.49s
+
+     Running tests/example_inspection.rs (target/kb-feature-tls/debug/deps/example_inspection-eb142909b08e41f7)
+
+running 1 test
+test documented_examples_complete_supported_inspection_and_keep_all_requested_reports ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s
+
+     Running tests/f054_dependency_identity.rs (target/kb-feature-tls/debug/deps/f054_dependency_identity-1db593024b10dd6b)
+
+running 1 test
+test non_rsa_inventory_is_retained_without_a_false_quantum_classification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests/file_size_limit.rs (target/kb-feature-tls/debug/deps/file_size_limit-73acd79e6e081522)
+
+running 2 tests
+test invalid_limits_fail_at_argument_parsing_without_creating_outputs ... ok
+test size_option_changes_real_selection_and_keeps_existing_findings ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.02s
+
+     Running tests/inventory_diff.rs (target/kb-feature-tls/debug/deps/inventory_diff-6be891586c95c58f)
+
+running 6 tests
+test binary_diff_compares_real_inventory_outputs_and_requires_scope ... ok
+test comparison_output_and_semantic_golden_validate_offline ... ok
+test diff_command::tests::malformed_or_wrong_scope_input_creates_no_output_directory ... ok
+test diff_command::tests::missing_input_and_output_failure_propagate ... ok
+test diff_command::tests::oversized_input_is_rejected_before_output ... ok
+test diff_command::tests::valid_inputs_write_only_separate_diff_artifacts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.34s
+
+     Running tests/knowledge.rs (target/kb-feature-tls/debug/deps/knowledge-45b650f55db1fcb3)
+
+running 3 tests
+test admitted_seed_passes_publication_but_structurally_valid_draft_does_not ... ok
+test bundled_and_explicit_data_have_identical_validated_identity ... ok
+test unavailable_package_fails_with_fixed_error_and_no_source_disclosure ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.84s
+
+     Running tests/knowledge_data_updates.rs (target/kb-feature-tls/debug/deps/knowledge_data_updates-1c5b324f4363d37f)
+
+running 36 tests
+test c_selector::same_executable_adds_c_selector_without_changing_parser_or_key_tracking ... ok
+test c_selector::same_executable_changes_definition_identity_and_inventory_interpretation_from_data ... ok
+test c_selector::same_executable_does_not_lend_privacy_positions_to_cross_language_or_namespace_namesakes ... ok
+test catalog::same_executable_records_the_data_catalog_edition_without_changing_model_or_assets ... ok
+test configuration::same_executable_registers_public_configuration_without_claiming_negotiation ... ok
+test cpp_factory::same_executable_registers_cpp_factory_and_keeps_namespace_redefinitions_unknown ... ok
+test filesystem::nonregular_package_input_is_rejected_without_waiting_for_a_pipe_writer ... ok
+test guidance::same_executable_updates_advice_conditions_without_treating_version_constraints_as_runtime ... ok
+test jose::parser_selected_public_literal_survives_masking_without_preserving_payload_vocabulary ... ok
+test jose::same_executable_adds_jose_algorithm_through_pure_relative_wrappers ... ok
+test library::same_executable_adds_an_opaque_library_reference_without_a_new_rust_variant ... ok
+test library::same_executable_adds_c_headers_without_claiming_linked_capability ... ok
+test message_facts::same_executable_renders_both_locales_from_one_capability_fact_and_traces_it ... ok
+test message_facts::same_executable_uses_one_changed_version_fact_for_advice_selection_and_copy ... ok
+test node_factory::node_factory_additions_are_api_scoped_and_digest_aliases_do_not_identify_keys ... ok
+test node_factory::regex_node_factory_preserves_typed_digest_references_and_private_argument_protection ... ok
+test node_key::same_executable_adds_node_receiver_and_preserves_the_tracked_algorithm ... ok
+test php::same_executable_adds_php_factory_import_and_tuple_key_roles ... ok
+test php::same_executable_protects_extra_and_named_slots_of_a_registered_public_key_import ... ok
+test php::same_executable_retains_compat_keygen_reference_without_fabricating_key_positions ... ok
+test presentation::same_executable_adds_japanese_copy_and_preserves_custom_rule_text ... ok
+test presentation::same_executable_uses_selected_equivalence_data_without_merging_machine_records_or_custom_copy ... ok
+test python_alias::same_executable_registers_python_alias_modules_without_weakening_binding_rules ... ok
+test registered_rule::same_executable_registers_a_new_go_import_without_parser_changes ... ok
+test registered_rule::same_executable_registers_a_new_rule_id_for_an_existing_handler ... ok
+test rule_target::same_executable_applies_rule_targets_to_nonliteral_api_references ... ok
+test same_executable_adds_a_c_api_and_keeps_shadowing_and_argument_privacy ... ok
+test same_executable_adds_cipher_selector_and_preserves_mode_without_pqc_replacement ... ok
+test same_executable_adds_csharp_types_parameter_symbols_and_receiver_operations ... ok
+test same_executable_adds_node_key_selector_and_preserves_scope_and_privacy ... ok
+test same_executable_adds_php_key_type_and_preserves_unknown_signature_keys ... ok
+test same_executable_adds_public_der_identity_and_shape_constraints ... ok
+test same_executable_adds_python_import_resolution_and_keeps_alias_privacy ... ok
+test same_executable_adds_rust_crate_types_and_keeps_local_names_unknown ... ok
+test same_executable_consumes_added_api_identity_assessment_and_presentation_data ... ok
+test web::web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 223.73s
+
+     Running tests/migration_assess.rs (target/kb-feature-tls/debug/deps/migration_assess-10c23507d45a4994)
+
+running 8 tests
+test actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_schema ... ok
+test assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases ... ok
+test each_saved_format_works_in_the_actual_static_or_featured_binary_without_probing ... ok
+test input_context_and_hardlink_aliases_are_rejected_without_mutation ... ok
+test invalid_context_versions_references_content_and_clock_fail_before_new_reports ... ok
+test markdown_input_and_context_aliases_reject_before_either_report_write ... ok
+test no_endpoint_connection_no_input_execution_and_no_raw_metadata_output ... ok
+test paired_markdown_language_preserves_json_and_default_reports_and_fixed_errors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.23s
+
+     Running tests/native_json.rs (target/kb-feature-tls/debug/deps/native_json-4f8308d538125cda)
+
+running 4 tests
+test inventory_is_explicit_and_legacy_outputs_are_a_shadow_not_a_replacement ... ok
+test inventory_option_is_the_only_cli_switch_and_preserves_exit_behavior ... ok
+test inventory_private_markers_do_not_export_payload_and_remain_language_independent ... ok
+test inventory_schema_and_references_cover_public_certificates_dependencies_and_rejected_package_paths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.15s
+
+     Running tests/output_contracts048.rs (target/kb-feature-tls/debug/deps/output_contracts048-8ef2d07b6c86f00d)
+
+running 2 tests
+test real_exports_preserve_facts_and_validate_offline_with_negative_controls ... written /var/folders/vp/sb96fq311gl__cjkxvhswf040000gp/T/pqc048-cli-94445-0/diff/scan.diff.v1.json
+written /var/folders/vp/sb96fq311gl__cjkxvhswf040000gp/T/pqc048-cli-94445-0/diff/scan.diff.v1.md
+ok
+test tls_adjacent_references_keep_exact_positions_and_distinct_ids_in_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.24s
+
+     Running tests/output_safety.rs (target/kb-feature-tls/debug/deps/output_safety-592718d7ce93f962)
+
+running 2 tests
+test real_diff_rejects_both_output_links_and_preserves_valid_repeated_output ... ok
+test real_scan_default_and_explicit_outputs_cannot_redirect_writes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.37s
+
+     Running tests/policy_report.rs (target/kb-feature-tls/debug/deps/policy_report-d851aa4c1e823ab8)
+
+running 4 tests
+test advisory_golden_is_repeatable_and_does_not_pass_with_incomplete_scope ... ok
+test explicit_policy_writes_a_separate_linked_report_without_changing_inventory_or_legacy ... ok
+test retired_v1_output_is_rejected_and_the_historical_fixture_still_validates ... ok
+test strict_context_cannot_echo_sensitive_values_or_create_reports_on_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+     Running tests/probe_commands.rs (target/kb-feature-tls/debug/deps/probe_commands-b533d9831fd633d7)
+
+running 2 tests
+test tls_ca_private_block_is_rejected_without_echoing_contents ... ok
+test tls_denial_writes_failed_observation_without_network_and_keeps_language_parity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/probe_resolver.rs (target/kb-feature-tls/debug/deps/probe_resolver-2a3ebcd1e3bdc47a)
+
+running 4 tests
+test helper_is_absent_from_help_and_rejects_non_hostname_input ... ok
+test probe_resolver::tests::resolver_output_is_bounded_and_typed ... ok
+test probe_resolver::tests::slow_resolver_process_is_killed_and_reaped_on_timeout_and_cancellation ... ok
+test self_executable_resolves_once_and_authorizes_all_local_answers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/probe_sigint.rs (target/kb-feature-tls/debug/deps/probe_sigint-81fd16796ebddd7c)
+
+running 1 test
+test sigint_stops_blocked_tls_and_writes_cancelled_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/quality056_pipeline.rs (target/kb-feature-tls/debug/deps/quality056_pipeline-0ca700f16c73b8f4)
+
+running 1 test
+test source_and_dependency_facts_never_become_execution_or_deployment_proof ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.53s
+
+     Running tests/rule_validation.rs (target/kb-feature-tls/debug/deps/rule_validation-32797a933c85d0eb)
+
+running 1 test
+test invalid_rule_metadata_is_an_operational_error_before_any_report_is_written ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/sarif_locations.rs (target/kb-feature-tls/debug/deps/sarif_locations-86b2bb8834774198)
+
+running 1 test
+test cli_preserves_native_locations_and_projects_unknown_unicode_and_ast_locations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+     Running tests/semantic_repairs.rs (target/kb-feature-tls/debug/deps/semantic_repairs-b5658a2c284f9c6e)
+
+running 4 tests
+test a123_repairs_reach_all_reports_and_keep_stable_findings_and_invalid_controls ... ok
+test final_scan_distinguishes_tls_versions_and_rejects_malformed_go_retract ... ok
+test malformed_source_retains_findings_without_claiming_completed_analysis ... ok
+test rust_public_reference_spelling_retains_baseline_finding_ids ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.46s
+
+     Running tests/serve.rs (target/kb-feature-tls/debug/deps/serve-da9d5d61cb163bec)
+
+running 18 tests
+test actual_web_generation_preview_confirm_and_cli_share_exact_output_without_rescan ... ok
+test ambiguous_targets_canaries_and_twenty_job_import_limit_are_enforced ... ok
+test background_generation_is_token_bound_and_returns_only_completed_artifacts ... ok
+test changed_inputs_invalid_scope_duplicate_fields_and_output_links_fail_safely ... ok
+test compact_large_context_import_preserves_every_supported_reference ... ok
+test failed_background_generation_preserves_input_and_can_be_retried_with_a_new_preview ... ok
+test full_import_stale_conflict_no_context_and_cancelled_tokens_preserve_semantics ... ok
+test grouped_deadline_authoring_validates_references_and_changes_no_machine_contract ... ok
+test grouped_scope_configuration_export_and_cli_evaluation_agree ... ok
+test imported_job_names_and_request_times_are_bounded_and_not_invented_from_inventory ... ok
+test language_serve::new_language_scan_template_scoped_web_and_bilingual_offline_cli_agree ... ok
+test local_ui_selects_folder_scans_and_serves_only_completed_report_artifacts ... ok
+test migration_is_opt_in_and_retains_host_origin_session_and_request_bounds ... ok
+test nested_duplicate_http_answers_are_rejected_before_preview_and_reports ... ok
+test overview_and_exact_scopes_are_data_driven_and_keep_ambiguity_excluded ... ok
+test selected_web_scan_captures_inventory_while_default_contract_is_retained ... ok
+test size_settings_flow_from_serve_default_or_request_into_real_report_scope ... ok
+test visible_question_hints_are_server_derived_for_signature_jwt_and_certificates ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.33s
+
+     Running tests/ssh_kex.rs (target/kb-feature-tls/debug/deps/ssh_kex-c30a81e78577da8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/static_claims.rs (target/kb-feature-tls/debug/deps/static_claims-3159566baa00d419)
+
+running 4 tests
+test empty_and_arbitrary_certificate_paths_keep_only_filename_claims ... ok
+test macro_names_and_calls_keep_rsa_signals_without_claiming_a_call ... ok
+test manual_and_build_identifiers_do_not_claim_an_rsa_configured_key ... ok
+test public_jwk_and_jose_header_keep_kid_signals_without_claiming_header_use ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.72s
+
+     Running tests/task043_source_facts.rs (target/kb-feature-tls/debug/deps/task043_source_facts-4bd35e4750c0d0d5)
+
+running 2 tests
+test compiled_default_bindings_work_with_copied_rules_outside_the_checkout ... ok
+test local_rsa_source_positions_spans_and_secret_masking_survive_exports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
+
+     Running tests/test_selection.rs (target/kb-feature-tls/debug/deps/test_selection-f26bdf9312d350bd)
+
+running 3 tests
+test custom_exclusions_are_recorded_and_change_only_selected_paths ... ok
+test rust_inline_exclusion_preserves_product_and_ambiguous_cfg_in_all_exports ... ok
+test test_exclusion_is_optional_recorded_and_preserves_product_files_and_legacy_defaults ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.87s
+
+     Running unittests src/lib.rs (target/kb-feature-tls/debug/deps/pqc_scan_core-74a856b8ecb3d8fe)
+
+running 125 tests
+test classifier::tests::detects_certificate_extensions_case_insensitively ... ok
+test classifier::tests::detects_sbom_filenames_by_common_conventions ... ok
+test classifier::tests::detects_supported_dependency_manifests ... ok
+test file_selection::test_selection_tests::matches_conventions_without_matching_ancestors_or_similar_names ... ok
+test identity::tests::paths_and_scope_do_not_admit_roots_credentials_or_traversal ... ok
+test identity::tests::tuples_domains_and_empty_fields_are_unambiguous ... ok
+test inventory::contract_tests::tolerant_reader_preserves_unknown_vocabulary_and_rejects_broken_references_or_major_version ... ok
+test inventory::contract_tests::usage_order_is_independent_of_run_ids_even_for_same_target_and_method ... ok
+test inventory::tests::distinct_methods_survive_and_colliding_legacy_ids_keep_every_index ... ok
+test inventory::tests::duplicate_members_are_all_ambiguous_and_scope_absence_never_implies_cross_run_usage ... ok
+test inventory::tests::raw_private_material_metadata_and_unsafe_paths_never_reach_new_evidence_or_identity ... ok
+test inventory::tests::roots_and_line_insertions_preserve_scoped_occurrences_but_moves_change_them ... ok
+test inventory::tests::typed_public_certificates_remain_distinct_while_sharing_a_key ... ok
+test inventory::tests::uninterpreted_parameter_digests_do_not_create_exact_algorithm_variants ... ok
+test inventory::tests::unsafe_dependency_credentials_are_omitted_before_hashing ... ok
+test migration::decision::tests::output_validation_rejects_missing_duplicate_extra_and_substituted_references ... ok
+test model::opaque_container_tests::pkcs12_payloads_are_never_exposed_as_source_text ... ok
+test model::tests::line_col_for_offset_handles_multiline_text ... ok
+test model::tests::mask_preview_masks_private_key_markers ... ok
+test model::tests::mask_preview_truncates_long_text ... ok
+test model::tests::scannable_file_detects_binary_and_relative_paths ... ok
+test model::tests::snippet_around_clips_and_masks_sensitive_content ... ok
+test model::wide_text_repairs::encrypted_containers_stay_opaque_even_with_unicode_bom ... ok
+test model::wide_text_repairs::utf16_source_is_decoded_with_and_without_bom ... ok
+test model::wide_text_repairs::utf32_source_is_decoded_with_and_without_bom ... ok
+test observation::source_api::display_names_tests::only_exact_public_api_tokens_can_be_displayed ... ok
+test observation::source_api::tests::explicit_source_uncertainty_preserves_risk_while_legacy_api_rejects_bad_parameters ... ok
+test observation::source_api::tests::legacy_library_builder_reads_selected_data_and_traces_its_record ... ok
+test observation::version_tests::bounded_prereleases_are_reported_but_urls_and_credentials_are_not ... ok
+test observation::version_tests::package_grammar_rejects_paths_and_credential_shapes_before_identity ... ok
+test pipeline::individual_quality::cbom_keeps_distinct_locations_when_paths_and_matches_contain_colons ... ok
+test pipeline::individual_quality::nameless_dependency_metadata_is_never_exported_as_a_named_component ... ok
+test pipeline::individual_quality::snippet_boundaries_and_each_private_marker_protect_displayed_source ... ok
+test pipeline::individual_quality::undecodable_wide_bom_is_diagnosed_but_pkcs12_is_left_to_its_binary_detector ... ok
+test pipeline::opaque_container_snippet_tests::pkcs12_payloads_are_never_reread_as_source_snippets ... ok
+test pipeline::quality055::quality046::quality046_generated_id_boundaries_are_stable_unique_and_unknown_is_not_guessed ... ok
+test pipeline::quality055::quality046::quality046_generated_pipeline_statistics_semantics_and_unknown_are_preserved ... ok
+test pipeline::quality055::quality046::quality046_reducer_preserves_failure_and_reaches_one_minimal_input ... ok
+test pipeline::quality055::quality046::quality046_shrinks_real_unknown_scan_against_a_deliberately_wrong_success_rule ... ok
+test pipeline::quality055::quality055_controlled_files_and_failures_preserve_partition_and_facts ... ok
+test pipeline::quality055::quality055_known_population_distinguishes_policy_exclusion_from_non_enumeration ... ok
+test pipeline::tests::all_detector_errors_are_failed_not_empty_success ... ok
+test pipeline::tests::detailed_scan_distinguishes_empty_success_from_legacy_unknown ... ok
+test pipeline::tests::detailed_statuses_partition_files_without_claiming_false_completeness ... ok
+test pipeline::tests::detector_error_preserves_other_hits_and_does_not_export_error_content ... ok
+test pipeline::tests::empty_scan_reports_zero_work_and_enumeration_error_is_not_completion ... ok
+test pipeline::tests::exclusions_describe_declared_scope_and_do_not_become_successful_inspections ... ok
+test pipeline::tests::finding_identity_frames_every_boundary_and_uses_full_versioned_digest ... ok
+test pipeline::tests::finding_identity_is_checkout_independent_and_deduplicates_exact_tuples ... ok
+test pipeline::tests::inline_test_filter_retains_cross_boundary_unlocated_and_ambiguous_columns ... ok
+test pipeline::tests::inline_test_filter_retains_masked_normalized_and_shared_location_observations ... ok
+test pipeline::tests::legacy_adapter_runs_once_and_wrapper_keeps_the_same_result ... ok
+test pipeline::tests::marks_sensitive_file_for_snippet_masking ... ok
+test pipeline::tests::masks_entire_private_key_block ... ok
+test pipeline::tests::normalization_preserves_declared_confidence_and_metadata_exactly ... ok
+test pipeline::tests::progress_counts_attempts_including_read_failures_without_changing_results ... ok
+test pipeline::tests::read_failure_retains_other_files_and_legacy_selected_count ... ok
+test pipeline::tests::selected_files_without_detectors_are_unknown_but_empty_scope_can_complete ... ok
+test privacy::individual_quality::basic_and_bearer_credentials_are_redacted_without_erasing_public_scheme ... ok
+test privacy::individual_quality::unknown_source_line_is_sensitive_if_any_private_or_credential_range_exists ... ok
+test privacy::tests::benign_technical_facts_expressions_and_public_urls_stay_exact ... ok
+test privacy::tests::caller_jwk_metadata_masks_complete_other_primes_only_in_its_own_context ... ok
+test privacy::tests::caller_metadata_retains_legacy_arbitrary_prefix_secret_protection ... ok
+test privacy::tests::cbom_collision_cannot_unmask_a_sensitive_occurrence_or_collapse_rows ... ok
+test privacy::tests::comment_documents_and_complete_literals_keep_their_boundaries ... ok
+test privacy::tests::known_literals_keys_urls_and_encoded_value_strings_are_redacted ... ok
+test privacy::tests::owned_dump_data_keeps_its_outer_boundary_despite_inner_quotes ... ok
+test privacy::tests::owned_rsa_dump_public_components_cannot_split_private_owner ... ok
+test privacy::tests::owned_rsa_dump_requires_later_private_component_in_same_owner ... ok
+test privacy::tests::printed_private_dump_scopes_hide_bodies_without_changing_native_suppression ... ok
+test privacy::tests::private_context_does_not_hide_public_prefix_and_suffix_or_orphan_followup ... ok
+test privacy::tests::private_formats_and_unicode_credential_positions_have_bounded_context ... ok
+test privacy::tests::prose_containers_and_numeric_tokens_preserve_public_expressions ... ok
+test privacy::tests::reviewed_comment_prose_nested_blocks_and_numeric_suffixes_are_private ... ok
+test privacy::tests::reviewed_lexical_privacy_and_computed_expression_cases ... ok
+test privacy::tests::serialized_private_containers_protect_all_presentation_callers ... ok
+test privacy::tests::serialized_private_data_remains_bounded_and_fail_closed ... ok
+test privacy::tests::source_text_redaction_does_not_promote_cr_fragments_to_whole_base64_values ... ok
+test privacy::tests::source_text_redaction_keeps_cr_inside_owned_private_dumps ... ok
+test privacy::tests::source_text_redaction_preserves_unicode_and_line_terminators ... ok
+test privacy::tests::source_text_redaction_retains_bare_cr_and_mixed_terminators ... ok
+test privacy::tests::source_window_retains_public_unicode_text_beside_credentials_before_clipping ... ok
+test privacy::tests::structured_private_values_are_masked_without_changing_public_facts ... ok
+test privacy::tests::structured_source_redaction_precedes_clipping_and_preserves_native_sensitivity ... ok
+test privacy::tests::syntax_sensitive_ranges_merge_unicode_and_mask_only_bounded_context ... ok
+test privacy::tests::trailing_marker_without_header_is_conservatively_private_context ... ok
+test privacy::tests::unknown_comment_prose_labels_cannot_shield_recognized_private_fields ... ok
+test recommendation::tests::adds_middleware_readiness_notes_for_all_supported_targets ... ok
+test recommendation::tests::crypto_api_guidance_covers_every_runtime_without_claiming_deployment_support ... ok
+test recommendation::tests::dependency_presence_does_not_claim_a_direct_classical_operation ... ok
+test recommendation::tests::does_not_add_middleware_note_for_non_middleware_category ... ok
+test recommendation::tests::jwt_guidance_requires_protocol_compatibility_and_current_runtime_options ... ok
+test recommendation::tests::marker_reference_does_not_assert_an_active_key_incident ... ok
+test recommendation::tests::pqc_inventory_does_not_receive_classical_migration_actions ... ok
+test recommendation::tests::tls_guidance_prefers_13_and_pqc_overrides_do_not_assert_rsa_use ... ok
+test recommendation::tests::tls_local_actions_do_not_borrow_unrelated_repository_middleware ... ok
+test risk::tests::approved_severity_table_covers_every_level_and_confidence_boundary ... ok
+test risk::tests::escalates_private_key_evidence_to_critical ... ok
+test risk::tests::keeps_low_confidence_sensitive_findings_unpromoted ... ok
+test risk::tests::keeps_non_sensitive_categories_at_original_severity ... ok
+test risk::tests::promotes_sensitive_quantum_vulnerable_findings ... ok
+test safe_output::platform::tests::darwin_system_alias_still_works_but_nested_links_do_not ... ok
+test safe_output::platform::tests::destination_link_inserted_after_final_check_is_replaced_not_followed ... ok
+test safe_output::platform::tests::failed_publish_removes_staging_without_replacing_a_directory ... ok
+test safe_output::platform::tests::fifo_and_directory_destinations_fail_without_opening_them ... ok
+test safe_output::platform::tests::final_and_parent_links_are_rejected_including_dangling_links ... ok
+test safe_output::platform::tests::held_parent_survives_rename_and_replacement_with_link ... ok
+test safe_output::platform::tests::leading_relative_parent_components_keep_their_normal_meaning ... ok
+test safe_output::platform::tests::parent_components_return_to_the_original_held_ancestors ... ok
+test safe_output::platform::tests::regular_output_is_replaced_without_truncating_hard_link_targets ... ok
+test safe_read::quality057::hard_links_are_bounded_regular_files_not_proof_of_origin ... ok
+test safe_read::quality057::parent_link_replacement_never_reads_the_outside_control ... ok
+test safe_read::tests::growing_input_is_stopped_at_limit_plus_one ... ok
+test safe_read::tests::read_bounds_and_rejects_replaced_files_and_parent_links ... ok
+test walker::non_scannable_repairs::known_binary_artifacts_are_excluded_but_crypto_files_are_retained ... ok
+test walker::tests::custom_policy_does_not_follow_symlinks ... ok
+test walker::tests::custom_policy_is_root_local_supports_negation_and_rejects_invalid_input ... ok
+test walker::tests::excludes_default_directories ... ok
+test walker::tests::excludes_docs_directory_and_markdown_files ... ok
+test walker::tests::ignore_parse_errors_are_diagnostic_even_if_all_files_are_excluded ... ok
+test walker::tests::iterator_failures_remain_fatal_instead_of_becoming_successful_empty_scans ... ok
+test walker::tests::respects_gitignore_patterns ... ok
+test walker::tests::selected_root_is_not_excluded_by_ancestor_names ... ok
+test walker::tests::skips_files_over_size_limit ... ok
+test walker::tests::special_entries_are_failed_without_selecting_or_following_them ... ok
+
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+
+     Running tests/assessment_policy.rs (target/kb-feature-tls/debug/deps/assessment_policy-4b310f80d7c061f2)
+
+running 10 tests
+test aggregate_truth_table_never_treats_incomplete_empty_or_mixed_unknown_as_clean ... ok
+test context_is_strict_bounded_and_does_not_echo_sensitive_values ... ok
+test formal_pqc_oids_preserve_parameter_set_and_purpose ... ok
+test hybrid_never_inherits_resistance_and_symmetric_hash_models_are_parameter_specific ... ok
+test inventory_policy_retains_certificate_components_and_never_transfers_purpose_or_unknown_assurance ... ok
+test knowledge_catalog_candidates_require_declared_classical_use ... ok
+test opaque_or_unexpected_pqc_parameters_never_become_known_encodings ... ok
+test policy_tables_require_applicability_purpose_and_declared_support ... ok
+test quantum_and_classical_axes_coexist_and_unknown_facts_are_not_guessed ... ok
+test rsa_pss_is_signature_only_even_when_operator_declares_establishment ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/evidence_privacy.rs (target/kb-feature-tls/debug/deps/evidence_privacy-88bee6a8b9c24972)
+
+running 4 tests
+test detector_error_content_is_not_exported_by_diagnostics_or_inventory ... ok
+test initial_source_snapshot_masks_body_even_if_a_detector_changes_the_file ... ok
+test quality057_unknown_line_or_column_preserves_conservative_redaction ... ok
+test redaction_preserves_legacy_ids_native_associations_cbom_rows_and_technical_metadata ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/inventory_diff.rs (target/kb-feature-tls/debug/deps/inventory_diff-db43474dd91d5d55)
+
+running 18 tests
+test a_matching_anchor_elsewhere_prevents_a_unique_move_claim ... ok
+test absent_after_is_unresolved_even_with_complete_legacy_coverage ... ok
+test after_only_ambiguous_or_unknown_assets_remain_unresolved ... ok
+test ambiguous_duplicate_anchor_never_corresponds_or_moves ... ok
+test ambiguous_duplicates_count_before_move_candidate_selection ... ok
+test changed_coverage_is_disclosed_even_when_records_match ... ok
+test changed_observation_facts_and_metadata_drift_are_explicit ... ok
+test comparison_order_is_independent_of_input_array_order ... ok
+test duplicate_occurrence_keys_and_unsafe_paths_are_rejected ... ok
+test line_and_run_changes_preserve_exact_occurrence_correspondence ... ok
+test malformed_and_oversized_json_are_rejected ... ok
+test move_candidates_reject_changed_or_ambiguous_referenced_asset_facts ... ok
+test multiple_matching_move_anchors_abstain_instead_of_guessing ... ok
+test run_local_observations_remain_visible_without_cross_run_identity ... ok
+test scope_schema_and_reference_errors_are_rejected_without_echoing_input ... ok
+test summary_retains_uncertainty_without_imported_markup ... ok
+test unique_move_is_only_a_heuristic_candidate ... ok
+test unknown_assurance_stays_unresolved_and_future_fields_are_tolerated ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/knowledge_saved.rs (target/kb-feature-tls/debug/deps/knowledge_saved-c3d8a0dd8cccc523)
+
+running 16 tests
+test a_language_scoped_normalizer_requires_the_actual_source_language ... ok
+test certificate_signature_role_is_conditional_data_and_never_supplied_by_asset_parameters ... ok
+test changed_catalog_edition_keeps_input_identity_but_binds_new_decisions ... ok
+test changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure ... ok
+test component_parameters_come_from_their_identity_and_conflicts_remain_visible ... ok
+test conditional_unknown_concerns_block_pass_without_erasing_independent_facts ... ok
+test default_wrappers_read_v1_replay_explicit_dates_and_emit_truthful_v2 ... ok
+test historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible ... ok
+test legacy_result_display_requires_exact_copy_and_rejects_ambiguous_action_variants ... ok
+test mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown ... ok
+test metadata_projection_uses_the_earliest_valid_whole_second_after_collection ... ok
+test migration_steps_render_factual_dependencies_and_do_not_fall_back_when_expired ... ok
+test missing_protocol_knowledge_stays_unknown_and_added_names_preserve_assurance ... ok
+test scoped_standards_restrictions_preserve_independent_quantum_exposure ... ok
+test source_parameters_and_assessment_share_the_admitted_curve_descriptor ... ok
+test support_claims_for_one_configuration_never_authorize_an_added_alternative ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running tests/language_guidance.rs (target/kb-feature-tls/debug/deps/language_guidance-a45b415c9667bbeb)
+
+running 2 tests
+test language_source_and_dependency_guidance_names_prerequisites_without_claiming_runtime_support ... ok
+test wrapper_maintenance_identities_are_exact_and_never_inferred_from_a_similar_package_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/migration067.rs (target/kb-feature-tls/debug/deps/migration067-6f24f6520d0b90d6)
+
+running 24 tests
+test a01_a04_native_reference_assurance_and_exact_primitive_are_separate ... ok
+test a04_exact_drafts_namespaces_prehash_and_malformed_parameters_do_not_alias ... ok
+test a05_a10_verified_tls_has_separate_kex_certificate_roles_and_no_reverification ... ok
+test a05_a11_contradictory_tls_verification_binding_id_name_and_suite_reject ... ok
+test a05_all_final_draft_and_unknown_groups_preserve_exact_components ... ok
+test a06_dependency_declaration_resolution_never_selects_a_primitive_or_provider ... ok
+test a11_failed_tls_keeps_safe_classical_concerns_without_negotiation ... ok
+test a11_partial_certificate_and_missing_group_keep_independently_verified_facts ... ok
+test a16_ssh_kex_requires_pinned_success_and_separates_host_from_user_authentication ... ok
+test a16_ssh_offers_keep_order_skip_markers_and_ignore_stored_classifications ... ok
+test bounded_json_rejects_duplicates_utf8_bom_trailing_null_and_oversized_values ... ok
+test content_hash_ids_and_versions_are_explicit_and_deterministic ... ok
+test every_emitted_technical_source_resolves_to_an_edition_and_clause ... ok
+test existing_smaller_probe_limits_remain_enforced_at_boundaries ... ok
+test file_ingestion_rejects_nonregular_inputs_and_performs_no_endpoint_connection ... ok
+test json_resource_limits_accept_below_and_at_and_reject_above ... ok
+test native_certificate_subject_signature_and_ambiguous_links_keep_distinct_roles ... ok
+test native_fixed_role_links_do_not_follow_arbitrary_cycles_and_bad_references_reject ... ok
+test native_record_limits_accept_below_and_at_and_reject_above ... ok
+test safe_extensions_and_unknown_vocabulary_never_leak_raw_input ... ok
+test saved_collection_times_preserve_fractional_precision_and_reject_invalid_dates ... ok
+test technical_axes_classical_parameters_kem_signatures_and_hash_models_remain_distinct ... ok
+test tls_verification_identity_and_sni_match_saved_collector_semantics ... ok
+test unavailable_dsa_dh_parameter_interpretation_preserves_concern_without_promotion ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.15s
+
+     Running tests/migration068.rs (target/kb-feature-tls/debug/deps/migration068-fb2ef27a17868092)
+
+running 15 tests
+test a07_incompatible_purpose_is_retained_as_conflict_and_never_rewrites_primitive ... ok
+test a12_same_algorithm_separate_systems_defaults_and_whole_claim_overrides_do_not_leak ... ok
+test a13_a14_content_format_missing_duplicate_and_ambiguous_bindings_reject ... ok
+test a15_provenance_freshness_boundaries_unknown_expiry_and_external_label_are_explicit ... ok
+test context_and_claim_identity_bind_exact_bytes_and_pointers ... ok
+test context_boundaries_accept_systems_bindings_alias_reference_and_bytes_maxima ... ok
+test context_file_read_is_regular_immutable_and_does_not_echo_rejected_contents ... ok
+test explicit_clock_dates_intervals_and_lead_bounds_are_checked ... ok
+test explicit_context_binding_works_for_each_selected_saved_format_without_collection ... ok
+test maximal_binding_counts_resolve_real_manifest_targets ... ok
+test minimal_context_needs_no_irrelevant_business_fields_and_preserves_false_unknown_absent ... ok
+test new_context_schema_and_parser_agree_on_structural_controls_and_legacy_stays_separate ... ok
+test references_deadlines_and_all_typed_fields_validate_without_fetching ... ok
+test shared_resource_preflight_and_context_privacy_apply_before_typed_parsing ... ok
+test strict_claims_reject_null_unknown_duplicate_fields_types_and_verification_labels ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+     Running tests/migration069.rs (target/kb-feature-tls/debug/deps/migration069-e03fccd65befe1cc)
+
+running 18 tests
+test a01_a04_a06_context_free_references_and_declarations_never_establish_deployment ... ok
+test a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_axes ... ok
+test a03_protection_and_historical_ciphertext_are_independent_of_criticality_and_current_use ... ok
+test a05_a10_a11_tls_roles_partial_unknowns_and_failed_verification_do_not_merge ... ok
+test a05_unknown_and_draft_groups_never_inherit_final_monitor_decisions ... ok
+test a07_purpose_conflict_and_purpose_specific_readiness_prevent_kem_signature_substitution ... ok
+test a07_unknown_use_preserves_concern_and_a08_same_context_clock_changes_only_decision ... ok
+test a08_deadline_boundaries_none_missing_lead_and_irrelevant_fields_are_exact ... ok
+test a08_signature_verification_lifetime_is_not_replaced_by_certificate_expiry ... ok
+test a11_partial_without_negotiation_retains_safe_certificate_concerns ... ok
+test a12_a13_same_rsa_targets_and_context_reassessment_have_stable_source_but_distinct_decisions ... ok
+test a15_stale_due_claim_is_urgent_investigation_and_never_current_authority ... ok
+test a16_ssh_offers_and_negotiation_remain_distinct_and_no_user_authentication_is_invented ... ok
+test a18_not_applicable_preserves_known_concern_and_exact_versions_and_clock_reject ... ok
+test contradictory_exact_parameters_cannot_enter_favorable_decision_branches ... ok
+test pki_support_is_required_but_hashing_does_not_require_peer_or_protocol ... ok
+test purpose_conflict_preserves_universal_false_blockers_but_not_jose_for_kem ... ok
+test saved_certificates_reject_unrepresentable_times_bits_and_reversed_intervals ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests/migration071_shapes.rs (target/kb-feature-tls/debug/deps/migration071_shapes-c510d5a35ddc5981)
+
+running 1 test
+test frozen_synthetic_inputs_and_contexts_have_adopted_shapes_and_native_references ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/migration073.rs (target/kb-feature-tls/debug/deps/migration073-4d5a9b2291585fe5)
+
+running 9 tests
+test answers_use_existing_types_and_never_invent_expiry ... ok
+test compact_supported_context_is_not_rejected_by_pretty_expansion ... ok
+test empty_sparse_false_unknown_and_na_preserve_meaning_and_schema ... ok
+test explicit_scope_duplicates_ambiguity_substitution_and_time_are_checked ... ok
+test full_4096_sparse_bindings_fit_the_actual_context_limit ... ok
+test imported_all_supported_fields_references_and_stale_provenance_roundtrip ... ok
+test input_support_hints_match_actual_signing_encryption_and_certificate_requirements ... ok
+test raw_claim_values_reject_nested_duplicates_before_value_conversion ... ok
+test selected_target_does_not_apply_to_other_occurrences ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/migration_configuration.rs (target/kb-feature-tls/debug/deps/migration_configuration-0a0d2e2e77e3f3f3)
+
+running 7 tests
+test configuration_roundtrip_and_evidence_keep_exact_operator_choice_without_verifying_it ... ok
+test explicit_unknown_configuration_override_suppresses_inherited_known_support ... ok
+test mismatched_purpose_and_inherited_generic_support_are_rejected_not_rebound ... ok
+test old_generic_contexts_keep_their_meaning_and_invalid_configurations_are_rejected ... ok
+test planning_goal_freshness_never_enters_any_decision_branch ... ok
+test planning_goal_month_is_lossless_provenanced_and_does_not_change_policy ... ok
+test unknown_or_stale_configuration_never_establishes_specific_known_support ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/migration_deadline_authoring.rs (target/kb-feature-tls/debug/deps/migration_deadline_authoring-bf702a76163f812b)
+
+running 1 test
+test authored_deadline_requires_a_valid_reference_and_roundtrips_the_existing_schema ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/migration_source_binding.rs (target/kb-feature-tls/debug/deps/migration_source_binding-6deacf978dc8c390)
+
+running 8 tests
+test a_neighbor_without_group_metadata_does_not_disappear_from_uniqueness_checks ... ok
+test a_pathless_ambiguous_neighbor_blocks_the_surviving_anchor_group ... ok
+test an_occurrence_collision_in_a_neighbor_rejects_the_entire_source_group ... ok
+test collisions_and_incomplete_neighbors_never_become_distinguishable_after_filtering ... ok
+test exact_saved_source_records_can_be_explicitly_bound_without_cross_input_transfer ... ok
+test reference_only_role_accepts_declared_purpose_but_retains_unknown_technical_algorithm ... ok
+test source_selection_does_not_promote_lexical_or_configured_evidence_assurance ... ok
+test unsupported_algorithms_and_unresolved_component_roles_remain_unbindable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/native_capture.rs (target/kb-feature-tls/debug/deps/native_capture-bcd2b1720a884315)
+
+running 3 tests
+test a_custom_detection_cannot_attribute_native_facts_to_another_scanned_relative_path ... ok
+test native_loss_ledger_keeps_distinct_delimited_tuples_and_only_reports_actual_losses ... ok
+test old_consumer_runs_once_and_distinct_finding_ids_keep_native_associations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/probe_report.rs (target/kb-feature-tls/debug/deps/probe_report-eac9aeeb217dd871)
+
+running 2 tests
+test positive_submillisecond_limits_remain_exact_valid_report_values ... ok
+test report_preserves_unknown_addresses_and_checks_completion_and_traffic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/probe_transport.rs (target/kb-feature-tls/debug/deps/probe_transport-01758bd9d2fbab3d)
+
+running 12 tests
+test aggregate_deadline_wins_over_protocol_deadline ... ok
+test cancellation_interrupts_stalled_read_and_closes_socket ... ok
+test cancelled_connect_sends_no_connection ... ok
+test cancelling_idle_connection_shuts_peer_without_another_io_call ... ok
+test dropping_stream_wakes_and_joins_deadline_watchdog_promptly ... ok
+test exact_socket_bytes_are_counted_and_caller_buffers_clipped ... ok
+test failed_flush_closes_socket_at_absolute_deadline ... ok
+test idle_socket_closes_at_deadline_without_protocol_io ... ok
+test protocol_deadline_does_not_extend_on_successful_reads ... ok
+test target_cannot_be_attached_to_a_fresh_budget ... ok
+test trait_io_preserves_typed_failure_and_drop_closes_peer ... ok
+test try_io_is_nonblocking_metered_and_cancellable ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/quality056.rs (target/kb-feature-tls/debug/deps/quality056-cae4e730971317b6)
+
+running 1 test
+test frozen_judgment_probe_emits_observations_without_using_expected_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/recommendation056.rs (target/kb-feature-tls/debug/deps/recommendation056-7dbdc6cab72bd0af)
+
+running 5 tests
+test bc_example_names_supported_provider_and_new_signature_key_material ... ok
+test certificate_pilot_requires_a_supported_construction_and_encoding ... ok
+test envoy_advice_separates_static_rsa_exchange_from_rsa_authentication ... ok
+test jca_signature_migration_requires_new_keys_and_verifier_provisioning ... ok
+test unknown_java_is_not_reported_as_a_detected_old_version ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/source_api_capture.rs (target/kb-feature-tls/debug/deps/source_api_capture-55c8d9a8e6925879)
+
+running 4 tests
+test header_equivalence_requires_the_same_span_and_exact_algorithm_facts ... ok
+test opaque_header_equivalence_requires_identical_public_project_and_configuration_facts ... ok
+test source_vocabulary_is_finite_and_does_not_change_legacy_lexical_meaning ... ok
+test typed_source_capture_omits_arguments_and_stays_a_syntactic_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/target_policy.rs (target/kb-feature-tls/debug/deps/target_policy-e6a21743888e46db)
+
+running 13 tests
+test broad_allowlist_never_permits_nonunicast_or_unspecified ... ok
+test duplicate_answers_consume_limit_and_empty_resolution_fails ... ok
+test elapsed_deadline_takes_precedence_over_late_dns_error ... ok
+test limit_validation_covers_zero_and_every_ceiling ... ok
+test literal_ip_bypasses_dns_but_never_policy ... ok
+test mapped_cidr_is_canonicalized_and_cannot_authorize_wrong_family ... ok
+test nonpublic_and_tunnel_ranges_require_explicit_authorization ... ok
+test one_budget_cannot_resolve_twice_and_deadline_overrides_resolver_result ... ok
+test reduced_limits_only_and_cancelled_resolution_never_calls_resolver ... ok
+test rejects_entire_mixed_answer_set_not_just_selected_address ... ok
+test rejects_url_control_wildcard_and_scope_syntax_before_resolution ... ok
+test strict_idna_and_ipv6_have_separate_destination_identity ... ok
+test validates_every_answer_and_keeps_host_separate_from_pinned_ip ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/task_ids.rs (target/kb-feature-tls/debug/deps/task_ids-ffaf5d472dfd5f51)
+
+running 1 test
+test task_ids_are_exact_unique_strings_and_dependencies_resolve ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/kb-feature-tls/debug/deps/pqc_scan_probe_tls-d50cdc40c693abab)
+
+running 5 tests
+test runtime::quality047::malformed_record_is_rejected_and_empty_record_stays_incomplete ... ok
+test runtime::quality047::quality047_worker ... ignored, invoked per input by the bounded TASK-047 supervisor
+test runtime::tests::missing_post_handshake_parameters_do_not_publish_verified_details ... ok
+test runtime::tests::unknown_group049_is_not_guessed_from_a_known_cipher_suite ... ok
+test runtime::tests::unsupported_certificate_signature_is_a_local_limitation ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/runtime.rs (target/kb-feature-tls/debug/deps/runtime-759ef5eb423dae0e)
+
+running 14 tests
+test chain_collection_and_upstream_limits_remain_incomplete ... ok
+test client_auth_request_stops_before_any_encrypted_client_auth_or_finished_record ... ok
+test configuration_rejects_private_pem_and_oversized_ca_without_exposing_input ... ok
+test custom_roots_are_bounded_certificate_only_and_have_set_digest_semantics ... ok
+test failed_verification_never_publishes_negotiated_facts ... ok
+test ip_identity_sends_no_sni_and_root_provenance_is_public_and_deterministic ... ok
+test oversized_tls_record_is_a_local_resource_limit_not_an_algorithm_verdict ... ok
+test quality049::matrix049_actual_groups_verification_and_collection_are_not_inferred_from_suites ... ok
+test quality049::matrix049_fresh_connections_do_not_reuse_public_key_shares_or_offer_resumption ... ok
+test quality049::matrix049_mtls_refused_deadline_and_cancellation_keep_failure_facts ... ok
+test schema_rejects_a_completed_label_on_unverified_details ... ok
+test slow_peer_and_cancellation_close_with_typed_outcomes ... ok
+test unsupported_client_profile_never_becomes_remote_absence_or_verified_negotiation ... ok
+test verified_classical_versions_and_hybrid_hrr_use_actual_group_not_suite ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+   Doc-tests pqc_scan_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests pqc_scan_probe_tls
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

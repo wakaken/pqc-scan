@@ -748,7 +748,7 @@ class OriginalClockCohort:
         for phase_id, admission in admitted.items():
             invocation, verified = oss._verified_invocation(admission['path'])
             if phase_id.endswith('-after'):
-                b.require(relation is not None and invocation['scanner']['productSource']['sourceBindings'] ==
+                b.require(relation is not None and oss.product_source(invocation['scanner'])['sourceBindings'] ==
                           relation['historicalSourceBindings'][phase_id], 'E_TEMPORAL_HISTORICAL_SOURCE')
             for identity in invocation['selectedIds']:
                 key = identity, phase_id

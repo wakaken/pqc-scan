@@ -168,8 +168,8 @@ fn a05_a10_verified_tls_has_separate_kex_certificate_roles_and_no_reverification
 #[test]
 fn a05_all_final_draft_and_unknown_groups_preserve_exact_components() {
     for (id, name, class, standard, components) in [
-        (4587, "SecP256r1MLKEM768", "hybrid", "rfc_standard", 2),
-        (4589, "SecP384r1MLKEM1024", "hybrid", "rfc_standard", 2),
+        (4587, "SecP256r1MLKEM768", "hybrid", "rfc_specified", 2),
+        (4589, "SecP384r1MLKEM1024", "hybrid", "rfc_specified", 2),
         (
             25497,
             "X25519Kyber768Draft00",

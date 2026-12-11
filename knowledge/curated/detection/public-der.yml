@@ -1,0 +1,1733 @@
+[
+  {
+    "id": "det:der-curve-p-256",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.3",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.curve:1.2.840.10045.3.1.7",
+      "target_ref": "curve:p-256",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-curve-p-384",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.curve:1.3.132.0.34",
+      "target_ref": "curve:p-384",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-curve-p-521",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-sp800-186",
+        "locator": "Section 3.2.1.5",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Section 2.1.1.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.curve:1.3.132.0.35",
+      "target_ref": "curve:p-521",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-2-840-113549-1-1-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r3279",
+        "locator": "Section 2.3.1; baseline also accepts absent parameters",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.2.840.113549.1.1.1",
+      "target_ref": "alg:rsa",
+      "values": {
+        "encoding": "rsa_integers",
+        "parameters": "absent_or_null"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-2-840-113549-1-1-10",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r4055",
+        "locator": "Section 3.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.2.840.113549.1.1.10",
+      "target_ref": "alg:rsa-pss",
+      "values": {
+        "encoding": "rsa_integers",
+        "parameters": "absent_or_sequence"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-2-840-10045-2-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r5480",
+        "locator": "Sections 2.1.1 and 2.2",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.2.840.10045.2.1",
+      "target_ref": "alg:ec",
+      "values": {
+        "encoding": "ec_point",
+        "parameters": "oid"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-2-840-10040-4-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r3279",
+        "locator": "Section 2.3.2",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.2.840.10040.4.1",
+      "target_ref": "alg:dsa",
+      "values": {
+        "encoding": "dsa_integers",
+        "parameters": "dsa_sequence"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-3-101-112",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Sections 3 and 4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.101.112",
+      "target_ref": "alg:ed25519",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-3-101-112",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Section 6",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.3.101.112",
+      "target_ref": "alg:ed25519",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-3-101-113",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Sections 3 and 4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.101.113",
+      "target_ref": "alg:ed448",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-3-101-113",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Section 6",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.3.101.113",
+      "target_ref": "alg:ed448",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-3-101-110",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Sections 3 and 4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.101.110",
+      "target_ref": "alg:x25519",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-3-101-111",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r8410",
+        "locator": "Sections 3 and 4",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.101.111",
+      "target_ref": "alg:x448",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-17",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.17",
+      "target_ref": "alg:ml-dsa-44",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-17",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.17",
+      "target_ref": "alg:ml-dsa-44",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-18",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.18",
+      "target_ref": "alg:ml-dsa-65",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-18",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.18",
+      "target_ref": "alg:ml-dsa-65",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-19",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.19",
+      "target_ref": "alg:ml-dsa-87",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-19",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9881",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.19",
+      "target_ref": "alg:ml-dsa-87",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-20",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.20",
+      "target_ref": "alg:slh-dsa-sha2-128s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.20)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-20",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.20",
+      "target_ref": "alg:slh-dsa-sha2-128s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.20)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-21",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.21",
+      "target_ref": "alg:slh-dsa-sha2-128f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.21)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-21",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.21",
+      "target_ref": "alg:slh-dsa-sha2-128f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.21)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-22",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.22",
+      "target_ref": "alg:slh-dsa-sha2-192s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.22)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-22",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.22",
+      "target_ref": "alg:slh-dsa-sha2-192s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.22)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-23",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.23",
+      "target_ref": "alg:slh-dsa-sha2-192f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.23)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-23",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.23",
+      "target_ref": "alg:slh-dsa-sha2-192f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.23)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-24",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.24",
+      "target_ref": "alg:slh-dsa-sha2-256s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.24)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-24",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.24",
+      "target_ref": "alg:slh-dsa-sha2-256s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.24)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-25",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.25",
+      "target_ref": "alg:slh-dsa-sha2-256f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.25)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-25",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.25",
+      "target_ref": "alg:slh-dsa-sha2-256f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.25)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-26",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.26",
+      "target_ref": "alg:slh-dsa-shake-128s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.26)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-26",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.26",
+      "target_ref": "alg:slh-dsa-shake-128s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.26)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-27",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.27",
+      "target_ref": "alg:slh-dsa-shake-128f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.27)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-27",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.27",
+      "target_ref": "alg:slh-dsa-shake-128f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.27)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-28",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.28",
+      "target_ref": "alg:slh-dsa-shake-192s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.28)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-28",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.28",
+      "target_ref": "alg:slh-dsa-shake-192s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.28)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-29",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.29",
+      "target_ref": "alg:slh-dsa-shake-192f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.29)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-29",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.29",
+      "target_ref": "alg:slh-dsa-shake-192f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.29)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-30",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.30",
+      "target_ref": "alg:slh-dsa-shake-256s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.30)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-30",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.30",
+      "target_ref": "alg:slh-dsa-shake-256s",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.30)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-2-16-840-1-101-3-4-3-31",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:2.16.840.1.101.3.4.3.31",
+      "target_ref": "alg:slh-dsa-shake-256f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.31)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-2-16-840-1-101-3-4-3-31",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r9909",
+        "locator": "Sections 3, 4 and 5; pure algorithm only",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      },
+      {
+        "source_ref": "src:baseline-certificate-projection",
+        "locator": "detect_at: composite target construction using legacy_signature",
+        "scope": "Local compatibility field legacy_scope=oid only. Primary encoding references above do not specify pqc-scan custom-rule input text."
+      },
+      {
+        "source_ref": "src:local-certificate-display-compat160",
+        "locator": "signature_name; SLH-DSA OIDs20..31; same public-key display used by baseline parser",
+        "scope": "Preserve legacy evidence/public metadata strings and finding IDs only. Canonical target_ref, algorithm naming, pure/prehash identity, parameter/encoding and assessment claims remain unchanged."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:2.16.840.1.101.3.4.3.31",
+      "target_ref": "alg:slh-dsa-shake-256f",
+      "values": {
+        "encoding": "raw_fixed",
+        "parameters": "absent",
+        "legacy_scope": "oid",
+        "display_name": "SLH-DSA (2.16.840.1.101.3.4.3.31)"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-113549-1-1-5",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r3279",
+        "locator": "Section 2.2.1",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.113549.1.1.5",
+      "target_ref": "alg:rsa-sha1",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "opaque",
+        "display_name": "sha1WithRSAEncryption"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-113549-1-1-11",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r4055",
+        "locator": "Section 5",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.113549.1.1.11",
+      "target_ref": "alg:rsa-sha256",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "opaque",
+        "display_name": "sha256WithRSAEncryption"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-113549-1-1-12",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r4055",
+        "locator": "Section 5",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.113549.1.1.12",
+      "target_ref": "alg:rsa-sha384",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "opaque",
+        "display_name": "sha384WithRSAEncryption"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-113549-1-1-13",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r4055",
+        "locator": "Section 5",
+        "scope": "Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.113549.1.1.13",
+      "target_ref": "alg:rsa-sha512",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "opaque",
+        "display_name": "sha512WithRSAEncryption"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-10045-4-3-2",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r5758",
+        "locator": "Section 3.2",
+        "scope": "ECDSA-with-SHA2 identifier and absent AlgorithmIdentifier parameters; signature content is opaque in the existing decoder, not cryptographically verified."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.10045.4.3.2",
+      "target_ref": "alg:ecdsa",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "absent",
+        "display_name": "ecdsa-with-SHA256"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-10045-4-3-3",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r5758",
+        "locator": "Section 3.2",
+        "scope": "ECDSA-with-SHA2 identifier and absent AlgorithmIdentifier parameters; signature content is opaque in the existing decoder, not cryptographically verified."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.10045.4.3.3",
+      "target_ref": "alg:ecdsa",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "absent",
+        "display_name": "ecdsa-with-SHA384"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-signature-1-2-840-10045-4-3-4",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-r5758",
+        "locator": "Section 3.2",
+        "scope": "ECDSA-with-SHA2 identifier and absent AlgorithmIdentifier parameters; signature content is opaque in the existing decoder, not cryptographically verified."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.signature:1.2.840.10045.4.3.4",
+      "target_ref": "alg:ecdsa",
+      "values": {
+        "encoding": "opaque",
+        "parameters": "absent",
+        "display_name": "ecdsa-with-SHA512"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:der-public_key-1-3-14-3-2-12",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_dsa_2/LN_dsa_2/OBJ_dsa_2, lines2266-2269; OBJ_algorithm ancestry",
+        "scope": "OpenSSL identifies the legacy OIW DSA public-key OID. This is identity/encoding recognition, not current approval or parameter validation."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-evp-header",
+        "locator": "EVP_PKEY_DSA1, line67",
+        "scope": "Legacy DSA public-key identity in the cited OpenSSL release."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "public_identifier",
+      "adapter": "public-der.v1",
+      "language": null,
+      "key": "der.public_key:1.3.14.3.2.12",
+      "target_ref": "alg:dsa",
+      "values": {
+        "encoding": "dsa_integers",
+        "parameters": "dsa_sequence"
+      },
+      "rule": null
+    }
+  }
+]

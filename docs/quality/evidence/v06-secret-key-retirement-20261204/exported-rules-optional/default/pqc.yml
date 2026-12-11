@@ -1,0 +1,170 @@
+- id: CERT_ML_DSA_PUBLIC_KEY
+  kind: certificate
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.95
+  migration_hint: ML-DSA public key OID inventoried; certificate signature and trust are separate properties.
+  pattern: ^2\.16\.840\.1\.101\.3\.4\.3\.(?:17|18|19)$
+  scope: public_key_oid
+  description: Parsed certificate declares an ML-DSA subject public key algorithm.
+- id: CERT_ML_DSA_SIGNATURE
+  kind: certificate
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.95
+  migration_hint: ML-DSA signature OID inventoried; validate signatures, trust chains and peer support separately.
+  pattern: ^2\.16\.840\.1\.101\.3\.4\.3\.(?:17|18|19)$
+  scope: signature_oid
+  description: Parsed certificate declares an ML-DSA signature algorithm; no cryptographic validation performed.
+- id: CERT_SLH_DSA_PUBLIC_KEY
+  kind: certificate
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.95
+  migration_hint: SLH-DSA public key OID inventoried; certificate signature and trust are separate properties.
+  pattern: ^2\.16\.840\.1\.101\.3\.4\.3\.(?:2[0-9]|3[01])$
+  scope: public_key_oid
+  description: Parsed certificate declares an SLH-DSA subject public key algorithm.
+- id: CERT_SLH_DSA_SIGNATURE
+  kind: certificate
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.95
+  migration_hint: SLH-DSA signature OID inventoried; validate signatures, trust chains and peer support separately.
+  pattern: ^2\.16\.840\.1\.101\.3\.4\.3\.(?:2[0-9]|3[01])$
+  scope: signature_oid
+  description: Parsed certificate declares an SLH-DSA signature algorithm; no cryptographic validation performed.
+- id: DEP_PQC_CAPABLE_LIBRARY
+  kind: dependency
+  category: PQC
+  severity: info
+  risk: quantum-uncertain
+  confidence: 0.6
+  migration_hint: Check resolved versions, features and backend. rustls 0.23.27 documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography 48.0.0 added OpenSSL PQC support with OpenSSL 3.5.0 or later. Dependency presence does not prove enabled protection.
+  pattern: ^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\s+\S+\s+cargo\b|@noble/post-quantum\s+\S+\s+npm\b|cryptography\s+\S+\s+pypi\b|openssl\s+\S+\s+(?:gem|generic|unknown)\b|org\.bouncycastle:bcprov-jdk18on\s+\S+\s+maven\b|github\.com/cloudflare/circl\s+\S+\s+golang\b)
+  scope: dependency
+  description: Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding.
+- id: PQC_DRAFT_ALGORITHM
+  kind: tree_sitter
+  category: PQC
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.75
+  migration_hint: Identify the exact implementation and wire format; draft Kyber/Dilithium names are not evidence of final ML-KEM/ML-DSA conformance.
+  pattern: (?i)\b(?:X25519Kyber768Draft00|Kyber(?:512|768|1024)|Dilithium[235])\b
+  scope: java,go,javascript,typescript,python,rust,ruby
+  description: Pre-standard PQC algorithm name referenced; check compatibility before replacing it.
+- id: PQC_GO_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.8
+  migration_hint: Go introduced crypto/mlkem in 1.24.0 and crypto/mldsa in 1.27.0. Verify actual call sites and the deployed version.
+  pattern: '"crypto/(?:mlkem|mldsa)"'
+  scope: go
+  description: Standard Go PQC package imported; import alone does not prove negotiated protection.
+- id: PQC_GO_TLS_DISABLED
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.8
+  migration_hint: Go introduced default X25519MLKEM768 offers in 1.24.0. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.
+  pattern: (?m)^\s*(?:export\s+)?GODEBUG\s*=\s*['"]?[^\n]*\btlsmlkem=0(?:[,'"\s]|$)
+  scope: config
+  description: Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides.
+- id: PQC_JAVA_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.8
+  migration_hint: OpenJDK introduced ML-KEM in JDK 24.0.0 and ML-DSA in JDK 24.0.0. Verify the selected provider and protocol separately.
+  pattern: \b(?:KEM|Signature|KeyPairGenerator)\s*\.\s*getInstance\(\s*"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])"
+  scope: java
+  description: Standard PQC algorithm requested through Java APIs; runtime success is not established.
+- id: PQC_JAVA_CLASSICAL_GROUPS
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.8
+  migration_hint: Review explicit group restrictions against the deployed JSSE version and peer support.
+  pattern: (?im)^\s*(?:jdk\.tls\.namedGroups\s*=\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\s*,\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*|System\.setProperty\(\s*"jdk\.tls\.namedGroups"\s*,\s*"(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\s*,\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*"\s*\)\s*;?|<entry\s+key="jdk\.tls\.namedGroups"\s*>\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1)(?:\s*,\s*(?:x25519|x448|secp256r1|secp384r1|secp521r1))*\s*</entry>)\s*$
+  scope: config
+  description: Explicit classical-only Java property intent in assignment, XML entry or static System.setProperty; effective loading is not established.
+- id: PQC_NODE_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.8
+  migration_hint: Node crypto introduced ML-DSA in 24.6.0, ML-KEM in 24.7.0 and SLH-DSA in 24.8.0. These documented APIs require OpenSSL 3.5.0 or later; confirm build and runtime support.
+  pattern: \bgenerateKeyPair(?:Sync)?\(\s*['"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['"]
+  scope: javascript,typescript
+  description: Node-style PQC key generation call; bindings and actual execution require confirmation.
+- id: PQC_PYTHON_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.8
+  migration_hint: cryptography introduced ML-KEM and ML-DSA in 47.0.0, initially with AWS-LC or BoringSSL. OpenSSL support was added in 48.0.0 with OpenSSL 3.5.0 or later; verify the selected backend and build.
+  pattern: \b(?:mlkem\.)?MLKEM(?:768|1024)PrivateKey\.generate\(|\b(?:mldsa\.)?MLDSA(?:44|65|87)PrivateKey\.generate\(
+  scope: python
+  description: Python PQC key generation reference; backend support is not established.
+- id: PQC_RUBY_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.65
+  migration_hint: Verify openssl gem and linked OpenSSL/provider capabilities, not Ruby version alone.
+  pattern: '[''"](?:ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])[''"]'
+  scope: ruby
+  description: Ruby PQC algorithm literal referenced; key generation or signing success is not established.
+- id: PQC_RUBY_CLASSICAL_GROUPS
+  kind: regex
+  category: TLS
+  severity: medium
+  risk: quantum-uncertain
+  confidence: 0.75
+  migration_hint: Review groups= or ecdh_curves= restrictions with the linked TLS library; test hybrid group interoperability.
+  pattern: (?im)^\s*[A-Za-z_][A-Za-z0-9_]*\.(?:groups|ecdh_curves)\s*=\s*['"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['"]\s*$
+  scope: config
+  description: Ruby-style group assignment explicitly restricts the recognized list to classical groups.
+- id: PQC_RUST_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.75
+  migration_hint: Confirm crate version, features and provider; a RustCrypto reference alone does not enable PQC TLS.
+  pattern: \b(?:ml_kem|ml_dsa|slh_dsa)::[A-Za-z][A-Za-z0-9_]*
+  scope: rust
+  description: Rust PQC crate symbol referenced; execution and protocol use require confirmation.
+- id: PQC_STANDARD_REFERENCE
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.6
+  migration_hint: A standardized PQC name or hybrid group is referenced. Check implementation, parameter set, provider and actual use; this is not proof of execution, FIPS conformance or product security.
+  pattern: (?i)\b(?:ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf]|MLKEM(?:512|768|1024)|MLDSA(?:44|65|87)|ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa_(?:sha2|shake)_(?:128|192|256)[sf]|X25519MLKEM768)\b
+  scope: java,go,javascript,typescript,python,rust,ruby
+  description: Standard PQC algorithm or hybrid group name referenced; API execution, enabled state and conformance are not established.
+- id: PQC_WEBCRYPTO_API
+  kind: tree_sitter
+  category: PQC
+  severity: info
+  risk: quantum-safe
+  confidence: 0.75
+  migration_hint: Node WebCrypto introduced ML-KEM and ML-DSA in 24.7.0, requiring OpenSSL 3.5.0 or later. Check the exact runtime and browser support separately.
+  pattern: \bgenerateKey\(\s*\{\s*name\s*:\s*['"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['"]
+  scope: javascript,typescript
+  description: WebCrypto-style PQC algorithm request; this is not proof of browser support.

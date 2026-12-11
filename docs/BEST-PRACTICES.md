@@ -28,6 +28,10 @@ For recurring repository structures and extension styles, see `docs/PATTERNS.md`
 
 ## Security And Compatibility
 
+pqc-scan collects only information needed for cryptographic asset investigation and PQC migration.
+It provides no feature that intentionally acquires, analyzes, stores or outputs secret values such as private keys, symmetric keys or credentials.
+Known secret-key paths and keystores must be excluded before opening, with no scan-scope override. Preserve masking for unidentified or embedded secrets.
+
 - validate inputs and avoid exposing secrets
 - do not weaken cryptographic checks or compatibility guarantees
 - never emit raw private key material or sensitive cryptographic data
@@ -38,12 +42,22 @@ For recurring repository structures and extension styles, see `docs/PATTERNS.md`
 ## Documentation
 
 - keep agent-facing document references aligned with the actual repository layout
-- when renaming or relocating docs, update the effective agent guidance (`AGENTS.override.md` during the trial) and related knowledge docs in the same change
+- when renaming or relocating docs, update `AGENTS.md` and related knowledge docs in the same change
 - keep this document focused on prescriptive guidance; move reusable repository structures to `docs/PATTERNS.md`
+- keep English/Japanese end-user documentation (`README.md`, `README.ja.md`,
+  `docs/user/`) factually synchronized when affected behavior changes
+- write newly authored or revised developer documentation in English, including
+  task prose and docs outside `docs/user/`; preserve commands, identifiers, quoted
+  material and historical records in their original form and language
+- keep `AGENTS.md` concise: always-on constraints and conditional references;
+  verification/completion belongs in `docs/agent/VERIFICATION.md`, storage in
+  `docs/agent/STORAGE.md`, report acceptance in `docs/agent/REPORTS.md`
+- update affected summaries, owning guides and links together; do not duplicate
+  general workflow prompts or create unnecessary process reports
 
 ## User-Facing Reports
 
 Follow the [report content and browser rules](agent/REPORTS.md), as required by
-[AGENTS.override.md](../AGENTS.override.md). Review the rendered first screen for useful findings,
+[AGENTS.md](../AGENTS.md). Review the rendered first screen for useful findings,
 locations and next checks; keep
 technical accounting and repeated disclaimers out of the opening.

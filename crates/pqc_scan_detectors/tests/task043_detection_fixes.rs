@@ -72,7 +72,12 @@ fn slhdsa_and_prestandard_names_have_exact_variant_boundaries() {
             "PQC_JAVA_API",
             1,
         );
-        assert_count("use.rb", &format!("puts \"{value}\""), "PQC_RUBY_API", 1);
+        assert_count(
+            "use.rb",
+            &format!("OpenSSL::PKey.generate_key(\"{value}\")"),
+            "PQC_RUBY_API",
+            1,
+        );
     }
     for value in ["SLH-DSA-SHA2-128z", "SLH-DSA-SHAKE-256f-extra"] {
         assert_count(
@@ -81,7 +86,12 @@ fn slhdsa_and_prestandard_names_have_exact_variant_boundaries() {
             "PQC_JAVA_API",
             0,
         );
-        assert_count("use.rb", &format!("puts \"{value}\""), "PQC_RUBY_API", 0);
+        assert_count(
+            "use.rb",
+            &format!("OpenSSL::PKey.generate_key(\"{value}\")"),
+            "PQC_RUBY_API",
+            0,
+        );
     }
     assert_count(
         "use.js",
@@ -684,4 +694,160 @@ fn gradle_map_and_coordinate_forms_share_comment_and_string_boundaries() {
     for d in findings {
         assert_eq!(d.evidence.metadata["dep_version"], "1.80");
     }
+}
+
+#[test]
+fn ruby_pqc_names_need_an_algorithm_argument_reference() {
+    for text in [
+        "puts 'ML-DSA-65'",
+        "name = 'ML-DSA-65'",
+        "puts \"OpenSSL::PKey.generate_key('ML-DSA-65')\"",
+        "other.generate_key('ML-DSA-65')",
+        "OpenSSL::PKey.generate_key('ML-DSA-65-extra')",
+        "OpenSSL = Local\nOpenSSL::PKey.generate_key('ML-DSA-65')",
+    ] {
+        assert_count("use.rb", text, "PQC_RUBY_API", 0);
+    }
+    for method in [
+        "generate_key",
+        "generate_parameters",
+        "new_raw_public_key",
+        "new_raw_private_key",
+    ] {
+        assert_count(
+            "use.rb",
+            &format!("OpenSSL::PKey.{method}('ML-DSA-65')"),
+            "PQC_RUBY_API",
+            1,
+        );
+    }
+}
+
+#[test]
+fn unrelated_classes_in_a_namespace_do_not_erase_pqc_api_references() {
+    assert_count(
+        "use.rb",
+        "class OpenSSL::TestPKey\n def use\n  OpenSSL::PKey.generate_key('ML-KEM-768')\n end\nend",
+        "PQC_RUBY_API",
+        1,
+    );
+    assert_count(
+        "use.rb",
+        "OpenSSL::PKey = Local\nOpenSSL::PKey.generate_key('ML-KEM-768')",
+        "PQC_RUBY_API",
+        0,
+    );
+}
+
+#[test]
+fn ruby_index_writes_are_not_constant_rebindings() {
+    for left in [
+        "options['OpenSSL']",
+        "options[OpenSSL]",
+        "OpenSSL::Options['PKey']",
+    ] {
+        assert_count(
+            "use.rb",
+            &format!("{left} = true\nOpenSSL::PKey.generate_key('ML-DSA-65')"),
+            "PQC_RUBY_API",
+            1,
+        );
+    }
+    for left in [
+        "OpenSSL",
+        "OpenSSL::PKey",
+        "Other, OpenSSL",
+        "Other, (Another, OpenSSL)",
+    ] {
+        assert_count(
+            "use.rb",
+            &format!("{left} = values\nOpenSSL::PKey.generate_key('ML-DSA-65')"),
+            "PQC_RUBY_API",
+            0,
+        );
+    }
+}
+
+#[test]
+fn ruby_unrelated_lexical_namespaces_do_not_shadow_root_calls() {
+    for call in [
+        "OpenSSL::PKey.generate_key('ML-DSA-65')",
+        "::OpenSSL::PKey.generate_key('ML-DSA-65')",
+    ] {
+        assert_count(
+            "use.rb",
+            &format!("module Local\n OpenSSL = Other\nend\n{call}"),
+            "PQC_RUBY_API",
+            1,
+        );
+    }
+    assert_count(
+        "use.rb",
+        "module Local\n OpenSSL = Other\n OpenSSL::PKey.generate_key('ML-DSA-65')\nend",
+        "PQC_RUBY_API",
+        0,
+    );
+    assert_count(
+        "use.rb",
+        "module Local\n ::OpenSSL = Other\nend\n::OpenSSL::PKey.generate_key('ML-DSA-65')",
+        "PQC_RUBY_API",
+        0,
+    );
+}
+
+#[test]
+fn deep_ruby_module_scopes_never_become_root_writes() {
+    let nested = format!(
+        "{}OpenSSL = Other\n{}",
+        "if true\n".repeat(16),
+        "end\n".repeat(16)
+    );
+    assert_count(
+        "use.rb",
+        &format!("module Local\n{nested}end\n::OpenSSL::PKey.generate_key('ML-DSA-65')"),
+        "PQC_RUBY_API",
+        1,
+    );
+    assert_count(
+        "use.rb",
+        &format!("module Local\n{nested}OpenSSL::PKey.generate_key('ML-DSA-65')\nend"),
+        "PQC_RUBY_API",
+        0,
+    );
+}
+
+#[test]
+fn ruby_first_statements_in_multistatement_modules_keep_their_lexical_owner() {
+    assert_count("use.rb", "module Local\n OpenSSL = Other\n value = true\nend\n::OpenSSL::PKey.generate_key('ML-DSA-65')", "PQC_RUBY_API", 1);
+    assert_count("use.rb", "module Local\n OpenSSL = Other\n value = true\n OpenSSL::PKey.generate_key('ML-DSA-65')\nend", "PQC_RUBY_API", 0);
+}
+
+#[test]
+fn ruby_material_protection_survives_source_fact_ancestry_exhaustion() {
+    let mut source = (0..20)
+        .map(|i| format!("module Scope{i}\n"))
+        .collect::<String>();
+    source.push_str("name = 'ML-DSA-65'\n");
+    source.push_str(&"OpenSSL::PKey.generate_key('ML-DSA-65')\n".repeat(30));
+    source.push_str("OpenSSL::PKey.new_raw_private_key(name, 'KB_AFTER_NAMESPACE_BUDGET')\n");
+    source.push_str(&"end\n".repeat(20));
+    let detector = TreeSitterDetector::with_budget(pqc_scan_detectors::DetectorBudget {
+        max_ast_nodes: 512,
+        ..Default::default()
+    });
+    let file = ScannableFile::from_bytes(PathBuf::from("use.rb"), source.as_bytes().to_vec());
+    let outcome = detector.detect_detailed(&file, &rules()).unwrap();
+    assert_eq!(outcome.status(), pqc_scan_core::DetectorStatus::Truncated);
+    assert!(outcome
+        .diagnostic_message()
+        .is_some_and(|message| message.contains("ruby_namespace_ancestors")));
+    assert!(outcome
+        .detections()
+        .iter()
+        .any(|d| d.rule_id == "PQC_RUBY_API"));
+    let start = source.find("KB_AFTER_NAMESPACE_BUDGET").unwrap();
+    assert!(outcome
+        .sensitive_ranges()
+        .iter()
+        .any(|r| r.start <= start && r.end >= start + "KB_AFTER_NAMESPACE_BUDGET".len()));
 }

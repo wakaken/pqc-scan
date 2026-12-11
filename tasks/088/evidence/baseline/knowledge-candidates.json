@@ -1,0 +1,3820 @@
+{
+  "baseline": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+  "scope": "Known current consumers listed in CURRENT-STATE plus source-facts modules; lexical candidate discovery is not complete semantic extraction.",
+  "files": [
+    {
+      "path": "crates/pqc_scan_core/src/assessment.rs",
+      "sha256": "fb6a53100d0dd383e3f7a88b128ef6fb3c92d34545e04b7941eb5693febb8336",
+      "candidate_lines": [
+        {
+          "line": 81,
+          "text": "\"2.16.840.1.101.3.4.4.1\" => \"ML-KEM-512\","
+        },
+        {
+          "line": 82,
+          "text": "\"2.16.840.1.101.3.4.4.2\" => \"ML-KEM-768\","
+        },
+        {
+          "line": 83,
+          "text": "\"2.16.840.1.101.3.4.4.3\" => \"ML-KEM-1024\","
+        },
+        {
+          "line": 84,
+          "text": "\"2.16.840.1.101.3.4.3.17\" => \"ML-DSA-44\","
+        },
+        {
+          "line": 85,
+          "text": "\"2.16.840.1.101.3.4.3.18\" => \"ML-DSA-65\","
+        },
+        {
+          "line": 86,
+          "text": "\"2.16.840.1.101.3.4.3.19\" => \"ML-DSA-87\","
+        },
+        {
+          "line": 87,
+          "text": "\"2.16.840.1.101.3.4.3.20\" => \"SLH-DSA-SHA2-128s\","
+        },
+        {
+          "line": 88,
+          "text": "\"2.16.840.1.101.3.4.3.21\" => \"SLH-DSA-SHA2-128f\","
+        },
+        {
+          "line": 89,
+          "text": "\"2.16.840.1.101.3.4.3.22\" => \"SLH-DSA-SHA2-192s\","
+        },
+        {
+          "line": 90,
+          "text": "\"2.16.840.1.101.3.4.3.23\" => \"SLH-DSA-SHA2-192f\","
+        },
+        {
+          "line": 91,
+          "text": "\"2.16.840.1.101.3.4.3.24\" => \"SLH-DSA-SHA2-256s\","
+        },
+        {
+          "line": 92,
+          "text": "\"2.16.840.1.101.3.4.3.25\" => \"SLH-DSA-SHA2-256f\","
+        },
+        {
+          "line": 93,
+          "text": "\"2.16.840.1.101.3.4.3.26\" => \"SLH-DSA-SHAKE-128s\","
+        },
+        {
+          "line": 94,
+          "text": "\"2.16.840.1.101.3.4.3.27\" => \"SLH-DSA-SHAKE-128f\","
+        },
+        {
+          "line": 95,
+          "text": "\"2.16.840.1.101.3.4.3.28\" => \"SLH-DSA-SHAKE-192s\","
+        },
+        {
+          "line": 96,
+          "text": "\"2.16.840.1.101.3.4.3.29\" => \"SLH-DSA-SHAKE-192f\","
+        },
+        {
+          "line": 97,
+          "text": "\"2.16.840.1.101.3.4.3.30\" => \"SLH-DSA-SHAKE-256s\","
+        },
+        {
+          "line": 98,
+          "text": "\"2.16.840.1.101.3.4.3.31\" => \"SLH-DSA-SHAKE-256f\","
+        },
+        {
+          "line": 100,
+          "text": "\"1.2.840.113549.1.1.1\" => \"RSA\","
+        },
+        {
+          "line": 101,
+          "text": "\"1.2.840.113549.1.1.10\" => \"RSA-PSS\","
+        },
+        {
+          "line": 102,
+          "text": "\"1.2.840.113549.1.1.11\" => \"RSA-SHA256\","
+        },
+        {
+          "line": 103,
+          "text": "\"1.2.840.113549.1.1.12\" => \"RSA-SHA384\","
+        },
+        {
+          "line": 104,
+          "text": "\"1.2.840.113549.1.1.13\" => \"RSA-SHA512\","
+        },
+        {
+          "line": 105,
+          "text": "\"1.2.840.113549.1.1.5\" => \"RSA-SHA1\","
+        },
+        {
+          "line": 106,
+          "text": "\"1.2.840.113549.1.1.4\" => \"RSA-MD5\","
+        },
+        {
+          "line": 107,
+          "text": "\"1.2.840.10045.2.1\" => \"EC\","
+        },
+        {
+          "line": 108,
+          "text": "\"1.2.840.10045.4.3.2\" | \"1.2.840.10045.4.3.3\" | \"1.2.840.10045.4.3.4\" => \"ECDSA\","
+        },
+        {
+          "line": 109,
+          "text": "\"1.2.840.10045.4.1\" => \"ECDSA-SHA1\","
+        },
+        {
+          "line": 110,
+          "text": "\"1.2.840.10040.4.1\" => \"DSA\","
+        },
+        {
+          "line": 111,
+          "text": "\"1.2.840.10040.4.3\" => \"DSA-SHA1\","
+        },
+        {
+          "line": 112,
+          "text": "\"1.3.101.112\" => \"Ed25519\","
+        },
+        {
+          "line": 113,
+          "text": "\"1.3.101.110\" => \"X25519\","
+        },
+        {
+          "line": 114,
+          "text": "\"RSA\""
+        },
+        {
+          "line": 115,
+          "text": "| \"RSA-PSS\""
+        },
+        {
+          "line": 119,
+          "text": "| \"RSA-SHA256\""
+        },
+        {
+          "line": 120,
+          "text": "| \"RSA-SHA384\""
+        },
+        {
+          "line": 121,
+          "text": "| \"RSA-SHA512\""
+        },
+        {
+          "line": 122,
+          "text": "| \"RSA-SHA1\""
+        },
+        {
+          "line": 123,
+          "text": "| \"RSA-MD5\""
+        },
+        {
+          "line": 125,
+          "text": "| \"ECDH\""
+        },
+        {
+          "line": 126,
+          "text": "| \"ECDSA\""
+        },
+        {
+          "line": 127,
+          "text": "| \"ECDSA-SHA1\""
+        },
+        {
+          "line": 130,
+          "text": "| \"DSA-SHA1\""
+        },
+        {
+          "line": 132,
+          "text": "| \"Ed25519\""
+        },
+        {
+          "line": 133,
+          "text": "| \"X25519\""
+        },
+        {
+          "line": 134,
+          "text": "| \"ML-KEM\""
+        },
+        {
+          "line": 135,
+          "text": "| \"ML-KEM-512\""
+        },
+        {
+          "line": 136,
+          "text": "| \"ML-KEM-768\""
+        },
+        {
+          "line": 137,
+          "text": "| \"ML-KEM-1024\""
+        },
+        {
+          "line": 138,
+          "text": "| \"ML-DSA\""
+        },
+        {
+          "line": 139,
+          "text": "| \"ML-DSA-44\""
+        },
+        {
+          "line": 140,
+          "text": "| \"ML-DSA-65\""
+        },
+        {
+          "line": 141,
+          "text": "| \"ML-DSA-87\""
+        },
+        {
+          "line": 142,
+          "text": "| \"SLH-DSA\""
+        },
+        {
+          "line": 143,
+          "text": "| \"SLH-DSA-SHA2-128s\""
+        },
+        {
+          "line": 144,
+          "text": "| \"SLH-DSA-SHA2-128f\""
+        },
+        {
+          "line": 145,
+          "text": "| \"SLH-DSA-SHA2-192s\""
+        },
+        {
+          "line": 146,
+          "text": "| \"SLH-DSA-SHA2-192f\""
+        },
+        {
+          "line": 147,
+          "text": "| \"SLH-DSA-SHA2-256s\""
+        },
+        {
+          "line": 148,
+          "text": "| \"SLH-DSA-SHA2-256f\""
+        },
+        {
+          "line": 149,
+          "text": "| \"SLH-DSA-SHAKE-128s\""
+        },
+        {
+          "line": 150,
+          "text": "| \"SLH-DSA-SHAKE-128f\""
+        },
+        {
+          "line": 151,
+          "text": "| \"SLH-DSA-SHAKE-192s\""
+        },
+        {
+          "line": 152,
+          "text": "| \"SLH-DSA-SHAKE-192f\""
+        },
+        {
+          "line": 153,
+          "text": "| \"SLH-DSA-SHAKE-256s\""
+        },
+        {
+          "line": 154,
+          "text": "| \"SLH-DSA-SHAKE-256f\""
+        },
+        {
+          "line": 155,
+          "text": "| \"Kyber512\""
+        },
+        {
+          "line": 156,
+          "text": "| \"Kyber768\""
+        },
+        {
+          "line": 157,
+          "text": "| \"Kyber1024\""
+        },
+        {
+          "line": 158,
+          "text": "| \"Dilithium2\""
+        },
+        {
+          "line": 159,
+          "text": "| \"Dilithium3\""
+        },
+        {
+          "line": 160,
+          "text": "| \"Dilithium5\""
+        },
+        {
+          "line": 161,
+          "text": "| \"X25519Kyber768Draft00\""
+        },
+        {
+          "line": 162,
+          "text": "| \"AES-128\""
+        },
+        {
+          "line": 163,
+          "text": "| \"AES-192\""
+        },
+        {
+          "line": 164,
+          "text": "| \"AES-256\""
+        },
+        {
+          "line": 165,
+          "text": "| \"SHA-1\""
+        },
+        {
+          "line": 166,
+          "text": "| \"SHA-256\""
+        },
+        {
+          "line": 167,
+          "text": "| \"SHA-384\""
+        },
+        {
+          "line": 168,
+          "text": "| \"SHA-512\""
+        },
+        {
+          "line": 169,
+          "text": "| \"MD5\" => identifier,"
+        },
+        {
+          "line": 174,
+          "text": "if id == \"X25519Kyber768Draft00\" {"
+        },
+        {
+          "line": 179,
+          "text": "(\"classical_component\", \"X25519\"),"
+        },
+        {
+          "line": 180,
+          "text": "(\"post_quantum_component\", \"Kyber768\"),"
+        },
+        {
+          "line": 191,
+          "text": "if id.starts_with(\"ML-\") || id.starts_with(\"SLH-DSA\") {"
+        },
+        {
+          "line": 194,
+          "text": "a.purpose = if id.starts_with(\"ML-KEM\") {"
+        },
+        {
+          "line": 199,
+          "text": "a.parameters_known = ![\"ML-KEM\", \"ML-DSA\", \"SLH-DSA\"].contains(&id);"
+        },
+        {
+          "line": 206,
+          "text": "} else if id.starts_with(\"ML-DSA\") {"
+        },
+        {
+          "line": 213,
+          "text": "} else if id.starts_with(\"Kyber\") || id.starts_with(\"Dilithium\") {"
+        },
+        {
+          "line": 216,
+          "text": "a.purpose = if id.starts_with(\"Kyber\") {"
+        },
+        {
+          "line": 221,
+          "text": "} else if id.starts_with(\"AES-\") {"
+        },
+        {
+          "line": 223,
+          "text": "\"AES-128\" => 128,"
+        },
+        {
+          "line": 224,
+          "text": "\"AES-192\" => 192,"
+        },
+        {
+          "line": 234,
+          "text": "} else if id.starts_with(\"SHA-\") || id == \"MD5\" {"
+        },
+        {
+          "line": 236,
+          "text": "\"SHA-1\" => 160,"
+        },
+        {
+          "line": 237,
+          "text": "\"SHA-256\" => 256,"
+        },
+        {
+          "line": 238,
+          "text": "\"SHA-384\" => 384,"
+        },
+        {
+          "line": 239,
+          "text": "\"SHA-512\" => 512,"
+        },
+        {
+          "line": 253,
+          "text": "if id == \"MD5\" || id == \"SHA-1\" {"
+        },
+        {
+          "line": 257,
+          "text": ".push(if id == \"MD5\" { \"R6151\" } else { \"S131A2\" }.into());"
+        },
+        {
+          "line": 264,
+          "text": "a.purpose = if [\"X25519\", \"ECDH\", \"DH\"].contains(&id) {"
+        },
+        {
+          "line": 266,
+          "text": "} else if [\"RSA\", \"EC\"].contains(&id) {"
+        },
+        {
+          "line": 271,
+          "text": "if [\"Ed25519\", \"X25519\", \"ES256\"].contains(&id) {"
+        },
+        {
+          "line": 274,
+          "text": "if id == \"RSA\" || id == \"RSA-PSS\" {"
+        },
+        {
+          "line": 284,
+          "text": "if [\"EC\", \"ECDH\", \"ECDSA\"].contains(&id) {"
+        },
+        {
+          "line": 287,
+          "text": "Some(\"1.2.840.10045.3.1.7\") => Some(256),"
+        },
+        {
+          "line": 302,
+          "text": "if id.ends_with(\"SHA1\") || id.ends_with(\"MD5\") {"
+        },
+        {
+          "line": 306,
+          "text": "if id.ends_with(\"MD5\") {"
+        },
+        {
+          "line": 330,
+          "text": "if id == \"RSA-PSS\" {"
+        },
+        {
+          "line": 333,
+          "text": "if identifier.starts_with(\"2.16.840.1.101.3.4.\") {"
+        },
+        {
+          "line": 382,
+          "text": "id.starts_with(\"Kyber\") || id.starts_with(\"Dilithium\") || id == \"X25519Kyber768Draft00\";"
+        },
+        {
+          "line": 411,
+          "text": ".filter(|c| [\"1.2.840.10045.3.1.7\", \"1.3.132.0.34\", \"1.3.132.0.35\"].contains(c))"
+        },
+        {
+          "line": 497,
+          "text": "&& [\"RSA\", \"EC\"].contains(&a.identifier.as_str())"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/migration/decision.rs",
+      "sha256": "f5c82174428f22b8fda7c889e1c4963ee2fb30e53b107d303490575a26b8a7c2",
+      "candidate_lines": [
+        {
+          "line": 574,
+          "text": "} else if matches!(t.technical.algorithm.identifier.as_str(), \"RSA\" | \"EC\")"
+        },
+        {
+          "line": 603,
+          "text": "let mut fields = vec![\"runtime\", \"provider\", \"parameters\"];"
+        },
+        {
+          "line": 648,
+          "text": "\"rfc_standard\" | \"rfc_informational\""
+        },
+        {
+          "line": 1028,
+          "text": "\"test_runtime_provider_peer_and_rollout\".into(),"
+        },
+        {
+          "line": 1207,
+          "text": "let asset = native_id(\"asset\", &[\"guard-rsa\"]);"
+        },
+        {
+          "line": 1208,
+          "text": "v[\"assets\"] = json!([{\"id\":asset,\"kind\":\"algorithm\",\"identity_basis\":\"normalized_identifier_and_reported_parameters\",\"attributes\":{\"identifier\":\"RSA\",\"namespace\":\"named\",\"purpose\":\"reference\",\"parameters\":{\"key_bits\":\"2048\"}},\"relations\":[],\"uncertainty\":[]}]);"
+        },
+        {
+          "line": 1226,
+          "text": "let c = json!({\"format\":\"pqc-scan.migration-context\",\"version\":1,\"input\":{\"format\":\"inventory-v1\",\"sha256\":evidence.input().sha256},\"organization_id\":\"org\",\"systems\":[{\"id\":\"system\"}],\"bindings\":[{\"target_id\":evidence.targets()[0].id,\"system_id\":\"system\",\"claims\":{\"applicability\":claim(json!(\"applicable\")),\"use_case\":claim(json!(\"signature\")),\"usage_state\":claim(json!(\"active\")),\"business_critical\":claim(json!(true)),\"support\":{\"runtime\":claim(json!(true)),\"provider\":claim(json!(true)),\"parameters\":claim(json!(true)),\"peer\":claim(json!(false)),\"protocol\":claim(json!(true))}}}]});"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/migration/technical.rs",
+      "sha256": "5a065664c74962bd2d23dd308d36f58f995ca4f1cf992dca26e6631ebe9e8bfc",
+      "candidate_lines": [
+        {
+          "line": 22,
+          "text": "\"S203\" => (\"S203\", \"FIPS203 Final 2024-08-13\", \"1.1; 3.1; 7; 8 Table2\", \"https://csrc.nist.gov/pubs/fips/203/final\", \"KEM parameter names/purpose only\"),"
+        },
+        {
+          "line": 23,
+          "text": "\"S204\" => (\"S204\", \"FIPS204 Final 2024-08-13\", \"1.1; 4 Table1\", \"https://csrc.nist.gov/pubs/fips/204/final\", \"pure signature names/purpose; no prehash equivalence\"),"
+        },
+        {
+          "line": 24,
+          "text": "\"S205\" => (\"S205\", \"FIPS205 Final 2024-08-13\", \"10.2.1; 10.2.2; 11 Table2\", \"https://csrc.nist.gov/pubs/fips/205/final\", \"exact pure signature names/purpose only\"),"
+        },
+        {
+          "line": 26,
+          "text": "\"S131A2\" => (\"S131A2\", \"SP800-131A Rev2 2019\", \"3; 5; 6\", \"https://csrc.nist.gov/pubs/sp/800/131/a/r2/final\", \"local reference thresholds; not current legal compliance\"),"
+        },
+        {
+          "line": 27,
+          "text": "\"NIST-PQ-FAQ\" => (\"NIST-PQ-FAQ\", \"task056 pinned FAQ snapshot\", \"quantum public-key and generic-search models\", \"https://csrc.nist.gov/projects/post-quantum-cryptography/faqs\", \"not quantum arrival, probability or operational security bits\"),"
+        },
+        {
+          "line": 29,
+          "text": "\"R6151\" => (\"R6151\", \"RFC6151 2011\", \"2\", \"https://www.rfc-editor.org/rfc/rfc6151.html\", \"MD5 collision-sensitive use; not every hash use\"),"
+        },
+        {
+          "line": 30,
+          "text": "\"R4055\" => (\"R4055\", \"RFC4055 2005\", \"1.2; 3\", \"https://www.rfc-editor.org/rfc/rfc4055.html\", \"PSS is signature-only; saved attributes do not verify parameters\"),"
+        },
+        {
+          "line": 31,
+          "text": "\"F06\" => (\"F06\", \"RFC10024 August2026; RFC9954 July2026\", \"10024:4.1-4.3,7.1-7.4; 9954:3.1-3.3,6\", \"https://www.rfc-editor.org/rfc/rfc10024.html\", \"specified components/combiner; implementation unverified; obsolete Kyber IDs are separate\"),"
+        },
+        {
+          "line": 32,
+          "text": "\"F07\" => (\"F07\", \"RFC9846 July2026\", \"4.2; 4.3.7; 4.3.8; 4.5.1-4.5.3\", \"https://www.rfc-editor.org/rfc/rfc9846.html\", \"collector-reported full session only; suite is not KEX; CertificateVerify scheme absent\"),"
+        },
+        {
+          "line": 33,
+          "text": "\"F08\" => (\"F08\", \"RFC5280 2008; RFC4055 2005\", \"5280:4.1.1.2,4.1.2.5,4.1.2.7; 4055:1.2,3\", \"https://www.rfc-editor.org/rfc/rfc5280.html\", \"parsed subject/signature/time facts; no offline trust, revocation or encoding re-verification\"),"
+        },
+        {
+          "line": 34,
+          "text": "\"F09\" => (\"F09\", \"RFC4253 2006\", \"7.1\", \"https://www.rfc-editor.org/rfc/rfc4253.html\", \"ordered unauthenticated offers; markers are not algorithms\"),"
+        },
+        {
+          "line": 35,
+          "text": "\"F10\" => (\"F10\", \"RFC10042 August2026\", \"2.3.1-2.3.3; 2.4; 2.5; 5\", \"https://www.rfc-editor.org/rfc/rfc10042.html\", \"specified hybrid SSH KEX, not user authentication or verified combiner implementation\"),"
+        },
+        {
+          "line": 36,
+          "text": "\"R8731\" => (\"R8731\", \"RFC8731 2020\", \"3; 4\", \"https://www.rfc-editor.org/rfc/rfc8731.html\", \"SSH curve25519/448 key establishment only\"),"
+        },
+        {
+          "line": 37,
+          "text": "\"R8332\" => (\"R8332\", \"RFC8332 2018\", \"3\", \"https://www.rfc-editor.org/rfc/rfc8332.html\", \"RSA host signatures; no selected key size inference\"),"
+        },
+        {
+          "line": 39,
+          "text": "\"F13\" => (\"F13\", \"task066 adopted time contract 2026-11-18\", \"time and policy semantics; FACT-SOURCE-MAPPING F13\", \"docs/architecture/MIGRATION-ASSESSMENT-V1.md\", \"scoped declared lifetimes/deadlines; no quantum forecast or universal deadline\"),"
+        },
+        {
+          "line": 41,
+          "text": "\"R8725\" => (\"R8725\", \"RFC8725 2020\", \"3.1; 3.3; 3.4; 3.8\", \"https://www.rfc-editor.org/rfc/rfc8725.html\", \"JWT algorithm, input and key binding prerequisites; no invented PQC JOSE identifier\"),"
+        },
+        {
+          "line": 64,
+          "text": "if matches!(a.identifier.as_str(), \"DSA\" | \"DSA-SHA1\" | \"DH\") {"
+        },
+        {
+          "line": 82,
+          "text": "if matches!(a.identifier.as_str(), \"EC\" | \"ECDH\" | \"ECDSA\")"
+        },
+        {
+          "line": 84,
+          "text": "![\"1.2.840.10045.3.1.7\", \"1.3.132.0.34\", \"1.3.132.0.35\"].contains(&c.as_str())"
+        },
+        {
+          "line": 107,
+          "text": "\"AES-128\" => Some(128),"
+        },
+        {
+          "line": 108,
+          "text": "\"AES-192\" => Some(192),"
+        },
+        {
+          "line": 109,
+          "text": "\"AES-256\" => Some(256),"
+        },
+        {
+          "line": 116,
+          "text": "if matches!(a.identifier.as_str(), \"EC\" | \"ECDH\" | \"ECDSA\") {"
+        },
+        {
+          "line": 118,
+          "text": "Some(\"1.2.840.10045.3.1.7\") => Some(256),"
+        },
+        {
+          "line": 150,
+          "text": "\"rfc_informational\""
+        },
+        {
+          "line": 152,
+          "text": "\"rfc_standard\""
+        },
+        {
+          "line": 178,
+          "text": "Some(\"X25519MLKEM768\"),"
+        },
+        {
+          "line": 180,
+          "text": "hybrid(\"X25519MLKEM768\", \"X25519\", None, \"ML-KEM-768\", \"F06\"),"
+        },
+        {
+          "line": 185,
+          "text": "hybrid(\"SecP256r1MLKEM768\", \"ECDH\", Some(256), \"ML-KEM-768\", \"F06\"),"
+        },
+        {
+          "line": 192,
+          "text": "\"ECDH\","
+        },
+        {
+          "line": 194,
+          "text": "\"ML-KEM-1024\","
+        },
+        {
+          "line": 199,
+          "text": "Some(\"X25519Kyber768Draft00\"),"
+        },
+        {
+          "line": 201,
+          "text": "assess_primitive(\"X25519Kyber768Draft00\", &empty),"
+        },
+        {
+          "line": 204,
+          "text": "Some(\"SecP256r1Kyber768Draft00\"),"
+        },
+        {
+          "line": 207,
+          "text": "\"SecP256r1Kyber768Draft00\","
+        },
+        {
+          "line": 208,
+          "text": "\"ECDH\","
+        },
+        {
+          "line": 210,
+          "text": "\"Kyber768\","
+        },
+        {
+          "line": 215,
+          "text": "Some(\"X25519\"),"
+        },
+        {
+          "line": 217,
+          "text": "assess_primitive(\"X25519\", &empty),"
+        },
+        {
+          "line": 222,
+          "text": "assess_primitive(\"ECDH\", &BTreeMap::from([(\"key_bits\".into(), \"256\".into())])),"
+        },
+        {
+          "line": 227,
+          "text": "assess_primitive(\"ECDH\", &BTreeMap::from([(\"key_bits\".into(), \"384\".into())])),"
+        },
+        {
+          "line": 246,
+          "text": "\"ssh-ed25519\" => assess_primitive(\"Ed25519\", &empty),"
+        },
+        {
+          "line": 247,
+          "text": "\"rsa-sha2-256\" => assess_primitive(\"RSA-SHA256\", &empty),"
+        },
+        {
+          "line": 248,
+          "text": "\"rsa-sha2-512\" => assess_primitive(\"RSA-SHA512\", &empty),"
+        },
+        {
+          "line": 249,
+          "text": "\"ssh-rsa\" => assess_primitive(\"RSA-SHA1\", &empty),"
+        },
+        {
+          "line": 250,
+          "text": "\"ssh-dss\" => assess_primitive(\"DSA-SHA1\", &empty),"
+        },
+        {
+          "line": 251,
+          "text": "\"ecdsa-sha2-nistp256\" => assess_primitive("
+        },
+        {
+          "line": 252,
+          "text": "\"ECDSA\","
+        },
+        {
+          "line": 255,
+          "text": "\"ecdsa-sha2-nistp384\" => assess_primitive("
+        },
+        {
+          "line": 256,
+          "text": "\"ECDSA\","
+        },
+        {
+          "line": 259,
+          "text": "\"ecdsa-sha2-nistp521\" => assess_primitive("
+        },
+        {
+          "line": 260,
+          "text": "\"ECDSA\","
+        },
+        {
+          "line": 267,
+          "text": "\"mlkem768x25519-sha256\" => hybrid(name, \"X25519\", None, \"ML-KEM-768\", \"F10\"),"
+        },
+        {
+          "line": 268,
+          "text": "\"mlkem768nistp256-sha256\" => hybrid(name, \"ECDH\", Some(256), \"ML-KEM-768\", \"F10\"),"
+        },
+        {
+          "line": 269,
+          "text": "\"mlkem1024nistp384-sha384\" => hybrid(name, \"ECDH\", Some(384), \"ML-KEM-1024\", \"F10\"),"
+        },
+        {
+          "line": 270,
+          "text": "\"curve25519-sha256\" | \"curve25519-sha256@libssh.org\" => {"
+        },
+        {
+          "line": 271,
+          "text": "assess_primitive(\"X25519\", &empty)"
+        },
+        {
+          "line": 273,
+          "text": "\"curve448-sha512\" => {"
+        },
+        {
+          "line": 274,
+          "text": "assess_primitive(\"ECDH\", &BTreeMap::from([(\"key_bits\".into(), \"448\".into())]))"
+        },
+        {
+          "line": 276,
+          "text": "\"sntrup761x25519-sha512\" | \"sntrup761x25519-sha512@openssh.com\" => {"
+        },
+        {
+          "line": 277,
+          "text": "let mut a = hybrid(name, \"X25519\", None, \"unknown\", \"F10\");"
+        },
+        {
+          "line": 290,
+          "text": "if name.starts_with(\"rsa-sha2\") {"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/observation.rs",
+      "sha256": "ebe5b586417334d3148920f162e89982d80aca2dca89edf4f2056ed3e57566ba",
+      "candidate_lines": [
+        {
+          "line": 29,
+          "text": "\"ECDSA\","
+        },
+        {
+          "line": 36,
+          "text": "\"ECDSA\","
+        },
+        {
+          "line": 57,
+          "text": "\"aes-128-gcm\" | \"AES-128-GCM\" => Some((128, \"GCM\")),"
+        },
+        {
+          "line": 58,
+          "text": "\"aes-192-gcm\" | \"AES-192-GCM\" => Some((192, \"GCM\")),"
+        },
+        {
+          "line": 59,
+          "text": "\"aes-256-gcm\" | \"AES-256-GCM\" => Some((256, \"GCM\")),"
+        },
+        {
+          "line": 60,
+          "text": "\"aes-128-cbc\" | \"AES-128-CBC\" => Some((128, \"CBC\")),"
+        },
+        {
+          "line": 61,
+          "text": "\"aes-192-cbc\" | \"AES-192-CBC\" => Some((192, \"CBC\")),"
+        },
+        {
+          "line": 62,
+          "text": "\"aes-256-cbc\" | \"AES-256-CBC\" => Some((256, \"CBC\")),"
+        },
+        {
+          "line": 67,
+          "text": "identifier: format!(\"AES-{bits}\"),"
+        },
+        {
+          "line": 76,
+          "text": "\"ml-kem-512\" | \"ML-KEM-512\" => \"ML-KEM-512\","
+        },
+        {
+          "line": 77,
+          "text": "\"ml-kem-768\" | \"ML-KEM-768\" | \"MlKem768\" | \"MLKEM768PrivateKey\" => \"ML-KEM-768\","
+        },
+        {
+          "line": 78,
+          "text": "\"ml-kem-1024\" | \"ML-KEM-1024\" | \"MlKem1024\" | \"MLKEM1024PrivateKey\" => \"ML-KEM-1024\","
+        },
+        {
+          "line": 79,
+          "text": "\"ML-KEM\" | \"mlkem\" | \"ml_kem\" => \"ML-KEM\","
+        },
+        {
+          "line": 80,
+          "text": "\"ML-DSA\" | \"mldsa\" | \"ml_dsa\" => \"ML-DSA\","
+        },
+        {
+          "line": 81,
+          "text": "\"ML-DSA-44\" | \"ml-dsa-44\" | \"MLDSA44PrivateKey\" => \"ML-DSA-44\","
+        },
+        {
+          "line": 82,
+          "text": "\"ML-DSA-65\" | \"ml-dsa-65\" | \"MLDSA65PrivateKey\" => \"ML-DSA-65\","
+        },
+        {
+          "line": 83,
+          "text": "\"ML-DSA-87\" | \"ml-dsa-87\" | \"MLDSA87PrivateKey\" => \"ML-DSA-87\","
+        },
+        {
+          "line": 84,
+          "text": "\"SLH-DSA\" | \"slh_dsa\" => \"SLH-DSA\","
+        },
+        {
+          "line": 85,
+          "text": "\"rsa\" => \"RSA\","
+        },
+        {
+          "line": 86,
+          "text": "\"ed25519\" | \"Ed25519PrivateKey\" | \"Ed25519PublicKey\" => \"Ed25519\","
+        },
+        {
+          "line": 87,
+          "text": "\"RSA\" | \"RS256\" | \"RS384\" | \"RS512\" | \"ES256\" | \"Ed25519\" => raw,"
+        },
+        {
+          "line": 88,
+          "text": "\"Kyber512\""
+        },
+        {
+          "line": 89,
+          "text": "| \"Kyber768\""
+        },
+        {
+          "line": 90,
+          "text": "| \"Kyber1024\""
+        },
+        {
+          "line": 91,
+          "text": "| \"Dilithium2\""
+        },
+        {
+          "line": 92,
+          "text": "| \"Dilithium3\""
+        },
+        {
+          "line": 93,
+          "text": "| \"Dilithium5\""
+        },
+        {
+          "line": 94,
+          "text": "| \"X25519Kyber768Draft00\" => raw,"
+        },
+        {
+          "line": 97,
+          "text": "let namespace = if canonical.starts_with(\"Kyber\")"
+        },
+        {
+          "line": 98,
+          "text": "|| canonical.starts_with(\"Dilithium\")"
+        },
+        {
+          "line": 223,
+          "text": "let cert = get(\"certificate_sha256\")?;"
+        },
+        {
+          "line": 224,
+          "text": "let key = get(\"spki_sha256\")?;"
+        },
+        {
+          "line": 249,
+          "text": "parameters_content_sha256: get(\"parameters_content_sha256\")"
+        },
+        {
+          "line": 810,
+          "text": "let facts = serde_json::json!({\"rule\":self.rule_id,\"method\":self.method,\"producer\":self.producer,\"algorithms\":self.algorithms,\"certificate\":self.certificate.as_ref().map(|c|&c.certificate_sha256),\"dependency\":self.dependency,\"marker\":self.evidence.marker_kind});"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/observation/source_api.rs",
+      "sha256": "6405dc341e32b755e7209765a07b3cdb85e5175cc13f3e705609f289e92ecdb3",
+      "candidate_lines": [
+        {
+          "line": 20,
+          "text": "Self::PhpOqsFfi => \"mir-evgenii/liboqs-php FFI wrapper reference\","
+        },
+        {
+          "line": 23,
+          "text": "Self::CSharpBcTls => \"C# Bouncy Castle TLS library reference\","
+        },
+        {
+          "line": 24,
+          "text": "Self::COpenSslInclude => \"C/C++ OpenSSL include reference\","
+        },
+        {
+          "line": 25,
+          "text": "Self::CLibOqsInclude => \"C/C++ liboqs include reference\","
+        },
+        {
+          "line": 26,
+          "text": "Self::CppLibOqsInclude => \"C/C++ liboqs-cpp include reference\","
+        },
+        {
+          "line": 32,
+          "text": "Self::PhpOqsFfi => \"library_ref_php_liboqs_ffi\","
+        },
+        {
+          "line": 35,
+          "text": "Self::CSharpBcTls => \"library_ref_csharp_bouncycastle_tls\","
+        },
+        {
+          "line": 36,
+          "text": "Self::COpenSslInclude => \"library_ref_c_openssl_include\","
+        },
+        {
+          "line": 37,
+          "text": "Self::CLibOqsInclude => \"library_ref_c_liboqs_include\","
+        },
+        {
+          "line": 38,
+          "text": "Self::CppLibOqsInclude => \"library_ref_cpp_liboqs_include\","
+        },
+        {
+          "line": 69,
+          "text": "| \"ECDH\""
+        },
+        {
+          "line": 70,
+          "text": "| \"ECDSA\""
+        },
+        {
+          "line": 71,
+          "text": "| \"X25519\""
+        },
+        {
+          "line": 76,
+          "text": "| \"sntrup761x25519-sha512\""
+        },
+        {
+          "line": 91,
+          "text": "if !matches!(name, \"RSA\" | \"DSA\" | \"DH\" | \"EC\" | \"ECDH\" | \"ECDSA\") {"
+        },
+        {
+          "line": 107,
+          "text": "if !matches!(name, \"EC\" | \"ECDH\" | \"ECDSA\") {"
+        },
+        {
+          "line": 111,
+          "text": "\"1.2.840.10045.3.1.7\" => \"256\","
+        },
+        {
+          "line": 125,
+          "text": "let Some(rest) = name.strip_prefix(\"SLH-DSA-\") else {"
+        },
+        {
+          "line": 131,
+          "text": "matches!(hash, \"SHA2\" | \"SHAKE\")"
+        },
+        {
+          "line": 254,
+          "text": "\"RSA_new\","
+        },
+        {
+          "line": 255,
+          "text": "\"RSA_generate_key_ex\","
+        },
+        {
+          "line": 256,
+          "text": "\"RSA_public_encrypt\","
+        },
+        {
+          "line": 257,
+          "text": "\"RSA_private_decrypt\","
+        },
+        {
+          "line": 258,
+          "text": "\"RSA_private_encrypt\","
+        },
+        {
+          "line": 259,
+          "text": "\"RSA_public_decrypt\","
+        },
+        {
+          "line": 260,
+          "text": "\"RSA_sign\","
+        },
+        {
+          "line": 261,
+          "text": "\"RSA_verify\","
+        },
+        {
+          "line": 274,
+          "text": "\"ECDSA_sign\","
+        },
+        {
+          "line": 275,
+          "text": "\"ECDSA_verify\","
+        },
+        {
+          "line": 276,
+          "text": "\"ECDH_compute_key\","
+        },
+        {
+          "line": 277,
+          "text": "\"secp256k1_ecdsa_sign\","
+        },
+        {
+          "line": 278,
+          "text": "\"secp256k1_ecdsa_verify\","
+        },
+        {
+          "line": 279,
+          "text": "\"wc_MakeRsaKey\","
+        },
+        {
+          "line": 280,
+          "text": "\"wc_RsaSSL_Sign\","
+        },
+        {
+          "line": 281,
+          "text": "\"wc_RsaSSL_Verify\","
+        },
+        {
+          "line": 282,
+          "text": "\"wc_RsaPublicEncrypt\","
+        },
+        {
+          "line": 283,
+          "text": "\"wc_RsaPrivateDecrypt\","
+        },
+        {
+          "line": 316,
+          "text": "\"OSSL_PROVIDER_load\","
+        },
+        {
+          "line": 317,
+          "text": "\"OSSL_PROVIDER_load_ex\","
+        },
+        {
+          "line": 368,
+          "text": "\"RSAPKCS1SignatureFormatter\","
+        },
+        {
+          "line": 369,
+          "text": "\"RSAPKCS1SignatureDeformatter\","
+        },
+        {
+          "line": 370,
+          "text": "\"RSAPKCS1KeyExchangeFormatter\","
+        },
+        {
+          "line": 371,
+          "text": "\"RSAPKCS1KeyExchangeDeformatter\","
+        },
+        {
+          "line": 372,
+          "text": "\"RsaKeyPairGenerator\","
+        },
+        {
+          "line": 379,
+          "text": "\"RsaEngine\","
+        },
+        {
+          "line": 380,
+          "text": "\"RsaDigestSigner\","
+        },
+        {
+          "line": 381,
+          "text": "\"openssl_pkey_new\","
+        },
+        {
+          "line": 382,
+          "text": "\"openssl_pkey_get_private\","
+        },
+        {
+          "line": 383,
+          "text": "\"openssl_pkey_get_public\","
+        },
+        {
+          "line": 384,
+          "text": "\"openssl_pkey_derive\","
+        },
+        {
+          "line": 385,
+          "text": "\"openssl_sign\","
+        },
+        {
+          "line": 386,
+          "text": "\"openssl_verify\","
+        },
+        {
+          "line": 387,
+          "text": "\"openssl_public_encrypt\","
+        },
+        {
+          "line": 388,
+          "text": "\"openssl_private_decrypt\","
+        },
+        {
+          "line": 389,
+          "text": "\"openssl_private_encrypt\","
+        },
+        {
+          "line": 390,
+          "text": "\"openssl_public_decrypt\","
+        },
+        {
+          "line": 391,
+          "text": "\"sodium_crypto_sign_keypair\","
+        },
+        {
+          "line": 392,
+          "text": "\"sodium_crypto_sign_seed_keypair\","
+        },
+        {
+          "line": 393,
+          "text": "\"sodium_crypto_sign_detached\","
+        },
+        {
+          "line": 394,
+          "text": "\"sodium_crypto_sign_verify_detached\","
+        },
+        {
+          "line": 395,
+          "text": "\"sodium_crypto_box_keypair\","
+        },
+        {
+          "line": 396,
+          "text": "\"sodium_crypto_box_seed_keypair\","
+        },
+        {
+          "line": 397,
+          "text": "\"sodium_crypto_scalarmult\","
+        },
+        {
+          "line": 398,
+          "text": "\"sodium_crypto_kx_keypair\","
+        },
+        {
+          "line": 399,
+          "text": "\"sodium_crypto_kem_keypair\","
+        },
+        {
+          "line": 400,
+          "text": "\"sodium_crypto_kem_encapsulate\","
+        },
+        {
+          "line": 401,
+          "text": "\"sodium_crypto_kem_decapsulate\","
+        },
+        {
+          "line": 418,
+          "text": "\"DSACryptoServiceProvider\","
+        },
+        {
+          "line": 419,
+          "text": "\"DSAOpenSsl\","
+        },
+        {
+          "line": 423,
+          "text": "\"ECDH\","
+        },
+        {
+          "line": 424,
+          "text": "\"ECDHBasicAgreement\","
+        },
+        {
+          "line": 427,
+          "text": "\"ECDiffieHellmanOpenSsl\","
+        },
+        {
+          "line": 428,
+          "text": "\"ECDsa\","
+        },
+        {
+          "line": 429,
+          "text": "\"ECDsaCng\","
+        },
+        {
+          "line": 430,
+          "text": "\"ECDsaOpenSsl\","
+        },
+        {
+          "line": 431,
+          "text": "\"ECDsaSigner\","
+        },
+        {
+          "line": 444,
+          "text": "\"LibOqs\","
+        },
+        {
+          "line": 451,
+          "text": "\"RSA\","
+        },
+        {
+          "line": 452,
+          "text": "\"RSACng\","
+        },
+        {
+          "line": 453,
+          "text": "\"RSACryptoServiceProvider\","
+        },
+        {
+          "line": 454,
+          "text": "\"RSAOpenSsl\","
+        },
+        {
+          "line": 481,
+          "text": "\"sodium_crypto_box\","
+        },
+        {
+          "line": 482,
+          "text": "\"sodium_crypto_box_keypair_from_secretkey_and_publickey\","
+        },
+        {
+          "line": 483,
+          "text": "\"sodium_crypto_box_open\","
+        },
+        {
+          "line": 484,
+          "text": "\"sodium_crypto_box_publickey\","
+        },
+        {
+          "line": 485,
+          "text": "\"sodium_crypto_box_publickey_from_secretkey\","
+        },
+        {
+          "line": 486,
+          "text": "\"sodium_crypto_box_seal\","
+        },
+        {
+          "line": 487,
+          "text": "\"sodium_crypto_box_seal_open\","
+        },
+        {
+          "line": 488,
+          "text": "\"sodium_crypto_box_secretkey\","
+        },
+        {
+          "line": 489,
+          "text": "\"sodium_crypto_kem_dec\","
+        },
+        {
+          "line": 490,
+          "text": "\"sodium_crypto_kem_enc\","
+        },
+        {
+          "line": 491,
+          "text": "\"sodium_crypto_kem_mlkem768_dec\","
+        },
+        {
+          "line": 492,
+          "text": "\"sodium_crypto_kem_mlkem768_enc\","
+        },
+        {
+          "line": 493,
+          "text": "\"sodium_crypto_kem_mlkem768_keypair\","
+        },
+        {
+          "line": 494,
+          "text": "\"sodium_crypto_kem_mlkem768_publickey\","
+        },
+        {
+          "line": 495,
+          "text": "\"sodium_crypto_kem_mlkem768_secretkey\","
+        },
+        {
+          "line": 496,
+          "text": "\"sodium_crypto_kem_mlkem768_seed_keypair\","
+        },
+        {
+          "line": 497,
+          "text": "\"sodium_crypto_kem_publickey\","
+        },
+        {
+          "line": 498,
+          "text": "\"sodium_crypto_kem_secretkey\","
+        },
+        {
+          "line": 499,
+          "text": "\"sodium_crypto_kem_seed_keypair\","
+        },
+        {
+          "line": 500,
+          "text": "\"sodium_crypto_kx_client_session_keys\","
+        },
+        {
+          "line": 501,
+          "text": "\"sodium_crypto_kx_publickey\","
+        },
+        {
+          "line": 502,
+          "text": "\"sodium_crypto_kx_secretkey\","
+        },
+        {
+          "line": 503,
+          "text": "\"sodium_crypto_kx_seed_keypair\","
+        },
+        {
+          "line": 504,
+          "text": "\"sodium_crypto_kx_server_session_keys\","
+        },
+        {
+          "line": 505,
+          "text": "\"sodium_crypto_scalarmult_base\","
+        },
+        {
+          "line": 506,
+          "text": "\"sodium_crypto_sign\","
+        },
+        {
+          "line": 507,
+          "text": "\"sodium_crypto_sign_keypair_from_secretkey_and_publickey\","
+        },
+        {
+          "line": 508,
+          "text": "\"sodium_crypto_sign_open\","
+        },
+        {
+          "line": 509,
+          "text": "\"sodium_crypto_sign_publickey\","
+        },
+        {
+          "line": 510,
+          "text": "\"sodium_crypto_sign_publickey_from_secretkey\","
+        },
+        {
+          "line": 511,
+          "text": "\"sodium_crypto_sign_secretkey\","
+        },
+        {
+          "line": 531,
+          "text": "public_api_name(\"secp256k1_ecdsa_sign\"),"
+        },
+        {
+          "line": 532,
+          "text": "Some(\"secp256k1_ecdsa_sign\")"
+        },
+        {
+          "line": 534,
+          "text": "assert_eq!(public_api_name(\"OPENSSL_SIGN\"), Some(\"openssl_sign\"));"
+        },
+        {
+          "line": 536,
+          "text": "\"secp256k1_ecdsa_sign_PRIVATE086\","
+        },
+        {
+          "line": 537,
+          "text": "\"RSA_new(secret)\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/observation/source_configuration.rs",
+      "sha256": "0055fede5644fd198dfd89052f1c2d72ccc3ffe1ab1a700cb8f09cd59d2eadcd",
+      "candidate_lines": [
+        {
+          "line": 10,
+          "text": "kind: \"provider\","
+        },
+        {
+          "line": 12,
+          "text": "\"oqsprovider\" => \"oqsprovider\","
+        },
+        {
+          "line": 23,
+          "text": "\"provider=oqsprovider\" => \"provider=oqsprovider\","
+        },
+        {
+          "line": 24,
+          "text": "\"provider=default\" => \"provider=default\","
+        },
+        {
+          "line": 25,
+          "text": "\"provider=legacy\" => \"provider=legacy\","
+        },
+        {
+          "line": 42,
+          "text": "\"X25519MLKEM768\" => \"X25519MLKEM768\","
+        },
+        {
+          "line": 48,
+          "text": "\"X25519Kyber768Draft00\" => \"X25519Kyber768Draft00\","
+        },
+        {
+          "line": 49,
+          "text": "\"X25519\" => \"X25519\","
+        },
+        {
+          "line": 50,
+          "text": "\"X448\" => \"X448\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/policy.rs",
+      "sha256": "9c547c7864067577207382922a598a2d5e6716f6ed7612af312dd615794db790",
+      "candidate_lines": [
+        {
+          "line": 133,
+          "text": "(\"provider_implementation\", s.provider),"
+        },
+        {
+          "line": 190,
+          "text": "Purpose::KeyEstablishment => (\"ML-KEM\", \"S203\"),"
+        },
+        {
+          "line": 191,
+          "text": "Purpose::Signature => (\"ML-DSA\", \"S204\"),"
+        },
+        {
+          "line": 192,
+          "text": "Purpose::Hash => (\"SHA-256\", \"S131A2\"),"
+        },
+        {
+          "line": 193,
+          "text": "Purpose::Encryption => (\"AES\", \"NIST-PQ-FAQ\"),"
+        },
+        {
+          "line": 205,
+          "text": "\"test_runtime_provider_peer_and_rollout\".into(),"
+        },
+        {
+          "line": 500,
+          "text": "\"FIPS203:2024-08-13\".into(),"
+        },
+        {
+          "line": 501,
+          "text": "\"FIPS204:2024-08-13\".into(),"
+        },
+        {
+          "line": 502,
+          "text": "\"FIPS205:2024-08-13\".into(),"
+        },
+        {
+          "line": 503,
+          "text": "\"SP800-131A:Rev2:2019\".into(),"
+        },
+        {
+          "line": 504,
+          "text": "\"RFC8725:2020\".into(),"
+        },
+        {
+          "line": 505,
+          "text": "\"RFC6151:2011\".into(),"
+        },
+        {
+          "line": 506,
+          "text": "\"RFC4055:2005\".into(),"
+        },
+        {
+          "line": 512,
+          "text": "deadline_policy: \"no_universal_deadlines\".into(),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/recommendation.rs",
+      "sha256": "223185ee67a2471f3e09a755270e05c2664628530c581ae4ff65342974604034",
+      "candidate_lines": [
+        {
+          "line": 130,
+          "text": "&& (name.contains(\"bouncycastle\")"
+        },
+        {
+          "line": 136,
+          "text": ".insert(\"java-bouncycastle\".to_string());"
+        },
+        {
+          "line": 141,
+          "text": "if name.contains(\"openssl\") {"
+        },
+        {
+          "line": 142,
+          "text": "profile.dependency_signals.insert(\"openssl\".to_string());"
+        },
+        {
+          "line": 187,
+          "text": "\"TS_JWT_EDDSA_ALG\" | \"API_CIPHER_RSA\" | \"TS_JAVA_RSA_API\""
+        },
+        {
+          "line": 232,
+          "text": "\"https://www.nist.gov/itl/post-quantum-cryptography\".to_string(),"
+        },
+        {
+          "line": 233,
+          "text": "\"https://csrc.nist.gov/pubs/fips/203/final\".to_string(),"
+        },
+        {
+          "line": 234,
+          "text": "\"https://csrc.nist.gov/pubs/fips/204/final\".to_string(),"
+        },
+        {
+          "line": 258,
+          "text": "steps: vec![step.to_string(), \"Check resolved versions, provider/features and interoperability before changing production policy.\".to_string()],"
+        },
+        {
+          "line": 296,
+          "text": "steps: vec![\"Identify key generation, signing, verification, encryption or key establishment and separate tests/examples from deployed use.\".into(), \"Check existing PQC or hybrid components, provider support and protocol compatibility before selecting a change.\".into()],"
+        },
+        {
+          "line": 297,
+          "text": "references: vec![\"https://www.nist.gov/itl/post-quantum-cryptography\".into()],"
+        },
+        {
+          "line": 304,
+          "text": "\"java\" => (\"JDK 24 adds ML-KEM and ML-DSA primitives. Check deployed JSSE hybrid TLS support separately and inspect jdk.tls.namedGroups restrictions.\", \"https://docs.oracle.com/en/java/javase/27/security/java-secure-socket-extension-jsse-reference-guide.html\"),"
+        },
+        {
+          "line": 305,
+          "text": "\"go\" => (\"Go 1.24 adds crypto/mlkem and hybrid TLS defaults; Go 1.27 adds crypto/mldsa and ML-DSA X.509/TLS signatures. Inspect GODEBUG and explicit group restrictions.\", \"https://go.dev/doc/go1.27\"),"
+        },
+        {
+          "line": 306,
+          "text": "\"javascript\" | \"typescript\" => (\"Node crypto ML-DSA requires 24.6+, ML-KEM 24.7+, SLH-DSA 24.8+; WebCrypto ML-DSA/ML-KEM requires 24.7+. Verify browser support independently of TypeScript declarations.\", \"https://nodejs.org/api/webcrypto.html\"),"
+        },
+        {
+          "line": 307,
+          "text": "\"python\" => (\"cryptography 48 adds OpenSSL 3.5+ support for ML-KEM/ML-DSA; 47 introduced APIs requiring AWS-LC/BoringSSL. Confirm resolved version and backend.\", \"https://cryptography.io/en/50.0.2/changelog/\"),"
+        },
+        {
+          "line": 308,
+          "text": "\"rust\" => (\"rustls 0.23.22 adds X25519MLKEM768 with aws-lc-rs; 0.23.27 prefers it by default. Inspect provider, features and custom groups; ring is not equivalent.\", \"https://docs.rs/rustls/latest/src/rustls/manual/defaults.rs.html\"),"
+        },
+        {
+          "line": 309,
+          "text": "\"ruby\" => (\"Check openssl gem and linked library/provider versions. gem 4 adds groups=, sigalgs= and negotiated group inspection; Ruby version alone is insufficient.\", \"https://ruby.github.io/openssl/History_md.html\"),"
+        },
+        {
+          "line": 377,
+          "text": "\"Do not assume ML-DSA/SLH-DSA certificate signatures are natively interoperable across ingress/controller/mesh/CA/client paths.\".to_string(),"
+        },
+        {
+          "line": 388,
+          "text": "title: \"Validate nginx/OpenSSL PQC signature interoperability before rollout\""
+        },
+        {
+          "line": 391,
+          "text": "rationale: \"nginx relies on TLS library behavior; hybrid KEM support and PQC certificate-signature interoperability can differ by OpenSSL/provider build and client ecosystem.\".to_string(),"
+        },
+        {
+          "line": 394,
+          "text": "\"Test ML-DSA/SLH-DSA certificate-chain interoperability across nginx, upstream TLS endpoints, and client stacks.\".to_string(),"
+        },
+        {
+          "line": 399,
+          "text": "\"https://openssl-library.org/post/2025-04-08-openssl-3.5-final/\".to_string(),"
+        },
+        {
+          "line": 408,
+          "text": "rationale: \"Envoy TLS behavior depends on configured providers and peer capabilities; PQC signature readiness can vary between mesh edges, sidecars, and external clients.\".to_string(),"
+        },
+        {
+          "line": 410,
+          "text": "\"Harden min/max TLS versions and retire static RSA key exchange where configured; ECDHE_RSA uses RSA authentication, not static RSA key exchange.\".to_string(),"
+        },
+        {
+          "line": 459,
+          "text": "rationale: \"Traefik TLS options and provider integrations can produce environment-specific PQC signature behavior that must be validated before strict enforcement.\".to_string(),"
+        },
+        {
+          "line": 486,
+          "text": "action_id: \"jwt.remove-rsa-algorithms\".to_string(),"
+        },
+        {
+          "line": 489,
+          "text": "rationale: \"JWT signatures using classical public-key algorithms become long-term high risk under quantum adversaries.\".to_string(),"
+        },
+        {
+          "line": 496,
+          "text": "references: vec![\"https://www.rfc-editor.org/rfc/rfc7519\".to_string()],"
+        },
+        {
+          "line": 522,
+          "text": "\"Node crypto: ML-DSA 24.6+, ML-KEM 24.7+, SLH-DSA 24.8+; WebCrypto ML-DSA/ML-KEM 24.7+. Check exact runtime and algorithm support.\".to_string(),"
+        },
+        {
+          "line": 523,
+          "text": "\"Distinguish Node.js from browser execution; TypeScript types do not establish runtime capabilities. ML-KEM key exchange does not replace JWT signatures.\".to_string(),"
+        },
+        {
+          "line": 529,
+          "text": "after: \"// Replace RS256 token-signing path with a PQC-capable signing service\\n// or WebCrypto ML-DSA workflow once runtime support is enabled.\\nconst token = await signWithPqc(payload);\".to_string(),"
+        },
+        {
+          "line": 544,
+          "text": "\"Go 1.24+ provides crypto/mlkem and hybrid TLS defaults; Go 1.27+ provides crypto/mldsa and ML-DSA X.509/TLS 1.3 signatures. Confirm deployed toolchain and peer support.\".to_string(),"
+        },
+        {
+          "line": 562,
+          "text": "\"Evaluate cryptography 48+ for ML-KEM/ML-DSA with OpenSSL 3.5+; 47 introduced the APIs with AWS-LC/BoringSSL requirements. Handle unsupported backend algorithms explicitly.\".to_string(),"
+        },
+        {
+          "line": 564,
+          "text": "references: vec![\"https://cryptography.io/en/50.0.2/changelog/\".to_string()],"
+        },
+        {
+          "line": 578,
+          "text": "\"Replace direct RSA calls with trait-based signer interfaces.\".to_string(),"
+        },
+        {
+          "line": 580,
+          "text": "\"For transport, inspect rustls resolved version and provider: 0.23.22 adds X25519MLKEM768; 0.23.27 prefers it by default with aws-lc-rs. ring and custom groups require separate review.\".to_string(),"
+        },
+        {
+          "line": 592,
+          "text": "title: \"Move Ruby JWT signing to a provider-backed crypto boundary\".to_string(),"
+        },
+        {
+          "line": 594,
+          "text": "rationale: \"Ruby runtime support for PQC primitives is commonly mediated through OpenSSL providers or external services.\".to_string(),"
+        },
+        {
+          "line": 596,
+          "text": "\"Isolate OpenSSL/JWT calls in one service object.\".to_string(),"
+        },
+        {
+          "line": 597,
+          "text": "\"Integrate a PQC-capable signer via provider or sidecar.\".to_string(),"
+        },
+        {
+          "line": 598,
+          "text": "\"Inspect openssl gem and linked library/provider versions; gem 4 adds groups=, sigalgs= and negotiated group inspection. Ruby version alone does not establish PQC support.\".to_string(),"
+        },
+        {
+          "line": 600,
+          "text": "references: vec![\"https://docs.ruby-lang.org/en/master/OpenSSL/PKey.html\".to_string()],"
+        },
+        {
+          "line": 621,
+          "text": "action_id: \"java.jca-ml-dsa-ml-kem\".to_string(),"
+        },
+        {
+          "line": 622,
+          "text": "title: \"Use Java standard JCA names for ML-DSA / ML-KEM\".to_string(),"
+        },
+        {
+          "line": 626,
+          "text": "\"Select an explicit parameter set and generate a new ML-DSA key pair; never reuse RSA key material.\".to_string(),"
+        },
+        {
+          "line": 627,
+          "text": "\"Provision matching public keys and required JOSE/PKI encodings to all verifiers before switching signers to ML-DSA where policy allows.\".to_string(),"
+        },
+        {
+          "line": 628,
+          "text": "\"Adopt ML-KEM for key establishment in hybrid TLS/key exchange designs.\".to_string(),"
+        },
+        {
+          "line": 637,
+          "text": "before: \"Signature sig = Signature.getInstance(\\\"SHA256withRSA\\\");\\nsig.initSign(privateKey);\\nsig.update(payload);\\nbyte[] signature = sig.sign();\".to_string(),"
+        },
+        {
+          "line": 638,
+          "text": "after: \"// JDK 24+: provision a new ML-DSA key pair for the selected parameter set.\\n// mlDsaPrivateKey is its private key, never the previous RSA key.\\n// Provision the matching public key and encoding to verifiers before rollout.\\nSignature sig = Signature.getInstance(\\\"ML-DSA\\\");\\nsig.initSign(mlDsaPrivateKey);\\nsig.update(payload);\\nbyte[] signature = sig.sign();\\n// Keep legacy verification only under the explicit migration policy.\".to_string(),"
+        },
+        {
+          "line": 659,
+          "text": "\"Target JDK 24+ for ML-KEM and ML-DSA support planning.\".to_string(),"
+        },
+        {
+          "line": 671,
+          "text": "if profile.has_dependency_signal(\"java-bouncycastle\") || !java24_or_newer {"
+        },
+        {
+          "line": 675,
+          "text": "action_id: \"java.bouncycastle-pqc\".to_string(),"
+        },
+        {
+          "line": 676,
+          "text": "title: \"Provide BouncyCastle PQC fallback path\".to_string(),"
+        },
+        {
+          "line": 678,
+          "text": "rationale: \"BouncyCastle can be used as a pragmatic transition option when standard runtime support is unavailable or incomplete.\".to_string(),"
+        },
+        {
+          "line": 680,
+          "text": "\"Verify the resolved BC release and deployed JDK support before provider initialization; the example uses BC Java 1.85 and the BC provider, not BCPQC.\".to_string(),"
+        },
+        {
+          "line": 681,
+          "text": "\"Select explicit ML-DSA / ML-KEM parameter sets for the intended purpose. Generate new algorithm-compatible keys and provision matching public keys and encodings to verifiers; never reuse RSA key material.\".to_string(),"
+        },
+        {
+          "line": 682,
+          "text": "\"Document provider ordering and FIPS/compliance impact.\".to_string(),"
+        },
+        {
+          "line": 685,
+          "text": "\"https://www.bouncycastle.org/java.html\".to_string(),"
+        },
+        {
+          "line": 686,
+          "text": "\"https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/\".to_string(),"
+        },
+        {
+          "line": 690,
+          "text": "before: \"Security.addProvider(new BouncyCastleProvider());\\nSignature sig = Signature.getInstance(\\\"SHA256withRSA\\\", \\\"BC\\\");\".to_string(),"
+        },
+        {
+          "line": 691,
+          "text": "after: \"// BC Java 1.85 example: verify the resolved release/provider supports this name.\\nSecurity.addProvider(new BouncyCastleProvider());\\n// Provision a new ML-DSA-65 key pair and its public key to verifiers.\\n// mlDsaPrivateKey must not be the previous RSA key.\\nSignature sig = Signature.getInstance(\\\"ML-DSA-65\\\", \\\"BC\\\");\\nsig.initSign(mlDsaPrivateKey);\".to_string(),"
+        },
+        {
+          "line": 707,
+          "text": "\"PQC_RUBY_CLASSICAL_GROUPS\" => Some(\"groups= / ecdh_curves=\"),"
+        },
+        {
+          "line": 715,
+          "text": "rationale:\"The detected setting restricts hybrid key exchange. It does not establish RSA usage or the negotiated TLS version.\".to_string(),"
+        },
+        {
+          "line": 717,
+          "text": "references:vec![\"https://go.dev/doc/godebug\".to_string(),\"https://www.rfc-editor.org/rfc/rfc9325.html#section-3.1.1\".to_string()],"
+        },
+        {
+          "line": 732,
+          "text": "rationale: \"A source name or token does not prove enabled configuration or a negotiated connection. ECDHE_RSA/DHE_RSA use RSA authentication, not static RSA key exchange.\".into(),"
+        },
+        {
+          "line": 734,
+          "text": "references: vec![\"https://www.rfc-editor.org/rfc/rfc8422.html#section-2.2\".into()],"
+        },
+        {
+          "line": 742,
+          "text": "action_id: \"tls.remove-rsa-kex\".to_string(),"
+        },
+        {
+          "line": 745,
+          "text": "rationale: \"RSA key exchange and legacy protocol versions are high-priority migration blockers for PQC readiness.\".to_string(),"
+        },
+        {
+          "line": 749,
+          "text": "\"Prefer ECDHE today and plan hybrid KEM suites for next phase.\".to_string(),"
+        },
+        {
+          "line": 752,
+          "text": "references: vec![\"https://www.rfc-editor.org/rfc/rfc8446\".to_string()],"
+        },
+        {
+          "line": 768,
+          "text": "\"Remove RSA key-exchange suites and keep forward-secret suites only.\".to_string(),"
+        },
+        {
+          "line": 786,
+          "text": "\"Review `SSLCipherSuite` and remove RSA key-exchange suites.\".to_string(),"
+        },
+        {
+          "line": 804,
+          "text": "\"Review `cipher_suites` for TLS 1.0-1.2, not TLS 1.3. Retire static RSA key exchange where configured; ECDHE_RSA uses RSA authentication, not static RSA key exchange.\".to_string(),"
+        },
+        {
+          "line": 805,
+          "text": "\"Review certificate-signature migration and peer compatibility separately before removing RSA authentication.\".to_string(),"
+        },
+        {
+          "line": 823,
+          "text": "\"Reduce classical RSA dependency in configured cipher sets.\".to_string(),"
+        },
+        {
+          "line": 862,
+          "text": "rationale: \"PKI updates require coordinated CA, chain, and relying-party compatibility planning. FIPS 204/205 standardize signature primitives, not a universal hybrid certificate format.\".to_string(),"
+        },
+        {
+          "line": 865,
+          "text": "\"Identify the exact certificate construction and encoding, then verify provider, CA, client and trust-store support before planning issuance.\".to_string(),"
+        },
+        {
+          "line": 870,
+          "text": "\"https://csrc.nist.gov/pubs/fips/204/final\".to_string(),"
+        },
+        {
+          "line": 871,
+          "text": "\"https://csrc.nist.gov/pubs/fips/205/final\".to_string(),"
+        },
+        {
+          "line": 900,
+          "text": "references: vec![\"https://www.nist.gov/itl/post-quantum-cryptography\".to_string()],"
+        },
+        {
+          "line": 1178,
+          "text": "let mut f = make_finding(\"GO_TLS_RSA_IMPORT\", \"TLS\", \"go/token_service.go\");"
+        },
+        {
+          "line": 1227,
+          "text": ".all(|a| a.action_id != \"tls.remove-rsa-kex\"));"
+        },
+        {
+          "line": 1235,
+          "text": ".find(|a| a.action_id == \"tls.remove-rsa-kex\")"
+        },
+        {
+          "line": 1251,
+          "text": "(\"app.py\", \"cryptography 48\"),"
+        },
+        {
+          "line": 1288,
+          "text": "(\"app.py\", \"cryptography 48\"),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_core/src/recommendation/languages.rs",
+      "sha256": "1095ba69469866ece398949877f3f2db73d6020a595aefd60bb5e8a8a216fee9",
+      "candidate_lines": [
+        {
+          "line": 22,
+          "text": "\"PHP 8.6 Sodium KEM APIs require libsodium 1.0.22 or later. Keep X-Wing separate from pure ML-KEM-768 and TLS hybrid groups; confirm the actual loaded extension and operation.\","
+        },
+        {
+          "line": 24,
+          "text": "\"For PHP OpenSSL calls, verify the linked OpenSSL/provider and exposed PHP API. OpenSSL PQC primitives alone do not establish PHP KEM or TLS support. Framework encryption using AES does not call for blanket replacement with a public-key KEM.\","
+        },
+        {
+          "line": 26,
+          "text": "\"https://www.php.net/manual/en/migration86.new-functions.php\", \"https://github.com/paragonie/ext-pqcrypto\", \"https://github.com/paragonie/pqcrypto_compat\", \"https://www.php.net/manual/en/ref.openssl.php\","
+        },
+        {
+          "line": 29,
+          "text": "\"Deployed runtime, OS, provider and native backend versions are unknown. Target frameworks, global.json SDK selection and NuGet package declarations are separate source claims, not the installed runtime.\","
+        },
+        {
+          "line": 30,
+          "text": "\".NET 10 documents MLKem, MLDsa and SlhDsa. Check the selected parameter, OS/backend support and IsSupported or IsAlgorithmSupported in the deployed environment; Linux facilities may require OpenSSL 3.5 or later. Do not generalize platform support across Windows, Linux and macOS.\","
+        },
+        {
+          "line": 31,
+          "text": "\".NET 11 CompositeMLKem and Hpke facilities require review of the exact API and experimental diagnostics. HPKE alone does not identify a PQC KEM. Check Bouncy Castle package/version independently of the .NET target.\","
+        },
+        {
+          "line": 32,
+          "text": "\"ASP.NET/Kestrel TLS depends on the OS/TLS backend and peer negotiation; cryptographic API availability does not enable PQC TLS. Data Protection AES payloads are not a reason to replace symmetric encryption with a KEM.\","
+        },
+        {
+          "line": 34,
+          "text": "\"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries\", \"https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/libraries\", \"https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography\", \"https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0\","
+        },
+        {
+          "line": 36,
+          "text": "Some(\"c\" | \"cpp\") => (\"native.verify-pqc-environment\", \"Verify C/C++ library, provider and build capabilities\", &["
+        },
+        {
+          "line": 37,
+          "text": "\"The deployed native library, build options, provider configuration and peer capabilities are unknown. vcpkg/Conan declarations, baselines and CMake references are not installed libraries or a reconstructed build graph.\","
+        },
+        {
+          "line": 38,
+          "text": "\"OpenSSL 3.5 supplies ML-KEM, ML-DSA and SLH-DSA in its default provider; oqsprovider is not required for every OpenSSL PQC use. Check the exact OpenSSL build, enabled algorithms and provider/property selection.\","
+        },
+        {
+          "line": 39,
+          "text": "\"For liboqs, liboqs-cpp and oqsprovider, verify separate compatible versions, disabled/enabled algorithms, native build flags and maintenance status. OQS integrations are prototypes; a wrapper/include reference does not establish deployment suitability.\","
+        },
+        {
+          "line": 40,
+          "text": "\"TLS groups and provider loads are requested configuration only. Verify peers, negotiated groups, authentication signatures and protocol compatibility independently. Preserve appropriate symmetric encryption rather than replacing AES wholesale with a public-key KEM.\","
+        },
+        {
+          "line": 42,
+          "text": "\"https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/\", \"https://openquantumsafe.org/\", \"https://github.com/open-quantum-safe/oqs-provider\", \"https://github.com/open-quantum-safe/liboqs-cpp\","
+        },
+        {
+          "line": 59,
+          "text": "(\"mir-evgenii/liboqs-php\",_) | (_,\"mir-evgenii/liboqs-php FFI wrapper reference\") => Some((\"oqs.php-ffi-wrapper\",\"mir-evgenii/liboqs-php is an independent Composer/FFI wrapper; verify FFI configuration and the separately installed liboqs library.\",\"https://github.com/mir-evgenii/liboqs-php\")),"
+        },
+        {
+          "line": 60,
+          "text": "(\"ext-oqsphp\",_) | (_,\"Muzosh oqsphp wrapper reference\") => Some((\"oqs.php-native-wrapper\",\"Muzosh/liboqs-php supplies the native oqsphp extension and OQS_* classes; it is distinct from the mir-evgenii Composer/FFI wrapper.\",\"https://github.com/Muzosh/liboqs-php\")),"
+        },
+        {
+          "line": 61,
+          "text": "(\"openforge.cryptography.liboqs\" | \"openforge.cryptography.liboqs.kem\" | \"openforge.cryptography.liboqs.sig\",_) | (_,\"C# OpenForge community OQS wrapper reference\") => Some((\"oqs.dotnet-community-wrapper\",\"OpenForge liboqs-dotnet is an independent community wrapper. Check the exact modular NuGet/native packages, version and architecture; it is not the discontinued official OQS wrapper.\",\"https://github.com/openforge-sh/liboqs-dotnet\")),"
+        },
+        {
+          "line": 62,
+          "text": "(_,\"C# obsolete official dotnetOQS wrapper reference\") => Some((\"oqs.dotnet-obsolete-official\",\"The official open-quantum-safe/liboqs-dotnet dotnetOQS wrapper is discontinued. Do not infer an official NuGet identity from a similar package name; evaluate maintained alternatives with their own ownership and native dependencies.\",\"https://github.com/open-quantum-safe/liboqs-dotnet\")),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/certificate_detector.rs",
+      "sha256": "c65a69fd59d7618d2bcc25c6afaf0c33ea13d16fd59d3358afcc17a1692850b5",
+      "candidate_lines": [
+        {
+          "line": 139,
+          "text": "| \"rsa_modulus_bits\""
+        },
+        {
+          "line": 245,
+          "text": "let legacy_signature = if info.signature_algorithm.starts_with(\"ML-DSA\")"
+        },
+        {
+          "line": 246,
+          "text": "|| info.signature_algorithm.starts_with(\"SLH-DSA\")"
+        },
+        {
+          "line": 273,
+          "text": "\"rsa_modulus_bits\" => {"
+        },
+        {
+          "line": 276,
+          "text": "\"1.2.840.113549.1.1.1\" | \"1.2.840.113549.1.1.10\""
+        },
+        {
+          "line": 277,
+          "text": ") || info.public_key.key_size_kind != \"rsa_modulus\""
+        },
+        {
+          "line": 333,
+          "text": "\"rsa_modulus_bits\" => {"
+        },
+        {
+          "line": 475,
+          "text": "(\"certificate_sha256\".into(), info.certificate_sha256.clone()),"
+        },
+        {
+          "line": 476,
+          "text": "(\"spki_sha256\".into(), key.spki_sha256.clone()),"
+        },
+        {
+          "line": 495,
+          "text": "\"parameters_content_sha256\","
+        },
+        {
+          "line": 629,
+          "text": "\"1.2.840.113549.1.1.5\" => \"sha1WithRSAEncryption\".to_string(),"
+        },
+        {
+          "line": 630,
+          "text": "\"1.2.840.113549.1.1.11\" => \"sha256WithRSAEncryption\".to_string(),"
+        },
+        {
+          "line": 631,
+          "text": "\"1.2.840.113549.1.1.12\" => \"sha384WithRSAEncryption\".to_string(),"
+        },
+        {
+          "line": 632,
+          "text": "\"1.2.840.113549.1.1.13\" => \"sha512WithRSAEncryption\".to_string(),"
+        },
+        {
+          "line": 633,
+          "text": "\"1.2.840.10045.4.3.2\" => \"ecdsa-with-SHA256\".to_string(),"
+        },
+        {
+          "line": 634,
+          "text": "\"1.2.840.10045.4.3.3\" => \"ecdsa-with-SHA384\".to_string(),"
+        },
+        {
+          "line": 635,
+          "text": "\"1.2.840.10045.4.3.4\" => \"ecdsa-with-SHA512\".to_string(),"
+        },
+        {
+          "line": 636,
+          "text": "\"2.16.840.1.101.3.4.3.17\" => \"ML-DSA-44\".to_string(),"
+        },
+        {
+          "line": 637,
+          "text": "\"2.16.840.1.101.3.4.3.18\" => \"ML-DSA-65\".to_string(),"
+        },
+        {
+          "line": 638,
+          "text": "\"2.16.840.1.101.3.4.3.19\" => \"ML-DSA-87\".to_string(),"
+        },
+        {
+          "line": 641,
+          "text": ".strip_prefix(\"2.16.840.1.101.3.4.3.\")"
+        },
+        {
+          "line": 645,
+          "text": "format!(\"SLH-DSA ({value})\")"
+        },
+        {
+          "line": 655,
+          "text": "| b\"RSA PUBLIC KEY\""
+        },
+        {
+          "line": 658,
+          "text": "| b\"RSA PRIVATE KEY\""
+        },
+        {
+          "line": 735,
+          "text": "(\"CERT_ML_DSA_SIGNATURE\", \"CERT_ML_DSA_PUBLIC_KEY\")"
+        },
+        {
+          "line": 737,
+          "text": "(\"CERT_SLH_DSA_SIGNATURE\", \"CERT_SLH_DSA_PUBLIC_KEY\")"
+        },
+        {
+          "line": 767,
+          "text": "PathBuf::from(\"ML-DSA-44-2.16.840.1.101.3.4.3.17.pem\"),"
+        },
+        {
+          "line": 774,
+          "text": ".all(|h| !h.rule_id.starts_with(\"CERT_ML_DSA\")));"
+        },
+        {
+          "line": 776,
+          "text": "PathBuf::from(\"2.16.840.1.101.3.4.3.20.pem\"),"
+        },
+        {
+          "line": 784,
+          "text": "|h| !h.rule_id.starts_with(\"CERT_ML_DSA\") && !h.rule_id.starts_with(\"CERT_SLH_DSA\")"
+        },
+        {
+          "line": 787,
+          "text": "signature_name(\"2.16.840.1.101.3.4.3.32\"),"
+        },
+        {
+          "line": 788,
+          "text": "\"2.16.840.1.101.3.4.3.32\""
+        },
+        {
+          "line": 832,
+          "text": "assert!(ids.contains(&\"CERT_RSA_SIGNATURE\"));"
+        },
+        {
+          "line": 842,
+          "text": ".contains(\"sig=sha256WithRSAEncryption\")));"
+        },
+        {
+          "line": 847,
+          "text": ".is_some_and(|oid| oid == \"1.2.840.113549.1.1.11\")"
+        },
+        {
+          "line": 865,
+          "text": ".any(|d| d.rule_id == \"CERT_RSA_SIGNATURE\"));"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/certificate_detector/attributes.rs",
+      "sha256": "91abb0f648213a4e886f12abb4647db6aabcfe851703e51c29d22a59a3c76a22",
+      "candidate_lines": [
+        {
+          "line": 208,
+          "text": "\"1.2.840.113549.1.1.1\" => \"RSA\".into(),"
+        },
+        {
+          "line": 209,
+          "text": "\"1.2.840.113549.1.1.10\" => \"RSA-PSS\".into(),"
+        },
+        {
+          "line": 210,
+          "text": "\"1.2.840.10045.2.1\" => \"EC\".into(),"
+        },
+        {
+          "line": 211,
+          "text": "\"1.2.840.10040.4.1\" | \"1.3.14.3.2.12\" => \"DSA\".into(),"
+        },
+        {
+          "line": 212,
+          "text": "\"1.3.101.112\" => \"Ed25519\".into(),"
+        },
+        {
+          "line": 213,
+          "text": "\"1.3.101.113\" => \"Ed448\".into(),"
+        },
+        {
+          "line": 214,
+          "text": "\"1.3.101.110\" => \"X25519\".into(),"
+        },
+        {
+          "line": 215,
+          "text": "\"1.3.101.111\" => \"X448\".into(),"
+        },
+        {
+          "line": 242,
+          "text": "\"1.2.840.113549.1.1.1\" | \"1.2.840.113549.1.1.10\" => {"
+        },
+        {
+          "line": 243,
+          "text": "let parameters_ok = if oid == \"1.2.840.113549.1.1.1\" {"
+        },
+        {
+          "line": 256,
+          "text": "out.key_size_kind = \"rsa_modulus\";"
+        },
+        {
+          "line": 262,
+          "text": "\"1.2.840.10045.2.1\" => {"
+        },
+        {
+          "line": 265,
+          "text": "Some(\"1.2.840.10045.3.1.7\") => Some((\"P-256\", 256_usize)),"
+        },
+        {
+          "line": 286,
+          "text": "\"1.3.101.110\" | \"1.3.101.111\" | \"1.3.101.112\" | \"1.3.101.113\" => {"
+        },
+        {
+          "line": 288,
+          "text": "\"1.3.101.110\" | \"1.3.101.112\" => 32,"
+        },
+        {
+          "line": 289,
+          "text": "\"1.3.101.111\" => 56,"
+        },
+        {
+          "line": 301,
+          "text": "\"2.16.840.1.101.3.4.3.17\" | \"2.16.840.1.101.3.4.3.18\" | \"2.16.840.1.101.3.4.3.19\" => {"
+        },
+        {
+          "line": 303,
+          "text": "\"2.16.840.1.101.3.4.3.17\" => 1312,"
+        },
+        {
+          "line": 304,
+          "text": "\"2.16.840.1.101.3.4.3.18\" => 1952,"
+        },
+        {
+          "line": 314,
+          "text": ".strip_prefix(\"2.16.840.1.101.3.4.3.\")"
+        },
+        {
+          "line": 330,
+          "text": "\"1.2.840.10040.4.1\" | \"1.3.14.3.2.12\" => {"
+        },
+        {
+          "line": 370,
+          "text": "msg: \"Invalid RSA public integer structure\".into(),"
+        },
+        {
+          "line": 417,
+          "text": ".strip_prefix(\"2.16.840.1.101.3.4.3.\")?"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/key_detector.rs",
+      "sha256": "9db512320790b5d5ce93a6d0881dd84c24b3e9701dbcb69063425f82e6843c6d",
+      "candidate_lines": [
+        {
+          "line": 18,
+          "text": "\"BEGIN RSA PRIVATE KEY\","
+        },
+        {
+          "line": 139,
+          "text": "PathBuf::from(\"fixtures/id_rsa\"),"
+        },
+        {
+          "line": 140,
+          "text": "b\"before\\n-----BEGIN RSA PRIVATE KEY-----\\nABCDEF\\n-----END RSA PRIVATE KEY-----\\n\""
+        },
+        {
+          "line": 148,
+          "text": "assert_eq!(detection.rule_id, \"PRIVATE_KEY_RSA_HEADER\");"
+        },
+        {
+          "line": 169,
+          "text": "b\"ssh-rsa is present but no private key header is here\\n\".to_vec(),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts.rs",
+      "sha256": "44388c65d0632ec6e89a1e10ac3504cee850197a184cfe2cfe69db8299f79279",
+      "candidate_lines": [
+        {
+          "line": 266,
+          "text": "if rules.get(\"API_RUST_OPENSSL_TLS\").is_some_and(builtin) {"
+        },
+        {
+          "line": 340,
+          "text": "if !rules.get(\"API_NODE_CRYPTO_SIGN_RSA\").is_some_and(builtin) {"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/bindings.rs",
+      "sha256": "4d9cba1151d6b458ef9c2edcf04ae3419416691f6fb361c507f04c90191cf096",
+      "candidate_lines": [
+        {
+          "line": 57,
+          "text": "Self::NodeRsa => \"TS_NODE_RSA_USAGE\","
+        },
+        {
+          "line": 58,
+          "text": "Self::NodeRsaSign => \"API_NODE_CRYPTO_SIGN_RSA\","
+        },
+        {
+          "line": 59,
+          "text": "Self::RubyCipher => \"API_RUBY_OPENSSL_CIPHER\","
+        },
+        {
+          "line": 60,
+          "text": "Self::RustTls => \"API_RUST_OPENSSL_TLS\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/c_family.rs",
+      "sha256": "e5459181af625ccb5d7f0ee3e1015810ac5680cafc2898d4474b52f2df6fca65",
+      "candidate_lines": [
+        {
+          "line": 30,
+          "text": "\"ED25519\" => \"Ed25519\","
+        },
+        {
+          "line": 33,
+          "text": "if !(matches!(value, \"RSA\" | \"DSA\" | \"DH\" | \"EC\")"
+        },
+        {
+          "line": 34,
+          "text": "|| matches!(value, \"Ed25519\" | \"X25519\")"
+        },
+        {
+          "line": 35,
+          "text": "|| value.starts_with(\"ML-KEM-\")"
+        },
+        {
+          "line": 36,
+          "text": "|| value.starts_with(\"ML-DSA-\")"
+        },
+        {
+          "line": 37,
+          "text": "|| value.starts_with(\"SLH-DSA-\")"
+        },
+        {
+          "line": 38,
+          "text": "|| value.starts_with(\"Kyber\")"
+        },
+        {
+          "line": 39,
+          "text": "|| value.starts_with(\"Dilithium\"))"
+        },
+        {
+          "line": 50,
+          "text": "let mapped = if kind == SelectorKind::OqsSig && value.starts_with(\"SLH_DSA_PURE_\") {"
+        },
+        {
+          "line": 51,
+          "text": "let (hash, set) = value.strip_prefix(\"SLH_DSA_PURE_\")?.split_once('_')?;"
+        },
+        {
+          "line": 52,
+          "text": "if !matches!(hash, \"SHA2\" | \"SHAKE\")"
+        },
+        {
+          "line": 57,
+          "text": "format!(\"SLH-DSA-{hash}-{}\", set.to_ascii_lowercase())"
+        },
+        {
+          "line": 59,
+          "text": "if kind == SelectorKind::OqsSig && value.starts_with(\"SLH-DSA-\") {"
+        },
+        {
+          "line": 67,
+          "text": "if !algorithm.starts_with(\"ML-KEM-\") && !algorithm.starts_with(\"Kyber\") =>"
+        },
+        {
+          "line": 72,
+          "text": "if !algorithm.starts_with(\"ML-DSA-\")"
+        },
+        {
+          "line": 73,
+          "text": "&& !algorithm.starts_with(\"SLH-DSA-\")"
+        },
+        {
+          "line": 74,
+          "text": "&& !algorithm.starts_with(\"Dilithium\") =>"
+        },
+        {
+          "line": 83,
+          "text": "\"RSA_new\""
+        },
+        {
+          "line": 84,
+          "text": "| \"RSA_generate_key_ex\""
+        },
+        {
+          "line": 85,
+          "text": "| \"RSA_public_encrypt\""
+        },
+        {
+          "line": 86,
+          "text": "| \"RSA_private_decrypt\""
+        },
+        {
+          "line": 87,
+          "text": "| \"RSA_private_encrypt\""
+        },
+        {
+          "line": 88,
+          "text": "| \"RSA_public_decrypt\""
+        },
+        {
+          "line": 89,
+          "text": "| \"RSA_sign\""
+        },
+        {
+          "line": 90,
+          "text": "| \"RSA_verify\" => \"RSA\","
+        },
+        {
+          "line": 98,
+          "text": "\"ECDSA_sign\" | \"ECDSA_verify\" => \"EC\","
+        },
+        {
+          "line": 99,
+          "text": "\"ECDH_compute_key\" => \"ECDH\","
+        },
+        {
+          "line": 100,
+          "text": "\"wc_MakeRsaKey\""
+        },
+        {
+          "line": 101,
+          "text": "| \"wc_RsaSSL_Sign\""
+        },
+        {
+          "line": 102,
+          "text": "| \"wc_RsaSSL_Verify\""
+        },
+        {
+          "line": 103,
+          "text": "| \"wc_RsaPublicEncrypt\""
+        },
+        {
+          "line": 104,
+          "text": "| \"wc_RsaPrivateDecrypt\" => \"RSA\","
+        },
+        {
+          "line": 105,
+          "text": "\"secp256k1_ecdsa_sign\" | \"secp256k1_ecdsa_verify\" => \"ECDSA\","
+        },
+        {
+          "line": 164,
+          "text": "\"OSSL_PROVIDER_load\""
+        },
+        {
+          "line": 165,
+          "text": "| \"OSSL_PROVIDER_load_ex\""
+        },
+        {
+          "line": 494,
+          "text": "\"wc_MakeRsaKey\" => Some(\"RSA\"),"
+        },
+        {
+          "line": 495,
+          "text": "\"ECDSA_sign\" => Some(\"ECDSA\"),"
+        },
+        {
+          "line": 496,
+          "text": "\"BCM_mlkem512_generate_key\" => Some(\"ML-KEM-512\"),"
+        },
+        {
+          "line": 497,
+          "text": "\"BCM_mlkem768_generate_key\" => Some(\"ML-KEM-768\"),"
+        },
+        {
+          "line": 498,
+          "text": "\"BCM_mlkem1024_generate_key\" => Some(\"ML-KEM-1024\"),"
+        },
+        {
+          "line": 499,
+          "text": "\"BCM_mldsa44_generate_key\" => Some(\"ML-DSA-44\"),"
+        },
+        {
+          "line": 500,
+          "text": "\"BCM_mldsa65_generate_key\" => Some(\"ML-DSA-65\"),"
+        },
+        {
+          "line": 501,
+          "text": "\"BCM_mldsa87_generate_key\" => Some(\"ML-DSA-87\"),"
+        },
+        {
+          "line": 505,
+          "text": "ctx.source(name) != \"wc_MakeRsaKey\""
+        },
+        {
+          "line": 509,
+          "text": "&& values.implementation_available(\"wc_MakeRsaKey\"))"
+        },
+        {
+          "line": 525,
+          "text": ".filter(|n| ctx.bounded_source(*n) == \"USE_SNTRUP761X25519\")"
+        },
+        {
+          "line": 532,
+          "text": "Some(\"sntrup761x25519-sha512\"),"
+        },
+        {
+          "line": 554,
+          "text": "\"<openssl/evp.h>\""
+        },
+        {
+          "line": 555,
+          "text": "| \"<openssl/rsa.h>\""
+        },
+        {
+          "line": 556,
+          "text": "| \"<openssl/dsa.h>\""
+        },
+        {
+          "line": 557,
+          "text": "| \"<openssl/dh.h>\""
+        },
+        {
+          "line": 558,
+          "text": "| \"<openssl/ec.h>\""
+        },
+        {
+          "line": 559,
+          "text": "| \"<openssl/ssl.h>\""
+        },
+        {
+          "line": 560,
+          "text": "| \"<openssl/provider.h>\""
+        },
+        {
+          "line": 576,
+          "text": "\"C/C++ liboqs-cpp include reference\""
+        },
+        {
+          "line": 578,
+          "text": "\"C/C++ liboqs include reference\""
+        },
+        {
+          "line": 580,
+          "text": "\"C/C++ OpenSSL include reference\""
+        },
+        {
+          "line": 775,
+          "text": "if name.starts_with(\"OSSL_PROVIDER_\") {"
+        },
+        {
+          "line": 840,
+          "text": "key.algorithm = \"ECDH\".into();"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/c_family/values.rs",
+      "sha256": "548a93de661b4136f197a2a39b821e35654f75a4b0e4d9639a6184a2f4b41efe",
+      "candidate_lines": [
+        {
+          "line": 281,
+          "text": "\"RSA_public_encrypt\""
+        },
+        {
+          "line": 282,
+          "text": "| \"RSA_private_encrypt\""
+        },
+        {
+          "line": 283,
+          "text": "| \"RSA_public_decrypt\""
+        },
+        {
+          "line": 284,
+          "text": "| \"RSA_private_decrypt\" => &[2],"
+        },
+        {
+          "line": 285,
+          "text": "\"RSA_sign\" | \"DSA_sign\" | \"ECDSA_sign\" => &[3, 4],"
+        },
+        {
+          "line": 286,
+          "text": "\"DH_compute_key\" | \"ECDH_compute_key\" => &[0],"
+        },
+        {
+          "line": 346,
+          "text": "name != \"wc_MakeRsaKey\" && known(name) && out.api_available(name, function);"
+        },
+        {
+          "line": 675,
+          "text": ".filter(|s| matches!(*s, \"RSA\" | \"DSA\" | \"DH\" | \"EC\" | \"ED25519\" | \"X25519\"))"
+        },
+        {
+          "line": 676,
+          "text": ".map(|s| if s == \"ED25519\" { \"Ed25519\" } else { s }.to_owned());"
+        },
+        {
+          "line": 678,
+          "text": "if let Some(s) = name.strip_prefix(\"OQS_KEM_alg_ml_kem_\") {"
+        },
+        {
+          "line": 679,
+          "text": "return selected_literal(&format!(\"ML-KEM-{s}\"), kind);"
+        },
+        {
+          "line": 681,
+          "text": "if let Some(s) = name.strip_prefix(\"OQS_SIG_alg_ml_dsa_\") {"
+        },
+        {
+          "line": 682,
+          "text": "return selected_literal(&format!(\"ML-DSA-{s}\"), kind);"
+        },
+        {
+          "line": 684,
+          "text": "if let Some(s) = name.strip_prefix(\"OQS_SIG_alg_slh_dsa_pure_\") {"
+        },
+        {
+          "line": 686,
+          "text": "if !matches!(hash, \"sha2\" | \"shake\")"
+        },
+        {
+          "line": 693,
+          "text": "\"SLH_DSA_PURE_{}_{}\","
+        },
+        {
+          "line": 743,
+          "text": "\"RSA_new\" | \"DSA_new\" | \"DH_new\" | \"EC_KEY_new\" | \"EC_KEY_new_by_curve_name\""
+        },
+        {
+          "line": 766,
+          "text": "&& !matches!(algorithm.as_str(), \"Ed25519\" | \"X25519\")"
+        },
+        {
+          "line": 767,
+          "text": "&& !algorithm.starts_with(\"ML-KEM-\")"
+        },
+        {
+          "line": 768,
+          "text": "&& !algorithm.starts_with(\"ML-DSA-\")"
+        },
+        {
+          "line": 777,
+          "text": "algorithm.starts_with(\"ML-KEM\") || algorithm.starts_with(\"Kyber\")"
+        },
+        {
+          "line": 780,
+          "text": "algorithm.starts_with(\"ML-DSA\")"
+        },
+        {
+          "line": 782,
+          "text": "|| algorithm.starts_with(\"Dilithium\")"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/context.rs",
+      "sha256": "ce1deb2110843d2e14daa0837e8d450069381379dffa05e078e3fbad13b0d11e",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/cross_file.rs",
+      "sha256": "5a1e83988dd9d2f44676758c7b270aa8bf36c2ffd2373798188ba239262cfd34",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/csharp.rs",
+      "sha256": "67a7978de56e1813bf88ea09d00361b65d45136b61f4476ad459a798224c4cfd",
+      "candidate_lines": [
+        {
+          "line": 12,
+          "text": "const STD: &str = \"System.Security.Cryptography.\";"
+        },
+        {
+          "line": 13,
+          "text": "const BC: &str = \"Org.BouncyCastle.Crypto.\";"
+        },
+        {
+          "line": 40,
+          "text": "Self::RsaFormatter | Self::RsaDeformatter => Some(\"RSA\"),"
+        },
+        {
+          "line": 47,
+          "text": "Self::Encap | Self::Decap => Some(\"ML-KEM\"),"
+        },
+        {
+          "line": 86,
+          "text": "if name == \"OpenForge.Cryptography.LibOqs\" || name.starts_with(\"OpenForge.Cryptography.LibOqs.\")"
+        },
+        {
+          "line": 90,
+          "text": "if name == \"Org.BouncyCastle.Tls\" || name.starts_with(\"Org.BouncyCastle.Tls.\") {"
+        },
+        {
+          "line": 95,
+          "text": "\"RSAPKCS1SignatureFormatter\" => Kind::RsaFormatter,"
+        },
+        {
+          "line": 96,
+          "text": "\"RSAPKCS1SignatureDeformatter\" => Kind::RsaDeformatter,"
+        },
+        {
+          "line": 99,
+          "text": "\"RSA\" | \"RSACryptoServiceProvider\" | \"RSACng\" | \"RSAOpenSsl\" => Kind::Classical(\"RSA\"),"
+        },
+        {
+          "line": 100,
+          "text": "\"DSA\" | \"DSACryptoServiceProvider\" | \"DSACng\" | \"DSAOpenSsl\" => Kind::Classical(\"DSA\"),"
+        },
+        {
+          "line": 101,
+          "text": "\"ECDsa\" | \"ECDsaCng\" | \"ECDsaOpenSsl\" => Kind::Classical(\"EC\"),"
+        },
+        {
+          "line": 102,
+          "text": "\"ECDiffieHellman\" | \"ECDiffieHellmanCng\" | \"ECDiffieHellmanOpenSsl\" => {"
+        },
+        {
+          "line": 103,
+          "text": "Kind::Classical(\"ECDH\")"
+        },
+        {
+          "line": 105,
+          "text": "\"MLKem\" => Kind::Pqc(\"ML-KEM\"),"
+        },
+        {
+          "line": 106,
+          "text": "\"MLDsa\" => Kind::Pqc(\"ML-DSA\"),"
+        },
+        {
+          "line": 107,
+          "text": "\"SlhDsa\" => Kind::Pqc(\"SLH-DSA\"),"
+        },
+        {
+          "line": 115,
+          "text": "\"Generators.RsaKeyPairGenerator\" => Kind::Generator(\"RSA\"),"
+        },
+        {
+          "line": 118,
+          "text": "\"Generators.MLKemKeyPairGenerator\" => Kind::Generator(\"ML-KEM\"),"
+        },
+        {
+          "line": 119,
+          "text": "\"Generators.MLDsaKeyPairGenerator\" => Kind::Generator(\"ML-DSA\"),"
+        },
+        {
+          "line": 120,
+          "text": "\"Generators.SlhDsaKeyPairGenerator\" => Kind::Generator(\"SLH-DSA\"),"
+        },
+        {
+          "line": 121,
+          "text": "\"Engines.RsaEngine\" => Kind::Engine(\"RSA\"),"
+        },
+        {
+          "line": 123,
+          "text": "\"Signers.RsaDigestSigner\" => Kind::Signer(\"RSA\"),"
+        },
+        {
+          "line": 124,
+          "text": "\"Signers.ECDsaSigner\" => Kind::Signer(\"EC\"),"
+        },
+        {
+          "line": 125,
+          "text": "\"Agreement.ECDHBasicAgreement\" => Kind::Engine(\"ECDH\"),"
+        },
+        {
+          "line": 128,
+          "text": "\"Signers.MLDsaSigner\" => Kind::Signer(\"ML-DSA\"),"
+        },
+        {
+          "line": 129,
+          "text": "\"Signers.SlhDsaSigner\" => Kind::Signer(\"SLH-DSA\"),"
+        },
+        {
+          "line": 143,
+          "text": "\"MLKemAlgorithm\" if !bc => \"ML-KEM\","
+        },
+        {
+          "line": 144,
+          "text": "\"MLKemParameters\" if bc => \"ML-KEM\","
+        },
+        {
+          "line": 145,
+          "text": "\"MLDsaAlgorithm\" if !bc => \"ML-DSA\","
+        },
+        {
+          "line": 146,
+          "text": "\"MLDsaParameters\" if bc => \"ML-DSA\","
+        },
+        {
+          "line": 147,
+          "text": "\"SlhDsaAlgorithm\" if !bc => \"SLH-DSA\","
+        },
+        {
+          "line": 148,
+          "text": "\"SlhDsaParameters\" if bc => \"SLH-DSA\","
+        },
+        {
+          "line": 153,
+          "text": "\"ML-KEM\" => value.strip_prefix(\"ml_kem_\")?,"
+        },
+        {
+          "line": 154,
+          "text": "\"ML-DSA\" => value.strip_prefix(\"ml_dsa_\")?,"
+        },
+        {
+          "line": 155,
+          "text": "_ => value.strip_prefix(\"slh_dsa_\")?,"
+        },
+        {
+          "line": 159,
+          "text": "\"ML-KEM\" => value.strip_prefix(\"MLKem\")?,"
+        },
+        {
+          "line": 160,
+          "text": "\"ML-DSA\" => value.strip_prefix(\"MLDsa\")?,"
+        },
+        {
+          "line": 165,
+          "text": "\"ML-KEM\" if matches!(set, \"512\" | \"768\" | \"1024\") => format!(\"ML-KEM-{set}\"),"
+        },
+        {
+          "line": 166,
+          "text": "\"ML-DSA\" if matches!(set, \"44\" | \"65\" | \"87\") => format!(\"ML-DSA-{set}\"),"
+        },
+        {
+          "line": 167,
+          "text": "\"SLH-DSA\" => {"
+        },
+        {
+          "line": 169,
+          "text": "set.strip_prefix(\"sha2_\")"
+        },
+        {
+          "line": 170,
+          "text": ".map(|s| (\"SHA2\", s))"
+        },
+        {
+          "line": 173,
+          "text": "set.strip_prefix(\"Sha2_\")"
+        },
+        {
+          "line": 174,
+          "text": ".map(|s| (\"SHA2\", s))"
+        },
+        {
+          "line": 180,
+          "text": "format!(\"SLH-DSA-{hash}-{set}\")"
+        },
+        {
+          "line": 189,
+          "text": "\"System.Security.Cryptography.MLKemAlgorithm\""
+        },
+        {
+          "line": 190,
+          "text": "| \"Org.BouncyCastle.Crypto.Parameters.MLKemParameters\" => Some(\"ML-KEM\"),"
+        },
+        {
+          "line": 191,
+          "text": "\"System.Security.Cryptography.MLDsaAlgorithm\""
+        },
+        {
+          "line": 192,
+          "text": "| \"Org.BouncyCastle.Crypto.Parameters.MLDsaParameters\" => Some(\"ML-DSA\"),"
+        },
+        {
+          "line": 193,
+          "text": "\"System.Security.Cryptography.SlhDsaAlgorithm\""
+        },
+        {
+          "line": 194,
+          "text": "| \"Org.BouncyCastle.Crypto.Parameters.SlhDsaParameters\" => Some(\"SLH-DSA\"),"
+        },
+        {
+          "line": 232,
+          "text": "Kind::Classical(\"RSA\") => matches!("
+        },
+        {
+          "line": 245,
+          "text": "Kind::Classical(\"ECDH\") => matches!("
+        },
+        {
+          "line": 252,
+          "text": "Kind::Pqc(\"ML-KEM\") => matches!(method, \"Encapsulate\" | \"Decapsulate\"),"
+        },
+        {
+          "line": 262,
+          "text": "Kind::Engine(\"RSA\") => method == \"ProcessBlock\","
+        },
+        {
+          "line": 263,
+          "text": "Kind::Engine(\"ECDH\") => method == \"CalculateAgreement\","
+        },
+        {
+          "line": 320,
+          "text": "Kind::BcTls => \"C# Bouncy Castle TLS library reference\","
+        },
+        {
+          "line": 381,
+          "text": "== \"Org.BouncyCastle.Crypto.Generators.CompositeMLDsaKeyPairGenerator.\""
+        },
+        {
+          "line": 455,
+          "text": "Kind::Pqc(families.first().copied().unwrap_or(\"ML-KEM\")),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/csharp/names.rs",
+      "sha256": "f6d638a1db2b907280be1df70922e5299cb12e57311caae3c73474fbe44b882f",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/csharp/values.rs",
+      "sha256": "cef69b03ca69d7359465c097cdfca56ff6c7b330e23a7e16f0701019348afa51",
+      "candidate_lines": [
+        {
+          "line": 420,
+          "text": "Kind::Encap | Kind::Decap | Kind::Signer(\"ML-DSA\" | \"SLH-DSA\")"
+        },
+        {
+          "line": 525,
+          "text": "|s| match s.strip_prefix(\"Org.BouncyCastle.Crypto.Parameters.\")? {"
+        },
+        {
+          "line": 526,
+          "text": "\"MLKemKeyGenerationParameters\" => Some(\"ML-KEM\"),"
+        },
+        {
+          "line": 527,
+          "text": "\"MLDsaKeyGenerationParameters\" => Some(\"ML-DSA\"),"
+        },
+        {
+          "line": 528,
+          "text": "\"SlhDsaKeyGenerationParameters\" => Some(\"SLH-DSA\"),"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/javascript.rs",
+      "sha256": "13fce21ce29257bb4c4c49e2e784bc33b90efb473c9520394db3ebf40675a91a",
+      "candidate_lines": [
+        {
+          "line": 222,
+          "text": ".is_some_and(|v| v == [\"rsa\"])"
+        },
+        {
+          "line": 500,
+          "text": "if values == [\"rsa\"] {"
+        },
+        {
+          "line": 501,
+          "text": "facts.call(\"TS_NODE_RSA_USAGE\", *node, \"explicit_rsa_generation\");"
+        },
+        {
+          "line": 509,
+          "text": ".is_some_and(|s| s.starts_with(\"RSA\"))"
+        },
+        {
+          "line": 511,
+          "text": "facts.call(\"API_NODE_CRYPTO_SIGN_RSA\", *node, \"explicit_rsa_factory\");"
+        },
+        {
+          "line": 534,
+          "text": "facts.call(\"TS_NODE_RSA_USAGE\", factory, \"local_rsa_key_provenance\");"
+        },
+        {
+          "line": 536,
+          "text": "\"API_NODE_CRYPTO_SIGN_RSA\","
+        },
+        {
+          "line": 538,
+          "text": "\"local_rsa_key_provenance\","
+        },
+        {
+          "line": 540,
+          "text": "facts.call(\"TS_NODE_RSA_USAGE\", *node, \"local_rsa_key_provenance\");"
+        },
+        {
+          "line": 542,
+          "text": "\"API_NODE_CRYPTO_SIGN_RSA\","
+        },
+        {
+          "line": 544,
+          "text": "\"local_rsa_key_provenance\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/jwt.rs",
+      "sha256": "f916f82f188a910ee7448e544af11ca7f4f02e8f5847e830196e4ee65ad5554d",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/partial_causes.rs",
+      "sha256": "1a15f4c6fd1ff353a0a89574f3e1d9e8231bfab5073188740425abf8e93a49f0",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/php.rs",
+      "sha256": "d17f4f4a6a4701f59f8cce6c726e3e79b16e7d1f729d3e8fa307f6ebba8879ba",
+      "candidate_lines": [
+        {
+          "line": 42,
+          "text": "\"phpseclib3\\\\crypt\\\\rsa\" => return Some(ClassInfo::Reference(Some(\"RSA\"))),"
+        },
+        {
+          "line": 59,
+          "text": "return Some(ClassInfo::Reference(Some(\"SLH-DSA\")));"
+        },
+        {
+          "line": 63,
+          "text": "\"mlkem512\" => \"ML-KEM-512\","
+        },
+        {
+          "line": 64,
+          "text": "\"mlkem768\" => \"ML-KEM-768\","
+        },
+        {
+          "line": 65,
+          "text": "\"mlkem1024\" => \"ML-KEM-1024\","
+        },
+        {
+          "line": 66,
+          "text": "\"mldsa44\" => \"ML-DSA-44\","
+        },
+        {
+          "line": 67,
+          "text": "\"mldsa65\" => \"ML-DSA-65\","
+        },
+        {
+          "line": 68,
+          "text": "\"mldsa87\" => \"ML-DSA-87\","
+        },
+        {
+          "line": 75,
+          "text": "let role = if algorithm.starts_with(\"ML-DSA\") {"
+        },
+        {
+          "line": 141,
+          "text": "\"mlkem512\" => \"ML-KEM-512\","
+        },
+        {
+          "line": 142,
+          "text": "\"mlkem768\" => \"ML-KEM-768\","
+        },
+        {
+          "line": 143,
+          "text": "\"mlkem1024\" => \"ML-KEM-1024\","
+        },
+        {
+          "line": 144,
+          "text": "\"mldsa44\" => \"ML-DSA-44\","
+        },
+        {
+          "line": 145,
+          "text": "\"mldsa65\" => \"ML-DSA-65\","
+        },
+        {
+          "line": 146,
+          "text": "\"mldsa87\" => \"ML-DSA-87\","
+        },
+        {
+          "line": 150,
+          "text": "let valid = if algorithm.starts_with(\"ML-DSA\") {"
+        },
+        {
+          "line": 158,
+          "text": "let suffix = name.strip_prefix(\"sodium_crypto_\")?;"
+        },
+        {
+          "line": 162,
+          "text": ".map_or((\"X-Wing\", kem), |op| (\"ML-KEM-768\", op));"
+        },
+        {
+          "line": 179,
+          "text": "| \"sign_keypair_from_secretkey_and_publickey\" => \"Ed25519\","
+        },
+        {
+          "line": 197,
+          "text": "| \"kx_server_session_keys\" => \"X25519\","
+        },
+        {
+          "line": 206,
+          "text": "\"openssl_pkey_new\""
+        },
+        {
+          "line": 207,
+          "text": "| \"openssl_pkey_derive\""
+        },
+        {
+          "line": 208,
+          "text": "| \"openssl_public_encrypt\""
+        },
+        {
+          "line": 209,
+          "text": "| \"openssl_private_decrypt\""
+        },
+        {
+          "line": 210,
+          "text": "| \"openssl_private_encrypt\""
+        },
+        {
+          "line": 211,
+          "text": "| \"openssl_public_decrypt\""
+        },
+        {
+          "line": 212,
+          "text": "| \"openssl_sign\""
+        },
+        {
+          "line": 213,
+          "text": "| \"openssl_verify\""
+        },
+        {
+          "line": 282,
+          "text": "\"PHP Sodium API request\","
+        },
+        {
+          "line": 284,
+          "text": "} else if name == \"openssl_pkey_new\" {"
+        },
+        {
+          "line": 303,
+          "text": "\"PHP OpenSSL key request\","
+        },
+        {
+          "line": 307,
+          "text": "\"openssl_public_encrypt\""
+        },
+        {
+          "line": 308,
+          "text": "| \"openssl_private_decrypt\""
+        },
+        {
+          "line": 309,
+          "text": "| \"openssl_private_encrypt\""
+        },
+        {
+          "line": 310,
+          "text": "| \"openssl_public_decrypt\""
+        },
+        {
+          "line": 317,
+          "text": "Some(\"RSA\"),"
+        },
+        {
+          "line": 318,
+          "text": "\"rsa_only_api_request\","
+        },
+        {
+          "line": 319,
+          "text": "\"PHP OpenSSL RSA operation\","
+        },
+        {
+          "line": 321,
+          "text": "} else if matches!(name.as_str(), \"openssl_sign\" | \"openssl_verify\") {"
+        },
+        {
+          "line": 322,
+          "text": "let label = if name == \"openssl_sign\" {"
+        },
+        {
+          "line": 341,
+          "text": "\"PHP OpenSSL signature operation\","
+        },
+        {
+          "line": 343,
+          "text": "} else if name == \"openssl_pkey_derive\" {"
+        },
+        {
+          "line": 354,
+          "text": "\"EC\" => Some(\"ECDH\"),"
+        },
+        {
+          "line": 371,
+          "text": "\"PHP OpenSSL key agreement\","
+        },
+        {
+          "line": 450,
+          "text": "let id = if algorithm == Some(\"SLH-DSA\") {"
+        },
+        {
+          "line": 494,
+          "text": "let id = if algorithm == Some(\"SLH-DSA\") {"
+        },
+        {
+          "line": 622,
+          "text": "Some(\"SLH-DSA\") => PQC,"
+        },
+        {
+          "line": 649,
+          "text": "\"mir-evgenii/liboqs-php FFI wrapper reference\""
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/php/names.rs",
+      "sha256": "431dca8fdcedf0bd7935ca3bf423ee9a123df89d7b81b9d69d3602b589cece34",
+      "candidate_lines": [],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/php/values.rs",
+      "sha256": "c97ad9dfc9921dd7e7919129f5b246c18ab9ee8e94227213d957736a76a5421a",
+      "candidate_lines": [
+        {
+          "line": 124,
+          "text": "\"openssl_sign\""
+        },
+        {
+          "line": 125,
+          "text": "| \"openssl_public_encrypt\""
+        },
+        {
+          "line": 126,
+          "text": "| \"openssl_private_encrypt\""
+        },
+        {
+          "line": 127,
+          "text": "| \"openssl_private_decrypt\""
+        },
+        {
+          "line": 128,
+          "text": "| \"openssl_public_decrypt\""
+        },
+        {
+          "line": 131,
+          "text": "let label = if function.as_deref() == Some(\"openssl_sign\") {"
+        },
+        {
+          "line": 364,
+          "text": "if name == \"openssl_pkey_new\" {"
+        },
+        {
+          "line": 403,
+          "text": "ClassInfo::Reference(Some(\"SLH-DSA\")) => Some(Value::Key(Key {"
+        },
+        {
+          "line": 404,
+          "text": "algorithm: \"SLH-DSA\","
+        },
+        {
+          "line": 475,
+          "text": "\"phpseclib3\\\\crypt\\\\rsa\\\\privatekey\""
+        },
+        {
+          "line": 543,
+          "text": "\"OPENSSL_KEYTYPE_RSA\" => Some(\"RSA\"),"
+        },
+        {
+          "line": 544,
+          "text": "\"OPENSSL_KEYTYPE_EC\" => Some(\"EC\"),"
+        },
+        {
+          "line": 545,
+          "text": "\"OPENSSL_KEYTYPE_DH\" => Some(\"DH\"),"
+        },
+        {
+          "line": 554,
+          "text": "let (a, b) = if algorithm.starts_with(\"ML-DSA\") {"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/python.rs",
+      "sha256": "b5f2ab1a959f9374f0c407326775788be0d59b1a1ae9c77bc9e4b2c726749410",
+      "candidate_lines": [
+        {
+          "line": 58,
+          "text": "let trusted = module == \"cryptography.hazmat.primitives.asymmetric\""
+        },
+        {
+          "line": 59,
+          "text": "|| module == \"cryptography.hazmat.primitives.asymmetric.mlkem\""
+        },
+        {
+          "line": 60,
+          "text": "|| module == \"cryptography.hazmat.primitives.asymmetric.mldsa\";"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/ruby.rs",
+      "sha256": "c8f5bd038afb289164b4ab9f282154abe9e0b337a517efb62ccd1f02e5e00ba4",
+      "candidate_lines": [
+        {
+          "line": 9,
+          "text": "const ID: &str = \"API_RUBY_OPENSSL_CIPHER\";"
+        },
+        {
+          "line": 84,
+          "text": "\"aes-128-gcm\""
+        },
+        {
+          "line": 85,
+          "text": "| \"aes-192-gcm\""
+        },
+        {
+          "line": 86,
+          "text": "| \"aes-256-gcm\""
+        },
+        {
+          "line": 87,
+          "text": "| \"aes-128-cbc\""
+        },
+        {
+          "line": 88,
+          "text": "| \"aes-192-cbc\""
+        },
+        {
+          "line": 89,
+          "text": "| \"aes-256-cbc\""
+        },
+        {
+          "line": 90,
+          "text": "| \"AES-128-GCM\""
+        },
+        {
+          "line": 91,
+          "text": "| \"AES-192-GCM\""
+        },
+        {
+          "line": 92,
+          "text": "| \"AES-256-GCM\""
+        },
+        {
+          "line": 93,
+          "text": "| \"AES-128-CBC\""
+        },
+        {
+          "line": 94,
+          "text": "| \"AES-192-CBC\""
+        },
+        {
+          "line": 95,
+          "text": "| \"AES-256-CBC\""
+        },
+        {
+          "line": 328,
+          "text": "if name == \"OpenSSL\" || name.starts_with(\"OpenSSL::\") {"
+        },
+        {
+          "line": 350,
+          "text": "if name == \"OpenSSL\" {"
+        },
+        {
+          "line": 395,
+          "text": ".is_some_and(|n| matches!(ctx.source(n), \"OpenSSL\" | \"OpenSSL::Cipher\"))"
+        },
+        {
+          "line": 430,
+          "text": "matches!(ctx.source(n), \"OpenSSL::Cipher\" | \"::OpenSSL::Cipher\")"
+        },
+        {
+          "line": 444,
+          "text": ".is_none_or(|n| !matches!(ctx.source(n), \"OpenSSL::Cipher\" | \"::OpenSSL::Cipher\"))"
+        },
+        {
+          "line": 470,
+          "text": "\"ruby_openssl_cipher_candidate_references\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/rust.rs",
+      "sha256": "cd7f6f5aea9502ab78f9152df9ef96205f6272072c0bb1d8c713304cb4ab7d91",
+      "candidate_lines": [
+        {
+          "line": 6,
+          "text": "const CRATES: [&str; 3] = [\"ml_kem\", \"ml_dsa\", \"slh_dsa\"];"
+        },
+        {
+          "line": 35,
+          "text": "\"ml_kem\" => matches!(name, \"MlKem512\" | \"MlKem768\" | \"MlKem1024\"),"
+        },
+        {
+          "line": 36,
+          "text": "\"ml_dsa\" => matches!(name, \"MlDsa44\" | \"MlDsa65\" | \"MlDsa87\"),"
+        },
+        {
+          "line": 96,
+          "text": "if generation(ctx, value) == Some(\"ml_kem\") {"
+        },
+        {
+          "line": 261,
+          "text": "facts.callee(\"PQC_RUST_API\", node, \"local_ml_kem_receiver_provenance\");"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/source_facts/rust_tls.rs",
+      "sha256": "54b000dd77fa305796ff68afbdbb516da1731a621b2fa76995cf630aaeeed39e",
+      "candidate_lines": [
+        {
+          "line": 7,
+          "text": "const ID: &str = \"API_RUST_OPENSSL_TLS\";"
+        },
+        {
+          "line": 11,
+          "text": "\"openssl::ssl::SslConnector\""
+        },
+        {
+          "line": 12,
+          "text": "| \"openssl::ssl::SslAcceptor\""
+        },
+        {
+          "line": 13,
+          "text": "| \"openssl::ssl::SslContext\""
+        },
+        {
+          "line": 14,
+          "text": "| \"openssl::ssl::SslMethod\""
+        },
+        {
+          "line": 66,
+          "text": "if recognized(raw) && (absolute || ctx.lookup(node, \"openssl\").is_none()) {"
+        },
+        {
+          "line": 108,
+          "text": "|| root != \"openssl\""
+        },
+        {
+          "line": 109,
+          "text": "|| ctx.lookup(arg, \"openssl\").is_none()"
+        },
+        {
+          "line": 137,
+          "text": "\"openssl::ssl::SslConnector\" => method == \"builder\","
+        },
+        {
+          "line": 138,
+          "text": "\"openssl::ssl::SslAcceptor\" => matches!("
+        },
+        {
+          "line": 145,
+          "text": "\"openssl::ssl::SslContext\" => method == \"builder\","
+        },
+        {
+          "line": 146,
+          "text": "\"openssl::ssl::SslMethod\" => matches!(method, \"tls\" | \"tls_client\" | \"tls_server\"),"
+        },
+        {
+          "line": 154,
+          "text": "\"rust_openssl_tls_api_reference_no_negotiated_algorithm\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_detectors/src/tree_sitter_detector/source_api.rs",
+      "sha256": "ca234a88fa271c923548d6e6565691b5764e2fc8b1b27baef4c65c2c94187c6c",
+      "candidate_lines": [
+        {
+          "line": 223,
+          "text": "&& (module == \"cryptography\""
+        },
+        {
+          "line": 227,
+          "text": "|| module == \"cryptography.hazmat.primitives.asymmetric\""
+        },
+        {
+          "line": 228,
+          "text": "|| module.starts_with(\"cryptography.hazmat.primitives.asymmetric.\"))"
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    },
+    {
+      "path": "crates/pqc_scan_report/src/japanese.rs",
+      "sha256": "4f7d78b68c227e84a507fd5dc35abcb069c61f52b6a10ef813e49a609a118373",
+      "candidate_lines": [
+        {
+          "line": 16,
+          "text": "\"C_FAMILY_PQC_API\" => (\"C/C++のPQC方式の参照が見つかりました。\", \"標準とドラフトの方式名・パラメーター、OQSやOpenSSLのバージョンとビルド設定を確認してください。方式の指定だけで、有効化済み・移行完了とは判断できません。\"),"
+        },
+        {
+          "line": 17,
+          "text": "\"C_FAMILY_TLS_REFERENCE\" => (\"C/C++の暗号ライブラリをincludeする記述が見つかりました。\", \"OpenSSL・liboqs・liboqs-cppを区別し、リンク先やTLS設定を確認してください。includeだけでは、導入済みの実装や方式の有効性、通信での合意を判断できません。\"),"
+        },
+        {
+          "line": 19,
+          "text": "\"CSHARP_PQC_API\" => (\"C#のPQC方式または複合方式・HPKEの参照が見つかりました。\", \"正確な方式とパラメーター、.NETやBouncy Castleの実装とバージョンを確認してください。複合方式や汎用のHPKEを単独のPQC方式と同一視せず、構成と実行環境を確認してください。\"),"
+        },
+        {
+          "line": 20,
+          "text": "\"CSHARP_CRYPTO_REFERENCE\" => (\"C#のTLSライブラリまたはOQSラッパーの参照が見つかりました。\", \"Bouncy CastleのTLS、廃止済みの公式dotnetOQS、独立したOpenForgeを区別してください。通信設定やnativeライブラリ、方式の有効性は別途確認してください。\"),"
+        },
+        {
+          "line": 22,
+          "text": "\"PHP_PQC_API\" => (\"PHPのPQC方式またはX-Wingの参照が見つかりました。\", \"方式名とパラメーター、Sodium・ParagonIEの実装とバージョンを確認してください。X-Wingは単独のML-KEMやTLSの複合方式と区別し、実行環境で利用できるかも確認してください。\"),"
+        },
+        {
+          "line": 30,
+          "text": "\"JWT_SIGNING_METHOD_RS\" | \"TS_JWT_RSA_ALGS\" | \"API_JOSE_RSA_ALG\" => (\"RSA系のJWT・JOSE署名方式の参照が見つかりました。\", \"署名を発行する側と検証する側のライブラリ、鍵形式、対応方式を確認し、PQC署名への移行手順を決めてください。\"),"
+        },
+        {
+          "line": 31,
+          "text": "\"JWT_ES256\" | \"TS_JWT_ES_ALG\" => (\"ECDSA系のJWT署名方式の参照が見つかりました。\", \"ECDSAからPQC署名への移行候補を調べ、検証側との互換性を確認してください。\"),"
+        },
+        {
+          "line": 35,
+          "text": "\"JWK_RSA_KEY\" => (\"RSAのJWK鍵を示す記述が見つかりました。\", \"PQC用の鍵形式と検証側の対応を確認し、鍵の更新計画を立ててください。\"),"
+        },
+        {
+          "line": 37,
+          "text": "\"TS_JAVA_RSA_API\" | \"API_RSA_KEYPAIR_GENERATOR\" | \"JAVA_KEYFACTORY_RSA\" => (\"JavaのRSA鍵生成・鍵処理APIの参照が見つかりました。\", \"鍵の用途を確認し、ML-KEMやML-DSAなど、目的に合ったPQC対応APIへの移行を検討してください。\"),"
+        },
+        {
+          "line": 38,
+          "text": "\"API_SIGNATURE_RSA\" => (\"JavaのRSA署名APIの参照が見つかりました。\", \"ML-DSAなどのPQC署名を候補に、鍵形式と検証側の対応を確認してください。\"),"
+        },
+        {
+          "line": 39,
+          "text": "\"API_CIPHER_RSA\" => (\"JavaのRSA暗号化APIの参照が見つかりました。\", \"既存のPQCとの複合構成や鍵の用途を確認し、必要な変更と互換性を検討してください。\"),"
+        },
+        {
+          "line": 40,
+          "text": "\"TS_GO_RSA_USAGE\" | \"API_GO_CRYPTO_RSA\" | \"GO_TLS_RSA_IMPORT\" => (\"GoのRSA関連API・パッケージの参照が見つかりました。\", \"署名と鍵共有のどちらに使っているか確認し、用途に応じてPQC対応方式への移行を検討してください。\"),"
+        },
+        {
+          "line": 41,
+          "text": "\"TS_NODE_RSA_USAGE\" | \"API_NODE_CRYPTO_SIGN_RSA\" => (\"Node.jsのRSA関連API・方式名の参照が見つかりました。\", \"鍵生成・署名・検証・暗号化のどの用途か確認し、実行環境と通信相手が対応する移行方法を検討してください。\"),"
+        },
+        {
+          "line": 42,
+          "text": "\"API_RUBY_OPENSSL_CIPHER\" => (\"RubyのOpenSSL暗号APIの参照が見つかりました。\", \"方式の候補と実際の設定を確認してください。動的な上書きや実環境での利用は、この参照だけでは確認できません。\"),"
+        },
+        {
+          "line": 43,
+          "text": "\"API_RUST_OPENSSL_TLS\" => (\"RustのOpenSSLによるTLS構築処理が見つかりました。\", \"有効なTLS設定、鍵共有方式、通信相手の対応を確認してください。接続時に選ばれる方式は、この参照だけでは判断できません。\"),"
+        },
+        {
+          "line": 45,
+          "text": "\"TS_PY_RSA_USAGE\" | \"API_PY_RSA_MODULE\" => (\"PythonのRSA関連APIの参照が見つかりました。\", \"暗号ライブラリのバージョンと実装を確認し、署名・鍵共有それぞれのPQC移行候補を調べてください。\"),"
+        },
+        {
+          "line": 46,
+          "text": "\"TS_RUST_RSA_USAGE\" => (\"RustのRSA関連APIの参照が見つかりました。\", \"署名と鍵共有の処理を整理し、PQC対応実装を切り替えられる構成を検討してください。\"),"
+        },
+        {
+          "line": 48,
+          "text": "\"TS_CLASSICAL_EDDSA_API\" => (\"EdDSA・X25519系の古典暗号APIの参照が見つかりました。\", \"鍵共有と署名を分けて確認し、それぞれに適したPQC方式への移行を検討してください。\"),"
+        },
+        {
+          "line": 50,
+          "text": "\"TS_RUBY_RSA_USAGE\" => (\"RubyのRSA関連APIの参照が見つかりました。\", \"利用中のOpenSSLと署名方式を確認し、PQC移行時の鍵更新・検証手順を決めてください。\"),"
+        },
+        {
+          "line": 51,
+          "text": "\"API_OPENSSL_RSA_NEW\" => (\"OpenSSLの低水準RSA APIの参照が見つかりました。\", \"暗号方式の変更に備え、EVPなどの高水準APIを使う構成を検討してください。\"),"
+        },
+        {
+          "line": 52,
+          "text": "\"OPENSSL_RSA_API\" => (\"OpenSSLのRSA API名に一致する文字列が見つかりました。呼び出しの有無は、この一致だけでは判断できません。\", \"実際に使うRSAの処理に関係する名前か確認してください。関係する場合は、EVP_PKEYを使う実装と移行に必要なプロバイダーの対応を検討してください。\"),"
+        },
+        {
+          "line": 53,
+          "text": "\"API_EVP_PKEY_RSA\" => (\"RSAに関係するEVP_PKEYの識別子に一致する文字列が見つかりました。鍵の設定内容は、この一致だけでは判断できません。\", \"実際の鍵の設定や利用に関係する識別子か確認してください。関係する場合は、PQC移行に向けた鍵の種類の切替えとプロバイダーの対応を検討してください。\"),"
+        },
+        {
+          "line": 54,
+          "text": "\"API_BC_RSA_ENGINE\" => (\"BouncyCastleのRSA処理が見つかりました。\", \"利用中のバージョンとプロバイダーを確認し、PQC対応APIへの移行を検討してください。\"),"
+        },
+        {
+          "line": 55,
+          "text": "\"TLS_RSA_KEY_EXCHANGE\" => (\"RSA鍵交換を使うTLS暗号スイートの参照が見つかりました。\", \"有効な設定と実際の利用を確認し、接続相手との互換性を確かめて鍵共有方式を検討してください。\"),"
+        },
+        {
+          "line": 56,
+          "text": "\"TLS_RSA_CIPHER_SUITE\" => (\"RSAを使うTLS暗号スイートの参照が見つかりました。\", \"RSA鍵交換とECDHE_RSA・DHE_RSAのRSA認証を区別し、実際の設定と接続相手の対応を確認してください。\"),"
+        },
+        {
+          "line": 57,
+          "text": "\"TS_TLS_RSA_CIPHER_LITERAL\" => (\"コードの構文からRSA系TLS暗号スイートの記述が見つかりました。\", \"RSA_WITHのRSA鍵交換と、ECDHE_RSA・DHE_RSAのRSA認証を区別してください。実際の利用を確認し、ハイブリッド鍵共有とPQC認証を別々に検討してください。\"),"
+        },
+        {
+          "line": 58,
+          "text": "\"TLS_ECDHE_RSA\" => (\"ECDHE-RSAを使うTLS暗号スイートの記述が見つかりました。\", \"鍵共有とRSA署名を分けて確認し、ハイブリッド鍵共有とPQC認証の移行計画を立ててください。\"),"
+        },
+        {
+          "line": 62,
+          "text": "\"TLS_CERT_PIN_RSA\" => (\"RSA証明書の固定設定を示す記述が見つかりました。\", \"証明書を更新するときに通信が止まらないよう、固定設定とPQC移行をあわせて計画してください。\"),"
+        },
+        {
+          "line": 63,
+          "text": "\"TS_RSA_KEY_SIZE_LITERAL\" => (\"RSAの鍵長に関する数値が見つかりました。\", \"この数値が実際のRSA鍵生成に使われているか、周辺のコードを確認してください。\"),"
+        },
+        {
+          "line": 65,
+          "text": "\"SSH_RSA_ALGO\" | \"TS_SSH_RSA_STRING\" => (\"SSHのRSA関連設定・方式名が見つかりました。\", \"ホスト認証のPQC対応とハイブリッド鍵共有を分けて計画してください。ssh-ed25519も古典暗号の署名方式です。\"),"
+        },
+        {
+          "line": 66,
+          "text": "\"SSH_RSA_SHA2_SIGALG\" => (\"SSHのRSA-SHA2署名方式が見つかりました。\", \"検証側の対応を確認し、PQC署名への移行計画を立ててください。\"),"
+        },
+        {
+          "line": 69,
+          "text": "\"SSH_DH_GROUP14_SHA1\" => (\"SHA-1に依存するSSH鍵共有方式が見つかりました。\", \"SHA-1に依存しない方式への更新を計画してください。\"),"
+        },
+        {
+          "line": 70,
+          "text": "\"SSH_CONFIG_HOSTKEY_RSA\" => (\"SSHのRSAホスト鍵を指定する設定が見つかりました。\", \"ホスト鍵の更新計画にPQC対応と接続クライアントの互換性確認を含めてください。\"),"
+        },
+        {
+          "line": 71,
+          "text": "\"SSH_AUTHORIZED_KEYS_RSA\" => (\"authorized_keysのRSA公開鍵が見つかりました。\", \"利用者と接続元を確認し、RSA鍵の段階的な更新を計画してください。\"),"
+        },
+        {
+          "line": 72,
+          "text": "\"PRIVATE_KEY_RSA_HEADER\" => (\"RSA秘密鍵のヘッダーが見つかりました。\", \"ヘッダーの参照、テスト用の鍵、運用中の鍵を区別し、運用中の鍵が露出していれば失効・再発行してください。鍵本体はレポートに出力していません。\"),"
+        },
+        {
+          "line": 75,
+          "text": "\"CERT_RSA_SIGNATURE\" | \"CERT_OID_RSA_PSS\" => (\"証明書のRSA系署名方式が見つかりました。\", \"認証局・検証側・鍵形式の対応を確認し、標準化されたPQC署名への移行候補を評価してください。\"),"
+        },
+        {
+          "line": 76,
+          "text": "\"CERT_SHA1_SIGNATURE\" => (\"証明書のSHA-1署名が見つかりました。\", \"SHA-256以降を使う署名方式での証明書更新を検討してください。\"),"
+        },
+        {
+          "line": 77,
+          "text": "\"CERT_RSA_1024\" => (\"証明書の公開鍵に1024ビットRSAが使われています。\", \"利用中か確認し、弱い鍵の更新と用途に応じたPQC移行を計画してください。認証局と検証側の対応も確認してください。\"),"
+        },
+        {
+          "line": 78,
+          "text": "\"CERT_RSA_2048\" => (\"証明書の公開鍵に2048ビットRSAが使われています。\", \"認証局と検証側が対応するPQC署名への移行を計画してください。従来型の鍵を大きくするだけでは量子脆弱性は解消しません。\"),"
+        },
+        {
+          "line": 79,
+          "text": "\"CERT_RSA_3072\" => (\"証明書の公開鍵に3072ビットRSAが使われています。\", \"認証局と検証側の対応を確認し、標準化されたPQC署名の互換性を検証してください。\"),"
+        },
+        {
+          "line": 80,
+          "text": "\"CERT_ECDSA_SIGNATURE\" => (\"証明書のECDSA署名が見つかりました。\", \"ML-DSAやSLH-DSAなどの代替候補と、認証局・検証側の対応を調べてください。\"),"
+        },
+        {
+          "line": 82,
+          "text": "\"CERT_MD5_SIGNATURE\" => (\"証明書のMD5署名が見つかりました。\", \"対象の証明書を速やかに再発行してください。\"),"
+        },
+        {
+          "line": 88,
+          "text": "\"PQC_STANDARD_REFERENCE\" => (\"標準PQC方式名またはハイブリッドグループ名の参照が見つかりました。\", \"文字列・識別子・登録・呼出しの文脈と実装を確認してください。実行成功、有効化、FIPS適合や製品全体の安全性は保証しません。\"),"
+        },
+        {
+          "line": 89,
+          "text": "\"PQC_JAVA_API\" => (\"JavaでPQCの暗号方式を指定するAPI呼出しが見つかりました。\", \"JDK 24以降のML-KEM・ML-DSA対応を確認してください。プロバイダーや通信規約の対応は別に確認が必要です。\"),"
+        },
+        {
+          "line": 91,
+          "text": "\"PQC_NODE_API\" => (\"Node.js形式のPQC鍵生成の呼出しが見つかりました。\", \"ML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降の対応を確認してください。検出だけでは実行成功を判断できません。\"),"
+        },
+        {
+          "line": 92,
+          "text": "\"PQC_WEBCRYPTO_API\" => (\"WebCrypto形式のPQC鍵生成の呼出しが見つかりました。\", \"Node.jsでは24.7以降のML-KEM・ML-DSA対応を確認してください。ブラウザの対応は別に調べてください。\"),"
+        },
+        {
+          "line": 93,
+          "text": "\"PQC_PYTHON_API\" => (\"PythonのPQC鍵生成APIの参照が見つかりました。\", \"cryptography 47で追加されたAPIと、48で追加されたOpenSSL 3.5以降への対応を確認してください。実際の暗号処理を担うライブラリにも依存します。\"),"
+        },
+        {
+          "line": 95,
+          "text": "\"PQC_RUBY_API\" => (\"RubyでPQCの暗号方式名が見つかりました。\", \"Ruby本体のバージョンだけでなく、openssl gemとリンク先ライブラリ・プロバイダーが対象方式に対応しているか確認してください。\"),"
+        },
+        {
+          "line": 98,
+          "text": "\"PQC_RUBY_CLASSICAL_GROUPS\" => (\"Ruby形式のTLS設定で、鍵共有方式を古典暗号だけに限定する記述が見つかりました。\", \"groups=・ecdh_curves=の指定とリンク先ライブラリを確認し、ハイブリッド方式で接続できるか試してください。\"),"
+        },
+        {
+          "line": 99,
+          "text": "\"DEP_PQC_CAPABLE_LIBRARY\" => (\"バージョンや設定によってPQCに対応するライブラリが見つかりました。\", \"解決済みのバージョン、features、実装を確認してください。rustls 0.23.27のaws-lc-rs構成やcryptography 48以降のOpenSSL 3.5対応などが確認候補です。依存関係だけでは有効化を判断できません。\"),"
+        },
+        {
+          "line": 100,
+          "text": "\"PQC_DRAFT_ALGORITHM\" => (\"標準化前のKyber・Dilithium系の方式名が見つかりました。\", \"正確な実装と通信形式を確認してください。旧方式名だけで、最終標準のML-KEM・ML-DSAに準拠しているとは判断できません。\"),"
+        },
+        {
+          "line": 101,
+          "text": "\"CERT_ML_DSA_SIGNATURE\" => (\"証明書の署名方式にML-DSAのOIDが見つかりました。\", \"署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。\"),"
+        },
+        {
+          "line": 102,
+          "text": "\"CERT_ML_DSA_PUBLIC_KEY\" => (\"証明書の公開鍵方式にML-DSAのOIDが見つかりました。\", \"公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。\"),"
+        },
+        {
+          "line": 103,
+          "text": "\"CERT_SLH_DSA_SIGNATURE\" => (\"証明書の署名方式にSLH-DSAのOIDが見つかりました。\", \"署名方式の宣言を読み取った結果です。署名の正しさ、信頼チェーン、検証側の対応は別に確認してください。\"),"
+        },
+        {
+          "line": 104,
+          "text": "\"CERT_SLH_DSA_PUBLIC_KEY\" => (\"証明書の公開鍵方式にSLH-DSAのOIDが見つかりました。\", \"公開鍵方式と証明書の署名方式は別の情報です。署名と信頼チェーンも確認してください。\"),"
+        },
+        {
+          "line": 106,
+          "text": "\"K8S_INGRESS_RSA_CIPHERS\" => (\"Kubernetes IngressにRSA依存の暗号スイート設定が見つかりました。\", \"コントローラーと接続元の対応を確認し、ハイブリッド鍵共有への移行を検討してください。\"),"
+        },
+        {
+          "line": 109,
+          "text": "\"NGINX_SSL_CIPHERS_RSA\" => (\"nginxにRSA依存・弱い暗号スイートの設定が見つかりました。\", \"暗号スイートを見直し、ハイブリッド鍵共有へ移行できる構成を検討してください。\"),"
+        },
+        {
+          "line": 112,
+          "text": "\"HTTPD_SSLCIPHERSUITE_RSA\" => (\"Apache httpdにRSA依存・弱い暗号スイートの設定が見つかりました。\", \"SSLCipherSuiteを確認し、RSA鍵交換への依存を減らす計画を立ててください。\"),"
+        },
+        {
+          "line": 116,
+          "text": "\"ENVOY_CIPHER_SUITES_RSA\" => (\"EnvoyにRSA依存・弱い暗号スイートの設定が見つかりました。\", \"cipher_suitesの指定と接続先を確認し、RSA依存の方式を見直してください。\"),"
+        },
+        {
+          "line": 117,
+          "text": "\"ENVOY_SIGNATURE_ALGORITHMS_RSA\" => (\"EnvoyにRSA署名方式の明示的な設定が見つかりました。\", \"署名方式の設定にPQC移行計画を反映し、証明書と接続先の対応を確認してください。\"),"
+        },
+        {
+          "line": 119,
+          "text": "\"ISTIO_DESTINATIONRULE_RSA_CIPHERS\" => (\"IstioにRSA依存・弱い暗号スイートの設定が見つかりました。\", \"暗号スイートの設定と接続先を確認し、RSAへの依存を減らす計画を立ててください。\"),"
+        },
+        {
+          "line": 124,
+          "text": "\"DEP_OPENSSL\" => (\"OpenSSLへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 125,
+          "text": "\"DEP_BOUNCYCASTLE\" => (\"Bouncy Castleへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 128,
+          "text": "\"DEP_PYCA_CRYPTOGRAPHY\" => (\"Python cryptographyへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 130,
+          "text": "\"DEP_JAVA_BOUNCYCASTLE\" => (\"Java Bouncy Castleへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 131,
+          "text": "\"DEP_RUST_OPENSSL\" => (\"Rust opensslへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 132,
+          "text": "\"DEP_RUST_RSA_CRATE\" => (\"Rust rsaへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 133,
+          "text": "\"DEP_RUBY_OPENSSL\" => (\"Ruby opensslへの依存が見つかりました。\", \"表にあるライブラリ名とバージョンを確認し、実際に使う暗号方式とPQC対応状況を調べてください。依存しているだけで、特定の方式を使っているとは判断できません。\"),"
+        },
+        {
+          "line": 181,
+          "text": "\"php.verify-pqc-environment\" => (\"PHPの拡張機能とネイティブライブラリを確認する\", \"参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。\", &[\"配備先のPHP・拡張機能・ネイティブライブラリのバージョンは未確認です。Composerのconfig.platformは依存解決用のエミュレート設定です。\", \"PHP 8.6のSodium KEM APIはlibsodium 1.0.22以降が必要です。X-Wing、単独のML-KEM-768、TLSのハイブリッドグループを区別し、ロード済み拡張機能と操作を確認してください。\", \"ext-pqcryptoとparagonie/pqcrypto_compatは別々に調べ、対応方式・バージョン・保守と監査の状況を確認してください。Composerパッケージはネイティブ拡張機能とは別です。\", \"PHP OpenSSLはリンク先・プロバイダーと公開APIを確認してください。OpenSSLのPQC機能だけではPHPのKEMやTLS対応を判断できません。フレームワークのAES暗号化を一律にKEMへ置き換える案にはなりません。\"]),"
+        },
+        {
+          "line": 182,
+          "text": "\"dotnet.verify-pqc-environment\" => (\".NETの対象・パッケージ・OSの対応を確認する\", \"参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。\", &[\"実際のランタイム・OS・プロバイダー・バックエンドは未確認です。対象フレームワーク、global.jsonのSDK指定、NuGet宣言は別々の情報であり、導入済み環境を示しません。\", \".NET 10のMLKem・MLDsa・SlhDsaは、パラメーター・OS・バックエンドと配備先のIsSupported／IsAlgorithmSupportedを確認してください。LinuxではOpenSSL 3.5以降が必要な機能があります。Windows・Linux・macOSの対応を同一視しないでください。\", \".NET 11のCompositeMLKemとHpkeは正確なAPIと実験的な診断を確認してください。HPKEだけではPQCのKEMとは分かりません。Bouncy Castleのパッケージとバージョンも別途確認してください。\", \"ASP.NET／KestrelのTLSはOS・TLSバックエンドと通信相手に依存します。暗号APIの存在だけではPQC TLSは有効になりません。Data ProtectionのAESを一律にKEMへ置き換える案にはなりません。\"]),"
+        },
+        {
+          "line": 183,
+          "text": "\"native.verify-pqc-environment\" => (\"C/C++のライブラリ・プロバイダー・ビルド設定を確認する\", \"参照や依存宣言から配備先の対応状況は分かりません。不明なバージョンは未確認のまま扱ってください。\", &[\"配備先のネイティブライブラリ・ビルド設定・プロバイダー・通信相手は未確認です。vcpkg・Conanの宣言やbaseline、CMakeの参照は、導入済みライブラリや復元したビルド依存関係ではありません。\", \"OpenSSL 3.5は既定プロバイダーにML-KEM・ML-DSA・SLH-DSAを備えます。すべてのPQC利用にoqsproviderが必要なわけではありません。正確なビルド・有効な方式・プロバイダーとプロパティを確認してください。\", \"liboqs・liboqs-cpp・oqsproviderは、それぞれの互換バージョン・有効／無効な方式・ビルドフラグ・保守状況を確認してください。OQSの統合はプロトタイプであり、ラッパーやincludeだけでは本番への適性を判断できません。\", \"TLSグループやプロバイダーのロードは設定の要求です。通信相手、合意したグループ、認証署名とプロトコルを別々に確認してください。適切なAESを一律に公開鍵KEMへ置き換える案にはなりません。\"]),"
+        },
+        {
+          "line": 184,
+          "text": "\"oqs.php-ffi-wrapper\" => (\"FFI版PHP OQSラッパーの出所と保守を確認する\", \"似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。\", &[\"mir-evgenii/liboqs-phpは独立したComposer／FFIラッパーです。FFI設定と別途導入するliboqsを確認してください。\", \"実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。\"]),"
+        },
+        {
+          "line": 185,
+          "text": "\"oqs.php-native-wrapper\" => (\"ネイティブ版PHP OQSラッパーの出所と保守を確認する\", \"似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。\", &[\"Muzosh/liboqs-phpはoqsphp拡張機能とOQS_*クラスを提供します。mir-evgeniiのComposer／FFIラッパーとは別です。\", \"実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。\"]),"
+        },
+        {
+          "line": 186,
+          "text": "\"oqs.dotnet-community-wrapper\" => (\"OpenForge版.NET OQSラッパーの出所と保守を確認する\", \"似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。\", &[\"OpenForge liboqs-dotnetは独立したコミュニティ版です。正確なモジュール別NuGet・ネイティブパッケージ、バージョンとアーキテクチャを確認してください。開発終了したOQS公式版とは別です。\", \"実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。\"]),"
+        },
+        {
+          "line": 187,
+          "text": "\"oqs.dotnet-obsolete-official\" => (\"開発終了した公式.NET OQSラッパーの移行先を確認する\", \"似た名前のラッパーでも、開発元・配布方法・保守・監査の状況は異なります。\", &[\"open-quantum-safe/liboqs-dotnetのdotnetOQSは開発終了しています。似たNuGet名から公式版と推測せず、保守されている候補の開発元とネイティブ依存を個別に確認してください。\", \"実際のパッケージ・ネイティブライブラリ・実行環境を別々に確認してください。存在だけでは選択した方式は分かりません。\"]),"
+        },
+        {
+          "line": 189,
+          "text": "\"tls.review-reference\" => (\"TLSの参照と実際の設定を確認する\", \"方式名や表の参照だけでは、有効な設定や接続結果を判断できません。ECDHE_RSA・DHE_RSAはRSA認証であり、RSA鍵交換ではありません。\", &[\"定数・コメント・テスト・有効な設定を区別してください。\", \"鍵共有・認証・TLSバージョンを別々に調べ、既存のハイブリッド対応と通信相手の互換性を確認してください。\"]),"
+        },
+        {
+          "line": 190,
+          "text": "\"tls.review-pqc-override\" => (\"PQCの上書き設定を確認する\", \"検出した設定はハイブリッド鍵共有を制限しています。RSAの利用や実際のTLSバージョンを確認した結果ではありません。\", &[\"この箇所のGODEBUG、jdk.tls.namedGroups、groups=・ecdh_curves=のうち、検出対象の設定を確認してください。\", \"設定が必要な理由と接続相手の対応を確認してから、ハイブリッド方式や既定設定で通信を試してください。\", \"鍵共有、TLSバージョン、証明書の署名方式は別々に確認してください。TLS 1.3であるだけではPQC対応とは判断できません。\"]),"
+        },
+        {
+          "line": 195,
+          "text": "\"jwt.remove-rsa-algorithms\" => (\"JWTの署名方式と検証側の移行手順を決める\", \"RSA・ECDSAなどの署名には、量子計算による将来のリスクがあります。署名側だけを変えると認証に失敗するため、検証側と合わせて計画してください。\", &[\"許可するalgを明示し、弱い方式や意図しない既定値を受け付けない設定にしてください。\", \"移行中はトークンの有効期間を短くすることを検討してください。\", \"JOSEの方式名・鍵形式とライブラリの対応を確認し、署名側より先に検証側を更新してください。\"]),"
+        },
+        {
+          "line": 196,
+          "text": "\"node.webcrypto.pqc\" => (\"Node.jsのバージョンとWebCryptoの対応方式を確認する\", \"Node.jsのバージョンとAPIによって、利用できるPQC機能が異なります。\", &[\"cryptoではML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降です。WebCryptoのML-DSA・ML-KEMは24.7以降を確認してください。\", \"ブラウザの対応は別に確認してください。TypeScriptの型があっても実行環境の対応は保証されません。ML-KEMはJWTの署名の代わりにはなりません。\"]),"
+        },
+        {
+          "line": 197,
+          "text": "\"go.hybrid-kem\" => (\"Goの鍵共有と署名を分けて移行する\", \"通信の鍵共有とJWTなどの署名では、必要な暗号方式が異なります。\", &[\"Go 1.24以降のcrypto/mlkemとハイブリッドTLSの既定設定を確認してください。\", \"Go 1.27以降のcrypto/mldsaとML-DSA証明書・TLS署名の対応も確認してください。\", \"新旧方式を併用して検証し、接続相手との互換性を保ってください。\"]),"
+        },
+        {
+          "line": 198,
+          "text": "\"python.signing-gateway\" => (\"Pythonの署名処理を切り替えられる構成にする\", \"署名処理をまとめると、ライブラリや方式を変更するときの影響を限定できます。\", &[\"JWT署名の呼出しを共通の処理にまとめてください。\", \"cryptography 48以降とOpenSSL 3.5以降のML-KEM・ML-DSA対応を確認してください。47のAPIにはAWS-LC・BoringSSLの条件があります。非対応環境でのエラーも処理してください。\"]),"
+        },
+        {
+          "line": 199,
+          "text": "\"rust.oqs-integration\" => (\"Rustの暗号実装を切り替えられる構成にする\", \"署名・鍵共有の呼出しを共通の型で扱うと、方式を段階的に変更しやすくなります。\", &[\"RSAを直接呼ぶ箇所を署名用のトレイトにまとめてください。\", \"Cargoのfeaturesと結合テストを使い、PQC実装を段階的に追加してください。\", \"TLSはrustlsのバージョンとプロバイダーを確認してください。0.23.22でaws-lc-rsのX25519MLKEM768に対応し、0.23.27で優先設定が既定になりました。ringや独自のグループ設定は別に確認してください。\"]),"
+        },
+        {
+          "line": 200,
+          "text": "\"ruby.crypto-service-boundary\" => (\"Rubyの署名処理と暗号ライブラリの条件を整理する\", \"RubyのPQC機能は、OpenSSLのプロバイダーや外部の署名サービスにも依存します。\", &[\"OpenSSL・JWTの呼出しを共通の処理にまとめてください。\", \"PQC対応の署名処理をプロバイダーや外部サービス経由で導入できるか確認してください。\", \"openssl gemとリンク先のバージョンを確認してください。gem 4ではgroups=、sigalgs=、通信で選ばれた方式の確認APIが追加されています。\"]),"
+        },
+        {
+          "line": 201,
+          "text": "\"java.jca-ml-dsa-ml-kem\" => (\"Java標準のPQC APIへの移行を検討する\", \"対応するJDKでは、JCAの標準方式名でML-DSA・ML-KEMを指定できます。\", &[\"パラメーターセットを選び、新しいML-DSA鍵ペアを生成してください。RSAの鍵を流用しないでください。\", \"署名側を切り替える前に、対応する公開鍵とJOSE・PKIの符号化形式をすべての検証側へ配備してください。\", \"ML-KEMは鍵共有に使う方式です。TLSなどの対応は別に確認してください。\", \"旧方式の検証を残す条件と廃止時期は、移行方針として明示してください。\"]),"
+        },
+        {
+          "line": 202,
+          "text": "\"java.runtime-upgrade-for-pqc\" => (\"Javaのバージョンを確認し、必要ならPQC API対応バージョンへ更新する\", \"バージョンが不明な場合は、配備先のJavaを確認してください。宣言されたバージョンだけでは実環境のAPI対応は確定しません。\", &[\"標準のML-KEM・ML-DSA APIが必要な場合は、JDK 24以降の対応を確認してください。\", \"本番への適用前にCIで互換性を試してください。\"]),"
+        },
+        {
+          "line": 203,
+          "text": "\"java.bouncycastle-pqc\" => (\"BouncyCastleによるPQC対応を検討する\", \"標準APIを使えない環境では、ライブラリによる対応が移行候補になります。\", &[\"解決済みのBouncyCastleのバージョンと配備先JDKの対応を確認してください。例はBC Java 1.85のBCプロバイダーを使います。BCPQCとは区別してください。\", \"用途に合うパラメーターセットを選び、新しいML-DSA鍵ペアなど、方式に対応した鍵を生成してください。RSA鍵を流用せず、公開鍵と符号化形式を検証側へ配備してください。\", \"プロバイダーの優先順位とFIPSなどの運用要件への影響を記録してください。\"]),"
+        },
+        {
+          "line": 204,
+          "text": "\"tls.remove-rsa-kex\" => (\"TLS 1.3を優先し、鍵共有方式を確認する\", \"RSA鍵交換や古いTLS設定は移行時の確認対象です。この一般的な確認項目だけで、RSAの利用が確定するわけではありません。\", &[\"TLS 1.3を優先し、全接続先が対応していれば1.3だけを許可してください。TLS 1.0・1.1は無効にしてください。\", \"TLS 1.2は互換性が必要な場合に限り、安全な設定で残してください。理由を記録し、鍵共有方式のPQC対応も別に確認してください。\", \"クライアントと負荷分散装置を含め、互換性を継続して確認してください。\"]),"
+        },
+        {
+          "line": 205,
+          "text": "\"tls.nginx-hardening\" => (\"nginxのTLS設定を見直す\", \"プロトコルと暗号スイートを明示し、移行前後の動作を確認してください。\", &[\"接続元がすべて対応していればssl_protocols TLSv1.3; を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。\", \"RSA鍵交換を使う暗号スイートを確認し、前方秘匿性を持つ方式へ見直してください。\"]),"
+        },
+        {
+          "line": 206,
+          "text": "\"tls.httpd-hardening\" => (\"Apache httpdのTLS設定を見直す\", \"プロトコルと暗号スイートの変更は、接続元との互換性を確認して進めてください。\", &[\"接続元がすべて対応していればSSLProtocol -all +TLSv1.3を設定してください。TLSv1.2を残す場合は互換性の理由を確認してください。\", \"SSLCipherSuiteを見直し、RSA鍵交換を使う方式を確認してください。\"]),"
+        },
+        {
+          "line": 207,
+          "text": "\"tls.envoy-hardening\" => (\"EnvoyのTLS設定を見直す\", \"最低・最高バージョンと暗号スイートを設定で管理できます。\", &[\"tls_minimum_protocol_versionはTLSv1_3を優先し、TLSv1_2は互換性が必要な場合に限って検討してください。\", \"cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。静的RSA鍵交換と、ECDHE_RSAのRSA認証を区別してください。\", \"RSA認証を外す前に、証明書の署名方式と通信相手の互換性を別に確認してください。\"]),"
+        },
+        {
+          "line": 208,
+          "text": "\"tls.istio-hardening\" => (\"IstioのTLS設定を移行計画に合わせる\", \"DestinationRuleとGatewayの設定を揃えて、接続への影響を確認してください。\", &[\"サービス間通信とゲートウェイではTLS 1.3を優先し、TLS 1.2は互換性が必要な場合に限って残してください。\", \"設定されているRSA依存の暗号スイートを確認してください。\"]),"
+        },
+        {
+          "line": 210,
+          "text": "\"pki.hybrid-certificate-roadmap\" => (\"証明書の発行と信頼設定の更新を計画する\", \"FIPS 204/205は署名方式の規格であり、共通のハイブリッド証明書形式を定めていません。\", &[\"CBOMで証明書の署名方式と鍵情報を確認してください。\", \"具体的な構成と符号化形式を選び、プロバイダー、認証局、クライアント、信頼ストアの対応を確認してから発行を計画してください。\", \"対応が確認できた構成だけを本番以外で試してください。形式や利用環境が非対応なら未検証のままとし、別の対応済みの移行方法を検討してください。\", \"ルート・中間・サーバー証明書の再発行手順を決めてください。\"]),"
+        },
+        {
+          "line": 212,
+          "text": "\"envoy.pqc-signature-readiness-note\" => (\"EnvoyのPQC証明書署名の互換性を確認する\", \"鍵共有と証明書の署名は別です。プロバイダーと通信相手の対応を確認してください。\", &[\"TLSの最低・最高バージョンを見直し、設定に静的RSA鍵交換があれば移行を検討してください。ECDHE_RSAのRSA認証とは区別してください。\", \"cipher_suitesはTLS 1.0〜1.2の設定で、TLS 1.3には適用されません。\", \"下流・上流の両方でPQC証明書署名の互換性を試し、段階的な展開と切戻しを準備してください。\"]),"
+        },
+        {
+          "line": 213,
+          "text": "\"k8s.pqc-signature-readiness-note\" | \"nginx.pqc-signature-readiness-note\" | \"istio.pqc-signature-readiness-note\" | \"haproxy.pqc-signature-readiness-note\" | \"traefik.pqc-signature-readiness-note\" => (\"接続経路全体でPQC証明書の署名を検証できるか確認する\", \"ハイブリッド鍵共有への対応と、PQC署名の証明書への対応は別です。TLSライブラリ、プロバイダー、各接続先の条件を確認してください。\", &[\"元の参考資料と対象の製品・バージョンを確認してください。\", \"入口、サービス間通信、認証局、クライアントを含めてML-DSA・SLH-DSA証明書の互換性を試してください。\", \"本番で必須にする前に、段階的な試験と切戻し手順を用意してください。\"]),"
+        },
+        {
+          "line": 286,
+          "text": "(\"DEP_PYCA_CRYPTOGRAPHY\", \"cryptography\"),"
+        },
+        {
+          "line": 297,
+          "text": "rule_text(\"TLS_RSA_KEY_EXCHANGE\").unwrap().0,"
+        },
+        {
+          "line": 298,
+          "text": "rule_text(\"TLS_RSA_CIPHER_SUITE\").unwrap().0"
+        },
+        {
+          "line": 305,
+          "text": "\"PRIVATE_KEY_RSA_HEADER\","
+        }
+      ],
+      "semantic_extraction": "pending",
+      "caveat": "Inclusive lexical search; may contain syntax, comments or colocated tests. Not a verification/admission list."
+    }
+  ]
+}

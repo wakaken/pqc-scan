@@ -1,0 +1,41 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 4.12s
+     Running tests/knowledge_saved.rs (target/kb-default/debug/deps/knowledge_saved-e02c27aa9f460e72)
+
+running 16 tests
+test component_parameters_come_from_their_identity_and_conflicts_remain_visible ... ok
+test a_language_scoped_normalizer_requires_the_actual_source_language ... ok
+test legacy_result_display_requires_exact_copy_and_rejects_ambiguous_action_variants ... ok
+test scoped_standards_restrictions_preserve_independent_quantum_exposure ... ok
+test source_parameters_and_assessment_share_the_admitted_curve_descriptor ... ok
+test certificate_signature_role_is_conditional_data_and_never_supplied_by_asset_parameters ... ok
+test missing_protocol_knowledge_stays_unknown_and_added_names_preserve_assurance ... ok
+test mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown ... FAILED
+test migration_steps_render_factual_dependencies_and_do_not_fall_back_when_expired ... ok
+test default_wrappers_read_v1_replay_explicit_dates_and_emit_truthful_v2 ... ok
+test support_claims_for_one_configuration_never_authorize_an_added_alternative ... ok
+test metadata_projection_uses_the_earliest_valid_whole_second_after_collection ... ok
+test changed_monitor_data_preserves_bounded_assurance_and_unknown_quantum_exposure ... ok
+test changed_catalog_edition_keeps_input_identity_but_binds_new_decisions ... ok
+test historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible ... ok
+test conditional_unknown_concerns_block_pass_without_erasing_independent_facts ... ok
+
+failures:
+
+---- mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown stdout ----
+
+thread 'mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown' (46955113) panicked at crates/pqc_scan_core/tests/knowledge_saved.rs:278:9:
+assertion `left == right` failed
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mandatory_validation_actions_do_not_fabricate_support_and_new_prerequisites_remain_unknown
+
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test knowledge_saved`

@@ -21,12 +21,13 @@ pub(super) fn aliases(
     language: &str,
     max_nodes: usize,
     max_calls: usize,
+    mut supported: impl FnMut(&str) -> bool,
 ) -> (Vec<ResolvedCall>, bool) {
     if language != "python" {
         return (Vec::new(), false);
     }
     let mut work = Work(max_nodes.saturating_mul(8));
-    match resolve(text, tree, &mut work, max_calls) {
+    match resolve(text, tree, &mut work, max_calls, &mut supported) {
         Some(calls) => (calls, false),
         None => (Vec::new(), true),
     }
@@ -36,6 +37,7 @@ fn resolve(
     tree: &Tree,
     work: &mut Work,
     max_calls: usize,
+    supported: &mut impl FnMut(&str) -> bool,
 ) -> Option<Vec<ResolvedCall>> {
     let mut imports = BTreeMap::new();
     let mut rebound = BTreeSet::new();
@@ -68,7 +70,8 @@ fn resolve(
                             &mut rebound,
                             scope,
                             local,
-                            supported_module(&module).then(|| format!("{module}.{name}")),
+                            (module.len() <= 128 && supported(&module))
+                                .then(|| format!("{module}.{name}")),
                         );
                     }
                 }
@@ -78,7 +81,7 @@ fn resolve(
                 let mut c = node.walk();
                 for item in node.children_by_field_name("name", &mut c) {
                     if let Some((name, alias)) = import_name(item, text) {
-                        let supported = supported_module(&name);
+                        let accepted = name.len() <= 128 && supported(&name);
                         let (local, canonical) = if let Some(alias) = alias {
                             (alias, name)
                         } else {
@@ -90,7 +93,7 @@ fn resolve(
                             &mut rebound,
                             scope,
                             local,
-                            supported.then_some(canonical),
+                            accepted.then_some(canonical),
                         );
                     }
                 }
@@ -218,7 +221,7 @@ fn import_name(node: Node<'_>, text: &str) -> Option<(String, Option<String>)> {
     }
     Some((name, alias.map(|a| text[a.byte_range()].to_string())))
 }
-fn supported_module(module: &str) -> bool {
+pub(super) fn legacy_supported_module(module: &str) -> bool {
     module.len() <= 128
         && (module == "cryptography"
             || module == "Crypto"

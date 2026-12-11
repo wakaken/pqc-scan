@@ -1,0 +1,30 @@
+warning: unused import: `ScanResult`
+ --> tasks/088/evidence/baseline/export-japanese-actions.rs.txt:4:49
+  |
+4 | use pqc_scan_core::{Finding, RecommendedAction, ScanResult};
+  |                                                 ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `severity` is never used
+   --> tasks/088/evidence/baseline/export-japanese-actions.rs.txt:139:15
+    |
+139 | pub(crate) fn severity(value: &str) -> &str {
+    |               ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `risk` is never used
+   --> tasks/088/evidence/baseline/export-japanese-actions.rs.txt:150:15
+    |
+150 | pub(crate) fn risk(value: &str) -> &str {
+    |               ^^^^
+
+warning: function `localize_finding` is never used
+   --> tasks/088/evidence/baseline/export-japanese-actions.rs.txt:160:15
+    |
+160 | pub(crate) fn localize_finding(source: &Finding) -> Finding {
+    |               ^^^^^^^^^^^^^^^^
+
+warning: 4 warnings emitted
+

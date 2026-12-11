@@ -1,0 +1,53 @@
+{
+  "source_receipt": "final180.source.json",
+  "scope": "Actual supported network distribution combines TLS and SSH-KEX/SSH-offer features; additive individual feature suites remain separately bound.",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "pqc_scan_cli",
+        "--features",
+        "probe-tls,probe-ssh-kex",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-network"
+      ],
+      "exit_code": 0,
+      "log": "tasks/088/evidence/builds/final192-network-build.log",
+      "sha256": "0ddd3f41160be2064bdd49476fb2a50bf53e42a342f19d6ef159c830f262edf5"
+    },
+    {
+      "check": "cli-probe-tests",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "pqc_scan_cli",
+        "--features",
+        "probe-tls,probe-ssh-kex",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-network",
+        "--test",
+        "cli_information",
+        "--test",
+        "probe_commands",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit_code": 0,
+      "log": "tasks/088/evidence/builds/final192-network-cli-probe-tests.log",
+      "sha256": "cd220cb4cd5ec08c88b8a8b27098341568c56a89119e75a3a189db89cf338b23"
+    }
+  ]
+}

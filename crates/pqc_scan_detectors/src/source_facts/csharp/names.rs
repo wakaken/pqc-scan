@@ -383,10 +383,13 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
                         return vec![];
                     }
                     if alias_qualified
-                        && (super::class_info(&aliases[0].target)
+                        && (super::class_info(self.ctx, &aliases[0].target)
                             .is_some_and(|k| k.family().is_some())
-                            || super::parameter_family(&format!("{}._", aliases[0].target))
-                                .is_some()
+                            || super::parameter_family(
+                                self.ctx,
+                                &format!("{}._", aliases[0].target),
+                            )
+                            .is_some()
                             || self.types.contains(&aliases[0].target))
                     {
                         self.mark_partial(PartialCause::OtherSourceUncertainty);
@@ -440,7 +443,7 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
         let canonical = |n| {
             self.resolve(n, true)
                 .into_iter()
-                .filter(|p| super::class_info(p).is_some())
+                .filter(|p| super::class_info(self.ctx, p).is_some())
                 .collect::<Vec<_>>()
         };
         let expression_types = canonical(node);
@@ -449,7 +452,7 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
     }
     // An opaque chain/XML object's declared class survives mutations to its
     // settings, but no key algorithm, policy success or parameter is inferred.
-    pub fn opaque_receiver(&self, node: Node<'_>) -> Option<super::Kind> {
+    pub fn opaque_receiver(&self, node: Node<'_>) -> Option<super::Kind<'c>> {
         if node.kind() != "identifier" {
             return None;
         }
@@ -465,9 +468,12 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
                 let kinds: Vec<_> = self
                     .resolve(*ty, true)
                     .iter()
-                    .filter_map(|n| super::class_info(n))
+                    .filter_map(|n| super::class_info(self.ctx, n))
                     .filter(|k| {
-                        matches!(k, super::Kind::CertificateChain | super::Kind::XmlSignature)
+                        matches!(
+                            k.semantics(),
+                            super::Kind::CertificateChain | super::Kind::XmlSignature
+                        )
                     })
                     .collect();
                 return (kinds.len() == 1).then(|| kinds[0]);

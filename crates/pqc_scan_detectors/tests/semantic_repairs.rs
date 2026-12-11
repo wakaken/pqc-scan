@@ -695,10 +695,11 @@ fn pqc_signed_certificate(oid: u8, signature_size: usize, parameters: &[u8]) -> 
 #[test]
 fn pqc_certificate_signature_shapes_have_positive_and_adjacent_negative_controls() {
     use pqc_scan_detectors::certificate_detector::parse_certificate_der;
-    // RFC9881 ML-DSA and RFC9909 SLH/HashSLH signature encodings; no trust validation claim.
+    // Checked pure ML-DSA/SLH-DSA identities only. HashML/HashSLH are separate
+    // namespaces and cannot inherit the baseline modulo-six length assumption.
     for (oid, size) in [(17, 2420), (18, 3309), (19, 4627)]
         .into_iter()
-        .chain((20..=43).map(|oid| {
+        .chain((20..=31).map(|oid| {
             (
                 oid,
                 [7856, 17088, 16224, 35664, 29792, 49856][usize::from((oid - 20) % 6)],
@@ -727,6 +728,17 @@ fn pqc_certificate_signature_shapes_have_positive_and_adjacent_negative_controls
             "params {oid}"
         );
     }
+    for oid in 32..=43 {
+        let size = [7856, 17088, 16224, 35664, 29792, 49856][usize::from((oid - 20) % 6)];
+        let parsed = parse_certificate_der(&pqc_signed_certificate(oid, size, &[])).unwrap();
+        assert_eq!(
+            parsed.status,
+            DetectorStatus::Partial,
+            "unadmitted prehash namespace {oid}"
+        );
+        assert_eq!(parsed.signature_oid, format!("2.16.840.1.101.3.4.3.{oid}"));
+        assert_eq!(parsed.public_key.algorithm, "RSA");
+    }
 }
 #[test]
 fn all_supported_pqc_public_key_oids_have_shape_controls() {
@@ -750,7 +762,7 @@ fn all_supported_pqc_public_key_oids_have_shape_controls() {
     }
 }
 #[test]
-fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_content() {
+fn public_der_is_inapplicable_and_unclassified_der_remains_partial_without_content() {
     use pqc_scan_detectors::certificate_detector::CertificateDetector;
     let rsa_public = der(0x30, &[der(2, &[17]), der(2, &[3])].concat());
     let encrypted = der(
@@ -761,7 +773,7 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
         ]
         .concat(),
     );
-    for bytes in [rsa_public, encrypted, pqc_spki(17, 1312, &[], 0)] {
+    for bytes in [rsa_public, pqc_spki(17, 1312, &[], 0)] {
         let o = CertificateDetector
             .detect_observed(
                 &ScannableFile::from_bytes("object.der".into(), bytes),
@@ -773,6 +785,7 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
         assert!(!format!("{o:?}").contains("SECRET_DER_CANARY"));
     }
     for bytes in [
+        encrypted,
         der(0x30, &[der(2, &[17]), der(2, &[3]), der(2, &[1])].concat()),
         der(0x30, &der(4, b"not a certificate")),
     ] {
@@ -783,5 +796,31 @@ fn non_certificate_der_formats_remain_inapplicable_without_exposing_private_cont
             )
             .unwrap();
         assert_eq!(o.status(), DetectorStatus::Partial);
+        assert!(!format!("{o:?}").contains("SECRET_DER_CANARY"));
+    }
+}
+
+#[test]
+fn ruby_sibling_classes_do_not_shadow_cipher_but_actual_redefinitions_do() {
+    for owner in ["OpenSSL::TestCipher", "OpenSSL::CipherSuite"] {
+        has(
+            "cipher.rb",
+            &format!("class {owner}\n def run\n OpenSSL::Cipher.new('aes-128-cbc')\n end\nend"),
+            "API_RUBY_OPENSSL_CIPHER",
+        );
+    }
+    for source in [
+        "class OpenSSL::Cipher; end\nOpenSSL::Cipher.new('aes-128-cbc')",
+        "module OpenSSL; end\nOpenSSL::Cipher.new('aes-128-cbc')",
+        "OpenSSL::TestCipher = Object\nOpenSSL::Cipher.new('aes-128-cbc')",
+    ] {
+        let result = ast("cipher.rb", source);
+        assert!(
+            result
+                .detections()
+                .iter()
+                .all(|d| d.rule_id != "API_RUBY_OPENSSL_CIPHER"),
+            "{source}"
+        );
     }
 }

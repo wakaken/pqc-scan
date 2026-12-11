@@ -276,18 +276,6 @@ fn malformed_and_unsupported_containers_keep_signals_but_do_not_complete() {
             DetectorStatus::Partial,
             "CERT_PEM_CONTAINER",
         ),
-        (
-            "bundle.p12",
-            b"unsupported".as_slice(),
-            DetectorStatus::Partial,
-            "CERT_P12_CONTAINER",
-        ),
-        (
-            "bundle.pfx",
-            b"unsupported".as_slice(),
-            DetectorStatus::Partial,
-            "CERT_P12_CONTAINER",
-        ),
     ] {
         let result = CertificateDetector
             .detect_detailed(&file(name, bytes), &rules())

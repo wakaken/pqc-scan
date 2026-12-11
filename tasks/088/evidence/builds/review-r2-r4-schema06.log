@@ -1,0 +1,24 @@
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 2.27s
+     Running tests/knowledge_saved.rs (target/kb-default/debug/deps/knowledge_saved-e02c27aa9f460e72)
+
+running 1 test
+test conditional_unknown_concerns_block_pass_without_erasing_independent_facts ... FAILED
+
+failures:
+
+---- conditional_unknown_concerns_block_pass_without_erasing_independent_facts stdout ----
+
+thread 'conditional_unknown_concerns_block_pass_without_erasing_independent_facts' (46663833) panicked at crates/pqc_scan_core/tests/knowledge_saved.rs:260:9:
+[
+    "Additional properties are not allowed ('knowledge_uncertainty' was unexpected)",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    conditional_unknown_concerns_block_pass_without_erasing_independent_facts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.35s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test knowledge_saved`

@@ -49,8 +49,9 @@ fn cyclonedx_flag_only_adds_two_documents_and_keeps_legacy_machine_content() {
         );
         assert_eq!(
             fs::read_dir(&output).unwrap().count(),
-            if extra { 9 } else { 7 }
+            if extra { 10 } else { 8 }
         );
+        assert!(output.join("scan.knowledge.v1.json").is_file());
         assert!(!output.join("scan.inventory.v1.json").exists());
         for name in ["cbom.cdx-1.7.json", "dependency-sbom.cdx-1.7.json"] {
             assert_eq!(output.join(name).exists(), extra);

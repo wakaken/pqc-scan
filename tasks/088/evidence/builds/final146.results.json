@@ -1,0 +1,79 @@
+{
+  "source_receipt": "final146.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "build",
+      "command": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-default"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final146-build.log",
+      "log_sha256": "167c7eea8e7bd4b25b81e2466b66d0d9f8548731654c1f72d81163aaf7bec76b"
+    },
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-default",
+        "--",
+        "--test-threads=4"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final146-test.log",
+      "log_sha256": "95f809dcd6966ac494832c8439852fa0657442a5c40f745a0692523672c580ec"
+    },
+    {
+      "check": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final146-fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-default",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final146-clippy.log",
+      "log_sha256": "2da22642a81fe27376fd06964fcba368ebb9c514fb2765d26372f61a36f3a91f"
+    }
+  ]
+}

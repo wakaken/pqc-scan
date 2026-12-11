@@ -1,8 +1,7 @@
 # Verification and Completion
 
-These are product quality requirements under [AGENTS.override.md](../../AGENTS.override.md)
-during the Open Pstack trial. Pstack owns development and review orchestration;
-this guide specifies validation coverage and evidence, not a parallel workflow.
+These are product quality requirements under [AGENTS.md](../../AGENTS.md).
+This guide specifies validation coverage, evidence and completion gates.
 Apply every relevant change category; overlapping categories accumulate.
 
 # Development and Verification
@@ -61,6 +60,7 @@ For documentation-only changes:
 
 For CI, scripts or packaging changes:
 
+- Follow [CI selection and required checks](CI.md) for workflow changes.
 - Run the relevant syntax checks, script tests and packaging checks.
 - Validate affected workflows or produced artifacts as required.
 - Local checks do not substitute for required CI execution.
@@ -86,6 +86,11 @@ For user-facing behavior:
 - Use assertions that establish observable requirements and relevant failures.
 - Do not claim an unexecuted, unavailable or failed check passed.
 
+## Storage Policy
+
+Follow [storage policy](STORAGE.md) before generating build outputs, reports,
+evidence or downloads. Required validation coverage remains unchanged.
+
 ## Reusing Evidence After Changes
 
 Compare final source, inputs, configuration and environment with the recorded run.
@@ -102,15 +107,15 @@ affected checks to run again. These examples do not waive any required check:
 Checks required by the change categories above must have applicable passing
 evidence for final source. An unchanged file alone does not establish this:
 dependencies, generated inputs and invoked binaries can change its behavior.
-Reassess independent review conclusions through pstack when later changes affect
-the reviewed source or its evidence. The inactive legacy review procedure and
-reviewer-identity limits are not requirements of this guide.
+Reassess independent review conclusions when later changes affect the reviewed
+source or its evidence. Obtain scoped independent reassessment when those
+conclusions no longer apply; self-review does not replace independent assessment.
 
 # Completion and Partial Results
 
 Mark a task `done` only when every original acceptance criterion and required
 deliverable has been implemented and verified with evidence matching the
-final source, including the required review stages.
+final source, including required independent assessment.
 
 - An artifact list, passing tests or a limited review does not establish
   completion of requirements outside its scope.

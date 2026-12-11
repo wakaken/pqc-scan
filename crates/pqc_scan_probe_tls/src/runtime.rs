@@ -8,7 +8,7 @@ use pqc_scan_core::{
     },
     DetectorStatus,
 };
-use pqc_scan_detectors::certificate_detector::parse_certificate_der;
+use pqc_scan_detectors::certificate_detector::parse_certificate_der_with_knowledge_traced;
 use rustls::{
     client::ResolvesClientCert,
     pki_types::{CertificateDer, ServerName},
@@ -31,6 +31,7 @@ const ROOT_DIGEST_BASIS: &str = "sorted_length_prefixed_trust_anchor_der_fields_
 
 pub struct TlsProbe {
     config: Arc<ClientConfig>,
+    knowledge: Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
     name: ServerName<'static>,
     initial: TlsObservation,
     client_auth_requested: Arc<AtomicBool>,
@@ -48,6 +49,12 @@ impl ResolvesClientCert for NoClientAuthentication {
 }
 impl TlsProbe {
     pub fn new(options: &TlsOptions) -> Result<Self> {
+        Self::new_with_knowledge(options, pqc_scan_knowledge::bundled_shared())
+    }
+    pub fn new_with_knowledge(
+        options: &TlsOptions,
+        knowledge: Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> Result<Self> {
         let identity = TargetRequest::new(&options.verification_name, 1)
             .map_err(|_| anyhow!("invalid TLS verification identity"))?;
         let normalized = host_name(identity.host());
@@ -123,6 +130,7 @@ impl TlsProbe {
             },
         };
         Ok(Self {
+            knowledge,
             config: Arc::new(config),
             name,
             initial,
@@ -140,6 +148,34 @@ impl TlsProbe {
         report
     }
     pub fn run(self, target: AuthorizedTarget, budget: ProbeBudget) -> ProbeReport<TlsObservation> {
+        self.run_captured(target, budget).0
+    }
+    pub fn run_with_knowledge(
+        self,
+        target: AuthorizedTarget,
+        budget: ProbeBudget,
+    ) -> ProbeReport<crate::SelectedTlsObservation> {
+        let (report, ids) = self.run_captured(target, budget);
+        report.map_details(|d| crate::SelectedTlsObservation::new(d, ids))
+    }
+    pub fn failed_with_knowledge(
+        &self,
+        target: ProbeTarget,
+        limits: &ProbeLimits,
+        diagnostic: ProbeDiagnostic,
+    ) -> ProbeReport<crate::SelectedTlsObservation> {
+        self.failed(target, limits, diagnostic)
+            .map_details(|d| crate::SelectedTlsObservation::new(d, Default::default()))
+    }
+    fn run_captured(
+        self,
+        target: AuthorizedTarget,
+        budget: ProbeBudget,
+    ) -> (
+        ProbeReport<TlsObservation>,
+        std::collections::BTreeSet<String>,
+    ) {
+        let mut consulted = std::collections::BTreeSet::new();
         let mut report = ProbeReport::new(
             ProbeProtocol::Tls,
             ProbeTarget::authorized(&target),
@@ -150,7 +186,7 @@ impl TlsProbe {
             Ok(t) => t,
             Err(e) => {
                 report.set_outcome(ProbeOutcome::Failed, vec![e.into()]);
-                return report;
+                return (report, consulted);
             }
         };
         report.target.connected_peer = report.target.pinned_address;
@@ -167,19 +203,27 @@ impl TlsProbe {
                 let group = connection
                     .negotiated_key_exchange_group()
                     .map(|g| identifier(u16::from(g.name()), &format!("{:?}", g.name())));
-                set_verified_negotiation(
+                set_verified_negotiation_with_knowledge(
                     &mut report.details,
                     connection.handshake_kind(),
                     connection.protocol_version(),
                     connection.negotiated_cipher_suite().map(|s| s.suite()),
                     group.clone(),
+                    &self.knowledge,
+                    &mut consulted,
                 )?;
                 let mut diagnostics = vec![];
                 if group.is_none() {
                     diagnostics.push(ProbeDiagnostic::GroupUnavailable);
                 }
                 if let Some(chain) = connection.peer_certificates() {
-                    collect_certificates(chain, &mut report.details, &mut diagnostics);
+                    collect_certificates_with_knowledge(
+                        chain,
+                        &mut report.details,
+                        &mut diagnostics,
+                        &self.knowledge,
+                        &mut consulted,
+                    );
                 } else {
                     diagnostics.push(ProbeDiagnostic::CertificateParseIncomplete);
                 }
@@ -198,16 +242,36 @@ impl TlsProbe {
         }
         report.set_traffic(transport.budget());
         transport.close();
-        report
+        (report, consulted)
     }
 }
 // Validate fallible post-handshake accessors before publishing any success facts.
+#[cfg(test)]
 fn set_verified_negotiation(
     details: &mut TlsObservation,
     kind: Option<HandshakeKind>,
     version: Option<rustls::ProtocolVersion>,
     suite: Option<rustls::CipherSuite>,
     group: Option<RegistryIdentifier>,
+) -> Result<(), ProbeDiagnostic> {
+    set_verified_negotiation_with_knowledge(
+        details,
+        kind,
+        version,
+        suite,
+        group,
+        pqc_scan_knowledge::bundled(),
+        &mut Default::default(),
+    )
+}
+fn set_verified_negotiation_with_knowledge(
+    details: &mut TlsObservation,
+    kind: Option<HandshakeKind>,
+    version: Option<rustls::ProtocolVersion>,
+    suite: Option<rustls::CipherSuite>,
+    group: Option<RegistryIdentifier>,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
 ) -> Result<(), ProbeDiagnostic> {
     let version = version.ok_or(ProbeDiagnostic::ProtocolMismatch)?;
     let suite = suite.ok_or(ProbeDiagnostic::ProtocolMismatch)?;
@@ -216,11 +280,21 @@ fn set_verified_negotiation(
         Some(HandshakeKind::FullWithHelloRetryRequest) => "full_with_hello_retry_request",
         _ => return Err(ProbeDiagnostic::UnsupportedLocal),
     };
-    let classification = match group.as_ref().map(|g| g.id) {
-        Some(4587..=4589) => "hybrid",
-        Some(23 | 24 | 29) => "classical",
-        _ => "unknown",
-    };
+    let metadata = group.as_ref().and_then(|g| {
+        knowledge.protocol_identity(
+            "tls.group",
+            &g.id.to_string(),
+            Some(&g.name),
+            &knowledge.manifest().reference_date,
+        )
+    });
+    if let Some(m) = &metadata {
+        consulted.extend(m.consulted.iter().map(|r| r.id.clone()));
+    }
+    let classification = metadata
+        .as_ref()
+        .map(|m| m.classification)
+        .unwrap_or("unknown");
     details.negotiated = Some(NegotiatedTls {
         version: identifier(u16::from(version), &format!("{version:?}")),
         cipher_suite: identifier(u16::from(suite), &format!("{suite:?}")),
@@ -291,10 +365,12 @@ fn tls_diagnostic(e: rustls::Error) -> ProbeDiagnostic {
         _ => ProbeDiagnostic::TlsAlert,
     }
 }
-fn collect_certificates(
+fn collect_certificates_with_knowledge(
     chain: &[CertificateDer<'_>],
     out: &mut TlsObservation,
     diagnostics: &mut Vec<ProbeDiagnostic>,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
 ) {
     out.certificate_collection.presented_count = Some(chain.len());
     let total = chain.iter().try_fold(0usize, |n, c| n.checked_add(c.len()));
@@ -321,7 +397,10 @@ fn collect_certificates(
             not_after_unix: None,
             attribute_status: "unsupported_or_malformed".into(),
         };
-        match parse_certificate_der(certificate.as_ref()) {
+        let (parsed, ids) =
+            parse_certificate_der_with_knowledge_traced(certificate.as_ref(), knowledge);
+        consulted.extend(ids);
+        match parsed {
             Ok(f) => {
                 let partial = f.status != DetectorStatus::Complete;
                 if partial && !diagnostics.contains(&ProbeDiagnostic::CertificateParseIncomplete) {

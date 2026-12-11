@@ -1,0 +1,334 @@
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Finished `test` profile [unoptimized] target(s) in 5.13s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_core-a009933c97175695)
+
+running 125 tests
+test classifier::tests::detects_certificate_extensions_case_insensitively ... ok
+test classifier::tests::detects_supported_dependency_manifests ... ok
+test classifier::tests::detects_sbom_filenames_by_common_conventions ... ok
+test file_selection::test_selection_tests::matches_conventions_without_matching_ancestors_or_similar_names ... ok
+test identity::tests::tuples_domains_and_empty_fields_are_unambiguous ... ok
+test identity::tests::paths_and_scope_do_not_admit_roots_credentials_or_traversal ... ok
+test model::opaque_container_tests::pkcs12_payloads_are_never_exposed_as_source_text ... ok
+test model::tests::mask_preview_masks_private_key_markers ... ok
+test model::tests::line_col_for_offset_handles_multiline_text ... ok
+test model::tests::mask_preview_truncates_long_text ... ok
+test model::tests::scannable_file_detects_binary_and_relative_paths ... ok
+test model::wide_text_repairs::encrypted_containers_stay_opaque_even_with_unicode_bom ... ok
+test model::tests::snippet_around_clips_and_masks_sensitive_content ... ok
+test model::wide_text_repairs::utf16_source_is_decoded_with_and_without_bom ... ok
+test model::wide_text_repairs::utf32_source_is_decoded_with_and_without_bom ... ok
+test inventory::tests::unsafe_dependency_credentials_are_omitted_before_hashing ... ok
+test inventory::tests::raw_private_material_metadata_and_unsafe_paths_never_reach_new_evidence_or_identity ... ok
+test inventory::tests::distinct_methods_survive_and_colliding_legacy_ids_keep_every_index ... ok
+test observation::source_api::tests::explicit_source_uncertainty_preserves_risk_while_legacy_api_rejects_bad_parameters ... ok
+test observation::version_tests::bounded_prereleases_are_reported_but_urls_and_credentials_are_not ... ok
+test observation::version_tests::package_grammar_rejects_paths_and_credential_shapes_before_identity ... ok
+test inventory::tests::typed_public_certificates_remain_distinct_while_sharing_a_key ... ok
+test inventory::tests::duplicate_members_are_all_ambiguous_and_scope_absence_never_implies_cross_run_usage ... ok
+test inventory::contract_tests::tolerant_reader_preserves_unknown_vocabulary_and_rejects_broken_references_or_major_version ... ok
+test pipeline::individual_quality::nameless_dependency_metadata_is_never_exported_as_a_named_component ... ok
+test pipeline::individual_quality::cbom_keeps_distinct_locations_when_paths_and_matches_contain_colons ... ok
+test inventory::tests::roots_and_line_insertions_preserve_scoped_occurrences_but_moves_change_them ... ok
+test pipeline::individual_quality::undecodable_wide_bom_is_diagnosed_but_pkcs12_is_left_to_its_binary_detector ... ok
+test inventory::tests::uninterpreted_parameter_digests_do_not_create_exact_algorithm_variants ... ok
+test pipeline::individual_quality::snippet_boundaries_and_each_private_marker_protect_displayed_source ... ok
+test pipeline::quality055::quality046::quality046_reducer_preserves_failure_and_reaches_one_minimal_input ... ok
+test inventory::contract_tests::usage_order_is_independent_of_run_ids_even_for_same_target_and_method ... ok
+test pipeline::opaque_container_snippet_tests::pkcs12_payloads_are_never_reread_as_source_snippets ... ok
+test observation::source_api::display_names_tests::only_exact_public_api_tokens_can_be_displayed ... ok
+test pipeline::quality055::quality055_known_population_distinguishes_policy_exclusion_from_non_enumeration ... ok
+test migration::decision::tests::output_validation_rejects_missing_duplicate_extra_and_substituted_references ... ok
+test pipeline::tests::finding_identity_frames_every_boundary_and_uses_full_versioned_digest ... ok
+test pipeline::quality055::quality046::quality046_generated_id_boundaries_are_stable_unique_and_unknown_is_not_guessed ... ok
+test pipeline::tests::inline_test_filter_retains_cross_boundary_unlocated_and_ambiguous_columns ... ok
+test pipeline::tests::inline_test_filter_retains_masked_normalized_and_shared_location_observations ... ok
+test pipeline::quality055::quality046::quality046_shrinks_real_unknown_scan_against_a_deliberately_wrong_success_rule ... ok
+test pipeline::tests::marks_sensitive_file_for_snippet_masking ... ok
+test pipeline::tests::masks_entire_private_key_block ... ok
+test pipeline::quality055::quality055_controlled_files_and_failures_preserve_partition_and_facts ... ok
+test pipeline::tests::normalization_preserves_declared_confidence_and_metadata_exactly ... ok
+test observation::source_api::tests::legacy_library_builder_reads_selected_data_and_traces_its_record ... ok
+test pipeline::tests::all_detector_errors_are_failed_not_empty_success ... ok
+test pipeline::tests::exclusions_describe_declared_scope_and_do_not_become_successful_inspections ... ok
+test privacy::individual_quality::unknown_source_line_is_sensitive_if_any_private_or_credential_range_exists ... ok
+test pipeline::tests::detailed_scan_distinguishes_empty_success_from_legacy_unknown ... ok
+test privacy::individual_quality::basic_and_bearer_credentials_are_redacted_without_erasing_public_scheme ... ok
+test privacy::tests::caller_jwk_metadata_masks_complete_other_primes_only_in_its_own_context ... ok
+test privacy::tests::caller_metadata_retains_legacy_arbitrary_prefix_secret_protection ... ok
+test privacy::tests::cbom_collision_cannot_unmask_a_sensitive_occurrence_or_collapse_rows ... ok
+test privacy::tests::benign_technical_facts_expressions_and_public_urls_stay_exact ... ok
+test pipeline::tests::detector_error_preserves_other_hits_and_does_not_export_error_content ... ok
+test privacy::tests::known_literals_keys_urls_and_encoded_value_strings_are_redacted ... ok
+test privacy::tests::comment_documents_and_complete_literals_keep_their_boundaries ... ok
+test privacy::tests::owned_rsa_dump_requires_later_private_component_in_same_owner ... ok
+test pipeline::tests::finding_identity_is_checkout_independent_and_deduplicates_exact_tuples ... ok
+test privacy::tests::private_context_does_not_hide_public_prefix_and_suffix_or_orphan_followup ... ok
+test privacy::tests::private_formats_and_unicode_credential_positions_have_bounded_context ... ok
+test privacy::tests::owned_dump_data_keeps_its_outer_boundary_despite_inner_quotes ... ok
+test privacy::tests::prose_containers_and_numeric_tokens_preserve_public_expressions ... ok
+test pipeline::tests::legacy_adapter_runs_once_and_wrapper_keeps_the_same_result ... ok
+test privacy::tests::reviewed_comment_prose_nested_blocks_and_numeric_suffixes_are_private ... ok
+test privacy::tests::source_text_redaction_does_not_promote_cr_fragments_to_whole_base64_values ... ok
+test privacy::tests::reviewed_lexical_privacy_and_computed_expression_cases ... ok
+test privacy::tests::source_text_redaction_preserves_unicode_and_line_terminators ... ok
+test privacy::tests::printed_private_dump_scopes_hide_bodies_without_changing_native_suppression ... ok
+test privacy::tests::source_window_retains_public_unicode_text_beside_credentials_before_clipping ... ok
+test privacy::tests::source_text_redaction_retains_bare_cr_and_mixed_terminators ... ok
+test privacy::tests::structured_source_redaction_precedes_clipping_and_preserves_native_sensitivity ... ok
+test privacy::tests::syntax_sensitive_ranges_merge_unicode_and_mask_only_bounded_context ... ok
+test privacy::tests::structured_private_values_are_masked_without_changing_public_facts ... ok
+test privacy::tests::trailing_marker_without_header_is_conservatively_private_context ... ok
+test recommendation::tests::adds_middleware_readiness_notes_for_all_supported_targets ... ok
+test recommendation::tests::crypto_api_guidance_covers_every_runtime_without_claiming_deployment_support ... ok
+test recommendation::tests::dependency_presence_does_not_claim_a_direct_classical_operation ... ok
+test recommendation::tests::does_not_add_middleware_note_for_non_middleware_category ... ok
+test recommendation::tests::jwt_guidance_requires_protocol_compatibility_and_current_runtime_options ... ok
+test recommendation::tests::marker_reference_does_not_assert_an_active_key_incident ... ok
+test recommendation::tests::pqc_inventory_does_not_receive_classical_migration_actions ... ok
+test recommendation::tests::tls_guidance_prefers_13_and_pqc_overrides_do_not_assert_rsa_use ... ok
+test pipeline::tests::read_failure_retains_other_files_and_legacy_selected_count ... ok
+test pipeline::tests::progress_counts_attempts_including_read_failures_without_changing_results ... ok
+test recommendation::tests::tls_local_actions_do_not_borrow_unrelated_repository_middleware ... ok
+test risk::tests::escalates_private_key_evidence_to_critical ... ok
+test risk::tests::keeps_low_confidence_sensitive_findings_unpromoted ... ok
+test risk::tests::keeps_non_sensitive_categories_at_original_severity ... ok
+test risk::tests::promotes_sensitive_quantum_vulnerable_findings ... ok
+test safe_output::platform::tests::destination_link_inserted_after_final_check_is_replaced_not_followed ... ok
+test safe_output::platform::tests::darwin_system_alias_still_works_but_nested_links_do_not ... ok
+test risk::tests::approved_severity_table_covers_every_level_and_confidence_boundary ... ok
+test privacy::tests::serialized_private_containers_protect_all_presentation_callers ... ok
+test safe_output::platform::tests::fifo_and_directory_destinations_fail_without_opening_them ... ok
+test safe_output::platform::tests::failed_publish_removes_staging_without_replacing_a_directory ... ok
+test safe_output::platform::tests::final_and_parent_links_are_rejected_including_dangling_links ... ok
+test safe_output::platform::tests::leading_relative_parent_components_keep_their_normal_meaning ... ok
+test privacy::tests::unknown_comment_prose_labels_cannot_shield_recognized_private_fields ... ok
+test privacy::tests::serialized_private_data_remains_bounded_and_fail_closed ... ok
+test safe_output::platform::tests::held_parent_survives_rename_and_replacement_with_link ... ok
+test safe_read::quality057::hard_links_are_bounded_regular_files_not_proof_of_origin ... ok
+test safe_output::platform::tests::parent_components_return_to_the_original_held_ancestors ... ok
+test safe_read::tests::growing_input_is_stopped_at_limit_plus_one ... ok
+test walker::non_scannable_repairs::known_binary_artifacts_are_excluded_but_crypto_files_are_retained ... ok
+test walker::tests::excludes_default_directories ... ok
+test walker::tests::custom_policy_does_not_follow_symlinks ... ok
+test walker::tests::excludes_docs_directory_and_markdown_files ... ok
+test walker::tests::iterator_failures_remain_fatal_instead_of_becoming_successful_empty_scans ... ok
+test walker::tests::ignore_parse_errors_are_diagnostic_even_if_all_files_are_excluded ... ok
+test safe_output::platform::tests::regular_output_is_replaced_without_truncating_hard_link_targets ... ok
+test walker::tests::respects_gitignore_patterns ... ok
+test walker::tests::custom_policy_is_root_local_supports_negation_and_rejects_invalid_input ... ok
+test walker::tests::skips_files_over_size_limit ... ok
+test walker::tests::selected_root_is_not_excluded_by_ancestor_names ... ok
+test safe_read::tests::read_bounds_and_rejects_replaced_files_and_parent_links ... ok
+test walker::tests::special_entries_are_failed_without_selecting_or_following_them ... ok
+test privacy::tests::source_text_redaction_keeps_cr_inside_owned_private_dumps ... ok
+test privacy::tests::owned_rsa_dump_public_components_cannot_split_private_owner ... ok
+test pipeline::tests::empty_scan_reports_zero_work_and_enumeration_error_is_not_completion ... ok
+test safe_read::quality057::parent_link_replacement_never_reads_the_outside_control ... ok
+test pipeline::tests::selected_files_without_detectors_are_unknown_but_empty_scope_can_complete ... ok
+test pipeline::tests::detailed_statuses_partition_files_without_claiming_false_completeness ... ok
+test pipeline::quality055::quality046::quality046_generated_pipeline_statistics_semantics_and_unknown_are_preserved ... ok
+
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_detectors-51a812372def5b56)
+
+running 60 tests
+test certificate_detector::tests::unix_clock_conversion_floors_seconds_on_both_sides_of_the_epoch ... ok
+test comment_filter::tests::does_not_skip_java_comment_match_by_policy ... ok
+test comment_filter::tests::does_not_skip_js_inline_code_line ... ok
+test comment_filter::tests::skips_js_comment_only_line ... ok
+test dependency_detector::bounded::individual_quality::go_blocks_and_incomplete_grammar_never_become_complete_inventory ... ok
+test dependency_detector::bounded::individual_quality::go_metadata_accepts_only_complete_declarations_without_evaluation ... ok
+test dependency_detector::bounded::individual_quality::lock_origin_and_platform_correspondence_do_not_invent_registry_resolution ... ok
+test dependency_detector::bounded::individual_quality::malformed_fallback_records_and_metadata_edges_never_corrobate_resolution ... ok
+test dependency_detector::bounded::individual_quality::maven_envelopes_duplicates_and_unresolved_coordinates_remain_incomplete ... ok
+test dependency_detector::bounded::individual_quality::maven_expansion_keeps_unresolved_cycles_and_bounds_each_intermediate ... ok
+test dependency_detector::bounded::individual_quality::quoted_comments_continuations_and_limits_preserve_explicit_incompleteness ... ok
+test dependency_detector::bounded::individual_quality::rejected_maven_coordinate_cannot_relabel_an_earlier_valid_component ... ok
+test dependency_detector::bounded::individual_quality::requirement_and_gemfile_boundaries_keep_constraints_and_reject_executable_values ... ok
+test dependency_detector::decode::value_limit_tests::construction_budget_stops_at_zero_below_at_and_above_without_changing_old_default ... ok
+test dependency_detector::ruby::cache_tests::repeated_delegation_spends_one_child_inspection_even_when_partial ... ok
+test certificate_detector::attributes::individual_quality::non_oid_algorithm_parameters_are_reported_as_other_not_as_an_oid ... ok
+test certificate_detector::attributes::individual_quality::dsa_requires_three_positive_integer_parameters_and_one_complete_public_integer ... ok
+test certificate_detector::attributes::individual_quality::context_specific_or_constructed_parameters_cannot_impersonate_universal_types ... ok
+test certificate_detector::attributes::individual_quality::sequence_and_certificate_envelopes_reject_trailing_duplicate_and_wrong_class_fields ... ok
+test certificate_detector::attributes::individual_quality::signature_disagreement_and_nonzero_bit_padding_never_claim_complete ... ok
+test certificate_detector::attributes::individual_quality::curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts ... FAILED
+test certificate_detector::attributes::individual_quality::rsa_algorithm_parameters_and_trailing_integers_preserve_partial_status ... ok
+test dependency_detector::tests::cargo_lock_uses_package_block_lines_and_versions ... ok
+test certificate_detector::tests::falls_back_to_container_match_for_unparseable_pem ... ok
+test certificate_detector::tests::missing_assessment_clock_retains_static_facts_without_a_false_validity_verdict ... ok
+test certificate_detector::tests::matches_certificate_metadata_for_valid_rsa_pem ... ok
+test regex_detector::tests::masks_private_key_like_matches_in_evidence_and_snippet ... ok
+test regex_detector::tests::detects_regex_match_with_location_and_metadata ... ok
+test source_facts::partial_causes::tests::combined_explanations_preserve_each_cause_in_stable_order ... ok
+test source_facts::partial_causes::tests::every_finite_cause_combination_has_a_safe_nonempty_explanation ... ok
+test regex_detector::tests::explicit_small_budget_limits_matches_per_rule ... ok
+test regex_detector::tests::skips_comment_only_matches_for_javascript ... ok
+test dependency_detector::tests::cyclonedx_sbom_dependencies_use_sbom_metadata_and_purl_ecosystem ... ok
+test dependency_detector::tests::cargo_toml_detects_manifest_dependencies_and_preserves_unknown_workspace_versions ... ok
+test source_kind::tests::python_from_import_is_source_even_with_a_dockerfile_name ... ok
+test dependency_detector::tests::package_json_dependency_detection_reports_actual_line ... ok
+test dependency_detector::tests::requirements_txt_ignores_comments_and_option_lines ... ok
+test certificate_detector::tests::recognizes_pqc_oids_without_confusing_signature_and_public_key ... ok
+test source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector ... FAILED
+test tree_sitter_detector::positions::tests::unicode_newlines_and_exact_entry_limits_match_original_coordinates ... ok
+test source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector ... FAILED
+test tree_sitter_detector::syntax_compat::javascript::tests::computed_field_nested_calls_and_catch_keep_their_parentheses ... ok
+test tree_sitter_detector::syntax_compat::jsx_attributes::tests::only_complete_quoted_attributes_change_and_work_exhaustion_is_reported ... ok
+test tree_sitter_detector::syntax_compat::tests::go_lexical_boundaries_protect_literals_and_comments_beside_expression_new ... ok
+test tree_sitter_detector::syntax_compat::javascript::tests::depleted_compatibility_work_is_reported_as_incomplete ... ok
+test tree_sitter_detector::syntax_compat::javascript::tests::literal_regex_and_remainder_percent_bytes_are_preserved ... ok
+test tree_sitter_detector::display_references::tests::display_and_configuration_are_distinct ... ok
+test tree_sitter_detector::tests::keeps_standalone_token_matches ... ok
+test tree_sitter_detector::tests::rejects_signature_inside_snake_case_identifier ... ok
+test tree_sitter_detector::tests::rejects_substring_inside_identifier ... ok
+test tree_sitter_detector::test_scope::tests::exact_test_syntax_only_and_errors_and_limits_retain_source ... ok
+test tree_sitter_detector::header::tests::conflicting_typed_candidate_bindings_are_not_merged ... ok
+test tree_sitter_detector::syntax_compat::typescript_types::tests::runtime_import_bytes_remain_original_beside_recovered_type_imports ... ok
+test source_facts::selectors_tests::quoting_and_partial_algorithm_names_do_not_forge_a_selected_argument ... ok
+test source_facts::bindings::tests::installed_rule_copies_bind_but_modified_semantics_do_not ... ok
+test key_detector::tests::detects_private_key_header_and_masks_evidence ... ok
+test source_facts::selectors_tests::jwt_option_analysis_charges_argument_bytes_and_keeps_truncation_visible ... ok
+test key_detector::tests::ignores_text_without_private_key_markers ... ok
+test tree_sitter_detector::header::tests::incomplete_candidates_do_not_claim_identity_disagreement ... ok
+test source_facts::selectors_tests::rust_tls_only_selection_does_not_consume_disabled_pqc_candidate_budget ... ok
+
+failures:
+
+---- certificate_detector::attributes::individual_quality::curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts stdout ----
+
+thread 'certificate_detector::attributes::individual_quality::curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts' (46929235) panicked at crates/pqc_scan_detectors/src/certificate_detector/../../tests/support/certificate_quality.rs:189:5:
+assertion `left == right` failed
+  left: Partial
+ right: Unsupported
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector stdout ----
+
+thread 'source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector' (46929278) panicked at crates/pqc_scan_detectors/src/source_facts/selectors_tests.rs:110:5:
+assertion `left == right` failed
+  left: 0
+ right: 2
+
+---- source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector stdout ----
+
+thread 'source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector' (46929279) panicked at crates/pqc_scan_detectors/src/source_facts/selectors_tests.rs:123:9:
+assertion `left == right` failed
+  left: 0
+ right: 2
+
+
+failures:
+    certificate_detector::attributes::individual_quality::curve_oid_bytes_inside_an_octet_string_do_not_become_named_curve_facts
+    source_facts::selectors_tests::node_alias_and_literal_loop_follow_the_supplied_selector
+    source_facts::selectors_tests::python_import_alias_and_recovery_follow_the_supplied_selector
+
+test result: FAILED. 57 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+error: test failed, to rerun pass `-p pqc_scan_detectors --lib`
+     Running tests/cross_file_signing.rs (target/kb-default/debug/deps/cross_file_signing-12ac77698e3396da)
+
+running 13 tests
+test imports_cannot_widen_the_selected_root ... ok
+test symbolic_link_import_is_not_followed ... ok
+test imported_constant_and_pure_forwarding_wrapper_resolve_at_the_call_site ... ok
+test depth_limit_retains_known_findings_and_explains_unfinished_work ... ok
+test discovery_exhaustion_is_reported_and_retains_existing_direct_evidence ... ok
+test unrelated_import_discovery_does_not_spend_crypto_budgets_or_hide_a_later_signer ... ok
+test warmed_export_cache_does_not_bypass_the_active_import_chain_limit ... ok
+test actual_crypto_modules_and_imported_constants_keep_the_existing_size_limit ... ok
+test changed_export_and_unused_initializing_import_prevent_wrapper_resolution ... ok
+test excluded_ambiguous_cyclic_and_shadowed_imports_do_not_resolve ... ok
+test repeated_wrapper_calls_reuse_facts_and_distinct_exports_have_a_parse_budget ... ok
+test unknown_mutating_dynamic_and_impure_modules_remain_unresolved ... ok
+test discovery_file_and_byte_budgets_remain_finite_for_unrelated_modules ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
+
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_report-89e196bfbb040d71)
+
+running 28 tests
+test inspection::partial_diagnostic_tests::unknown_and_legacy_diagnostics_keep_their_fallback ... ok
+test grouping::tests::groups_retain_all_occurrences_and_sort_by_severity_then_rule ... ok
+test deduplicated::tests::equivalent_display_references_keep_all_matching_rules_once ... ok
+test deduplicated::tests::equivalent_rules_collapse_without_mutating_machine_records ... ok
+test deduplicated::tests::different_algorithm_issue_position_risk_and_unavailable_evidence_stay_separate ... ok
+test migration_copy::language_provenance_tests::new_provenance_has_bilingual_copy_without_runtime_assertions ... ok
+test migration_html::paging_tests::display_label_is_bounded_without_becoming_a_data_or_markup_contract ... ok
+test migration_html::paging_tests::inert_json_neutralizes_raw_text_delimiters_without_changing_values ... ok
+test json_report::tests::write_cbom_serializes_expected_fields ... ok
+test migration_markdown::tests::literal_controls_cannot_create_headings_links_or_html ... ok
+test json_report::tests::write_json_report_serializes_expected_sections_and_fields ... ok
+test migration_view::tests::paths_are_explicit_hints_without_product_names ... ok
+test json_report::tests::write_dependency_sbom_serializes_expected_fields ... ok
+test migration_view::tests::sharing_preserves_complete_types_and_large_numbers ... ok
+test presentation::tests::local_links_encode_filename_and_do_not_include_the_output_directory ... ok
+test tests::sarif_output_uses_camel_case_fields ... ok
+test tests::write_reports_preserves_json_inventory_contracts ... ok
+test migration_report::tests::report_byte_limit_is_inclusive_and_does_not_truncate ... ok
+test japanese::tests::private_key_markers_require_confirmation_before_incident_actions ... ok
+test japanese::tests::translated_titles_keep_algorithm_and_dependency_distinctions ... ok
+test japanese::tests::every_builtin_rule_and_action_has_japanese_copy ... ok
+test markdown_report::tests::markdown_report_preserves_grouping_and_escapes_table_cells ... ok
+test html_report::tests::html_report_escapes_grouped_findings_and_renders_actions ... ok
+test html_report::tests::concise_header_keeps_all_certificate_facts_and_unknown_locations ... ok
+test deduplicated::tests::sidebar_test_paths_and_embedded_rule_help_preserve_offline_fallback ... ok
+test tests::write_reports_masks_sensitive_fragments ... ok
+test deduplicated::tests::merged_actions_and_rendered_rule_details_remain_available ... ok
+test migration_html::paging_tests::shared_html_data_respects_the_existing_byte_limit ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/migration_markdown.rs (target/kb-default/debug/deps/migration_markdown-677758913e087049)
+
+running 13 tests
+test language_dependency_and_test_locations_are_useful_hints_without_policy_inference ... ok
+test source_references_explain_use_state_without_changing_assessment_or_claiming_execution ... ok
+test shared_candidates_have_one_definition_and_retain_all_target_links ... ok
+test internal_links_are_complete_identical_across_languages_and_unknown_is_not_low ... ok
+test markdown_locations_neutralize_html_links_images_controls_and_raw_metadata ... ok
+test empty_and_blocked_scopes_keep_their_actual_work_item_counts ... ok
+test repeated_observations_share_one_work_item_but_different_systems_do_not ... ok
+test paired_reports_preserve_decisions_with_human_tables_and_no_json_dump ... FAILED
+test writer_progress_tracks_real_phases_and_never_finishes_on_output_failure ... ok
+test tls_key_establishment_and_certificate_authentication_and_failed_collection_stay_separate ... FAILED
+test large_html_defers_every_target_and_claim_but_bounds_initial_elements ... ok
+test symmetric_hash_and_failed_runtime_states_use_plain_bilingual_terms ... ok
+test report_byte_limit_rejects_without_replacing_existing_json_markdown_or_html ... ok
+
+failures:
+
+---- paired_reports_preserve_decisions_with_human_tables_and_no_json_dump stdout ----
+
+thread 'paired_reports_preserve_decisions_with_human_tables_and_no_json_dump' (46929506) panicked at crates/pqc_scan_report/tests/migration_markdown.rs:128:13:
+assertion failed: md.contains(action)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tls_key_establishment_and_certificate_authentication_and_failed_collection_stay_separate stdout ----
+
+thread 'tls_key_establishment_and_certificate_authentication_and_failed_collection_stay_separate' (46929512) panicked at crates/pqc_scan_report/tests/migration_markdown.rs:241:9:
+assertion failed: md.contains(monitor)
+
+
+failures:
+    paired_reports_preserve_decisions_with_human_tables_and_no_json_dump
+    tls_key_establishment_and_certificate_authentication_and_failed_collection_stay_separate
+
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.85s
+
+error: test failed, to rerun pass `-p pqc_scan_report --test migration_markdown`
+     Running tests/migration_output.rs (target/kb-default/debug/deps/migration_output-32bd41b8fba8e08e)
+
+running 2 tests
+test substituted_evidence_cannot_write_a_new_report_directory ... ok
+test exact_inventory_links_are_html_metadata_and_stay_out_of_assessment_json ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+error: 2 targets failed:
+    `-p pqc_scan_detectors --lib`
+    `-p pqc_scan_report --test migration_markdown`

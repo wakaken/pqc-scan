@@ -1,0 +1,18 @@
+{
+  "verification_promotion": false,
+  "status": "Main-agent narrowed copy pending same-reviewer confirmation",
+  "changes": [
+    {
+      "id": "action:legacy-advice-4-en",
+      "before": "ASP.NET/Kestrel TLS depends on the OS/TLS backend and peer negotiation; cryptographic API availability does not enable PQC TLS. Data Protection AES payloads are not a reason to replace symmetric encryption with a KEM.",
+      "after": "Check TLS groups, authentication signatures, the deployed TLS backend and peer negotiation independently of cryptographic primitive APIs. Keep symmetric payload encryption and public-key key establishment as separate migration decisions.",
+      "reason": "Do not infer unverified Kestrel/Data Protection framework facts from primitive API/platform documentation. Preserve generic protocol/primitive and symmetric/key-establishment distinctions."
+    },
+    {
+      "id": "action:legacy-advice-4-ja",
+      "before": "ASP.NET／KestrelのTLSはOS・TLSバックエンドと通信相手に依存します。暗号APIの存在だけではPQC TLSは有効になりません。Data ProtectionのAESを一律にKEMへ置き換える案にはなりません。",
+      "after": "暗号プリミティブAPIの対応とは別に、TLSのグループ、認証署名、配備先のTLSバックエンドと接続相手との交渉を確認してください。対称鍵によるデータ暗号化と公開鍵による鍵共有は、別の用途として移行を検討してください。",
+      "reason": "Do not infer unverified Kestrel/Data Protection framework facts from primitive API/platform documentation. Preserve generic protocol/primitive and symmetric/key-establishment distinctions."
+    }
+  ]
+}

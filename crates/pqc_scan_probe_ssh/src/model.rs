@@ -35,14 +35,14 @@ impl SshOffers {
     pub fn extension_markers(&self) -> Vec<String> {
         self.kex_algorithms
             .iter()
-            .filter(|name| is_marker(name))
+            .filter(|name| is_marker_with_knowledge(name, pqc_scan_knowledge::bundled()))
             .cloned()
             .collect()
     }
     pub fn kex_candidates(&self) -> Vec<AlgorithmCandidate> {
         self.kex_algorithms
             .iter()
-            .filter(|name| !is_marker(name))
+            .filter(|name| !is_marker_with_knowledge(name, pqc_scan_knowledge::bundled()))
             .map(|name| classify(name, false))
             .collect()
     }
@@ -53,14 +53,9 @@ impl SshOffers {
             .collect()
     }
 }
-fn is_marker(name: &str) -> bool {
-    matches!(
-        name,
-        "ext-info-c"
-            | "ext-info-s"
-            | "kex-strict-c-v00@openssh.com"
-            | "kex-strict-s-v00@openssh.com"
-    )
+fn is_marker_with_knowledge(name: &str, kb: &pqc_scan_knowledge::KnowledgeSnapshot) -> bool {
+    kb.detection("saved-protocol.v1", &format!("ssh.marker:{name}"))
+        .is_some()
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AlgorithmCandidate {
@@ -70,66 +65,83 @@ pub struct AlgorithmCandidate {
     pub provenance: &'static str,
     pub reference: Option<&'static str>,
 }
-fn classify(name: &str, host_key: bool) -> AlgorithmCandidate {
-    let (construction, provenance, reference) = if host_key {
-        match name {
-            "ssh-ed25519" => (
-                "classical",
-                "rfc_defined",
-                Some("https://www.rfc-editor.org/rfc/rfc8709.html"),
-            ),
-            "ecdsa-sha2-nistp256" | "ecdsa-sha2-nistp384" | "ecdsa-sha2-nistp521" => (
-                "classical",
-                "rfc_defined",
-                Some("https://www.rfc-editor.org/rfc/rfc5656.html"),
-            ),
-            "rsa-sha2-256" | "rsa-sha2-512" => (
-                "classical",
-                "rfc_defined",
-                Some("https://www.rfc-editor.org/rfc/rfc8332.html"),
-            ),
-            "ssh-rsa" | "ssh-dss" => (
-                "classical",
-                "rfc_defined",
-                Some("https://www.rfc-editor.org/rfc/rfc4253.html"),
-            ),
-            _ => ("unknown", "unknown", None),
-        }
-    } else {
-        match name {
-            "mlkem768x25519-sha256" | "mlkem768nistp256-sha256" | "mlkem1024nistp384-sha384" => (
-                "hybrid",
-                "rfc_informational",
-                Some("https://www.rfc-editor.org/rfc/rfc10042.html"),
-            ),
-            "sntrup761x25519-sha512" | "sntrup761x25519-sha512@openssh.com" => (
-                "hybrid",
-                "openssh_defined",
-                Some("https://www.openssh.org/releasenotes.html"),
-            ),
-            "curve25519-sha256" | "curve448-sha512" => (
-                "classical",
-                "rfc_defined",
-                Some("https://www.rfc-editor.org/rfc/rfc8731.html"),
-            ),
-            "curve25519-sha256@libssh.org" => (
-                "classical",
-                "vendor_defined",
-                Some("https://www.openssh.org/releasenotes.html"),
-            ),
-            _ => ("unknown", "unknown", None),
-        }
-    };
-    AlgorithmCandidate {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct KnowledgeAlgorithmCandidate<'a> {
+    pub name: String,
+    pub construction: &'a str,
+    pub namespace: &'static str,
+    pub provenance: &'a str,
+    pub reference: Option<&'a str>,
+}
+fn classify_with_knowledge<'a>(
+    name: &str,
+    host_key: bool,
+    kb: &'a pqc_scan_knowledge::KnowledgeSnapshot,
+) -> KnowledgeAlgorithmCandidate<'a> {
+    let metadata = kb.protocol_identity(
+        if host_key {
+            "ssh.host_signature"
+        } else {
+            "ssh.kex"
+        },
+        name,
+        None,
+        &kb.manifest().reference_date,
+    );
+    KnowledgeAlgorithmCandidate {
         name: name.into(),
-        construction,
+        construction: metadata
+            .as_ref()
+            .map(|m| m.classification)
+            .unwrap_or("unknown"),
         namespace: if name.contains('@') {
             "vendor_namespaced"
         } else {
             "unqualified"
         },
-        provenance,
-        reference,
+        provenance: metadata.as_ref().map(|m| m.provenance).unwrap_or("unknown"),
+        reference: metadata.as_ref().and_then(|m| m.reference),
+    }
+}
+fn classify(name: &str, host_key: bool) -> AlgorithmCandidate {
+    let c = classify_with_knowledge(name, host_key, pqc_scan_knowledge::bundled());
+    AlgorithmCandidate {
+        name: c.name,
+        construction: c.construction,
+        namespace: c.namespace,
+        provenance: c.provenance,
+        reference: c.reference,
+    }
+}
+impl SshOffers {
+    pub fn extension_markers_with_knowledge(
+        &self,
+        kb: &pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Vec<String> {
+        self.kex_algorithms
+            .iter()
+            .filter(|name| is_marker_with_knowledge(name, kb))
+            .cloned()
+            .collect()
+    }
+    pub fn kex_candidates_with_knowledge<'a>(
+        &self,
+        kb: &'a pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Vec<KnowledgeAlgorithmCandidate<'a>> {
+        self.kex_algorithms
+            .iter()
+            .filter(|name| !is_marker_with_knowledge(name, kb))
+            .map(|name| classify_with_knowledge(name, false, kb))
+            .collect()
+    }
+    pub fn host_key_candidates_with_knowledge<'a>(
+        &self,
+        kb: &'a pqc_scan_knowledge::KnowledgeSnapshot,
+    ) -> Vec<KnowledgeAlgorithmCandidate<'a>> {
+        self.server_host_key_algorithms
+            .iter()
+            .map(|name| classify_with_knowledge(name, true, kb))
+            .collect()
     }
 }
 #[derive(Debug, Clone, Serialize)]
@@ -152,6 +164,86 @@ pub struct SshObservation {
     pub extension_markers: Vec<String>,
     pub pre_identification_lines: usize,
     pub early_messages: usize,
+}
+/// Immutable selected metadata view with the same serialized v1 details shape.
+#[derive(Debug, Clone)]
+pub struct SelectedSshObservation {
+    observation: SshObservation,
+    knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+}
+impl SshObservation {
+    pub fn with_knowledge(
+        self,
+        knowledge: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    ) -> SelectedSshObservation {
+        SelectedSshObservation {
+            observation: self,
+            knowledge,
+        }
+    }
+}
+impl SelectedSshObservation {
+    pub fn knowledge_record_ids(&self) -> std::collections::BTreeSet<String> {
+        let mut ids = std::collections::BTreeSet::new();
+        if let Some(offers) = &self.observation.offers {
+            let kb = &self.knowledge;
+            for (ns, names) in [
+                ("ssh.kex", &offers.kex_algorithms),
+                ("ssh.host_signature", &offers.server_host_key_algorithms),
+            ] {
+                for name in names {
+                    if let Some(record) = (ns == "ssh.kex")
+                        .then(|| kb.detection("saved-protocol.v1", &format!("ssh.marker:{name}")))
+                        .flatten()
+                    {
+                        ids.insert(record.id.clone());
+                    }
+                    if let Some(m) =
+                        kb.protocol_identity(ns, name, None, &kb.manifest().reference_date)
+                    {
+                        ids.extend(m.consulted.into_iter().map(|r| r.id.clone()));
+                    }
+                }
+            }
+        }
+        ids
+    }
+}
+impl Serialize for SelectedSshObservation {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let d = &self.observation;
+        let mut out = serializer.serialize_struct("SshObservation", 10)?;
+        out.serialize_field("client_profile", &d.client_profile)?;
+        out.serialize_field("assurance", &d.assurance)?;
+        out.serialize_field("server_identification", &d.server_identification)?;
+        out.serialize_field("offers", &d.offers)?;
+        out.serialize_field("first_kex_packet_follows", &d.first_kex_packet_follows)?;
+        out.serialize_field(
+            "kex_candidates",
+            &d.offers
+                .as_ref()
+                .map(|o| o.kex_candidates_with_knowledge(&self.knowledge))
+                .unwrap_or_default(),
+        )?;
+        out.serialize_field(
+            "host_key_candidates",
+            &d.offers
+                .as_ref()
+                .map(|o| o.host_key_candidates_with_knowledge(&self.knowledge))
+                .unwrap_or_default(),
+        )?;
+        out.serialize_field(
+            "extension_markers",
+            &d.offers
+                .as_ref()
+                .map(|o| o.extension_markers_with_knowledge(&self.knowledge))
+                .unwrap_or_default(),
+        )?;
+        out.serialize_field("pre_identification_lines", &d.pre_identification_lines)?;
+        out.serialize_field("early_messages", &d.early_messages)?;
+        out.end()
+    }
 }
 #[derive(Debug, Clone)]
 pub struct SshProbe {

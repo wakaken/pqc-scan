@@ -1,0 +1,55 @@
+id: '088'
+title: Build the v0.6 cryptographic knowledge base from the develop baseline
+type: feature
+priority: high
+status: done
+owner: Main agent
+description: Implement the user-approved independent v0.6 KB roadmap from develop 04719d48d811e305d7ff37d8ae861515271bd2ad. Do not reuse the other worktree's v0.6 plans or implementation.
+acceptance:
+  - Retain immutable, pinned CycloneDX upstream bytes and schemas separately from curated knowledge.
+  - Build usable initial data covering every existing knowledge use in the 139 default rules, 20 source handlers, normalization, certificate attributes, evaluation, protocol mappings, runtime guidance, migration and paired report messages.
+  - Verify formal knowledge against pinned primary sources with exact scope and provenance; exclude unverified assertions and preserve unknowns and known independent concerns.
+  - Provide an independent Rust Knowledge API and immutable per-run snapshot, without mutable global selection, online lookup or executable data.
+  - Move algorithm, API, identifier, parameter, assessment and migration tables out of individual consumers; generated compatibility files are not independently authored authorities.
+  - Preserve parser, binding, privacy, resource, assurance, identity, custom-rule, public Rust API and published output contracts unless a concrete compatibility amendment receives human review.
+  - Prove detection, normalization, assessment and presentation changes using one hashed executable and changed data only, without rebuilding Rust.
+  - Implement explicit offline KB selection, validation, version and output provenance, packaging and basic reviewed maintenance procedures.
+  - Pass applicable final-source workspace, feature, CLI, schema, report/browser and source-backed OSS regression checks, plus implementation and test reviews.
+  - Do not implement new agility assessment, dependency graphs, syntax or protocol analysis, hosted distribution or full update automation.
+implementation_steps:
+  - Freeze independent baseline, inventory, original acceptance criteria and concrete design.
+  - Resolve the discovered versioned-assessment output contract conflict through human review before dependent changes.
+  - Implement validated KB loading, indices, types and pure queries.
+  - Acquire and verify the complete initial upstream and curated data.
+  - Integrate detection and observations, then assessment and recommendations, removing superseded tables.
+  - Integrate CLI, packaging, provenance and paired user documentation.
+  - Run initial checks, combined implementation review, required final checks and test review; resolve findings with the retained reviewers.
+constraints:
+  - User prohibited skills and reuse of previous v0.6 work; main agent owns investigation, implementation and verification.
+  - Reviewer budget is two identities, implementation then tests, using gpt-6.1-sol at medium effort; neither reviewer may delegate.
+  - Do not weaken original acceptance criteria or claim a foundation-only implementation completes v0.6.
+  - Do not modify the original worktree or reactivate held performance measurements or disabled CI jobs.
+source:
+  baseline: 04719d48d811e305d7ff37d8ae861515271bd2ad
+  branch: codex/v0.6-kb-roadmap
+  worktree: /Users/waka/development/pqc/pqc-scan-v06-kb
+plan: docs/roadmap/v0.6/ROADMAP.md
+design: docs/roadmap/v0.6/KB-DESIGN.md
+reviews:
+  implementation:
+    status: accepted
+    reviewer_id: /root/implementation_review_088
+    model: gpt-6.1-sol
+    reasoning_effort: medium
+    source: 48665789155da3df8738825dca9ca31c8c97981d
+    scope: Combined implementation accepted for product48665789 plus annotation-only metadata196 delta. R1-R5 and all added technical findings resolved;3217 exact verified records/102files; full workspace/features,35Comparable OSS source-backed differences, packages, scoped accuracy/browser evidence confirmed. Independent test review also accepted; original completion gates are reconciled in RESULTS.md.
+    request: tasks/088/IMPLEMENTATION-REVIEW-REQUEST.md
+  tests:
+    status: accepted
+    reviewer_id: /root/test_review_088
+    model: gpt-6.1-sol
+    reasoning_effort: medium
+    source: 3bbefcc2
+    scope: Original full request test adequacy accepted; final-source/metadata delta, meaningful positive and negative assertions, same-binary37, compatibility, full workspace/features, actual packages, scoped quality and browser reuse confirmed. No actionable findings or major required-coverage gaps.
+    request: tasks/088/TEST-REVIEW-REQUEST.md
+    record: tasks/088/TEST-REVIEW.md

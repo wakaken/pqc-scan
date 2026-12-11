@@ -1,0 +1,45 @@
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `chrono`
+   --> crates/pqc_scan_cli/tests/knowledge_data_updates/web.rs:176:9
+    |
+176 |         chrono::DateTime::parse_from_rfc3339(targets["input"]["collection_time"].as_str().unwrap())
+    |         ^^^^^^ use of unresolved module or unlinked crate `chrono`
+    |
+    = help: if you wanted to use a crate named `chrono`, use `cargo add chrono` to add it to your `Cargo.toml`
+
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `chrono`
+   --> crates/pqc_scan_cli/tests/knowledge_data_updates/web.rs:178:31
+    |
+178 |     let as_of = (collection + chrono::Duration::seconds(1))
+    |                               ^^^^^^ use of unresolved module or unlinked crate `chrono`
+    |
+    = help: if you wanted to use a crate named `chrono`, use `cargo add chrono` to add it to your `Cargo.toml`
+help: consider importing one of these structs
+    |
+  1 + use crate::web::Duration;
+    |
+  1 + use std::time::Duration;
+    |
+help: if you import `Duration`, refer to it directly
+    |
+178 -     let as_of = (collection + chrono::Duration::seconds(1))
+178 +     let as_of = (collection + Duration::seconds(1))
+    |
+
+error[E0716]: temporary value dropped while borrowed
+   --> crates/pqc_scan_cli/tests/knowledge_data_updates/web.rs:114:18
+    |
+108 |         let (actual, text) = self.exchange(
+    |                                   -------- borrow later used by call
+...
+114 |                 &body.to_string()
+    |                  ^^^^^^^^^^^^^^^^ creates a temporary value which is freed while still in use
+115 |             },
+    |             - temporary value is freed at the end of this statement
+    |
+    = note: consider using a `let` binding to create a longer lived value
+
+Some errors have detailed explanations: E0433, E0716.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `pqc_scan_cli` (test "knowledge_data_updates") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

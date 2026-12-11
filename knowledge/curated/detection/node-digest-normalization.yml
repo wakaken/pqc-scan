@@ -1,0 +1,64 @@
+[
+  {
+    "id": "det:node-sha256-source_api",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-f180-4",
+        "locator": "Section 1, Figure 1; SHA-256 algorithm specification",
+        "scope": "Named SHA-256 digest reference. It does not identify a signature key or a complete signature construction."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "Public digest reference reached through an exact alias; not deployed API support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.source_api:SHA-256",
+      "target_ref": "alg:sha-256",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-sha256-recognized",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-f180-4",
+        "locator": "Section 1, Figure 1; SHA-256 algorithm specification",
+        "scope": "Named SHA-256 digest reference. It does not identify a signature key or a complete signature construction."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "Public digest reference reached through an exact alias; not deployed API support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.recognized:SHA-256",
+      "target_ref": "alg:sha-256",
+      "values": {},
+      "rule": null
+    }
+  }
+]

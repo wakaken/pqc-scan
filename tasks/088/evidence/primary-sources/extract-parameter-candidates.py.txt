@@ -1,0 +1,28 @@
+# One-time transfer of existing bounded parameter interpretation. All draft.
+from pathlib import Path
+import json
+K=Path('knowledge/curated');E=Path('tasks/088/evidence/primary-sources')
+def save(p,x):p.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')
+def ev(src,loc,scope):return dict(source_ref=src,locator=loc,scope=scope)
+def rec(id,body,evidence):return dict(id=id,verification='draft',reviewed_by=None,reviewed_at=None,evidence=evidence,valid_from=None,valid_until=None,supersedes=[],body=body)
+rows=[]
+def rule(name,fields,src,loc,scope):
+ rows.append(rec('claim:'+name+'-parameter-rule',dict(kind='assessment',subject_ref='alg:'+name,property='parameter_rule',value=dict(type='fields',value=fields),when=[]),[ev(src,loc,scope),ev('src:baseline-assessment','assessment.rs::assess_algorithm; migration/technical.rs::parameters_consistent','Baseline compatibility candidate. A numeric size is not cryptographic parameter/key validation. Independent source and policy review remains required.')]))
+local='Local advisory reference threshold for reported size; not a universal prohibition or a compliance/parameter-validation determination.'
+for name in ['rsa','rsa-pss']:
+ rule(name,dict(interpret_key_bits='true',max_key_bits='65536',min_key_bits='2048',below_minimum_concern='public_key_below_local_minimum'),'src:reference-s131a2','Sections 3 and 5',local)
+curves={'curve.1.2.840.10045.3.1.7':'256','curve.1.3.132.0.34':'384','curve.1.3.132.0.35':'521'}
+for name in ['ec','ecdh','ecdsa']:
+ rule(name,dict(interpret_key_bits='true',max_key_bits='1024',min_key_bits='224',below_minimum_concern='public_key_below_local_minimum',**curves),'src:reference-s131a2','Sections 3 and 5',local+' Exact named curves are separately sourced in SP800-186 and RFC5480.')
+for n in [128,192,256]:
+ rule('aes-'+str(n),dict(expected_key_bits=str(n),max_key_bits='256'),'src:reference-f197-upd1','Sections 1 and 3','Exact AES key width, not generic security bits or a public-key migration candidate.')
+rule('es256',dict(expected_key_bits='256',max_key_bits='1024'),'src:reference-r7518','Section 3.4','JOSE ES256 uses ECDSA with P-256 and SHA-256; no arbitrary same-size curve equivalence.')
+alg=json.loads((K/'algorithms/initial.yml').read_text())
+for a in alg:
+ id=a['id'];name=a['body']['legacy']['identifier']
+ if id.startswith('alg:') and name.startswith(('ML-KEM-','ML-DSA-','SLH-DSA-')):
+  src='src:nist-csor-20261202' if name.startswith('ML-KEM-') else 'src:reference-r9881' if name.startswith('ML-DSA-') else 'src:reference-r9909'
+  rule(id[4:],dict(parameters_kind='absent'),src,'AlgorithmIdentifier parameters / Sections 3-5','Exact named pure algorithm; parameterless identifier rule only, not private-key encoding or prehash equivalence.')
+save(K/'assessments/parameters.yml',rows)
+save(E/'parameter-candidates.json',dict(verification_promotion=False,records=[r['id'] for r in rows],notes=['Interpretation limits and local thresholds are candidates, not a formal SP800-131A conformance engine.','DSA/DH are not promoted to complete parameters from an L/key_bits value alone. Baseline migration technical logic did so, but no captured q/group evidence currently supports complete domain-parameter claims.','Curve and ES256 consistency is not curve-point or key validity.','PQC pure/prehash identities are separate; absent parameters do not validate public/private material.']))
+print(dict(parameter_candidates=len(rows),verification_promotion=False))

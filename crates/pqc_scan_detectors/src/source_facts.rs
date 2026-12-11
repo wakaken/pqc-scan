@@ -17,12 +17,37 @@ mod rust;
 mod rust_tls;
 #[cfg(test)]
 mod selectors_tests;
-use bindings::{handler, Handler};
+use bindings::{handler, Handler, HandlerExt};
 use context::Context;
 use pqc_scan_core::{DetectorStatus, ScannableFile};
 use pqc_scan_rules::{Rule, RuleSet};
 use std::collections::HashMap;
 use tree_sitter::Node;
+
+/// Internal dispatch keys name finite parser capabilities. Actual rule IDs
+/// remain data-owned and must pass RuleSet::source_binding before aliasing.
+pub(super) struct SourceRules<'r> {
+    full: &'r RuleSet,
+    extra: Option<(&'r Rule, Handler)>,
+}
+impl<'r> SourceRules<'r> {
+    fn get(&self, key: &str) -> Option<&'r Rule> {
+        if let Some((rule, handler)) = self.extra {
+            return (handler.id() == key).then_some(rule);
+        }
+        self.full.get(key).filter(|rule| {
+            self.full
+                .source_binding(rule)
+                .is_some_and(|(handler, _)| handler.id() == key)
+        })
+    }
+}
+impl std::ops::Deref for SourceRules<'_> {
+    type Target = RuleSet;
+    fn deref(&self) -> &Self::Target {
+        self.full
+    }
+}
 
 #[derive(Clone, Debug)]
 pub(crate) struct SourceMatch {
@@ -30,6 +55,7 @@ pub(crate) struct SourceMatch {
     pub end: usize,
     pub reason: &'static str,
     pub algorithm_references: Vec<String>,
+    pub(crate) source_api_typed: bool,
     pub(crate) safe_preview: Option<String>,
     pub(crate) source_library: Option<pqc_scan_core::observation::SourceLibraryReference>,
     pub(crate) source_configuration:
@@ -43,11 +69,15 @@ impl SourceMatch {
 }
 #[derive(Default)]
 pub(crate) struct Facts {
-    hits: HashMap<&'static str, Vec<SourceMatch>>,
+    hits: HashMap<String, Vec<SourceMatch>>,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    language: Option<String>,
+    pub knowledge_record_ids: std::collections::BTreeSet<String>,
     pub truncated: bool,
     pub limit_reason: Option<(&'static str, usize, usize)>,
     partial_causes: PartialCauses,
     pub sensitive_ranges: Vec<std::ops::Range<usize>>,
+    pub public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     remaining_candidates: Option<usize>,
     remaining_bytes: Option<usize>,
 }
@@ -80,13 +110,14 @@ impl Facts {
             }
             *remaining -= 1;
         }
-        let hits = self.hits.entry(id).or_default();
+        let hits = self.hits.entry(id.to_owned()).or_default();
         if start < end {
             hits.push(SourceMatch {
                 start,
                 end,
                 reason,
                 algorithm_references: vec![],
+                source_api_typed: false,
                 safe_preview: None,
                 source_library: None,
                 source_configuration: None,
@@ -100,7 +131,7 @@ impl Facts {
         node: Node<'_>,
         reason: &'static str,
         names: &[&str],
-        label: &'static str,
+        label: &str,
     ) {
         if let Some(arguments) = node.child_by_field_name("arguments") {
             self.sensitive_ranges.push(arguments.byte_range());
@@ -113,22 +144,42 @@ impl Facts {
         span: std::ops::Range<usize>,
         reason: &'static str,
         names: &[&str],
-        label: &'static str,
+        label: &str,
     ) {
+        if names.len() > 16 {
+            self.truncated = true;
+            self.limit_reason = Some(("source_algorithm_references", 16, 16));
+        }
         let before = self.hits.get(id).map_or(0, Vec::len);
         self.push(id, span.start, span.end, reason);
         if let Some(hit) = self.hits.get_mut(id).and_then(|hits| hits.get_mut(before)) {
+            hit.source_api_typed = true;
             hit.algorithm_references = names
                 .iter()
                 .take(16)
-                .filter(|n| {
-                    pqc_scan_core::observation::AlgorithmSpec::source_api(n, &Default::default())
+                .filter(|n| match &self.knowledge {
+                    Some(kb) => {
+                        pqc_scan_core::observation::AlgorithmSpec::source_api_with_knowledge_for_language(
+                            n,
+                            &Default::default(),
+                            kb,
+                            self.language.as_deref(),
+                        )
                         .is_some()
+                    }
+                    None => pqc_scan_core::observation::AlgorithmSpec::source_api(
+                        n,
+                        &Default::default(),
+                    )
+                    .is_some(),
                 })
                 .map(|s| (*s).to_owned())
                 .collect();
-            hit.source_library =
-                pqc_scan_core::observation::SourceLibraryReference::from_label(label);
+            hit.source_library = if self.knowledge.is_none() {
+                pqc_scan_core::observation::SourceLibraryReference::from_label(label)
+            } else {
+                None
+            };
             hit.safe_preview = Some(if hit.algorithm_references.is_empty() {
                 label.into()
             } else {
@@ -154,27 +205,57 @@ impl Facts {
             self.push(id, node.start_byte(), function.end_byte(), reason);
         }
     }
-    fn call(&mut self, id: &'static str, node: Node<'_>, reason: &'static str) {
+    fn call_with_algorithm(
+        &mut self,
+        id: &'static str,
+        node: Node<'_>,
+        reason: &'static str,
+        algorithm: Option<&str>,
+        argument_index: usize,
+    ) {
+        let before = self.hits.get(id).map_or(0, Vec::len);
         let Some(function) = node.child_by_field_name("function") else {
             return;
         };
         let end = node
             .child_by_field_name("arguments")
-            .and_then(|args| context::children(args).first().copied())
+            .and_then(|args| context::children(args).get(argument_index).copied())
             .map_or(function.end_byte(), |arg| arg.end_byte());
         self.push(id, node.start_byte(), end, reason);
+        if let Some(hit) = self.hits.get_mut(id).and_then(|h| h.get_mut(before)) {
+            hit.source_api_typed = true;
+            if let Some(algorithm) = algorithm {
+                hit.algorithm_references.push(algorithm.into());
+            }
+            if argument_index != 0 {
+                hit.safe_preview = Some(if let Some(algorithm) = algorithm {
+                    format!("Node.js crypto API reference: {algorithm}")
+                } else {
+                    "Node.js crypto API reference".into()
+                });
+            }
+        }
+        if let Some(arguments) = node.child_by_field_name("arguments") {
+            self.sensitive_ranges.push(arguments.byte_range());
+        }
     }
-    pub fn rule_matches(&self, rule: &Rule) -> &[SourceMatch] {
-        if !builtin(rule) {
+    pub fn rule_matches(&self, rule: &Rule, rules: &RuleSet) -> &[SourceMatch] {
+        if !builtin(rule, rules) {
             return &[];
         }
         self.hits.get(rule.id.as_str()).map_or(&[], Vec::as_slice)
     }
-    pub fn replaces(&self, rule: &Rule) -> bool {
-        handler(rule).is_some_and(Handler::replaces_generic)
+    pub fn replaces(&self, rule: &Rule, rules: &RuleSet) -> bool {
+        handler(rule, rules).is_some_and(Handler::replaces_generic)
     }
-    pub fn references_at(&self, rule: &Rule, start: usize, end: usize) -> &[String] {
-        let hits = self.rule_matches(rule);
+    pub fn references_at(
+        &self,
+        rule: &Rule,
+        start: usize,
+        end: usize,
+        rules: &RuleSet,
+    ) -> &[String] {
+        let hits = self.rule_matches(rule, rules);
         hits.binary_search_by_key(&start, |h| h.start)
             .ok()
             .and_then(|i| hits.get(i))
@@ -193,8 +274,8 @@ impl Facts {
     }
 }
 
-pub(crate) fn builtin(rule: &Rule) -> bool {
-    handler(rule).is_some()
+pub(crate) fn builtin(rule: &Rule, rules: &RuleSet) -> bool {
+    handler(rule, rules).is_some()
 }
 
 // Require the complete canonical request prefix: an embedded quote or an
@@ -222,7 +303,80 @@ pub(crate) fn inspect_in_repository(
     file: Option<&std::path::Path>,
     repository: Option<&pqc_scan_core::RepositoryContext>,
 ) -> Facts {
+    let mut facts = inspect_source_view(
+        root,
+        text,
+        language,
+        &SourceRules {
+            full: rules,
+            extra: None,
+        },
+        budget,
+        file,
+        repository,
+    );
+    // Preserve the single-pass path for the existing registrations. Additional
+    // admitted IDs reuse the same parsed tree and the existing finite adapter.
+    for rule in rules.all() {
+        let Some((handler, binding)) = rules.source_binding(rule) else {
+            continue;
+        };
+        if rule.id == handler.id() || !handler.handles(language) {
+            continue;
+        }
+        facts.knowledge_record_ids.insert(binding.id.clone());
+        if facts.remaining_candidates == Some(0) || facts.remaining_bytes == Some(0) {
+            facts.truncated = true;
+            break;
+        }
+        let mut remaining = budget;
+        remaining.max_ast_candidates = facts
+            .remaining_candidates
+            .unwrap_or(budget.max_ast_candidates);
+        remaining.max_ast_match_bytes = facts.remaining_bytes.unwrap_or(budget.max_ast_match_bytes);
+        let mut added = inspect_source_view(
+            root,
+            text,
+            language,
+            &SourceRules {
+                full: rules,
+                extra: Some((rule, handler)),
+            },
+            remaining,
+            file,
+            repository,
+        );
+        if let Some(hits) = added.hits.remove(handler.id()) {
+            facts.hits.entry(rule.id.clone()).or_default().extend(hits);
+        }
+        facts
+            .knowledge_record_ids
+            .extend(added.knowledge_record_ids);
+        facts.partial_causes.extend(added.partial_causes);
+        facts.sensitive_ranges.extend(added.sensitive_ranges);
+        facts
+            .public_algorithm_ranges
+            .extend(added.public_algorithm_ranges);
+        facts.truncated |= added.truncated;
+        facts.limit_reason = facts.limit_reason.or(added.limit_reason);
+        facts.remaining_candidates = added.remaining_candidates;
+        facts.remaining_bytes = added.remaining_bytes;
+    }
+    facts
+}
+
+fn inspect_source_view(
+    root: Node<'_>,
+    text: &str,
+    language: &str,
+    rules: &SourceRules<'_>,
+    budget: crate::DetectorBudget,
+    file: Option<&std::path::Path>,
+    repository: Option<&pqc_scan_core::RepositoryContext>,
+) -> Facts {
     let mut facts = Facts {
+        knowledge: rules.shared_knowledge().cloned(),
+        language: Some(language.into()),
         remaining_candidates: Some(budget.max_ast_candidates),
         remaining_bytes: Some(budget.max_ast_match_bytes),
         ..Facts::default()
@@ -233,11 +387,17 @@ pub(crate) fn inspect_in_repository(
     if !Handler::ALL
         .into_iter()
         .filter(|h| h.handles(language))
-        .any(|h| rules.get(h.id()).is_some_and(builtin))
+        .any(|h| rules.get(h.id()).is_some_and(|r| builtin(r, rules)))
     {
         return facts;
     }
     let mut context = Context::new(root, text, language, budget);
+    context.knowledge = rules.shared_knowledge().cloned();
+    for h in Handler::ALL.into_iter().filter(|h| h.handles(language)) {
+        if let Some((_, record)) = rules.get(h.id()).and_then(|r| rules.source_binding(r)) {
+            facts.knowledge_record_ids.insert(record.id.clone());
+        }
+    }
     if context.truncated.get() {
         facts.truncated = true;
         facts.limit_reason = context.limit_reason.get();
@@ -246,7 +406,10 @@ pub(crate) fn inspect_in_repository(
     match language {
         "javascript" | "typescript" => {
             javascript::inspect(&mut context, &mut facts, rules);
-            if rules.get("TS_NODE_JOSE_USAGE").is_some_and(builtin) {
+            if rules
+                .get("TS_NODE_JOSE_USAGE")
+                .is_some_and(|r| builtin(r, rules))
+            {
                 jwt::inspect(&context, &mut facts);
                 if let (Some(file), Some(repository)) = (file, repository) {
                     cross_file::inspect(&context, &mut facts, file, repository);
@@ -261,15 +424,21 @@ pub(crate) fn inspect_in_repository(
             rust::inspect(
                 &mut context,
                 &mut facts,
-                rules.get("PQC_RUST_API").is_some_and(builtin),
+                rules.get("PQC_RUST_API").is_some_and(|r| builtin(r, rules)),
             );
-            if rules.get("API_RUST_OPENSSL_TLS").is_some_and(builtin) {
+            if rules
+                .get("API_RUST_OPENSSL_TLS")
+                .is_some_and(|r| builtin(r, rules))
+            {
                 rust_tls::inspect(&mut context, &mut facts);
             }
         }
-        "ruby" => ruby::inspect(&context, &mut facts),
+        "ruby" => {
+            ruby::inspect(&context, &mut facts);
+            ruby::inspect_pqc(&context, &mut facts, rules);
+        }
         "java" => {
-            if let Some(rule) = rules.get("PQC_JAVA_API").filter(|r| builtin(r)) {
+            if let Some(rule) = rules.get("PQC_JAVA_API").filter(|r| builtin(r, rules)) {
                 for node in &context.nodes {
                     if !matches!(node.kind(), "method_invocation" | "ERROR") {
                         continue;
@@ -305,12 +474,15 @@ pub(crate) fn inspect_in_repository(
         }
         _ => {}
     }
+    facts
+        .knowledge_record_ids
+        .extend(context.knowledge_record_ids.borrow().iter().cloned());
     facts.truncated |= context.truncated.get();
     facts.limit_reason = facts.limit_reason.or(context.limit_reason.get());
     for (id, matches) in &mut facts.hits {
         if let Some(pattern) = rules
             .get(id)
-            .filter(|r| builtin(r))
+            .filter(|r| builtin(r, rules))
             .and_then(|r| r.compiled_pattern())
             .filter(|_| !matches!(language, "php" | "csharp" | "c" | "cpp"))
         {
@@ -337,7 +509,11 @@ pub(crate) fn for_regex(
     rules: &RuleSet,
     budget: crate::DetectorBudget,
 ) -> Option<Facts> {
-    if !rules.get("API_NODE_CRYPTO_SIGN_RSA").is_some_and(builtin) {
+    if !rules.all().iter().any(|rule| {
+        rules
+            .source_binding(rule)
+            .is_some_and(|(handler, _)| handler == Handler::NodeRsaSign)
+    }) {
         return None;
     }
     let (language, name) =

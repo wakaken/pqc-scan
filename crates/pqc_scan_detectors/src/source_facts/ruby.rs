@@ -10,6 +10,47 @@ const ID: &str = "API_RUBY_OPENSSL_CIPHER";
 type Variables<'a> = HashMap<(usize, bool, usize, String), Vec<Node<'a>>>;
 type Methods<'a> = HashMap<(usize, bool, String), Vec<Node<'a>>>;
 
+fn cipher_class(ctx: &Context<'_, '_>, name: &str) -> bool {
+    {
+        ctx.knowledge_values(&format!(
+            "source.ruby.class:{}",
+            name.trim_start_matches("::")
+        ))
+        .is_some()
+    }
+}
+fn shadows_namespace(ctx: &Context<'_, '_>, name: &str) -> bool {
+    let root = name
+        .trim_start_matches("::")
+        .split("::")
+        .next()
+        .unwrap_or("");
+    {
+        ctx.knowledge_values(&format!("source.ruby.namespace:{root}"))
+            .is_some()
+    }
+}
+fn cipher_constructor(ctx: &Context<'_, '_>, node: Node<'_>) -> bool {
+    let (Some(receiver), Some(method)) = (
+        node.child_by_field_name("receiver"),
+        node.child_by_field_name("method"),
+    ) else {
+        return false;
+    };
+    let class = ctx.source(receiver);
+    if !cipher_class(ctx, class) {
+        return false;
+    }
+    {
+        ctx.knowledge_values(&format!(
+            "source.ruby.constructor:{}:{}",
+            class.trim_start_matches("::"),
+            ctx.source(method)
+        ))
+        .is_some()
+    }
+}
+
 fn owners(node: Node<'_>) -> (usize, usize, bool) {
     let mut parent = node.parent();
     let (mut method, mut singleton) = (0, false);
@@ -79,21 +120,16 @@ impl<'a> Resolver<'a, '_, '_> {
         self.remaining -= 1;
         if let Some(value) = literal(self.ctx.text, node) {
             // Interpolated Ruby strings are not literal algorithm selections.
-            if matches!(
-                value,
-                "aes-128-gcm"
-                    | "aes-192-gcm"
-                    | "aes-256-gcm"
-                    | "aes-128-cbc"
-                    | "aes-192-cbc"
-                    | "aes-256-cbc"
-                    | "AES-128-GCM"
-                    | "AES-192-GCM"
-                    | "AES-256-GCM"
-                    | "AES-128-CBC"
-                    | "AES-192-CBC"
-                    | "AES-256-CBC"
-            ) {
+            let allowed = {
+                self.ctx
+                    .knowledge_values(&format!("source.recognized:{value}"))
+                    .is_some_and(|values| {
+                        values
+                            .get("selector.ruby_cipher")
+                            .is_some_and(|v| v == "true")
+                    })
+            };
+            if allowed {
                 out.push(value.to_owned());
             }
             return;
@@ -325,7 +361,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                     node.child_by_field_name("right"),
                 ) {
                     let name = ctx.source(left);
-                    if name == "OpenSSL" || name.starts_with("OpenSSL::") {
+                    if shadows_namespace(ctx, name) {
                         shadowed = true;
                     }
                     if left.kind() == "constant" && method == 0 && !singleton {
@@ -347,7 +383,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                         {
                             if name.starts_with(char::is_uppercase) {
                                 resolver.changed_constants.insert(name.to_owned());
-                                if name == "OpenSSL" {
+                                if shadows_namespace(ctx, name) {
                                     shadowed = true;
                                 }
                             }
@@ -390,10 +426,13 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 }
             }
             "class" | "module" => {
-                if node
-                    .child_by_field_name("name")
-                    .is_some_and(|n| matches!(ctx.source(n), "OpenSSL" | "OpenSSL::Cipher"))
-                {
+                if node.child_by_field_name("name").is_some_and(|n| {
+                    let name = ctx.source(n).trim_start_matches("::");
+                    cipher_class(ctx, name)
+                        || ctx
+                            .knowledge_values(&format!("source.ruby.namespace:{name}"))
+                            .is_some()
+                }) {
                     shadowed = true;
                 }
             }
@@ -424,28 +463,15 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 .is_some_and(|n| n.id() == node.id());
         let constructor = parent.kind() == "argument_list"
             && parent.named_child_count() == 1
-            && parent.parent().is_some_and(|call| {
-                call.kind() == "call"
-                    && call.child_by_field_name("receiver").is_some_and(|n| {
-                        matches!(ctx.source(n), "OpenSSL::Cipher" | "::OpenSSL::Cipher")
-                    })
-                    && call
-                        .child_by_field_name("method")
-                        .is_some_and(|n| ctx.source(n) == "new")
-            });
+            && parent
+                .parent()
+                .is_some_and(|call| call.kind() == "call" && cipher_constructor(ctx, call));
         if !definition && !constructor {
             resolver.changed_constants.insert(name.to_owned());
         }
     }
     for &node in &ctx.nodes {
-        if node.kind() != "call"
-            || node
-                .child_by_field_name("receiver")
-                .is_none_or(|n| !matches!(ctx.source(n), "OpenSSL::Cipher" | "::OpenSSL::Cipher"))
-            || node
-                .child_by_field_name("method")
-                .is_none_or(|n| ctx.source(n) != "new")
-        {
+        if node.kind() != "call" || !cipher_constructor(ctx, node) {
             continue;
         }
         let Some(args) = node.child_by_field_name("arguments") else {
@@ -472,5 +498,151 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         if let Some(hit) = facts.hits.get_mut(ID).and_then(|v| v.get_mut(before)) {
             hit.algorithm_references = values;
         }
+    }
+}
+
+/// Only literal algorithm arguments in admitted nominal API calls are references.
+pub(super) fn inspect_pqc(
+    ctx: &Context<'_, '_>,
+    facts: &mut Facts,
+    rules: &super::SourceRules<'_>,
+) {
+    let Some(pattern) = rules.get("PQC_RUBY_API").and_then(|r| r.compiled_pattern()) else {
+        return;
+    };
+    // Context sorts candidate positions child-first for equal starts. Build a
+    // bounded parent-first view explicitly for lexical ownership.
+    let mut lexical_nodes = ctx.nodes.clone();
+    lexical_nodes.sort_by_key(|node| (node.start_byte(), std::cmp::Reverse(node.end_byte())));
+    let mut scopes = HashMap::new();
+    let mut scope_parents = HashMap::new();
+    for node in &lexical_nodes {
+        let parent = if let Some(parent) = node.parent() {
+            let Some(scope) = scopes.get(&parent.id()).copied() else {
+                ctx.limit(
+                    "ruby_namespace_owner",
+                    ctx.budget.max_ast_nodes,
+                    scopes.len(),
+                );
+                return;
+            };
+            scope
+        } else {
+            0
+        };
+        let scope = if matches!(node.kind(), "class" | "module") {
+            scope_parents.insert(node.id(), parent);
+            node.id()
+        } else {
+            parent
+        };
+        scopes.insert(node.id(), scope);
+    }
+    let mut shadowed = std::collections::BTreeSet::new();
+    for node in &ctx.nodes {
+        let target = match node.kind() {
+            "assignment" | "operator_assignment" => node.child_by_field_name("left"),
+            "class" | "module" => node.child_by_field_name("name"),
+            "singleton_method" => node.child_by_field_name("object"),
+            "singleton_class" => node.child_by_field_name("value"),
+            _ => None,
+        };
+        // Every target subnode is already in the bounded Context node list.
+        // Only constant targets bind a namespace, never index/member operands.
+        let mut targets = target.into_iter().collect::<Vec<_>>();
+        while let Some(target) = targets.pop() {
+            match target.kind() {
+                "constant" | "scope_resolution" => {
+                    let path = ctx
+                        .bounded_source(target)
+                        .split_whitespace()
+                        .collect::<String>();
+                    let scope = if path.starts_with("::") {
+                        0
+                    } else {
+                        node.parent()
+                            .and_then(|p| scopes.get(&p.id()).copied())
+                            .unwrap_or(0)
+                    };
+                    shadowed.insert((scope, path.trim_start_matches("::").to_owned()));
+                }
+                "left_assignment_list" | "destructured_left_assignment" | "rest_assignment" => {
+                    targets.extend(children(target))
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut namespace_work = ctx.budget.max_ast_nodes;
+    'calls: for &node in &ctx.nodes {
+        if node.kind() != "call" {
+            continue;
+        }
+        let (Some(receiver), Some(method), Some(args)) = (
+            node.child_by_field_name("receiver"),
+            node.child_by_field_name("method"),
+            node.child_by_field_name("arguments"),
+        ) else {
+            continue;
+        };
+        if !matches!(receiver.kind(), "constant" | "scope_resolution") {
+            continue;
+        }
+        let receiver = ctx
+            .bounded_source(receiver)
+            .split_whitespace()
+            .collect::<String>();
+        let key = format!(
+            "source.ruby.pqc_call:{}.{}",
+            receiver.trim_start_matches("::"),
+            ctx.source(method)
+        );
+        if ctx.knowledge_values(&key).is_none() {
+            continue;
+        }
+        // A visible namespace definition/write invalidates nominal provenance.
+        // No Ruby code, constant lookup or dynamic dispatch is executed.
+        let mut scope = if receiver.starts_with("::") {
+            0
+        } else {
+            scopes[&node.id()]
+        };
+        loop {
+            if namespace_work == 0 {
+                ctx.limit(
+                    "ruby_namespace_ancestors",
+                    ctx.budget.max_ast_nodes,
+                    ctx.budget.max_ast_nodes,
+                );
+                break 'calls;
+            }
+            namespace_work -= 1;
+            let mut owner = receiver.trim_start_matches("::");
+            loop {
+                if shadowed.contains(&(scope, owner.to_owned())) {
+                    continue 'calls;
+                }
+                let Some((parent, _)) = owner.rsplit_once("::") else {
+                    break;
+                };
+                owner = parent;
+            }
+            if scope == 0 {
+                break;
+            }
+            scope = scope_parents[&scope];
+        }
+        let Some(arg) = args.named_child(0).filter(|n| n.kind() == "string") else {
+            continue;
+        };
+        if literal(ctx.text, arg).is_none() || !super::exact_match(pattern, ctx.source(arg)) {
+            continue;
+        }
+        facts.push(
+            "PQC_RUBY_API",
+            arg.start_byte(),
+            arg.end_byte(),
+            "ruby_pqc_algorithm_argument_reference",
+        );
     }
 }

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "det:ruby-pqc-call-0",
+    "verification": "verified",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:ruby-3.4-pkey",
+        "locator": "generate_key",
+        "scope": "Nominal static API reference: first literal string is an algorithm argument. Does not establish installed PQC support, execution or namespace provenance beyond visible writes."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "ruby",
+      "key": "source.ruby.pqc_call:OpenSSL::PKey.generate_key",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:ruby-pqc-call-1",
+    "verification": "verified",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:ruby-3.4-pkey",
+        "locator": "generate_parameters",
+        "scope": "Nominal static API reference: first literal string is an algorithm argument. Does not establish installed PQC support, execution or namespace provenance beyond visible writes."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "ruby",
+      "key": "source.ruby.pqc_call:OpenSSL::PKey.generate_parameters",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:ruby-pqc-call-2",
+    "verification": "verified",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:ruby-3.4-pkey",
+        "locator": "new_raw_public_key",
+        "scope": "Nominal static API reference: first literal string is an algorithm argument. Does not establish installed PQC support, execution or namespace provenance beyond visible writes."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "ruby",
+      "key": "source.ruby.pqc_call:OpenSSL::PKey.new_raw_public_key",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:ruby-pqc-call-3",
+    "verification": "verified",
+    "reviewed_by": "/root/remediation_review",
+    "reviewed_at": "2026-12-03",
+    "evidence": [
+      {
+        "source_ref": "src:ruby-3.4-pkey",
+        "locator": "new_raw_private_key",
+        "scope": "Nominal static API reference: first literal string is an algorithm argument. Does not establish installed PQC support, execution or namespace provenance beyond visible writes."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "ruby",
+      "key": "source.ruby.pqc_call:OpenSSL::PKey.new_raw_private_key",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  }
+]

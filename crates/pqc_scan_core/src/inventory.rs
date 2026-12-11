@@ -45,6 +45,8 @@ pub struct NativeRun {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NativeScan {
+    #[serde(skip)]
+    pub(crate) knowledge_record_ids: BTreeSet<String>,
     pub(crate) schema_version: u32,
     pub(crate) identity_scheme: String,
     pub(crate) scanner_version: String,
@@ -146,8 +148,15 @@ impl NativeScan {
             ],
         );
         let known_rules = rules.all().iter().map(|r| r.id.clone()).collect();
-        let mut value =
-            Self::build_internal(root, findings, drafts, options, &run, Some(&known_rules));
+        let mut value = Self::build_internal(
+            root,
+            findings,
+            drafts,
+            options,
+            &run,
+            Some(&known_rules),
+            rules.knowledge(),
+        );
         value.run.generated_at = generated_at.into();
         value.rules_digest = native_id(
             "rules",
@@ -180,7 +189,15 @@ impl NativeScan {
         options: &NativeOptions,
         run: &str,
     ) -> Self {
-        Self::build_internal(root, findings, drafts, options, run, None)
+        Self::build_internal(
+            root,
+            findings,
+            drafts,
+            options,
+            run,
+            None,
+            pqc_scan_knowledge::bundled(),
+        )
     }
     fn build_internal(
         root: &Path,
@@ -189,7 +206,9 @@ impl NativeScan {
         options: &NativeOptions,
         run: &str,
         known_rules: Option<&BTreeSet<String>>,
+        knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
     ) -> Self {
+        let mut knowledge_record_ids = BTreeSet::new();
         for draft in &mut drafts {
             draft.target.path = relative_path(root, &draft.raw_path);
             if draft.certificate.as_ref().is_some_and(|c| !c.valid()) {
@@ -257,7 +276,12 @@ impl NativeScan {
                 uncertainty.push("duplicate_anchor_ordinals_can_shift".into());
             }
             for algorithm in &draft.algorithms {
-                refs.push(insert_algorithm(&mut assets, algorithm));
+                refs.push(insert_algorithm(
+                    &mut assets,
+                    algorithm,
+                    knowledge,
+                    &mut knowledge_record_ids,
+                ));
             }
             if let Some(cert) = &draft.certificate {
                 let sig = AlgorithmSpec::oid(
@@ -274,8 +298,10 @@ impl NativeScan {
                     params.insert("parameter_interpretation".into(), "not_available".into());
                 }
                 let key_alg = AlgorithmSpec::oid(&cert.public_key_oid, "public_key", params);
-                let sig_id = insert_algorithm(&mut assets, &sig);
-                let key_alg_id = insert_algorithm(&mut assets, &key_alg);
+                let sig_id =
+                    insert_algorithm(&mut assets, &sig, knowledge, &mut knowledge_record_ids);
+                let key_alg_id =
+                    insert_algorithm(&mut assets, &key_alg, knowledge, &mut knowledge_record_ids);
                 let key_id = native_id("asset", &["public_key", &cert.spki_sha256]);
                 insert_asset(
                     &mut assets,
@@ -429,6 +455,7 @@ impl NativeScan {
         let mut assets: Vec<_> = assets.into_values().collect();
         assets.sort_by_key(|a| (a.kind.clone(), a.attributes.to_string()));
         Self {
+            knowledge_record_ids,
             schema_version: 1,
             identity_scheme: "pqc-scan-length-prefixed-sha256-v1".into(),
             scanner_version: env!("CARGO_PKG_VERSION").into(),
@@ -471,13 +498,36 @@ fn relation(kind: &str, target: &str) -> AssetRelation {
         target: target.into(),
     }
 }
-fn insert_algorithm(assets: &mut BTreeMap<String, CryptoAsset>, spec: &AlgorithmSpec) -> String {
+fn insert_algorithm(
+    assets: &mut BTreeMap<String, CryptoAsset>,
+    spec: &AlgorithmSpec,
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut BTreeSet<String>,
+) -> String {
     let id = native_id("asset", &["algorithm", &spec.key()]);
+    let descriptor = knowledge.detection(
+        "lookup.v1",
+        &format!("inventory.identity:{}:{}", spec.namespace, spec.identifier),
+    );
+    let identity_uninterpreted = descriptor.is_some_and(|r| {
+        consulted.insert(r.id.clone());
+        if let pqc_scan_knowledge::Body::Detection {
+            target_ref, values, ..
+        } = &r.body
+        {
+            consulted.extend(target_ref.iter().cloned());
+            values
+                .get("parameters")
+                .is_some_and(|v| v == "uninterpreted")
+        } else {
+            false
+        }
+    });
     let unknown = spec
         .parameters
         .get("parameter_interpretation")
         .is_some_and(|v| v == "not_available")
-        || ["ML-KEM", "ML-DSA", "SLH-DSA", "RSA"].contains(&spec.identifier.as_str());
+        || identity_uninterpreted;
     insert_asset(
         assets,
         CryptoAsset {

@@ -1,0 +1,345 @@
+[
+  {
+    "id": "cap:go124-ml-kem-768-key-encapsulation",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "New crypto/mlkem package",
+        "scope": "Two documented parameter sets only. Package availability is not TLS negotiation, migration completion or operational validation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:go",
+      "operation": "key_encapsulation",
+      "algorithm_ref": "alg:ml-kem-768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.24.0",
+          "max_exclusive": "1.25.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:go124-ml-kem-1024-key-encapsulation",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "New crypto/mlkem package",
+        "scope": "Two documented parameter sets only. Package availability is not TLS negotiation, migration completion or operational validation."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:go",
+      "operation": "key_encapsulation",
+      "algorithm_ref": "alg:ml-kem-1024",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.24.0",
+          "max_exclusive": "1.25.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:go124-tls-x25519mlkem768-default-offer",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.24",
+        "locator": "crypto/tls; X25519MLKEM768; Config.CurvePreferences; tlsmlkem",
+        "scope": "Conditional default offer only; not peer support or negotiated use. Explicit settings and later release behavior require their own claims."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "protocol:go-crypto-tls",
+      "operation": "default_offer",
+      "algorithm_ref": "construction:tls-x25519mlkem768",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.24.0",
+          "max_exclusive": "1.25.0"
+        },
+        {
+          "operator": "equal",
+          "field": "tls.curve_preferences",
+          "value": "default"
+        },
+        {
+          "operator": "equal",
+          "field": "runtime.godebug.tlsmlkem",
+          "value": "enabled"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "peer_interoperability",
+        "actual_negotiation_required"
+      ]
+    }
+  },
+  {
+    "id": "cap:go127-ml-dsa-signature",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package",
+        "scope": "Family-level primitive package availability only; parameter selection and deployment remain explicit."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:go",
+      "operation": "signature",
+      "algorithm_ref": "family:ml-dsa",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.27.0",
+          "max_exclusive": "1.28.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "explicit_parameter_selection",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:go127-x509-ml-dsa-signature",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package; crypto/x509 support",
+        "scope": "Documented X.509 signature support does not establish certificate issuance, trust-store acceptance or peer rollout."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "protocol:go-crypto-x509",
+      "operation": "x509_signature",
+      "algorithm_ref": "family:ml-dsa",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.27.0",
+          "max_exclusive": "1.28.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "explicit_parameter_selection",
+        "issuer_and_verifier_rollout"
+      ]
+    }
+  },
+  {
+    "id": "cap:go127-tls-ml-dsa-44-signature",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package; crypto/tls MLDSA44 SignatureScheme",
+        "scope": "TLS 1.3 signatures only; no TLS 1.2, peer, certificate or negotiated-use inference."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "protocol:go-crypto-tls",
+      "operation": "tls_signature",
+      "algorithm_ref": "alg:ml-dsa-44",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.27.0",
+          "max_exclusive": "1.28.0"
+        },
+        {
+          "operator": "equal",
+          "field": "tls.version",
+          "value": "1.3"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "certificate_and_peer_support",
+        "actual_negotiation_required"
+      ]
+    }
+  },
+  {
+    "id": "cap:go127-tls-ml-dsa-65-signature",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package; crypto/tls MLDSA65 SignatureScheme",
+        "scope": "TLS 1.3 signatures only; no TLS 1.2, peer, certificate or negotiated-use inference."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "protocol:go-crypto-tls",
+      "operation": "tls_signature",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.27.0",
+          "max_exclusive": "1.28.0"
+        },
+        {
+          "operator": "equal",
+          "field": "tls.version",
+          "value": "1.3"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "certificate_and_peer_support",
+        "actual_negotiation_required"
+      ]
+    }
+  },
+  {
+    "id": "cap:go127-tls-ml-dsa-87-signature",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:history-go1.27",
+        "locator": "New crypto/mldsa package; crypto/tls MLDSA87 SignatureScheme",
+        "scope": "TLS 1.3 signatures only; no TLS 1.2, peer, certificate or negotiated-use inference."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "capability",
+      "subject": "protocol:go-crypto-tls",
+      "operation": "tls_signature",
+      "algorithm_ref": "alg:ml-dsa-87",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.27.0",
+          "max_exclusive": "1.28.0"
+        },
+        {
+          "operator": "equal",
+          "field": "tls.version",
+          "value": "1.3"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "go_standard_library"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "certificate_and_peer_support",
+        "actual_negotiation_required"
+      ]
+    }
+  }
+]

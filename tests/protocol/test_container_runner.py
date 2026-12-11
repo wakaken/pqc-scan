@@ -29,6 +29,56 @@ def archive(name, kind=None, data=b'public result'):
 
 
 class HostBoundaryTests(unittest.TestCase):
+    def test_snapshot_retains_bundled_knowledge_with_hashes_and_rejects_links(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp); root = base/'repository'; root.mkdir()
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            knowledge = root/'knowledge'; knowledge.mkdir()
+            (knowledge/'manifest.json').write_text('{"files": []}\n')
+            record = knowledge/'curated/record.json'; record.parent.mkdir()
+            record.write_text('{"id": "public-knowledge-fixture"}\n')
+            (root/'.env').write_text('SYNTHETIC_SECRET=must-not-copy')
+            (knowledge/'.env').write_text('SYNTHETIC_SECRET=must-not-copy')
+            bindings = runner.snapshot(root, base/'snapshot')
+            self.assertEqual(set(bindings), {'knowledge/manifest.json', 'knowledge/curated/record.json'})
+            for name, digest in bindings.items():
+                self.assertEqual((base/'snapshot'/name).read_bytes(), (root/name).read_bytes())
+                self.assertEqual(digest, hashlib.sha256((root/name).read_bytes()).hexdigest())
+                self.assertEqual((base/'snapshot'/name).stat().st_mode & 0o222, 0)
+            self.assertFalse((base/'snapshot/.env').exists())
+            self.assertFalse((base/'snapshot/knowledge/.env').exists())
+            record.unlink()
+            record.symlink_to(root/'.env')
+            with self.assertRaises(ValueError):
+                runner.snapshot(root, base/'rejected')
+            record.unlink()
+            record.write_bytes(b'x' * (33*1024**2))
+            with self.assertRaises(ValueError):
+                runner.snapshot(root, base/'oversized')
+
+    def test_snapshot_retains_only_frozen_task_inputs_and_rejects_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp); root = base/'repository'; root.mkdir()
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            names = set(runner.FROZEN_SOURCE_FILES) | {'scripts/knowledge.py'} | {
+                prefix+'case.json' for prefix in runner.FROZEN_SOURCE_DIRS}
+            excluded = {'scripts/unrelated.py', 'tasks/076/evidence/unrelated/report.json',
+                        'tasks/080/evidence/review1-reproduction/other.c',
+                        'tasks/076/evidence/corpus/.env'}
+            for name in names | excluded:
+                source = root/name; source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text('{}\n')
+            bindings = runner.snapshot(root, base/'snapshot')
+            self.assertEqual(set(bindings), names)
+            for name in names:
+                self.assertEqual((base/'snapshot'/name).read_bytes(), b'{}\n')
+                self.assertEqual((base/'snapshot'/name).stat().st_mode & 0o222, 0)
+            source = root/next(iter(names)); source.unlink()
+            source.symlink_to(root/next(iter(excluded)))
+            with self.assertRaises(ValueError):
+                runner.snapshot(root, base/'linked')
+
     def test_retired_miri_cases_are_rejected_before_container_work(self):
         from unittest import mock
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(

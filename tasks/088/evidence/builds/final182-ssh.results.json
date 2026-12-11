@@ -1,0 +1,60 @@
+{
+  "variant": "ssh",
+  "source_receipt": "final180.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "pqc_scan_cli",
+        "-p",
+        "pqc_scan_core",
+        "-p",
+        "pqc_scan_probe_ssh",
+        "--features",
+        "pqc_scan_cli/probe-ssh",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-ssh"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final182-ssh-build.log",
+      "log_sha256": "ad8ff9b29798af4567b0b3f5fa71c6e8a3f4ca200c6a71d339339fa829b9c1b7"
+    },
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "-p",
+        "pqc_scan_cli",
+        "-p",
+        "pqc_scan_core",
+        "-p",
+        "pqc_scan_probe_ssh",
+        "--features",
+        "pqc_scan_cli/probe-ssh",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-feature-ssh",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final182-ssh-test.log",
+      "log_sha256": "42a8b49c59f53c4a430d7cc9404500844dd8c78f818b8c278eacd4a7bf74507f"
+    }
+  ]
+}

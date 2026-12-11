@@ -1,14 +1,14 @@
 mod compact;
 pub mod cyclonedx;
 mod deduplicated;
-pub use cyclonedx::write_cyclonedx_17;
+pub use cyclonedx::{write_cyclonedx_17, write_cyclonedx_17_with_receipts};
 mod file_tree;
 mod grouping;
 mod html_report;
 mod inspection;
 mod presentation;
 mod probe_report;
-pub use probe_report::write_probe_reports;
+pub use probe_report::{write_probe_reports, write_probe_reports_with_receipts};
 mod japanese;
 mod json_report;
 mod markdown_report;
@@ -34,7 +34,8 @@ mod migration_markdown;
 mod migration_report;
 pub use migration_markdown::{migration_markdown_bytes, MIGRATION_MARKDOWN};
 pub use migration_report::{
-    migration_json_bytes, write_migration_assessment_json, write_migration_assessment_reports,
+    migration_json_bytes, write_knowledge_migration_assessment_reports,
+    write_migration_assessment_json, write_migration_assessment_reports,
     write_migration_assessment_reports_with_label_and_progress,
     write_migration_assessment_reports_with_progress, MigrationReportProgress,
     MAX_MIGRATION_REPORT_BYTES, MIGRATION_JSON,
@@ -49,10 +50,16 @@ use pqc_scan_core::{ScanDocument, ScanResult};
 
 /// Write only the explicitly requested, versioned inspection diagnostics artifact.
 pub fn write_diagnostics(document: &ScanDocument, out_dir: &Path) -> Result<PathBuf> {
+    Ok(write_diagnostics_with_receipt(document, out_dir)?.path)
+}
+
+pub fn write_diagnostics_with_receipt(
+    document: &ScanDocument,
+    out_dir: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     pqc_scan_core::safe_output::create_dir_all(out_dir)?;
     let path = out_dir.join("diagnostics.json");
-    json_report::write_diagnostics(document, &path)?;
-    Ok(path)
+    json_report::write_diagnostics(document, &path)
 }
 
 /// Write a separately selected local assessment without changing inventory v1.
@@ -61,16 +68,56 @@ pub fn write_assessment_json(
     out_dir: &Path,
 ) -> Result<PathBuf> {
     report.validate()?;
+    anyhow::ensure!(
+        report.schema_version() == 1,
+        "v1 writer requires v1 assessment"
+    );
     pqc_scan_core::safe_output::create_dir_all(out_dir)?;
     let path = out_dir.join("scan.assessment.v1.json");
     pqc_scan_core::safe_output::write(&path, serde_json::to_string_pretty(report)?)?;
     Ok(path)
 }
 
+/// Write a KB assessment without relabeling it as the historical fixed catalog.
+pub fn write_knowledge_assessment_json(
+    report: &pqc_scan_core::policy::AssessmentReport,
+    out_dir: &Path,
+) -> Result<PathBuf> {
+    Ok(write_knowledge_assessment_json_with_receipt(report, out_dir)?.path)
+}
+
+pub fn write_knowledge_assessment_json_with_receipt(
+    report: &pqc_scan_core::policy::AssessmentReport,
+    out_dir: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
+    report.validate()?;
+    anyhow::ensure!(
+        report.schema_version() == 2,
+        "v2 writer requires KB assessment"
+    );
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
+    let path = out_dir.join("scan.assessment.v2.json");
+    Ok(pqc_scan_core::safe_output::write_with_receipt(
+        &path,
+        serde_json::to_string_pretty(report)?,
+    )?)
+}
+
 /// Write the explicitly captured Cryptographic Inventory and Evidence Report.
 /// Default legacy writer expansion remains unchanged.
 pub fn write_inventory_json(document: &ScanDocument, out_dir: &Path) -> Result<PathBuf> {
     write_observation_json(document, out_dir, "scan.inventory.v1.json")
+}
+
+pub fn write_inventory_json_with_receipt(
+    document: &ScanDocument,
+    out_dir: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
+    let native = document
+        .native()
+        .ok_or_else(|| anyhow::anyhow!("native observations were not captured"))?;
+    pqc_scan_core::safe_output::create_dir_all(out_dir)?;
+    json_report::write_native_json(native, &out_dir.join("scan.inventory.v1.json"))
 }
 
 /// Compatibility entrypoint retaining the original scan.native.v1.json filename.
@@ -166,29 +213,58 @@ fn write_reports_context(
     language: ReportLanguage,
     context: Option<&inspection::HumanContext<'_>>,
 ) -> Result<Vec<PathBuf>> {
+    Ok(
+        publish_reports_context(result, out_dir, format, language, context)?
+            .into_iter()
+            .map(|r| r.path)
+            .collect(),
+    )
+}
+
+pub fn write_document_reports_with_receipts(
+    document: &ScanDocument,
+    assessment: Option<&pqc_scan_core::policy::AssessmentReport>,
+    diagnostics: bool,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
+    let context = inspection::HumanContext {
+        document,
+        assessment,
+        diagnostics,
+    };
+    context.validate()?;
+    publish_reports_context(document.legacy(), out_dir, format, language, Some(&context))
+}
+
+fn publish_reports_context(
+    result: &ScanResult,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+    context: Option<&inspection::HumanContext<'_>>,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     pqc_scan_core::safe_output::create_dir_all(out_dir)?;
     let mut sanitized = result.clone();
     sanitize_scan_result(&mut sanitized);
-
     let mut outputs = Vec::new();
     for selected in format.expand() {
-        let path = match selected {
+        let receipt = match selected {
             ReportFormat::Json => {
-                let path = out_dir.join("report.json");
-                json_report::write_json_report(&sanitized, &path)?;
-                path
+                json_report::write_json_report(&sanitized, &out_dir.join("report.json"))?
             }
             ReportFormat::Html => {
                 let path = out_dir.join("report.html");
-                if let Some(context) = context {
-                    compact::html_report_with_context(&sanitized, &path, language, Some(context))?;
+                let receipts = if let Some(context) = context {
+                    compact::html_report_with_context(&sanitized, &path, language, Some(context))?
                 } else if language == ReportLanguage::Ja {
-                    japanese::write_html(&sanitized, &path)?;
+                    japanese::write_html(&sanitized, &path)?
                 } else {
-                    html_report::write_html_report(&sanitized, &path)?;
-                }
-                outputs.push(out_dir.join("report.rules.html"));
-                path
+                    html_report::write_html_report(&sanitized, &path)?
+                };
+                outputs.extend(receipts);
+                continue;
             }
             ReportFormat::Markdown => {
                 let path = out_dir.join("report.md");
@@ -198,32 +274,28 @@ fn write_reports_context(
                         &path,
                         language,
                         Some(context),
-                    )?;
+                    )?
                 } else if language == ReportLanguage::Ja {
-                    japanese::write_markdown(&sanitized, &path)?;
+                    japanese::write_markdown(&sanitized, &path)?
                 } else {
-                    markdown_report::write_markdown_report(&sanitized, &path)?;
+                    markdown_report::write_markdown_report(&sanitized, &path)?
                 }
-                path
             }
             ReportFormat::Sarif => {
-                let path = out_dir.join("report.sarif");
-                sarif_report::write_sarif_report(&sanitized, &path)?;
-                path
+                sarif_report::write_sarif_report(&sanitized, &out_dir.join("report.sarif"))?
             }
             ReportFormat::All => continue,
         };
-        outputs.push(path);
+        outputs.push(receipt);
     }
-
-    let cbom_path = out_dir.join("cbom.json");
-    json_report::write_cbom(&sanitized, &cbom_path)?;
-    outputs.push(cbom_path);
-
-    let dep_sbom_path = out_dir.join("dependency-sbom.json");
-    json_report::write_dependency_sbom(&sanitized, &dep_sbom_path)?;
-    outputs.push(dep_sbom_path);
-
+    outputs.push(json_report::write_cbom(
+        &sanitized,
+        &out_dir.join("cbom.json"),
+    )?);
+    outputs.push(json_report::write_dependency_sbom(
+        &sanitized,
+        &out_dir.join("dependency-sbom.json"),
+    )?);
     Ok(outputs)
 }
 

@@ -1,0 +1,4025 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn how to configure the transport layer security (TLS) connection in Traefik Proxy. Read the technical documentation.">
+      
+      
+      
+      
+        <meta name="author" content="traefik.io">
+      
+      
+      
+        <link rel="shortcut icon" href="../../../../../assets/img/traefikproxy-icon-color.png" type="image/x-icon">
+      
+      
+        <link rel="shortcut icon" href="../../../../../assets/images/logo-traefik-proxy-icon.svg" type="image/svg+xml">
+      
+      <meta name="generator" content="mkdocs-1.4.3, mkdocs-traefiklabs-100.1.0">
+    
+    
+      
+        <title>Traefik TLS Options Documentation - Traefik</title>
+      
+    
+    
+    <link rel="stylesheet" href="https://traefik.io/silktide-consent-manager/styles.css">
+    <link rel="stylesheet" href="../../../../../assets/stylesheets/main.ec643c8d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.bd9ced1d.min.css">
+        
+          
+          
+          <meta name="theme-color" content="#00bdd6">
+        
+      
+    
+    
+    
+      
+        
+        <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,400i,700%7CRoboto+Mono&display=fallback">
+        <style>body,input{font-family:"Roboto",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}code,kbd,pre{font-family:"Roboto Mono",SFMono-Regular,Consolas,Menlo,monospace}</style>
+      
+    
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/css/menu-icons.css">
+    
+      <link rel="stylesheet" href="../../../../../assets/css/code-copy.css">
+    
+      <link rel="stylesheet" href="../../../../../assets/css/content-width.css">
+    
+      <link rel="stylesheet" href="../../../../../assets/css/banner.css">
+    
+    
+      <script id="silktide-consent-manager">
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('consent', 'default', {
+          'ad_storage': 'denied',
+          'ad_user_data': 'denied',
+          'ad_personalization': 'denied',
+          'analytics_storage': 'denied',
+          'functionality_storage': 'denied',
+          'security_storage': 'denied',
+          'wait_for_update': 500
+        });
+        function getCookie(key) {
+          const match = document.cookie.match(new RegExp('(?:^|; )' + key + '=([^;]*)'))
+          return match ? decodeURIComponent(match[1]) : null
+        }
+        if (getCookie('silktideCookieBanner_InitialChoice')) {
+          try {
+            const analyticsGranted = getCookie('silktideCookieChoice_analytics') === "true"
+            const advertisingGranted = getCookie('silktideCookieChoice_advertising') === "true"
+              gtag('consent', 'update', {
+                ad_storage: advertisingGranted ? "granted" : "denied",
+                ad_user_data: advertisingGranted ? "granted" : "denied",
+                ad_personalization: advertisingGranted ? "granted" : "denied",
+                analytics_storage: analyticsGranted ? "granted" : "denied",
+                functionality_storage: "granted",
+                security_storage: "granted",
+              });
+            } catch(e) {
+              console.warn('Could not parse cookie consent preference:', e);
+            }
+        } else {
+          gtag('consent', 'default', {
+            'ad_storage': 'granted',
+            'ad_user_data': 'granted',
+            'ad_personalization': 'granted',
+            'analytics_storage': 'granted',
+            'functionality_storage': 'granted',
+            'security_storage': 'granted',
+            'region': ['US', 'IN']
+          });
+        }
+      </script>
+      <script>!function(e,t,a,n){e[n]=e[n]||[],e[n].push({"gtm.start":(new Date).getTime(),event:"gtm.js"});var g=t.getElementsByTagName(a)[0],m=t.createElement(a);m.async=!0,m.src="https://www.googletagmanager.com/gtm.js?id=GTM-NMWC63S",g.parentNode.insertBefore(m,g)}(window,document,"script","dataLayer")</script>
+    
+    
+    <script src="https://traefik.github.io/traefiklabs-header-app/main-v1.js"></script>
+    <script defer src="https://traefik.io/silktide-consent-manager/script.js"></script>
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="" data-md-color-primary="cyan" data-md-color-accent="cyan">
+      
+  
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#server-name-association" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    
+      <header class="md-header">
+  
+<div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" data-md-state="active" required onfocus='document.querySelector("[data-md-toggle=search]").click()'>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0116 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 019.5 16 6.5 6.5 0 013 9.5 6.5 6.5 0 019.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12z"/></svg>
+      </label>
+      <button type="reset" class="md-search__icon md-icon" aria-label="Clear" data-md-component="search-reset" tabindex="-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+      </button>
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<div style="height:64px"></div>
+<header-app></header-app>
+<div class="header-container__mobile"></div>
+<label class="md-icon md-icon--menu md-header-nav__button" for="__drawer">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2z"/></svg>
+</label>
+    
+    <div class="md-container" data-md-component="container">
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              <div class="md-sidebar md-sidebar--primary">
+                <nav class="product-switcher">
+  <div class="menu-item-wrapper menu-item-wrapper--dropdown">
+    <a class="menu-item menu-item--with-icon">
+      
+      <img src="../../../../../assets/images/logo-traefik-proxy-logo.svg" height="48px" width="auto" alt="Traefik Proxy">
+      
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-down">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </span>
+    </a>
+    <div class="nav-dropdown-menu nav-dropdown-menu--products">
+      <div class="nav-dropdown-menu-wrapper">
+        <div class="dm-header">Product Documentation</div>
+        <div class="dm-items">
+           
+          <div class="dm-item">
+            <div class="dmi-image hub">
+              <img src="../../../../../assets/images/traefik-hub-logo-white.svg" alt="Traefik Hub">
+            </div>
+            <a class="dmi-details" href="https://doc.traefik.io/traefik-hub/">
+              <div class="dmi-title">Traefik Hub</div>
+              <div class="dmi-description">
+                Kubernetes-Native API Management
+              </div>
+            </a>
+          </div>
+           
+          <div class="dm-item dm-item--traefikee">
+            <div class="dmi-image enterprise">
+              <img src="../../../../../assets/images/traefik-enterprise-logo.svg" alt="Traefik Enterprise">
+            </div>
+            <a class="dmi-details" href="https://doc.traefik.io/traefik-enterprise/">
+              <div class="dmi-title">Traefik Enterprise</div>
+              <div class="dmi-description">
+                The API Gateway Cloud Natives Trust
+              </div>
+            </a>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+                
+                  
+<div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" data-md-state="active" required onfocus='document.querySelector("[data-md-toggle=search]").click()'>
+      <label class="md-search__icon md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0116 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 019.5 16 6.5 6.5 0 013 9.5 6.5 6.5 0 019.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12z"/></svg>
+      </label>
+      <button type="reset" class="md-search__icon md-icon" aria-label="Clear" data-md-component="search-reset" tabindex="-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+      </button>
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+                  <label class="md-icon md-icon--search md-header-nav__button" for="__search"></label>
+                
+                <div class="md-sidebar__scrollwrap" data-md-component="navigation">
+                  <div class="md-sidebar__inner">
+                  
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Traefik" class="md-nav__button md-logo" aria-label="Traefik">
+      
+  <img src="../../../../../assets/img/traefikproxy-vertical-logo-color.svg" alt="logo">
+
+    </a>
+    Traefik
+  </label>
+  
+    <div class="md-nav__source">
+      
+<a href="https://github.com/traefik/traefik" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M439.55 236.05L244 40.45a28.87 28.87 0 00-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 01-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 000 40.81l195.61 195.6a28.86 28.86 0 0040.8 0l194.69-194.69a28.86 28.86 0 000-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+      
+
+
+  <li class="md-nav__item">
+    <a href="../../../../.." class="md-nav__link">
+      What is Traefik
+    </a>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../features/" class="md-nav__link">
+      Features
+    </a>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-3" type="checkbox" id="nav-3" >
+    <label class="md-nav__link" for="nav-3">
+      <span class="md-nav__item-title">Getting Started</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Getting Started" data-md-level="1">
+      <label class="md-nav__title" for="nav-3">
+        <span class="md-nav__icon md-icon"></span>
+        Getting Started
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../getting-started/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../getting-started/configuration-overview/" class="md-nav__link">
+      Configuration Introduction
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-3-3" type="checkbox" id="nav-3-3" >
+    <label class="md-nav__link" for="nav-3-3">
+      <span class="md-nav__item-title">Quick Start</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Quick Start" data-md-level="2">
+      <label class="md-nav__title" for="nav-3-3">
+        <span class="md-nav__icon md-icon"></span>
+        Quick Start
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../getting-started/kubernetes/" class="md-nav__link">
+      Kubernetes
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../getting-started/docker/" class="md-nav__link">
+      Docker
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-4" type="checkbox" id="nav-4" >
+    <label class="md-nav__link" for="nav-4">
+      <span class="md-nav__item-title">Setup</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Setup" data-md-level="1">
+      <label class="md-nav__title" for="nav-4">
+        <span class="md-nav__icon md-icon"></span>
+        Setup
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../setup/kubernetes/" class="md-nav__link">
+      Kubernetes
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../setup/docker/" class="md-nav__link">
+      Docker
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../setup/swarm/" class="md-nav__link">
+      Swarm
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-5" type="checkbox" id="nav-5" >
+    <label class="md-nav__link" for="nav-5">
+      <span class="md-nav__item-title">Expose</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Expose" data-md-level="1">
+      <label class="md-nav__title" for="nav-5">
+        <span class="md-nav__icon md-icon"></span>
+        Expose
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-5-2" type="checkbox" id="nav-5-2" >
+    <label class="md-nav__link" for="nav-5-2">
+      <span class="md-nav__item-title">Kubernetes</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Kubernetes" data-md-level="2">
+      <label class="md-nav__title" for="nav-5-2">
+        <span class="md-nav__icon md-icon"></span>
+        Kubernetes
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/kubernetes/basic/" class="md-nav__link">
+      Basic
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/kubernetes/advanced/" class="md-nav__link">
+      Advanced
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-5-3" type="checkbox" id="nav-5-3" >
+    <label class="md-nav__link" for="nav-5-3">
+      <span class="md-nav__item-title">Docker</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Docker" data-md-level="2">
+      <label class="md-nav__title" for="nav-5-3">
+        <span class="md-nav__icon md-icon"></span>
+        Docker
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/docker/basic/" class="md-nav__link">
+      Basic
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/docker/advanced/" class="md-nav__link">
+      Advanced
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-5-4" type="checkbox" id="nav-5-4" >
+    <label class="md-nav__link" for="nav-5-4">
+      <span class="md-nav__item-title">Swarm</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Swarm" data-md-level="2">
+      <label class="md-nav__title" for="nav-5-4">
+        <span class="md-nav__icon md-icon"></span>
+        Swarm
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/swarm/basic/" class="md-nav__link">
+      Basic
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../expose/swarm/advanced/" class="md-nav__link">
+      Advanced
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-6" type="checkbox" id="nav-6" >
+    <label class="md-nav__link" for="nav-6">
+      <span class="md-nav__item-title">Secure</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Secure" data-md-level="1">
+      <label class="md-nav__title" for="nav-6">
+        <span class="md-nav__icon md-icon"></span>
+        Secure
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../secure/secure-api-access-with-jwt/" class="md-nav__link">
+      <span class="nav-link-with-icon">Secure Access with JWT <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../secure/secure-api-access-with-oidc/" class="md-nav__link">
+      <span class="nav-link-with-icon">Secure Access with OIDC <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../secure/secure-api-access-with-waf/" class="md-nav__link">
+      <span class="nav-link-with-icon">Secure Access with a WAF <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-7" type="checkbox" id="nav-7" >
+    <label class="md-nav__link" for="nav-7">
+      <span class="md-nav__item-title">Observe</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Observe" data-md-level="1">
+      <label class="md-nav__title" for="nav-7">
+        <span class="md-nav__icon md-icon"></span>
+        Observe
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../observe/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../observe/logs-and-access-logs/" class="md-nav__link">
+      Logs & Access Logs
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../observe/metrics/" class="md-nav__link">
+      Metrics
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../observe/tracing/" class="md-nav__link">
+      Tracing
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../extend/extend-traefik/" class="md-nav__link">
+      Extend
+    </a>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../govern/" class="md-nav__link">
+      <span class="nav-link-with-icon">Govern <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-10" type="checkbox" id="nav-10" >
+    <label class="md-nav__link" for="nav-10">
+      <span class="md-nav__item-title">Migrate</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Migrate" data-md-level="1">
+      <label class="md-nav__title" for="nav-10">
+        <span class="md-nav__icon md-icon"></span>
+        Migrate
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/nginx-to-traefik/" class="md-nav__link">
+      Ingress NGINX to Traefik
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/v3/" class="md-nav__link">
+      Traefik v3 minor migrations
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-10-3" type="checkbox" id="nav-10-3" >
+    <label class="md-nav__link" for="nav-10-3">
+      <span class="md-nav__item-title">Traefik v2 to v3</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Traefik v2 to v3" data-md-level="2">
+      <label class="md-nav__title" for="nav-10-3">
+        <span class="md-nav__icon md-icon"></span>
+        Traefik v2 to v3
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/v2-to-v3/" class="md-nav__link">
+      Migration guide
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/v2-to-v3-details/" class="md-nav__link">
+      Configuration changes for v3
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/v2/" class="md-nav__link">
+      Traefik v2 minor migrations
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../migrate/v1-to-v2/" class="md-nav__link">
+      Traefik v1 to v2
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11" type="checkbox" id="nav-11" checked>
+    <label class="md-nav__link" for="nav-11">
+      <span class="md-nav__item-title">Reference</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Reference" data-md-level="1">
+      <label class="md-nav__title" for="nav-11">
+        <span class="md-nav__icon md-icon"></span>
+        Reference
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1" type="checkbox" id="nav-11-1" >
+    <label class="md-nav__link" for="nav-11-1">
+      <span class="md-nav__item-title">Install Configuration</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Install Configuration" data-md-level="2">
+      <label class="md-nav__title" for="nav-11-1">
+        <span class="md-nav__icon md-icon"></span>
+        Install Configuration
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/boot-environment/" class="md-nav__link">
+      Boot Environment
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-2" type="checkbox" id="nav-11-1-2" >
+    <label class="md-nav__link" for="nav-11-1-2">
+      <span class="md-nav__item-title">Configuration Discovery</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Configuration Discovery" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-1-2">
+        <span class="md-nav__icon md-icon"></span>
+        Configuration Discovery
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-2-2" type="checkbox" id="nav-11-1-2-2" >
+    <label class="md-nav__link" for="nav-11-1-2-2">
+      <span class="md-nav__item-title">Kubernetes</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Kubernetes" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-1-2-2">
+        <span class="md-nav__icon md-icon"></span>
+        Kubernetes
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kubernetes/kubernetes-gateway/" class="md-nav__link">
+      Kubernetes Gateway API
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kubernetes/kubernetes-crd/" class="md-nav__link">
+      Kubernetes CRD
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kubernetes/kubernetes-ingress/" class="md-nav__link">
+      Kubernetes Ingress
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kubernetes/kubernetes-ingress-nginx/" class="md-nav__link">
+      Kubernetes Ingress NGINX
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kubernetes/knative/" class="md-nav__link">
+      Knative
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/docker/" class="md-nav__link">
+      Docker
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/swarm/" class="md-nav__link">
+      Swarm
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-2-5" type="checkbox" id="nav-11-1-2-5" >
+    <label class="md-nav__link" for="nav-11-1-2-5">
+      <span class="md-nav__item-title">Hashicorp</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Hashicorp" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-1-2-5">
+        <span class="md-nav__icon md-icon"></span>
+        Hashicorp
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/hashicorp/nomad/" class="md-nav__link">
+      Nomad
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/hashicorp/consul/" class="md-nav__link">
+      Consul
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/hashicorp/consul-catalog/" class="md-nav__link">
+      Consul Catalog
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-2-6" type="checkbox" id="nav-11-1-2-6" >
+    <label class="md-nav__link" for="nav-11-1-2-6">
+      <span class="md-nav__item-title">KV Stores</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="KV Stores" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-1-2-6">
+        <span class="md-nav__icon md-icon"></span>
+        KV Stores
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kv/redis/" class="md-nav__link">
+      Redis
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kv/consul/" class="md-nav__link">
+      Consul
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kv/etcd/" class="md-nav__link">
+      etcd
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/kv/zk/" class="md-nav__link">
+      ZooKeeper
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-2-7" type="checkbox" id="nav-11-1-2-7" >
+    <label class="md-nav__link" for="nav-11-1-2-7">
+      <span class="md-nav__item-title">Others</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Others" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-1-2-7">
+        <span class="md-nav__icon md-icon"></span>
+        Others
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/others/file/" class="md-nav__link">
+      File
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/others/ecs/" class="md-nav__link">
+      ECS
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/providers/others/http/" class="md-nav__link">
+      HTTP
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/entrypoints/" class="md-nav__link">
+      EntryPoints
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/api-dashboard/" class="md-nav__link">
+      API & Dashboard
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-5" type="checkbox" id="nav-11-1-5" >
+    <label class="md-nav__link" for="nav-11-1-5">
+      <span class="md-nav__item-title">TLS</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="TLS" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-1-5">
+        <span class="md-nav__icon md-icon"></span>
+        TLS
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-5-1" type="checkbox" id="nav-11-1-5-1" >
+    <label class="md-nav__link" for="nav-11-1-5-1">
+      <span class="md-nav__item-title">Certificate Resolvers</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Certificate Resolvers" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-1-5-1">
+        <span class="md-nav__icon md-icon"></span>
+        Certificate Resolvers
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/tls/certificate-resolvers/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/tls/certificate-resolvers/acme/" class="md-nav__link">
+      ACME
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/tls/certificate-resolvers/tailscale/" class="md-nav__link">
+      Tailscale
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/tls/spiffe/" class="md-nav__link">
+      SPIFFE
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/tls/ocsp/" class="md-nav__link">
+      OCSP
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-6" type="checkbox" id="nav-11-1-6" >
+    <label class="md-nav__link" for="nav-11-1-6">
+      <span class="md-nav__item-title">Observability</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Observability" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-1-6">
+        <span class="md-nav__icon md-icon"></span>
+        Observability
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/observability/metrics/" class="md-nav__link">
+      Metrics
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/observability/tracing/" class="md-nav__link">
+      Tracing
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/observability/logs-and-accesslogs/" class="md-nav__link">
+      Logs & AccessLogs
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/observability/healthcheck/" class="md-nav__link">
+      Health Check (CLI & Ping)
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-1-7" type="checkbox" id="nav-11-1-7" >
+    <label class="md-nav__link" for="nav-11-1-7">
+      <span class="md-nav__item-title">Experimental</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Experimental" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-1-7">
+        <span class="md-nav__icon md-icon"></span>
+        Experimental
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/experimental/fastproxy/" class="md-nav__link">
+      FastProxy
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/experimental/plugins/" class="md-nav__link">
+      Plugins
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../install-configuration/configuration-options/" class="md-nav__link">
+      Options List
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2" type="checkbox" id="nav-11-2" checked>
+    <label class="md-nav__link" for="nav-11-2">
+      <span class="md-nav__item-title">Routing Configuration</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Routing Configuration" data-md-level="2">
+      <label class="md-nav__title" for="nav-11-2">
+        <span class="md-nav__icon md-icon"></span>
+        Routing Configuration
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1" type="checkbox" id="nav-11-2-1" checked>
+    <label class="md-nav__link" for="nav-11-2-1">
+      <span class="md-nav__item-title">Common Configuration</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Common Configuration" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-2-1">
+        <span class="md-nav__icon md-icon"></span>
+        Common Configuration
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../dynamic-configuration-methods/" class="md-nav__link">
+      Configuration Methods
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-2" type="checkbox" id="nav-11-2-1-2" checked>
+    <label class="md-nav__link" for="nav-11-2-1-2">
+      <span class="md-nav__item-title">HTTP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="HTTP" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-2-1-2">
+        <span class="md-nav__icon md-icon"></span>
+        HTTP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-2-1" type="checkbox" id="nav-11-2-1-2-1" >
+    <label class="md-nav__link" for="nav-11-2-1-2-1">
+      <span class="md-nav__item-title">Routing</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Routing" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-2-1">
+        <span class="md-nav__icon md-icon"></span>
+        Routing
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../routing/router/" class="md-nav__link">
+      Router
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../routing/rules-and-priority/" class="md-nav__link">
+      Rules & Priority
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../routing/observability/" class="md-nav__link">
+      Observability
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../routing/multi-layer-routing/" class="md-nav__link">
+      Multi-Layer Routing
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-2-2" type="checkbox" id="nav-11-2-1-2-2" >
+    <label class="md-nav__link" for="nav-11-2-1-2-2">
+      <span class="md-nav__item-title">Load Balancing</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Load Balancing" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-2-2">
+        <span class="md-nav__icon md-icon"></span>
+        Load Balancing
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../load-balancing/service/" class="md-nav__link">
+      Service
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../load-balancing/serverstransport/" class="md-nav__link">
+      ServersTransport
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-2-3" type="checkbox" id="nav-11-2-1-2-3" checked>
+    <label class="md-nav__link" for="nav-11-2-1-2-3">
+      <span class="md-nav__item-title">TLS</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="TLS" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-2-3">
+        <span class="md-nav__icon md-icon"></span>
+        TLS
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../tls-certificates/" class="md-nav__link">
+      TLS Certificates
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+  
+
+
+  <li class="md-nav__item md-nav__item--active">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="toc" type="checkbox" id="__toc">
+    
+    
+      <label class="md-nav__link md-nav__link--active" for="__toc">
+        TLS Options
+        <span class="md-nav__icon md-icon"></span>
+      </label>
+    
+    <a href="./" class="md-nav__link md-nav__link--active">
+      TLS Options
+    </a>
+    
+      
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#server-name-association" class="md-nav__link">
+    Server Name Association
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conflicting-tls-options" class="md-nav__link">
+    Conflicting TLS Options
+  </a>
+  
+    <nav class="md-nav" aria-label="Conflicting TLS Options">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strict-tls-options" class="md-nav__link">
+    Strict TLS Options
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minimum-tls-version" class="md-nav__link">
+    Minimum TLS Version
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maximum-tls-version" class="md-nav__link">
+    Maximum TLS Version
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cipher-suites" class="md-nav__link">
+    Cipher Suites
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#curve-preferences" class="md-nav__link">
+    Curve Preferences
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strict-sni-checking" class="md-nav__link">
+    Strict SNI Checking
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alpn-protocols" class="md-nav__link">
+    ALPN Protocols
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#client-authentication-mtls" class="md-nav__link">
+    Client Authentication (mTLS)
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#disable-session-tickets" class="md-nav__link">
+    Disable Session Tickets
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+    
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-2-4" type="checkbox" id="nav-11-2-1-2-4" >
+    <label class="md-nav__link" for="nav-11-2-1-2-4">
+      <span class="md-nav__item-title">Middlewares</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Middlewares" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-2-4">
+        <span class="md-nav__icon md-icon"></span>
+        Middlewares
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/addprefix/" class="md-nav__link">
+      AddPrefix
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/apikey/" class="md-nav__link">
+      <span class="nav-link-with-icon">APIKey <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/basicauth/" class="md-nav__link">
+      BasicAuth
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/buffering/" class="md-nav__link">
+      Buffering
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/chain/" class="md-nav__link">
+      Chain
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/circuitbreaker/" class="md-nav__link">
+      Circuit Breaker
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/compress/" class="md-nav__link">
+      Compress
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/contenttype/" class="md-nav__link">
+      ContentType
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/digestauth/" class="md-nav__link">
+      DigestAuth
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/distributed-ratelimit/" class="md-nav__link">
+      <span class="nav-link-with-icon">Distributed RateLimit <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/encodedcharacters/" class="md-nav__link">
+      EncodedCharacters
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/errorpages/" class="md-nav__link">
+      Errors
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/forwardauth/" class="md-nav__link">
+      ForwardAuth
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/grpcweb/" class="md-nav__link">
+      GrpcWeb
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/headers/" class="md-nav__link">
+      Headers
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/hmac/" class="md-nav__link">
+      <span class="nav-link-with-icon">HMAC <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/ipallowlist/" class="md-nav__link">
+      IPAllowList
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/inflightreq/" class="md-nav__link">
+      InFlightReq
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/jwt/" class="md-nav__link">
+      <span class="nav-link-with-icon">JWT <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/ldap/" class="md-nav__link">
+      <span class="nav-link-with-icon">LDAP <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/oauth2-token-introspection/" class="md-nav__link">
+      <span class="nav-link-with-icon">Token Introspection <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/oauth2-client-credentials/" class="md-nav__link">
+      <span class="nav-link-with-icon">Client Credentials <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/oidc/" class="md-nav__link">
+      <span class="nav-link-with-icon">OIDC <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/opa/" class="md-nav__link">
+      <span class="nav-link-with-icon">OPA <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/passtlsclientcert/" class="md-nav__link">
+      PassTLSClientCert
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/ratelimit/" class="md-nav__link">
+      RateLimit
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/redirectregex/" class="md-nav__link">
+      RedirectRegex
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/redirectscheme/" class="md-nav__link">
+      RedirectScheme
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/replacepath/" class="md-nav__link">
+      ReplacePath
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/replacepathregex/" class="md-nav__link">
+      ReplacePathRegex
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/retry/" class="md-nav__link">
+      Retry
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/stripprefix/" class="md-nav__link">
+      StripPrefix
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/stripprefixregex/" class="md-nav__link">
+      StripPrefixRegex
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/tap/" class="md-nav__link">
+      Tap
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../middlewares/waf/" class="md-nav__link">
+      <span class="nav-link-with-icon">WAF <img src="https://doc.traefik.io/traefik-hub/img/ps-traefik-hub-logo-light.svg" class="menu-icon" alt="Traefik Hub API Gateway"></span>
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-3" type="checkbox" id="nav-11-2-1-3" >
+    <label class="md-nav__link" for="nav-11-2-1-3">
+      <span class="md-nav__item-title">TCP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="TCP" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-2-1-3">
+        <span class="md-nav__icon md-icon"></span>
+        TCP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-3-1" type="checkbox" id="nav-11-2-1-3-1" >
+    <label class="md-nav__link" for="nav-11-2-1-3-1">
+      <span class="md-nav__item-title">Routing</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Routing" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-3-1">
+        <span class="md-nav__icon md-icon"></span>
+        Routing
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/routing/router/" class="md-nav__link">
+      Router
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/routing/rules-and-priority/" class="md-nav__link">
+      Rules & Priority
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/service/" class="md-nav__link">
+      Service
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/serverstransport/" class="md-nav__link">
+      ServersTransport
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/tls/" class="md-nav__link">
+      TLS
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-3-5" type="checkbox" id="nav-11-2-1-3-5" >
+    <label class="md-nav__link" for="nav-11-2-1-3-5">
+      <span class="md-nav__item-title">Middlewares</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Middlewares" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-3-5">
+        <span class="md-nav__icon md-icon"></span>
+        Middlewares
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/middlewares/overview/" class="md-nav__link">
+      Overview
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/middlewares/inflightconn/" class="md-nav__link">
+      InFlightConn
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../tcp/middlewares/ipallowlist/" class="md-nav__link">
+      IPAllowList
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-4" type="checkbox" id="nav-11-2-1-4" >
+    <label class="md-nav__link" for="nav-11-2-1-4">
+      <span class="md-nav__item-title">UDP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="UDP" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-2-1-4">
+        <span class="md-nav__icon md-icon"></span>
+        UDP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-1-4-1" type="checkbox" id="nav-11-2-1-4-1" >
+    <label class="md-nav__link" for="nav-11-2-1-4-1">
+      <span class="md-nav__item-title">Routing</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Routing" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-1-4-1">
+        <span class="md-nav__icon md-icon"></span>
+        Routing
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../udp/routing/router/" class="md-nav__link">
+      Router
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../udp/routing/rules-priority/" class="md-nav__link">
+      Rules & Priority
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../udp/service/" class="md-nav__link">
+      Service
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-2" type="checkbox" id="nav-11-2-2" >
+    <label class="md-nav__link" for="nav-11-2-2">
+      <span class="md-nav__item-title">Kubernetes</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Kubernetes" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-2-2">
+        <span class="md-nav__icon md-icon"></span>
+        Kubernetes
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/gateway-api/" class="md-nav__link">
+      Gateway API
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-2-2" type="checkbox" id="nav-11-2-2-2" >
+    <label class="md-nav__link" for="nav-11-2-2-2">
+      <span class="md-nav__item-title">Kubernetes CRD</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Kubernetes CRD" data-md-level="4">
+      <label class="md-nav__title" for="nav-11-2-2-2">
+        <span class="md-nav__icon md-icon"></span>
+        Kubernetes CRD
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-2-2-1" type="checkbox" id="nav-11-2-2-2-1" >
+    <label class="md-nav__link" for="nav-11-2-2-2-1">
+      <span class="md-nav__item-title">HTTP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="HTTP" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-2-2-1">
+        <span class="md-nav__icon md-icon"></span>
+        HTTP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/http/ingressroute/" class="md-nav__link">
+      IngressRoute
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/http/service/" class="md-nav__link">
+      Service
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/http/traefikservice/" class="md-nav__link">
+      TraefikService
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/http/serverstransport/" class="md-nav__link">
+      ServersTransport
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/http/middleware/" class="md-nav__link">
+      Middleware
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tls/tlsoption/" class="md-nav__link">
+      TLSOption
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tls/tlsstore/" class="md-nav__link">
+      TLSStore
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-2-2-2" type="checkbox" id="nav-11-2-2-2-2" >
+    <label class="md-nav__link" for="nav-11-2-2-2-2">
+      <span class="md-nav__item-title">TCP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="TCP" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-2-2-2">
+        <span class="md-nav__icon md-icon"></span>
+        TCP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tcp/ingressroutetcp/" class="md-nav__link">
+      IngressRouteTCP
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tcp/serverstransporttcp/" class="md-nav__link">
+      ServersTransportTCP
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tcp/middlewaretcp/" class="md-nav__link">
+      MiddlewareTCP
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tls/tlsoption/" class="md-nav__link">
+      TLSOption
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/tls/tlsstore/" class="md-nav__link">
+      TLSStore
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-2-2-3" type="checkbox" id="nav-11-2-2-2-3" >
+    <label class="md-nav__link" for="nav-11-2-2-2-3">
+      <span class="md-nav__item-title">UDP</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="UDP" data-md-level="5">
+      <label class="md-nav__title" for="nav-11-2-2-2-3">
+        <span class="md-nav__icon md-icon"></span>
+        UDP
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/crd/udp/ingressrouteudp/" class="md-nav__link">
+      IngressRouteUDP
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/ingress/" class="md-nav__link">
+      Ingress
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/ingress-nginx/" class="md-nav__link">
+      Ingress NGINX
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../kubernetes/knative/" class="md-nav__link">
+      Knative
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-2-3" type="checkbox" id="nav-11-2-3" >
+    <label class="md-nav__link" for="nav-11-2-3">
+      <span class="md-nav__item-title">Label & Tag Providers</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Label & Tag Providers" data-md-level="3">
+      <label class="md-nav__title" for="nav-11-2-3">
+        <span class="md-nav__icon md-icon"></span>
+        Label & Tag Providers
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/docker/" class="md-nav__link">
+      Docker
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/swarm/" class="md-nav__link">
+      Swarm
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/consul-catalog/" class="md-nav__link">
+      Consul Catalog
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/nomad/" class="md-nav__link">
+      Nomad
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/ecs/" class="md-nav__link">
+      ECS
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/kv/" class="md-nav__link">
+      KV
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../other-providers/file/" class="md-nav__link">
+      File
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-3" type="checkbox" id="nav-11-3" >
+    <label class="md-nav__link" for="nav-11-3">
+      <span class="md-nav__item-title">Security</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Security" data-md-level="2">
+      <label class="md-nav__title" for="nav-11-3">
+        <span class="md-nav__icon md-icon"></span>
+        Security
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../security/request-path/" class="md-nav__link">
+      Request Path
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../security/content-length/" class="md-nav__link">
+      Content-Length
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../security/http2-header-memory/" class="md-nav__link">
+      HTTP/2 Header Memory
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../security/header-aliases/" class="md-nav__link">
+      Headers with Aliasing Names
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../security/multi-tenant-kubernetes/" class="md-nav__link">
+      Multi-Tenancy in Kubernetes
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-11-4" type="checkbox" id="nav-11-4" >
+    <label class="md-nav__link" for="nav-11-4">
+      <span class="md-nav__item-title">Deprecation Notices</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Deprecation Notices" data-md-level="2">
+      <label class="md-nav__title" for="nav-11-4">
+        <span class="md-nav__icon md-icon"></span>
+        Deprecation Notices
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../deprecation/releases/" class="md-nav__link">
+      Releases
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../deprecation/features/" class="md-nav__link">
+      Features
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-12" type="checkbox" id="nav-12" >
+    <label class="md-nav__link" for="nav-12">
+      <span class="md-nav__item-title">Contributing</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Contributing" data-md-level="1">
+      <label class="md-nav__title" for="nav-12">
+        <span class="md-nav__icon md-icon"></span>
+        Contributing
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/thank-you/" class="md-nav__link">
+      Thank You!
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/submitting-issues/" class="md-nav__link">
+      Submitting Issues
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/submitting-pull-requests/" class="md-nav__link">
+      Submitting PRs
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/submitting-security-issues/" class="md-nav__link">
+      Security
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/security-decisions/" class="md-nav__link">
+      Security Decisions
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/building-testing/" class="md-nav__link">
+      Building and Testing
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item md-nav__item--nested">
+    
+    <input class="md-nav__toggle md-toggle" data-md-toggle="nav-12-7" type="checkbox" id="nav-12-7" >
+    <label class="md-nav__link" for="nav-12-7">
+      <span class="md-nav__item-title">Documentation</span>
+      <span class="md-nav__icon md-icon"></span>
+    </label>
+    <nav class="md-nav" aria-label="Documentation" data-md-level="2">
+      <label class="md-nav__title" for="nav-12-7">
+        <span class="md-nav__icon md-icon"></span>
+        Documentation
+      </label>
+      <ul class="md-nav__list" data-md-scrollfix>
+        
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/documentation/" class="md-nav__link">
+      Building Documentation
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/documentation-style-guide/" class="md-nav__link">
+      Style Guide
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/data-collection/" class="md-nav__link">
+      Data Collection
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/advocating/" class="md-nav__link">
+      Advocating
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/maintainers/" class="md-nav__link">
+      Maintainers
+    </a>
+  </li>
+
+        
+          
+          
+          
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../contributing/maintainers-guidelines/" class="md-nav__link">
+      Maintainer's Guidelines
+    </a>
+  </li>
+
+        
+      </ul>
+    </nav>
+  </li>
+
+    
+      
+      
+      
+
+
+  <li class="md-nav__item">
+    <a href="../../../../../getting-started/faq/" class="md-nav__link">
+      FAQ
+    </a>
+  </li>
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              <div class="md-sidebar md-sidebar--secondary">
+                
+                  <div class="md-flex__cell md-flex__cell--shrink repo_url">
+                    <div class="md-header-nav__source">
+                      
+<a href="https://github.com/traefik/traefik" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M439.55 236.05L244 40.45a28.87 28.87 0 00-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 01-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 000 40.81l195.61 195.6a28.86 28.86 0 0040.8 0l194.69-194.69a28.86 28.86 0 000-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+                    </div>
+                  </div>
+                
+                <div class="md-sidebar__scrollwrap" data-md-component="toc">
+                  <div class="md-sidebar__inner">
+                    
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#server-name-association" class="md-nav__link">
+    Server Name Association
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conflicting-tls-options" class="md-nav__link">
+    Conflicting TLS Options
+  </a>
+  
+    <nav class="md-nav" aria-label="Conflicting TLS Options">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#strict-tls-options" class="md-nav__link">
+    Strict TLS Options
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minimum-tls-version" class="md-nav__link">
+    Minimum TLS Version
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maximum-tls-version" class="md-nav__link">
+    Maximum TLS Version
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cipher-suites" class="md-nav__link">
+    Cipher Suites
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#curve-preferences" class="md-nav__link">
+    Curve Preferences
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strict-sni-checking" class="md-nav__link">
+    Strict SNI Checking
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alpn-protocols" class="md-nav__link">
+    ALPN Protocols
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#client-authentication-mtls" class="md-nav__link">
+    Client Authentication (mTLS)
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#disable-session-tickets" class="md-nav__link">
+    Disable Session Tickets
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          <div class="md-content">
+            <article class="md-content__inner md-typeset">
+              
+                
+                  <a href="https://github.com/traefik/traefik/edit/v3.8/docs/content/reference/routing-configuration/http/tls/tls-options.md" title="Edit this page" class="md-content__button md-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75L3 17.25z"/></svg>
+                  </a>
+                
+                
+                  <h1>TLS Options</h1>
+                
+                <p>The TLS options allow one to configure some parameters of the TLS connection.</p>
+<div class="admonition important">
+<p class="admonition-title">'default' TLS Option</p>
+<p>The <code>default</code> option is special.
+When no tls options are specified in a tls router, the <code>default</code> option is used.<br />
+When specifying the <code>default</code> option explicitly, make sure not to specify provider namespace as the <code>default</code> option does not have one.<br />
+Conversely, for cross-provider references, for example, when referencing the file provider from a docker label,
+you must specify the provider namespace, for example:<br />
+<code>traefik.http.routers.myrouter.tls.options=myoptions@file</code></p>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Providers</p>
+<p>TLS options are not supported by label or tag-based providers. However, you can define them when using a <a href="../../../other-providers/kv/">KV provider</a>.</p>
+</div>
+<div class="admonition important">
+<p class="admonition-title">TLSOption in Kubernetes</p>
+<p>With the <a href="../../../kubernetes/crd/tls/tlsoption/">TLSOption resource</a>, the option named <code>default</code> applies to every router
+that does not reference a TLSOption explicitly, whatever the namespace it is defined in.
+The <a href="../../../../install-configuration/providers/kubernetes/kubernetes-crd/#defaulttlsresourcesnamespace"><code>defaultTLSResourcesNamespace</code></a> provider option
+restricts the namespace this cluster-wide default can be defined in.</p>
+</div>
+<h3 id="server-name-association">Server Name Association<a class="headerlink" href="#server-name-association" title="Permanent link">&para;</a></h3>
+<p>The TLS options are configured on a router, but they are applied during the TLS handshake,
+that is to say before the routing occurs, when the server name (SNI) is the only information available.
+A TLS options reference is therefore always mapped to the host names found in the <code>Host</code> part of the router rule,
+and neither to the router nor to its rule.
+There could also be several <code>Host</code> parts in a rule, in which case the TLS options reference is mapped to as many host names.</p>
+<p>In the case of domain fronting, if the TLS options associated with the Host header and the SNI are different,
+Traefik responds with a <code>421 Misdirected Request</code> status code.</p>
+<h3 id="conflicting-tls-options">Conflicting TLS Options<a class="headerlink" href="#conflicting-tls-options" title="Permanent link">&para;</a></h3>
+<p>Since a TLS options reference is mapped to a host name, a conflict occurs when a configuration introduces a situation
+where the same host name, on the same entry point, is matched with two different TLS options references,
+such as in the example below:</p>
+<div class="tabbed-set" data-tabs="1:2">
+<input name="__tabbed_1" type="radio" id="__tabbed_1_1" checked="checked" /><label for="__tabbed_1_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+http:
+  routers:
+    routerfoo:
+      rule: "Host(`example.com`) &amp;&amp; Path(`/foo`)"
+      tls:
+        options: foo
+
+    routerbar:
+      rule: "Host(`example.com`) &amp;&amp; Path(`/bar`)"
+      tls:
+        options: bar</code></pre></div>
+<input name="__tabbed_1" type="radio" id="__tabbed_1_2" /><label for="__tabbed_1_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[http.routers]
+  [http.routers.routerfoo]
+    rule = "Host(`example.com`) &amp;&amp; Path(`/foo`)"
+    [http.routers.routerfoo.tls]
+      options = "foo"
+
+  [http.routers.routerbar]
+    rule = "Host(`example.com`) &amp;&amp; Path(`/bar`)"
+    [http.routers.routerbar.tls]
+      options = "bar"</code></pre></div>
+</div>
+<p>If that happens, both mappings are discarded, and the host name (<code>example.com</code> in this example)
+gets associated with the <code>default</code> TLS options instead.</p>
+<p>The conflict detection is not limited to a single provider:
+routers coming from different providers, for example a router defined with a container label
+and another one defined with the file provider, conflict with each other as soon as they serve
+the same host name on the same entry point.</p>
+<div class="admonition important">
+<p class="admonition-title">Default TLS Options</p>
+<p>The <code>default</code> TLS options are the fallback of the conflict resolution,
+and should therefore not be less secure than the options they can replace.
+A router relying on a mutual TLS authentication (<code>clientAuth</code>), for example,
+no longer enforces it if a conflict on its host name falls back to <code>default</code>
+TLS options that do not require it.</p>
+<p>The surest way to avoid this is to have all the routers serving the same host name,
+on the same entry point, reference the same TLS options.</p>
+</div>
+<h4 id="strict-tls-options">Strict TLS Options<a class="headerlink" href="#strict-tls-options" title="Permanent link">&para;</a></h4>
+<p>The <a href="../../../../install-configuration/configuration-options/#opt-core-stricttlsoptions"><code>core.strictTLSOptions</code></a>
+install configuration option disables the fallback to the <code>default</code> TLS options.
+When it is enabled, the routers involved in the conflict are marked in error and are not built at all,
+and the host name is no longer mapped to any TLS options.</p>
+<div class="admonition warning">
+<p class="admonition-title">Disabled routers</p>
+<p>Enabling <code>strictTLSOptions</code> fails closed: a conflict disables all the routers serving the conflicting host name
+on the concerned entry point, until the conflict is resolved.</p>
+</div>
+<div class="tabbed-set" data-tabs="2:3">
+<input name="__tabbed_2" type="radio" id="__tabbed_2_1" checked="checked" /><label for="__tabbed_2_1">File (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml">## Install configuration
+core:
+  strictTLSOptions: true</code></pre></div>
+<input name="__tabbed_2" type="radio" id="__tabbed_2_2" /><label for="__tabbed_2_2">File (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml">## Install configuration
+[core]
+  strictTLSOptions = true</code></pre></div>
+<input name="__tabbed_2" type="radio" id="__tabbed_2_3" /><label for="__tabbed_2_3">CLI</label><div class="tabbed-content"><pre class="highlight"><code class="language-bash">## Install configuration
+--core.strictTLSOptions=true</code></pre></div>
+</div>
+<h3 id="minimum-tls-version">Minimum TLS Version<a class="headerlink" href="#minimum-tls-version" title="Permanent link">&para;</a></h3>
+<div class="tabbed-set" data-tabs="3:2">
+<input name="__tabbed_3" type="radio" id="__tabbed_3_1" checked="checked" /><label for="__tabbed_3_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+
+    mintls13:
+      minVersion: VersionTLS13</code></pre></div>
+<input name="__tabbed_3" type="radio" id="__tabbed_3_2" /><label for="__tabbed_3_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+
+  [tls.options.default]
+    minVersion = "VersionTLS12"
+
+  [tls.options.mintls13]
+    minVersion = "VersionTLS13"</code></pre></div>
+</div>
+<h3 id="maximum-tls-version">Maximum TLS Version<a class="headerlink" href="#maximum-tls-version" title="Permanent link">&para;</a></h3>
+<p>We discourage the use of this setting to disable TLS1.3.</p>
+<p>The recommended approach is to update the clients to support TLS1.3.</p>
+<div class="tabbed-set" data-tabs="4:2">
+<input name="__tabbed_4" type="radio" id="__tabbed_4_1" checked="checked" /><label for="__tabbed_4_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      maxVersion: VersionTLS13
+
+    maxtls12:
+      maxVersion: VersionTLS12</code></pre></div>
+<input name="__tabbed_4" type="radio" id="__tabbed_4_2" /><label for="__tabbed_4_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+
+  [tls.options.default]
+    maxVersion = "VersionTLS13"
+
+  [tls.options.maxtls12]
+    maxVersion = "VersionTLS12"</code></pre></div>
+</div>
+<h3 id="cipher-suites">Cipher Suites<a class="headerlink" href="#cipher-suites" title="Permanent link">&para;</a></h3>
+<p>See <a href="https://pkg.go.dev/crypto/tls#pkg-constants">cipherSuites</a> for more information.</p>
+<div class="tabbed-set" data-tabs="5:2">
+<input name="__tabbed_5" type="radio" id="__tabbed_5_1" checked="checked" /><label for="__tabbed_5_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      cipherSuites:
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256</code></pre></div>
+<input name="__tabbed_5" type="radio" id="__tabbed_5_2" /><label for="__tabbed_5_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+  [tls.options.default]
+    cipherSuites = [
+      "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    ]</code></pre></div>
+</div>
+<div class="admonition important">
+<p class="admonition-title">TLS 1.3</p>
+<p>Cipher suites defined for TLS 1.2 and below cannot be used in TLS 1.3, and vice versa. (<a href="https://tools.ietf.org/html/rfc8446">https://tools.ietf.org/html/rfc8446</a>)<br />
+With TLS 1.3, the cipher suites are not configurable (all supported cipher suites are safe in this case).
+<a href="https://go.dev/doc/go1.12#tls_1_3">https://go.dev/doc/go1.12#tls_1_3</a></p>
+</div>
+<h3 id="curve-preferences">Curve Preferences<a class="headerlink" href="#curve-preferences" title="Permanent link">&para;</a></h3>
+<p>This option allows setting the preferred elliptic curves.</p>
+<p>The names of the curves defined by <a href="https://godoc.org/crypto/tls#CurveID"><code>crypto</code></a> (e.g. <code>CurveP521</code>) and the <a href="https://tools.ietf.org/html/rfc8446#section-4.2.7">RFC defined names</a> (e. g. <code>secp521r1</code>) can be used.</p>
+<p>See <a href="https://godoc.org/crypto/tls#CurveID">CurveID</a> for more information.</p>
+<div class="tabbed-set" data-tabs="6:2">
+<input name="__tabbed_6" type="radio" id="__tabbed_6_1" checked="checked" /><label for="__tabbed_6_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      curvePreferences:
+        - CurveP521
+        - CurveP384</code></pre></div>
+<input name="__tabbed_6" type="radio" id="__tabbed_6_2" /><label for="__tabbed_6_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+  [tls.options.default]
+    curvePreferences = ["CurveP521", "CurveP384"]</code></pre></div>
+</div>
+<h3 id="strict-sni-checking">Strict SNI Checking<a class="headerlink" href="#strict-sni-checking" title="Permanent link">&para;</a></h3>
+<p>With strict SNI checking enabled, Traefik won't allow connections from clients that do not specify a server_name extension
+or don't match any of the configured certificates.
+The default certificate is irrelevant on that matter.</p>
+<div class="tabbed-set" data-tabs="7:2">
+<input name="__tabbed_7" type="radio" id="__tabbed_7_1" checked="checked" /><label for="__tabbed_7_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      sniStrict: true</code></pre></div>
+<input name="__tabbed_7" type="radio" id="__tabbed_7_2" /><label for="__tabbed_7_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+  [tls.options.default]
+    sniStrict = true</code></pre></div>
+</div>
+<h3 id="alpn-protocols">ALPN Protocols<a class="headerlink" href="#alpn-protocols" title="Permanent link">&para;</a></h3>
+<p><em>Optional, Default="h2, http/1.1, acme-tls/1"</em></p>
+<p>This option allows specifying the list of supported application level protocols for the TLS handshake,
+in order of preference.
+If the client supports ALPN, the selected protocol will be one from this list, 
+and the connection will fail if there is no mutually supported protocol.</p>
+<div class="tabbed-set" data-tabs="8:2">
+<input name="__tabbed_8" type="radio" id="__tabbed_8_1" checked="checked" /><label for="__tabbed_8_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      alpnProtocols:
+        - http/1.1
+        - h2</code></pre></div>
+<input name="__tabbed_8" type="radio" id="__tabbed_8_2" /><label for="__tabbed_8_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+  [tls.options.default]
+    alpnProtocols = ["http/1.1", "h2"]</code></pre></div>
+</div>
+<h3 id="client-authentication-mtls">Client Authentication (mTLS)<a class="headerlink" href="#client-authentication-mtls" title="Permanent link">&para;</a></h3>
+<p>Traefik supports mutual authentication, through the <code>clientAuth</code> section.</p>
+<p>For authentication policies that require verification of the client certificate, the certificate authority for the certificates should be set in <code>clientAuth.caFiles</code>.</p>
+<p>In Kubernetes environment, CA certificate can be set in <code>clientAuth.secretNames</code>. See <a href="../../../kubernetes/crd/tls/tlsoption/">TLSOption resource</a> for more details.</p>
+<p>The <code>clientAuth.clientAuthType</code> option governs the behaviour as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="opt-NoClientCert" href="#opt-NoClientCert" title="#opt-NoClientCert"><code>NoClientCert</code></a></td>
+<td>Disregards any client certificate.</td>
+</tr>
+<tr>
+<td><a id="opt-RequestClientCert" href="#opt-RequestClientCert" title="#opt-RequestClientCert"><code>RequestClientCert</code></a></td>
+<td>Asks for a certificate but proceeds anyway if none is provided.</td>
+</tr>
+<tr>
+<td><a id="opt-RequireAnyClientCert" href="#opt-RequireAnyClientCert" title="#opt-RequireAnyClientCert"><code>RequireAnyClientCert</code></a></td>
+<td>Requires a certificate but does not verify if it is signed by a CA listed in <code>clientAuth.caFiles</code> or in <code>clientAuth.secretNames</code>.</td>
+</tr>
+<tr>
+<td><a id="opt-VerifyClientCertIfGiven" href="#opt-VerifyClientCertIfGiven" title="#opt-VerifyClientCertIfGiven"><code>VerifyClientCertIfGiven</code></a></td>
+<td>If a certificate is provided, verifies if it is signed by a CA listed in <code>clientAuth.caFiles</code> or in <code>clientAuth.secretNames</code>. Otherwise proceeds without any certificate.</td>
+</tr>
+<tr>
+<td><a id="opt-RequireAndVerifyClientCert" href="#opt-RequireAndVerifyClientCert" title="#opt-RequireAndVerifyClientCert"><code>RequireAndVerifyClientCert</code></a></td>
+<td>requires a certificate, which must be signed by a CA listed in <code>clientAuth.caFiles</code> or in <code>clientAuth.secretNames</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set" data-tabs="9:2">
+<input name="__tabbed_9" type="radio" id="__tabbed_9_1" checked="checked" /><label for="__tabbed_9_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># Dynamic configuration
+
+tls:
+  options:
+    default:
+      clientAuth:
+        # in PEM format. each file can contain multiple CAs.
+        caFiles:
+          - tests/clientca1.crt
+          - tests/clientca2.crt
+        clientAuthType: RequireAndVerifyClientCert</code></pre></div>
+<input name="__tabbed_9" type="radio" id="__tabbed_9_2" /><label for="__tabbed_9_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># Dynamic configuration
+
+[tls.options]
+  [tls.options.default]
+    [tls.options.default.clientAuth]
+      # in PEM format. each file can contain multiple CAs.
+      caFiles = ["tests/clientca1.crt", "tests/clientca2.crt"]
+      clientAuthType = "RequireAndVerifyClientCert"</code></pre></div>
+</div>
+<h3 id="disable-session-tickets">Disable Session Tickets<a class="headerlink" href="#disable-session-tickets" title="Permanent link">&para;</a></h3>
+<p><em>Optional, Default="false"</em></p>
+<p>When set to true, Traefik disables the use of session tickets, forcing every client to perform a full TLS handshake instead of resuming sessions.</p>
+<div class="tabbed-set" data-tabs="10:3">
+<input name="__tabbed_10" type="radio" id="__tabbed_10_1" checked="checked" /><label for="__tabbed_10_1">Structured (YAML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml"># routing configuration
+
+tls:
+  options:
+    default:
+      disableSessionTickets: true</code></pre></div>
+<input name="__tabbed_10" type="radio" id="__tabbed_10_2" /><label for="__tabbed_10_2">Structured (TOML)</label><div class="tabbed-content"><pre class="highlight"><code class="language-toml"># routing configuration
+
+[tls.options]
+  [tls.options.default]
+    disableSessionTickets = true</code></pre></div>
+<input name="__tabbed_10" type="radio" id="__tabbed_10_3" /><label for="__tabbed_10_3">Kubernetes</label><div class="tabbed-content"><pre class="highlight"><code class="language-yaml">apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: default
+  namespace: default
+
+spec:
+  disableSessionTickets: true</code></pre></div>
+</div>
+<hr />
+<div class="admonition question">
+<p class="admonition-title">Using Traefik OSS in Production?</p>
+<p>If you are using Traefik at work, consider adding enterprise-grade API gateway capabilities or commercial support for Traefik OSS.</p>
+<ul>
+<li><a href="https://info.traefik.io/watch-traefik-api-gw-demo?cta=doc">Watch our API Gateway Demo Video</a></li>
+<li><a href="https://info.traefik.io/request-commercial-support?cta=doc">Request 24/7/365 OSS Support</a></li>
+</ul>
+<p>Adding API Gateway capabilities to Traefik OSS is fast and seamless. There's no rip and replace and all configurations remain intact. See it in action via <a href="https://info.traefik.io/watch-traefik-api-gw-demo?cta=doc">this short video</a>.</p>
+</div>
+                
+                  
+                
+              
+              
+                
+
+
+              
+            </article>
+          </div>
+        </div>
+      </main>
+      
+        
+<footer class="md-footer">
+  
+    <div class="md-footer-nav">
+      <nav class="md-footer-nav__inner md-grid" aria-label="Footer">
+        
+          <a href="../tls-certificates/" class="md-footer-nav__link md-footer-nav__link--prev" rel="prev">
+            <div class="md-footer-nav__button md-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12z"/></svg>
+            </div>
+            <div class="md-footer-nav__title">
+              <div class="md-ellipsis">
+                <span class="md-footer-nav__direction">
+                  Previous
+                </span>
+                TLS Certificates
+              </div>
+            </div>
+          </a>
+        
+        
+          <a href="../../middlewares/overview/" class="md-footer-nav__link md-footer-nav__link--next" rel="next">
+            <div class="md-footer-nav__title">
+              <div class="md-ellipsis">
+                <span class="md-footer-nav__direction">
+                  Next
+                </span>
+                Overview
+              </div>
+            </div>
+            <div class="md-footer-nav__button md-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11H4z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    </div>
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-footer-copyright">
+        
+          <div class="md-footer-copyright__highlight">
+            Traefik Labs • Copyright &copy; 2016-2026
+          </div>
+        
+        <button class="md-footer-cookie-preferences__button" data-silktide-preferences-link style="display:none">Cookie preferences • </button>
+        Made with
+        <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+          Material for MkDocs
+        </a>
+      </div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    
+      <script src="../../../../../assets/javascripts/vendor.08c56446.min.js"></script>
+      <script src="../../../../../assets/javascripts/bundle.35864de0.min.js"></script><script id="__lang" type="application/json">{"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.config.lang": "en", "search.config.pipeline": "trimmer, stopWordFilter", "search.config.separator": "[\\s\\-]+", "search.placeholder": "Search", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing"}</script>
+      
+      <script>
+        app = initialize({
+          base: "../../../../..",
+          features: ['content.code.copy'],
+          search: Object.assign({
+            worker: "../../../../../assets/javascripts/worker/search.1866c2a5.min.js"
+          }, typeof search !== "undefined" && search)
+        })
+      </script>
+      
+        <script src="../../../../../assets/js/hljs/highlight.pack.js"></script>
+      
+        <script src="../../../../../assets/js/extra.js"></script>
+      
+        <script src="../../../../../assets/js/banner.js"></script>
+      
+        <script src="../../../../../theme/js/structor-menu.js"></script>
+      
+    
+  </body>
+</html>

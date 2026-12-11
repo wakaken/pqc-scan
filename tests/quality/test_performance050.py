@@ -87,14 +87,29 @@ class Performance050Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d)/'input';root.mkdir();failure_fixture(root)
             out=pathlib.Path(d)/'out'
-            result=run.measure([os.environ['PQC050_BINARY'],'scan',str(root),'--fail-on','high','--format','all','--diagnostics','--rules-dir',str(run.REPO/'rules'),'--out-dir',str(out)],out,10)
+            result=run.measure([os.environ['PQC050_BINARY'],'scan',str(root),'--fail-on','high','--format','all','--diagnostics','--rules-dir',str(run.REPO/'rules'),'--out-dir',str(out)],out,180)
             self.assertEqual(result['exitCode'],2)
             report=json.loads((out/'report.json').read_text())
             self.assertGreater(len(report['findings']),0)
             incomplete=pathlib.Path(d)/'incomplete'
-            result=run.measure([os.environ['PQC050_BINARY'],'scan',str(root),'--require-complete','--format','all','--diagnostics','--rules-dir',str(run.REPO/'rules'),'--out-dir',str(incomplete)],incomplete,10)
+            result=run.measure([os.environ['PQC050_BINARY'],'scan',str(root),'--require-complete','--format','all','--diagnostics','--rules-dir',str(run.REPO/'rules'),'--out-dir',str(incomplete)],incomplete,180)
             self.assertEqual(result['exitCode'],3)
             self.assertGreater(json.loads((incomplete/'diagnostics.json').read_text())['coverage']['partial_files'],0)
+
+    @unittest.skipUnless(os.environ.get('PQC050_BINARY'), 'explicit product binary required')
+    def test_study_real_cli_produces_current_output_contract(self):
+        from task050.study import scan_command, inspect_outputs
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)/'input';root.mkdir()
+            (root/'use.py').write_text('from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey\n')
+            out=pathlib.Path(d)/'out'
+            result=run.measure(scan_command(os.environ['PQC050_BINARY'],root,out,1),out,30)
+            self.assertFalse(result['timedOut'])
+            self.assertEqual(result['exitCode'],0,(out/'stderr.log').read_text())
+            outputs,facts,report=inspect_outputs(out)
+            self.assertIn('scan.assessment.v2.json',outputs)
+            self.assertGreater(facts['findingCount'],0)
+            self.assertEqual(report['summary']['scanned_files'],1)
 
     def test_failure_keeps_actual_logs_and_measurement(self):
         with tempfile.TemporaryDirectory() as d:

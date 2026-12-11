@@ -1,0 +1,455 @@
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 6.34s
+     Running tests/knowledge.rs (target/kb-default/debug/deps/knowledge-53936392e367bcc3)
+
+running 3 tests
+test unavailable_package_fails_with_fixed_error_and_no_source_disclosure ... ok
+test bundled_and_explicit_data_have_identical_validated_identity ... ok
+test admitted_seed_passes_publication_but_structurally_valid_draft_does_not ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.63s
+
+     Running tests/migration_assess.rs (target/kb-default/debug/deps/migration_assess-d4d7a92425d088e8)
+
+running 8 tests
+test actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_schema ... FAILED
+test markdown_input_and_context_aliases_reject_before_either_report_write ... ok
+test input_context_and_hardlink_aliases_are_rejected_without_mutation ... ok
+test no_endpoint_connection_no_input_execution_and_no_raw_metadata_output ... ok
+test assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases ... ok
+test paired_markdown_language_preserves_json_and_default_reports_and_fixed_errors ... ok
+test each_saved_format_works_in_the_actual_static_or_featured_binary_without_probing ... ok
+test invalid_context_versions_references_content_and_clock_fail_before_new_reports ... ok
+
+failures:
+
+---- actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_schema stdout ----
+
+thread 'actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_schema' (46922088) panicked at crates/pqc_scan_cli/tests/migration_assess.rs:101:9:
+assertion `left == right` failed: {
+  "as_of": "2026-11-18T00:00:00Z",
+  "candidates": [
+    {
+      "id": "migration_candidate-v1-25670dddc60f5e08e89771bd8c313e0b739f8d91b52f1ac1018bdcc957202448",
+      "identifier": "ML-DSA",
+      "parameter_selection": "explicit_parameter_selection_required",
+      "prerequisites": [
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-9f9a58e0173a8d9df860ab2d550220bc54be8e140a8ddf8199713a59f61d78d3"
+          ],
+          "claimed_support": true,
+          "name": "runtime"
+        },
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-e1cca17529b7f4d182d704da27d9259b84d1e2158a868331fd983d781d016338"
+          ],
+          "claimed_support": true,
+          "name": "provider"
+        },
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-ff4c2c7a0151ec7534b38b15522314a6ef412f36c81bc2a3b4ff13d41732779c"
+          ],
+          "claimed_support": true,
+          "name": "parameters"
+        },
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-69e47ee91a0bd35b662af11737431b577c2cfba4dac1e53411589b7a256836ee"
+          ],
+          "claimed_support": true,
+          "name": "peer"
+        },
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-8eaf2cc8b73b4bfbaef2ebc86fbd8719e0dcf5f50099ae543d4d73a6ef926f4d"
+          ],
+          "claimed_support": true,
+          "name": "protocol"
+        },
+        {
+          "applied_claim_ids": [
+            "migration_claim-v1-7deae6944c347758dcf3ebfc996e9c18e86c02154381d61cff4622f3f00f8836"
+          ],
+          "claimed_support": true,
+          "name": "verifiers"
+        },
+        {
+          "applied_claim_ids": [],
+          "claimed_support": null,
+          "name": "implementation_validation"
+        }
+      ],
+      "purpose": "signature",
+      "source_ids": [
+        "src:reference-ir8547",
+        "src:fips204-2024",
+        "src:fips205-2024"
+      ],
+      "status": "candidate_primitive_integration_unverified",
+      "target_id": "migration_target-v1-1b5c5ad1687aa393f9fb9bf0ebe7d621405380b724d5af022674a133df21838d",
+      "validation_steps": [
+        "Select an explicit parameter set and security category for the application.",
+        "Verify the exact implementation, build, provider and required API operations.",
+        "Confirm protocol identifiers, key/signature encodings and interoperability for the selected version.",
+        "Deploy verification support and plan signing-key, certificate and trust changes where applicable."
+      ]
+    }
+  ],
+  "catalog": {
+    "id": "cryptographic-knowledge",
+    "version": "2.0.0"
+  },
+  "claims": [
+    {
+      "context_pointer": "/bindings/0/claims/use_case",
+      "field": "use_case",
+      "freshness": "active",
+      "id": "migration_claim-v1-04e9ad7d6002c31061ec5128af330e88d132c42dc411e127cb08bb038365b1a2",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": "signature"
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/peer",
+      "field": "support.peer",
+      "freshness": "active",
+      "id": "migration_claim-v1-69e47ee91a0bd35b662af11737431b577c2cfba4dac1e53411589b7a256836ee",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/verifiers",
+      "field": "support.verifiers",
+      "freshness": "active",
+      "id": "migration_claim-v1-7deae6944c347758dcf3ebfc996e9c18e86c02154381d61cff4622f3f00f8836",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/usage_state",
+      "field": "usage_state",
+      "freshness": "active",
+      "id": "migration_claim-v1-866a5b7da7144c9c111d726935c85c90e39b9b61fbb4ebe7e8ebe09e55a54072",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": "active"
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/protocol",
+      "field": "support.protocol",
+      "freshness": "active",
+      "id": "migration_claim-v1-8eaf2cc8b73b4bfbaef2ebc86fbd8719e0dcf5f50099ae543d4d73a6ef926f4d",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/business_critical",
+      "field": "business_critical",
+      "freshness": "active",
+      "id": "migration_claim-v1-94f84eedd70867c3c83f6eba0337533b80f215c8a390efd5213b59df3ad38733",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/runtime",
+      "field": "support.runtime",
+      "freshness": "active",
+      "id": "migration_claim-v1-9f9a58e0173a8d9df860ab2d550220bc54be8e140a8ddf8199713a59f61d78d3",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/applicability",
+      "field": "applicability",
+      "freshness": "active",
+      "id": "migration_claim-v1-d222d0d079c437ad76840611ea69560f7036ec293d70f621edf9d99c1eaa2b9e",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": "applicable"
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/provider",
+      "field": "support.provider",
+      "freshness": "active",
+      "id": "migration_claim-v1-e1cca17529b7f4d182d704da27d9259b84d1e2158a868331fd983d781d016338",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    },
+    {
+      "context_pointer": "/bindings/0/claims/support/parameters",
+      "field": "support.parameters",
+      "freshness": "active",
+      "id": "migration_claim-v1-ff4c2c7a0151ec7534b38b15522314a6ef412f36c81bc2a3b4ff13d41732779c",
+      "provenance": {
+        "actor_id": "owner",
+        "asserted_at": "2026-11-17T00:00:00Z",
+        "source_kind": "operator_claim",
+        "valid_until": "2027-11-17T00:00:00Z"
+      },
+      "state": "known",
+      "value": true
+    }
+  ],
+  "context": {
+    "format": "pqc-scan.migration-context",
+    "sha256": "fa3a0cf9b367cdb5fea0599920720cb22a91c9028fd5d81adcc8713f2ac34af5",
+    "version": 1
+  },
+  "coverage": {
+    "collection_outcome": "complete",
+    "input_count": 1,
+    "limits": [
+      "inventory_not_exhaustive"
+    ],
+    "target_count": 1,
+    "unknown_identity_or_parameters_targets": 0,
+    "unresolved_target_count": 0
+  },
+  "decisions": [
+    {
+      "action": {
+        "blocking_prerequisites": [],
+        "candidate_ids": [
+          "migration_candidate-v1-25670dddc60f5e08e89771bd8c313e0b739f8d91b52f1ac1018bdcc957202448"
+        ],
+        "kind": "investigate",
+        "validation_steps": [
+          "confirm_actual_use_and_required_purpose",
+          "refresh_missing_or_stale_scoped_claims"
+        ]
+      },
+      "applied_claim_ids": [
+        "migration_claim-v1-04e9ad7d6002c31061ec5128af330e88d132c42dc411e127cb08bb038365b1a2",
+        "migration_claim-v1-69e47ee91a0bd35b662af11737431b577c2cfba4dac1e53411589b7a256836ee",
+        "migration_claim-v1-7deae6944c347758dcf3ebfc996e9c18e86c02154381d61cff4622f3f00f8836",
+        "migration_claim-v1-866a5b7da7144c9c111d726935c85c90e39b9b61fbb4ebe7e8ebe09e55a54072",
+        "migration_claim-v1-8eaf2cc8b73b4bfbaef2ebc86fbd8719e0dcf5f50099ae543d4d73a6ef926f4d",
+        "migration_claim-v1-94f84eedd70867c3c83f6eba0337533b80f215c8a390efd5213b59df3ad38733",
+        "migration_claim-v1-9f9a58e0173a8d9df860ab2d550220bc54be8e140a8ddf8199713a59f61d78d3",
+        "migration_claim-v1-d222d0d079c437ad76840611ea69560f7036ec293d70f621edf9d99c1eaa2b9e",
+        "migration_claim-v1-e1cca17529b7f4d182d704da27d9259b84d1e2158a868331fd983d781d016338",
+        "migration_claim-v1-ff4c2c7a0151ec7534b38b15522314a6ef412f36c81bc2a3b4ff13d41732779c"
+      ],
+      "id": "migration_decision-v1-e90ab193375a3c08a7b7a21a273d3711dcb6eb3ff582a8911f25132f129ed9f3",
+      "information": "incomplete",
+      "missing_inputs": [
+        "support.implementation_validation"
+      ],
+      "readiness": "unknown",
+      "reason_codes": [
+        "critical_use_declared",
+        "unknown_parameter_encoding"
+      ],
+      "source_ids": [
+        "F14",
+        "src:baseline-assessment",
+        "src:reference-ir8547",
+        "src:reference-r8017",
+        "src:reference-s131a2"
+      ],
+      "system_id": "system-a",
+      "target_id": "migration_target-v1-1b5c5ad1687aa393f9fb9bf0ebe7d621405380b724d5af022674a133df21838d",
+      "urgency": "urgent"
+    }
+  ],
+  "format": "pqc-scan.migration-assessment",
+  "input": {
+    "collection_time": "2026-11-17T00:00:00Z",
+    "format": "inventory-v1",
+    "run_id": "scan-v1-a9ff06a933b8f9ebe359562fad7005b81895235c5435bb91a62562566eb479b7",
+    "schema_version": 1,
+    "sha256": "3473cb7c1cd95dc768301a7239eba93a120e89169adb5e4aca115c61caad8775"
+  },
+  "knowledge": {
+    "catalog_id": "cryptographic-knowledge",
+    "catalog_version": "2.0.0",
+    "data_version": "0.6.0",
+    "reference_date": "2026-11-18",
+    "sha256": "15f99ec0971a1facb8bd505e06a6add3ff5013f88097e6394295408612df75fd"
+  },
+  "limitations": [
+    "saved_content_not_collector_attestation",
+    "no_offline_cryptographic_reverification",
+    "local_advisory_policy_not_practitioner_validation"
+  ],
+  "model": {
+    "id": "decision_table",
+    "version": "1.0.0"
+  },
+  "policy": {
+    "id": "migration-decision-v2",
+    "version": "2.0.0"
+  },
+  "sources": [
+    {
+      "clause": "P1-P8; readiness and action precedence",
+      "edition": "migration-decision-v1 1.0.0; adopted 2026-11-18",
+      "id": "F14",
+      "local_source_id": "docs/architecture/MIGRATION-ASSESSMENT-V1.md",
+      "scope_limit": "local advisory policy; conformance is not practitioner usefulness",
+      "uri": null
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "04719d48d811e305d7ff37d8ae861515271bd2ad",
+      "id": "src:baseline-assessment",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://github.com/wakaken/pqc-scan/blob/04719d48d811e305d7ff37d8ae861515271bd2ad/crates/pqc_scan_core/src/assessment.rs"
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "2024-08-13",
+      "id": "src:fips204-2024",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf"
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "2024-08-13",
+      "id": "src:fips205-2024",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf"
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "2026-10 Final",
+      "id": "src:reference-ir8547",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf"
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "Pinned retrieval 2026-12-01T21:47:27.324194+00:00",
+      "id": "src:reference-r8017",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://www.rfc-editor.org/rfc/rfc8017.txt"
+    },
+    {
+      "clause": "See cited claim locators in the exact knowledge snapshot.",
+      "edition": "Pinned retrieval 2026-12-01T21:50:26.305406+00:00",
+      "id": "src:reference-s131a2",
+      "local_source_id": null,
+      "scope_limit": "Knowledge claim scope applies; this does not attest collection, deployment or implementation validation.",
+      "uri": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf"
+    }
+  ],
+  "targets": [
+    {
+      "id": "migration_target-v1-1b5c5ad1687aa393f9fb9bf0ebe7d621405380b724d5af022674a133df21838d",
+      "limitations": [
+        "unknown_parameter_encoding"
+      ],
+      "observation": {
+        "assurance": "syntactic",
+        "collection_outcome": "complete",
+        "method": "ast_pattern",
+        "usage": "referenced"
+      },
+      "source_ref": {
+        "line": 1,
+        "observation_id": "observation-v1-b75202b15a37ec57748d93b99e1538e2c70f9b0a81bb14f7b908c113e0bae108",
+        "path": "app.txt",
+        "role": "algorithm",
+        "root_asset_id": "asset-v1-e30d0455518fa3502bcd153e2d7d70096c2ac56e9d275847e8c1488261964b33",
+        "run_id": "scan-v1-a9ff06a933b8f9ebe359562fad7005b81895235c5435bb91a62562566eb479b7"
+      },
+      "technical": {
+        "attack_models": [],
+        "classical_concerns": [],
+        "combiner_assessment": null,
+        "components": [],
+        "construction": "classical_public_key",
+        "encoding_assurance": "unknown",
+        "identifier": "RSA",
+        "parameters_known": true,
+        "protocol_ref": null,
+        "purpose": "unknown",
+        "quantum": "vulnerable",
+        "role": "algorithm",
+        "source_ids": [
+          "src:baseline-assessment",
+          "src:reference-ir8547",
+          "src:reference-r8017",
+          "src:reference-s131a2"
+        ],
+        "standardization": "classical_standard"
+      }
+    }
+  ],
+  "version": 2
+}
+  left: String("investigate")
+ right: "migrate"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    actual_cli_reassesses_same_input_with_paired_contexts_and_validates_full_schema
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.64s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test migration_assess`
+error: 1 target failed:
+    `-p pqc_scan_cli --test migration_assess`

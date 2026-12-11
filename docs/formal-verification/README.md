@@ -78,15 +78,20 @@ No unbounded coverage-classification proof is currently executed.
 
 ### Algorithm assessment
 
-The experimental Kani domain is ASCII identifiers of exactly two bytes beginning with `?`
-(the second byte is symbolic: all 128 ASCII values): they must yield unknown
-quantum exposure and unknown parameters. These intended properties are
-not yet proved within the local time budget. This is a bounded unknown-name
-family, not a proof for every unrecognized string. Eight concrete classical
-public-key names (RSA, EC, DH, DSA, ECDH, ECDSA, Ed25519, X25519) have individual
-harnesses and must remain quantum-vulnerable. Generic ML-KEM, ML-DSA
-and SLH-DSA names without a parameter set must remain unknown. These are catalog
-classification properties, not mathematical proofs of cryptographic security.
+The default Kani lane runs a required Rust integration test against
+`assess_algorithm` and the production bundled knowledge package. The test checks
+eight classical public-key names (RSA, EC, DH, DSA, ECDH, ECDSA, Ed25519, X25519)
+for vulnerable quantum exposure. It checks that bare ML-KEM, ML-DSA and SLH-DSA
+have unknown exposure and unknown parameters, and checks the same outcome for
+all 128 two-byte identifiers formed by `?` followed by an ASCII byte.
+
+These are runtime regression checks. Kani 0.68.0 hits an internal compiler
+error when compiling the bundled knowledge path in the RSA harness. The
+experimental Kani assessment harnesses remain available via `--assessment`.
+They cover the classical and generic PQC names individually and use a symbolic
+second byte for the two-byte unknown-name family. A compiler failure, timeout
+or unproved assertion fails that explicit run.
+See [the Kani compiler issue](https://github.com/model-checking/kani/issues/4813).
 Other unknown-name families, arbitrary-length Unicode identifiers, OIDs,
 certificate composition, parameter parsing, hybrid combiners and primitive-policy prerequisites are outside this PoC's
 formal proof boundary; existing tests still apply.
@@ -123,13 +128,14 @@ Every requested check must pass for exit 0. Step statuses distinguish `passed`,
 `failed`, `not_run` (could not start) and `timeout` (the child process group was
 killed). Lane/overall failure includes unavailable or timed-out required steps;
 an unrequested lane remains `not_run`. Kani zero-harness success is rejected.
-The default Kani lane selects the two policy/coverage contracts plus eight
-classical catalog entries and three generic PQC names (13 harnesses);
-`selected_harnesses` records the exact scope. The costly symbolic unknown-name
-harness is opt-in with `--assessment`; `experimental_assessment` defaults explicitly
-to `not_run`, not `passed`. Opting in makes it a required proof for that run.
-CI runs the default proof scope. A successful default run makes no proof claim
-about unrecognized names. See [measured results and limitations](RESULTS.md).
+The default Kani lane requires two proof harnesses (policy aggregation and
+inspection coverage) and the bundled knowledge runtime test.
+`selected_harnesses` lists the proofs, and `knowledge_assessment` records the
+runtime check separately. `experimental_assessment` defaults to `not_run`.
+CI runs this default scope. The recorded input hashes include
+`knowledge/manifest.json` and every release file it lists. Changes under
+`knowledge/` trigger the verification workflow.
+See [measured results and limitations](RESULTS.md).
 `--assessment` requires Kani (`--mode kani` or `--mode all`); using it with
 `--mode creusot` is rejected before any tool runs. The retired `--mode lean` is
 rejected as an unsupported argument.

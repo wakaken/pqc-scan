@@ -15,7 +15,7 @@ fn dependency_locator_credentials_are_omitted_from_all_outputs_and_stderr() {
             "all",
             "--inventory-json",
             "--policy-profile",
-            "migration-review-v1",
+            "migration-review-v2",
             "--diagnostics",
             "--rules-dir",
         ])

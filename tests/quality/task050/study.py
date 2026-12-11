@@ -15,15 +15,15 @@ import tempfile
 import time
 
 from evaluate import bytes_digest, canonical, digest, normalized_report
-from run import REPO, distributions, environment, measure, write_json
+from run import REPO, distributions, environment, measure, write_json, reference, resolve, same_source
 
 
 FORMATS = ['report.json','report.sarif','report.html','report.md','cbom.json','dependency-sbom.json',
-           'diagnostics.json','scan.inventory.v1.json','scan.assessment.v1.json','cbom.cdx-1.7.json','dependency-sbom.cdx-1.7.json']
+           'diagnostics.json','scan.inventory.v1.json','scan.assessment.v2.json','cbom.cdx-1.7.json','dependency-sbom.cdx-1.7.json']
 # Explicit collections only. Arrays such as source lines/parameters retain order.
 COLLECTIONS = {'findings','cbom','dependency_sbom','results','rules','components','assets',
                'observations','assessments','asset_policies','legacy_associations','diagnostics'}
-ENV_KEYS = ['python','cpuCount','wallTimer','cachePolicy','binarySha256','harnessDigest','platform','machine','hardware','rust','buildProfile','features','runtimeSourceDigest','constraints']
+ENV_KEYS = ['python','cpuCount','wallTimer','cachePolicy','binarySha256','harnessDigest','platform','machine','hardware','rust','buildProfile','features','runtimeSourceDigest','sourceIdentity','harnessIdentity','constraints']
 
 
 def inventory(root):
@@ -61,7 +61,14 @@ def fingerprints(name, value):
 
 
 def comparison(before, after):
-    reasons=[k for k in ENV_KEYS if before['environment'].get(k)!=after['environment'].get(k)]
+    if '$ref' in before['environment'] or '$ref' in after['environment']:
+        raise ValueError('Resolve environment references before comparison')
+    reasons=[]
+    for k in ENV_KEYS:
+        a, b = before['environment'].get(k), after['environment'].get(k)
+        matches = same_source(a, b) if k in ('sourceIdentity', 'harnessIdentity') and isinstance(a, dict) and isinstance(b, dict) else a == b
+        if not matches:
+            reasons.append(k)
     for key in ['input','configuration']:
         if before.get(key)!=after.get(key):reasons.append(key)
     ratios={};flags=[]
@@ -114,6 +121,10 @@ def failure_fixture(root):
     (root/'oversized.py').write_bytes(b'#'+b'x'*(2*1024**2))
 
 
+def scan_command(binary, root, directory, threads):
+    return [str(binary),'scan',str(root),'--format','all','--diagnostics','--cyclonedx-17','--inventory-json','--policy-profile','migration-review-v2','--repository-scope','quality050','--threads',str(threads),'--rules-dir',str(REPO/'rules'),'--out-dir',str(directory)]
+
+
 def study(args):
     binary=Path(args.binary).resolve(strict=True);out=Path(args.out_dir).resolve()
     # Native runs keep the old target-only boundary; the container has its own bounded evidence root.
@@ -135,7 +146,7 @@ def study(args):
             for threads in [1,2]:
                 for n in range(4):
                     name=f'{scale}-t{threads}-{n}';directory=out/name
-                    cmd=[str(binary),'scan',str(root),'--format','all','--diagnostics','--cyclonedx-17','--inventory-json','--policy-profile','migration-review-v1','--repository-scope','quality050','--threads',str(threads),'--rules-dir',str(REPO/'rules'),'--out-dir',str(directory)]
+                    cmd=scan_command(binary,root,directory,threads)
                     sample=measure(cmd,directory,args.timeout)
                     sample.update(name=name,scale=scale,threads=threads,cacheClass='first-measured' if n==0 else 'warm',index=n,clockUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),input={k:info[k] for k in ['files','bytes','sha256']})
                     sample['throughput']=throughput(sample,info)
@@ -193,13 +204,19 @@ def validate_study(rows):
 
 def summarize(out,env,results,failures):
     validate_study(results)
+    env_path = out/'environment.json'
+    if not env_path.exists():
+        write_json(env_path, env)
+    if resolve(reference(env_path, out), out) != env:
+        raise ValueError('Environment receipt differs from measured environment')
+    env_ref = reference(env_path, out)
     groups=[]
     for scale in ['small','medium','large']:
         for threads in [1,2]:
             rows=[r for r in results if r['scale']==scale and r['threads']==threads];warm=rows[1:]
-            groups.append(dict(scale=scale,configuration={'threads':threads,'format':'all+inventory+assessment+cyclonedx17','samples':4},input=rows[0]['input'],environment=env,
+            groups.append(dict(scale=scale,configuration={'threads':threads,'format':'all+inventory+assessment+cyclonedx17','samples':4},input=rows[0]['input'],environment=env_ref,
                 firstMeasured=rows[0]['name'],warmDistribution=distributions(warm),warmMax={k:max(r[k] for r in warm) if all(r[k] is not None for r in warm) else None for k in ['wallSeconds','peakRssBytes']}))
-    write_json(out/'resources.json',dict(environment=env,groups=groups,samplesFile='samples.json'))
+    write_json(out/'resources.json',dict(storageVersion=2,environment=env_ref,groups=groups,samplesFile='samples.json'))
     write_json(out/'throughput.json',dict(denominator='all materialized regular files and actual bytes, including excluded files if any; scanned count checked separately',wall='launch + scanning + all output + process exit/reap; excludes build and postprocessing',samples=[{k:r[k] for k in ['name','input','scannedFiles','wallSeconds','throughput']} for r in results]))
     write_json(out/'scaling.json',dict(license='MIT, first-party crates/*/src/**/*.rs and Cargo manifests/lock from recorded source; no fixture code execution; copies are not independent real projects',groups=groups))
     semantic=[];ordering=[]
@@ -212,5 +229,5 @@ def summarize(out,env,results,failures):
     write_json(out/'ordering.json',dict(rows=ordering,stabilityCondition='only measured input/binary/config/environment and repeated samples; unchanged meaning does not imply unchanged order'))
     write_json(out/'failure-resources.json',dict(excludedFromSuccessDistributions=True,samples=failures))
     (out/'noise-study.md').write_text('# Noise and cache\n\nEach scale/thread group has 1 first-measured + 3 warm samples; min/median/max and all values in resources.json. No filesystem cache flush, no true cold claim. Materialization reads input; first-measured may already be cached. 5 ms polling bounds timer resolution, particularly significant on fast runs. Wall includes launch and output. Sequential measurement avoids intentional competing benchmarks; host load is not controlled.\n\nCurrent date: '+env['clockUtc']+'\n')
-    write_json(out/'environment-comparison.json',dict(environment=env,withinRun=[comparison(g,g) for g in groups],note='cross-run comparisons added by compare.py; hardware, OS, toolchain, features, source, input, constraints and configuration must match; static scan does not exercise TLS provider'))
+    write_json(out/'environment-comparison.json',dict(storageVersion=2,environment=env_ref,withinRun=[comparison(dict(g,environment=env),dict(g,environment=env)) for g in groups],note='cross-run comparisons added by compare.py; hardware, OS, toolchain, features, source, input, constraints and configuration must match; static scan does not exercise TLS provider'))
     (out/'regression-review.md').write_text('# Regression policy\n\nPreserve TASK-023-ACCEPTANCE.md: unchanged eligible truth TP must not decrease and FP/FN must not increase. Same host/profile/config/input wall or RSS >2x previous warm maximum requires investigation, not automatic numeric CI failure. Threshold revision needs measured noise and maintainer approval. No new threshold or product optimization. Current matrix is new input, not directly comparable to historical corpus. See comparison evidence for preceding same-condition runs.\n')

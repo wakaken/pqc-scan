@@ -1,0 +1,32 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Finished `test` profile [unoptimized] target(s) in 1.18s
+     Running unittests src/lib.rs (target/kb-default/debug/deps/pqc_scan_knowledge-d19297d2656fd520)
+
+running 9 tests
+test tests::hash_manifest_traversal_and_remote_schema_references_are_rejected ... ok
+test tests::missing_false_and_matching_conditions_do_not_collapse ... ok
+test tests::filesystem_snapshot_is_immutable_and_refuses_linked_files ... ok
+test tests::overlapping_verified_contradictions_are_rejected ... ok
+test tests::draft_records_never_authorize_verified_results ... ok
+test tests::actual_bundled_bytes_validate_without_admitting_candidates ... FAILED
+test tests::one_snapshot_resolves_added_data_and_retains_legacy_projection ... ok
+test tests::rejects_unsafe_yaml_duplicate_keys_and_digest_tampering ... ok
+test tests::rejects_duplicates_broken_references_cycles_and_unavailable_adapters ... ok
+
+failures:
+
+---- tests::actual_bundled_bytes_validate_without_admitting_candidates stdout ----
+
+thread 'tests::actual_bundled_bytes_validate_without_admitting_candidates' (45445132) panicked at crates/pqc_scan_knowledge/src/tests.rs:47:5:
+assertion `left == right` failed
+  left: 333
+ right: 139
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::actual_bundled_bytes_validate_without_admitting_candidates
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+error: test failed, to rerun pass `-p pqc_scan_knowledge --lib`

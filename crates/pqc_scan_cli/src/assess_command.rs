@@ -1,5 +1,5 @@
 use clap::Args;
-use pqc_scan_core::migration::{evaluate, Error, InputFormat, MigrationContext, SavedEvidence};
+use pqc_scan_core::migration::{Error, InputFormat, MigrationContext, SavedEvidence};
 use std::{io::Write, path::PathBuf};
 
 #[derive(Debug, Args)]
@@ -15,6 +15,9 @@ pub(crate) struct AssessArgs {
     /// Scoped migration-context-v1 file; old assessment context is separate.
     #[arg(long)]
     context: Option<PathBuf>,
+    /// Explicit local knowledge package; emits migration assessment v2.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
     #[arg(long)]
     out_dir: PathBuf,
     /// Initial HTML and Markdown language: en or ja.
@@ -31,7 +34,9 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         _ => return Err(anyhow::anyhow!("unsupported_language")),
     };
     let format: InputFormat = args.input_format.parse()?;
-    let evidence = SavedEvidence::read(&args.input, format)?;
+    let snapshot = crate::knowledge_cache::load(args.kb_dir.as_deref(), None)?;
+    let evidence =
+        SavedEvidence::read_with_knowledge(&args.input, format, snapshot.clone(), &args.as_of)?;
     let context = args
         .context
         .as_deref()
@@ -43,8 +48,16 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
             }
             other => anyhow::Error::from(other),
         })?;
-    let report = evaluate(&evidence, context.as_ref(), &args.as_of)?;
-    pqc_scan_report::write_migration_assessment_reports_with_label_and_progress(
+    let report = pqc_scan_core::migration::evaluate_with_knowledge(
+        &evidence,
+        context.as_ref(),
+        &args.as_of,
+    )?;
+    evidence.validate_output_paths(
+        context.as_ref(),
+        &[args.out_dir.join("scan.knowledge.v1.json")],
+    )?;
+    let receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
         &report,
         &evidence,
         context.as_ref(),
@@ -53,10 +66,18 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         args.report_label.as_deref(),
         |_| {},
     )?;
+    super::knowledge_provenance::write_saved(
+        &snapshot,
+        &evidence,
+        context.as_ref(),
+        &report,
+        &receipts,
+        &args.out_dir,
+    )?;
     writeln!(
         stdout,
         "written {} {} {}",
-        pqc_scan_report::MIGRATION_JSON,
+        report.json_file_name(),
         pqc_scan_report::MIGRATION_MARKDOWN,
         pqc_scan_report::MIGRATION_HTML
     )?;

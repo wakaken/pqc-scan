@@ -1,0 +1,113 @@
+{
+  "verification_promotion": false,
+  "status": "Main-agent source references and bounded copy pending same-reviewer confirmation",
+  "new_source_ids": [
+    "src:rfc8446-2018",
+    "src:rfc8422-2018",
+    "src:java25-jsse-20261202"
+  ],
+  "changes": [
+    {
+      "id": "action:legacy-advice-38-en",
+      "before_step": "Prefer `tls_minimum_protocol_version: TLSv1_3`; use TLSv1_2 only when interoperability requires it.",
+      "after_step": "Check the deployed TLS backend and peers, and keep minimum and maximum protocol settings consistent. If choosing TLS1.3, explicitly set both tls_minimum_protocol_version: TLSv1_3 and tls_maximum_protocol_version: TLSv1_3 where supported; document any necessary TLS1.2 compatibility.",
+      "reason": "Client/upstream default max can differ from server; a minimum-only TLS1.3 setting can be inconsistent in the retained Envoy1.26.3 document."
+    },
+    {
+      "id": "action:legacy-advice-38-ja",
+      "before_step": "tls_minimum_protocol_versionはTLSv1_3を優先し、TLSv1_2は互換性が必要な場合に限って検討してください。",
+      "after_step": "配備先のTLSバックエンドと接続相手を確認し、許可する最小・最大バージョンを整合させてください。TLS1.3を選ぶ場合は、対応を確認したうえでtls_minimum_protocol_version: TLSv1_3とtls_maximum_protocol_version: TLSv1_3を両方明示してください。TLS1.2が必要な互換性要件は記録してください。",
+      "reason": "Client/upstream default max can differ from server; a minimum-only TLS1.3 setting can be inconsistent in the retained Envoy1.26.3 document."
+    },
+    {
+      "id": "action:legacy-advice-44-en",
+      "source_refs_added": [
+        "src:history-go1.24",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-44-ja",
+      "source_refs_added": [
+        "src:history-go1.24",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-45-en",
+      "source_refs_added": [
+        "src:library-history-ruby-openssl4-history",
+        "src:library-history-ruby-openssl4-ssl",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-45-ja",
+      "source_refs_added": [
+        "src:library-history-ruby-openssl4-history",
+        "src:library-history-ruby-openssl4-ssl",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-46-en",
+      "source_refs_added": [
+        "src:java25-jsse-20261202",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-46-ja",
+      "source_refs_added": [
+        "src:java25-jsse-20261202",
+        "src:rfc8446-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-47-en",
+      "source_refs_added": [
+        "src:rfc8446-2018",
+        "src:rfc8422-2018"
+      ]
+    },
+    {
+      "id": "action:legacy-advice-47-ja",
+      "source_refs_added": [
+        "src:rfc8446-2018",
+        "src:rfc8422-2018"
+      ]
+    },
+    {
+      "id": "action:rule-ssh-dss-sigalg-en",
+      "before_fields": {
+        "category": "SSH",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "Disable ssh-dss.",
+        "description": "Deprecated ssh-dss usage detected."
+      },
+      "after_fields": {
+        "category": "SSH",
+        "severity": "high",
+        "risk": "non-quantum-risk",
+        "confidence": "0.8",
+        "migration_hint": "If used, confirm the server/client builds and policy, then plan a compatible supported signature method and verifier rollout.",
+        "description": "An ssh-dss (DSA/SHA-1) signature identifier reference was found; effective use is unverified."
+      },
+      "reason": "Remove unscoped official deprecation assertion; retain nominal identifier and conditional local migration advice."
+    },
+    {
+      "id": "action:rule-ssh-dss-sigalg-ja",
+      "before_fields": {
+        "description": "廃止されたSSHのssh-dss方式が見つかりました。",
+        "migration_hint": "ssh-dssを無効にし、接続先と合意できる方式へ更新してください。"
+      },
+      "after_fields": {
+        "description": "ssh-dss（DSA・SHA-1系）の署名方式名の参照が見つかりました。実際の利用は未確認です。",
+        "migration_hint": "利用している場合は、サーバー・クライアントのビルドと方針を確認し、互換性のある対応方式と検証側の更新を計画してください。"
+      },
+      "reason": "Remove unscoped official deprecation assertion; retain nominal identifier and conditional local migration advice."
+    }
+  ]
+}

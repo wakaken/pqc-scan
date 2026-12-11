@@ -3,7 +3,7 @@
 Task definitions are stored in `<ID>/task.yaml`, where `<ID>` is the three-digit
 task number. The YAML `id` must remain a string matching its directory name.
 
-Existing record status vocabulary (not a required pstack execution sequence):
+Existing record status vocabulary (not a required execution sequence):
 
 pending → planned → in-progress → review → done
 
@@ -54,22 +54,21 @@ Existing `implementation_steps` describe ordered work within a task; steps
 have no separate stored lifecycle status. Add acceptance criteria and evidence required
 by the selected task without changing historical definitions merely to add fields.
 
-## Trial workflow and record compatibility
+## Retired workflow and record compatibility
 
-[AGENTS.override.md](../AGENTS.override.md) selects Open Pstack as the development
-harness. The custom lifecycle and fixed review process are inactive; the status
+[AGENTS.md](../AGENTS.md) defines current project constraints. The custom lifecycle,
+restart loop and fixed review process are retired permanently; the status
 vocabulary and file layout above remain compatible with existing records.
-Pstack plans and work units do not automatically need a new numbered YAML task
-or the old pending-to-done execution sequence.
+New work does not automatically require a numbered YAML task or the historical
+pending-to-done execution sequence.
 
 When explicitly working on an existing task, retain its original acceptance
 criteria, dependencies and evidence. A `done` record still requires final-source
 validation; blocked and cancelled remain distinct from completion. Do not rewrite
-past status transitions, owner labels, reviews or measurements. Starting this
-trial does not select queue items, reopen cancelled tasks or change task status.
-The retired [lifecycle guide](../docs/TASK-LIFECYCLE.md) is available only to
-interpret old records or roll back; links to it do not reactivate its process.
+past status transitions, owner labels, reviews or measurements. Retiring a process
+does not select queue items, reopen cancelled tasks or change task status.
+The retired [lifecycle guide](../docs/TASK-LIFECYCLE.md) is historical reference
+only; links to it do not reactivate its process.
 
 Record evidence in the owning task when one exists. Otherwise use the current
-chat or PR and pstack's appropriate artifacts; do not create a task solely to
-satisfy the retired review-metadata procedure.
+chat or PR; do not create a task solely for review metadata.

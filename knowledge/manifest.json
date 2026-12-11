@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "data_version": "0.6.0",
+  "reference_date": "2026-12-02",
+  "required_capabilities": [
+    "display-text.v1",
+    "go-import.v1",
+    "hybrid-monitor.v1",
+    "identity.v1",
+    "integer-range.v1",
+    "inventory-identity.v1",
+    "lookup.v1",
+    "message-capability.v1",
+    "php-reference-only-keygen.v1",
+    "probe-identity.v1",
+    "public-der.v1",
+    "regex.v1",
+    "report-equivalence.v1",
+    "saved-protocol.v1",
+    "source-definitions.v1",
+    "source-facts.v1",
+    "source-provenance.v1",
+    "version-baseline.v1",
+    "version-dotted.v1"
+  ],
+  "files": [
+    {
+      "path": "curated/algorithms/initial.yml",
+      "sha256": "39bfc5d1ea6d060662bcc124b4c692e8f2816297c5e439a8e996eb898697a94d",
+      "role": "curated"
+    },
+    {
+      "path": "curated/algorithms/jose.yml",
+      "sha256": "7af3c80f1da31c98cd86674aa72e73233130cb86421105d11459f99ee576b5ff",
+      "role": "curated"
+    },
+    {
+      "path": "curated/algorithms/protocol.yml",
+      "sha256": "30088e6b8bbd4e1670c32c00871ef2c2525bd19b1892adc40f032ab8c663e681",
+      "role": "curated"
+    },
+    {
+      "path": "curated/algorithms/public-der.yml",
+      "sha256": "7d5756cf98a6718e03915fbc213a112222e3165aba3b97568819e531045a19fa",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/initial.yml",
+      "sha256": "137deb3860885f475ada4d5d896d2400f550865ee615bce5e4fc74df2a4a7c3a",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/jose.yml",
+      "sha256": "d5873446d984ab2be48f7714acf25975d035550503eeb57b29309fd62a2f90eb",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/parameters.yml",
+      "sha256": "d9d8a79c6c677b047d28bb730e5519e8a423df211fe6bde2877afa0a13964866",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/pqc-encoding.yml",
+      "sha256": "d95a0b16f5b6a1ed74ee91963857f901bbffa47ed40a7e4f1ee8561fce23f350",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/protocol-construction.yml",
+      "sha256": "b70d9c94a540587ab456292d7f93ae21abe25c79ec4ef3cf80bafcde19c7185c",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/protocol.yml",
+      "sha256": "32d5cd84bb2eff52d9561873fb2f1a8d5a141be76061b3fb35f31239b88e75cf",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/public-der.yml",
+      "sha256": "00be9c0ebf139b06870b5e798cf018ddba74fa8ad6c87c365ca0f9ca8ebc2266",
+      "role": "curated"
+    },
+    {
+      "path": "curated/assessments/standards-restrictions.yml",
+      "sha256": "1ce6aadbafbdf072ad7f8a28c078f1837a5dc653e3cdcc3b4358086483d32df8",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/bouncycastle-java.yml",
+      "sha256": "4f7ca8757086dae5b6d2e9ac8c93efc0bcd09846c18d234d5118197fd7dd95ec",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/dotnet.yml",
+      "sha256": "57a9d52bc6aa1754e87d0f66e10cafbad670d3bf2561c31e0fa12ed800e53191",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/go.yml",
+      "sha256": "1217c8b1b61b41b5d567160ce4d22ca6d1dd0c2dd99f8758cebfa2f7f546f285",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/node-crypto.yml",
+      "sha256": "547a0f4d6ab872cfdeff792a28399f35c3f6deb0bfa402c78f76a63213d4dd53",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/node-webcrypto.yml",
+      "sha256": "3346916eff8e1b7688507051c6318c41b6bad583a2b85ac9f92a55852a080bb5",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/openjdk.yml",
+      "sha256": "1a7995d6f3dd031f100a86a925f026ce6d2aab40bb7726a130cc681ca3b73942",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/openssl.yml",
+      "sha256": "0ba7afff55e7887c3e4f183cf0e64f330bb514b9f7ef4e65cd904b84cf6804fd",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/php-sodium.yml",
+      "sha256": "a5e7a94f63899003605317a8f8286de42e0d7eaba0a3e168fbdd56dfd38bd40c",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/pyca.yml",
+      "sha256": "e117ee19013a32e751e70de1e1abf7a43962d67a3b433e53a677a18e15bf4063",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/ruby.yml",
+      "sha256": "ddb14ec2416565edb86d8ebecb44d1b93c26ea2d6b4b89b8a31fe1b7c55313bf",
+      "role": "curated"
+    },
+    {
+      "path": "curated/capabilities/rustls.yml",
+      "sha256": "8a9de3396f9b1fa47f236719fa8935efa05cbf84c6c47a69b184058d9afb912d",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/advice-flags.yml",
+      "sha256": "19be6e4996fb5a7020c4a4ce5478640b1c49a391bb1ecaaee17baede9bf88c1e",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-api.yml",
+      "sha256": "2bd0cfa6979eab2dda02fac97ebb296bef5a932f33442a819438261af858b5d5",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-call-effects-and-includes.yml",
+      "sha256": "0bc2cb70e788768b6d7a2b40437db3652d5c65e11967e59434c790c5d83769e0",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-constructors.yml",
+      "sha256": "bf02153a35376755f7b590306132a2aae5ae2622bac0aa68264e23fbd906c760",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-operations.yml",
+      "sha256": "849bd8e47b3b3c2d48ec9e87c2836a147f60c24c07570368777e51540de06354",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-routing.yml",
+      "sha256": "1a4ee7da86c243b45a4589a0341065eb7a03ff45cc0081b7411b032cb3e046c5",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/c-selectors.yml",
+      "sha256": "1fa8b9293c8ffc561c129a42560fac15bdb4a966341cc2ad01235057b21c97e1",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/cmake-aliases.yml",
+      "sha256": "4427aa85fdb6aad11d7086aa6d26caf84d6426d7ce0a5022acd5c52b4a75ebbf",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/configuration.yml",
+      "sha256": "ca608d245fecce9b663891e2a1ae6aa9d9aebf7e4416bfe1e251e36fd246b706",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/csharp-api.yml",
+      "sha256": "1e6cfe697cf04361dacc7aec54054c7b12c6c35c77715a1af7421bea0921dff9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/display-text.yml",
+      "sha256": "7df58ca93907988397fb30aafab852d4141d4c240aea696ab736927179a01ee7",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/identifiers.yml",
+      "sha256": "f559eb1e1535ff251921c3c899c31b5f36fa18f9465532ad2e3232bebbd60695",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/java-parameter-constructor.yml",
+      "sha256": "024bc5e6203f07be3abe24351c17f6fdcf393ba738a9ce7924c0c704cb064905",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/jose-api.yml",
+      "sha256": "b9053e73fda13508e20ff6bed87d2d280c106fc1fb67deac47630eaf0bbf2f12",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/libraries.yml",
+      "sha256": "fab20b255fb65dfcb900807e288d417ae931d4ab289e9324e8198c44aa7a9ed7",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/node-api.yml",
+      "sha256": "1fa0cf48def35c00c048fc67409fe25b9324ca6df5507b70adf06193716747f1",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/node-digest-normalization.yml",
+      "sha256": "ddd711a9ae8802b2dc6a37e852c8b89f3dc3ce4afc4d56e768f613d1cd8603d9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/php-api.yml",
+      "sha256": "842dbfd7c4f316472ad3fe4a4df12406866a8be2b54baddaa9156e29be0c343f",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/probe-provenance.yml",
+      "sha256": "44472cc916f9fca5b90df91c86ca19cec46f3662ce5ec5844d0b89d03b4d7693",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/protocol.yml",
+      "sha256": "e6be9d468e9b58d766f80646b206758e783d06d5d72cf709c063c6d658a5385b",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/public-der.yml",
+      "sha256": "c2066e7d61386d047121555c41937cbcf8afd90f78c6dc8d01f4b4b7ea9148be",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/python-imports.yml",
+      "sha256": "be7fba70f72c02a75deda226fa546c4cb81332ff20ba5c94c42d6f9f53504918",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/ruby-api.yml",
+      "sha256": "a28840672df88d4d05a84eb0bedc2d18c58587d6038f96fbcae899ede13e2632",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/ruby-pqc.yml",
+      "sha256": "3a7eeb217ceeb00e7be2b8ce5af86946bc8df5c11eb59de3a8c72cbdf07e8cf4",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/rules.yml",
+      "sha256": "d2f4854ef196ebecfe7de8a19c18f11dec0aaae3e5ee13d9606cf94f5bff73ce",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/rust-api.yml",
+      "sha256": "9f823fbc1fdfa0faa2f7f8463e62ecba44f88e54089b1128f995951a3e07ca08",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/source-definitions.yml",
+      "sha256": "a78bb819c2d6fa4080037ba979c63fbbdf11c3d9d030f9464f36ebbdccf7373d",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/source-display.yml",
+      "sha256": "6ea3e1532c5d573b4d64d6fd68c33655058c4292f9f6e399b558191343061c02",
+      "role": "curated"
+    },
+    {
+      "path": "curated/detection/source-provenance.yml",
+      "sha256": "d41938c33a7a60a4bcaa45e68cacc5296bf53e4ad36406e388cb85df4a6acd7e",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/implementation-validation.yml",
+      "sha256": "fd98bf078d748f33c964a0e47fdb3501e5dd20d0b63ef3b9eeff524e0197942c",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/migration.yml",
+      "sha256": "8d028b9e4daed16ab295a09181c355b096a6260f62dddd087ea26e5943c8b4f1",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/recommendations.yml",
+      "sha256": "240a3fb42762875e29ec99f97de8cbd591985ea8b615cf87ad1a4b4bc1e76b55",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/rules-en.yml",
+      "sha256": "3b202c9a3c8ab84e1f1e2678bbcc2a0b7670bd75fcbf21a768ab9434cb3519b4",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/rules-ja.yml",
+      "sha256": "7e04167d44525945442586be04e19688c0096982c018166d5835176a5121d936",
+      "role": "curated"
+    },
+    {
+      "path": "curated/messages/standards.yml",
+      "sha256": "14ba138bb1c408a6490a0a9f36b027ae83fe79dfac509d19ab069245be69c5f9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/migration/primitive-candidates.yml",
+      "sha256": "4cc5d455c94a3b06278d5aac742062054b478b0c52fcd36a74a0ea518eff443e",
+      "role": "curated"
+    },
+    {
+      "path": "curated/migration/recommendation-policy.yml",
+      "sha256": "87ab25dd53b41a0dcd50952de6fe00ffbec2db819d606ea8e7bc2d7bab1e02b0",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/api-additional-primary.yml",
+      "sha256": "2f6b66c3289ff473da3ebb66729f4a2abce4831f7d4eed9e2405a501a926c4c9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/baseline.yml",
+      "sha256": "2e195f331c3eb1dfee919dcbdf6929d1583d3c13af755bf287387b7852e2a9e4",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/c-headers.yml",
+      "sha256": "0a68b5ff15ee068dffd9b07381d48c5a568aab9d1406a34fc3de7f9874dd0aca",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/c-routing-policy.yml",
+      "sha256": "a28b4608d7363425f514059717b6555b48d73e979ad3635610a8a0f935cafdb6",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/c-source.yml",
+      "sha256": "816b95370693a5bc00e17c941ab16c1d1b1be8d28e37b02d5b9ccd8ffa6e06cd",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/certificate-display-compat.yml",
+      "sha256": "6bf611ef30995d224ac2b8af4ae3faa341ef9d777cef3f36c0a6357d7c03c637",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/certificate-projection.yml",
+      "sha256": "545d7149e99080e5b9ef3344784789d2f2b3e2409261fb03a8d9b049732b1012",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/classical-encoding.yml",
+      "sha256": "8b53bd4ff056ccfd49a37c2578089cb41bbd414b1bdb06676dc6ac3319fd6af5",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/configuration.yml",
+      "sha256": "c429109cdeda4c14e7550e337374c5d0a7aa3685f105fd6c1cb8ef3c146e6722",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/csharp-primary-bindings.yml",
+      "sha256": "77f8460bebe34dceee25164c09be2f4d75b7371666ed30d53e972bc703f3d378",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/csharp-source.yml",
+      "sha256": "d7ca977fc4edb5e0b9b7f052fbf44a9d46103589377dfc9f30415c5222adb9e4",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/digest-aliases.yml",
+      "sha256": "4a17eb887596ecd59336e4fe39e8a603bc63dc18f5ecfa86228c66ff224e6ab9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/display-text.yml",
+      "sha256": "1ae400dcc1fe3c935ae451cccfb1e4b09710235fb94e8e33111dd657b19feabb",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/identity.yml",
+      "sha256": "0c9e5a8382feec5059cc4bb114f0f5dba61d97fbb7deb1d0617b7d40287ab0fd",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/japanese-copy.yml",
+      "sha256": "fa9da2297b271209066ba702fabc772dfc82481de9fc6ab1b3cdc9350f3a0970",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/jose-source.yml",
+      "sha256": "726542a0b08742e9060389d782a6c5dd2021fb33b61256f7ff6a178694743bd7",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/library-history.yml",
+      "sha256": "b98b0af4a62a4125258ff59f2b6dd82dab4993b591a1e70fdc842490b12ba69c",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/library-remainder.yml",
+      "sha256": "e98c508cec82a4226b45a3a4dc01b3e3878260996242a17213b4d7e005648b36",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/middleware-primary.yml",
+      "sha256": "b7fcab70f12d758ec15d82d5607774f05e1f33a7de6f3358a50ea426054d1626",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/migration-monitor-policy.yml",
+      "sha256": "ba214fa8d7eeae19f6d9226200293efb5c836ea95e98ffe6f74a27084f1661e1",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/migration-prerequisites-policy.yml",
+      "sha256": "6ea4425397c0ee0cb4d7cf473b707ba2c51b55f3d3444f8bc2efddef84ff0845",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/node-source.yml",
+      "sha256": "7473a2ea9302ccb4025b4860a68df9909f865bbc86dc474a026f1846706be2d5",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/normalization-primary.yml",
+      "sha256": "283eda49ae88ef29b08836bd9509fb76d1709b233f64ccd44f310eabe6699f20",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/openssl.yml",
+      "sha256": "89f4f9524780755c3abc7ae0c903be445109f46df961822e765c266cf2aba3b2",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/php-primary-bindings.yml",
+      "sha256": "2b04ccd97c6051aa7d7a1fd04799f7807706ba6e86050c58bebf3959d336ec9f",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/php-source.yml",
+      "sha256": "e9ae1ecadb97e7fd9548780fa3ad18e67c4f9b257accbf55d15d39dac0e5dee9",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/prestandard.yml",
+      "sha256": "9800fe8f63826936427f3a595a28efd3556787bc2d9fcfdd6a60823e64a9db73",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/primary.yml",
+      "sha256": "54f211aa5d5e1e3b7134949a323a1a6b013f986c602a11c4ec2be152fc6937b3",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/protocol-primary.yml",
+      "sha256": "7db242ec7ddc53a95e553eaca0cc8159f86350c2bc892ba46c58fdb31a57231a",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/pyca-primitives.yml",
+      "sha256": "8f2fc04ea83457ee5dc2f982b276ea565b8b0d0208e3125c758fbb51167a8013",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/python-source.yml",
+      "sha256": "16af0f86da8e860e945c62b7f227da9040f44bead85cba37eca2040962c0d88b",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/quantum-models.yml",
+      "sha256": "f5b7908844e9f887922f388e6f335a81921840f14b3c77719534ac58fc5e8366",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/recommendation-policy.yml",
+      "sha256": "d8692ae9511f4c9322ce9bfd33a92dd4d2e2e290b6ed2c8fd33142f447b8a45f",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/recommendations.yml",
+      "sha256": "a23bd32f7ecf79afb511f8b11b15545d3eb4a84991efe51c09df5ecbc73b2567",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/release-closure.yml",
+      "sha256": "d77a09a45dd7f17fa4cac5b07d8c2e31711d6fa6f2545941fe020bfaee331e1d",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/remaining-identities.yml",
+      "sha256": "9a9c2ed9901063ebf942c482c8a4c968be7959d714f743c0ab514fc36c3d3655",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/remediation.yml",
+      "sha256": "fa23d5d2f00cdd0e491df27e529bd131eb834fce4da41b193b5d1f26e10b3448",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/report-equivalence-policy.yml",
+      "sha256": "347340c9a8fffd77fcfbb7f8d8b682f64ed2f4f9c82131de30d55e626d35b9ec",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/ruby-source.yml",
+      "sha256": "b32fdde60d3e5c2834f88d468f1ef96b0f79cb0a69ab999cc991613d809e7c12",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/rust-source.yml",
+      "sha256": "80b56d70ad01acaff50000b3168e80b07f41a1de85cfa5b3a437467a613de533",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/rustls-enums.yml",
+      "sha256": "24c7ee327456e50443494bd6135ca34d6163f1865d23326251d344e08447b54b",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/source-api.yml",
+      "sha256": "67e4ef7f509a05879b9adca8f755326d28e56f063dd2d9af6c675a6a5102a6fc",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/source-definitions.yml",
+      "sha256": "177d3ae52f19ba3a4c34854aac141443e68b8712a6906c10778a2d77111d16ea",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/ssh-ecdsa.yml",
+      "sha256": "e5c2190d7c0101b398c02069343270a772d37a84b5fb38bcc3301038645171a7",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/tls-obsolete.yml",
+      "sha256": "7089109ee23eaf34df12cffbda9841c75e9b79148d656a7c5734ceb7e88f2890",
+      "role": "curated"
+    },
+    {
+      "path": "curated/sources/wrapper-primary.yml",
+      "sha256": "72d3e5bcd1ebeb6d181e2ff87cc5c3ecd9f1762557292bc1d5d95a4945bd49a2",
+      "role": "curated"
+    },
+    {
+      "path": "schemas/records-v1.schema.json",
+      "sha256": "514ae6fdc47da9b52fa5e7f46cca2f3e60966c3d7e51a7025b964afe8f68f9fa",
+      "role": "schema"
+    },
+    {
+      "path": "upstream/cyclonedx/5fee6af48d43c751dc6a5b31138f06af2b10bac5/LICENSE",
+      "sha256": "6c29f22a4a7385285c6f579ec9f33c5e989f00739d6b257243a0b082ec9447ae",
+      "role": "license"
+    },
+    {
+      "path": "upstream/cyclonedx/5fee6af48d43c751dc6a5b31138f06af2b10bac5/cryptography-defs.json",
+      "sha256": "b2f4b7f1b52fa8948160465724066d110c497d847cf81f12550b0f72dd13c193",
+      "role": "upstream_data"
+    },
+    {
+      "path": "upstream/cyclonedx/5fee6af48d43c751dc6a5b31138f06af2b10bac5/cryptography-defs.schema.json",
+      "sha256": "77ab2f4779ed626e03399ebd3c4cf1189e6651a5430af56979ef637beadad09d",
+      "role": "upstream_schema"
+    }
+  ],
+  "upstream": {
+    "publisher": "CycloneDX",
+    "repository": "https://github.com/CycloneDX/specification",
+    "commit": "5fee6af48d43c751dc6a5b31138f06af2b10bac5",
+    "data_path": "upstream/cyclonedx/5fee6af48d43c751dc6a5b31138f06af2b10bac5/cryptography-defs.json",
+    "schema_path": "upstream/cyclonedx/5fee6af48d43c751dc6a5b31138f06af2b10bac5/cryptography-defs.schema.json",
+    "original_urls": [
+      "https://cyclonedx.org/schema/cryptography-defs.json",
+      "https://cyclonedx.org/schema/cryptography-defs.schema.json"
+    ]
+  },
+  "generated_rules": "5c046246c11aa8ee89114c7787c8146fb5d5921ff329da645815b0fd96c8cc77",
+  "assessment_catalog_version": "2.0.0"
+}

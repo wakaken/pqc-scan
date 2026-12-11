@@ -1,0 +1,77 @@
+[
+  [
+    "Potential Updates (Errata)"
+  ],
+  [
+    "Document:",
+    "NIST FIPS 186-5"
+  ],
+  [
+    "Publication Date:",
+    "February 3, 2023",
+    "",
+    ""
+  ],
+  [
+    "Released:",
+    "44960",
+    "",
+    ""
+  ],
+  [
+    "PDF:",
+    "https://doi.org/10.6028/NIST.FIPS.186-5"
+  ],
+  [
+    "Publication Details:",
+    "https://csrc.nist.gov/pubs/fips/186-5/final"
+  ],
+  [
+    "The following errors have been identified in the document. "
+  ],
+  [
+    "These errors were overlooked during the NIST review process. For example, they may include corrections for spelling or typographical errors. "
+  ],
+  [
+    "Potential corrections attempt to remove ambiguity and improve interpretation of the document. "
+  ],
+  [
+    "Potential corrections DO NOT introduce new technical requirements. "
+  ],
+  [
+    "Potential corrections ARE NOT official changes, but may be corrected in a future errata update of the publication. "
+  ],
+  [
+    "If there are a significant number of corrections, then NIST will determine whether to issue an errata update or a full revision of the publication."
+  ],
+  [
+    "Date Identified",
+    "Location \n(Page, Section, etc.)",
+    "Issue Description",
+    "Potential Correction"
+  ],
+  [
+    "45735",
+    "Appendix A.3.3, which calls Appendix B.2.3",
+    "Step 1.1 of A.3.3 is to “Convert the private key d to an octet string using the procedure in Appendix B.2.3.” The procedure in Appendix B.2.3 is defined to have two inputs, “Non-negative integers C and L, where C<256L”. The output of Step 1.1 is not well-defined as it is not clear what value should be used for L. In the absence of specifying what the value of L should be, the length of the octet string returned for Step 1.1 could reasonably be expected to be some number between 1 and 8*ceil(len(n)/8) depending on the value of d. FIPS 186-5 intended to agree with RFC 6979, which  makes it clear that L should be 8*ceil(len(n)/8).",
+    "Step 1.1 of A.3.3 will specify that L should be 8*ceil(len(n)/8)."
+  ],
+  [
+    "45735",
+    "Appendix A.3.3, which calls Appendix B.2.4",
+    "Consider the per-message secret number generation for deterministic ECDSA, Section A.3.3, for the P-521 curve and SHA2-512 hash. A similar issue is encountered when performing Step 1.2 of A.3.3 if the length of the private key is less than 520 bits.  Step 1.2 is to “Convert the Hash H to an octet string using the procedure in Appendix B.2.4 with modulus n.”  The inputs to B.2.4 are the 512-bit bit string H and the integer n (the order of the point G for the P-521 curve). In Step 1 of B.2.4, the 512-bit hash H is padded on the left with 0 bits until it is 528 bits in length. In Step 2 of B.2.4, the 528-bit bit string is converted to an integer, C. In Step 4 of B.2.4, the routine in B.2.3 is used to convert C to an octet string. Similar to Step 1.1 of A.3.3, no value is provided for L. As such, the resulting octet string could reasonably be 64 octets in length. FIPS 186-5 intended to agree withRFC 6979, makes it clear that L should be 66.",
+    "Step 1.2 of A.3.3 will specify that L should be 8*ceil(len(n)/8) when used for step 4 of B.2.4."
+  ],
+  [
+    "45490",
+    "Appendix B.10",
+    "In Appendix B.10, when describing the inputs to the Provable_Prime_Construction() function, L is described as required to meet certain criteria in order to be acceptable. In the current version of the standard, FIPS 186-5, the criteria to check L against are mentioned as being located in Appendix B.3.1. However, Appendix B.3.1 does not contain that. It cotains the Miller-Rabin Probabilistic Primality Test. Upon comparison with the previous version of the standard (FIPS 186-4), the correct location to reference should be Appendix A.1.1, Criteria for IFC Key Pairs, which matches the reference in the previous version of the standard. This also applies to the reference to table B.1, which should likely be a reference to Table A.1",
+    "The reference will be updated to point to A.1.1 (and not B.3.1).  Similarly the reference to the table will be updated to Table B.1 (and not A.1)"
+  ],
+  [
+    "45490",
+    "Appendix B.10",
+    "In the Provable_Prime_Construction() algorithm in B.10, both lines 13 and 16 are missing the value sqrt(2) which should be in parentheses inside of the floor function. The floored value looks thus:\n⌊( )(2 ^ (L−1))⌋\nWith the correction based on what is found in the previous version of the standard, it should look as follows:\n⌊(sqrt(2) )(2 ^ (L−1))⌋",
+    "The sqrt(2) values will be added back in lines 13 and 16"
+  ]
+]

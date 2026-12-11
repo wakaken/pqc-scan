@@ -2,9 +2,20 @@
 
 This document lists all built-in detection rules shipped in `rules/default/` and explains severity levels used in reports.
 
-- Total rules: **139**
+- Total rules: **135**
 - Rule files: `cert.yml`, `crypto_api.yml`, `jwt.yml`, `middleware.yml`, `ssh.yml`, `tls.yml`, `tree_sitter.yml`, `pqc.yml`, `php.yml`, `csharp.yml`, `c_family.yml`, `language_dependencies.yml`, `source_references.yml`
-- Kind breakdown: `certificate`: 18, `dependency`: 19, `key`: 3, `regex`: 60, `tree_sitter`: 39
+- Kind breakdown: `certificate`: 17, `dependency`: 19, `regex`: 60, `tree_sitter`: 39
+
+## v0.6 data minimization
+
+`PRIVATE_KEY_RSA_HEADER`, `PRIVATE_KEY_PKCS8_HEADER`,
+`PRIVATE_KEY_OPENSSH_HEADER` and `CERT_P12_CONTAINER` are retired, together with
+the private-key detector and PKCS#12 extraction. Their KB bindings and messages
+are removed. No private-key header/incident findings are emitted. Known secret
+paths and keystores are excluded before opening, even with expanded selection or
+custom rules/KB. Public-key/certificate, API and configuration rules remain active.
+The serialized `key` kind remains accepted for rule-schema compatibility but has
+no default detector. See [excluded paths and masking limits](user/SCANNING.md#secret-files).
 
 ## Validation and quality review
 
@@ -25,18 +36,18 @@ identifiers, including name prefixes in macros, documentation and type checks.
 Their existing categories group rules and do not prove TLS use, a call or a
 configured key. Confirm the source role and active use before planning changes.
 
-`CERT_PEM_CONTAINER` and `CERT_P12_CONTAINER` retain filename-extension signals.
+`CERT_PEM_CONTAINER` retains a filename-extension signal.
 These findings alone do not establish cryptographic contents or certificate
 presence. Parsed certificate algorithms, when available, remain separate facts.
-Partial or unsupported inspection remains incomplete, including encrypted PKCS#12.
+Partial or unsupported public-object inspection remains incomplete. PKCS#12/PFX and other known keystores are excluded before reading.
 
 ## Severity Levels
 
 | Severity | Meaning | Typical handling |
 |---|---|---|
-| `critical` (7) | Immediate security impact or sensitive material exposure. | Treat as urgent; remediate before release when possible. |
+| `critical` (4) | Urgent cryptographic risk candidate; confirm actual use and impact. | Treat as urgent; remediate before release when possible. |
 | `high` (41) | Strong crypto risk in production paths. | Prioritize in active migration backlog. |
-| `medium` (59) | Meaningful migration signal requiring design/planning. | Schedule remediation with clear owner and target release. |
+| `medium` (58) | Meaningful migration signal requiring design/planning. | Schedule remediation with clear owner and target release. |
 | `low` (6) | Contextual or lower-confidence finding. | Triage and backlog when confirmed. |
 | `info` (26) | Inventory-only informational signal. | Track for visibility and architecture review. |
 
@@ -62,7 +73,7 @@ standard ML-KEM and classical Ed25519 respectively. YAML is authoritative.
 | PQC_WEBCRYPTO_API | tree_sitter | info / quantum-safe | JS/TS WebCrypto-style key generation |
 | PQC_PYTHON_API | tree_sitter | info / quantum-safe | Python PQC key generation |
 | PQC_RUST_API | tree_sitter | info / quantum-safe | RustCrypto symbol reference |
-| PQC_RUBY_API | tree_sitter | info / quantum-safe | Ruby algorithm literal |
+| PQC_RUBY_API | tree_sitter | info / quantum-safe | Ruby nominal PKey API algorithm argument |
 | PQC_GO_TLS_DISABLED | regex | medium / quantum-uncertain | Explicit GODEBUG override |
 | PQC_JAVA_CLASSICAL_GROUPS | regex | medium / quantum-uncertain | Recognized classical-only Java property |
 | PQC_RUBY_CLASSICAL_GROUPS | regex | medium / quantum-uncertain | Recognized classical-only Ruby assignment |
@@ -122,7 +133,6 @@ identifiers are not exhaustively assessed. See the
 | `CERT_EXPIRY_2026_OR_BEFORE` | `certificate` | PKI | `medium` | `non-quantum-risk` | 0.25 | `legacy_not_after_2026` | `cert.yml` | Parsed certificate expiry is at or before 2026 (legacy fixed cutoff, not current validity). | Use current-time validity findings for renewal decisions; retain this legacy cutoff only for compatibility. | `^before_2027$` |
 | `CERT_MD5_SIGNATURE` | `certificate` | PKI | `critical` | `non-quantum-risk` | 0.90 | `signature_oid` | `cert.yml` | MD5 certificate signature detected. | Reissue the certificate immediately. | `^1\.2\.840\.113549\.1\.1\.4$` |
 | `CERT_OID_RSA_PSS` | `certificate` | PKI | `high` | `quantum-vulnerable` | 0.62 | `signature_oid` | `cert.yml` | RSASSA-PSS OID detected. | Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures. | `^1\.2\.840\.113549\.1\.1\.10$` |
-| `CERT_P12_CONTAINER` | `certificate` | PKI | `medium` | `quantum-uncertain` | 0.35 | `certificate` | `cert.yml` | Filename extension suggests PKCS#12/PFX. This finding does not establish container contents or certificate presence. | Check whether the file contains PKCS#12/PFX data. If certificates are present, inspect their algorithms and retain unsupported or encrypted contents as unverified. | `(?i)\.(p12\|pfx)$` |
 | `CERT_PEM_CONTAINER` | `certificate` | PKI | `low` | `quantum-uncertain` | 0.30 | `certificate` | `cert.yml` | Filename extension suggests a PEM/DER object. This finding does not establish cryptographic content or certificate presence. | Check the file contents and object type. Inspect certificate algorithms only when a certificate is present. | `(?i)\.(pem\|crt\|cer\|der)$` |
 | `CERT_RSA_1024` | `certificate` | PKI | `critical` | `non-quantum-risk` | 0.88 | `rsa_modulus_bits` | `cert.yml` | Certificate subject public key is 1024-bit RSA. | Confirm actual use and issuer/verifier support; replace weak deployed keys while planning purpose-appropriate PQC migration. | `^1024$` |
 | `CERT_RSA_2048` | `certificate` | PKI | `high` | `quantum-vulnerable` | 0.78 | `rsa_modulus_bits` | `cert.yml` | Certificate subject public key is 2048-bit RSA. | Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure. | `^2048$` |
@@ -179,9 +189,6 @@ identifiers are not exhaustively assessed. See the
 | `NODE_TLS_MIN_VERSION` | `regex` | TLS | `medium` | `non-quantum-risk` | 0.65 | `code` | `tls.yml` | Node.js TLS minimum version may be too weak. | Prefer TLS 1.3; restrict to TLS 1.3 when all peers support it. Retain securely configured TLS 1.2 only for a documented interoperability need. Disable TLS 1.0 and 1.1. | `minVersion\s*:\s*['"]TLSv1(?:[._][01])?['"]` |
 | `OIDC_ID_TOKEN_SIGALG` | `regex` | JWT | `medium` | `quantum-uncertain` | 0.40 | `code` | `jwt.yml` | OIDC ID token signature algorithm configuration detected. | Select PQC-ready algorithms in OIDC provider settings. | `id_token_signed_response_alg` |
 | `OPENSSL_RSA_API` | `regex` | TLS | `medium` | `quantum-vulnerable` | 0.52 | `code` | `tls.yml` | Text matching an OpenSSL RSA API name was found. This match does not establish an API call. | Confirm whether this name occurs in an active RSA operation. If so, assess an EVP_PKEY-based implementation and provider support for the required migration. | `RSA_(generate_key\|public_encrypt\|private_decrypt)` |
-| `PRIVATE_KEY_OPENSSH_HEADER` | `key` | KeyMaterial | `critical` | `non-quantum-risk` | 0.95 | `keymaterial` | `ssh.yml` | OpenSSH private key header detected. | Treat OpenSSH private-key exposure as an urgent incident. | `-----BEGIN OPENSSH PRIVATE KEY-----` |
-| `PRIVATE_KEY_PKCS8_HEADER` | `key` | KeyMaterial | `critical` | `non-quantum-risk` | 0.95 | `keymaterial` | `ssh.yml` | PKCS#8 private key header detected. | Investigate private-key exposure and rotate credentials. | `-----BEGIN PRIVATE KEY-----` |
-| `PRIVATE_KEY_RSA_HEADER` | `key` | KeyMaterial | `critical` | `non-quantum-risk` | 0.95 | `keymaterial` | `ssh.yml` | RSA private key header detected. | Rotate exposed private keys immediately and strengthen key handling. | `-----BEGIN RSA PRIVATE KEY-----` |
 | `SSH_AUTHORIZED_KEYS_RSA` | `regex` | SSH | `medium` | `quantum-vulnerable` | 0.57 | `code` | `ssh.yml` | RSA public key detected in authorized_keys. | Gradually rotate RSA keys in authorized_keys. | `(?m)^ssh-rsa\s+` |
 | `SSH_CONFIG_HOSTKEY_RSA` | `regex` | SSH | `medium` | `quantum-vulnerable` | 0.58 | `code` | `ssh.yml` | RSA host key file configured in SSH settings. | Include PQC planning in host key rotation. | `HostKey\s+.*ssh_host_rsa_key` |
 | `SSH_DH_GROUP1` | `regex` | SSH | `critical` | `non-quantum-risk` | 0.85 | `code` | `ssh.yml` | Weak SSH KEX group1 detected. | Move to group14+ or modern key-exchange methods. | `diffie-hellman-group1-sha1` |
@@ -252,11 +259,11 @@ Python API detection uses supported static import bindings, including `as` alias
 
 Grammar compatibility reads original source for evidence, offsets and matching. It preserves source bytes/line positions and retains original candidate nodes alongside compatible trees. Rust compatibility requiring attribute/type erasure first validates bounded syntax using Syn without macro expansion. Supported V8 intrinsics, source-phase/module attributes, contextual identifiers, JSX, Flow-marked files and selected Babel syntax remain references, not runtime compatibility certification. Unsupported/malformed inputs retain partial diagnostics.
 
-Known non-certificate PEM/DER objects are inapplicable to certificate parsing; native container observations retain their presence without inventing a certificate. ML-DSA and SLH-DSA shapes follow [RFC9881](https://www.rfc-editor.org/rfc/rfc9881.html) and [RFC9909](https://www.rfc-editor.org/rfc/rfc9909.html). Shape completeness is separate from signature/trust validation; encrypted PKCS#12 stays incomplete.
+Known non-certificate PEM/DER objects are inapplicable to certificate parsing; native container observations retain their presence without inventing a certificate. ML-DSA and SLH-DSA shapes follow [RFC9881](https://www.rfc-editor.org/rfc/rfc9881.html) and [RFC9909](https://www.rfc-editor.org/rfc/rfc9909.html). Shape completeness is separate from signature/trust validation; PKCS#12/PFX is excluded before reading.
 
 ## Audit P1/P2 corrections (2026-11-13)
 
-The user-approved audit remediation retains IDs, schemas and the severity engine. RSA size matching now needs explicit RSA context, avoiding ML-KEM/Falcon parameter names and HSS counters. TLS reference guidance separates static RSA exchange from ECDHE/DHE RSA authentication. Generic protocol names and private-key markers do not establish enabled settings or a live credential incident. General EdDSA names do not establish JWT usage; Java RSA references can already belong to a PQC composition.
+The user-approved audit remediation retains IDs, schemas and the severity engine. RSA size matching now needs explicit RSA context, avoiding ML-KEM/Falcon parameter names and HSS counters. TLS reference guidance separates static RSA exchange from ECDHE/DHE RSA authentication. Generic protocol names do not establish enabled settings. General EdDSA names do not establish JWT usage; Java RSA references can already belong to a PQC composition.
 
 `PQC_STANDARD_REFERENCE` (tree_sitter, info, quantum-safe, seven language scopes) inventories recognized standard parameter names and X25519MLKEM768. Exact underscore identifiers `ml_kem512/768/1024`, `ml_dsa44/65/87`, and the twelve `slh_dsa_sha2/shake_128/192/256s/f` spellings are included as nominal symbol references. Identifier prefixes, suffixes, unknown parameters and comments do not extend that finite vocabulary. It is nominal source inventory, not execution, enabled state, implementation conformance or certification. Specific API rules remain separate findings.
 
@@ -367,7 +374,7 @@ See [user scope](user/COVERAGE.md#source-limits) and task080 final-source eviden
 
 ## Static implementation and construction references (task085)
 
-The137 earlier rule definitions remain byte-identical. Two additive informational, quantum-uncertain rules distinguish facts that must not be reported as API calls or active protection. The report rule guide is generated from rules that produced findings; this catalog lists all139 built-ins.
+The display-reference additions preserve unrelated rule definitions. Two additive informational, quantum-uncertain rules distinguish facts that must not be reported as API calls or active protection. The report rule guide is generated from rules that produced findings; this catalog lists all 135 built-ins.
 
 | Rule ID | Kind | Scope | Meaning |
 |---|---|---|---|
@@ -375,3 +382,14 @@ The137 earlier rule definitions remain byte-identical. Two additive informationa
 | SOURCE_CONSTRUCTION_REFERENCE | tree_sitter | c,cpp,csharp | Exact conditional sntrup761/X25519 guard or canonical Bouncy Castle composite-generator component; not enabled/negotiated use or whole-construction safety. |
 
 Existing C/C++ API handlers additionally recognize finite wolfCrypt RSA, libsecp256k1 ECDSA, Botan signer/verifier and OpenSSL chain-verification requests. C# adds canonical RSA formatters, XML signatures and certificate-chain requests. PHP adds canonical Firebase JWT and XMLSecLibs requests plus explicitly unresolved key-type-check relationships. No selector absent from source is guessed. Built-in fingerprints retain their original YAML predicates; finite handler semantics and their target-level pattern controls have distinct coverage.
+
+## Ruby PQC nominal API references (2026-12-03 correction)
+
+`PQC_RUBY_API` retains its algorithm-name matcher and finding anchors, but the
+admitted Ruby source handler requires the first literal argument of a registered
+`OpenSSL::PKey` generation/raw-key import call. Standalone names, printing, quoted
+code examples and visible namespace writes are not this API signal. Custom or
+modified rules keep generic matching. Registration does not establish installed
+provider support, execution or cryptographic validity. This narrower compatibility
+amendment was explicitly approved by the user on 2026-12-03. Exact call names and
+algorithm spellings belong to the selected KB, not a second consumer table.

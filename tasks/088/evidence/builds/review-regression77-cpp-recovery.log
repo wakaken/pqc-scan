@@ -1,0 +1,116 @@
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+    Finished `test` profile [unoptimized] target(s) in 1.07s
+     Running tests/c_family_source.rs (target/kb-default/debug/deps/c_family_source-cd0a4fd5253c4e16)
+
+running 1 test
+test cpp_direct_initializer_retains_nested_request_with_unambiguous_nullptr_argument ... FAILED
+
+failures:
+
+---- cpp_direct_initializer_retains_nested_request_with_unambiguous_nullptr_argument stdout ----
+
+thread 'cpp_direct_initializer_retains_nested_request_with_unambiguous_nullptr_argument' (46937912) panicked at crates/pqc_scan_detectors/tests/c_family_source.rs:218:9:
+{
+  "cbom": [
+    {
+      "algorithm": "[masked-sensitive-content]",
+      "component": "case.cpp",
+      "location": "case.cpp:1",
+      "migration_hint": "Verify the primitive, purpose, linked provider and build configuration. A source request or provider/group setting does not establish runtime capability or negotiation.",
+      "quantum_risk": "quantum-uncertain",
+      "usage_type": "CryptoAPI"
+    }
+  ],
+  "dependency_sbom": [],
+  "findings": [
+    {
+      "category": "CryptoAPI",
+      "confidence": 0.800000011920929,
+      "description": "C/C++ cryptographic API or configuration reference; effective primitive and runtime use require verification.",
+      "evidence": {
+        "match": "[masked-sensitive-content]",
+        "metadata": {
+          "detector": "tree_sitter_detector",
+          "language": "cpp",
+          "node_kind": "bounded_source_fact",
+          "scope": "c,cpp",
+          "source_resolution": "cpp_unambiguous_nested_initializer_reference"
+        },
+        "snippet_preview": "void f(){ Holder<EVP_PKEY_CTX> value(EVP_PKEY_CTX_new_id[masked-sensitive-value]); }",
+        "type": "tree_sitter_match"
+      },
+      "finding_id": "finding-v1-558061ccc7af24668747d244064e68d6ad83003f35351e70498d40751f65c5c6",
+      "location": {
+        "column": 38,
+        "file": "case.cpp",
+        "line": 1
+      },
+      "migration_hint": "Verify the primitive, purpose, linked provider and build configuration. A source request or provider/group setting does not establish runtime capability or negotiation.",
+      "recommended_actions": [
+        {
+          "action_id": "native.verify-pqc-environment",
+          "priority": "planned",
+          "rationale": "Static references and declarations require independent deployment and interoperability checks; missing versions remain unknown.",
+          "references": [
+            "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/",
+            "https://openquantumsafe.org/",
+            "https://github.com/open-quantum-safe/oqs-provider",
+            "https://github.com/open-quantum-safe/liboqs-cpp"
+          ],
+          "steps": [
+            "Default-provider key generation was added for ML-KEM in OpenSSL 3.5.0, ML-DSA in 3.5.0, and SLH-DSA in 3.5.0. Check the exact build, enabled algorithms, provider/properties and operation. oqsprovider is not required for every OpenSSL PQC use.",
+            "For liboqs, liboqs-cpp and oqsprovider, verify separate compatible versions, disabled/enabled algorithms, native build flags and maintenance status. OQS integrations are prototypes; a wrapper/include reference does not establish deployment suitability.",
+            "TLS groups and provider loads are requested configuration only. Verify peers, negotiated groups, authentication signatures and protocol compatibility independently. Preserve appropriate symmetric encryption rather than replacing AES wholesale with a public-key KEM."
+          ],
+          "title": "Verify C/C++ library, provider and build capabilities"
+        },
+        {
+          "action_id": "cryptoapi.abstraction-layer",
+          "priority": "near-term",
+          "rationale": "Direct algorithm calls create high migration cost. A boundary layer enables staged classical-to-PQC transitions.",
+          "references": [
+            "https://www.nist.gov/itl/post-quantum-cryptography"
+          ],
+          "steps": [
+            "Wrap signing, verification, keygen, and key exchange behind stable interfaces.",
+            "Add policy controls to select classical, hybrid, or PQC paths at runtime."
+          ],
+          "title": "Introduce crypto abstraction boundary for algorithm agility"
+        }
+      ],
+      "risk": "quantum-uncertain",
+      "rule_id": "C_FAMILY_CRYPTO_API",
+      "severity": "medium",
+      "source_snippet": {
+        "lines": [
+          {
+            "highlighted": true,
+            "line": 1,
+            "text": "void f(){ Holder<EVP_PKEY_CTX> value(EVP_PKEY_CTX_new_id[masked-sensitive-value]); }"
+          }
+        ]
+      }
+    }
+  ],
+  "generated_at": "2026-12-02T14:11:34.452505Z",
+  "summary": {
+    "by_risk": {
+      "quantum-uncertain": 1
+    },
+    "by_severity": {
+      "medium": 1
+    },
+    "scanned_files": 1,
+    "skipped_files": 0,
+    "total_findings": 1
+  }
+}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cpp_direct_initializer_retains_nested_request_with_unambiguous_nullptr_argument
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.76s
+
+error: test failed, to rerun pass `-p pqc_scan_detectors --test c_family_source`

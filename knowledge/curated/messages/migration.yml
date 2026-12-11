@@ -1,0 +1,138 @@
+[
+  {
+    "id": "action:review-signature-en",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2.1-2.2.3 and 4.1.1; Table 3",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-signature",
+      "language": "en",
+      "fields": {
+        "title": "Review post-quantum signature integration",
+        "rationale": "ML-DSA and SLH-DSA are signature candidates. A named primitive alone does not establish deployment readiness."
+      },
+      "steps": [
+        "Select an explicit parameter set and security category for the application.",
+        "Verify the exact implementation, build, provider and required API operations.",
+        "Confirm protocol identifiers, key/signature encodings and interoperability for the selected version.",
+        "Deploy verification support and plan signing-key, certificate and trust changes where applicable."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-signature-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.1, 2.2.1-2.2.3 and 4.1.1; Table 3",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-signature",
+      "language": "ja",
+      "fields": {
+        "title": "PQC\u7f72\u540d\u306e\u7d44\u8fbc\u307f\u6761\u4ef6\u3092\u78ba\u8a8d\u3059\u308b",
+        "rationale": "ML-DSA\u3068SLH-DSA\u306f\u7f72\u540d\u306e\u79fb\u884c\u5019\u88dc\u3067\u3059\u3002\u65b9\u5f0f\u540d\u3060\u3051\u3067\u306f\u914d\u5099\u53ef\u80fd\u3068\u306f\u5224\u65ad\u3067\u304d\u307e\u305b\u3093\u3002"
+      },
+      "steps": [
+        "\u7528\u9014\u306b\u5fdc\u3058\u305f\u30d1\u30e9\u30e1\u30fc\u30bf\u30fc\u30bb\u30c3\u30c8\u3068\u30bb\u30ad\u30e5\u30ea\u30c6\u30a3\u30ab\u30c6\u30b4\u30ea\u3092\u660e\u793a\u7684\u306b\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u5b9f\u88c5\u3001\u30d3\u30eb\u30c9\u3001\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u3068\u5fc5\u8981\u306aAPI\u64cd\u4f5c\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u5bfe\u8c61\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u30d7\u30ed\u30c8\u30b3\u30eb\u8b58\u5225\u5b50\u3001\u9375\u30fb\u7f72\u540d\u306e\u7b26\u53f7\u5316\u3068\u76f8\u4e92\u904b\u7528\u6027\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u691c\u8a3c\u5074\u3078\u306e\u5bfe\u5fdc\u3092\u5c55\u958b\u3057\u3001\u5fc5\u8981\u306b\u5fdc\u3058\u3066\u7f72\u540d\u9375\u3001\u8a3c\u660e\u66f8\u3001\u4fe1\u983c\u8a2d\u5b9a\u306e\u66f4\u65b0\u3092\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-key-establishment-en",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2.1-2.2.3 and 4.1.2; Table 5",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-key-establishment",
+      "language": "en",
+      "fields": {
+        "title": "Review post-quantum key-establishment integration",
+        "rationale": "ML-KEM is a key-establishment candidate. It does not directly replace arbitrary-message encryption or a signature API."
+      },
+      "steps": [
+        "Select an explicit parameter set and the protocol-approved key-establishment construction.",
+        "Verify encapsulation, decapsulation, key formats and the exact implementation/build/provider.",
+        "Confirm peer support, protocol binding, shared-secret processing and interoperability.",
+        "Plan authentication and signature migration separately from key establishment."
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  },
+  {
+    "id": "action:review-key-establishment-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:reference-ir8547",
+        "locator": "Sections 2.1.2, 2.2.1-2.2.3 and 4.1.2; Table 5",
+        "scope": "Local review guidance derived from the cited standards and component dependencies, not a NIST conformance verdict or a promise of protocol/runtime support."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "message",
+      "action_id": "migration.review-key-establishment",
+      "language": "ja",
+      "fields": {
+        "title": "PQC\u9375\u78ba\u7acb\u306e\u7d44\u8fbc\u307f\u6761\u4ef6\u3092\u78ba\u8a8d\u3059\u308b",
+        "rationale": "ML-KEM\u306f\u9375\u78ba\u7acb\u306e\u79fb\u884c\u5019\u88dc\u3067\u3059\u3002\u4efb\u610f\u306e\u30e1\u30c3\u30bb\u30fc\u30b8\u3092\u6697\u53f7\u5316\u3059\u308bAPI\u3084\u7f72\u540dAPI\u306e\u76f4\u63a5\u7f6e\u63db\u306b\u306f\u306a\u308a\u307e\u305b\u3093\u3002"
+      },
+      "steps": [
+        "\u30d1\u30e9\u30e1\u30fc\u30bf\u30fc\u30bb\u30c3\u30c8\u3068\u3001\u5bfe\u8c61\u30d7\u30ed\u30c8\u30b3\u30eb\u304c\u898f\u5b9a\u3059\u308b\u9375\u78ba\u7acb\u65b9\u5f0f\u3092\u660e\u793a\u7684\u306b\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u30ab\u30d7\u30bb\u30eb\u5316\u30fb\u30c7\u30ab\u30d7\u30bb\u30eb\u5316\u3001\u9375\u5f62\u5f0f\u3068\u5b9f\u88c5\u30fb\u30d3\u30eb\u30c9\u30fb\u30d7\u30ed\u30d0\u30a4\u30c0\u30fc\u306e\u5bfe\u5fdc\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u63a5\u7d9a\u76f8\u624b\u306e\u5bfe\u5fdc\u3001\u30d7\u30ed\u30c8\u30b3\u30eb\u3078\u306e\u7d44\u8fbc\u307f\u3001\u5171\u6709\u79d8\u5bc6\u306e\u51e6\u7406\u3068\u76f8\u4e92\u904b\u7528\u6027\u3092\u78ba\u8a8d\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+        "\u8a8d\u8a3c\u3068\u7f72\u540d\u306e\u79fb\u884c\u306f\u3001\u9375\u78ba\u7acb\u3068\u306f\u5225\u306b\u8a08\u753b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+      ],
+      "references": [
+        "https://csrc.nist.gov/pubs/ir/8547/final"
+      ]
+    }
+  }
+]

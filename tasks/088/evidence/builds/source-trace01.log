@@ -1,0 +1,20 @@
+    Checking pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+    Checking pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+    Checking pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Checking pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+warning: methods `knowledge_values` and `knowledge_target` are never used
+  --> crates/pqc_scan_detectors/src/source_facts/context.rs:40:12
+   |
+38 | impl<'a, 's> Context<'a, 's> {
+   | ---------------------------- methods in this implementation
+39 |     /// A bounded identity lookup; no unregistered scanned value is retained.
+40 |     pub fn knowledge_values(
+   |            ^^^^^^^^^^^^^^^^
+...
+57 |     pub fn knowledge_target(&self, key: &str) -> Option<&str> {
+   |            ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `pqc_scan_detectors` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 2.77s

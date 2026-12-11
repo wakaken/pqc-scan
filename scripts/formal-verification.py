@@ -26,11 +26,18 @@ MUTATIONS = {
 HARNESSES = (
     "policy::proofs::policy_aggregation_contract",
     "diagnostic::proofs::coverage_classification_contract",
+)
+ASSESSMENT_HARNESSES = (
     *(f"assessment::proofs::{name}_vulnerable" for name in
       ("rsa", "ec", "dh", "dsa", "ecdh", "ecdsa", "ed25519", "x25519")),
     *(f"assessment::proofs::{name}_needs_parameters" for name in ("ml_kem", "ml_dsa", "slh_dsa")),
+    "assessment::proofs::short_unknown_identifiers_stay_unknown",
 )
-ASSESSMENT_HARNESSES = ("assessment::proofs::short_unknown_identifiers_stay_unknown",)
+KNOWLEDGE_TESTS = (
+    "classical_names_are_vulnerable",
+    "generic_pqc_names_need_parameters",
+    "short_unknown_identifiers_stay_unknown",
+)
 
 
 def execute(command, cwd, log, timeout, env=None):
@@ -135,6 +142,22 @@ def source_manifest():
                 or name.startswith("docs/formal-verification/")
                 and path.suffix in {".toml", ".lock", ".json"}):
             selected[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    # Bind the same package bytes that the knowledge crate embeds at build time.
+    knowledge_root = (ROOT / "knowledge").resolve()
+
+    def knowledge_path(relative):
+        if "\\" in relative or any(part in {"", ".", ".."} for part in relative.split("/")):
+            raise ValueError(f"invalid bundled knowledge path: {relative!r}")
+        path = (knowledge_root / relative).resolve()
+        if not path.is_relative_to(knowledge_root):
+            raise ValueError(f"bundled knowledge path escapes package: {relative!r}")
+        return path
+
+    manifest_bytes = knowledge_path("manifest.json").read_bytes()
+    selected["knowledge/manifest.json"] = hashlib.sha256(manifest_bytes).hexdigest()
+    for entry in json.loads(manifest_bytes)["files"]:
+        relative = entry["path"]
+        selected[f"knowledge/{relative}"] = hashlib.sha256(knowledge_path(relative).read_bytes()).hexdigest()
     return selected
 
 
@@ -144,7 +167,7 @@ def main():
     parser.add_argument("--out-dir", type=pathlib.Path)
     parser.add_argument("--timeout", type=float, default=900, help="seconds per command")
     parser.add_argument("--assessment", action="store_true",
-                        help="also attempt the experimental symbolic unknown-identifier proof")
+                        help="also attempt the experimental Kani algorithm assessment harnesses")
     args = parser.parse_args()
     if args.assessment and args.mode not in {"all", "kani"}:
         parser.error("--assessment requires --mode kani or --mode all")
@@ -160,7 +183,8 @@ def main():
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "source_files": initial, "steps": {},
         "selected_harnesses": list(HARNESSES + (ASSESSMENT_HARNESSES if args.assessment else ())),
-        "experimental_assessment": {"status": "not_run", "reason": "unknown identifiers; opt in with --assessment"},
+        "experimental_assessment": {"status": "not_run", "reason": "opt in with --assessment"},
+        "knowledge_assessment": {"status": "not_run"},
         "kani": {"status": "not_run"},
         "creusot": {"status": "not_run"},
     }
@@ -187,6 +211,15 @@ def main():
 
     save()
     if args.mode in {"all", "kani"}:
+        knowledge_step = "bundled-knowledge-assessment"
+        knowledge_ok = step(knowledge_step, ["cargo", "test", "--locked", "-p", "pqc_scan_core",
+                                             "--test", "bundled_assessment"])
+        if knowledge_ok:
+            output = (out / f"{knowledge_step}.log").read_text().splitlines()
+            if not all(f"test {name} ... ok" in output for name in KNOWLEDGE_TESTS):
+                report["steps"][knowledge_step].update(
+                    status="failed", reason="expected bundled knowledge tests were not executed")
+        report["knowledge_assessment"]["status"] = report["steps"][knowledge_step]["status"]
         kani_ok = version("kani-version", ["cargo", "kani", "--version"],
                           rf"Kani Rust Verifier {re.escape(KANI_VERSION)}\b")
         if kani_ok:
@@ -276,6 +309,8 @@ def main():
 
     report["source_unchanged"] = initial == source_manifest()
     requested = [report[key]["status"] for key in ("kani", "creusot") if args.mode in {"all", key}]
+    if args.mode in {"all", "kani"}:
+        requested.append(report["knowledge_assessment"]["status"])
     report["status"] = "passed" if all(s == "passed" for s in requested) and report["source_unchanged"] else "failed"
     save()
     print(f"results: {out / 'results.json'}", flush=True)

@@ -144,12 +144,8 @@ pub struct ScannableFile {
 
 impl ScannableFile {
     pub fn from_bytes(path: PathBuf, bytes: Vec<u8>) -> Self {
-        // PKCS#12 is an opaque container even when hostile or malformed bytes
-        // happen to look like text; never feed key-bag contents to text detectors.
-        let opaque = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("p12") || e.eq_ignore_ascii_case("pfx"));
+        // Direct detector callers also keep known secret paths out of text analysis.
+        let opaque = crate::file_selection::is_secret_key_path(&path);
         let text = if opaque {
             None
         } else {

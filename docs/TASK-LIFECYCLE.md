@@ -1,9 +1,9 @@
-> **Inactive during the Open Pstack trial.** [AGENTS.override.md](../AGENTS.override.md)
-> selects pstack as the development harness. This file preserves the custom lifecycle, responsibility assignments and task/PR boundaries
-> for historical interpretation and rollback; its execution instructions are not
-> active, including when an old task or skill links here. Original task acceptance
-> criteria and evidence remain binding; retirement of a process does not complete
-> or cancel any task.
+> **Retired permanently (2026-12-05).** This document is historical reference only.
+> Its process, role assignments, retry limits, review stages and reviewer budgets
+> are not active, even when linked by an old task or skill. Follow
+> [AGENTS.md](../AGENTS.md) for current instructions. Retirement does not complete or
+> cancel existing tasks, waive original acceptance criteria or alter past evidence.
+> The text below describes the retired process, not current requirements.
 
 # Task Lifecycle
 

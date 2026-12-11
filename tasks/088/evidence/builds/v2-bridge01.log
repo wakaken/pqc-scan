@@ -1,0 +1,26 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+   Compiling pqc_scan_report v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_report)
+   Compiling pqc_scan_detectors v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_detectors)
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+error[E0616]: field `run` of struct `NativeScan` is private
+   --> crates/pqc_scan_cli/src/main.rs:494:12
+    |
+494 |     native.run.generated_at.get(..10).filter(|s|s.len()==10).map(str::to_owned)
+    |            ^^^ private field
+
+error[E0282]: type annotations needed
+   --> crates/pqc_scan_cli/src/main.rs:494:47
+    |
+494 |     native.run.generated_at.get(..10).filter(|s|s.len()==10).map(str::to_owned)
+    |                                               ^ - type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+494 |     native.run.generated_at.get(..10).filter(|s: /* Type */|s.len()==10).map(str::to_owned)
+    |                                                ++++++++++++
+
+Some errors have detailed explanations: E0282, E0616.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `pqc_scan_cli` (bin "pqc-scan") due to 2 previous errors

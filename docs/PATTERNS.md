@@ -130,9 +130,9 @@ Current example:
 ## Documentation Synchronization Pattern
 
 Pattern:
-- during the Open Pstack trial, keep project constraints in `AGENTS.override.md` and product validation/report requirements in `docs/agent/VERIFICATION.md` and `docs/agent/REPORTS.md`
-- use installed pstack skills for generic workflow; do not recreate them in repository prompts
-- update active links together when documentation moves; use the effective override rather than importing the retained root `AGENTS.md`
+- keep project constraints in `AGENTS.md`, validation/completion in `docs/agent/VERIFICATION.md`, storage in `docs/agent/STORAGE.md` and report requirements in `docs/agent/REPORTS.md`
+- do not prescribe a general development harness or model selection in repository prompts
+- update active links together when documentation moves; `AGENTS.md` is the single project instruction entry point
 - keep `tasks/README.md` as the existing record-layout reference; retired lifecycle/review documents are historical references, not execution requirements
 - preserve completed task records, past review evidence and their historical paths
 
@@ -141,7 +141,7 @@ Why it works here:
 - old records must remain understandable without reactivating their workflow
 
 Current examples:
-- `AGENTS.override.md`
+- `AGENTS.md`
 - `docs/agent/VERIFICATION.md`
 - `docs/agent/REPORTS.md`
 
@@ -152,8 +152,8 @@ Current examples:
 Pattern:
 - keep each task definition in `tasks/<ID>/task.yaml`, with plans, results and reviews beside it and raw evidence under `tasks/<ID>/evidence/`
 - discover only the numbered task directories and their direct `task.yaml`; do not treat YAML inside evidence as task definitions
-- keep tasks small; responsibility labels describe work performed by the main agent
-- let Planner move tasks to `planned`, Executor to `in-progress`, Reviewer review the implementation, and Evaluator close the loop with `done`
+- preserve historical status transitions and responsibility labels without imposing the retired role sequence on new work
+- use the existing record layout when explicitly working on an existing task; do not create numbered tasks solely for process metadata
 - use `blocked` when progress depends on unavailable validation or human decisions
 
 Why it works here:

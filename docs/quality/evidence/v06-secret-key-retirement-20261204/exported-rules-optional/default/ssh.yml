@@ -1,0 +1,90 @@
+- id: DEP_LIBSSH
+  kind: dependency
+  category: SSH
+  severity: low
+  risk: quantum-uncertain
+  confidence: 0.35
+  migration_hint: Audit cryptographic settings in libssh usage.
+  pattern: (?i)\blibssh\b
+  scope: dependency
+  description: libssh dependency detected.
+- id: DEP_PARAMIKO
+  kind: dependency
+  category: SSH
+  severity: low
+  risk: quantum-uncertain
+  confidence: 0.35
+  migration_hint: Inventory key algorithms used with paramiko.
+  pattern: (?i)\bparamiko\b
+  scope: dependency
+  description: paramiko dependency detected.
+- id: SSH_AUTHORIZED_KEYS_RSA
+  kind: regex
+  category: SSH
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.57
+  migration_hint: Identify the file and use, then validate the public key and access requirements before planning rotation.
+  pattern: (?m)^ssh-rsa\s+
+  scope: code
+  description: A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified.
+- id: SSH_CONFIG_HOSTKEY_RSA
+  kind: regex
+  category: SSH
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.58
+  migration_hint: Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation.
+  pattern: HostKey\s+.*ssh_host_rsa_key
+  scope: code
+  description: SSH HostKey text references a path containing ssh_host_rsa_key; the actual key type is unverified.
+- id: SSH_DH_GROUP1
+  kind: regex
+  category: SSH
+  severity: critical
+  risk: non-quantum-risk
+  confidence: 0.85
+  migration_hint: Move to group14+ or modern key-exchange methods.
+  pattern: diffie-hellman-group1-sha1
+  scope: code
+  description: Weak SSH KEX group1 detected.
+- id: SSH_DH_GROUP14_SHA1
+  kind: regex
+  category: SSH
+  severity: medium
+  risk: non-quantum-risk
+  confidence: 0.6
+  migration_hint: Retire SHA-1 based key exchange.
+  pattern: diffie-hellman-group14-sha1
+  scope: code
+  description: SHA-1 dependent SSH KEX detected.
+- id: SSH_DSS_SIGALG
+  kind: regex
+  category: SSH
+  severity: high
+  risk: non-quantum-risk
+  confidence: 0.8
+  migration_hint: If used, confirm the server/client builds and policy, then plan a compatible supported signature method and verifier rollout.
+  pattern: \bssh-dss\b
+  scope: code
+  description: An ssh-dss (DSA/SHA-1) signature identifier reference was found; effective use is unverified.
+- id: SSH_RSA_ALGO
+  kind: regex
+  category: SSH
+  severity: high
+  risk: quantum-vulnerable
+  confidence: 0.7
+  migration_hint: Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm.
+  pattern: \bssh-rsa\b
+  scope: code
+  description: ssh-rsa algorithm usage detected.
+- id: SSH_RSA_SHA2_SIGALG
+  kind: regex
+  category: SSH
+  severity: medium
+  risk: quantum-vulnerable
+  confidence: 0.55
+  migration_hint: Define a migration plan toward future PQC-ready signature schemes.
+  pattern: rsa-sha2-(256|512)
+  scope: code
+  description: RSA-SHA2 signature algorithm detected in SSH configuration.

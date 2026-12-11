@@ -1,0 +1,198 @@
+{
+  "status": "Main-agent corrections, same-reviewer confirmation pending. All messages remain draft. Final generated compatibility files wait for full admission.",
+  "verification_promotion": false,
+  "changes": [
+    {
+      "id": "action:rule-pqc-java-api-en",
+      "before": "JDK 24+ provides ML-KEM and ML-DSA; verify provider and protocol support independently.",
+      "after": "OpenJDK introduced ML-KEM in JDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}} and ML-DSA in JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}. Verify the selected provider and protocol separately.",
+      "capability_refs": [
+        "cap:openjdk24-ml-dsa-65-generate-keypair",
+        "cap:openjdk24-ml-kem-512-generate-keypair"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-jep496",
+        "src:history-jep497"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-go-api-en",
+      "before": "crypto/mlkem requires Go 1.24+; crypto/mldsa requires Go 1.27+. Verify actual call sites.",
+      "after": "Go introduced crypto/mlkem in {{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}} and crypto/mldsa in {{kb:cap:go127-ml-dsa-signature#version_min}}. Verify actual call sites and the deployed version.",
+      "capability_refs": [
+        "cap:go124-ml-kem-768-key-encapsulation",
+        "cap:go127-ml-dsa-signature"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-go1.24",
+        "src:history-go1.27"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-node-api-en",
+      "before": "Node crypto requires 24.6+ for ML-DSA, 24.7+ for ML-KEM, and 24.8+ for SLH-DSA. Check runtime support.",
+      "after": "Node crypto introduced ML-DSA in {{kb:cap:node-keygen-ml-dsa-65#version_min}}, ML-KEM in {{kb:cap:node-keygen-ml-kem-768#version_min}} and SLH-DSA in {{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}. These documented APIs require OpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}} or later; confirm build and runtime support.",
+      "capability_refs": [
+        "cap:node-keygen-ml-dsa-65",
+        "cap:node-keygen-ml-kem-768",
+        "cap:node-keygen-slh-dsa-sha2-128s"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:node-25.9.0-crypto"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-webcrypto-api-en",
+      "before": "Node WebCrypto supports ML-KEM and ML-DSA from 24.7; browser support must be checked separately.",
+      "after": "Node WebCrypto introduced ML-KEM and ML-DSA in {{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}, requiring OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}} or later. Check the exact runtime and browser support separately.",
+      "capability_refs": [
+        "cap:node-webcrypto-keygen-ml-dsa-65"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-node25.9.0-webcrypto"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-python-api-en",
+      "before": "cryptography 47 added ML-KEM and ML-DSA; 48 adds OpenSSL 3.5+ support. Confirm backend capability.",
+      "after": "cryptography introduced ML-KEM and ML-DSA in {{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}, initially with AWS-LC or BoringSSL. OpenSSL support was added in {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later; verify the selected backend and build.",
+      "capability_refs": [
+        "cap:pyca47-aws-lc-ml-kem-768-generate-keypair",
+        "cap:pyca48-openssl-ml-kem-768-generate-keypair"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-pyca48-changelog",
+        "src:pyca48-mlkem-docs"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-go-tls-disabled-en",
+      "before": "Review why tlsmlkem=0 is set; Go 1.24+ enables hybrid ML-KEM TLS by default. Test peers before removing overrides.",
+      "after": "Go introduced default X25519MLKEM768 offers in {{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.",
+      "capability_refs": [
+        "cap:go124-tls-x25519mlkem768-default-offer"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-go1.24"
+      ]
+    },
+    {
+      "id": "action:rule-dep-pqc-capable-library-en",
+      "before": "Inspect resolved version, features and backend. rustls 0.23.27 prefers hybrid TLS with aws-lc-rs; cryptography 48+ supports OpenSSL 3.5+ PQC. Presence alone proves no protection.",
+      "after": "Check resolved versions, features and backend. rustls {{kb:cap:rustls27-hybrid-preferred#version_min}} documents a preferred hybrid group with aws-lc-rs; cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}} added OpenSSL PQC support with OpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}} or later. Dependency presence does not prove enabled protection.",
+      "capability_refs": [
+        "cap:pyca48-openssl-ml-kem-768-generate-keypair",
+        "cap:rustls27-hybrid-preferred"
+      ],
+      "primary_source_refs": [
+        "src:baseline-pqc",
+        "src:history-pyca48-changelog",
+        "src:library-history-rustls27-cargo",
+        "src:library-history-rustls27-provider",
+        "src:pyca48-mlkem-docs"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-java-api-ja",
+      "before": "JDK 24以降のML-KEM・ML-DSA対応を確認してください。プロバイダーや通信規約の対応は別に確認が必要です。",
+      "after": "OpenJDKではJDK {{kb:cap:openjdk24-ml-kem-512-generate-keypair#version_min}}でML-KEM、JDK {{kb:cap:openjdk24-ml-dsa-65-generate-keypair#version_min}}でML-DSAが導入されました。使用するプロバイダーとプロトコルの対応は個別に確認してください。",
+      "capability_refs": [
+        "cap:openjdk24-ml-dsa-65-generate-keypair",
+        "cap:openjdk24-ml-kem-512-generate-keypair"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-jep496",
+        "src:history-jep497"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-go-api-ja",
+      "before": "crypto/mlkemはGo 1.24以降、crypto/mldsaはGo 1.27以降が対象です。参照だけでなく、実際の利用箇所も確認してください。",
+      "after": "Goでは{{kb:cap:go124-ml-kem-768-key-encapsulation#version_min}}でcrypto/mlkem、{{kb:cap:go127-ml-dsa-signature#version_min}}でcrypto/mldsaが導入されました。実際の利用箇所と配備先のバージョンを確認してください。",
+      "capability_refs": [
+        "cap:go124-ml-kem-768-key-encapsulation",
+        "cap:go127-ml-dsa-signature"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-go1.24",
+        "src:history-go1.27"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-node-api-ja",
+      "before": "ML-DSAは24.6以降、ML-KEMは24.7以降、SLH-DSAは24.8以降の対応を確認してください。検出だけでは実行成功を判断できません。",
+      "after": "Node.js cryptoではML-DSAが{{kb:cap:node-keygen-ml-dsa-65#version_min}}、ML-KEMが{{kb:cap:node-keygen-ml-kem-768#version_min}}、SLH-DSAが{{kb:cap:node-keygen-slh-dsa-sha2-128s#version_min}}で導入されました。これらのAPIにはOpenSSL {{kb:cap:node-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実際のビルドと実行環境の対応を確認してください。",
+      "capability_refs": [
+        "cap:node-keygen-ml-dsa-65",
+        "cap:node-keygen-ml-kem-768",
+        "cap:node-keygen-slh-dsa-sha2-128s"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:node-25.9.0-crypto"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-webcrypto-api-ja",
+      "before": "Node.jsでは24.7以降のML-KEM・ML-DSA対応を確認してください。ブラウザの対応は別に調べてください。",
+      "after": "Node.jsのWebCryptoでは{{kb:cap:node-webcrypto-keygen-ml-dsa-65#version_min}}でML-KEMとML-DSAが導入され、OpenSSL {{kb:cap:node-webcrypto-keygen-ml-dsa-65#backend_version_min}}以降が必要です。実行環境とブラウザーの対応は個別に確認してください。",
+      "capability_refs": [
+        "cap:node-webcrypto-keygen-ml-dsa-65"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-node25.9.0-webcrypto"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-python-api-ja",
+      "before": "cryptography 47で追加されたAPIと、48で追加されたOpenSSL 3.5以降への対応を確認してください。実際の暗号処理を担うライブラリにも依存します。",
+      "after": "cryptographyでは{{kb:cap:pyca47-aws-lc-ml-kem-768-generate-keypair#version_min}}でML-KEMとML-DSAが導入され、当初はAWS-LCかBoringSSLが対象でした。{{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}でOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降への対応が追加されました。使用するバックエンドとビルドを確認してください。",
+      "capability_refs": [
+        "cap:pyca47-aws-lc-ml-kem-768-generate-keypair",
+        "cap:pyca48-openssl-ml-kem-768-generate-keypair"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-pyca48-changelog",
+        "src:pyca48-mlkem-docs"
+      ]
+    },
+    {
+      "id": "action:rule-pqc-go-tls-disabled-ja",
+      "before": "tlsmlkem=0を設定した理由と実際の環境変数を確認してください。Go 1.24以降の既定動作に戻す前に、接続相手との通信を試してください。",
+      "after": "Goでは{{kb:cap:go124-tls-x25519mlkem768-default-offer#version_min}}でX25519MLKEM768の既定提示が導入されました。設定を変更する前にtlsmlkem=0、CurvePreferences、配備先のバージョンと接続相手を確認してください。",
+      "capability_refs": [
+        "cap:go124-tls-x25519mlkem768-default-offer"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-go1.24"
+      ]
+    },
+    {
+      "id": "action:rule-dep-pqc-capable-library-ja",
+      "before": "解決済みのバージョン、features、実装を確認してください。rustls 0.23.27のaws-lc-rs構成やcryptography 48以降のOpenSSL 3.5対応などが確認候補です。依存関係だけでは有効化を判断できません。",
+      "after": "解決済みバージョン、featuresとバックエンドを確認してください。rustls {{kb:cap:rustls27-hybrid-preferred#version_min}}ではaws-lc-rsで優先するハイブリッド群が、cryptography {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#version_min}}ではOpenSSL {{kb:cap:pyca48-openssl-ml-kem-768-generate-keypair#backend_version_min}}以降を用いたPQC対応が記載されています。依存しているだけでは有効化を判断できません。",
+      "capability_refs": [
+        "cap:pyca48-openssl-ml-kem-768-generate-keypair",
+        "cap:rustls27-hybrid-preferred"
+      ],
+      "primary_source_refs": [
+        "src:baseline-japanese-copy",
+        "src:history-pyca48-changelog",
+        "src:library-history-rustls27-cargo",
+        "src:library-history-rustls27-provider",
+        "src:pyca48-mlkem-docs"
+      ]
+    }
+  ]
+}

@@ -223,9 +223,40 @@ class EvidenceIndexTests(unittest.TestCase):
         result=self.build();output=self.root/'output'
         evidence.write_index(result,output)
         raw=json.loads((output/'quality-evidence-index.json').read_text())
-        self.assertEqual(raw,result)
+        self.assertEqual(raw['storageVersion'], 2)
+        self.assertEqual(raw['requirements'], result['requirements'])
+        self.assertEqual(raw['axes'], result['axes'])
+        self.assertNotIn('sourceBindings', raw['records'][0])
+        ref = raw['records'][0]['sourceBindingReference']
+        catalog = evidence.parse_json(evidence.checked(self.root, raw[ref['$ref']]))
+        self.assertEqual(evidence.pointer(catalog, ref['pointer']), result['records'][0]['sourceBindings'])
         tests=json.loads((output/'test-evidence-index.json').read_text())
-        self.assertEqual(tests['records'],result['testEvidence'])
+        self.assertEqual(tests['records'],raw['testEvidence'])
+        self.assertNotIn('measuredSourceBindings', tests['records'][0])
+        expanded = json.loads(json.dumps(raw))
+        expanded.pop('storageVersion')
+        def restore(record, key):
+            ref = record.pop('sourceBindingReference')
+            record[key] = evidence.pointer(catalog, ref['pointer'])
+            for review in record.get('reviews', []):
+                if 'sourceBindingReference' in review:
+                    ref = review.pop('sourceBindingReference')
+                    review['sourceBindings'] = evidence.pointer(catalog, ref['pointer'])
+        for record in expanded['records']:
+            restore(record, 'sourceBindings')
+        for record in expanded['testEvidence']:
+            restore(record, 'measuredSourceBindings')
+        self.assertEqual(expanded, result)
+        for document in (raw, tests):
+            pending = [document]
+            while pending:
+                value = pending.pop()
+                if isinstance(value, dict):
+                    self.assertNotIn('sourceBindings', value)
+                    self.assertNotIn('measuredSourceBindings', value)
+                    pending.extend(value.values())
+                elif isinstance(value, list):
+                    pending.extend(value)
         text=(output/'quality-assessment.md').read_text()
         self.assertIn('Q2-01 | Not Tested',text)
         self.assertIn('true positives: `2`',text)

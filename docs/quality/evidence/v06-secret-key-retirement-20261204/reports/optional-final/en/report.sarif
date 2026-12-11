@@ -1,0 +1,328 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "columnKind": "unicodeCodePoints",
+      "tool": {
+        "driver": {
+          "name": "pqc-scan",
+          "rules": [
+            {
+              "id": "API_JOSE_RSA_ALG",
+              "shortDescription": {
+                "text": "CryptoAPI"
+              },
+              "fullDescription": {
+                "text": "An RSA-family JOSE algorithm identifier reference was found."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "CERT_RSA_2048",
+              "shortDescription": {
+                "text": "PKI"
+              },
+              "fullDescription": {
+                "text": "Certificate subject public key is 2048-bit RSA."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "CERT_RSA_SIGNATURE",
+              "shortDescription": {
+                "text": "PKI"
+              },
+              "fullDescription": {
+                "text": "Certificate signed with an RSA-based algorithm detected."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "JWT_RS256",
+              "shortDescription": {
+                "text": "JWT"
+              },
+              "fullDescription": {
+                "text": "RS256 algorithm name referenced; active signing and effective policy are not established."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "SSH_AUTHORIZED_KEYS_RSA",
+              "shortDescription": {
+                "text": "SSH"
+              },
+              "fullDescription": {
+                "text": "A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSH_CONFIG_HOSTKEY_RSA",
+              "shortDescription": {
+                "text": "SSH"
+              },
+              "fullDescription": {
+                "text": "SSH HostKey text references a path containing ssh_host_rsa_key; the actual key type is unverified."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "SSH_RSA_ALGO",
+              "shortDescription": {
+                "text": "SSH"
+              },
+              "fullDescription": {
+                "text": "ssh-rsa algorithm usage detected."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TS_PY_RSA_USAGE",
+              "shortDescription": {
+                "text": "CryptoAPI"
+              },
+              "fullDescription": {
+                "text": "RSA-related usage detected from Python AST."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "JWT_RS256",
+          "level": "error",
+          "message": {
+            "text": "RS256 algorithm name referenced; active signing and effective policy are not established. | migration_hint=Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures. | next_actions=Adopt a phased hybrid PQC migration plan (near-term); Review whether the JOSE reference is used for signing, verification, tests or documentation (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mixed.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Confirm whether this reference belongs to active signing, verification, tests or documentation; assess JOSE formats and peer/library support before selecting PQC signatures.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)",
+              "Review whether the JOSE reference is used for signing, verification, tests or documentation (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "CERT_RSA_2048",
+          "level": "error",
+          "message": {
+            "text": "Certificate subject public key is 2048-bit RSA. | migration_hint=Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure. | next_actions=Adopt a phased hybrid PQC migration plan (near-term); Plan certificate algorithm and trust-store migration (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public.der"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Plan supported PQC certificate signatures with issuer and peer compatibility checks; larger classical keys alone do not remove quantum exposure.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)",
+              "Plan certificate algorithm and trust-store migration (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "CERT_RSA_SIGNATURE",
+          "level": "error",
+          "message": {
+            "text": "Certificate signed with an RSA-based algorithm detected. | migration_hint=Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures. | next_actions=Adopt a phased hybrid PQC migration plan (near-term); Plan certificate algorithm and trust-store migration (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public.der"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Verify issuer, verifier and key-format support before evaluating standardized PQC certificate signatures.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)",
+              "Plan certificate algorithm and trust-store migration (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "SSH_RSA_ALGO",
+          "level": "error",
+          "message": {
+            "text": "ssh-rsa algorithm usage detected. | migration_hint=Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm. | next_actions=Adopt a phased hybrid PQC migration plan (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "id_rsa.pub"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Plan PQC host authentication separately from hybrid key exchange; ssh-ed25519 remains a classical signature algorithm.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "API_JOSE_RSA_ALG",
+          "level": "error",
+          "message": {
+            "text": "An RSA-family JOSE algorithm identifier reference was found. | migration_hint=Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility. | next_actions=Adopt a phased hybrid PQC migration plan (near-term); Introduce crypto abstraction boundary for algorithm agility (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mixed.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Confirm the exact JOSE algorithm identifier, key encoding, JWT/JOSE library and all verifiers before selecting a migration path; primitive PQC support alone does not establish compatibility.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)",
+              "Introduce crypto abstraction boundary for algorithm agility (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "TS_PY_RSA_USAGE",
+          "level": "warning",
+          "message": {
+            "text": "RSA-related usage detected from Python AST. | migration_hint=Inventory Python RSA API usage as PQC migration targets. | next_actions=Adopt a phased hybrid PQC migration plan (near-term); Introduce crypto abstraction boundary for algorithm agility (near-term); Verify deployed runtime and protocol PQC capabilities (planned)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Inventory Python RSA API usage as PQC migration targets.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)",
+              "Introduce crypto abstraction boundary for algorithm agility (near-term)",
+              "Verify deployed runtime and protocol PQC capabilities (planned)"
+            ]
+          }
+        },
+        {
+          "ruleId": "SSH_AUTHORIZED_KEYS_RSA",
+          "level": "warning",
+          "message": {
+            "text": "A line beginning with the ssh-rsa token was found; file purpose and key-body validity are unverified. | migration_hint=Identify the file and use, then validate the public key and access requirements before planning rotation. | next_actions=Adopt a phased hybrid PQC migration plan (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "id_rsa.pub"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Identify the file and use, then validate the public key and access requirements before planning rotation.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)"
+            ]
+          }
+        },
+        {
+          "ruleId": "SSH_CONFIG_HOSTKEY_RSA",
+          "level": "warning",
+          "message": {
+            "text": "SSH HostKey text references a path containing ssh_host_rsa_key; the actual key type is unverified. | migration_hint=Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation. | next_actions=Adopt a phased hybrid PQC migration plan (near-term)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sshd_config"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "migration_hint": "Check the referenced file, actual key type, effective SSH configuration and clients before planning key rotation.",
+            "recommended_actions": [
+              "Adopt a phased hybrid PQC migration plan (near-term)"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

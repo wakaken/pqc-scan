@@ -2,7 +2,10 @@ use anyhow::Result;
 use pqc_scan_core::ScanResult;
 use std::path::Path;
 
-pub fn write_markdown_report(result: &ScanResult, path: &Path) -> Result<()> {
+pub fn write_markdown_report(
+    result: &ScanResult,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
     crate::compact::markdown_report(result, path, crate::ReportLanguage::En)
 }
 

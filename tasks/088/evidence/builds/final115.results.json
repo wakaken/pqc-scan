@@ -1,0 +1,69 @@
+{
+  "source_receipt": "final115.source.json",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "checks": [
+    {
+      "check": "test",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "pqc_scan_core",
+        "--test",
+        "recommendation056",
+        "-p",
+        "pqc_scan_detectors",
+        "--test",
+        "csharp_source",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-default",
+        "--",
+        "--test-threads=4"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final115-test.log",
+      "log_sha256": "701babe61d101b1a4810b3a08cd6e217428092b9e33e0b9c1a2e8f133e59cd10"
+    },
+    {
+      "check": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final115-fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "target/kb-default",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "log": "final115-clippy.log",
+      "log_sha256": "8114103ea45e1c9311d246a532eeacfdd7abeb3da50945ad3c594958d2d7b0e7"
+    }
+  ]
+}

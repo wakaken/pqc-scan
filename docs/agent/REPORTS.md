@@ -1,6 +1,6 @@
 # Generated Reports and Browser Verification
 
-These are product requirements under [AGENTS.override.md](../../AGENTS.override.md). Read before changing
+These are product requirements under [AGENTS.md](../../AGENTS.md). Read before changing
 report content, presentation or interaction, or performing report browser
 acceptance checks. Also read the affected report/user/design documentation.
 
@@ -19,6 +19,15 @@ acceptance checks. Also read the affected report/user/design documentation.
   Prefer short, natural wording that helps the reader make a decision.
 
 # Local Report Browser Verification
+
+Apply the [storage policy](STORAGE.md) to generated reports
+and captures. Use the smallest fixture that demonstrates the affected behavior;
+do not scan a large OSS corpus merely to inspect layout. Generate each necessary
+format/language once per applicable source, and reference that canonical output
+for reviews and handoffs. Retain required screenshots/observations and final
+reports; temporary serving copies, browser profiles and regenerable intermediates
+are not permanent evidence. Do not duplicate whole report directories or retain
+every retry's browser profile. Historical/catalog-bound evidence remains intact.
 
 When report presentation, browser interaction or report acceptance requires
 browser checks:

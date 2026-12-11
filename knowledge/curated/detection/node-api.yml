@@ -1,0 +1,1311 @@
+[
+  {
+    "id": "det:node-1",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.module:crypto",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-2",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.module:node:crypto",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-3",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:generateKeyPair",
+      "target_ref": null,
+      "values": {
+        "role": "keypair",
+        "selector_index": "0",
+        "returns_keypair": "false"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-4",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:generateKeyPairSync",
+      "target_ref": null,
+      "values": {
+        "role": "keypair",
+        "selector_index": "0",
+        "returns_keypair": "true"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-5",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:createSign",
+      "target_ref": null,
+      "values": {
+        "role": "signer_factory",
+        "selector_index": "0",
+        "operation": "sign"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-6",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:createVerify",
+      "target_ref": null,
+      "values": {
+        "role": "signer_factory",
+        "selector_index": "0",
+        "operation": "verify"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-7",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:privateEncrypt",
+      "target_ref": null,
+      "values": {
+        "role": "reference"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-8",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.api:publicDecrypt",
+      "target_ref": null,
+      "values": {
+        "role": "reference"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-9",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.key_property:privateKey",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-10",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.key_property:publicKey",
+      "target_ref": null,
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-11",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "RSA-style signature names select their corresponding digest. The prefix alone is a reference, not RSA-key identity or successful signing."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_prefix:createSign:RSA",
+      "target_ref": null,
+      "values": {
+        "reference_only": "true"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-12",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:rsa",
+      "target_ref": "alg:rsa",
+      "values": {
+        "tracked_rsa": "true"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-13",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-dsa-44",
+      "target_ref": "alg:ml-dsa-44",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-14",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-dsa-65",
+      "target_ref": "alg:ml-dsa-65",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-15",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-dsa-87",
+      "target_ref": "alg:ml-dsa-87",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-16",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-kem-512",
+      "target_ref": "alg:ml-kem-512",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-17",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-kem-768",
+      "target_ref": "alg:ml-kem-768",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-18",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:ml-kem-1024",
+      "target_ref": "alg:ml-kem-1024",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-19",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-128f",
+      "target_ref": "alg:slh-dsa-sha2-128f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-20",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-128s",
+      "target_ref": "alg:slh-dsa-sha2-128s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-21",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-192f",
+      "target_ref": "alg:slh-dsa-sha2-192f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-22",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-192s",
+      "target_ref": "alg:slh-dsa-sha2-192s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-23",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-256f",
+      "target_ref": "alg:slh-dsa-sha2-256f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-24",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-sha2-256s",
+      "target_ref": "alg:slh-dsa-sha2-256s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-25",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-128f",
+      "target_ref": "alg:slh-dsa-shake-128f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-26",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-128s",
+      "target_ref": "alg:slh-dsa-shake-128s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-27",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-192f",
+      "target_ref": "alg:slh-dsa-shake-192f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-28",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-192s",
+      "target_ref": "alg:slh-dsa-shake-192s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-29",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-256f",
+      "target_ref": "alg:slh-dsa-shake-256f",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-30",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.type:slh-dsa-shake-256s",
+      "target_ref": "alg:slh-dsa-shake-256s",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-receiver-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Class: Sign; sign.sign",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.receiver:sign",
+      "target_ref": null,
+      "values": {
+        "operation": "sign"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-receiver-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Class: Verify; verify.verify",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.receiver:verify",
+      "target_ref": null,
+      "values": {
+        "operation": "verify"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-verify-digest-alias-prefix",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:baseline-node-source",
+        "locator": "api; crypto_module; generated_rsa; rsa_key; signer; inspect",
+        "scope": "Baseline source interpretation and finite state tracking only."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.generateKeyPair; crypto.generateKeyPairSync; crypto.createSign; crypto.createVerify; crypto.privateEncrypt; crypto.publicDecrypt",
+        "scope": "API spelling and selector transcription pending independent admission. Not a deployed runtime/backend or successful execution claim."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / crypto.createVerify algorithm argument",
+        "scope": "RSA-style signature names select their corresponding digest. The prefix alone is a reference, not RSA-key identity or successful signing."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_prefix:createVerify:RSA",
+      "target_ref": null,
+      "values": {
+        "reference_only": "true"
+      },
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createsign-rsa-sha256-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha256; NID_sha256WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha256WithRSAEncryption",
+        "scope": "Exact RSA-SHA256 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createSign:RSA-SHA256",
+      "target_ref": "alg:sha-256",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createverify-rsa-sha256-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createVerify; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha256; NID_sha256WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha256WithRSAEncryption",
+        "scope": "Exact RSA-SHA256 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createVerify:RSA-SHA256",
+      "target_ref": "alg:sha-256",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createsign-rsa-sha384-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha384; NID_sha384WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha384WithRSAEncryption",
+        "scope": "Exact RSA-SHA384 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createSign:RSA-SHA384",
+      "target_ref": "alg:sha-384",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createsign-rsa-sha512-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha512; NID_sha512WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha512WithRSAEncryption",
+        "scope": "Exact RSA-SHA512 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createSign:RSA-SHA512",
+      "target_ref": "alg:sha-512",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createverify-rsa-sha384-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createVerify; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha384; NID_sha384WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha384WithRSAEncryption",
+        "scope": "Exact RSA-SHA384 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createVerify:RSA-SHA384",
+      "target_ref": "alg:sha-384",
+      "values": {},
+      "rule": null
+    }
+  },
+  {
+    "id": "det:node-createverify-rsa-sha512-digest",
+    "verification": "verified",
+    "reviewed_by": "/root/implementation_review_088",
+    "reviewed_at": "2026-12-02",
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createVerify; algorithm argument and corresponding digest",
+        "scope": "Exact signature-name alias selects a digest, not key type or deployed support."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-digest-names",
+        "locator": "EVP_add_digest; md->pkey_type short/long name aliases",
+        "scope": "Digest-name alias registration only; no signature key identity inferred."
+      },
+      {
+        "source_ref": "src:digest-alias-openssl35-legacy-sha",
+        "locator": "EVP_sha512; NID_sha512WithRSAEncryption",
+        "scope": "Digest method association, combined with the pinned obj_mac.h RSA-SHA name definition; not RSA key use."
+      },
+      {
+        "source_ref": "src:c-header-openssl35-object-macros",
+        "locator": "SN_sha512WithRSAEncryption",
+        "scope": "Exact RSA-SHA512 alias spelling only; digest registration supplies its hash interpretation, not a key-type assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.factory_literal:createVerify:RSA-SHA512",
+      "target_ref": "alg:sha-512",
+      "values": {},
+      "rule": null
+    }
+  }
+]

@@ -1,3 +1,4 @@
+mod knowledge_cache;
 use std::{
     ffi::OsString,
     io::{self, Read, Write},
@@ -9,15 +10,14 @@ use clap::{Parser, Subcommand, ValueEnum};
 
 use pqc_scan_core::{pipeline, NativeOptions, ScanConfig};
 use pqc_scan_detectors::default_detectors;
-use pqc_scan_report::{
-    write_assessment_json, write_cyclonedx_17, write_diagnostics, write_document_reports,
-    write_inventory_json, ReportFormat, ReportLanguage,
-};
+use pqc_scan_report::{write_assessment_json, ReportFormat, ReportLanguage};
 use pqc_scan_rules::{RuleSet, Severity};
 mod assess_command;
 mod context_command;
 mod diff_command;
 mod file_limits;
+mod knowledge_command;
+mod knowledge_provenance;
 #[cfg(any(
     feature = "probe-tls",
     feature = "probe-ssh",
@@ -42,6 +42,11 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
+    /// Inspect or validate an explicit offline cryptographic knowledge package.
+    Kb {
+        #[command(subcommand)]
+        command: knowledge_command::KnowledgeCommand,
+    },
     /// Reassess explicitly selected saved evidence offline, with scoped claims.
     Assess(assess_command::AssessArgs),
     /// List saved-evidence targets or generate explicitly scoped migration context.
@@ -85,6 +90,10 @@ struct DiffArgs {
 struct ScanArgs {
     path: PathBuf,
 
+    /// Pin a complete offline knowledge package for this scan.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
+
     #[arg(long, value_enum, default_value_t = FormatArg::All)]
     format: FormatArg,
 
@@ -112,7 +121,7 @@ struct ScanArgs {
     #[arg(long, default_value_t = file_limits::DEFAULT_MIB, value_parser = file_limits::parse_mib)]
     max_file_size_mib: usize,
 
-    /// Include known media, archives and binary data normally excluded before inspection.
+    /// Include normally excluded media, archives and binary data; secret-key files/keystores stay excluded.
     #[arg(long)]
     include_non_scannable: bool,
 
@@ -128,8 +137,8 @@ struct ScanArgs {
     #[arg(long)]
     inventory_json: bool,
 
-    /// Explicit offline advisory policy; writes scan.assessment.v1.json.
-    #[arg(long, value_parser = ["migration-review-v1"], requires = "inventory_json")]
+    /// Offline KB advisory policy. New assessments require migration-review-v2.
+    #[arg(long, value_parser = ["migration-review-v1", "migration-review-v2"], requires = "inventory_json")]
     policy_profile: Option<String>,
 
     /// Bounded v1 enum/boolean context JSON; support is operator-declared, not verified.
@@ -286,6 +295,10 @@ fn run_cli<WOut: Write, WErr: Write>(
     stderr: &mut WErr,
 ) -> Result<ExitStatus> {
     match cli.command {
+        Commands::Kb { command } => {
+            knowledge_command::run(command, stdout)?;
+            Ok(ExitStatus::Success)
+        }
         Commands::Assess(args) => {
             assess_command::run(args, stdout)?;
             Ok(ExitStatus::Success)
@@ -348,6 +361,20 @@ fn scan_cmd_with_progress<WOut: Write, WErr: Write>(
     stderr: &mut WErr,
     observer: Option<&(dyn Fn(pipeline::ScanProgress) + Sync)>,
 ) -> Result<ExitStatus> {
+    scan_cmd_with_knowledge_and_progress(args, stdout, stderr, observer, None)
+}
+
+fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
+    args: ScanArgs,
+    stdout: &mut WOut,
+    stderr: &mut WErr,
+    observer: Option<&(dyn Fn(pipeline::ScanProgress) + Sync)>,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+) -> Result<ExitStatus> {
+    anyhow::ensure!(
+        args.policy_profile.as_deref() != Some("migration-review-v1"),
+        "migration-review-v1 output is retired; use --policy-profile migration-review-v2; v1 saved input reading remains supported"
+    );
     let assessment_context = if let Some(path) = &args.assessment_context {
         let file = std::fs::File::open(path)
             .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
@@ -361,8 +388,20 @@ fn scan_cmd_with_progress<WOut: Write, WErr: Write>(
     } else {
         pqc_scan_core::policy::AssessmentContext::default()
     };
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
+    let rules = RuleSet::load_matchers_from_dir(&args.rules_dir)
         .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    anyhow::ensure!(
+        knowledge.is_none() || args.kb_dir.is_none(),
+        "duplicate_knowledge_selection"
+    );
+    let rules = if let Some(snapshot) = knowledge {
+        rules.with_knowledge(snapshot)
+    } else {
+        rules.with_knowledge(knowledge_cache::load(
+            args.kb_dir.as_deref(),
+            Some(&args.path),
+        )?)
+    };
 
     if rules.is_empty() {
         anyhow::bail!("no rules found under {}", args.rules_dir.display());
@@ -394,13 +433,31 @@ fn scan_cmd_with_progress<WOut: Write, WErr: Write>(
         observer,
     )?;
     let assessment = if let Some(profile) = &args.policy_profile {
-        Some(pqc_scan_core::policy::evaluate(
-            document
-                .native()
-                .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
-            &assessment_context,
-            profile,
-        )?)
+        let native = document
+            .native()
+            .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?;
+        Some(if let Some(kb) = rules.shared_knowledge() {
+            let as_of = document
+                .legacy()
+                .generated_at
+                .format("%Y-%m-%d")
+                .to_string();
+            pqc_scan_core::policy::evaluate_with_knowledge(
+                native,
+                &assessment_context,
+                profile,
+                std::sync::Arc::clone(kb),
+                &as_of,
+            )?
+        } else {
+            pqc_scan_core::policy::evaluate(
+                document
+                    .native()
+                    .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
+                &assessment_context,
+                profile,
+            )?
+        })
     } else {
         None
     };
@@ -409,7 +466,7 @@ fn scan_cmd_with_progress<WOut: Write, WErr: Write>(
     if let Some(observer) = observer {
         observer(pipeline::ScanProgress::WritingReports);
     }
-    let mut outputs = write_document_reports(
+    let mut receipts = pqc_scan_report::write_document_reports_with_receipts(
         &document,
         assessment.as_ref(),
         args.diagnostics,
@@ -418,18 +475,51 @@ fn scan_cmd_with_progress<WOut: Write, WErr: Write>(
         args.lang.into(),
     )?;
     if args.cyclonedx_17 {
-        outputs.extend(write_cyclonedx_17(&document, &args.out_dir)?);
+        receipts.extend(pqc_scan_report::write_cyclonedx_17_with_receipts(
+            &document,
+            &args.out_dir,
+        )?);
     }
     if args.diagnostics {
-        outputs.push(write_diagnostics(&document, &args.out_dir)?);
+        receipts.push(pqc_scan_report::write_diagnostics_with_receipt(
+            &document,
+            &args.out_dir,
+        )?);
     }
     if args.inventory_json {
-        outputs.push(write_inventory_json(&document, &args.out_dir)?);
+        receipts.push(pqc_scan_report::write_inventory_json_with_receipt(
+            &document,
+            &args.out_dir,
+        )?);
     }
+    let mut legacy_assessment_path = None;
     if let Some(report) = &assessment {
-        outputs.push(write_assessment_json(report, &args.out_dir)?);
+        if report.schema_version() == 2 {
+            receipts.push(
+                pqc_scan_report::write_knowledge_assessment_json_with_receipt(
+                    report,
+                    &args.out_dir,
+                )?,
+            );
+        } else {
+            legacy_assessment_path = Some(write_assessment_json(report, &args.out_dir)?);
+        }
     }
-    for out in outputs {
+    if let Some(kb) = rules.shared_knowledge() {
+        receipts.push(knowledge_provenance::write(
+            kb,
+            &rules,
+            &document,
+            assessment.as_ref(),
+            &receipts,
+            &args.out_dir,
+        )?);
+    }
+    for out in receipts
+        .into_iter()
+        .map(|r| r.path)
+        .chain(legacy_assessment_path)
+    {
         writeln!(stdout, "written {}", out.display())?;
     }
 
@@ -650,14 +740,16 @@ mod tests {
         };
         let (result, stdout, stderr) = run_cli_test(arguments(&plain));
         assert_eq!(result.unwrap(), ExitStatus::Success);
-        assert_eq!(stdout.matches("written ").count(), 7);
+        assert_eq!(stdout.matches("written ").count(), 8);
+        assert!(plain.join("scan.knowledge.v1.json").is_file());
         assert!(!plain.join("diagnostics.json").exists());
         assert!(stderr.contains("unenumerated"), "{stderr}");
         let mut args = arguments(&detailed);
         args.push("--diagnostics".into());
         let (result, stdout, _) = run_cli_test(args);
         assert_eq!(result.unwrap(), ExitStatus::Success);
-        assert_eq!(stdout.matches("written ").count(), 8);
+        assert_eq!(stdout.matches("written ").count(), 9);
+        assert!(detailed.join("scan.knowledge.v1.json").is_file());
         let diagnostics: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(detailed.join("diagnostics.json")).unwrap())
                 .unwrap();
@@ -854,7 +946,8 @@ mod tests {
         ]);
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
-        assert_eq!(stdout.matches("written ").count(), 7);
+        assert_eq!(stdout.matches("written ").count(), 8);
+        assert!(out.join("scan.knowledge.v1.json").is_file());
         let report: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let hits = report["findings"].as_array().unwrap();
@@ -918,7 +1011,8 @@ mod tests {
         ]);
         assert_eq!(result.expect("acceptance scan"), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
-        assert_eq!(stdout.matches("written ").count(), 7);
+        assert_eq!(stdout.matches("written ").count(), 8);
+        assert!(out.join("scan.knowledge.v1.json").is_file());
         let json: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let findings = json["findings"].as_array().unwrap();
@@ -939,7 +1033,7 @@ mod tests {
         ));
         assert!(findings
             .iter()
-            .any(|f| f["evidence"]["type"] == "private_key"));
+            .all(|f| f["evidence"]["type"] != "private_key"));
         for name in [
             "report.json",
             "report.html",
@@ -1015,11 +1109,7 @@ mod tests {
     fn scan_command_returns_fail_on_threshold_exit_code() {
         let repo_dir = temp_dir("fail-on");
         let out_dir = temp_dir("fail-on-out");
-        write_file(
-            &repo_dir,
-            "secrets/id_rsa",
-            "-----BEGIN RSA PRIVATE KEY-----\nTEST\n-----END RSA PRIVATE KEY-----\n",
-        );
+        write_file(&repo_dir, "weak.conf", "diffie-hellman-group1-sha1\n");
 
         let args = vec![
             "pqc-scan".to_string(),

@@ -1,0 +1,46 @@
+# One-time candidate extraction. No admission or cryptographic validation.
+from pathlib import Path
+import json
+K=Path('knowledge/curated'); E=Path('tasks/088/evidence/primary-sources')
+def load(p): return json.loads(p.read_text())
+def save(p,x): p.write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')
+def ev(src,loc): return [{'source_ref':src,'locator':loc,'scope':'Existing public DER shape and identifier only; not key validity, cryptographic verification, trust or deployment.'}]
+def rec(id,body,evidence): return dict(id=id,verification='draft',reviewed_by=None,reviewed_at=None,evidence=evidence,valid_from=None,valid_until=None,supersedes=[],body=body)
+alg=[]; det=[]; claims=[]
+up=load(Path('knowledge/manifest.json'))['files'];digest=next(x['sha256'] for x in up if x['role']=='upstream_data')
+for name in ['Ed448','X448']:
+ evidence=ev('src:reference-r8410','Sections 3 and 4')
+ alg.append(rec('alg:'+name.lower(),dict(kind='algorithm',name=name,family_ref='family:eddsa' if name=='Ed448' else None,upstream=None,unmapped_reason='Exact RFC 8410 identity; registry family mapping has not been independently admitted.',legacy=dict(namespace='named',identifier=name,purpose='reference',parameters={}),components=[]),evidence))
+for bits,oid,section in [(256,'1.2.840.10045.3.1.7','3.2.1.3'),(384,'1.3.132.0.34','3.2.1.4'),(521,'1.3.132.0.35','3.2.1.5')]:
+ id='curve:p-'+str(bits);name='P-'+str(bits)
+ evidence=ev('src:reference-sp800-186','Section '+section)+ev('src:reference-r5480','Section 2.1.1.1')
+ alg.append(rec(id,dict(kind='algorithm',name=name,family_ref=None,upstream=dict(snapshot_sha256=digest,family='nist',pattern=None,curve=name),unmapped_reason=None,legacy=dict(namespace='curve',identifier=name,purpose='reference',parameters={}),components=[]),evidence))
+ claims.append(rec('claim:p-'+str(bits)+'-field-bits',dict(kind='assessment',subject_ref=id,property='field_bits',value=dict(type='integer',value=bits),when=[]),evidence))
+ det.append(rec('det:der-curve-p-'+str(bits),dict(kind='detection',channel='public_identifier',adapter='public-der.v1',language=None,key='der.curve:'+oid,target_ref=id,values={},rule=None),evidence))
+def binding(role,oid,target,encoding,parameters,src,loc,display=None):
+ values=dict(encoding=encoding,parameters=parameters)
+ if display:values['display_name']=display
+ det.append(rec('det:der-'+role+'-'+oid.replace('.','-'),dict(kind='detection',channel='public_identifier',adapter='public-der.v1',language=None,key='der.'+role+':'+oid,target_ref=target,values=values,rule=None),ev(src,loc)))
+for oid,target,encoding,parameters,src,loc in [
+ ('1.2.840.113549.1.1.1','alg:rsa','rsa_integers','absent_or_null','src:reference-r3279','Section 2.3.1; baseline also accepts absent parameters'),
+ ('1.2.840.113549.1.1.10','alg:rsa-pss','rsa_integers','absent_or_sequence','src:reference-r4055','Section 3.1'),
+ ('1.2.840.10045.2.1','alg:ec','ec_point','oid','src:reference-r5480','Sections 2.1.1 and 2.2'),
+ ('1.2.840.10040.4.1','alg:dsa','dsa_integers','dsa_sequence','src:reference-r3279','Section 2.3.2'),
+]:binding('public_key',oid,target,encoding,parameters,src,loc)
+for name,oid,pk,sig,src,loc in [('Ed25519','1.3.101.112',32,64,'src:reference-r8032','Sections 5.1.2 and 5.1.6'),('Ed448','1.3.101.113',57,114,'src:reference-r8032','Sections 5.2.2 and 5.2.6'),('X25519','1.3.101.110',32,None,'src:reference-r7748','Section 5'),('X448','1.3.101.111',56,None,'src:reference-r7748','Section 5')]:
+ target='alg:'+name.lower();binding('public_key',oid,target,'raw_fixed','absent','src:reference-r8410','Sections 3 and 4')
+ for prop,n in [('public_key_bytes',pk),('signature_bytes',sig)]:
+  if n is not None:claims.append(rec('claim:'+name.lower()+'-'+prop.replace('_','-'),dict(kind='assessment',subject_ref=target,property=prop,value=dict(type='integer',value=n),when=[]),ev(src,loc)))
+ if sig:binding('signature',oid,target,'raw_fixed','absent','src:reference-r8410','Section 6')
+for oid,target in [(17,'ml-dsa-44'),(18,'ml-dsa-65'),(19,'ml-dsa-87')]+[(20+i,'slh-dsa-'+h+'-'+p) for i,(h,p) in enumerate((h,p) for h in ['sha2','shake'] for p in ['128s','128f','192s','192f','256s','256f'])]:
+ source='src:reference-r9881' if oid<20 else 'src:reference-r9909'
+ for role in ['public_key','signature']:binding(role,'2.16.840.1.101.3.4.3.'+str(oid),'alg:'+target,'raw_fixed','absent',source,'Sections 3, 4 and 5; pure algorithm only')
+for oid,target,display,src,loc in [
+ ('1.2.840.113549.1.1.5','rsa-sha1','sha1WithRSAEncryption','src:reference-r3279','Section 2.2.1'),
+ ('1.2.840.113549.1.1.11','rsa-sha256','sha256WithRSAEncryption','src:reference-r4055','Section 5'),
+ ('1.2.840.113549.1.1.12','rsa-sha384','sha384WithRSAEncryption','src:reference-r4055','Section 5'),
+ ('1.2.840.113549.1.1.13','rsa-sha512','sha512WithRSAEncryption','src:reference-r4055','Section 5'),
+]:binding('signature',oid,'alg:'+target,'opaque','opaque',src,loc,display)
+save(K/'algorithms/public-der.yml',alg);save(K/'detection/public-der.yml',det);save(K/'assessments/public-der.yml',claims)
+save(E/'public-der-candidates.json',dict(verification_promotion=False,algorithms=[r['id'] for r in alg],bindings=[r['id'] for r in det],claims=[r['id'] for r in claims],notes=['Draft transfer only; all cited clauses and original compatibility exceptions need independent review.','Pure ML-DSA and SLH-DSA only. Prehash namespaces are not derived by an OID range or modulo.','Absent RSA parameters remain a compatibility exception from the baseline, not an RFC conformance claim.','Legacy OIW DSA identifier and ECDSA SHA2 naming still require their exact primary bindings.']))
+print(dict(algorithms=len(alg),bindings=len(det),claims=len(claims),verification_promotion=False))

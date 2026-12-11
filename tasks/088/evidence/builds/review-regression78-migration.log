@@ -1,0 +1,115 @@
+   Compiling pqc_scan_knowledge v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_knowledge)
+   Compiling pqc_scan_rules v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_rules)
+   Compiling pqc_scan_core v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_core)
+    Finished `test` profile [unoptimized] target(s) in 4.16s
+     Running tests/migration067.rs (target/kb-default/debug/deps/migration067-349ce1318a88580e)
+
+running 24 tests
+test content_hash_ids_and_versions_are_explicit_and_deterministic ... ok
+test a06_dependency_declaration_resolution_never_selects_a_primitive_or_provider ... ok
+test a01_a04_native_reference_assurance_and_exact_primitive_are_separate ... ok
+test a04_exact_drafts_namespaces_prehash_and_malformed_parameters_do_not_alias ... ok
+test a16_ssh_kex_requires_pinned_success_and_separates_host_from_user_authentication ... ok
+test a16_ssh_offers_keep_order_skip_markers_and_ignore_stored_classifications ... ok
+test native_certificate_subject_signature_and_ambiguous_links_keep_distinct_roles ... ok
+test native_fixed_role_links_do_not_follow_arbitrary_cycles_and_bad_references_reject ... ok
+test safe_extensions_and_unknown_vocabulary_never_leak_raw_input ... ok
+test a05_a10_verified_tls_has_separate_kex_certificate_roles_and_no_reverification ... ok
+test a05_all_final_draft_and_unknown_groups_preserve_exact_components ... FAILED
+test every_emitted_technical_source_resolves_to_an_edition_and_clause ... ok
+test unavailable_dsa_dh_parameter_interpretation_preserves_concern_without_promotion ... ok
+test technical_axes_classical_parameters_kem_signatures_and_hash_models_remain_distinct ... ok
+test file_ingestion_rejects_nonregular_inputs_and_performs_no_endpoint_connection ... ok
+test a11_failed_tls_keeps_safe_classical_concerns_without_negotiation ... ok
+test bounded_json_rejects_duplicates_utf8_bom_trailing_null_and_oversized_values ... ok
+test a11_partial_certificate_and_missing_group_keep_independently_verified_facts ... ok
+test saved_collection_times_preserve_fractional_precision_and_reject_invalid_dates ... ok
+test a05_a11_contradictory_tls_verification_binding_id_name_and_suite_reject ... ok
+test tls_verification_identity_and_sni_match_saved_collector_semantics ... ok
+test existing_smaller_probe_limits_remain_enforced_at_boundaries ... ok
+test json_resource_limits_accept_below_and_at_and_reject_above ... ok
+test native_record_limits_accept_below_and_at_and_reject_above ... ok
+
+failures:
+
+---- a05_all_final_draft_and_unknown_groups_preserve_exact_components stdout ----
+
+thread 'a05_all_final_draft_and_unknown_groups_preserve_exact_components' (46939837) panicked at crates/pqc_scan_core/tests/migration067.rs:197:9:
+assertion `left == right` failed
+  left: "rfc_specified"
+ right: "rfc_standard"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a05_all_final_draft_and_unknown_groups_preserve_exact_components
+
+test result: FAILED. 23 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.49s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test migration067`
+     Running tests/migration069.rs (target/kb-default/debug/deps/migration069-291353a5a2334fb3)
+
+running 18 tests
+test a15_stale_due_claim_is_urgent_investigation_and_never_current_authority ... ok
+test a03_protection_and_historical_ciphertext_are_independent_of_criticality_and_current_use ... ok
+test a07_purpose_conflict_and_purpose_specific_readiness_prevent_kem_signature_substitution ... FAILED
+test a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_axes ... FAILED
+test a07_unknown_use_preserves_concern_and_a08_same_context_clock_changes_only_decision ... ok
+test a12_a13_same_rsa_targets_and_context_reassessment_have_stable_source_but_distinct_decisions ... ok
+test a01_a04_a06_context_free_references_and_declarations_never_establish_deployment ... ok
+test a18_not_applicable_preserves_known_concern_and_exact_versions_and_clock_reject ... ok
+test pki_support_is_required_but_hashing_does_not_require_peer_or_protocol ... ok
+test purpose_conflict_preserves_universal_false_blockers_but_not_jose_for_kem ... ok
+test a08_deadline_boundaries_none_missing_lead_and_irrelevant_fields_are_exact ... FAILED
+test a16_ssh_offers_and_negotiation_remain_distinct_and_no_user_authentication_is_invented ... ok
+test contradictory_exact_parameters_cannot_enter_favorable_decision_branches ... ok
+test a11_partial_without_negotiation_retains_safe_certificate_concerns ... ok
+test a08_signature_verification_lifetime_is_not_replaced_by_certificate_expiry ... ok
+test saved_certificates_reject_unrepresentable_times_bits_and_reversed_intervals ... ok
+test a05_a10_a11_tls_roles_partial_unknowns_and_failed_verification_do_not_merge ... FAILED
+test a05_unknown_and_draft_groups_never_inherit_final_monitor_decisions ... ok
+
+failures:
+
+---- a07_purpose_conflict_and_purpose_specific_readiness_prevent_kem_signature_substitution stdout ----
+
+thread 'a07_purpose_conflict_and_purpose_specific_readiness_prevent_kem_signature_substitution' (46940276) panicked at crates/pqc_scan_core/tests/migration069.rs:293:5:
+assertion `left == right` failed
+  left: Unknown
+ right: Ready
+
+---- a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_axes stdout ----
+
+thread 'a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_axes' (46940272) panicked at crates/pqc_scan_core/tests/migration069.rs:35:5:
+assertion `left == right` failed
+  left: (Urgent, Incomplete, Unknown, Investigate)
+ right: (Urgent, Sufficient, Ready, Migrate)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a08_deadline_boundaries_none_missing_lead_and_irrelevant_fields_are_exact stdout ----
+
+thread 'a08_deadline_boundaries_none_missing_lead_and_irrelevant_fields_are_exact' (46940278) panicked at crates/pqc_scan_core/tests/migration069.rs:35:5:
+assertion `left == right` failed
+  left: (Plan, Incomplete, Unknown, Investigate)
+ right: (Plan, Sufficient, Ready, Plan)
+
+---- a05_a10_a11_tls_roles_partial_unknowns_and_failed_verification_do_not_merge stdout ----
+
+thread 'a05_a10_a11_tls_roles_partial_unknowns_and_failed_verification_do_not_merge' (46940274) panicked at crates/pqc_scan_core/tests/migration069.rs:35:5:
+assertion `left == right` failed
+  left: (Undetermined, Incomplete, Unknown, Investigate)
+ right: (Monitor, Sufficient, NotApplicable, Monitor)
+
+
+failures:
+    a02_a09_urgent_ready_blocked_unknown_and_false_plus_missing_keep_independent_axes
+    a05_a10_a11_tls_roles_partial_unknowns_and_failed_verification_do_not_merge
+    a07_purpose_conflict_and_purpose_specific_readiness_prevent_kem_signature_substitution
+    a08_deadline_boundaries_none_missing_lead_and_irrelevant_fields_are_exact
+
+test result: FAILED. 14 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+error: test failed, to rerun pass `-p pqc_scan_core --test migration069`
+error: 2 targets failed:
+    `-p pqc_scan_core --test migration067`
+    `-p pqc_scan_core --test migration069`

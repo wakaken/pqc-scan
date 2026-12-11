@@ -1,0 +1,24 @@
+   Compiling pqc_scan_cli v0.5.0 (/Users/waka/development/pqc/pqc-scan-v06-kb/crates/pqc_scan_cli)
+    Finished `test` profile [unoptimized] target(s) in 1.56s
+     Running tests/knowledge_data_updates.rs (target/kb-default/debug/deps/knowledge_data_updates-2af40ebaec48618b)
+
+running 1 test
+test web::web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory ... FAILED
+
+failures:
+
+---- web::web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory stdout ----
+
+thread 'web::web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory' (46009471) panicked at crates/pqc_scan_cli/tests/knowledge_data_updates/web.rs:123:9:
+assertion `left == right` failed: {"error":"invalid_time"}
+  left: 400
+ right: 200
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    web::web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 3.45s
+
+error: test failed, to rerun pass `-p pqc_scan_cli --test knowledge_data_updates`

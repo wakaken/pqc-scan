@@ -26,7 +26,7 @@ const root = fixture.root;
 const policy = () => structuredClone(fixture.policy);
 test.after(fixture.cleanup);
 
-test('current finite policy verifies matching bytes and retains observations after source drift', () => {
+test('current finite policy verifies matching bytes and retains observations for changed or retired sources', () => {
   const current=read('docs/quality/self-scan/SELF-SCAN-EXPECTATIONS.json');
   const after=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(repositoryRoot,
     'docs/quality/self-scan/html-report-20261118/AFTER-CHANGED-FILES.sarif.gz')))).runs.flatMap(run=>run.results);
@@ -35,10 +35,11 @@ test('current finite policy verifies matching bytes and retains observations aft
   const checked=prepareCodeScanning(empty,current,repositoryRoot);
   assert.equal(checked.audit.sourceChecks.length,current.files.length);
   for (const file of current.files) {
-    const hash=createHash('sha256').update(fs.readFileSync(path.join(repositoryRoot,file.path))).digest('hex');
-    const expected=hash===file.sha256 ? 'verified' : 'changed';
+    const source=path.join(repositoryRoot,file.path);
+    const hash=fs.existsSync(source) ? createHash('sha256').update(fs.readFileSync(source)).digest('hex') : null;
+    const expected=hash===null ? 'unavailable' : hash===file.sha256 ? 'verified' : 'changed';
     assert.equal(checked.audit.sourceChecks.find(row=>row.path===file.path).status,expected,file.path);
-    if(expected==='changed') {
+    if(expected!=='verified') {
       // Exercise a payload that WOULD qualify for this exact finite allowance
       // if the whole-file hash were still valid. Never refresh that allowance.
       const row=known.find(row=>row.locations[0].physicalLocation.artifactLocation.uri===file.path && file.results.some(r=>r.sha256===resultDigest(row)));
@@ -201,6 +202,14 @@ test('historical rebound references retain frozen source lines and actual before
   const before=zipped('BEFORE-CHANGED-FILES.sarif.gz').runs.flatMap(run=>run.results);
   const after=zipped('AFTER-CHANGED-FILES.sarif.gz').runs.flatMap(run=>run.results);
   const current=read('docs/quality/self-scan/SELF-SCAN-EXPECTATIONS.json');
+  // These active product paths were reviewed again in December. Preserve their
+  // prior bindings against the original frozen source, not the current policy.
+  const archivedBytes=fs.readFileSync(path.join(repositoryRoot,'shell/fixtures/rebound-product-expectations-20261205.json'));
+  assert.equal(createHash('sha256').update(archivedBytes).digest('hex'),'be87206e73b4fad41f6319635ab5cd7ee66b27955930354532f9198103db09a8');
+  const archived=JSON.parse(archivedBytes);
+  assert.deepEqual(archived.files.map(file=>file.path).sort(),[
+    'crates/pqc_scan_cli/src/main.rs','crates/pqc_scan_report/src/japanese.rs','crates/pqc_scan_report/src/lib.rs',
+  ]);
   assert.equal(before.length,243);assert.equal(after.length,243);assert.equal(review.rows.length,203);
   for(const [name,source] of Object.entries(sources)) {
     assert.equal(createHash('sha256').update(source.beforeText).digest('hex'),source.beforeSha256);
@@ -213,10 +222,13 @@ test('historical rebound references retain frozen source lines and actual before
     assert.equal(original,line);assert.equal(createHash('sha256').update(line).digest('hex'),row.sourceLineSha256);
     assert.equal(before.filter(result=>resultDigest(result)===row.oldResultSha256).length,row.count);
     assert.equal(after.filter(result=>resultDigest(result)===row.newResultSha256).length,row.count);
-    const binding=current.files.find(file=>file.path===row.path).results.find(result=>result.sha256===row.newResultSha256);
+    const historical=archived.files.find(file=>file.path===row.path) || current.files.find(file=>file.path===row.path);
+    assert.equal(historical.sha256,sources[row.path].afterSha256);
+    const binding=historical.results.find(result=>result.sha256===row.newResultSha256);
     assert(binding);assert.equal(binding.ruleId,row.ruleId);assert.equal(binding.line,row.newLine);assert.equal(binding.count,row.count);
   }
   for(const removed of review.removedUnmatchedAllowances) {
-    assert(!current.files.find(file=>file.path===removed.path).results.some(result=>result.sha256===removed.sha256));
+    const historical=archived.files.find(file=>file.path===removed.path) || current.files.find(file=>file.path===removed.path);
+    assert(!historical.results.some(result=>result.sha256===removed.sha256));
   }
 });
