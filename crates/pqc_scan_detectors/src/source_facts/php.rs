@@ -351,6 +351,14 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                 ) {
                     names.mark_partial(PartialCause::OtherSourceUncertainty);
                 }
+                for id in [API, PQC] {
+                    facts.bind_context(
+                        id,
+                        n.start_byte(),
+                        format!("source.php.function:{name}"),
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                    );
+                }
             }
             "scoped_call_expression" => {
                 let (Some(scope), Some(method)) = (
@@ -446,6 +454,14 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         );
                     }
                     _ => {}
+                }
+                for id in [API, PQC, REFERENCE] {
+                    facts.bind_context(
+                        id,
+                        n.start_byte(),
+                        format!("source.php.class:{class}"),
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                    );
                 }
             }
             "object_creation_expression" => {

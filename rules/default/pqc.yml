@@ -44,7 +44,7 @@
   severity: info
   risk: quantum-uncertain
   confidence: 0.6
-  migration_hint: Check resolved versions, features and backend. rustls 0.23.27 documents a preferred hybrid group in its non-FIPS default aws-lc-rs configuration; cryptography 48.0.0 added OpenSSL PQC support with OpenSSL 3.5.0 or later. Dependency presence does not prove enabled protection.
+  migration_hint: Check whether PQC is available by inspecting the resolved library version, enabled features, backend and actual API calls.
   pattern: ^(?:(?:rustls|aws-lc-rs|ml-kem|ml-dsa|slh-dsa|openssl)\s+\S+\s+cargo\b|@noble/post-quantum\s+\S+\s+npm\b|cryptography\s+\S+\s+pypi\b|openssl\s+\S+\s+(?:gem|generic|unknown)\b|org\.bouncycastle:bcprov-jdk18on\s+\S+\s+maven\b|github\.com/cloudflare/circl\s+\S+\s+golang\b)
   scope: dependency
   description: Library with version-dependent PQC capabilities inventoried; capability is not an enabled-state finding.
@@ -64,7 +64,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.8
-  migration_hint: Go introduced crypto/mlkem in 1.24.0 and crypto/mldsa in 1.27.0. Verify actual call sites and the deployed version.
+  migration_hint: A PQC package is referenced. Check that the deployed Go version supports the requested API, then test key generation and key establishment or signing/verification at the actual call sites.
   pattern: '"crypto/(?:mlkem|mldsa)"'
   scope: go
   description: Standard Go PQC package imported; import alone does not prove negotiated protection.
@@ -74,7 +74,7 @@
   severity: medium
   risk: quantum-uncertain
   confidence: 0.8
-  migration_hint: Go introduced default X25519MLKEM768 offers in 1.24.0. Review tlsmlkem=0, CurvePreferences, the deployed version and peers before changing overrides.
+  migration_hint: Before changing tlsmlkem=0 or CurvePreferences, check hybrid key-exchange support in the deployed Go version and the peer, then test the resulting connection.
   pattern: (?m)^\s*(?:export\s+)?GODEBUG\s*=\s*['"]?[^\n]*\btlsmlkem=0(?:[,'"\s]|$)
   scope: config
   description: Go hybrid TLS default explicitly disabled; inspect effective environment and group overrides.
@@ -84,7 +84,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.8
-  migration_hint: OpenJDK introduced ML-KEM in JDK 24.0.0 and ML-DSA in JDK 24.0.0. Verify the selected provider and protocol separately.
+  migration_hint: A PQC API is referenced. Check that the deployed JDK and provider support the requested PQC API, then test key generation and the operation used by the application.
   pattern: \b(?:KEM|Signature|KeyPairGenerator)\s*\.\s*getInstance\(\s*"(?:ML-KEM(?:-(?:512|768|1024))?|ML-DSA(?:-(?:44|65|87))?|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf])"
   scope: java
   description: Standard PQC algorithm requested through Java APIs; runtime success is not established.
@@ -104,7 +104,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.8
-  migration_hint: Node crypto introduced ML-DSA in 24.6.0, ML-KEM in 24.7.0 and SLH-DSA in 24.8.0. These documented APIs require OpenSSL 3.5.0 or later; confirm build and runtime support.
+  migration_hint: A PQC key-generation API is referenced. Check support for the requested algorithm in the deployed Node.js and OpenSSL build, then test key generation and the signing/verification or key-establishment operation used by the application.
   pattern: \bgenerateKeyPair(?:Sync)?\(\s*['"](?:ml-kem-(?:512|768|1024)|ml-dsa-(?:44|65|87)|slh-dsa-(?:sha2|shake)-(?:128|192|256)[sf])['"]
   scope: javascript,typescript
   description: Node-style PQC key generation call; bindings and actual execution require confirmation.
@@ -114,7 +114,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.8
-  migration_hint: cryptography introduced ML-KEM and ML-DSA in 47.0.0, initially with AWS-LC or BoringSSL. OpenSSL support was added in 48.0.0 with OpenSSL 3.5.0 or later; verify the selected backend and build.
+  migration_hint: A PQC key-generation API is referenced. Check support in the deployed cryptography build and backend, then test key generation and the signing/verification or key-establishment operation used by the application.
   pattern: \b(?:mlkem\.)?MLKEM(?:768|1024)PrivateKey\.generate\(|\b(?:mldsa\.)?MLDSA(?:44|65|87)PrivateKey\.generate\(
   scope: python
   description: Python PQC key generation reference; backend support is not established.
@@ -135,7 +135,7 @@
   risk: quantum-uncertain
   confidence: 0.75
   migration_hint: Review groups= or ecdh_curves= restrictions with the linked TLS library; test hybrid group interoperability.
-  pattern: (?im)^\s*[A-Za-z_][A-Za-z0-9_]*\.(?:groups|ecdh_curves)\s*=\s*['"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['"]\s*$
+  pattern: (?im)^\s*[A-Za-z_][A-Za-z0-9_]*\s*\.\s*(?:groups|ecdh_curves)\s*=\s*['"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['"]\s*$
   scope: config
   description: Ruby-style group assignment explicitly restricts the recognized list to classical groups.
 - id: PQC_RUST_API
@@ -154,7 +154,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.6
-  migration_hint: A standardized PQC name or hybrid group is referenced. Check implementation, parameter set, provider and actual use; this is not proof of execution, FIPS conformance or product security.
+  migration_hint: A PQC algorithm name was found. Check whether it is used by an active cryptographic operation or TLS configuration, then test that operation in the deployment environment.
   pattern: (?i)\b(?:ML-KEM-(?:512|768|1024)|ML-DSA-(?:44|65|87)|SLH-DSA-(?:SHA2|SHAKE)-(?:128|192|256)[sf]|MLKEM(?:512|768|1024)|MLDSA(?:44|65|87)|ml_kem(?:512|768|1024)|ml_dsa(?:44|65|87)|slh_dsa_(?:sha2|shake)_(?:128|192|256)[sf]|X25519MLKEM768)\b
   scope: java,go,javascript,typescript,python,rust,ruby
   description: Standard PQC algorithm or hybrid group name referenced; API execution, enabled state and conformance are not established.
@@ -164,7 +164,7 @@
   severity: info
   risk: quantum-safe
   confidence: 0.75
-  migration_hint: Node WebCrypto introduced ML-KEM and ML-DSA in 24.7.0, requiring OpenSSL 3.5.0 or later. Check the exact runtime and browser support separately.
+  migration_hint: A WebCrypto-style call requests a PQC algorithm. Check support for that algorithm in the actual Node.js or browser environment, then test key generation and the operation used by the application.
   pattern: \bgenerateKey\(\s*\{\s*name\s*:\s*['"]ML-(?:KEM-(?:512|768|1024)|DSA-(?:44|65|87))['"]
   scope: javascript,typescript
   description: WebCrypto-style PQC algorithm request; this is not proof of browser support.

@@ -17,6 +17,11 @@ const CAPABILITIES: &[&str] = &[
     "message-capability.v1",
     "php-reference-only-keygen.v1",
     "regex.v1",
+    "remediation-guidance.v1",
+    "remediation-transition.v1",
+    "signature-reference-context.v1",
+    "native-tls-reference-context.v1",
+    "middleware-reference-context.v1",
     "source-facts.v1",
     "integer-range.v1",
     "version-dotted.v1",
@@ -365,6 +370,7 @@ pub(crate) fn records(
                 return Err(Error::InvalidReference);
             }
         }
+        crate::migration::validate_gate(record, m)?;
         let when = match &record.body {
             Body::Algorithm {
                 name,
@@ -538,6 +544,15 @@ pub(crate) fn records(
                     }
                 }
                 source::binding(&record.body)?;
+                // This namespace is reserved for occurrence-context descriptors.
+                // A future adapter must implement its closed semantics before
+                // accepting it, even when the package declares the guard.
+                if key.starts_with("remediation.")
+                    || key.starts_with("source.remediation.")
+                    || key.starts_with("source.remediation:")
+                {
+                    crate::remediation::validate_source_context(record, m, records)?;
+                }
                 let required = if key.starts_with("probe.identity:") {
                     Some("probe-identity.v1")
                 } else if key.starts_with("provenance.") {
@@ -1064,7 +1079,10 @@ pub(crate) fn records(
                         return Err(Error::InvalidData);
                     }
                 }
-                if !crate::message_dependencies(record)?.is_empty()
+                if fields
+                    .values()
+                    .chain(steps)
+                    .any(|text| text.contains("{{kb:"))
                     && !m
                         .required_capabilities
                         .iter()
@@ -1135,6 +1153,7 @@ pub(crate) fn records(
             }
         }
     }
+    crate::remediation::validate(m, records)?;
     let mut remaining = 1_000_000usize;
     let mut advice_orders: BTreeMap<u16, Vec<&Record>> = BTreeMap::new();
     for record in records

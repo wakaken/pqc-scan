@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pqc-scan.dev/schemas/remediation-v2.schema.json",
+  "title": "Optional action remediation metadata v2",
+  "description": "User-facing canonical guidance, requirements and source citations. Private knowledge graph keys are not part of this format. Reference examples are never patches.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "language",
+    "kind",
+    "applicability",
+    "reference_only",
+    "unresolved_conditions",
+    "capabilities",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "language": {
+      "const": "en"
+    },
+    "kind": {
+      "enum": [
+        "code",
+        "configuration",
+        "strategy"
+      ]
+    },
+    "applicability": {
+      "enum": [
+        "matched",
+        "conditional",
+        "strategy"
+      ]
+    },
+    "reference_only": {
+      "const": true
+    },
+    "prerequisites": {
+      "$ref": "#/$defs/text"
+    },
+    "cautions": {
+      "$ref": "#/$defs/text"
+    },
+    "validation": {
+      "$ref": "#/$defs/text"
+    },
+    "unresolved_conditions": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 258,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "role": {
+      "enum": [
+        "primary",
+        "alternative"
+      ]
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "minimum_version",
+        "tested_version",
+        "declared_version",
+        "component"
+      ],
+      "properties": {
+        "stage": {
+          "const": "after_upgrade"
+        },
+        "minimum_version": {
+          "$ref": "#/$defs/text"
+        },
+        "tested_version": {
+          "$ref": "#/$defs/text"
+        },
+        "build_target": {
+          "$ref": "#/$defs/text"
+        },
+        "declared_version": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "below",
+                "at_or_above",
+                "missing",
+                "unresolved",
+                "conflict"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "below",
+                  "at_or_above"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        "component": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "edition",
+          "sha256",
+          "authority"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/text"
+          },
+          "edition": {
+            "$ref": "#/$defs/text"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "authority": {
+            "enum": [
+              "primary",
+              "local_policy",
+              "implementation_evidence",
+              "synthetic_fixture"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "applicability": {
+            "const": "matched"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unresolved_conditions": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "applicability": {
+            "const": "conditional"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unresolved_conditions": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "code",
+              "configuration"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "prerequisites",
+          "validation"
+        ],
+        "properties": {
+          "applicability": {
+            "enum": [
+              "matched",
+              "conditional"
+            ]
+          },
+          "capabilities": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "applicability": {
+            "const": "strategy"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "migration"
+        ]
+      },
+      "then": {
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "applicability": {
+            "const": "conditional"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

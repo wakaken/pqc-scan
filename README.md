@@ -79,7 +79,7 @@ See [excluded secret files and limits](docs/user/SCANNING.md#secret-files).
 - Uses a fixed offline [cryptographic knowledge base](docs/user/KNOWLEDGE.md), with explicit local package selection and recorded editions.
 - Lets you enter the purpose and usage of cryptography to organize the checks needed for migration to PQC.
 
-v0.6.0 includes 135 built-in rules. See the [v0.6.0 release notes](docs/releases/v0.6.0.md)
+v0.6.1 includes 137 built-in rules. See the [v0.6.1 release notes](docs/releases/v0.6.1.md)
 for changes. Use the scanner, rules and cryptographic knowledge base from the same bundle; follow the [cryptographic knowledge base update procedure](docs/user/KNOWLEDGE.md) when selecting another edition.
 
 Reports retain ordinary arguments and surrounding code while masking recognized
@@ -110,7 +110,9 @@ cd /path/to/pqc-scan
 cargo install --locked --path crates/pqc_scan_cli
 ```
 
-Keep this checkout's `rules` directory after installation; the scan needs it.
+The executable embeds the default rules and knowledge, so it works on its own.
+The updated v0.6.1 downloads include this behavior; replace earlier downloads
+using the [installation guide](docs/user/DISTRIBUTION.md#standalone-executable).
 Check the installation with `pqc-scan --help` or `pqc-scan --version`.
 If the command is not found, check that `~/.cargo/bin` is in `PATH`.
 
@@ -119,11 +121,10 @@ If the command is not found, check that `~/.cargo/bin` is in `PATH`.
 Use the `pqc-scan` command installed above. Replace these paths for your environment:
 
 - `/path/to/your-product`: the project folder to inspect
-- `/path/to/pqc-scan/rules`: the absolute path to the rules directory you retained
 - `/path/to/reports/product-scan`: a new report directory outside the scanned project
 
 ```bash
-pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
+pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan
 ```
 
 Add `--lang ja` to produce Japanese HTML and Markdown.
@@ -145,7 +146,7 @@ To select folders and scan in your browser, continue with the next section.
 After installing from source, start the local server with the command below. For a binary archive, see the [installation guide](docs/user/DISTRIBUTION.md#use-the-browser-interface).
 
 ```bash
-pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --root /path/to/projects
 ```
 
 1. The default browser opens the start page. If it does not, copy the complete `http://127.0.0.1:8787/<session>/` URL printed in the terminal into your browser.
@@ -164,18 +165,18 @@ for constraints and options.
 
 The scan HTML report includes a severity summary, rule groups, search/filters, and a file tree with finding counts. Expand findings for locations, source evidence and recommended checks; follow the rule guide for explanations. Language (English/Japanese), light/dark theme and browser-local time display work offline.
 
-These are saved scan results for Keycloak, Kubernetes and OpenSSL, with findings expanded to show the matching source lines and surrounding code.
+These examples were scanned with v0.6.1, selecting the file shown for each project. Findings are expanded to show the matching source lines and surrounding code. Counts refer to the selected file; the OpenSSL example includes incomplete inspection.
 
 ### Keycloak
 
 RSA key handling in `KeyUtils.java`, line 70.
 
-![Keycloak finding and source code in light mode](docs/images/v0.6/oss-keycloak-light-en.jpg)
+![Keycloak finding and source code in light mode](docs/images/v0.6/v061-oss-keycloak-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![Keycloak finding and source code in dark mode](docs/images/v0.6/oss-keycloak-dark-en.jpg)
+![Keycloak finding and source code in dark mode](docs/images/v0.6/v061-oss-keycloak-dark-en.jpg)
 
 </details>
 
@@ -183,12 +184,12 @@ RSA key handling in `KeyUtils.java`, line 70.
 
 RSA key generation in `pki_helpers.go`, line 597.
 
-![Kubernetes finding and source code in light mode](docs/images/v0.6/oss-kubernetes-light-en.jpg)
+![Kubernetes finding and source code in light mode](docs/images/v0.6/v061-oss-kubernetes-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![Kubernetes finding and source code in dark mode](docs/images/v0.6/oss-kubernetes-dark-en.jpg)
+![Kubernetes finding and source code in dark mode](docs/images/v0.6/v061-oss-kubernetes-dark-en.jpg)
 
 </details>
 
@@ -196,12 +197,12 @@ RSA key generation in `pki_helpers.go`, line 597.
 
 RSA key-generation API definition in `rsa_gen.c`, line 42.
 
-![OpenSSL finding and source code in light mode](docs/images/v0.6/oss-openssl-light-en.jpg)
+![OpenSSL finding and source code in light mode](docs/images/v0.6/v061-oss-openssl-light-en.jpg)
 
 <details>
 <summary>Show dark mode</summary>
 
-![OpenSSL finding and source code in dark mode](docs/images/v0.6/oss-openssl-dark-en.jpg)
+![OpenSSL finding and source code in dark mode](docs/images/v0.6/v061-oss-openssl-dark-en.jpg)
 
 </details>
 
@@ -226,7 +227,7 @@ With `--format all`, the CLI saves these files:
 | `report.sarif` | Pass findings to SARIF-compatible tools |
 | `cbom.json` | Review the cryptographic findings inventory |
 | `dependency-sbom.json` | Review the software dependency inventory |
-| `scan.knowledge.v1.json` | Retain the cryptographic knowledge base edition, sources and output hashes |
+| `scan.knowledge.v2.json` | Retain the cryptographic knowledge base edition, sources and output hashes |
 
 HTML and Markdown combine equivalent findings at the same location and retain
 matched rules in the details. Inspection totals count files.
@@ -246,7 +247,7 @@ Enter the purpose and usage of detected cryptography to see what to do for
 migration to PQC and when to proceed. After installing from source, start it with:
 
 ```bash
-pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --migration --root /path/to/projects
 ```
 
 1. Select folders in the opened page and scan them, then choose **Review migration**.
@@ -268,7 +269,7 @@ Choose the save action for the content you need:
 | Save report (HTML) | The migration review report for later reading |
 | Save input (JSON) | Purpose, usage and other input for reassessment |
 | Save assessment data | The complete evaluation; separate from the input JSON used for reassessment |
-| Save cryptographic knowledge base version and sources | `scan.knowledge.v1.json` for retaining the assessment basis |
+| Save cryptographic knowledge base version and sources | `scan.knowledge.v2.json` for retaining the assessment basis |
 
 **Save input (JSON)** shows retrieval status.
 After the download starts, check your browser’s download location for `migration-context.json`.

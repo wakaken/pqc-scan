@@ -1,0 +1,195 @@
+id: 095
+title: Build verified Java and Node reference examples
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Reopened to complete source-preserving Java and Node routing, scoped version-aware upgrade guidance,
+  independent execution and final-source assessment; preserve the prior six-fixture history.
+quality_requirements:
+- C01
+- C02
+- C03
+- C04
+depends_on:
+- 094
+target_components:
+- knowledge/curated/messages/
+- knowledge/curated/migration/
+- knowledge/curated/capabilities/
+- tasks/095/
+acceptance:
+- 'Deliver complete C01 (Java JCA): RSA signing to ML-DSA signing and verification; new keys and verifier provisioning.'
+- 'Deliver complete C02 (Java Bouncy Castle): Explicit BC-provider signing and verification with exact release/provider/API
+  names.'
+- 'Deliver complete C03 (Node crypto): Non-JWT ML-DSA signing/verification, executed in JavaScript and TypeScript.'
+- 'Deliver complete C04 (Node WebCrypto): WebCrypto signing/verification in JavaScript and TypeScript, separate
+  from Node crypto.'
+- For every owned C clause, use only real documented APIs/settings pinned by task091; reject fictitious names, pseudocode,
+  undefined helpers and unsupported options. Historical JWT placeholders cannot be adopted.
+- Bind each displayed example/excerpt to the reviewed owned fixture, including imports, initialization and key provisioning/transfer,
+  and record code/environment/dependency hashes, commands and exits.
+- 'Execute meaningful positive and negative behavior, not compilation alone: successful signing/verification plus
+  tamper rejection or configuration load plus dedicated negotiation and relevant incompatible cases. Never weaken
+  authentication/cryptographic checks or count skipped positive operations as success.'
+- Admit paired EN/JA data and operation-specific Capability/Source references independently only after required
+  execution passes. Conditional may describe missing user conditions only for such a working recipe.
+- Keep scanned code and its dependencies unexecuted/unfetched and never execute arbitrary external-KB content/commands.
+  Use fixed dedicated fixtures/commands and ephemeral test keys without logging secrets.
+- Pass source-bound selection and report projection regressions, including exact/boundary/missing/conflicting/wrong-purpose/library/API/configuration
+  contexts. An unavailable or failed mandatory family keeps this task unfinished; strategy text is not a substitute.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for C01, C02, C03, C04.
+- tasks/095/RESULTS.md (future; created only when work produces actual results)
+- tasks/095/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Implement separately scoped JCA, BC, Node crypto and WebCrypto recipes using task091 pins and admitted primary
+  sources.
+- Execute displayed-code-bound fixtures, including JS/TS, signing/verification, tampering and provider/version failures.
+- Admit EN/JA knowledge only after independent factual checks and successful execution; replace the active JWT pseudocode
+  with strategy.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- For changed report presentation/interaction, follow docs/agent/REPORTS.md with actual EN/JA browser/viewport/keyboard/clipboard/offline-loaded
+  observations; DOM tests do not replace them.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - C01
+  - C02
+  - C03
+  - C04
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+completion_record:
+  date: '2026-12-06'
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: de19ad186bebf0aeee309b9310715355e1831bb64eecfe627a47b4cfe46019c7
+  source_capture: tasks/095/evidence/20261206-examples-01/capture-v3.json
+  results_reference: tasks/095/RESULTS.md
+  independent_review: tasks/095/REVIEW.md
+  validation_summary: tasks/095/evidence/20261206-examples-01/validation-summary-v3.json
+  executed_fixtures: [java-jca, java-bc, node-crypto-js, node-crypto-ts, node-webcrypto-js, node-webcrypto-ts]
+  default_workspace: 1259 passed, 0 failed, 3 ignored; v1 with independently assessed final-source applicability
+  all_feature_workspace: 1325 passed, 0 failed, 5 ignored; v1 with independently assessed final-source applicability
+  final_data_acceptance: v6 execution; fresh v3 default build and selection; final KB explicitly tested through five feature binaries
+  original_checkout_task_ids: Existing missing task089/task090 definitions preserved; selected-source distinction remains explicit
+  publication: No commit, push, merge, release or publication
+
+reopen_record:
+  date: '2026-12-06'
+  reason: Explicit user request to supersede completion because source-preserving routing and version-aware upgrade guidance remain incomplete.
+  previous_completion_record: Preserved above as historical six-fixture evidence; not the current completion decision.
+  policy_reference: docs/user/roadmap/v6.1/MIGRATION-POLICY.md
+  evidence_reference: tasks/095/evidence/20261206-source-preserving-02/
+  scope: Shared selection and Java/Node C01-C04 only; do not start task096 or later.
+
+policy_amendment:
+  date: '2026-12-06'
+  authorized_scope: Common selection plus Java and Node C01-C04; no task096-or-later execution.
+  requirements_reference: docs/user/roadmap/v6.1/MIGRATION-POLICY.md
+  acceptance:
+  - Keep recognized standard-JDK/BC and Node crypto/Node WebCrypto source families distinct; alternatives are explicitly labeled and code-free.
+  - Separate current declared requirements, compiler targets, actual deployment unknowns, documented support bounds and exact execution provenance.
+  - Show an explicit after-upgrade reference with independent target premises; known incompatible future targets and conflicting declarations cannot become applicable code.
+  - Do not force a JDK distribution switch or exact test-version pin or downgrade; retain provider/backend/API checks and finite admitted support bounds.
+  - Preserve public struct construction, detection/identity/risk/assurance, existing formats, privacy and bounded static-only scanning.
+  - Execute displayed-code-bound Java/Node fixtures and meaningful unsupported/provider/API/typing controls; obtain final independent correctness and test-adequacy assessment and record final-source results.
+
+current_completion_record: display_rollback_revision
+completion_revision:
+  date: '2026-12-06'
+  status: done
+  supersedes: Historical completion_record for the reopened source-preserving/version-aware policy; original measurements remain preserved.
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 29ab6c913fe91dadff83bc35398b6876df1d248de2585b466fcffd6232a30412
+  source_capture: tasks/095/evidence/20261206-source-preserving-02/capture-v2.json
+  validation_summary: tasks/095/evidence/20261206-source-preserving-02/validation-summary-v2.json
+  independent_review: tasks/095/REVIEW.md
+  independent_receipt: tasks/095/evidence/20261206-source-preserving-02/independent-final-v2.json
+  results_reference: tasks/095/RESULTS.md
+  executed_fixtures: [java-jca, java-bc, node-crypto-js, node-crypto-ts, node-webcrypto-js, node-webcrypto-ts]
+  default_workspace: 1270 passed, 0 failed, 3 existing ignored workers
+  all_feature_workspace: 1336 passed, 0 failed, 5 existing ignored tests
+  optional_configurations: TLS, SSH, SSH-KEX and combined startup/knowledge/AST and remediation passed; 15 final feature-CLI commands passed.
+  source_boundary: Original task089/090 missing definitions and historical migration-navigation failure preserved separately; selected-source boundary remains explicit.
+  readiness: No remaining task095 dependency blocker; later families still require their own execution and admission.
+  next_task_execution: None; task096 or later has not been started in this session.
+  publication: No commit, push, merge, release or publication.
+  post_record_review: tasks/095/evidence/20261206-source-preserving-02/post-record-v2.json
+
+report_clarity_revision:
+  date: '2026-12-06'
+  status: in-progress
+  reason: Explicit user request to fix redundant report guidance and overbroad JWT source masking while preserving secret protection.
+  scope: Shared HTML/Markdown presentation and owned JWT privacy path; no task096-or-later execution.
+  evidence: tasks/095/evidence/20261206-report-clarity-03/
+  product_snapshot: 7017d70cef1d38a6275b8946ecb01def94c4378d362df3c94117f987587ee656
+  source_capture: tasks/095/evidence/20261206-report-clarity-03/capture-v2.json
+  validation_summary: tasks/095/evidence/20261206-report-clarity-03/validation-summary-v2.json
+  independent_receipt: tasks/095/evidence/20261206-report-clarity-03/independent-report-clarity.json
+  assessment: LIMITED_ASSESSMENT_PASS_COMPLETION_BLOCKED
+  readiness: Unfinished; required full-suite and separate optional-config checks remain. Do not proceed to task096.
+  blocker: Required storage reserve unavailable; explicit cleanup approval for only target/task092-features/all/debug/incremental remains pending.
+  current_report: http://127.0.0.1:54921/ja/report.html?theme=light&lang=ja#finding-6
+  next_task_execution: None.
+
+concise_report_revision:
+  date: '2026-12-07'
+  status: in-progress
+  reason: Explicit user request to reduce card content and repeated plans, show source before checks, and retain real surrounding lines for every supported file type.
+  scope: Task095 report presentation and protected snippet context only; no task096-or-later work.
+  evidence: tasks/095/evidence/20261207-report-concise-04/
+  cache_authority: User explicitly authorizes necessary regenerable cache cleanup to continue; historical records/source/bound required binaries remain protected.
+  readiness: Required final integrated validation and independent assessment pending.
+
+display_rollback_revision:
+  date: '2026-12-07'
+  status: done
+  reason: User withdrew both03/04 report display revisions and explicitly retained the JWT overmasking fix.
+  scope: Original task095 C01-C04 and source-preserving version routing plus retained JWT privacy fix; no task096-or-later execution.
+  withdrawn: Report UX changes only; original acceptance, API/version routing, six executed examples and secret protection remain binding.
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 79c821c01d399a560f641c025cec8a595a4425e0aece7e6460aedd9987caa309
+  source_capture: tasks/095/evidence/20261207-display-rollback-05/capture-v2.json
+  validation_summary: tasks/095/evidence/20261207-display-rollback-05/validation-summary.json
+  independent_receipt: tasks/095/evidence/20261207-display-rollback-05/independent-final-v2.json
+  results_reference: tasks/095/RESULTS.md
+  default_workspace: v1 full1273 passed/0 failed/3 existing ignored; v2 affected5 passed plus Clippy/build/fmt. Only test-root naming changed; scoped reuse independently assessed.
+  all_feature_workspace: Finalv2 full1339 passed/0 failed/5 existing ignored; Clippy/build passed.
+  optional_configurations: TLS6+2, SSH5+2, KEX5+2, combined8+2; 15 actual feature-CLI commands passed.
+  executed_examples: All6 previous exact fixture/environment executions retained and independently revalidated as applicable; no compile-only or skipped positive counted.
+  privacy_and_reports: Restored02 renderer; retained03 JWT privacy. Finaldev CLI/export and ENJA browser applicability verified with distinct binary identities explicit.
+  failure_history: Cancelled04 attempts and failed05v1 all-suite retained; test-only unique-directory repair verified in finalv2.
+  preserved_boundary: Original-root task_ids101 and historical unrelated migration-navigation failure remain separately recorded; agreed selected-source suite boundary retained.
+  remaining_task095: None within the unchanged original and authorized source-preserving acceptance.
+  report_view: http://127.0.0.1:62024/ja/report.html?theme=light&lang=ja
+  next_task_execution: None. No new task created.
+  publication: No commit, push, merge or publication.

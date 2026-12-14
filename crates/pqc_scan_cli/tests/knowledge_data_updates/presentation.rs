@@ -191,17 +191,13 @@ fn same_executable_adds_japanese_copy_and_preserves_custom_rule_text() {
     }
     assert!(read("custom-out/report.md").contains("Custom author description"));
     assert!(read("custom-out/report.md").contains("Custom author follow-up"));
-    let receipt: Value = serde_json::from_str(&read("b-out/scan.knowledge.v1.json")).unwrap();
-    assert!(receipt["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let receipt: Value = serde_json::from_str(&read("b-out/scan.knowledge.v2.json")).unwrap();
+    assert!(trace_records(&receipt, root)
         .iter()
         .any(|r| r["id"] == "action:synthetic-java-ja"));
     let custom_receipt: Value =
-        serde_json::from_str(&read("custom-out/scan.knowledge.v1.json")).unwrap();
-    assert!(!custom_receipt["trace"]["records"]
-        .as_array()
-        .unwrap()
+        serde_json::from_str(&read("custom-out/scan.knowledge.v2.json")).unwrap();
+    assert!(!trace_records(&custom_receipt, root)
         .iter()
         .any(|r| r["id"] == "action:synthetic-java-ja"));
     assert_eq!(

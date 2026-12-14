@@ -66,13 +66,9 @@ fn same_executable_adds_c_headers_without_claiming_linked_capability() {
                 && o["assurance"] == "syntactic"
                 && o["usage"] == "referenced"
         ));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in ["det:synthetic-header", "det:synthetic-header-label"] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|r| r["id"] == id));
+        assert!(trace_records(&receipt, root).iter().any(|r| r["id"] == id));
     }
     assert_eq!(
         hash,
@@ -157,10 +153,8 @@ fn same_executable_adds_an_opaque_library_reference_without_a_new_rust_variant()
     assert!(std::fs::read_to_string(root.join("b-out/report.json"))
         .unwrap()
         .contains("Synthetic cryptographic library reference"));
-    let receipt = read("b-out/scan.knowledge.v1.json");
-    assert!(receipt["trace"]["records"]
-        .as_array()
-        .unwrap()
+    let receipt = read("b-out/scan.knowledge.v2.json");
+    assert!(trace_records(&receipt, root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-library-label"));
 }

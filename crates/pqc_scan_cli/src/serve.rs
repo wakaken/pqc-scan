@@ -21,8 +21,9 @@ pub(super) struct ServeArgs {
     /// Loopback port; use 0 to request an available port.
     #[arg(long, default_value_t = 8787)]
     port: u16,
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Override the selected knowledge's built-in rules with an explicit directory.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
     /// Complete offline knowledge package, captured once for this session.
     #[arg(long)]
     kb_dir: Option<PathBuf>,
@@ -46,7 +47,7 @@ struct Jobs {
 }
 struct State {
     root: PathBuf,
-    rules: PathBuf,
+    rules: Option<PathBuf>,
     knowledge: Option<Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
     output: PathBuf,
     origin: String,
@@ -85,23 +86,24 @@ pub(super) fn run(args: ServeArgs, stdout: &mut impl Write) -> Result<()> {
     }
     let rules = args
         .rules_dir
-        .canonicalize()
-        .context("rules directory is unavailable")?;
-    let set = pqc_scan_rules::RuleSet::load_matchers_from_dir(&rules)?;
-    if set.is_empty() {
-        bail!("no rules found");
-    }
-    let knowledge = Some(crate::knowledge_cache::load(
-        args.kb_dir.as_deref(),
-        Some(&root),
-    )?);
+        .map(|path| {
+            path.canonicalize()
+                .context("rules directory is unavailable")
+        })
+        .transpose()?;
+    let knowledge = crate::knowledge_cache::load(args.kb_dir.as_deref(), Some(&root))?;
+    let selected_rules = crate::rule_selection::load(rules.as_deref(), Arc::clone(&knowledge))?;
+    anyhow::ensure!(
+        !selected_rules.is_empty(),
+        "no rules found in selected rule set"
+    );
     let server = Server::http((std::net::Ipv4Addr::LOCALHOST, args.port))
         .map_err(|e| anyhow::anyhow!("could not start local server: {e}"))?;
     let origin = format!("http://{}", server.server_addr());
     let state = Arc::new(State {
         root,
         rules,
-        knowledge,
+        knowledge: Some(knowledge),
         output: session_directory()?,
         origin,
         prefix: format!("/{}/", random_token()?),
@@ -573,7 +575,7 @@ fn report_file(request: Request, state: &State, route: &str) {
             | "migration.assessment.md"
             | "migration.assessment.v1.json"
             | "migration.assessment.v2.json"
-            | "migration.knowledge.v1.json"
+            | "migration.knowledge.v2.json"
             | "migration-context.json"
     );
     if migration_artifact
@@ -592,7 +594,7 @@ fn report_file(request: Request, state: &State, route: &str) {
     if (parts[2] == "migration.assessment.v1.json" && state.knowledge.is_some())
         || ([
             "migration.assessment.v2.json",
-            "migration.knowledge.v1.json",
+            "migration.knowledge.v2.json",
         ]
         .contains(&parts[2])
             && state.knowledge.is_none())
@@ -605,7 +607,7 @@ fn report_file(request: Request, state: &State, route: &str) {
         "migration.assessment.md" if migration_artifact => "text/markdown; charset=utf-8",
         "migration.assessment.v1.json"
         | "migration.assessment.v2.json"
-        | "migration.knowledge.v1.json"
+        | "migration.knowledge.v2.json"
         | "migration-context.json"
             if migration_artifact =>
         {
@@ -617,7 +619,7 @@ fn report_file(request: Request, state: &State, route: &str) {
         | "cbom.json"
         | "dependency-sbom.json"
         | "diagnostics.json"
-        | "scan.knowledge.v1.json" => "application/json; charset=utf-8",
+        | "scan.knowledge.v2.json" => "application/json; charset=utf-8",
         "report.md" => "text/markdown; charset=utf-8",
         _ => {
             json_reply(request, 404, json!({"error":"Not found"}));
@@ -628,8 +630,8 @@ fn report_file(request: Request, state: &State, route: &str) {
     let file = if migration_artifact {
         directory
             .join("migration")
-            .join(if parts[2] == "migration.knowledge.v1.json" {
-                "scan.knowledge.v1.json"
+            .join(if parts[2] == "migration.knowledge.v2.json" {
+                "scan.knowledge.v2.json"
             } else {
                 parts[2]
             })
@@ -711,7 +713,7 @@ mod tests {
         }
         let state = Arc::new(State {
             root: f.0.canonicalize().unwrap(),
-            rules: f.0.clone(),
+            rules: Some(f.0.clone()),
             knowledge: None,
             output: f.0.join("outputs"),
             origin: "http://127.0.0.1:1".into(),
@@ -750,7 +752,7 @@ mod tests {
         }
         let state = State {
             root: fixture.0.clone(),
-            rules: fixture.0.clone(),
+            rules: Some(fixture.0.clone()),
             knowledge: None,
             output: fixture.0.join("outputs"),
             origin: "http://127.0.0.1:1".into(),
@@ -793,11 +795,11 @@ mod failure_test {
                 fs::write(root.join("project/tests/test_main.py"), "alg = 'RS512'").unwrap();
                 let state = Arc::new(State {
                     root: root.canonicalize().unwrap(),
-                    rules: if fail {
+                    rules: Some(if fail {
                         root.join("missing-rules")
                     } else {
                         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../rules/default")
-                    },
+                    }),
                     knowledge: None,
                     output: root.join("reports"),
                     origin: "http://127.0.0.1:1".into(),
@@ -845,7 +847,7 @@ mod failure_test {
         fs::create_dir(root.join("project")).unwrap();
         let state = Arc::new(State {
             root: root.canonicalize().unwrap(),
-            rules: root.join("missing-rules"),
+            rules: Some(root.join("missing-rules")),
             knowledge: None,
             output: root.join("reports"),
             origin: "http://127.0.0.1:1".into(),

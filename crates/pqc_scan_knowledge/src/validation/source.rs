@@ -763,7 +763,10 @@ pub(super) fn binding(body: &Body) -> Result<()> {
             return Err(Error::InvalidData);
         }
     }
-    if adapter == "lookup.v1" && key.starts_with("source.node.") {
+    if adapter == "lookup.v1"
+        && key.starts_with("source.node.")
+        && !key.starts_with("source.node.webcrypto.")
+    {
         let argument_index = |v: &str| ["0", "1", "2", "3", "4", "5"].contains(&v);
         let valid_values = if key.starts_with("source.node.api:") {
             match values.get("role").map(String::as_str) {

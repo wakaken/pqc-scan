@@ -47,11 +47,11 @@ fn same_executable_records_the_data_catalog_edition_without_changing_model_or_as
         assert_eq!(a["algorithm"], b["algorithm"]);
         assert_ne!(a["id"], b["id"]);
     }
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     assert_eq!(receipt["evaluation"]["catalog_version"], "3.4.5");
     for (schema, value) in [
         ("assessment-v2.schema.json", b),
-        ("knowledge-v1.schema.json", receipt),
+        ("knowledge-v2.schema.json", receipt),
     ] {
         let schema: Value = serde_json::from_slice(
             &std::fs::read(

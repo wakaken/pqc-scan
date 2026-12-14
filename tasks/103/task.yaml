@@ -1,0 +1,151 @@
+id: '103'
+title: Improve HTML report clarity with occurrence tabs and bounded reference diffs
+type: feature
+priority: high
+status: done
+owner: Assigned follow-up chat
+milestone: v0.6.1
+plan_reference: tasks/103/DESIGN-ANALYSIS.md
+requirements_reference: tasks/103/task.yaml
+supporting_requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+description: User-authorized HTML presentation follow-up, defined from the supplied v2 prompt and mock. Implementation
+  starts in the separate follow-up chat; registration itself establishes no execution or completion. Original attachment
+  bytes are preserved under inputs/.
+depends_on:
+- '101'
+- '102'
+quality_requirements:
+- RG17
+- RG18
+- RG19
+- RG20
+- RG21
+- RG22
+- RG23
+- RG24
+- RG25
+- RG28
+- RG29
+- RG30
+target_components:
+- crates/pqc_scan_report/src/
+- crates/pqc_scan_report/tests/
+- tests/report-ui/
+- shell/compact-report.test.cjs
+- .agents/skills/verify-pqc-scan/
+- docs/user/REPORTS.md
+- docs/user/REPORTS.ja.md
+- tasks/103/
+acceptance:
+- 'AC01: Render each occurrence with independent Overview, Guidance and Technical details tabs, overview initially
+  selected. Short natural titles and concise counts retain original identities, severity, risk, uncertainty and
+  all detection/evaluation evidence.'
+- 'AC02: Overview shows protected actual source, file/line, important uncertainty and a relevant action summary.
+  Prefer detected line plus two context lines with accurate original numbering, hit emphasis and safe syntax highlighting.
+  Missing/truncated/unknown-position snippets stay explicit; never reread excluded files or invent source coordinates.'
+- 'AC03: Guidance leads with a bounded, deterministic unified diff computed from the selected protected complete
+  reference before/after pair. Include all changed blocks with two to three context lines, correct separate old/new
+  line numbers, addition/deletion signs, safe word-change emphasis and explicit omission markers. Do not hardcode
+  mock code, hunk positions or sample counts.'
+- 'AC04: Above the diff show compact applicability and material constraints. Preserve primary/alternative and current-versus-after-upgrade
+  distinctions. Clearly identify reference-to-reference comparison, not an actual-source patch or deployment guarantee.
+  Never hide interdependent key creation/provisioning, signing and verification changes so that a complete migration
+  appears to be a one-line substitution.'
+- 'AC05: Aggregate unconfirmed conditions using existing structured type, scope, operation and state. Distinct version
+  ranges, operations, providers, purposes and private identities must not be conflated. Preserve every original
+  condition, operation association and source in technical details; unknown/custom conditions have honest lossless
+  fallback.'
+- 'AC06: Remove repeated presentation of prerequisites, cautions and validation while retaining all distinct meaning.
+  Concise admitted EN/JA explanatory content is localized; source/code is never translated and custom original text
+  stays intact. Full raw conditions, source citations, validation environment and full code are initially hidden
+  but directly reachable.'
+- 'AC07: Full reference before and after code can be explicitly expanded. Explicitly labeled copy controls copy
+  complete protected reference code only; retain after-only exact copy including final LF, localized status, in-flight
+  control and readonly full-selection manual fallback. Never present actual-source text or an omitted diff as complete
+  replacement code.'
+- 'AC08: Correctly handle identical pairs, before-only, after-only, no reference, unsupported source/API, ambiguous
+  conditions, multiple candidates, long lines, Unicode, CRLF/LF and large code. An unavailable justified example
+  is stated explicitly with useful checking guidance; do not manufacture examples to fill tabs.'
+- 'AC09: Keep relevant occurrence-specific guidance reachable. Common migration plans appear at group level only
+  when full existing action/supplement/locale identity allows sharing. Do not drop uncertainty, valid alternatives
+  or underlying evidence through broad language/library filtering; retain technical traceability for material moved
+  out of overview.'
+- 'AC10: Preserve search, filters, pagination, file tree, language/theme switching and occurrence/common/rule deep
+  links. A deep link reveals the containing card and correct tab even after filters or pagination would hide it;
+  preserve keyboard focus and back/hash navigation. No deep nested disclosure chain is required to reach the diff.'
+- 'AC11: Tabs use accessible roles, labels and per-card unique IDs, roving focus and Arrow/Home/End keyboard handling
+  with independent card state. Maintain visible focus, screen-reader/live status, no focus traps, and meaningful
+  reading/fallback without JavaScript. Code overflow stays inside its panel on narrow screens; color is supplemented
+  by symbols/labels.'
+- 'AC12: All HTML, diff, syntax highlights, localized content, conditions, citations and clipboard use existing
+  protected data and safe escaping/text nodes. No external CDN, new network requirement, arbitrary HTML/JS injection,
+  secret exposure or execution of scanned/KB/mock commands. Bound diff/highlight/DOM work and provide an explicit
+  safe large-input fallback without silent hunk loss.'
+- 'AC13: Retain all fifteen families/twenty-one language-role cases: Java JCA/BC; Node crypto/WebCrypto JS/TS; Go/rustls;
+  Python/.NET; OpenSSL C/C++; Ruby; nginx; SSH client/server; Apache; HAProxy frontend/backend; Envoy downstream/upstream.
+  Verify examples remain discoverable for Python/C and every applicable case, alongside code-free negatives. No
+  universal support claim follows.'
+- 'AC14: Keep scanner/detectors/risk/assurance, KB responsibility and machine/public Rust contracts unchanged. JSON/SARIF/CBOM/inventory
+  and Markdown semantic output remain unchanged for fixed inputs except documented volatile fields; do not normalize
+  away differences. HTML-only presentation changes must not alter recipe selection/admission, IDs, ordering, references
+  or safety bounds.'
+- 'AC15: Validate final source under project verification requirements, affected default/all/optional configurations
+  and meaningful diff/condition/tab/privacy/compatibility tests. Obtain independent implementation-correctness and
+  test-adequacy assessment. Reassess historical evidence applicability; unavailable/failed mandatory checks remain
+  unfinished.'
+- 'AC16: Generate minimal canonical baseline/candidate reports and observe actual browser EN/JA, light/dark, desktop
+  and 390px narrow views; retain before/after screenshots, page hashes, browser/version/viewport/actions and keyboard/copy/deep-link/offline-loaded
+  results. Cover long guidance, distant hunks, no-example and multiple candidates. Check all21 reference cases for
+  content/hunk integrity and discoverability, and exercise representative real interactions. Header delivery alone
+  does not prove restriction or clipboard denial.'
+- 'AC17: Update affected paired EN/JA user guides and verify-pqc-scan map/helpers so the new UI is repeatably verifiable.
+  Record commands/exits, source and artifact bindings, independent assessment and all acceptance dispositions in
+  task103. Deliver actual before/after captures and show the final report in the right panel. Completion is technical
+  task acceptance, not release/publication.'
+deliverables:
+- Scoped HTML renderer/styles/interaction implementation and meaningful regression tests
+- Updated EN/JA report guide and verification skill
+- tasks/103/RESULTS.md and tasks/103/REVIEW.md when actual work produces results
+- 'tasks/103/evidence/: minimal canonical reports, raw command receipts, before/after screenshots and independent
+  assessment'
+implementation_steps:
+- Restore references, inspect live baseline and trace HTML presentation plus typed guidance/source metadata. Define
+  exact tab/deep-link, bounded diff and condition-grouping behavior before edits.
+- Implement within existing renderer, preserving non-HTML outputs and selection. Use mock as layout reference; write
+  real algorithms and lossless disclosure/fallback.
+- Run meaningful automated and real-browser validation against final integrated source, obtain independent assessment
+  and correct issues.
+- Reconcile every AC, EN/JA docs, verification map, evidence and task status; show final report without release
+  publication.
+testing_requirements:
+- Use rust-toolchain.toml and docs/agent/VERIFICATION.md, REPORTS.md and STORAGE.md; reuse only source/input/configuration-applicable
+  evidence.
+- Test changed-block completeness, deterministic repeated lines, hunk coordinates, empty/partial/identical pairs,
+  Unicode/CRLF, word tokens, huge/long inputs and safe fallback; unsafe text/secrets must not leak in any view/copy.
+- Test exact structured condition partitions, operation/source mapping, private grouping identity, ambiguous/custom
+  fallback and source-versus-reference separation.
+- Exercise keyboard/tab independence, deep-link reveal/filter/pagination, full copy and real denied/unavailable
+  fallback. No spoofed browser APIs or machine-wide offline claim from CSP alone.
+- For Rust changes apply fmt and inspect diff, run required workspace/build/Clippy and affected optional features.
+  Non-HTML golden/identity comparisons and actual21-case report content remain required.
+- Executable changes require independent correctness/test-adequacy assessment; independent read-only reviewers may
+  use separate agents. No fixed workflow/model/stage is prescribed.
+constraints:
+- 'Presentation-only: no new detector/risk logic, invented KB facts, admission relaxation, schema/public API incompatibility,
+  automatic edits or patch application.'
+- Reuse same local checkout and existing branch; no new worktree, old queue work, commit/push/merge/tag/publication
+  or release-version work is authorized by this follow-up.
+- Preserve all prior task definitions/results/reviews/raw evidence and existing visible report servers/tabs. Preserve
+  existing release HOLD; do not treat103completion as a release approval.
+- Default retained evidence budget100MiB and minimum free reserve5GiB. Existing free space about5.77GiB; reuse compatible
+  idle sequential caches, explain additional budgets before generating. Do not remove historical or shared caches
+  to make room.
+- Do not execute scanned programs, fetch scanned dependencies, run arbitrary KB/attachment commands, enable held
+  performance/OSS work or disabled CI.
+registration_record:
+  date: '2026-12-08'
+  source_head: 93689422992b53687305876dc1ae7c0640b7a566
+  authorization: User explicitly requested new task103 definition from both attachments and a separate auto-started
+    handoff chat.
+  attachment_manifest: tasks/103/inputs/manifest.json
+  state: Definition ready; no product change or new acceptance execution in the defining chat.

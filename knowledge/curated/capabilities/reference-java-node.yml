@@ -1,0 +1,756 @@
+[
+  {
+    "id": "cap:guidance-java-jca-spki-export",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "ML-DSA-65 export_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:openjdk",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.0.0",
+          "max_exclusive": "25.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "openjdk_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "SUN"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-java-jca-spki-import",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "ML-DSA-65 import_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:openjdk",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.0.0",
+          "max_exclusive": "25.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "openjdk_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.algorithm_available",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "SUN"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-java-bc-spki-export",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "ML-DSA-65 export_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:bouncycastle-java",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.85.0",
+          "max_exclusive": "1.85.1"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "BC"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "1.85.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "BC"
+        },
+        {
+          "operator": "version_range",
+          "field": "implementation.runtime.version",
+          "min": "8.0.0",
+          "max_exclusive": "25.0.0"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-java-bc-spki-import",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "ML-DSA-65 import_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:bouncycastle-java",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "1.85.0",
+          "max_exclusive": "1.85.1"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "BC"
+        },
+        {
+          "operator": "equal",
+          "field": "provider.loaded",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "1.85.0"
+        },
+        {
+          "operator": "equal",
+          "field": "provider",
+          "value": "BC"
+        },
+        {
+          "operator": "version_range",
+          "field": "implementation.runtime.version",
+          "min": "8.0.0",
+          "max_exclusive": "25.0.0"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node259-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "ML-DSA-65 sign",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node259-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "ML-DSA-65 verify",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-crypto-spki-export",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "ML-DSA-65 export_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-crypto-spki-import",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "ML-DSA-65 import_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-crypto",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.6.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-webcrypto259-ml-dsa-65-sign",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "ML-DSA-65 sign",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-webcrypto",
+      "operation": "sign",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "experimental_node_api"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-webcrypto259-ml-dsa-65-verify",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "ML-DSA-65 verify",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-webcrypto",
+      "operation": "verify",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "experimental_node_api"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-webcrypto-spki-export",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "ML-DSA-65 export_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-webcrypto",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "experimental_node_api"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-node-webcrypto-spki-import",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "ML-DSA-65 import_public_key",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:node-webcrypto",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "version_range",
+          "field": "library.version",
+          "min": "24.7.0",
+          "max_exclusive": "25.9.1"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "version_range",
+          "field": "backend.version",
+          "min": "3.5.0",
+          "max_exclusive": "3.6.0"
+        },
+        {
+          "operator": "equal",
+          "field": "build.pqc",
+          "value": "enabled"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation.runtime.name",
+          "value": "Node.js"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "experimental_node_api"
+      ]
+    }
+  }
+]

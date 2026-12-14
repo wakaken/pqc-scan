@@ -15,7 +15,7 @@ impl Drop for Scratch {
     }
 }
 #[test]
-fn corrected_recommendations_reach_both_languages_without_changing_machine_facts() {
+fn strategy_and_caller_reference_copy_reach_both_languages_without_changing_machine_facts() {
     let unique = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
@@ -47,6 +47,47 @@ fn corrected_recommendations_reach_both_languages_without_changing_machine_facts
         let mut profile = recommendation::RuntimeProfile::default();
         profile.java_version = java.map(str::to_string);
         recommendation::annotate_findings(&mut one, &profile);
+        // A legacy caller may still supply admitted reference material. This
+        // does not restore scanner-selected code or assert source applicability.
+        if java == Some("24") {
+            let kb = pqc_scan_knowledge::bundled();
+            for identity in [
+                "advice.java.bouncycastle-pqc.variant-10",
+                "advice.java.jca-ml-dsa-ml-kem.variant-11",
+            ] {
+                let message = kb
+                    .message_at(identity, "en", &kb.manifest().reference_date)
+                    .unwrap();
+                let (message, _) = kb
+                    .render_message(message, &kb.manifest().reference_date)
+                    .unwrap();
+                let pqc_scan_knowledge::Body::Message {
+                    fields,
+                    steps,
+                    references,
+                    ..
+                } = message.body
+                else {
+                    panic!()
+                };
+                assert_eq!(fields["remediation.kind"], "strategy");
+                one[0]
+                    .recommended_actions
+                    .push(pqc_scan_core::RecommendedAction {
+                        action_id: fields["output_id"].clone(),
+                        title: fields["title"].clone(),
+                        priority: fields["priority"].clone(),
+                        rationale: fields["rationale"].clone(),
+                        steps,
+                        references,
+                        code_examples: vec![],
+                    });
+            }
+        }
+        assert!(one[0]
+            .recommended_actions
+            .iter()
+            .all(|a| a.code_examples.is_empty()));
         findings.extend(one);
     }
     let result: ScanResult = serde_json::from_value(json!({
@@ -76,10 +117,8 @@ fn corrected_recommendations_reach_both_languages_without_changing_machine_facts
         let en = &reports[&format!("en/{file}")];
         let ja = &reports[&format!("ja/{file}")];
         for text in [
-            "version is unknown",
+            "no concrete recipe is justified by this reference alone",
             "new ML-DSA key pair",
-            "construction",
-            "encoding",
             "ECDHE_RSA",
             "not TLS 1.3",
         ] {
@@ -89,10 +128,9 @@ fn corrected_recommendations_reach_both_languages_without_changing_machine_facts
             );
         }
         for text in [
-            "バージョンが不明",
+            "この参照だけでは具体的な置換例は選べません",
             "新しいML-DSA鍵ペア",
             "BC",
-            "構成と符号化形式",
             "ECDHE_RSA",
             "TLS 1.3には適用",
         ] {
@@ -101,11 +139,29 @@ fn corrected_recommendations_reach_both_languages_without_changing_machine_facts
                 "missing Japanese prerequisite {text} in {file}"
             );
         }
+        // Project-wide PKI planning remains in Markdown/data; its HTML section
+        // was removed by the user. Location-specific advice above stays.
+        if file == "report.md" {
+            assert!(en.contains("construction") && en.contains("encoding"));
+            assert!(ja.contains("構成と符号化形式"));
+        } else {
+            assert!(!en.contains("Identify the exact certificate construction and encoding"));
+            assert!(!ja.contains("具体的な構成と符号化形式を選び"));
+        }
+        assert!(!en.contains("signWithPqc"));
+        assert!(!ja.contains("signWithPqc"));
         assert!(!en.contains("Remove RSA-dependent suites"));
         assert!(!ja.contains("ハイブリッド証明書チェーンを試してください"));
     }
     let machine: Value = serde_json::from_str(&reports["en/report.json"]).unwrap();
     assert_eq!(machine["findings"][0]["confidence"], json!(0.8));
+    assert_eq!(machine["findings"].as_array().unwrap().len(), 4);
+    let machine_findings: Vec<Finding> =
+        serde_json::from_value(machine["findings"].clone()).unwrap();
+    assert!(machine_findings.iter().all(|f| f
+        .recommended_actions
+        .iter()
+        .all(|a| a.code_examples.is_empty())));
     println!(
         "REMEDIATION056_REPORTS:{}",
         serde_json::to_string(&reports).unwrap()

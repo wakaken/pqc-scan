@@ -3,8 +3,15 @@ mod cache;
 mod conditions;
 mod loader;
 mod messages;
+mod migration;
+pub use migration::{
+    migration_plan, migration_role, DeclaredVersion, MigrationPlan, MigrationRole,
+};
 mod model;
 mod protocol;
+mod remediation;
+mod selection;
+pub use selection::{recipe_digest, GuidanceApplicability, RecipeSelection};
 mod validation;
 mod yaml;
 
@@ -13,6 +20,7 @@ pub use loader::KnowledgeSnapshot;
 pub use messages::message_dependencies;
 pub use model::*;
 pub use protocol::{ProtocolIdentity, SourceProjection};
+pub use remediation::source_context_dependencies;
 pub use yaml::validate_yaml;
 
 use sha2::{Digest, Sha256};

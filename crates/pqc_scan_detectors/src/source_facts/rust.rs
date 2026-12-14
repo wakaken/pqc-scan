@@ -369,7 +369,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
         match node.kind() {
             "call_expression" => {
                 examined += 1;
-                if generation(ctx, node, &wildcards).is_some() {
+                if let Some(krate) = generation(ctx, node, &wildcards) {
                     {
                         if let Some(path) = node
                             .child_by_field_name("function")
@@ -377,6 +377,20 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                             .and_then(|p| type_path(ctx, p, &wildcards))
                         {
                             reference(ctx, facts, node, &path, "locally_imported_rust_type");
+                            if let Some(method) = node
+                                .child_by_field_name("function")
+                                .and_then(|f| f.child_by_field_name("name"))
+                            {
+                                facts.bind_context(
+                                    "PQC_RUST_API",
+                                    node.start_byte(),
+                                    format!(
+                                        "source.rust.generation:{krate}::{}",
+                                        ctx.source(method)
+                                    ),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                                );
+                            }
                         }
                     }
                     continue;
@@ -403,13 +417,19 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                     };
                     if selected {
                         {
-                            if let Some((_, _, path)) = &role {
+                            if let Some((krate, _, path)) = &role {
                                 reference(
                                     ctx,
                                     facts,
                                     node,
                                     path,
                                     "local_ml_kem_receiver_provenance",
+                                );
+                                facts.bind_context(
+                                    "PQC_RUST_API",
+                                    node.start_byte(),
+                                    format!("source.rust.receiver:{krate}::{method}"),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
                                 );
                             }
                         }

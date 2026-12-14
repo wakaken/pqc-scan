@@ -1,0 +1,73 @@
+[
+  {
+    "id": "guidance:reference-php-openssl-mldsa",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:displayed-php-php85-openssl",
+        "locator": "PHP_FUNCTION(openssl_sign), PHP_FUNCTION(openssl_verify), mdtype 0 selects no digest",
+        "scope": "Native raw signatures on PHP 8.5.13; operation support depends on the linked OpenSSL provider."
+      },
+      {
+        "source_ref": "src:displayed-php-mldsa-spki",
+        "locator": "Sections 2 and 4: id-ml-dsa-65 and SubjectPublicKeyInfo",
+        "scope": "Public algorithm identifier, absent parameters and raw public-key shape only; not trust."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "php",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "php"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "php:openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "openssl_sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 255,
+      "terminal": false,
+      "action_ref": "action:reference-php-openssl-mldsa-en"
+    }
+  }
+]

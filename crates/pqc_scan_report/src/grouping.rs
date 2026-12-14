@@ -25,6 +25,13 @@ pub(crate) fn key(action: &RecommendedAction) -> String {
 }
 
 pub(crate) fn group_findings(result: &ScanResult) -> Vec<RuleGroup<'_>> {
+    group_findings_with_key(result, |_, action| key(action))
+}
+
+pub(crate) fn group_findings_with_key(
+    result: &ScanResult,
+    identity: impl Fn(&Finding, &RecommendedAction) -> String,
+) -> Vec<RuleGroup<'_>> {
     let mut buckets: BTreeMap<&str, Vec<&Finding>> = BTreeMap::new();
     for finding in &result.findings {
         buckets.entry(&finding.rule_id).or_default().push(finding);
@@ -45,9 +52,17 @@ pub(crate) fn group_findings(result: &ScanResult) -> Vec<RuleGroup<'_>> {
                     &b.finding_id,
                 ))
         });
-        let mut common: BTreeSet<_> = occurrences[0].recommended_actions.iter().map(key).collect();
+        let mut common: BTreeSet<_> = occurrences[0]
+            .recommended_actions
+            .iter()
+            .map(|a| identity(occurrences[0], a))
+            .collect();
         for finding in &occurrences[1..] {
-            let keys: BTreeSet<_> = finding.recommended_actions.iter().map(key).collect();
+            let keys: BTreeSet<_> = finding
+                .recommended_actions
+                .iter()
+                .map(|a| identity(finding, a))
+                .collect();
             common.retain(|candidate| keys.contains(candidate));
         }
         if occurrences.len() == 1 {
@@ -55,13 +70,13 @@ pub(crate) fn group_findings(result: &ScanResult) -> Vec<RuleGroup<'_>> {
                 occurrences[0]
                     .recommended_actions
                     .iter()
-                    .any(|a| key(a) == *candidate && general(a))
+                    .any(|a| identity(occurrences[0], a) == *candidate && general(a))
             });
         }
         let mut shared = Vec::new();
         let mut seen = BTreeSet::new();
         for action in &occurrences[0].recommended_actions {
-            let k = key(action);
+            let k = identity(occurrences[0], action);
             if common.contains(&k) && seen.insert(k) {
                 shared.push(action);
             }

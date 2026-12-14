@@ -359,7 +359,7 @@ mod platform {
                 "migration.assessment.v2.json",
                 "migration.assessment.html",
                 "migration.assessment.md",
-                "scan.knowledge.v1.json",
+                "scan.knowledge.v2.json",
                 crate::migration::uses::JSON,
                 crate::migration::uses::HTML,
                 crate::migration::uses::MARKDOWN,

@@ -1,4 +1,5 @@
 mod go_imports;
+mod ruby_tls;
 use anyhow::Result;
 
 use crate::comment_filter::should_skip_comment_only_match;
@@ -47,6 +48,7 @@ impl RegexDetector {
 
         let mut limit_detail = None;
         let mut observations = Vec::new();
+        let mut source_occurrences = Vec::new();
         let mut out = Vec::new();
         let is_go = file.ext().is_some_and(|e| e.eq_ignore_ascii_case("go"))
             && !crate::source_kind::is_dockerfile(&file.path, text);
@@ -62,7 +64,12 @@ impl RegexDetector {
         let mut status = imports
             .as_ref()
             .map_or(DetectorStatus::NotApplicable, |i| i.status);
+        let context_language = crate::tree_sitter_detector::resolve_language(&file.path, text)
+            .map(|(_, name)| name)
+            .unwrap_or("");
+        let configuration = crate::source_facts::configuration::ConfigurationFacts::parse(file);
         let source_facts = crate::source_facts::for_regex(file, rules, budget);
+        let ruby_tls = ruby_tls::Prepared::parse(file, rules, budget.max_ast_nodes);
 
         for rule in rules.by_kind(RuleKind::Regex) {
             // Go import indicators require a Go source file and an actual quoted
@@ -120,6 +127,18 @@ impl RegexDetector {
                                 ]),
                             },
                         };
+                        if let Some(occurrence) = found.occurrence(
+                            (found.start, found.end),
+                            &detection,
+                            rules,
+                            if file.ext() == Some("ts") {
+                                "typescript"
+                            } else {
+                                "javascript"
+                            },
+                        ) {
+                            source_occurrences.push(occurrence);
+                        }
                         if observe {
                             let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                                 &detection,
@@ -217,6 +236,21 @@ impl RegexDetector {
                             ]),
                         },
                     });
+                    let detection = out.last().expect("accepted detection");
+                    source_occurrences.push(
+                        configuration
+                            .as_ref()
+                            .and_then(|c| c.occurrence(detection, (start, end), rules))
+                            .or_else(|| ruby_tls.occurrence(detection, (start, end), rules))
+                            .unwrap_or_else(|| {
+                                pqc_scan_core::recommendation::context::SourceOccurrence::syntax(
+                                    detection,
+                                    (start, end),
+                                    context_language,
+                                    pqc_scan_core::recommendation::context::SourceKind::Unknown,
+                                )
+                            }),
+                    );
                     if observe {
                         observations.push(pqc_scan_core::ObservationDraft::source_in_knowledge(
                             out.last().expect("accepted detection"),
@@ -236,6 +270,7 @@ impl RegexDetector {
         }
 
         let outcome = DetectorOutcome::new(out, status)
+            .with_source_occurrences(source_occurrences)
             .with_observations(observations)
             .with_sensitive_ranges(
                 source_facts

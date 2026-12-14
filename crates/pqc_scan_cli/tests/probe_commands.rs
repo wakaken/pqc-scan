@@ -1,4 +1,8 @@
-#[cfg(any(feature = "probe-tls", feature = "probe-ssh"))]
+#[cfg(any(
+    feature = "probe-tls",
+    feature = "probe-ssh",
+    feature = "probe-ssh-kex"
+))]
 use serde_json::Value;
 use std::{
     fs,
@@ -48,12 +52,17 @@ fn default_binary_has_no_probe_command() {
     assert!(!String::from_utf8_lossy(&help.stdout).contains("probe"));
 }
 
-#[cfg(any(feature = "probe-tls", feature = "probe-ssh"))]
+#[cfg(any(
+    feature = "probe-tls",
+    feature = "probe-ssh",
+    feature = "probe-ssh-kex"
+))]
 fn denied(protocol: &str, filename: &str) {
     let f = Fixture::new();
     for lang in ["en", "ja"] {
         let directory = f.0.join(lang);
-        let result = Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_pqc-scan"));
+        command
             .args([
                 "probe",
                 protocol,
@@ -64,9 +73,14 @@ fn denied(protocol: &str, filename: &str) {
                 lang,
                 "--out-dir",
             ])
-            .arg(&directory)
-            .output()
-            .unwrap();
+            .arg(&directory);
+        if protocol == "ssh-kex" {
+            command.arg("--host-key-file").arg(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../tests/fixtures/ssh-kex-host.pub"),
+            );
+        }
+        let result = command.output().unwrap();
         assert_eq!(
             result.status.code(),
             Some(3),
@@ -98,6 +112,11 @@ fn tls_denial_writes_failed_observation_without_network_and_keeps_language_parit
 #[test]
 fn ssh_denial_writes_failed_advertisement_scope_without_network() {
     denied("ssh", "probe.ssh-offers.v1.json");
+}
+#[cfg(feature = "probe-ssh-kex")]
+#[test]
+fn ssh_kex_denial_with_public_host_pin_writes_failure_without_network() {
+    denied("ssh-kex", "probe.ssh-kex.v1.json");
 }
 
 #[cfg(feature = "probe-tls")]

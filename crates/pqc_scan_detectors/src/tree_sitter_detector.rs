@@ -3,10 +3,13 @@ mod header;
 mod javascript_validation;
 mod module_syntax;
 mod positions;
+mod python_signature;
+mod reference_context;
 mod source_api;
 mod source_privacy;
 mod syntax_compat;
 mod test_scope;
+mod tls_context;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
@@ -340,6 +343,13 @@ impl TreeSitterDetector {
         }
 
         let mut observations = Vec::new();
+        let mut source_occurrences = Vec::new();
+        let tls_context_ready = tls_context::prepare(&tree, text, language_name, rules);
+        if tls_context_ready.limit.is_some() {
+            status = DetectorStatus::Truncated;
+        }
+        let python_signature_ready = python_signature::prepare(&tree, text, language_name);
+        let java_context_ready = reference_context::java_ready(&tree, text, language_name);
         let mut out = Vec::new();
         let file_path = file.path.to_string_lossy().into_owned();
 
@@ -405,6 +415,30 @@ impl TreeSitterDetector {
                 };
                 let mut examined = if constructor_pass { rsa_examined } else { 0 };
                 'candidates: for candidate in pass_candidates {
+                    if language_name == "go"
+                        && rule.id == "TS_GO_CLASSICAL_GROUP_REFERENCE"
+                        && rules.detection_binding(rule).is_some_and(|record| {
+                            record.id == "det:rule-go-classical-group-reference"
+                        })
+                        && !tls_context_ready.contains_go_group(
+                            candidate.byte_start,
+                            candidate.byte_start + candidate.text.len(),
+                        )
+                    {
+                        continue;
+                    }
+                    if language_name == "rust"
+                        && rule.id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE"
+                        && rules.detection_binding(rule).is_some_and(|record| {
+                            record.id == "det:rule-rustls-classical-group-reference"
+                        })
+                        && !tls_context_ready.contains_rustls_group(
+                            candidate.byte_start,
+                            candidate.byte_start + candidate.text.len(),
+                        )
+                    {
+                        continue;
+                    }
                     // Java constructors are included for the existing RSA parameter
                     // rule only; other rules retain their original candidate scope.
                     if candidate.kind == "object_creation_expression"
@@ -552,6 +586,86 @@ impl TreeSitterDetector {
                                 metadata,
                             },
                         });
+                        {
+                            use pqc_scan_core::recommendation::context::{
+                                SourceKind, SourceOccurrence,
+                            };
+                            let detection = out.last().expect("accepted detection");
+                            let kind = if candidate.kind.contains("comment") {
+                                SourceKind::Comment
+                            } else if candidate.kind.contains("string") {
+                                SourceKind::NameLiteral
+                            } else {
+                                SourceKind::Unknown
+                            };
+                            let context_fact = source_fact.or_else(|| {
+                                facts.rule_matches(rule, rules).iter().find(|f| {
+                                    f.callee_start == Some(source_start) && source_end <= f.end
+                                })
+                            });
+                            source_occurrences.push(
+                                python_signature::occurrence(
+                                    &python_signature_ready,
+                                    detection,
+                                    (source_start, source_end),
+                                    rules,
+                                )
+                                .map(|context| (context, Vec::new()))
+                                .or_else(|| {
+                                    tls_context::occurrence(
+                                        &tree,
+                                        text,
+                                        detection,
+                                        (source_start, source_end),
+                                        rules,
+                                        language_name,
+                                        &tls_context_ready,
+                                    )
+                                    .map(|context| (context, Vec::new()))
+                                })
+                                .or_else(|| {
+                                    reference_context::java_call(
+                                        &tree,
+                                        text,
+                                        detection,
+                                        (source_start, source_end),
+                                        rules,
+                                        language_name,
+                                        &java_context_ready,
+                                    )
+                                })
+                                .map(|(context, consulted)| {
+                                    alias_knowledge.extend(consulted);
+                                    context
+                                })
+                                .or_else(|| {
+                                    facts.reference_occurrence(
+                                        (source_start, source_end),
+                                        detection,
+                                        rules,
+                                        language_name,
+                                    )
+                                })
+                                .or_else(|| {
+                                    context_fact.and_then(|f| {
+                                        f.occurrence(
+                                            (source_start, source_end),
+                                            detection,
+                                            rules,
+                                            language_name,
+                                        )
+                                    })
+                                })
+                                .unwrap_or_else(|| {
+                                    SourceOccurrence::syntax(
+                                        detection,
+                                        (source_start, source_end),
+                                        language_name,
+                                        kind,
+                                    )
+                                }),
+                            );
+                        }
                         if observe {
                             let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                                 out.last().expect("accepted detection"),
@@ -649,6 +763,28 @@ impl TreeSitterDetector {
                             ]),
                         },
                     };
+                    {
+                        use pqc_scan_core::recommendation::context::{
+                            SourceKind, SourceOccurrence,
+                        };
+                        source_occurrences.push(
+                            found
+                                .occurrence(
+                                    (found.start, found.end),
+                                    &detection,
+                                    rules,
+                                    language_name,
+                                )
+                                .unwrap_or_else(|| {
+                                    SourceOccurrence::syntax(
+                                        &detection,
+                                        (found.start, found.end),
+                                        language_name,
+                                        SourceKind::Unknown,
+                                    )
+                                }),
+                        );
+                    }
                     if observe {
                         let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
                             &detection,
@@ -720,6 +856,7 @@ impl TreeSitterDetector {
         };
         alias_knowledge.extend(facts.knowledge_record_ids.iter().cloned());
         let outcome = DetectorOutcome::new(out, status)
+            .with_source_occurrences(source_occurrences)
             .with_knowledge_records(alias_knowledge)
             .with_observations(observations)
             .with_test_ranges(test_ranges)
@@ -731,6 +868,8 @@ impl TreeSitterDetector {
                 budget.max_ast_nodes,
                 positions.as_ref().map_or(0, |p| p.entries()),
             )
+        } else if let Some((reason, limit, processed)) = tls_context_ready.limit {
+            outcome.with_limit(reason, limit, processed)
         } else if let Some((reason, limit, processed)) = facts.limit_reason {
             outcome.with_limit(reason, limit, processed)
         } else if status == DetectorStatus::Truncated {

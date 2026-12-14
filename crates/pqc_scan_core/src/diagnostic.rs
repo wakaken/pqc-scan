@@ -18,6 +18,8 @@ pub enum DetectorStatus {
 #[derive(Debug, Clone)]
 pub struct DetectorOutcome {
     detections: Vec<Detection>,
+    source_occurrences: Vec<crate::recommendation::context::SourceOccurrence>,
+    project_manifests: Vec<crate::recommendation::project::ProjectManifest>,
     status: DetectorStatus,
     observations: Vec<crate::observation::ObservationDraft>,
     explanation: Option<&'static str>,
@@ -41,6 +43,8 @@ impl DetectorOutcome {
         };
         Self {
             detections,
+            source_occurrences: Vec::new(),
+            project_manifests: Vec::new(),
             status,
             observations: Vec::new(),
             explanation: None,
@@ -53,6 +57,28 @@ impl DetectorOutcome {
             typed_source_references_only: false,
             knowledge_record_ids: Default::default(),
         }
+    }
+
+    /// Ephemeral parser facts; never part of a legacy finding or identity.
+    pub fn with_source_occurrences(
+        mut self,
+        facts: Vec<crate::recommendation::context::SourceOccurrence>,
+    ) -> Self {
+        self.source_occurrences = facts;
+        self
+    }
+    pub fn source_occurrences(&self) -> &[crate::recommendation::context::SourceOccurrence] {
+        &self.source_occurrences
+    }
+    pub fn with_project_manifests(
+        mut self,
+        facts: Vec<crate::recommendation::project::ProjectManifest>,
+    ) -> Self {
+        self.project_manifests = facts;
+        self
+    }
+    pub fn project_manifests(&self) -> &[crate::recommendation::project::ProjectManifest] {
+        &self.project_manifests
     }
 
     /// IDs consulted during bounded analysis, independently of retained hits.
@@ -448,6 +474,7 @@ impl InspectionScope {
 /// No Serialize implementation: this is not a replacement native scan schema.
 #[derive(Debug, Clone)]
 pub struct ScanDocument {
+    pub(crate) remediation_guidance: crate::recommendation::guidance::GuidanceMap,
     legacy: ScanResult,
     diagnostics: Vec<ScanDiagnostic>,
     coverage: CoverageSummary,
@@ -458,6 +485,86 @@ pub struct ScanDocument {
 }
 
 impl ScanDocument {
+    /// Admitted locale copy for this exact occurrence and selected action.
+    /// Missing provenance never rematches caller copy against a different recipe.
+    pub fn remediation_message(
+        &self,
+        finding_id: &str,
+        action: &crate::RecommendedAction,
+        language: &str,
+    ) -> Option<pqc_scan_knowledge::Record> {
+        let bound = self
+            .remediation_guidance
+            .get(&(finding_id.into(), action.action_id.clone()))
+            .filter(|bound| bound.matches(action))?;
+        let mut message = self
+            .knowledge_presentation
+            .as_ref()?
+            .message(&bound.message_identity, language)?;
+        if let Some(plan) = &bound.migration {
+            plan.project(&mut message);
+        }
+        if let pqc_scan_knowledge::Body::Message {
+            fields,
+            steps,
+            references,
+            ..
+        } = &mut message.body
+        {
+            if action.code_examples.is_empty() {
+                fields.retain(|key, _| !key.starts_with("example."));
+            }
+            for (key, value) in fields {
+                *value = if matches!(key.as_str(), "example.before" | "example.after") {
+                    crate::privacy::redact_reference_text(value)
+                } else {
+                    crate::privacy::redact_text(value)
+                };
+            }
+            for value in steps.iter_mut().chain(references) {
+                *value = crate::privacy::redact_text(value);
+            }
+        }
+        for evidence in &mut message.evidence {
+            evidence.locator = crate::privacy::redact_text(&evidence.locator);
+            evidence.scope = crate::privacy::redact_text(&evidence.scope);
+        }
+        Some(message)
+    }
+
+    pub fn migration_role(
+        &self,
+        finding_id: &str,
+        action: &crate::RecommendedAction,
+    ) -> Option<pqc_scan_knowledge::MigrationRole> {
+        self.remediation_guidance
+            .get(&(finding_id.into(), action.action_id.clone()))
+            .filter(|bound| bound.matches(action))
+            .and_then(|bound| bound.role)
+    }
+    /// Prospective migration metadata exists only for the bound action payload.
+    pub fn migration_guidance(
+        &self,
+        finding_id: &str,
+        action: &crate::RecommendedAction,
+    ) -> Option<&pqc_scan_knowledge::MigrationPlan> {
+        self.remediation_guidance
+            .get(&(finding_id.into(), action.action_id.clone()))
+            .filter(|bound| bound.matches(action))
+            .and_then(|bound| bound.migration.as_ref())
+    }
+    /// Applicability exists only for the exact scanner-selected action payload.
+    pub fn remediation_guidance(
+        &self,
+        finding_id: &str,
+        action: &crate::RecommendedAction,
+    ) -> Option<&crate::recommendation::guidance::RemediationGuidance> {
+        self.remediation_guidance
+            .get(&(finding_id.into(), action.action_id.clone()))
+            .filter(|bound| bound.matches(action))
+            .map(|bound| &bound.guidance)
+    }
+
     /// Display knowledge bound to the selected snapshot and exact matched rules.
     pub fn knowledge_presentation(&self) -> Option<&crate::knowledge::KnowledgePresentation> {
         self.knowledge_presentation.as_ref()
@@ -508,6 +615,7 @@ impl ScanDocument {
             native: None,
             knowledge_record_ids: Default::default(),
             knowledge_presentation: None,
+            remediation_guidance: Default::default(),
             scope: InspectionScope {
                 max_file_size_bytes: config.max_file_size_bytes,
                 git_ignore: true,

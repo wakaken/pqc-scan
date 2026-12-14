@@ -101,7 +101,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
     if extra.is_some() {
         return Err(Error::UnsafeOutput.into());
     }
-    evidence.validate_output_paths(context.as_ref(), &[out.join("scan.knowledge.v1.json")])?;
+    evidence.validate_output_paths(context.as_ref(), &[out.join("scan.knowledge.v2.json")])?;
     let mut receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
         &report,
         &evidence,

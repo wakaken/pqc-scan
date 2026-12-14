@@ -40,12 +40,10 @@ fn same_executable_uses_cmake_alias_data_and_rejects_invalid_names() {
         );
         if variant == "b" {
             let receipt: Value = serde_json::from_slice(
-                &std::fs::read(root.join("b-out/scan.knowledge.v1.json")).unwrap(),
+                &std::fs::read(root.join("b-out/scan.knowledge.v2.json")).unwrap(),
             )
             .unwrap();
-            assert!(receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            assert!(trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == "det:fixture-cmake-alias"));
         }

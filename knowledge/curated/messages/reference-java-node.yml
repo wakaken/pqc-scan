@@ -1,0 +1,1590 @@
+[
+  {
+    "id": "action:reference-java-jca-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-java-jca",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/java-jca-v3.json",
+        "scope": "remediation.execution.v1:b45c467738749474641c68f9494a5b8674a451584d98ca544d6123e6458a728e"
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.java-jca",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.java-jca",
+        "title": "java-jca ML-DSA-65 signing and verification reference",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep standard JCA and the existing JDK distribution; check ML-DSA APIs and the SUN provider. The feature was introduced in JDK 24. The fixture used Temurin 24.0.2+12; this does not require changing distribution or pinning that release. The source compiles for Java 8 bytecode but ML-DSA execution requires the supported JDK. Change the bundled provider selector from SunRsaSign for RSA to SUN for ML-DSA.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "example.language": "java",
+        "example.before": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\npublic class BeforeJca {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"RSA\", \"SunRsaSign\");\n    generator.initialize(2048);\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"SHA256withRSA\", \"SunRsaSign\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"RSA\", \"SunRsaSign\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"SHA256withRSA\", \"SunRsaSign\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"BeforeJca: signature verified with public-only verifier\");\n  }\n}\n",
+        "example.after": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\npublic class AfterJca {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"ML-DSA-65\", \"SUN\");\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"ML-DSA-65\", \"SUN\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"ML-DSA-65\", \"SUN\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"ML-DSA-65\", \"SUN\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"AfterJca: signature verified with public-only verifier\");\n  }\n}\n",
+        "remediation.capability.generate_keypair": "cap:openjdk24-ml-dsa-65-generate-keypair",
+        "remediation.capability.sign": "cap:openjdk24-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:openjdk24-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-java-jca-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-java-jca-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.java",
+        "remediation.migration.minimum_version": "24.0.0",
+        "remediation.migration.tested_version": "24.0.2"
+      },
+      "steps": [
+        "Keep standard JCA and the existing JDK distribution; check ML-DSA APIs and the SUN provider. The feature was introduced in JDK 24. The fixture used Temurin 24.0.2+12; this does not require changing distribution or pinning that release. The source compiles for Java 8 bytecode but ML-DSA execution requires the supported JDK. Change the bundled provider selector from SunRsaSign for RSA to SUN for ML-DSA.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-java-jca-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-java-jca",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/java-jca-v3.json",
+        "scope": "remediation.execution.v1:b45c467738749474641c68f9494a5b8674a451584d98ca544d6123e6458a728e"
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.java-jca",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.java-jca",
+        "title": "java-jca ML-DSA-65署名・検証の参照例",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "標準JCAと既存のJDK配布元を維持し、ML-DSA APIとSUN providerを確認してください。JDK 24で機能が導入されました。検証環境はTemurin 24.0.2+12であり、配布元の変更やその版への固定を要求しません。Java 8向けにコンパイルできますが、ML-DSAの実行には対応JDKが必要です。RSA用のSunRsaSignからML-DSA用のSUNへ指定を変更します。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "example.language": "java",
+        "example.before": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\npublic class BeforeJca {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"RSA\", \"SunRsaSign\");\n    generator.initialize(2048);\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"SHA256withRSA\", \"SunRsaSign\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"RSA\", \"SunRsaSign\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"SHA256withRSA\", \"SunRsaSign\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"BeforeJca: signature verified with public-only verifier\");\n  }\n}\n",
+        "example.after": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\npublic class AfterJca {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"ML-DSA-65\", \"SUN\");\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"ML-DSA-65\", \"SUN\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"ML-DSA-65\", \"SUN\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"ML-DSA-65\", \"SUN\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"AfterJca: signature verified with public-only verifier\");\n  }\n}\n",
+        "remediation.capability.generate_keypair": "cap:openjdk24-ml-dsa-65-generate-keypair",
+        "remediation.capability.sign": "cap:openjdk24-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:openjdk24-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-java-jca-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-java-jca-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.java",
+        "remediation.migration.minimum_version": "24.0.0",
+        "remediation.migration.tested_version": "24.0.2"
+      },
+      "steps": [
+        "標準JCAと既存のJDK配布元を維持し、ML-DSA APIとSUN providerを確認してください。JDK 24で機能が導入されました。検証環境はTemurin 24.0.2+12であり、配布元の変更やその版への固定を要求しません。Java 8向けにコンパイルできますが、ML-DSAの実行には対応JDKが必要です。RSA用のSunRsaSignからML-DSA用のSUNへ指定を変更します。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-java-bc-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-java-bc",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/java-bc-v3.json",
+        "scope": "remediation.execution.v1:1f2006dde4ba7bf0dad364689be5e4c2162ddcd56bc9d020e2e4c5e393220973"
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.java-bc",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.java-bc",
+        "title": "java-bc ML-DSA-65 signing and verification reference",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep BC JCA and check the bcprov-jdk18on API/release and BC provider registration. Moving from a provider object to the string-provider example also requires registration. BC does not require JDK 24. This example needs Java 8 or later syntax/APIs. It was compiled for release 8 and executed on Oracle JDK 21 and Temurin 24; execution on Java 8 is untested.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "example.language": "java",
+        "example.before": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\nimport org.bouncycastle.jce.provider.BouncyCastleProvider;\npublic class BeforeBc {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"RSA\", \"BC\");\n    generator.initialize(2048);\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"SHA256withRSA\", \"BC\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"RSA\", \"BC\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"SHA256withRSA\", \"BC\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"BeforeBc: signature verified with public-only verifier\");\n  }\n}\n",
+        "example.after": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\nimport org.bouncycastle.jce.provider.BouncyCastleProvider;\npublic class AfterBc {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"ML-DSA-65\", \"BC\");\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"ML-DSA-65\", \"BC\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"ML-DSA-65\", \"BC\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"ML-DSA-65\", \"BC\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"AfterBc: signature verified with public-only verifier\");\n  }\n}\n",
+        "remediation.capability.generate_keypair": "cap:bcjava185-ml-dsa-65-generate-keypair",
+        "remediation.capability.sign": "cap:bcjava185-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:bcjava185-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-java-bc-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-java-bc-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.java.security",
+        "remediation.migration.minimum_version": "1.85.0",
+        "remediation.migration.tested_version": "1.85.0"
+      },
+      "steps": [
+        "Keep BC JCA and check the bcprov-jdk18on API/release and BC provider registration. Moving from a provider object to the string-provider example also requires registration. BC does not require JDK 24. This example needs Java 8 or later syntax/APIs. It was compiled for release 8 and executed on Oracle JDK 21 and Temurin 24; execution on Java 8 is untested.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-java-bc-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-java-bc",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/java-bc-v3.json",
+        "scope": "remediation.execution.v1:1f2006dde4ba7bf0dad364689be5e4c2162ddcd56bc9d020e2e4c5e393220973"
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.java-bc",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.java-bc",
+        "title": "java-bc ML-DSA-65署名・検証の参照例",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "BC JCAを維持し、bcprov-jdk18onのAPI・版とBC providerの登録を確認してください。provider objectから文字列指定へ移る場合も登録手順が必要です。JDK 24はBCの必須条件ではありません。この例にはJava 8以降の構文・APIが必要です。Java 8向けにコンパイルし、Oracle JDK 21とTemurin 24で実行しました。Java 8での実行は未検証です。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "example.language": "java",
+        "example.before": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\nimport org.bouncycastle.jce.provider.BouncyCastleProvider;\npublic class BeforeBc {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"RSA\", \"BC\");\n    generator.initialize(2048);\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"SHA256withRSA\", \"BC\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"RSA\", \"BC\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"SHA256withRSA\", \"BC\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"BeforeBc: signature verified with public-only verifier\");\n  }\n}\n",
+        "example.after": "import java.security.*;\nimport java.security.spec.X509EncodedKeySpec;\nimport java.nio.charset.StandardCharsets;\nimport org.bouncycastle.jce.provider.BouncyCastleProvider;\npublic class AfterBc {\n  public static final class Packet {\n    private final byte[] publicSpki;\n    private final byte[] signature;\n    public Packet(byte[] publicSpki, byte[] signature) {\n      this.publicSpki = publicSpki.clone(); this.signature = signature.clone();\n    }\n    public byte[] publicSpki() { return publicSpki.clone(); }\n    public byte[] signature() { return signature.clone(); }\n  }\n  public static Packet sign(byte[] data) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    KeyPairGenerator generator = KeyPairGenerator.getInstance(\"ML-DSA-65\", \"BC\");\n    KeyPair pair = generator.generateKeyPair();\n    Signature signer = java.security.Signature.getInstance(\"ML-DSA-65\", \"BC\");\n    signer.initSign(pair.getPrivate());\n    signer.update(data);\n    return new Packet(pair.getPublic().getEncoded(), signer.sign());\n  }\n  public static boolean verify(byte[] data, Packet received) throws Exception {\n    Security.addProvider(new BouncyCastleProvider());\n    // Transfer public SPKI and signature to the verifier over an authenticated channel.\n    PublicKey publicKey = KeyFactory.getInstance(\"ML-DSA-65\", \"BC\")\n        .generatePublic(new X509EncodedKeySpec(received.publicSpki()));\n    Signature verifier = java.security.Signature.getInstance(\"ML-DSA-65\", \"BC\");\n    verifier.initVerify(publicKey);\n    verifier.update(data);\n    return verifier.verify(received.signature());\n  }\n  public static void main(String[] args) throws Exception {\n    byte[] data = \"migration test\".getBytes(StandardCharsets.UTF_8);\n    Packet received = sign(data); // Fresh keys; never reuse an RSA private key for ML-DSA.\n    if (!verify(data, received)) throw new IllegalStateException(\"verification failed\");\n    System.out.println(\"AfterBc: signature verified with public-only verifier\");\n  }\n}\n",
+        "remediation.capability.generate_keypair": "cap:bcjava185-ml-dsa-65-generate-keypair",
+        "remediation.capability.sign": "cap:bcjava185-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:bcjava185-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-java-bc-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-java-bc-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.java.security",
+        "remediation.migration.minimum_version": "1.85.0",
+        "remediation.migration.tested_version": "1.85.0"
+      },
+      "steps": [
+        "BC JCAを維持し、bcprov-jdk18onのAPI・版とBC providerの登録を確認してください。provider objectから文字列指定へ移る場合も登録手順が必要です。JDK 24はBCの必須条件ではありません。この例にはJava 8以降の構文・APIが必要です。Java 8向けにコンパイルし、Oracle JDK 21とTemurin 24で実行しました。Java 8での実行は未検証です。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-crypto-js-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-crypto-js",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-crypto-js-v3.json",
+        "scope": "remediation.execution.v1:e9b41b4a3b6efaec8e431e938713147581b66d222e9ed5c016f2a4a5f4ed3644"
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-js",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-js-execution.json",
+        "scope": "remediation.execution.v1:f66d761926c93e3f1cc794f8a2854c811640373650e9c10f2cfe940d454fa119"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-crypto-js",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.node-crypto-js",
+        "title": "node-crypto ML-DSA-65 signing and verification reference",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys.",
+        "example.language": "javascript",
+        "example.before": "const { generateKeyPairSync, createSign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-crypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-crypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.6.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-crypto-js-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-crypto-js",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-crypto-js-v3.json",
+        "scope": "remediation.execution.v1:e9b41b4a3b6efaec8e431e938713147581b66d222e9ed5c016f2a4a5f4ed3644"
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-js",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-js-execution.json",
+        "scope": "remediation.execution.v1:f66d761926c93e3f1cc794f8a2854c811640373650e9c10f2cfe940d454fa119"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-crypto-js",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.node-crypto-js",
+        "title": "node-crypto ML-DSA-65署名・検証の参照例",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。",
+        "example.language": "javascript",
+        "example.before": "const { generateKeyPairSync, createSign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "example.after": "const { generateKeyPairSync, sign, verify, createPublicKey } = require('node:crypto');\nfunction makePacket(data) {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nfunction verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\nmodule.exports = { makePacket, verifyPacket };\n",
+        "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-crypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-crypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.6.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-crypto-ts-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-crypto-ts",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-crypto-ts-v3.json",
+        "scope": "remediation.execution.v1:68d8ddb818e51616ef82079f933daf2f960f8f35c3a4be98143619dad0194339"
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-ts",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-ts-execution.json",
+        "scope": "remediation.execution.v1:81525ce31b4ba1f6721060ccdd8ea2e982e8bb73f3cdfe0a84c803429c5f589e"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-crypto-ts",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.node-crypto-ts",
+        "title": "node-crypto ML-DSA-65 signing and verification reference (TypeScript)",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys.",
+        "example.language": "typescript",
+        "example.before": "import { generateKeyPairSync, createSign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\n",
+        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
+        "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-crypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-crypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.6.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Keep Node crypto; check the Node 24.6.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. The verifier rejects keys whose native asymmetricKeyType is not ml-dsa-65, including other ML-DSA parameter sets. This type check does not authenticate the public key.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment. When ML-DSA-65 is expected, also reject valid packets using ML-DSA-44/87, Ed25519, RSA or EC keys."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-crypto-ts-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-crypto-ts",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-crypto-ts-v3.json",
+        "scope": "remediation.execution.v1:68d8ddb818e51616ef82079f933daf2f960f8f35c3a4be98143619dad0194339"
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.asymmetricKeyType; Asymmetric key types; crypto.verify algorithm null",
+        "scope": "Native ML-DSA-65 public-key parameter guard, separate from authenticated key provisioning."
+      },
+      {
+        "source_ref": "src:displayed-node-execution-ts",
+        "locator": "displayed-remediation-eight-20261209/node-fixed-recipe-ts-execution.json",
+        "scope": "remediation.execution.v1:81525ce31b4ba1f6721060ccdd8ea2e982e8bb73f3cdfe0a84c803429c5f589e"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-crypto-ts",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.node-crypto-ts",
+        "title": "node-crypto ML-DSA-65署名・検証の参照例 (TypeScript)",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。",
+        "example.language": "typescript",
+        "example.before": "import { generateKeyPairSync, createSign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: createSign('RSA-SHA256').update(data).sign(pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  return verify('sha256', data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-before: signature verified with public-only verifier');\n",
+        "example.after": "import { generateKeyPairSync, sign, verify, createPublicKey } from 'node:crypto';\ntype Packet = { publicSpki: Buffer; signature: Buffer };\nexport function makePacket(data: Buffer): Packet {\n  const pair = generateKeyPairSync('ml-dsa-65');\n  return { publicSpki: pair.publicKey.export({ type: 'spki', format: 'der' }),\n    signature: sign(null, data, pair.privateKey) };\n}\nexport function verifyPacket(data: Buffer, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = createPublicKey({ key: received.publicSpki, type: 'spki', format: 'der' });\n  // Enforce the expected parameter set; key type is not proof of trust.\n  if (publicKey.asymmetricKeyType !== 'ml-dsa-65') return false;\n  return verify(null, data, publicKey, received.signature);\n}\nconst data = Buffer.from('migration test');\nif (!verifyPacket(data, makePacket(data))) throw new Error('verification failed');\nconsole.log('crypto-after: signature verified with public-only verifier');\n",
+        "remediation.capability.generate_keypair": "cap:node-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-crypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-crypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.6.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Node cryptoを維持し、Node 24.6.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 検証側でもネイティブのasymmetricKeyTypeを確認し、別パラメーターのML-DSAを含むML-DSA-65以外の鍵を拒否します。この型確認は公開鍵の認証にはなりません。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。 ML-DSA-65を要求する場合は、ML-DSA-44/87・Ed25519・RSA・ECの正しい鍵と署名の組合せも拒否することを確認してください。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-webcrypto-js-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-webcrypto-js",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-webcrypto-js-v3.json",
+        "scope": "remediation.execution.v1:b11d58c3c1db61d2413de4b20be34631bf746856cfa22b8c32cae821fa735961"
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-webcrypto-js",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.node-webcrypto-js",
+        "title": "node-webcrypto ML-DSA-65 signing and verification reference",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep Node WebCrypto; check the Node 24.7.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. Node ML-DSA WebCrypto is experimental. The displayed guard checks the key-pair result missing from the pinned typings.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "example.language": "javascript",
+        "example.before": "const { webcrypto } = require('node:crypto');\nfunction isKeyPair(value) {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nasync function makePacket(data) {\n  const pair = await webcrypto.subtle.generateKey({name:'RSA-PSS',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'}, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign({name:'RSA-PSS',saltLength:32}, pair.privateKey, data) };\n}\nasync function verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    {name:'RSA-PSS',hash:'SHA-256'}, false, ['verify']);\n  return webcrypto.subtle.verify({name:'RSA-PSS',saltLength:32}, publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-before: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\nmodule.exports = { makePacket, verifyPacket, isKeyPair };\n",
+        "example.after": "const { webcrypto } = require('node:crypto');\nfunction isKeyPair(value) {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nasync function makePacket(data) {\n  const pair = await webcrypto.subtle.generateKey({ name: 'ML-DSA-65' }, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign('ML-DSA-65', pair.privateKey, data) };\n}\nasync function verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    { name: 'ML-DSA-65' }, false, ['verify']);\n  return webcrypto.subtle.verify('ML-DSA-65', publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-after: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\nmodule.exports = { makePacket, verifyPacket, isKeyPair };\n",
+        "remediation.capability.generate_keypair": "cap:node-webcrypto-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node-webcrypto259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node-webcrypto259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-webcrypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-webcrypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.7.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Keep Node WebCrypto; check the Node 24.7.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. The JavaScript example uses CommonJS .cjs format.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. Node ML-DSA WebCrypto is experimental. The displayed guard checks the key-pair result missing from the pinned typings.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-webcrypto-js-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-webcrypto-js",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-webcrypto-js-v3.json",
+        "scope": "remediation.execution.v1:b11d58c3c1db61d2413de4b20be34631bf746856cfa22b8c32cae821fa735961"
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-webcrypto-js",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.node-webcrypto-js",
+        "title": "node-webcrypto ML-DSA-65署名・検証の参照例",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Node WebCryptoを維持し、Node 24.7.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 NodeのML-DSA WebCrypto APIは実験的です。型定義にない鍵ペアは掲載のguardで確認します。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "example.language": "javascript",
+        "example.before": "const { webcrypto } = require('node:crypto');\nfunction isKeyPair(value) {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nasync function makePacket(data) {\n  const pair = await webcrypto.subtle.generateKey({name:'RSA-PSS',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'}, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign({name:'RSA-PSS',saltLength:32}, pair.privateKey, data) };\n}\nasync function verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    {name:'RSA-PSS',hash:'SHA-256'}, false, ['verify']);\n  return webcrypto.subtle.verify({name:'RSA-PSS',saltLength:32}, publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-before: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\nmodule.exports = { makePacket, verifyPacket, isKeyPair };\n",
+        "example.after": "const { webcrypto } = require('node:crypto');\nfunction isKeyPair(value) {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nasync function makePacket(data) {\n  const pair = await webcrypto.subtle.generateKey({ name: 'ML-DSA-65' }, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign('ML-DSA-65', pair.privateKey, data) };\n}\nasync function verifyPacket(data, received) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    { name: 'ML-DSA-65' }, false, ['verify']);\n  return webcrypto.subtle.verify('ML-DSA-65', publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-after: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\nmodule.exports = { makePacket, verifyPacket, isKeyPair };\n",
+        "remediation.capability.generate_keypair": "cap:node-webcrypto-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node-webcrypto259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node-webcrypto259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-webcrypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-webcrypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.7.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Node WebCryptoを維持し、Node 24.7.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 JavaScript例はCommonJSの.cjs形式です。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 NodeのML-DSA WebCrypto APIは実験的です。型定義にない鍵ペアは掲載のguardで確認します。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-webcrypto-ts-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-webcrypto-ts",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-webcrypto-ts-v3.json",
+        "scope": "remediation.execution.v1:d12669092fd07fbcfe6fa75331bc9038a4ea15f14fba7ee76a91badfe5030cda"
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-webcrypto-ts",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.node-webcrypto-ts",
+        "title": "node-webcrypto ML-DSA-65 signing and verification reference (TypeScript)",
+        "priority": "advisory",
+        "rationale": "A migration candidate for the recognized RSA signature API reference. Confirm the deployed environment and interoperability.",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Keep Node WebCrypto; check the Node 24.7.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
+        "remediation.cautions": "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. Node ML-DSA WebCrypto is experimental. The displayed guard checks the key-pair result missing from the pinned typings.",
+        "remediation.validation": "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment.",
+        "example.language": "typescript",
+        "example.before": "import { webcrypto } from 'node:crypto';\ntype Packet = { publicSpki: ArrayBuffer; signature: ArrayBuffer };\nexport function isKeyPair(value: unknown): value is webcrypto.CryptoKeyPair {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nexport async function makePacket(data: Uint8Array<ArrayBuffer>): Promise<Packet> {\n  const pair: unknown = await webcrypto.subtle.generateKey({name:'RSA-PSS',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'}, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign({name:'RSA-PSS',saltLength:32}, pair.privateKey, data) };\n}\nexport async function verifyPacket(data: Uint8Array<ArrayBuffer>, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    {name:'RSA-PSS',hash:'SHA-256'}, false, ['verify']);\n  return webcrypto.subtle.verify({name:'RSA-PSS',saltLength:32}, publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-before: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\n",
+        "example.after": "import { webcrypto } from 'node:crypto';\ntype Packet = { publicSpki: ArrayBuffer; signature: ArrayBuffer };\nexport function isKeyPair(value: unknown): value is webcrypto.CryptoKeyPair {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nexport async function makePacket(data: Uint8Array<ArrayBuffer>): Promise<Packet> {\n  const pair: unknown = await webcrypto.subtle.generateKey({ name: 'ML-DSA-65' }, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign('ML-DSA-65', pair.privateKey, data) };\n}\nexport async function verifyPacket(data: Uint8Array<ArrayBuffer>, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    { name: 'ML-DSA-65' }, false, ['verify']);\n  return webcrypto.subtle.verify('ML-DSA-65', publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-after: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\n",
+        "remediation.capability.generate_keypair": "cap:node-webcrypto-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node-webcrypto259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node-webcrypto259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-webcrypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-webcrypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.7.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Keep Node WebCrypto; check the Node 24.7.0 feature boundary and actual OpenSSL/PQC build. Execution used Node 25.9.0 / OpenSSL 3.5.5; do not pin or downgrade to that test version. Strict compilation used TypeScript 5.9.3 / @types/node 25.0.0; check the deployed typings and API.",
+        "Generate new ML-DSA keys and provision public SPKI over an authenticated channel. RSA private keys cannot be reused. Review key storage, rotation and peer encoding separately. This does not establish JWT, certificate or browser support. Node ML-DSA WebCrypto is experimental. The displayed guard checks the key-pair result missing from the pinned typings.",
+        "Execute signing and public-only verification; reject altered messages/signatures and different public keys. Validate changed version/provider/API conditions before deployment."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-node-webcrypto-ts-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-execution-node-webcrypto-ts",
+        "locator": "tasks/095/evidence/20261206-source-preserving-02/node-webcrypto-ts-v3.json",
+        "scope": "remediation.execution.v1:d12669092fd07fbcfe6fa75331bc9038a4ea15f14fba7ee76a91badfe5030cda"
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.node-webcrypto-ts",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.node-webcrypto-ts",
+        "title": "node-webcrypto ML-DSA-65署名・検証の参照例 (TypeScript)",
+        "priority": "advisory",
+        "rationale": "認識したRSA署名APIへの参照に対する移行候補です。実際の配備環境と相互運用性の確認が必要です。",
+        "remediation.kind": "code",
+        "remediation.prerequisites": "Node WebCryptoを維持し、Node 24.7.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
+        "remediation.cautions": "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 NodeのML-DSA WebCrypto APIは実験的です。型定義にない鍵ペアは掲載のguardで確認します。",
+        "remediation.validation": "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。",
+        "example.language": "typescript",
+        "example.before": "import { webcrypto } from 'node:crypto';\ntype Packet = { publicSpki: ArrayBuffer; signature: ArrayBuffer };\nexport function isKeyPair(value: unknown): value is webcrypto.CryptoKeyPair {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nexport async function makePacket(data: Uint8Array<ArrayBuffer>): Promise<Packet> {\n  const pair: unknown = await webcrypto.subtle.generateKey({name:'RSA-PSS',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'}, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign({name:'RSA-PSS',saltLength:32}, pair.privateKey, data) };\n}\nexport async function verifyPacket(data: Uint8Array<ArrayBuffer>, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    {name:'RSA-PSS',hash:'SHA-256'}, false, ['verify']);\n  return webcrypto.subtle.verify({name:'RSA-PSS',saltLength:32}, publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-before: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\n",
+        "example.after": "import { webcrypto } from 'node:crypto';\ntype Packet = { publicSpki: ArrayBuffer; signature: ArrayBuffer };\nexport function isKeyPair(value: unknown): value is webcrypto.CryptoKeyPair {\n  if (typeof value !== 'object' || value === null ||\n      !('privateKey' in value) || !('publicKey' in value)) return false;\n  const signing = value.privateKey;\n  const verifying = value.publicKey;\n  return typeof signing === 'object' && signing !== null &&\n    'type' in signing && signing.type === 'private' &&\n    typeof verifying === 'object' && verifying !== null &&\n    'type' in verifying && verifying.type === 'public';\n}\nexport async function makePacket(data: Uint8Array<ArrayBuffer>): Promise<Packet> {\n  const pair: unknown = await webcrypto.subtle.generateKey({ name: 'ML-DSA-65' }, false, ['sign', 'verify']);\n  if (!isKeyPair(pair)) throw new Error('key pair unavailable');\n  return { publicSpki: await webcrypto.subtle.exportKey('spki', pair.publicKey),\n    signature: await webcrypto.subtle.sign('ML-DSA-65', pair.privateKey, data) };\n}\nexport async function verifyPacket(data: Uint8Array<ArrayBuffer>, received: Packet) {\n  // Provision the public SPKI over an authenticated channel; no private key is transferred.\n  const publicKey = await webcrypto.subtle.importKey('spki', received.publicSpki,\n    { name: 'ML-DSA-65' }, false, ['verify']);\n  return webcrypto.subtle.verify('ML-DSA-65', publicKey, received.signature, data);\n}\nasync function main() {\n  const data = new TextEncoder().encode('migration test');\n  if (!await verifyPacket(data, await makePacket(data))) throw new Error('verification failed');\n  console.log('webcrypto-after: signature verified with public-only verifier');\n}\nmain().catch(() => { process.exitCode = 1; });\n",
+        "remediation.capability.generate_keypair": "cap:node-webcrypto-keygen-ml-dsa-65",
+        "remediation.capability.sign": "cap:guidance-node-webcrypto259-ml-dsa-65-sign",
+        "remediation.capability.verify": "cap:guidance-node-webcrypto259-ml-dsa-65-verify",
+        "remediation.capability.export_public_key": "cap:guidance-node-webcrypto-spki-export",
+        "remediation.capability.import_public_key": "cap:guidance-node-webcrypto-spki-import",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.runtime.node",
+        "remediation.migration.minimum_version": "24.7.0",
+        "remediation.migration.tested_version": "25.9.0"
+      },
+      "steps": [
+        "Node WebCryptoを維持し、Node 24.7.0の機能導入境界と実際のOpenSSL/PQC buildを確認してください。実行環境はNode 25.9.0 / OpenSSL 3.5.5です。この検証版への固定やダウングレードは要求しません。 TypeScript 5.9.3 / @types/node 25.0.0でstrictコンパイルしました。配備先の型とAPIを確認してください。",
+        "新しいML-DSA鍵を作り、公開SPKIを認証済み経路で検証側へ渡してください。RSA秘密鍵は再利用できません。鍵の保管・ローテーションと相手側の形式対応を別途確認してください。JWT・証明書・ブラウザー対応は示しません。 NodeのML-DSA WebCrypto APIは実験的です。型定義にない鍵ペアは掲載のguardで確認します。",
+        "署名と公開鍵だけの検証を実行し、メッセージ・署名の改ざんと異なる公開鍵を拒否することを確認してください。版・provider・API条件が違う場合は導入前に検証してください。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-java-jca-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.java-jca",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.java-jca",
+        "title": "Alternative implementation: BC JCA",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to BC JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to BC JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to BC JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-java-jca-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-jep497",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-keyfactory",
+        "locator": "getInstance(String,String); generatePublic",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-jdk24-x509encodedkeyspec",
+        "locator": "SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.java-jca",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.java-jca",
+        "title": "代替手段: BC JCAへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: BC JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: BC JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: BC JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://openjdk.org/jeps/497"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-java-bc-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.java-bc",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.java-bc",
+        "title": "Alternative implementation: standard JCA",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to standard JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to standard JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to standard JCA. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-java-bc-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.java-bc",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.java-bc",
+        "title": "代替手段: 標準JCAへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: 標準JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: 標準JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: 標準JCAへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-crypto-js-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-crypto-js",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.node-crypto-js",
+        "title": "Alternative implementation: Node WebCrypto",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-crypto-js-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-crypto-js",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.node-crypto-js",
+        "title": "代替手段: Node WebCryptoへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-crypto-ts-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-crypto-ts",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.node-crypto-ts",
+        "title": "Alternative implementation: Node WebCrypto",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to Node WebCrypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-crypto-ts-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "keyObject.export(spki,der); crypto.createPublicKey",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-crypto-ts",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.node-crypto-ts",
+        "title": "代替手段: Node WebCryptoへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: Node WebCryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/crypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-webcrypto-js-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-webcrypto-js",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.node-webcrypto-js",
+        "title": "Alternative implementation: Node crypto",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-webcrypto-js-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-webcrypto-js",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.node-webcrypto-js",
+        "title": "代替手段: Node cryptoへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-webcrypto-ts-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-webcrypto-ts",
+      "language": "en",
+      "fields": {
+        "output_id": "alternative.node-webcrypto-ts",
+        "title": "Alternative implementation: Node crypto",
+        "priority": "advisory",
+        "rationale": "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      },
+      "steps": [
+        "Alternative: switch to Node crypto. If the primary route is unsuitable, separately assess API/provider/deployment, interoperability and key-format changes. No replacement code is supplied here."
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:alternative-node-webcrypto-ts-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:node-25.9.0-crypto",
+        "locator": "crypto.createSign / Sign.update / Sign.sign; RSA-SHA256",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.exportKey(spki); subtle.importKey(spki)",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.alternative.node-webcrypto-ts",
+      "language": "ja",
+      "fields": {
+        "output_id": "alternative.node-webcrypto-ts",
+        "title": "代替手段: Node cryptoへの変更",
+        "priority": "advisory",
+        "rationale": "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "alternative",
+        "remediation.cautions": "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      },
+      "steps": [
+        "代替手段: Node cryptoへの変更。第一候補の経路が使えない場合に、API・provider・配備条件・相互運用と鍵形式の変更を別途評価してください。ここには置換コードを掲載しません。"
+      ],
+      "references": [
+        "https://nodejs.org/download/release/v25.9.0/docs/api/webcrypto.html"
+      ]
+    }
+  },
+  {
+    "id": "action:java-bc-runtime-upgrade-en",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java-bc-runtime-upgrade",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.java-bc-runtime-upgrade",
+        "title": "Review an older Java baseline declaration",
+        "priority": "advisory",
+        "rationale": "A Java baseline older than 8 is declared. This bcprov-jdk18on artifact and example need Java 8-or-later syntax/APIs. Distinguish compilation targets from runtime requirements and update the relevant settings. The running JVM version is unconfirmed; JDK 24 is not required. Execution covered Java 21/24; Java 8 runtime execution is untested.",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "primary",
+        "remediation.cautions": "A Java baseline older than 8 is declared. This bcprov-jdk18on artifact and example need Java 8-or-later syntax/APIs. Distinguish compilation targets from runtime requirements and update the relevant settings. The running JVM version is unconfirmed; JDK 24 is not required. Execution covered Java 21/24; Java 8 runtime execution is untested."
+      },
+      "steps": [
+        "A Java baseline older than 8 is declared. This bcprov-jdk18on artifact and example need Java 8-or-later syntax/APIs. Distinguish compilation targets from runtime requirements and update the relevant settings. The running JVM version is unconfirmed; JDK 24 is not required. Execution covered Java 21/24; Java 8 runtime execution is untested."
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  },
+  {
+    "id": "action:java-bc-runtime-upgrade-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "Signature.getInstance / SHA256withRSA",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-mldsa",
+        "locator": "Exact documented target APIs and complete owned fixture",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-public-key",
+        "locator": "getEncoded / SubjectPublicKeyInfo",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-mldsa-keyfactory",
+        "locator": "MLDSA65 OID",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      },
+      {
+        "source_ref": "src:task095-bc185-base-pqc-keyfactory",
+        "locator": "engineGeneratePublic / X509EncodedKeySpec",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.java-bc-runtime-upgrade",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.java-bc-runtime-upgrade",
+        "title": "古いJavaの宣言を確認（第一候補の準備）",
+        "priority": "advisory",
+        "rationale": "Java 8より古い版の宣言があります。このbcprov-jdk18onと参考例にはJava 8以降の構文・APIが必要です。ビルド対象とランタイムの指定を区別し、必要な設定を更新してください。実際のJVMの版は未確認です。JDK 24への固定は不要です。実行検証はJava 21・24で行い、Java 8での実行は未検証です。",
+        "remediation.kind": "strategy",
+        "remediation.migration.role": "primary",
+        "remediation.cautions": "Java 8より古い版の宣言があります。このbcprov-jdk18onと参考例にはJava 8以降の構文・APIが必要です。ビルド対象とランタイムの指定を区別し、必要な設定を更新してください。実際のJVMの版は未確認です。JDK 24への固定は不要です。実行検証はJava 21・24で行い、Java 8での実行は未検証です。"
+      },
+      "steps": [
+        "Java 8より古い版の宣言があります。このbcprov-jdk18onと参考例にはJava 8以降の構文・APIが必要です。ビルド対象とランタイムの指定を区別し、必要な設定を更新してください。実際のJVMの版は未確認です。JDK 24への固定は不要です。実行検証はJava 21・24で行い、Java 8での実行は未検証です。"
+      ],
+      "references": [
+        "https://api.github.com/repos/bcgit/bc-java/git/blobs/159fd8b5be3b2c0f7ae84c236bb549e4bf774887"
+      ]
+    }
+  }
+]

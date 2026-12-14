@@ -6,7 +6,7 @@ Legacy JSON/CBOM/dependency SBOM, SARIF 2.1.0, opt-in native inventory/assessmen
 
 ## How to get to it (user POV)
 
-Run `scan INPUT --format all --inventory-json --cyclonedx-17 --repository-scope verification/synthetic --diagnostics --out-dir OUTPUT --rules-dir rules`. An advisory assessment additionally needs `--policy-profile migration-review-v1`; it is not implicit in inventory.
+Run `scan INPUT --format all --inventory-json --cyclonedx-17 --repository-scope verification/synthetic --diagnostics --out-dir OUTPUT --rules-dir rules`. An advisory assessment additionally needs `--policy-profile migration-review-v2`; it is not implicit in inventory.
 
 ## Driving it with the CLI
 
@@ -17,6 +17,25 @@ For schema, negative schema controls, opt-in compatibility, identity, Unicode/un
 SC02 checks that two DER certificates reference one SPKI key and both can be found by that key. Replace only the first certificate and key with the same algorithm name. Require two different key references and an unchanged second certificate link.
 
 Use the local [v1](../../../../schemas/migration-uses-v1.schema.json), [v2](../../../../schemas/migration-uses-v2.schema.json) and [result](../../../../schemas/migration-use-assessment-v1.schema.json) schemas. Exercise the core and CLI migration tests in the skill. Verify an unknown field and v2 data marked v1 fail. Check the exact input hashes, reference kinds, per-scope counts, sorted links, source validity and comparison basis in `migration.use-assessment.v1.json`. Reordering arrays changes the file hash but must preserve normalized decisions. For equal bytes, knowledge and time, compare JSON byte for byte across languages and clients. An older evaluator never excuses dangling references.
+
+For current guidance, run `verify.py remediation` and
+`cargo test -p pqc_scan_report --test remediation_projection --locked`, plus
+`cargo test -p pqc_scan_cli --test policy_report --locked`. Check optional
+`recommended_actions[].remediation` v2, canonical English machine semantics,
+`reference_only`, readable sources/capabilities and no private graph IDs. SARIF
+`results[].properties.guidance` retains every occurrence action; rule help keeps
+only full-payload/private-identity common guidance. Never emit `fixes` or
+`artifactChanges`. Preserve legacy public construction/readers, Finding/asset IDs,
+ordering and native/CBOM/dependency associations.
+
+`scan.knowledge.v2.json` binds current KB/source numbers and output byte hashes;
+it is separate from `scan.inventory.v1.json`. Explicit v2 policy evaluation writes
+`scan.assessment.v2.json`. New `migration-review-v1` evaluations are rejected;
+reading historical v1 saved inputs/schemas remains a distinct supported path.
+Use fresh output directories so old v1 files cannot be mistaken for current output.
+Same-binary copy/recipe/condition changes and stale receipt suppression use
+`cargo test -p pqc_scan_cli --test knowledge_data_updates remediation --locked`;
+this complements rather than replaces independent working-example admission.
 
 ## Gotchas
 

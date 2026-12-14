@@ -1,0 +1,14 @@
+[package]
+name = "task091-rustls-api-preflight"
+version = "0.0.0"
+edition = "2021"
+[features]
+default = ["pq"]
+pq = ["rustls/prefer-post-quantum", "aws"]
+aws = ["rustls/aws_lc_rs"]
+ring-control = []
+[dependencies]
+rustls = { version = "=0.23.27", default-features = false, features = ["std", "tls12"] }
+aws-lc-rs = "=1.13.0"
+rustls-pki-types = "=1.11.0"
+rcgen = "=0.13.2"

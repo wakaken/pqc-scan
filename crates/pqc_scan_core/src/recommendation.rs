@@ -6,7 +6,10 @@ use serde_json::Value as JsonValue;
 #[cfg(test)]
 use crate::model::RecommendedAction;
 use crate::model::{DependencySbomEntry, Finding};
+pub mod context;
+pub mod guidance;
 pub(crate) mod knowledge;
+pub mod project;
 
 #[derive(Debug, Clone, Default)]
 pub struct RuntimeProfile {
@@ -169,6 +172,7 @@ pub fn annotate_findings(findings: &mut [Finding], profile: &RuntimeProfile) {
         profile,
         pqc_scan_knowledge::bundled(),
         &mut BTreeSet::new(),
+        &std::collections::BTreeMap::new(),
     );
 }
 
@@ -574,3 +578,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "recommendation/selection_tests.rs"]
+mod selection_tests;

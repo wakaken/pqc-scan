@@ -1,0 +1,172 @@
+{
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "77796ad716aab63d7e134342ecac8a4ea7ba553bcbbe8fbe26cb9683770d5fae",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "a25223faced820e32d03b70905e8fade61116d233354e2070a5e556b5510ce58",
+    "docs/user/COVERAGE.ja.md": "1b0a2d1d352f585e193c68bc2cce5ca356154208e862b1716527637d1363458c",
+    "docs/architecture/STATIC-ANALYSIS.md": "8c542f9c97ce1382c807f3de6bd2a9a6024d1679ec7346a8a830198de43c4637",
+    "crates/pqc_scan_core/src/file_selection.rs": "b3be724d50dfd49371faee1d5519d4ffbaa550be2a592ce735e0846099ccbe66",
+    "crates/pqc_scan_core/src/walker.rs": "08ddefa89d058621f33eb1410b69a513c7ac3e71ced8bbe62895c519d10cb743",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "a988d2588d5ca675efd0ef15ab93fd0b511e8fe68d69eefbe57f32f83f63eafc"
+  },
+  "version": 1,
+  "scope": "documented-public-input-subset",
+  "corpusDirectory": "tests/quality/expanded-v2",
+  "sourceBased": true,
+  "postObservation": true,
+  "timestampUtc": "2026-12-10T07:57:30.132875+00:00",
+  "reason": "Two independent current-contract authors inspected all 203 original input identities and all 246 nominal questions. Their additional retirement/path-policy overlays agree on 29 questions; all original labels, splits, malformed/supported cases and historical measurements remain unchanged. Existing unsupported Swift and crypto-only CBOM questions remain in original truth and both audits, not new exclusions. No detector improvement, new measurement, blind gold, performance pass or publication approval follows. Both authors used the inherited same model family and saw the original labels; exact runtime model suffix unavailable. Full frozen audits are retained alongside their unmodified reviews.",
+  "reviewSources": {
+    "review-a/review.json": "24bf1ecbd30356d814ad136b0e3415adc1053f28d2474f81f15dcc31b3d12fb3",
+    "review-b/review.json": "6d27e0c2125c1742fffdbd6b487692f860c387e457869d0aac5a40daa5b3e6a3"
+  },
+  "dispositions": [
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "This nominated property is private-key BEGIN-header detection, including its negative/incomplete controls. COVERAGE.md explicitly removes private-key header findings in v0.6; default_detectors has no private-key detector. This is distinct from supported private-key API references in source."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The original P12 path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "The original PFX path is excluded before any content read by is_secret_key_path in file_selection.rs and walker.rs. COVERAGE.md and STATIC-ANALYSIS.md retire PKCS#12/PFX extraction; known public-only provenance cannot bypass this boundary."
+    }
+  ]
+}

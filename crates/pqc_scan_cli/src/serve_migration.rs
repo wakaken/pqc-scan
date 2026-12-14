@@ -701,7 +701,7 @@ fn confirm(
         &[
             context_path.clone(),
             dir.join(report.json_file_name()),
-            dir.join("scan.knowledge.v1.json"),
+            dir.join("scan.knowledge.v2.json"),
             dir.join(pqc_scan_report::MIGRATION_HTML),
             dir.join(pqc_scan_report::MIGRATION_MARKDOWN),
         ],
@@ -811,7 +811,7 @@ fn confirm(
     state.drafts.lock().unwrap().remove(&id);
     let mut result = json!({"report":format!("reports/{id}/migration.assessment.html"),"json":format!("reports/{id}/{}", report.json_file_name()),"context":context.is_some()});
     if state.knowledge.is_some() {
-        result["knowledge"] = format!("reports/{id}/migration.knowledge.v1.json").into();
+        result["knowledge"] = format!("reports/{id}/migration.knowledge.v2.json").into();
     }
     Ok(result)
 }

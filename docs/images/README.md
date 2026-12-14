@@ -1,3 +1,53 @@
+# OSS-only v0.6.1 documentation captures — 2026-12-10
+
+Current English/Japanese README, SCANNING, REPORTS and SAVED-EVIDENCE pages use
+Keycloak, Kubernetes and OpenSSL only. [Current capture bindings](v0.6/CAPTURES-v061-oss-20261210.json)
+record 36 new `v061-oss-guide-*.jpg` images and 12 reused current v0.6.1 README
+images, with hashes, dimensions and provenance. Earlier capture records below
+are historical; their public sample selection has been superseded for current guides.
+
+Each project contributes one complete pinned source file, not a whole-project
+rescan. The original README locations remain Keycloak line 70, Kubernetes line 597
+and OpenSSL line 42. OpenSSL's incomplete inspection is visible and retained.
+The web walkthrough scans those three folders and reviews Kubernetes. Its four
+source records receive a demonstration Certificates / PKI declaration with Unknown
+usage; actor aliases and dates do not verify deployed use. Saved-evidence images
+reimport that job's exact inventory/context and show the reassessment.
+
+Screenshots are direct Chrome JPEGs at the default 1640 × 1076 viewport, with
+recorded document clips and no pixel editing. Folder-picker clips exclude the
+private root path. Save-started notices were observed; browser download bytes or
+paths were not verified. JSON excerpts show actual Kubernetes output in a generic
+viewer. No scanned source or dependencies were executed. Reports and full evidence
+remain outside Git in `pqc-scan-evidence/v061-oss-document-captures-20261210`.
+Historical images and evidence are preserved.
+
+# v0.6.1 documentation captures — 2026-12-10
+
+The current README, SCANNING, REPORTS and SAVED-EVIDENCE English/Japanese guides
+use the 48 fresh `v0.6/v061-*.jpg` captures. [Capture bindings](v0.6/CAPTURES-v061-20261210.json)
+record the current 0.6.1 release executable, pinned input files, actual browser,
+image hashes, dimensions and UI states. Existing dated captures/records below
+remain historical and unchanged.
+
+README examples are fresh static scans of one complete pinned Keycloak,
+Kubernetes or OpenSSL source file, not whole-project rescans. OpenSSL has partial
+inspection. Public Go/Python samples drive the actual local web workflow;
+SAVED-EVIDENCE imports the same job's exact inventory/context and reassesses it.
+REPORTS shares the current Python decision image instead of the old Kubernetes
+planning example. Counts, actor aliases and dates describe demonstrations.
+
+Images are direct Chrome JPEG screenshots at the default 1640 × 1076 viewport,
+using recorded document clips or full-page capture, without pixel editing.
+The folder-picker clip excludes the private root path. Purpose/expiry images
+were retaken with readable bounds; original attempts remain in external evidence.
+Actual save-started notices were observed; no browser download-path confirmation
+is inferred from the timed-out download-event API. JSON images show actual first
+records in a generic viewer. No inspected source/dependencies were executed.
+
+Full reports and detailed evidence: `pqc-scan-evidence/v061-document-captures-20261210`
+beside the repository. Historical files are retained; no large report is added to Git.
+
 # README OSS report captures — 2026-12-04
 
 The English and Japanese READMEs show saved Keycloak, Kubernetes and OpenSSL

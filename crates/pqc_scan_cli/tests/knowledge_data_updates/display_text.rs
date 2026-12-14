@@ -51,10 +51,12 @@ fn same_executable_adds_display_vocabulary_without_reclassifying_live_api_reques
         assert_eq!(live["severity"], "medium");
         assert!(live["evidence"]["metadata"].get("reference_kind").is_none());
         let side: Value =
-            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v1.json")).unwrap())
+            serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
                 .unwrap();
         assert_eq!(
-            side.to_string().contains("det:synthetic-display-ed448"),
+            trace_records(&side, root)
+                .iter()
+                .any(|r| r["id"] == "det:synthetic-display-ed448"),
             displayed
         );
     }

@@ -1,0 +1,112 @@
+id: '100'
+title: Project guidance into compatible JSON and SARIF
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Project guidance into compatible JSON and SARIF. Registered as a future work definition only; no implementation,
+  example execution or completion is established by this registration.
+quality_requirements:
+- RG15
+- RG16
+depends_on:
+- 094
+target_components:
+- crates/pqc_scan_core/src/diagnostic.rs
+- crates/pqc_scan_core/src/knowledge/
+- crates/pqc_scan_report/src/
+- schemas/
+acceptance:
+- Carry a minimal recipe/action-bound guidance supplement privately through ScanDocument with additive accessors
+  and unchanged legacy public struct constructors.
+- Add optional remediation metadata through document-aware JSON projection, define its focused schema and keep existing
+  fields, machine language independence and legacy readers.
+- Preserve SARIF messages/title properties and add full occurrence guidance/common help, with no fixes or artifactChanges
+  and no CBOM/inventory mutation.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for RG15, RG16.
+- tasks/100/RESULTS.md (future; created only when work produces actual results)
+- tasks/100/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Bind supplement and locale provenance to the exact selected action; preserve legacy-only caller behavior.
+- Implement JSON/SARIF projections after sanitization with old/new round-trip and malformed/missing metadata cases.
+- Validate SARIF and optional metadata contracts and ensure reference examples cannot become patches.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- Check affected output/reference/locale contracts; real browser evidence remains required when an actual presentation
+  or interaction changes.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - RG15
+  - RG16
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+
+execution_record:
+  date: '2026-12-07'
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 403259214dd649908d56236b3ee5e86afb19f717d2b18fb273453122645e1bd2
+  default_build_sha256: 0a48085161e9cd9b5f261663ff90607ca2e70c9796db89388a04e6c75ca4dfdc
+  results: tasks/100/RESULTS.md
+  independent_review: tasks/100/REVIEW.md
+  checks: tasks/100/evidence/20261207-projection-01/final-checks-final2.json
+  technical_approval: tasks/100/evidence/20261207-projection-01/independent-technical-completion-final1.json
+  terminal_approval: tasks/100/evidence/20261207-projection-01/independent-terminal-final1.json
+  verification_boundary: Approved selected source with direct task definitions and frozen integration inputs; original-root historical task_ids failure remains distinct.
+  scope: RG15/RG16 only. All original criteria and history are preserved. No101+, commit, push, merge or publication.
+
+follow_up_record:
+  date: '2026-12-08'
+  request: Replace internal knowledge IDs and developer task labels in user-facing output with understandable guidance and public source references; audit analogous exposures.
+  status: done
+  previous_completion: tasks/100/evidence/20261207-projection-01/independent-terminal-final1.json
+  scope: Task100 follow-up only; previous source-bound evidence remains historical. No101 implementation or publication.
+  product_snapshot: d7bf29b56807f984fcd0db1c33afedefa7f3c3212af655eb5974ea2742f02ebc
+  production_build_sha256: b312f4abe292c6971f7640e2dc38c02f7590ac9a94dbff7b26cc0e4c57c29f7d
+  results: tasks/100/RESULTS.md
+  independent_review: tasks/100/REVIEW.md
+  checks: tasks/100/evidence/20261208-public-guidance-01/final-build/final-checks-public6.json
+  technical_approval: tasks/100/evidence/20261208-public-guidance-01/final-build/independent-technical-completion-public6.json
+  terminal_approval: tasks/100/evidence/20261208-public-guidance-01/final-build/independent-terminal-public6.json
+  task101_readiness: Technical predecessor conditions satisfied; task101 remains pending and unstarted.
+
+pre101_test_record:
+  date: '2026-12-08'
+  request: Explain and resolve the existing migration navigation test failure before101 when required.
+  status: done
+  previous_completion: tasks/100/evidence/20261208-public-guidance-01/final-build/independent-terminal-public6.json
+  scope: Existing JWT navigation test contract only; no101 implementation or withdrawn095UI restart.
+  product_test_snapshot: 805bbe8c03bb80b557d93f607de0353d1383747e0510cec577eb474f1fc70c53
+  implementation_changed: false
+  checks: tasks/100/evidence/20261208-pre101-navigation-01/checks.json
+  independent_review: tasks/100/evidence/20261208-pre101-navigation-01/independent-technical-assessment.json
+  terminal_approval: tasks/100/evidence/20261208-pre101-navigation-01/independent-terminal.json
+  task101_readiness: The existing red navigation-test baseline is resolved; task101 remains pending and unstarted.

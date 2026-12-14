@@ -1,0 +1,234 @@
+[
+  {
+    "id": "cap:guidance-pyca480-raw-public-export",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey.generate / sign; MLDSA65PublicKey.verify / public_bytes_raw / from_public_bytes",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "48.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "4.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-pyca480-raw-public-import",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey.generate / sign; MLDSA65PublicKey.verify / public_bytes_raw / from_public_bytes",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "library:pyca-cryptography",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "48.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "4.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.algorithm_available",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-dotnet100-spki-public-export",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "MLDsa.IsSupported / GenerateKey / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo; Experimental SYSLIB5006 on SPKI APIs",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:dotnet",
+      "operation": "export_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "10.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "3.5.4"
+        },
+        {
+          "operator": "equal",
+          "field": "runtime.parameter_supported",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "os",
+          "value": "linux"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "dotnet_builtin"
+        },
+        {
+          "operator": "equal",
+          "field": "experimental.spki_acknowledged",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs",
+        "experimental_SYSLIB5006_acknowledged"
+      ]
+    }
+  },
+  {
+    "id": "cap:guidance-dotnet100-spki-public-import",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "MLDsa.IsSupported / GenerateKey / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo; Experimental SYSLIB5006 on SPKI APIs",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "capability",
+      "subject": "runtime:dotnet",
+      "operation": "import_public_key",
+      "algorithm_ref": "alg:ml-dsa-65",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "library.version",
+          "value": "10.0.0"
+        },
+        {
+          "operator": "equal",
+          "field": "backend",
+          "value": "openssl"
+        },
+        {
+          "operator": "equal",
+          "field": "backend.version",
+          "value": "3.5.4"
+        },
+        {
+          "operator": "equal",
+          "field": "runtime.parameter_supported",
+          "value": "true"
+        },
+        {
+          "operator": "equal",
+          "field": "os",
+          "value": "linux"
+        },
+        {
+          "operator": "equal",
+          "field": "implementation",
+          "value": "dotnet_builtin"
+        },
+        {
+          "operator": "equal",
+          "field": "experimental.spki_acknowledged",
+          "value": "true"
+        }
+      ],
+      "support": "supported",
+      "requirements": [
+        "matching_parameter_set",
+        "authenticated_public_key_provisioning",
+        "valid_operation_inputs",
+        "experimental_SYSLIB5006_acknowledged"
+      ]
+    }
+  }
+]

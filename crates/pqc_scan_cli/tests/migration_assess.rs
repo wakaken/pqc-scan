@@ -481,12 +481,23 @@ fn migration_uses_are_opt_in_bound_and_published_as_one_set() {
         uses::HTML,
         uses::MARKDOWN,
         uses::JSON,
-        "scan.knowledge.v1.json",
+        "scan.knowledge.v2.json",
     ] {
         assert!(out.join(file).is_file())
     }
+    let provenance = "scan.knowledge.v2.json";
+    assert!(!out.join("scan.knowledge.v1.json").exists());
+    assert_eq!(
+        std::fs::read(out.join(provenance)).unwrap(),
+        std::fs::read(dir.0.join("original").join(provenance)).unwrap()
+    );
     let before = std::fs::read(out.join(uses::JSON)).unwrap();
     let result: Value = serde_json::from_slice(&before).unwrap();
+    let receipt: Value =
+        serde_json::from_slice(&std::fs::read(out.join(provenance)).unwrap()).unwrap();
+    assert_eq!(receipt["schema_version"], 2);
+    assert!(result["basis"]["knowledge"].is_string());
+    assert_eq!(result["basis"]["knowledge"], receipt["knowledge"]["sha256"]);
     assert_eq!(result["unattributed"][0]["evidence"][0], "e");
     assert!(!run("review", &args).status.success());
     assert_eq!(before, std::fs::read(out.join(uses::JSON)).unwrap());

@@ -138,6 +138,12 @@ pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
                 function.end_byte(),
                 "rust_openssl_tls_api_reference_no_negotiated_algorithm",
             );
+            facts.bind_context(
+                ID,
+                function.start_byte(),
+                format!("source.rust.tls_method:{path}::{method}"),
+                pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+            );
         }
     }
 }

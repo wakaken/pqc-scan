@@ -54,9 +54,18 @@ fn project(result: &ScanResult) -> View<'_> {
     project_with_knowledge(result, Some(&knowledge))
 }
 
+#[cfg(test)]
 pub(crate) fn project_with_knowledge<'a>(
     result: &'a ScanResult,
     knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+) -> View<'a> {
+    project_with_document(result, knowledge, None)
+}
+
+pub(crate) fn project_with_document<'a>(
+    result: &'a ScanResult,
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
 ) -> View<'a> {
     let mut buckets = BTreeMap::new();
     let mut location_counts = BTreeMap::new();
@@ -86,6 +95,16 @@ pub(crate) fn project_with_knowledge<'a>(
             issue(f, knowledge),
             f.risk.as_str(),
             isolated,
+            &f.source_snippet,
+            // Coincident records may carry different selected conditions or
+            // locale bindings even when their visible action text is equal.
+            document.map(|doc| {
+                f.recommended_actions
+                    .iter()
+                    .filter(|a| doc.remediation_guidance(&f.finding_id, a).is_some())
+                    .map(|a| crate::guidance_view::identity(Some(doc), f, a, knowledge))
+                    .collect::<Vec<_>>()
+            }),
         ))
         .unwrap();
         buckets.entry(k).or_insert_with(Vec::new).push(f);

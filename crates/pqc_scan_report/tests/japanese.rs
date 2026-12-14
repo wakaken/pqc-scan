@@ -51,7 +51,7 @@ fn japanese_human_reports_preserve_machine_output_and_source_evidence() {
             source_snippet: Some(SourceSnippet {
                 lines: vec![SourceSnippetLine {
                     line: 1,
-                    text: "Total Findings <script>alert(1)</script>".into(),
+                    text: "GODEBUG=tlsmlkem=0 # Total Findings <script>alert(1)</script>".into(),
                     highlighted: true,
                 }],
             }),
@@ -146,7 +146,17 @@ fn japanese_human_reports_preserve_machine_output_and_source_evidence() {
     assert!(custom.contains("日本語の説明が未登録"));
     assert!(custom.contains("Custom &lt;unsafe&gt; description"));
     assert!(!custom.contains("BEGIN PRIVATE KEY"));
-    assert!(custom.contains("[masked-private-key-material]"));
+    assert!(custom.contains("[masked-sensitive-value]"));
+    let protected: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("custom/report.json")).unwrap()).unwrap();
+    assert_eq!(
+        protected["findings"][0]["evidence"]["match"],
+        "[masked-private-key-material]"
+    );
+    assert_eq!(
+        protected["findings"][0]["source_snippet"]["lines"][0]["text"],
+        "[masked-sensitive-value]"
+    );
     assert!(fs::read_to_string(root.join("custom/report.md"))
         .unwrap()
         .contains("日本語の説明が未登録"));

@@ -242,10 +242,20 @@ fn collect_entries_with_scope(
 }
 
 pub(crate) fn relative_path(root: &Path, path: &Path) -> String {
-    path.strip_prefix(root)
-        .unwrap_or(path)
+    relative_file_path(root, path)
         .to_string_lossy()
         .into_owned()
+}
+
+/// Keep a file input named without widening the input boundary to its parent.
+/// Directory inputs retain their existing relative path and identity behavior.
+pub(crate) fn relative_file_path<'a>(root: &Path, path: &'a Path) -> &'a Path {
+    let relative = path.strip_prefix(root).unwrap_or(path);
+    if relative.as_os_str().is_empty() && root.is_file() {
+        path.file_name().map(Path::new).unwrap_or(relative)
+    } else {
+        relative
+    }
 }
 
 #[cfg(test)]

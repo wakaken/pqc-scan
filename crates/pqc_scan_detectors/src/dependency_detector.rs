@@ -4,6 +4,7 @@ mod decode;
 mod languages;
 mod maven_context;
 mod parse;
+mod project;
 mod ruby;
 mod yaml_preflight;
 use anyhow::Result;
@@ -81,7 +82,9 @@ impl DependencyDetector {
         };
         let mut detections = Vec::new();
         let mut drafts = Vec::new();
+        let mut source_occurrences = Vec::new();
         let path = file.path.to_string_lossy();
+        let project = project::capture(file, &parsed);
         for item in parsed.items {
             let mut hits = vec![inventory_detection(&path, &item, self.name())];
             let target = format!(
@@ -131,9 +134,19 @@ impl DependencyDetector {
                     }
                 }));
             }
+            source_occurrences.extend(hits.iter().map(|d| {
+                pqc_scan_core::recommendation::context::SourceOccurrence::syntax(
+                    d,
+                    (0, file.bytes.len()),
+                    "",
+                    pqc_scan_core::recommendation::context::SourceKind::Dependency,
+                )
+            }));
             detections.extend(hits);
         }
         let outcome = DetectorOutcome::new(detections, parsed.status)
+            .with_project_manifests(project.into_iter().collect())
+            .with_source_occurrences(source_occurrences)
             .with_observations(drafts)
             .with_knowledge_records(consulted);
         Ok(

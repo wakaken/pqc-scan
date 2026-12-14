@@ -221,3 +221,170 @@ fn quality057_unknown_line_or_column_preserves_conservative_redaction() {
         }
     }
 }
+
+#[test]
+fn all_text_families_keep_the_protected_inspected_snapshot_after_disk_mutation() {
+    struct Snapshot;
+    impl Detector for Snapshot {
+        fn name(&self) -> &'static str {
+            "snapshot_control"
+        }
+        fn detect(&self, file: &ScannableFile, _: &RuleSet) -> anyhow::Result<Vec<Detection>> {
+            fs::write(&file.path, "MUTATED_AFTER_INSPECTION\n")?;
+            Ok(vec![Detection {
+                rule_id: "CONTROL".into(),
+                location: Location {
+                    file: file.path.to_string_lossy().into(),
+                    line: 2,
+                    column: 1,
+                },
+                evidence: Evidence {
+                    r#type: "regex_match".into(),
+                    r#match: "PUBLIC_DEP_V1.2.3".into(),
+                    snippet_preview: "PUBLIC_DEP_V1.2.3".into(),
+                    metadata: BTreeMap::new(),
+                },
+            }])
+        }
+    }
+    let fixture = Fixture::new("all-text-snapshot");
+    let names = [
+        "Cargo.toml",
+        "Cargo.lock",
+        "Gemfile",
+        "Gemfile.lock",
+        "gems.rb",
+        "gems.locked",
+        "sample.gemspec",
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts",
+        "gradle.lockfile",
+        "go.mod",
+        "package.json",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "requirements.txt",
+        "Pipfile.lock",
+        "poetry.lock",
+        "composer.json",
+        "composer.lock",
+        "app.csproj",
+        "Directory.Packages.props",
+        "Directory.Build.props",
+        "packages.config",
+        "packages.lock.json",
+        "global.json",
+        "vcpkg.json",
+        "vcpkg-configuration.json",
+        "conanfile.txt",
+        "conan.lock",
+        "CMakeLists.txt",
+        "sample.cmake",
+        "sample-sbom.json",
+        "app.java",
+        "app.js",
+        "app.ts",
+        "app.py",
+        "app.rs",
+        "app.go",
+        "app.rb",
+        "app.php",
+        "app.cs",
+        "app.c",
+        "app.cpp",
+        "sample.conf",
+        "sample.yaml",
+        "sample.xml",
+    ];
+    for (i, name) in names.iter().enumerate() {
+        let dir = fixture.0.join("input").join(i.to_string());
+        fs::create_dir_all(&dir).unwrap();
+        let tail = if i % 2 == 0 {
+            "password='SNAPSHOT_AUTH_CANARY'\n"
+        } else {
+            "normal_setting=PUBLIC_SETTING\n"
+        };
+        fs::write(
+            dir.join(name),
+            format!("PUBLIC_NEIGHBOUR\r\nPUBLIC_DEP_V1.2.3\r\n{tail}"),
+        )
+        .unwrap();
+    }
+    let rules = RuleSet::load_from_dir(&fixture.0.join("rules")).unwrap();
+    let config = ScanConfig {
+        root: fixture.0.join("input"),
+        threads: 1,
+        ..Default::default()
+    };
+    let detectors: Vec<Arc<dyn Detector>> = vec![Arc::new(Snapshot)];
+    let doc = scan_repository_native(
+        &config,
+        &rules,
+        &detectors,
+        &NativeOptions::new(Some("synthetic/selective-source")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(doc.legacy().findings.len(), names.len());
+    for finding in &doc.legacy().findings {
+        let lines = &finding.source_snippet.as_ref().unwrap().lines;
+        assert!(lines
+            .iter()
+            .any(|l| l.line == 1 && l.text == "PUBLIC_NEIGHBOUR"));
+        assert!(lines
+            .iter()
+            .any(|l| l.line == 2 && l.highlighted && l.text == "PUBLIC_DEP_V1.2.3"));
+        let text = lines
+            .iter()
+            .map(|l| l.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            !text.contains("SNAPSHOT_AUTH_CANARY") && !text.contains("MUTATED_AFTER_INSPECTION")
+        );
+    }
+    assert!(doc.native().unwrap().validate().is_ok());
+}
+
+#[test]
+fn caller_provided_source_keeps_multiline_secret_context_and_original_coordinates() {
+    let fixture = Fixture::new("caller-source");
+    fs::write(
+        fixture.0.join("input/body.txt"),
+        "PUBLIC_NEIGHBOUR\nPUBLIC_DEP_V1.2.3\n",
+    )
+    .unwrap();
+    let mut raw = fixture.scan(false, false).legacy().clone();
+    raw.findings[0].source_snippet = Some(pqc_scan_core::SourceSnippet {
+        lines: vec![
+            pqc_scan_core::SourceSnippetLine {
+                line: 7,
+                text: "<settings><property name=\"password\">".into(),
+                highlighted: false,
+            },
+            pqc_scan_core::SourceSnippetLine {
+                line: 8,
+                text: "CALLER_AUTH_CANARY".into(),
+                highlighted: true,
+            },
+            pqc_scan_core::SourceSnippetLine {
+                line: 9,
+                text: "</property><version>PUBLIC_V1.2.3</version></settings>".into(),
+                highlighted: false,
+            },
+        ],
+    });
+    pqc_scan_core::privacy::sanitize_scan_result(&mut raw);
+    let lines = &raw.findings[0].source_snippet.as_ref().unwrap().lines;
+    assert_eq!(
+        lines
+            .iter()
+            .map(|l| (l.line, l.highlighted))
+            .collect::<Vec<_>>(),
+        vec![(7, false), (8, true), (9, false)]
+    );
+    assert!(!serde_json::to_string(lines)
+        .unwrap()
+        .contains("CALLER_AUTH_CANARY"));
+    assert!(lines[2].text.contains("PUBLIC_V1.2.3"));
+}

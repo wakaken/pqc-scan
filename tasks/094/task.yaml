@@ -1,0 +1,90 @@
+id: "094"
+title: Select truthful matched, conditional and strategy guidance
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Select guidance from known occurrence identity and purpose separately from target prerequisites,
+  with verified-recipe admission and useful code-free fallback. No new working example is admitted.
+quality_requirements:
+- RG09
+- RG10
+- RG11
+- RG12
+depends_on:
+- "092"
+- "093"
+target_components:
+- crates/pqc_scan_core/src/recommendation/
+- crates/pqc_scan_knowledge/src/
+- knowledge/curated/migration/
+- knowledge/curated/messages/
+acceptance:
+- Separate known source/API/purpose matching from full target Capability conditions and produce the three defined
+  states.
+- Exclude false/conflicting prerequisites; unknown source identity, dependencies/comments and unknown-purpose RSA
+  do not yield concrete code; preserve deterministic order, action identities and safe terminal behavior.
+- Implement useful PHP/framework/infrastructure fallbacks and migrate active legacy Java/JWT advice without carrying
+  fictitious JWT helpers into concrete recipes.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for RG09, RG10, RG11,
+  RG12.
+- tasks/094/RESULTS.md (future; created only when work produces actual results)
+- tasks/094/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Extend the existing selected-snapshot recommendation path, using direct capability references and bounded condition
+  evaluation.
+- Populate the scoped strategy coverage matrix for PHP and the named frameworks/configurations.
+- Test version boundaries, wrong operations/roles, unknowns, conflicts, duplicate actions, old KB and terminal rules.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- Check affected output/reference/locale contracts; real browser evidence remains required when an actual presentation
+  or interaction changes.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - RG09
+  - RG10
+  - RG11
+  - RG12
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+completion_record:
+  date: '2026-12-06'
+  requirements: [RG09, RG10, RG11, RG12]
+  results: tasks/094/RESULTS.md
+  independent_review: tasks/094/REVIEW.md
+  evidence: tasks/094/evidence/20261206-selection-01/validation-summary.json
+  source_head: 1b97b179c39f4e4409e7799c5dc321e0da249717
+  product_snapshot: 2015bc291cbcbba3b159bbbe559e5342f56e929704089a9c5384912ec43869ad
+  disposition: Independent implementation-correctness and test-adequacy assessment passed; required affected gates passed.
+  working_examples_admitted: 0
+  limitations: Preserved original task089/090 history test and unchanged supplementary migration UI failure remain
+    separately recorded; captured-source workspace success does not claim an original-checkout full-suite pass.

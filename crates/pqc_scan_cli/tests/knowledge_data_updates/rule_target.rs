@@ -78,9 +78,7 @@ fn same_executable_applies_rule_targets_to_nonliteral_api_references() {
         1
     );
     for id in ["det:synthetic-rule-target", "alg:synthetic-ed448"] {
-        assert!(read("b-out/scan.knowledge.v1.json")["trace"]["records"]
-            .as_array()
-            .unwrap()
+        assert!(trace_records(&read("b-out/scan.knowledge.v2.json"), root)
             .iter()
             .any(|r| r["id"] == id));
     }

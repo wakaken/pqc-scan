@@ -4,7 +4,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde::Serialize;
 
-use pqc_scan_core::{Finding, ScanResult};
+use pqc_scan_core::{Finding, ScanDocument, ScanResult};
 
 #[derive(Debug, Serialize)]
 struct SarifReport {
@@ -40,6 +40,8 @@ struct SarifRule {
     short_description: SarifMessage,
     full_description: SarifMessage,
     default_configuration: SarifDefaultConfiguration,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    help: Option<SarifMessage>,
 }
 
 #[derive(Debug, Serialize)]
@@ -98,13 +100,61 @@ struct SarifResultProperties {
     migration_hint: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     recommended_actions: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    guidance: Option<Vec<serde_json::Value>>,
 }
 
 pub fn write_sarif_report(
     result: &ScanResult,
     path: &Path,
 ) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
-    let rules = collect_rules(&result.findings);
+    write_sarif_report_with_document(result, None, path)
+}
+
+pub fn write_sarif_report_with_document(
+    result: &ScanResult,
+    document: Option<&ScanDocument>,
+    path: &Path,
+) -> Result<pqc_scan_core::safe_output::OutputReceipt> {
+    let mut rules = collect_rules(&result.findings);
+    let mut results = Vec::new();
+    for finding in &result.findings {
+        let mut projected = to_result(finding);
+        if let Some(document) = document {
+            projected
+                .properties
+                .as_mut()
+                .expect("result properties")
+                .guidance = Some(actions(finding, document)?);
+        }
+        results.push(projected);
+    }
+    if let Some(document) = document {
+        let mut by_rule: BTreeMap<&str, Vec<Vec<CommonAction<'_>>>> = BTreeMap::new();
+        for (projected, finding) in results.iter().zip(&result.findings) {
+            let public = projected
+                .properties
+                .as_ref()
+                .expect("result properties")
+                .guidance
+                .as_deref()
+                .expect("document guidance");
+            let own = public
+                .iter()
+                .zip(&finding.recommended_actions)
+                .map(|(value, action)| {
+                    (
+                        value,
+                        crate::remediation::common_identity(document, &finding.finding_id, action),
+                    )
+                })
+                .collect();
+            by_rule.entry(&projected.rule_id).or_default().push(own);
+        }
+        for rule in &mut rules {
+            rule.help = Some(common_help(&by_rule[rule.id.as_str()])?);
+        }
+    }
     let sarif = SarifReport {
         version: "2.1.0".to_string(),
         schema: "https://json.schemastore.org/sarif-2.1.0.json".to_string(),
@@ -116,13 +166,47 @@ pub fn write_sarif_report(
                     rules,
                 },
             },
-            results: result.findings.iter().map(to_result).collect(),
+            results,
         }],
     };
 
     let json = serde_json::to_string_pretty(&sarif)?;
     pqc_scan_core::safe_output::write_with_receipt(path, json)
         .with_context(|| format!("failed to write {}", path.display()))
+}
+
+fn actions(finding: &Finding, document: &ScanDocument) -> Result<Vec<serde_json::Value>> {
+    finding
+        .recommended_actions
+        .iter()
+        .map(|action| {
+            Ok(serde_json::to_value(crate::remediation::project(
+                Some(document),
+                &finding.finding_id,
+                action,
+            ))?)
+        })
+        .collect()
+}
+
+type CommonAction<'a> = (
+    &'a serde_json::Value,
+    Option<crate::remediation::CommonIdentity>,
+);
+fn common_help(occurrences: &[Vec<CommonAction<'_>>]) -> Result<SarifMessage> {
+    let mut occurrences = occurrences.iter();
+    let mut common = occurrences.next().cloned().unwrap_or_default();
+    for own in occurrences {
+        common.retain(|action| own.contains(action));
+    }
+    let mut text = String::from("Migration guidance. Before/after code is advisory reference material, never an automatic patch. Applicability describes static premises, not successful deployment; conditional examples require checking the unresolved target conditions. Missing remediation metadata means applicability is unconfirmed. See each result's properties.guidance for its complete occurrence-specific actions, prerequisites, cautions, verification and references.");
+    if !common.is_empty() {
+        text.push_str("\n\nGuidance shared by every occurrence of this rule (including reference examples):\n");
+        text.push_str(&serde_json::to_string_pretty(
+            &common.iter().map(|(public, _)| public).collect::<Vec<_>>(),
+        )?);
+    }
+    Ok(SarifMessage { text })
 }
 
 fn collect_rules(findings: &[Finding]) -> Vec<SarifRule> {
@@ -140,6 +224,7 @@ fn collect_rules(findings: &[Finding]) -> Vec<SarifRule> {
                 default_configuration: SarifDefaultConfiguration {
                     level: severity_to_level(&finding.severity.to_string()).to_string(),
                 },
+                help: None,
             });
     }
     uniq.into_values().collect()
@@ -185,6 +270,7 @@ fn to_result(finding: &Finding) -> SarifResult {
         properties: Some(SarifResultProperties {
             migration_hint: finding.migration_hint.clone(),
             recommended_actions: action_titles,
+            guidance: None,
         }),
     }
 }
@@ -255,5 +341,64 @@ fn path_to_uri(path: &str) -> String {
         format!("file://{encoded}")
     } else {
         encoded
+    }
+}
+
+#[cfg(test)]
+mod common_identity_tests {
+    use super::*;
+    fn identity(
+        recipe: &str,
+        message: &str,
+        condition: &str,
+    ) -> crate::remediation::CommonIdentity {
+        crate::remediation::CommonIdentity {
+            guidance: pqc_scan_core::recommendation::guidance::RemediationGuidance {
+                recipe_id: recipe.into(),
+                applicability: pqc_scan_knowledge::GuidanceApplicability::Conditional,
+                prerequisites: None,
+                cautions: None,
+                validation: None,
+                unresolved_conditions: std::collections::BTreeSet::from([condition.into()]),
+                capability_refs: Default::default(),
+            },
+            message_id: message.into(),
+            migration: None,
+            role: None,
+        }
+    }
+    #[test]
+    fn identical_public_copy_never_merges_different_private_recipe_locale_or_conditions() {
+        let public = serde_json::json!({"action_id":"reference.example","title":"Shared English copy","remediation":{"unresolved_conditions":["Check the additional prerequisite."]}});
+        let key = identity(
+            "recipe one",
+            "English message one",
+            "private capability:unknown.field.a",
+        );
+        let one = vec![(&public, Some(key.clone()))];
+        for other in [
+            identity(
+                "recipe two",
+                "English message one",
+                "private capability:unknown.field.a",
+            ),
+            identity(
+                "recipe one",
+                "English message two",
+                "private capability:unknown.field.a",
+            ),
+            identity(
+                "recipe one",
+                "English message one",
+                "private capability:unknown.field.b",
+            ),
+        ] {
+            let help = common_help(&[one.clone(), vec![(&public, Some(other))]]).unwrap();
+            assert!(!help.text.contains("Shared English copy"));
+            assert!(!help.text.contains("private capability"));
+        }
+        let help = common_help(&[one.clone(), one]).unwrap();
+        assert!(help.text.contains("Shared English copy"));
+        assert!(!help.text.contains("private capability"));
     }
 }

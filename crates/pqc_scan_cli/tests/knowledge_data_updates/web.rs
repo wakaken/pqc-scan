@@ -199,6 +199,14 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
         .unwrap()
         .digest()
         .to_owned();
+    let frozen = root.join("frozen-trace-kb");
+    package(&frozen, data.clone());
+    assert_eq!(
+        pqc_scan_knowledge::KnowledgeSnapshot::load(&frozen)
+            .unwrap()
+            .digest(),
+        initial
+    );
     let session = WebSession::start(root, &kb, &rule_dir);
     for record in &mut data {
         if record["id"] == "alg:web-sign-parameter" {
@@ -238,7 +246,7 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
     }
     let receipt = session.json(
         "GET",
-        &format!("reports/{id}/scan.knowledge.v1.json"),
+        &format!("reports/{id}/scan.knowledge.v2.json"),
         Value::Null,
         200,
     );
@@ -335,6 +343,20 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
             .0,
         404
     );
+    assert!(result["knowledge"]
+        .as_str()
+        .unwrap()
+        .ends_with("migration.knowledge.v2.json"));
+    assert_eq!(
+        session
+            .exchange(
+                "GET",
+                &format!("reports/{id}/migration.knowledge.v1.json"),
+                ""
+            )
+            .0,
+        404
+    );
     let receipt = session.json(
         "GET",
         result["knowledge"].as_str().unwrap(),
@@ -348,9 +370,7 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
         .unwrap()
         .contains_key("migration.assessment.v2.json"));
     for record in ["action:web-standard-en", "action:web-standard-ja"] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
+        assert!(trace_records(&receipt, root)
             .iter()
             .any(|r| r["id"] == record));
     }
@@ -365,4 +385,6 @@ fn web_session_freezes_selected_kb_and_emits_v2_from_v1_inventory() {
         session.exchange("GET", &format!("reports/{id}/migration.assessment.md"), "");
     assert_eq!(status, 200);
     assert!(markdown.contains("選択済みKBの標準上の確認事項"));
+    assert!(!markdown.contains("src:synthetic-ed448"));
+    assert!(!markdown.contains("照合用ID"));
 }

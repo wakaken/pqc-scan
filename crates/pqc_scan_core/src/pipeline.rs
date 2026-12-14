@@ -162,6 +162,8 @@ where
                         return FileOutcome {
                             detections: Vec::new(),
                             observations: Vec::new(),
+                            source_occurrences: Vec::new(),
+                            project_manifests: Vec::new(),
                             knowledge_record_ids: Default::default(),
                             diagnostics: vec![ScanDiagnostic::new(
                                 DiagnosticCode::ReadFailed,
@@ -199,6 +201,8 @@ where
 
     let mut detections = Vec::new();
     let mut observations = Vec::new();
+    let mut source_occurrences = Vec::new();
+    let mut project_manifests = Vec::new();
     let mut knowledge_record_ids = BTreeSet::new();
     let mut privacy_by_file = HashMap::new();
     for outcome in outcomes {
@@ -219,6 +223,8 @@ where
             D::Unknown => coverage.unknown_files += 1,
         }
         knowledge_record_ids.extend(outcome.knowledge_record_ids);
+        source_occurrences.extend(outcome.source_occurrences);
+        project_manifests.extend(outcome.project_manifests);
         observations.extend(outcome.observations);
         detections.extend(outcome.detections);
         diagnostics.extend(outcome.diagnostics);
@@ -233,16 +239,36 @@ where
         rules.knowledge(),
     );
     let mut findings = normalize_findings(&config.root, detections, rules);
-    let action_variants = if let Some(kb) = rules.shared_knowledge() {
+    let occurrence_facts = recommendation::context::bind(
+        &config.root,
+        source_occurrences,
+        &findings,
+        &mut knowledge_record_ids,
+    );
+    let mut projects =
+        recommendation::project::ProjectIndex::new(&config.root, &files, project_manifests);
+    let scoped_facts: BTreeMap<_, _> = findings
+        .iter()
+        .map(|finding| {
+            let mut facts = occurrence_facts
+                .get(&finding.finding_id)
+                .cloned()
+                .unwrap_or_default();
+            facts.extend(projects.for_finding(finding, &facts));
+            (finding.finding_id.clone(), facts)
+        })
+        .collect();
+    let (action_variants, remediation_guidance) = if let Some(kb) = rules.shared_knowledge() {
         recommendation::knowledge::annotate(
             &mut findings,
             &runtime_profile,
             kb,
             &mut knowledge_record_ids,
+            &scoped_facts,
         )
     } else {
         recommendation::annotate_findings(&mut findings, &runtime_profile);
-        BTreeMap::new()
+        (BTreeMap::new(), BTreeMap::new())
     };
     attach_source_snippets(
         &config.root,
@@ -385,12 +411,16 @@ where
         summary,
     };
     let mut document = ScanDocument::new(legacy, diagnostics, coverage, config);
+    document.remediation_guidance = remediation_guidance;
     document.knowledge_presentation = crate::knowledge::KnowledgePresentation::capture(
         rules,
         &document.legacy().findings,
         &mut knowledge_record_ids,
         action_variants,
     );
+    if let Some(presentation) = &mut document.knowledge_presentation {
+        presentation.bind_migrations(&document.remediation_guidance);
+    }
     document.knowledge_record_ids.extend(knowledge_record_ids);
     document.knowledge_record_ids.extend(
         observations
@@ -502,6 +532,8 @@ enum FileDisposition {
 struct FileOutcome {
     detections: Vec<Detection>,
     observations: Vec<crate::ObservationDraft>,
+    source_occurrences: Vec<recommendation::context::SourceOccurrence>,
+    project_manifests: Vec<recommendation::project::ProjectManifest>,
     knowledge_record_ids: BTreeSet<String>,
     diagnostics: Vec<ScanDiagnostic>,
     disposition: FileDisposition,
@@ -600,6 +632,8 @@ fn inspect_file(
         })
         .flatten();
     let mut observations = Vec::new();
+    let mut source_occurrences = Vec::new();
+    let mut project_manifests = Vec::new();
     let mut knowledge_record_ids = BTreeSet::new();
     let mut detections = Vec::new();
     let mut diagnostics = Vec::new();
@@ -675,6 +709,14 @@ fn inspect_file(
                             .cloned(),
                     );
                 }
+                source_occurrences.extend(outcome.source_occurrences().iter().cloned());
+                project_manifests.extend(
+                    outcome
+                        .project_manifests()
+                        .iter()
+                        .filter(|m| m.belongs_to(file))
+                        .cloned(),
+                );
                 observations.extend(outcome.observations().iter().cloned());
                 detections.extend(outcome.into_detections());
                 code
@@ -744,10 +786,9 @@ fn inspect_file(
         .into_iter()
         .map(|draft| draft.bind_to_inspected_file(&file.path, relative))
         .collect();
-    if !detections.is_empty()
-        && !crate::classifier::is_dependency_manifest(&file.path)
-        && !crate::classifier::is_sbom_file(&file.path)
-    {
+    // Every admitted text family uses the protected inspected snapshot. The
+    // fallback loader still withholds dependency containers without a snapshot.
+    if !detections.is_empty() {
         if let Some(text) = &file.text {
             source_privacy.capture_source(text);
         }
@@ -778,6 +819,10 @@ fn inspect_file(
             }
         }
     }
+    recommendation::context::validate_file(file, &mut source_occurrences);
+    for occurrence in &mut source_occurrences {
+        occurrence.mark_display(&display_ranges);
+    }
     let privacy = (!source_privacy.is_empty()).then(|| (relative.to_owned(), source_privacy));
     mark_display_references(
         &mut detections,
@@ -803,6 +848,8 @@ fn inspect_file(
     FileOutcome {
         knowledge_record_ids,
         observations,
+        source_occurrences,
+        project_manifests,
         detections,
         diagnostics,
         disposition,
@@ -985,12 +1032,7 @@ fn make_finding_id(
 }
 
 fn relativize_path(root: &std::path::Path, path: &str) -> String {
-    let path_obj = std::path::Path::new(path);
-    path_obj
-        .strip_prefix(root)
-        .unwrap_or(path_obj)
-        .to_string_lossy()
-        .into_owned()
+    walker::relative_path(root, std::path::Path::new(path))
 }
 
 fn build_cbom(findings: &[Finding]) -> Vec<CbomEntry> {
@@ -1125,7 +1167,19 @@ fn attach_source_snippets(
             {
                 CachedSnippetSource::MaskedSensitiveFile
             } else {
-                load_snippet_source(root, &root.join(&rel_file), max_bytes)
+                load_snippet_source(
+                    root,
+                    &if root.is_file()
+                        && root.file_name().is_some_and(|n| {
+                            std::path::Path::new(n) == std::path::Path::new(&rel_file)
+                        })
+                    {
+                        root.to_path_buf()
+                    } else {
+                        root.join(&rel_file)
+                    },
+                    max_bytes,
+                )
             }
         });
 
@@ -1354,6 +1408,8 @@ mod tests {
         let mut outcome = FileOutcome {
             detections,
             observations,
+            source_occurrences: Vec::new(),
+            project_manifests: Vec::new(),
             knowledge_record_ids: Default::default(),
             diagnostics: vec![],
             disposition: FileDisposition::Analyzed,
@@ -1423,6 +1479,8 @@ mod tests {
             let mut outcome = FileOutcome {
                 detections: vec![d],
                 observations,
+                source_occurrences: Vec::new(),
+                project_manifests: Vec::new(),
                 knowledge_record_ids: Default::default(),
                 diagnostics: vec![],
                 disposition: FileDisposition::Analyzed,
@@ -1647,6 +1705,42 @@ mod tests {
         );
         fs::remove_dir_all(left).unwrap();
         fs::remove_dir_all(right).unwrap();
+    }
+
+    #[test]
+    fn single_file_input_retains_basename_snippet_and_directory_identity() {
+        let root = temp_dir("single-file-name");
+        let path = root.join("日本 app.js");
+        fs::write(&path, "RS256").unwrap();
+        let rules = test_rules();
+        let file_doc = scan_repository_detailed(
+            &test_config(path.clone()),
+            &rules,
+            &[Arc::new(CompleteDetector)],
+        )
+        .unwrap();
+        let dir_doc = scan_repository_detailed(
+            &test_config(root.clone()),
+            &rules,
+            &[Arc::new(CompleteDetector)],
+        )
+        .unwrap();
+        let file = &file_doc.legacy().findings[0];
+        let directory = &dir_doc.legacy().findings[0];
+        assert_eq!(file.location.file, "日本 app.js");
+        assert_eq!(file.finding_id, directory.finding_id);
+        assert_eq!(file.source_snippet.as_ref().unwrap().lines[0].text, "RS256");
+        assert_eq!(
+            crate::identity::relative_path(&path, path.to_str().unwrap()).as_deref(),
+            Some("日本 app.js")
+        );
+        assert_eq!(
+            ScannableFile::from_bytes(path.clone(), b"RS256".to_vec()).as_relative_path(&path),
+            "日本 app.js"
+        );
+        // Equal directories are not treated as a named source file.
+        assert!(walker::relative_path(&root, &root).is_empty());
+        fs::remove_dir_all(root).unwrap();
     }
 
     struct CompleteDetector;

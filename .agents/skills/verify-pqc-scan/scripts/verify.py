@@ -28,13 +28,18 @@ def source():
     return source_identity(ROOT, (*PRODUCT, 'shell', 'scripts', '.agents/skills/verify-pqc-scan'))
 
 
-def doctor(binary):
+def doctor(binary, run_command=None):
+    def run(argv):
+        if run_command is None:
+            subprocess.run(argv, cwd=ROOT, check=True)
+        else:
+            run_command(argv)
     for command in (["rustc", "--version"], ["cargo", "--version"]):
-        subprocess.run(command, cwd=ROOT, check=True)
+        run(command)
     if not (ROOT / "rules/default/jwt.yml").is_file():
         raise RuntimeError("Default rules are unavailable")
     if binary:
-        subprocess.run([str(binary), "--version"], cwd=ROOT, check=True)
+        run([str(binary), "--version"])
         print(json.dumps(dict(binary=str(binary), sha256=sha(binary))))
     print("Doctor passed. No scanner process or server is required.")
 
@@ -160,13 +165,16 @@ def smoke():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("doctor", "smoke"))
-    parser.add_argument("--binary", type=Path, help="Existing CLI to inspect in doctor mode")
+    parser.add_argument("mode", choices=("doctor", "smoke", "remediation"))
+    parser.add_argument("--binary", type=Path, help="Existing CLI for doctor or remediation; omission builds the remediation CLI")
     args = parser.parse_args()
     if args.mode == "doctor":
         doctor(args.binary.resolve() if args.binary else None)
-    else:
+    elif args.mode == "smoke":
         smoke()
+    else:
+        from verify_remediation import run
+        run(args.binary.resolve() if args.binary else None)
 
 
 if __name__ == "__main__":

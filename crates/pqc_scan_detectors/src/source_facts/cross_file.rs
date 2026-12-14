@@ -596,9 +596,6 @@ pub(super) fn inspect(
             None
         };
         if let Some(name) = name {
-            {
-                facts.sensitive_ranges.push(args.byte_range());
-            }
             // Literal same-file signing is already emitted by jwt::inspect.
             if facts
                 .hits
@@ -607,6 +604,7 @@ pub(super) fn inspect(
             {
                 continue;
             }
+            facts.sensitive_ranges.push(args.byte_range());
             let next = facts.hits.get("TS_NODE_JOSE_USAGE").map_or(0, Vec::len);
             facts.callee(
                 "TS_NODE_JOSE_USAGE",

@@ -10,9 +10,20 @@ pub struct KnowledgePresentation {
     snapshot: Arc<KnowledgeSnapshot>,
     rule_actions: BTreeMap<String, String>,
     action_variants: BTreeMap<String, Option<String>>,
+    migrations: BTreeMap<String, pqc_scan_knowledge::MigrationPlan>,
 }
 
 impl KnowledgePresentation {
+    /// Direct current record lookup in the captured immutable snapshot.
+    pub fn record(&self, id: &str) -> Option<&Record> {
+        self.snapshot
+            .verified_at(id, &self.snapshot.manifest().reference_date)
+    }
+    pub fn record_title(&self, id: &str) -> Option<String> {
+        self.record(id)
+            .map(|record| crate::knowledge::public::record_title(&self.snapshot, record))
+    }
+
     /// Display-only bridge for callers holding a legacy result without matcher
     /// provenance. Translate only exact admitted copy; never grant analysis.
     pub fn from_result_with_knowledge(
@@ -96,6 +107,7 @@ impl KnowledgePresentation {
         }
         Self {
             snapshot,
+            migrations: BTreeMap::new(),
             rule_actions: rule_actions
                 .into_iter()
                 .filter_map(|(id, action)| action.map(|a| (id, a)))
@@ -170,11 +182,22 @@ impl KnowledgePresentation {
         }
         Some(Self {
             snapshot: Arc::clone(snapshot),
+            migrations: BTreeMap::new(),
             rule_actions,
             action_variants,
         })
     }
 
+    pub(crate) fn bind_migrations(
+        &mut self,
+        guidance: &crate::recommendation::guidance::GuidanceMap,
+    ) {
+        for bound in guidance.values() {
+            if let Some(plan) = &bound.migration {
+                self.migrations.insert(bound.payload().into(), plan.clone());
+            }
+        }
+    }
     pub fn rule_message(&self, rule_id: &str, language: &str) -> Option<Record> {
         self.message(self.rule_actions.get(rule_id)?, language)
     }
@@ -199,7 +222,7 @@ impl KnowledgePresentation {
         language: &str,
     ) -> Option<Record> {
         let key = serde_json::to_string(action).ok()?;
-        match self.action_variants.get(&key) {
+        let mut message = match self.action_variants.get(&key) {
             Some(Some(identity)) => self.message(identity, language),
             Some(None) => None,
             None => {
@@ -211,8 +234,22 @@ impl KnowledgePresentation {
                 .then(|| self.message(&action.action_id, language))
                 .flatten()
             }
+        }?;
+        if let Some(plan) = self.migrations.get(&key) {
+            plan.project(&mut message);
         }
+        Some(if action.code_examples.is_empty() {
+            without_examples(message)
+        } else {
+            message
+        })
     }
+}
+fn without_examples(mut message: Record) -> Record {
+    if let Body::Message { fields, .. } = &mut message.body {
+        fields.retain(|key, _| !key.starts_with("example."));
+    }
+    message
 }
 
 pub(crate) fn action_from_message(record: &Record) -> Option<crate::RecommendedAction> {

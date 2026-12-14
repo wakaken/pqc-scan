@@ -171,6 +171,7 @@ fn compare(before: &KnowledgeSnapshot, after: &KnowledgeSnapshot) -> Result<serd
         let mut refs: Vec<&str> = r.evidence.iter().map(|e| e.source_ref.as_str()).collect();
         refs.extend(pqc_scan_knowledge::message_dependencies(r)?);
         refs.extend(pqc_scan_knowledge::condition_dependencies(r));
+        refs.extend(pqc_scan_knowledge::source_context_dependencies(r));
         refs.extend(r.supersedes.iter().map(String::as_str));
         match &r.body {
             pqc_scan_knowledge::Body::Algorithm {
