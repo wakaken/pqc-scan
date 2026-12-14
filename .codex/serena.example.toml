@@ -1,0 +1,19 @@
+# Merge this section into .codex/config.toml and set cwd to the absolute
+# path of this checkout so desktop sessions select the correct worktree.
+[mcp_servers.serena]
+command = "uvx"
+args = [
+    "--from", "serena-agent==2.1.0",
+    "serena", "start-mcp-server",
+    "--context", "codex",
+    "--enable-web-dashboard=false",
+    "--project-from-cwd",
+]
+cwd = "/absolute/path/to/pqc-scan"
+startup_timeout_sec = 30
+
+# Use a private directory outside the repository. In its serena_config.yml,
+# set trusted_project_path_patterns to the exact absolute checkout paths
+# you trust. Keep agent_interface set to tools for normal sessions.
+[mcp_servers.serena.env]
+SERENA_HOME = "/absolute/path/to/private/pqc-scan/serena"
