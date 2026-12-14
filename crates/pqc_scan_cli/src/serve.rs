@@ -241,6 +241,18 @@ fn handle(request: Request, state: &Arc<State>) {
                 "text/javascript; charset=utf-8",
                 include_bytes!("serve-context.js").to_vec(),
             ),
+            "uses.html" if state.migration => reply(
+                request,
+                200,
+                "text/html; charset=utf-8",
+                include_bytes!("serve-uses.html").to_vec(),
+            ),
+            "uses.js" if state.migration => reply(
+                request,
+                200,
+                "text/javascript; charset=utf-8",
+                include_bytes!("serve-uses.js").to_vec(),
+            ),
             "migration-form.html" if state.migration => reply(
                 request,
                 200,

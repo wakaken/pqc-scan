@@ -436,3 +436,80 @@ fn assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases()
     );
     assert!(!alias.join("migration.assessment.v2.json").exists());
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn migration_uses_are_opt_in_bound_and_published_as_one_set() {
+    use pqc_scan_core::migration::uses;
+    let dir = Files::new();
+    let path = dir.put("inventory.json", &rsa());
+    let cli = || Command::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let listing = cli()
+        .arg("context-template")
+        .arg(&path)
+        .args(["--input-format", "inventory-v1", "--list-use-evidence"])
+        .output()
+        .unwrap();
+    assert_ok(&listing);
+    let list: Value = serde_json::from_slice(&listing.stdout).unwrap();
+    assert_eq!(list["total"], 1);
+    let v = json!({"format":"pqc-scan.migration-uses","version":1,"input":list["input"],"scopes":[],"uses":[],"locations":[],"links":[],"evidence":[{"id":"e","observation":list["observations"][0]["observation"]}]});
+    let context = dir.put("uses.json", &v);
+    let run = |out: &str, args: &[&str]| {
+        cli()
+            .arg("assess")
+            .arg(&path)
+            .args([
+                "--input-format",
+                "inventory-v1",
+                "--as-of",
+                "2027-12-31T00:00:00Z",
+                "--out-dir",
+            ])
+            .arg(dir.0.join(out))
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let args = ["--use-context", context.to_str().unwrap()];
+    assert_ok(&run("original", &[]));
+    assert!(!dir.0.join("original").join(uses::JSON).exists());
+    assert_ok(&run("review", &args));
+    let out = dir.0.join("review");
+    assert_eq!(report(&out), report(&dir.0.join("original")));
+    for file in [
+        uses::HTML,
+        uses::MARKDOWN,
+        uses::JSON,
+        "scan.knowledge.v1.json",
+    ] {
+        assert!(out.join(file).is_file())
+    }
+    let before = std::fs::read(out.join(uses::JSON)).unwrap();
+    let result: Value = serde_json::from_slice(&before).unwrap();
+    assert_eq!(result["unattributed"][0]["evidence"][0], "e");
+    assert!(!run("review", &args).status.success());
+    assert_eq!(before, std::fs::read(out.join(uses::JSON)).unwrap());
+    assert!(
+        !run("bad", &["--compare-use-result", context.to_str().unwrap()])
+            .status
+            .success()
+    );
+    for raw in [
+        v.to_string()
+            .replace("{\"evidence\"", "{\"version\":1,\"evidence\""),
+        format!("{}{}", v, " ".repeat(uses::INPUT_LIMIT)),
+        v.to_string().replace("observation-v1-", "private_marker-"),
+    ] {
+        std::fs::write(&context, raw).unwrap();
+        let output = run("bad", &args);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(!String::from_utf8_lossy(&output.stderr).contains("private_marker"));
+        assert!(!dir.0.join("bad").exists());
+    }
+    assert!(!std::fs::read_dir(&dir.0).unwrap().any(|e| e
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .starts_with(".pqc-use-")));
+}

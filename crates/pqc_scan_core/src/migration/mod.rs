@@ -1,11 +1,17 @@
 //! Opt-in saved-evidence facts. No collectors, network providers or legacy dispatch.
+// The original SC04 model remains an independent test fixture.
+#[cfg(test)]
+mod attribution;
 mod bounded;
 mod context;
 mod decision;
 mod knowledge;
 mod native;
 mod runtime;
+#[cfg(test)]
+mod scenarios;
 mod technical;
+pub mod uses;
 
 use crate::{assessment::AlgorithmAssessment, identity::native_id};
 use serde::{Deserialize, Serialize};
@@ -198,6 +204,7 @@ pub struct ScanReference {
 pub struct SavedEvidence {
     knowledge: Option<knowledge::KnowledgeUse>,
     reprojection: Option<ReprojectionInput>,
+    inventory_bytes: Option<ReprojectionInput>,
     input: InputReference,
     targets: Vec<Target>,
     scan_references: BTreeMap<String, ScanReference>,
@@ -225,6 +232,11 @@ impl SavedEvidence {
         format: InputFormat,
         snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
     ) -> Result<Self> {
+        let as_of = Self::collection_clock(bytes, format)?;
+        Self::from_bytes_with_knowledge(bytes, format, snapshot, &as_of)
+    }
+
+    fn collection_clock(bytes: &[u8], format: InputFormat) -> Result<String> {
         let value = bounded::parse(bytes, format.byte_limit())?;
         let timestamp = if format == InputFormat::InventoryV1 {
             value["run"]["generated_at"].as_str()
@@ -232,8 +244,7 @@ impl SavedEvidence {
             value["generated_at"].as_str()
         }
         .ok_or(Error::InvalidTime)?;
-        let as_of = whole_collection_as_of(timestamp)?;
-        Self::from_bytes_with_knowledge(bytes, format, snapshot, &as_of)
+        whole_collection_as_of(timestamp)
     }
 
     pub fn read_with_knowledge_at_collection(
@@ -242,7 +253,8 @@ impl SavedEvidence {
         snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
     ) -> Result<Self> {
         let (bytes, file) = bounded::read(path, format.byte_limit())?;
-        let mut result = Self::from_bytes_with_knowledge_at_collection(&bytes, format, snapshot)?;
+        let as_of = Self::collection_clock(&bytes, format)?;
+        let mut result = Self::project_with_knowledge(&bytes, format, snapshot, &as_of)?;
         result.file = Some(file);
         result.path = Some(absolute_path(path)?);
         Ok(result)
@@ -256,13 +268,26 @@ impl SavedEvidence {
         as_of: &str,
     ) -> Result<Self> {
         let (bytes, file) = bounded::read(path, format.byte_limit())?;
-        let mut result = Self::from_bytes_with_knowledge(&bytes, format, snapshot, as_of)?;
+        let mut result = Self::project_with_knowledge(&bytes, format, snapshot, as_of)?;
         result.file = Some(file);
         result.path = Some(absolute_path(path)?);
         Ok(result)
     }
 
     pub fn from_bytes_with_knowledge(
+        bytes: &[u8],
+        format: InputFormat,
+        snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+        as_of: &str,
+    ) -> Result<Self> {
+        let mut result = Self::project_with_knowledge(bytes, format, snapshot, as_of)?;
+        if format == InputFormat::InventoryV1 {
+            result.inventory_bytes = Some(ReprojectionInput(std::sync::Arc::from(bytes)));
+        }
+        Ok(result)
+    }
+
+    fn project_with_knowledge(
         bytes: &[u8],
         format: InputFormat,
         snapshot: std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
@@ -293,6 +318,7 @@ impl SavedEvidence {
     pub fn read(path: &Path, format: InputFormat) -> Result<Self> {
         let (bytes, file) = bounded::read(path, format.byte_limit())?;
         let mut result = Self::from_bytes(&bytes, format)?;
+        result.inventory_bytes = None;
         result.file = Some(file);
         result.path = Some(absolute_path(path)?);
         Ok(result)
@@ -319,7 +345,10 @@ impl SavedEvidence {
                 consulted,
             });
         }
-        result.reprojection = Some(ReprojectionInput(std::sync::Arc::from(bytes)));
+        result.reprojection = result
+            .inventory_bytes
+            .take()
+            .or_else(|| Some(ReprojectionInput(std::sync::Arc::from(bytes))));
         Ok(result)
     }
     pub fn from_bytes_with_catalog(
@@ -399,6 +428,14 @@ impl SavedEvidence {
     pub fn targets(&self) -> &[Target] {
         &self.targets
     }
+    fn has_finding(&self, observation: &str, finding: &str) -> bool {
+        self.scan_references.get(observation).is_some_and(|r| {
+            r.findings
+                .binary_search_by(|id| id.as_str().cmp(finding))
+                .is_ok()
+        })
+    }
+
     pub fn scan_references(&self) -> &BTreeMap<String, ScanReference> {
         &self.scan_references
     }

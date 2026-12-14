@@ -723,7 +723,7 @@ mod tests {
     }
     #[test]
     fn typed_public_certificates_remain_distinct_while_sharing_a_key() {
-        let mut metadata = BTreeMap::from([
+        let metadata = BTreeMap::from([
             ("certificate_sha256".into(), "a".repeat(64)),
             ("spki_sha256".into(), "b".repeat(64)),
             ("signature_oid".into(), "1.2.840.113549.1.1.11".into()),
@@ -731,35 +731,65 @@ mod tests {
             ("not_before_unix".into(), "1".into()),
             ("not_after_unix".into(), "9".into()),
         ]);
-        let a = PublicCertificateFacts::from_parser_metadata(&metadata).unwrap();
-        metadata.insert("certificate_sha256".into(), "c".repeat(64));
-        let b = PublicCertificateFacts::from_parser_metadata(&metadata).unwrap();
-        let drafts = vec![
-            ObservationDraft::certificate(
-                "/one/a.der",
-                1,
-                1,
-                1,
-                a,
-                crate::DetectorStatus::Complete,
+        let build = |digest: &str, spki: &str| {
+            let drafts = [("/one/a.der", digest, spki), ("/one/b.der", "c", "b")]
+                .into_iter()
+                .map(|(path, cert, key)| {
+                    let mut fields = metadata.clone();
+                    fields.insert("certificate_sha256".into(), cert.repeat(64));
+                    fields.insert("spki_sha256".into(), key.repeat(64));
+                    ObservationDraft::certificate(
+                        path,
+                        1,
+                        1,
+                        1,
+                        PublicCertificateFacts::from_parser_metadata(&fields).unwrap(),
+                        crate::DetectorStatus::Complete,
+                        &[],
+                    )
+                })
+                .collect();
+            NativeScan::build_for_run(
+                Path::new("/one"),
                 &[],
-            ),
-            ObservationDraft::certificate(
-                "/one/b.der",
-                1,
-                1,
-                1,
-                b,
-                crate::DetectorStatus::Complete,
-                &[],
-            ),
-        ];
-        let scan = NativeScan::build_for_run(
-            Path::new("/one"),
-            &[],
-            drafts,
-            &NativeOptions::default(),
-            "run",
+                drafts,
+                &NativeOptions::default(),
+                "run",
+            )
+        };
+        let scan = build("a", "b");
+        let links = |scan: &NativeScan| {
+            scan.validate().unwrap();
+            scan.assets
+                .iter()
+                .filter(|a| a.kind == "certificate")
+                .map(|cert| {
+                    let mut targets = cert
+                        .relations
+                        .iter()
+                        .filter(|r| r.relationship == "subject_key");
+                    let key = targets.next().unwrap();
+                    assert!(targets.next().is_none());
+                    assert!(scan
+                        .assets
+                        .iter()
+                        .any(|a| a.id == key.target && a.kind == "public_key"));
+                    (cert.id.clone(), key.target.clone())
+                })
+                .collect::<BTreeMap<_, _>>()
+        };
+        let before = links(&scan);
+        assert_eq!(before.len(), 2);
+        let shared = native_id("asset", &["public_key", &"b".repeat(64)]);
+        assert_eq!(before.values().filter(|id| **id == shared).count(), 2);
+        let after = links(&build("d", "e"));
+        let unchanged = native_id("asset", &["certificate", &"c".repeat(64)]);
+        assert_eq!(before[&unchanged], after[&unchanged]);
+        assert_eq!(after.len(), 2);
+        assert_eq!(after.values().collect::<BTreeSet<_>>().len(), 2);
+        assert_eq!(
+            after[&native_id("asset", &["certificate", &"d".repeat(64)])],
+            native_id("asset", &["public_key", &"e".repeat(64)])
         );
         assert_eq!(
             scan.assets

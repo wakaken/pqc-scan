@@ -32,6 +32,10 @@ pub fn write_with_receipt(path: &Path, contents: impl AsRef<[u8]>) -> io::Result
     })
 }
 
+/// A private staging directory, published only if the destination is absent.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use platform::ReportSet;
+
 #[cfg(unix)]
 mod platform {
     use std::{
@@ -229,6 +233,157 @@ mod platform {
         publish(&parent, &destination, contents, || {})
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub struct ReportSet {
+        parent: File,
+        held: File,
+        temporary: CString,
+        destination: CString,
+        path: PathBuf,
+        published: bool,
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    impl ReportSet {
+        pub fn new(destination: &Path) -> io::Result<Self> {
+            let parent_path = destination.parent().ok_or(io::ErrorKind::InvalidInput)?;
+            let destination = name(destination.file_name().ok_or(io::ErrorKind::InvalidInput)?)?;
+            let parent = directory(parent_path)?;
+            let suffix = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_err(io::Error::other)?
+                .as_nanos();
+            let leaf = format!(".pqc-use-{}-{suffix}", std::process::id());
+            let temporary = name(OsStr::new(&leaf))?;
+            // SAFETY: both the directory descriptor and single component live through this call.
+            if unsafe { libc::mkdirat(parent.as_raw_fd(), temporary.as_ptr(), 0o700) } != 0 {
+                return Err(io::Error::last_os_error());
+            }
+            let held = open_directory(&parent, &temporary)?;
+            Ok(Self {
+                parent,
+                held,
+                temporary,
+                destination,
+                path: parent_path.join(leaf),
+                published: false,
+            })
+        }
+        pub fn path(&self) -> &Path {
+            &self.path
+        }
+        fn intact(&self) -> io::Result<()> {
+            use std::os::unix::fs::MetadataExt;
+            let held = self.held.metadata()?;
+            let live = open_directory(&self.parent, &self.temporary)?.metadata()?;
+            if (held.dev(), held.ino()) != (live.dev(), live.ino()) {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
+            let parent = self.parent.metadata()?;
+            let current = std::fs::symlink_metadata(physical_system_alias(
+                self.path
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(Path::new(".")),
+            ))?;
+            if (parent.dev(), parent.ino()) != (current.dev(), current.ino()) {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
+            Ok(())
+        }
+        pub fn commit(mut self, receipts: &[super::OutputReceipt]) -> io::Result<()> {
+            use sha2::{Digest, Sha256};
+            use std::io::Read;
+            self.intact()?;
+            use std::os::unix::fs::MetadataExt;
+            let entries = std::fs::read_dir(&self.path)?
+                .take(receipts.len().saturating_add(1))
+                .collect::<io::Result<Vec<_>>>()?;
+            if entries.len() != receipts.len() || receipts.is_empty() {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
+            for entry in entries {
+                let receipt = receipts
+                    .iter()
+                    .find(|r| r.path == entry.path())
+                    .ok_or(io::ErrorKind::InvalidData)?;
+                let leaf = name(&entry.file_name())?;
+                // SAFETY: the descriptor and the single directory component are live.
+                let fd = unsafe {
+                    libc::openat(
+                        self.held.as_raw_fd(),
+                        leaf.as_ptr(),
+                        libc::O_RDONLY | libc::O_CLOEXEC | libc::O_NOFOLLOW | libc::O_NONBLOCK,
+                    )
+                };
+                if fd < 0 {
+                    return Err(io::Error::last_os_error());
+                }
+                // SAFETY: successful openat returns a newly owned descriptor.
+                let file = unsafe { File::from_raw_fd(fd) };
+                let info = file.metadata()?;
+                if !info.is_file() || info.nlink() != 1 || info.len() != receipt.bytes {
+                    return Err(io::ErrorKind::InvalidData.into());
+                }
+                let mut digest = Sha256::new();
+                if io::copy(&mut file.take(receipt.bytes.saturating_add(1)), &mut digest)?
+                    != receipt.bytes
+                    || hex::encode(digest.finalize()) != receipt.sha256
+                {
+                    return Err(io::ErrorKind::InvalidData.into());
+                }
+            }
+            self.intact()?;
+            let fd = self.parent.as_raw_fd();
+            let from = self.temporary.as_ptr();
+            let to = self.destination.as_ptr();
+            // SAFETY: the held parent and both C strings outlive this no-replace rename.
+            #[cfg(target_os = "macos")]
+            let code = unsafe { libc::renameatx_np(fd, from, fd, to, libc::RENAME_EXCL) };
+            #[cfg(target_os = "linux")]
+            let code = unsafe { libc::renameat2(fd, from, fd, to, libc::RENAME_NOREPLACE) };
+            if code != 0 {
+                return Err(io::Error::last_os_error());
+            }
+            self.published = true;
+            Ok(())
+        }
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    impl Drop for ReportSet {
+        fn drop(&mut self) {
+            if self.published {
+                return;
+            }
+            // Restrict cleanup to this run's fixed artifact names on its original descriptor.
+            for file in [
+                "migration.assessment.v2.json",
+                "migration.assessment.html",
+                "migration.assessment.md",
+                "scan.knowledge.v1.json",
+                crate::migration::uses::JSON,
+                crate::migration::uses::HTML,
+                crate::migration::uses::MARKDOWN,
+            ] {
+                let filename = CString::new(file).unwrap();
+                // SAFETY: unlink the directory entry itself and never follow a link.
+                unsafe {
+                    libc::unlinkat(self.held.as_raw_fd(), filename.as_ptr(), 0);
+                }
+            }
+            if self.intact().is_err() {
+                return;
+            }
+            // SAFETY: remove only an empty staging directory under the held parent.
+            unsafe {
+                libc::unlinkat(
+                    self.parent.as_raw_fd(),
+                    self.temporary.as_ptr(),
+                    libc::AT_REMOVEDIR,
+                );
+            }
+        }
+    }
+
     fn publish(
         parent: &File,
         destination: &CString,
@@ -308,6 +463,35 @@ mod platform {
             fn drop(&mut self) {
                 let _ = std::fs::remove_dir_all(&self.0);
             }
+        }
+
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[test]
+        fn changed_staged_report_is_never_published() {
+            let dir = Scratch::new();
+            let out = dir.0.join("reports");
+            let set = ReportSet::new(&out).unwrap();
+            let file = set.path().join(crate::migration::uses::JSON);
+            let receipt = crate::safe_output::write_with_receipt(&file, b"before").unwrap();
+            std::fs::write(&file, b"after!").unwrap();
+            assert!(set.commit(&[receipt]).is_err());
+            assert!(!out.exists());
+            assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 0);
+        }
+
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[test]
+        fn linked_staged_report_cannot_be_published_even_with_matching_bytes() {
+            let dir = Scratch::new();
+            let out = dir.0.join("review");
+            let set = ReportSet::new(&out).unwrap();
+            let file = set.path().join(crate::migration::uses::JSON);
+            let receipt = crate::safe_output::write_with_receipt(&file, b"original").unwrap();
+            let other = dir.0.join("other");
+            std::fs::hard_link(file, &other).unwrap();
+            assert!(set.commit(&[receipt]).is_err());
+            assert!(!out.exists());
+            assert_eq!(std::fs::read(other).unwrap(), b"original");
         }
 
         #[test]

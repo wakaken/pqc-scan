@@ -21,6 +21,62 @@ workflow before this output-version change.
 | Browser | Follow the [four illustrated steps](#browser-save) below. For an initial scan and purpose input, see [SCANNING](SCANNING.md#web-migration-walkthrough) |
 | Terminal | [Enter purpose and usage](#context-template), then [reassess saved results](#reassess) |
 
+## Review cryptographic uses by operation
+
+Register sending and retrying separately even when they share a signing function. Both can reference the same change site and evidence. Confirming production use for sending leaves retries unconfirmed. Static findings do not establish deployment or retirement.
+
+1. Run `pqc-scan serve --migration`, load the saved `scan.inventory.v1.json`, proceed to the migration overview and open **Review cryptographic uses**.
+2. Enter IDs for the system, environment, configuration, party and operation. Select a role. Leave the peer blank if unknown. Select evidence and choose **Add operation**. Enter locations as `sign.rs:10`. Use pseudonymous IDs and keep secrets out of the input.
+3. Choose **Record a usage check**. Supply the use and record IDs, source, actor, evidence reference, assertion time and expiry. The assessment instant must be at or after assertion and before expiry. Review conflicting or undated evidence.
+4. Check counts by scope and next actions in **Preview**. **Evaluate and export** offers the use input and JSON, HTML and Markdown reports. Reload the saved use input against the same inventory. Select a previous result under **Context and comparison**. The standalone HTML works offline.
+
+### Reproduce the review in the CLI
+
+These examples assume saved inputs and fix the evaluation instant. Listing starts at page zero with 100 observations per page. Keep the original inventory bytes intact. Only `inventory-v1` is supported. The existing optional `--context` can be used alongside the new input.
+
+```sh
+pqc-scan context-template scan.inventory.v1.json --input-format inventory-v1 --list-use-evidence --use-page 0
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v1.json \
+  --out-dir review-001 --lang en
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v2.json \
+  --compare-use-result review-001/migration.use-assessment.v1.json \
+  --out-dir review-002 --lang en
+```
+
+On macOS and Linux, supply a fresh output directory. The regular assessment and provenance are published together with [use assessment JSON](../../schemas/migration-use-assessment-v1.schema.json), `migration.use-assessment.html` and `migration.use-assessment.md`. Existing destinations are rejected. Omitting the use input preserves the ordinary workflow.
+
+### Include policies, timing and options
+
+See the [input example](../domain/to-be/phase-6-11.md) and [v1 schema](../../schemas/migration-uses-v1.schema.json). For additional fields use [v2](../../schemas/migration-uses-v2.schema.json). Set `version` to 2 in a saved input with signing use `u1` and add the following two top-level fields. At the end of December 2027 six months remain against a nine-month enterprise estimate, a shortfall of three months.
+
+```json
+{
+  "policies": [{
+    "id": "p1", "use": "u1", "edition": "v2", "clause": "c1",
+    "source": "policy", "actor": "owner1", "reference": "rule7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z",
+    "effective": "2027-01-01", "role": "sign", "algorithm": "RSA",
+    "parameters": "2048", "standard": "table2",
+    "requirement": "required", "deadline": "2028-06-30"
+  }],
+  "timing": [{
+    "id": "t1", "use": "u1", "enterprise_months": 9,
+    "source": "owner", "actor": "owner1", "reference": "estimate7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z"
+  }]
+}
+```
+
+- A use ID identifies a scope, operation, role and peer combination. IDs are unique within their kind and use 1–128 ASCII letters, digits or `_.-`. Use the listed observation and finding pairs. Omit `finding` for observation-only evidence and omit `use` on unattributed links.
+- Review policy applicability and the standard table explicitly. A preference is separate from the deadline. No rounding outside month ends, product duration estimate or automatic expiry is provided. For key establishment with confirmed `exchange=vulnerable`, each threat horizon in `horizons` is reduced by the confidentiality and migration months.
+- Record status and a contact for each condition in `options`. Point `peer_use` to a verifier. Record the actual test scope in `trials`. Applying success elsewhere requires explicit `equivalences` for the destination, condition and difference. Use separate `records` for key retirement, rollback prevention and permission for historical verification.
+- For another inventory, add `matches` with the previous result SHA-256, old and new use IDs, reviewer and review time. Add `--previous-inventory` for detection differences. Retain original inputs, declarations, evaluation time, KB and evaluator. Matching results do not establish authenticity.
+- Use input is limited to 1 MiB, the previous result and each new artifact to 16 MiB. Limits are 1,024 uses, 8,192 evidence references across links before deduplication and 4,096 items per other input array. Successful processing exits 0. Invalid inputs, mismatched references and output errors exit 1.
+
+Use policies and month-end calculations follow the calendar date at the supplied offset. Assertion freshness compares instants. Preferences and enterprise estimates can be submitted separately. Only disputed timing fields are withheld. Reuse a scope ID for the same system, environment, configuration and party. Relative paths support Japanese characters and spaces up to 128 characters. Absolute paths, parent traversal and control characters are rejected.
+
 <a id="browser-save"></a>
 
 ## Saving and reassessing in the browser

@@ -10,6 +10,12 @@ pub(crate) struct ContextArgs {
     input: PathBuf,
     #[arg(long)]
     input_format: String,
+    /// List inventory-bound observations and their findings as JSON.
+    #[arg(long, conflicts_with_all=["list_targets","target","out","as_of","organization","system","values","unknown","actor","asserted_at","valid_until"])]
+    list_use_evidence: bool,
+    /// Zero-based page of 100 observations.
+    #[arg(long, requires = "list_use_evidence")]
+    use_page: Option<usize>,
     /// Show one-based target numbers, roles and locations without writing context.
     #[arg(long)]
     list_targets: bool,
@@ -40,6 +46,17 @@ pub(crate) struct ContextArgs {
 
 pub(crate) fn run(args: ContextArgs, stdout: &mut impl Write) -> anyhow::Result<()> {
     let evidence = SavedEvidence::read(&args.input, args.input_format.parse::<InputFormat>()?)?;
+    if args.list_use_evidence {
+        let offset = args
+            .use_page
+            .unwrap_or(0)
+            .checked_mul(100)
+            .ok_or(Error::InvalidInput)?;
+        let listing = pqc_scan_core::migration::uses::list(&evidence, offset, 100)?;
+        stdout.write_all(&pqc_scan_core::migration::uses::encode(&listing)?)?;
+        writeln!(stdout)?;
+        return Ok(());
+    }
     if args.list_targets {
         if args.out.is_some()
             || !args.target.is_empty()

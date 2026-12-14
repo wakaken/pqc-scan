@@ -14,29 +14,29 @@
 
 ## テストの観点
 
-各行の末尾は確認例です。実装済みのテストとの対応は[Phase 4](../gap-analysis.ja.md)を参照します。表の更新時には、各DRとDTの関係が判定表と一致し、各DTを参照するSCが漏れていないことを日英で照合します。
+以下は製品コードを通る代表的な回帰テストです。DT21・SC12の製品による自動推定は保留中です。企業見積もりの採用と見積もり不明時の保留は製品で検証し、架空の製品推定は[内部例](../../../crates/pqc_scan_core/src/migration/scenarios/timing.rs)に限定します。
 
-| ルール | 領域 | 判定 | シナリオ | 確認すること |
-|---|---|---|---|---|
-| DR-DISC-001 | C2 | DT01 | [SC01](scenarios.ja.md#sc01) | 検出ゼロでも読取失敗と範囲内完了を区別する |
-| DR-ASSET-001 | C3 | DT02 | [SC02](scenarios.ja.md#sc02) | 証明書2件の両方から同じ鍵1件を参照できる |
-| DR-USE-001 | C3 | DT03 | [SC03](scenarios.ja.md#sc03) | 通常送信だけを更新しても再送の状態は変わらない |
-| DR-USE-004 | C3 | DT17 | [SC04](scenarios.ja.md#sc04) | 利用2件、修正箇所1か所。両方から同じ箇所にたどれる |
-| DR-USE-002 | C3 | DT04 | [SC04](scenarios.ja.md#sc04) | 署名の構成要素3件を1利用からたどれる |
-| DR-USE-003 | C3 | DT05 | [SC05](scenarios.ja.md#sc05) | 呼び出し元の未検出だけで廃止と扱わない |
-| DR-NEED-001 | C1/C4 | DT06 | [SC06](scenarios.ja.md#sc06), [SC07](scenarios.ja.md#sc07) | 希望月を変更しても適用期限と準備状況は変わらない |
-| DR-NEED-002 | C1/C4 | DT06, DT07, DT08, DT18, DT20 | [SC06](scenarios.ja.md#sc06), [SC07](scenarios.ja.md#sc07), [SC11](scenarios.ja.md#sc11) | 規程の前倒しを説明し、過去の署名検証へ転用しない |
-| DR-TIME-001 | C4 | DT09, DT19, DT21 | [SC07](scenarios.ja.md#sc07), [SC11](scenarios.ja.md#sc11), [SC12](scenarios.ja.md#sc12) | 企業値優先、推定不能、余裕ゼロ、期限超過を区別する |
-| DR-TIME-002 | C4 | DT10, DT22, DT23, DT24 | [SC08](scenarios.ja.md#sc08), [SC13](scenarios.ja.md#sc13) | 脅威の想定だけを変え、社内期限の余裕は維持する |
-| DR-CAP-001 | C4 | DT11 | [SC03](scenarios.ja.md#sc03), [SC09](scenarios.ja.md#sc09) | 相手の未回答と未対応を区別し、自社の評価を保持する |
-| DR-CAP-002 | C4/C5 | DT12, DT16, DT25 | [SC09](scenarios.ja.md#sc09), [SC10](scenarios.ja.md#sc10) | 接続成功でも未試験の切り戻しと将来の変更能力は未確認 |
-| DR-VERIFY-001 | C6 | DT13, DT16 | [SC10](scenarios.ja.md#sc10) | 条件1だけ本番に適用し、実施先と条件2の状態は変えない |
-| DR-VERIFY-002 | C6 | DT14, DT26 | [SC10](scenarios.ja.md#sc10) | 旧署名の生成停止と保存済み署名の検証継続を別に評価する |
-| DR-DIFF-001 | C6 | DT15, DT27, DT28, DT29 | [SC07](scenarios.ja.md#sc07), [SC14](scenarios.ja.md#sc14) | 旧版欠落時に過去の再現を保留し、新条件での再評価可否を独立に示す |
+| ルール | 領域 | 判定 | シナリオ | 確認すること | 代表テスト |
+|---|---|---|---|---|---|
+| DR-DISC-001 | C2 | DT01 | [SC01](scenarios.ja.md#sc01) | 検出ゼロでも読取失敗と範囲内完了を区別する | [`sc01_zero_findings_preserve_read_failure_until_rescan`](../../../crates/pqc_scan_core/src/pipeline.rs) |
+| DR-ASSET-001 | C3 | DT02 | [SC02](scenarios.ja.md#sc02) | 証明書2件の両方から同じ鍵1件を参照できる | [`typed_public_certificates_remain_distinct_while_sharing_a_key`](../../../crates/pqc_scan_core/src/inventory.rs) |
+| DR-USE-001 | C3 | DT03 | [SC03](scenarios.ja.md#sc03) | 通常送信だけを更新しても再送の状態は変わらない | [`independent_peer_conditions_and_kind_scoped_ids`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-USE-004 | C3 | DT17 | [SC04](scenarios.ja.md#sc04) | 利用2件、修正箇所1か所。両方から同じ箇所にたどれる | [`shared_site_and_coverage_are_independent_of_confirmation`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-USE-002 | C3 | DT04 | [SC04](scenarios.ja.md#sc04) | 署名の構成要素3件を1利用からたどれる | [`sc04_and_sc14_share_real_finding_ids_and_compare_only_reviewed_pairs`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-USE-003 | C3 | DT05 | [SC05](scenarios.ja.md#sc05) | 呼び出し元の未検出だけで廃止と扱わない | [`sc05_confirmed_retired_and_unknown_do_not_share_evidence`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-NEED-001 | C1/C4 | DT06 | [SC06](scenarios.ja.md#sc06), [SC07](scenarios.ja.md#sc07) | 希望月を変更しても適用期限と準備状況は変わらない | [`separate_timing_records_only_withhold_disputed_fields`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-NEED-002 | C1/C4 | DT06, DT07, DT08, DT18, DT20 | [SC06](scenarios.ja.md#sc06), [SC07](scenarios.ja.md#sc07), [SC11](scenarios.ja.md#sc11) | 規程の前倒しを説明し、過去の署名検証へ転用しない | [`calendar_day_uses_submitted_offset_but_record_freshness_uses_instant`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`sc06_role_boundaries_and_sc08_certificate_alone_cannot_prove_exchange`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-TIME-001 | C4 | DT09, DT19, DT21 | [SC07](scenarios.ja.md#sc07), [SC11](scenarios.ja.md#sc11), [SC12](scenarios.ja.md#sc12) | 企業値優先、推定不能、余裕ゼロ、期限超過を区別する | [`overdue_without_estimate_and_earlier_start_with_enterprise_months`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`integer_representation_does_not_turn_a_duration_into_missing_input`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-TIME-002 | C4 | DT10, DT22, DT23, DT24 | [SC08](scenarios.ja.md#sc08), [SC13](scenarios.ja.md#sc13) | 脅威の想定だけを変え、社内期限の余裕は維持する | [`sc13_explicit_horizons_and_qualitative_only_cases`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`exposure_requires_exchange_and_explicit_months`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-CAP-001 | C4 | DT11 | [SC03](scenarios.ja.md#sc03), [SC09](scenarios.ja.md#sc09) | 相手の未回答と未対応を区別し、自社の評価を保持する | [`independent_peer_conditions_and_kind_scoped_ids`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-CAP-002 | C4/C5 | DT12, DT16, DT25 | [SC09](scenarios.ja.md#sc09), [SC10](scenarios.ja.md#sc10) | 接続成功でも未試験の切り戻しと将来の変更能力は未確認 | [`sc09_alternatives_preserve_deadline_and_distinguish_untested_conditions`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-VERIFY-001 | C6 | DT13, DT16 | [SC10](scenarios.ja.md#sc10) | 条件1だけ本番に適用し、実施先と条件2の状態は変えない | [`trials_require_explicit_equivalence_and_do_not_prove_retirement`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-VERIFY-002 | C6 | DT14, DT26 | [SC10](scenarios.ja.md#sc10) | 旧署名の生成停止と保存済み署名の検証継続を別に評価する | [`sc10_only_five_reviewed_archives_remain_permitted`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`archive_permission_requires_both_reason_and_policy`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
+| DR-DIFF-001 | C6 | DT15, DT27, DT28, DT29 | [SC07](scenarios.ja.md#sc07), [SC14](scenarios.ja.md#sc14) | 旧版欠落時に過去の再現を保留し、新条件での再評価可否を独立に示す | [`year_boundaries_and_policy_only_reassessment`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`missing_evaluator_allows_reassessment_but_not_invalid_references`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`sc04_and_sc14_share_real_finding_ids_and_compare_only_reviewed_pairs`](../../../crates/pqc_scan_core/tests/migration_uses.rs)<br>[`display_paths_and_linked_reference_changes_are_scoped`](../../../crates/pqc_scan_core/tests/migration_uses.rs) |
 
-## 最初の実装候補 · SC04
+## SC04の内部検証と製品経路
 
-**対象**　[core の migration](../../../crates/pqc_scan_core/src/migration/mod.rs)で、明示された業務処理と既存の根拠を関連付ける内部処理を試します。テストは非公開処理の近くに置く案です。実際の呼び出し元の収集、CLIや永続化、全言語対応はこの検証と区別します。
+内部例と[利用別評価](../../../crates/pqc_scan_core/src/migration/uses/mod.rs)で明示した対応を照合します。[CLIテスト](../../../crates/pqc_scan_cli/tests/migration_assess.rs)と[ブラウザー検証](../../../.agents/skills/verify-pqc-scan/features/html-report.md)で登録・保存・再読込も確認します。呼び出し元を自動収集しません。
 
 | 入力を変える点 | 期待結果 |
 |---|---|

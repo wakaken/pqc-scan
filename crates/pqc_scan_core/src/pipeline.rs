@@ -1808,6 +1808,41 @@ mod tests {
     }
 
     #[test]
+    fn sc01_zero_findings_preserve_read_failure_until_rescan() {
+        let root = temp_dir("sc01");
+        fs::write(root.join("settings.conf"), "ordinary configuration").unwrap();
+        let config = test_config(root.clone());
+        let detectors: Vec<Arc<dyn Detector>> = vec![Arc::new(CompleteDetector)];
+        let rules = test_rules();
+        let failed = scan_with_reader(&config, &rules, &detectors, &|_| {
+            Err(std::io::ErrorKind::PermissionDenied.into())
+        })
+        .unwrap();
+        let complete = scan_repository_detailed(&config, &rules, &detectors).unwrap();
+        for report in [&failed, &complete] {
+            assert!(report.legacy().findings.is_empty());
+            assert_eq!(report.coverage().selected_files(), 1);
+            assert_coverage_partitions(report.coverage());
+        }
+        assert_eq!(failed.coverage().status(), crate::InspectionStatus::Failed);
+        assert_eq!(failed.coverage().read_failed_files(), 1);
+        assert_eq!(failed.coverage().analyzed_files(), 0);
+        let diagnostics = serde_json::to_value(failed.diagnostics_report()).unwrap();
+        assert!(diagnostics["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "read_failed" && d["file"] == "settings.conf"));
+        assert_eq!(
+            complete.coverage().status(),
+            crate::InspectionStatus::CompleteWithinScope
+        );
+        assert_eq!(complete.coverage().analyzed_files(), 1);
+        assert_eq!(complete.coverage().read_failed_files(), 0);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn read_failure_retains_other_files_and_legacy_selected_count() {
         let root = temp_dir("inspection-read");
         fs::write(root.join("hit.js"), "RS256").unwrap();

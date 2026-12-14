@@ -66,3 +66,7 @@ Review the [15 agreed rules](domain-rules.md) through [decision tables](decision
 ## Phase 5 · Design and development
 
 See the [architecture proposal](architecture.md) for responsibilities and sequencing and the [development guide](development-guide.md) for test coverage goals across all 15 rules.
+
+## Phase 6 · Implementation plan
+
+[Implementation roadmap](phase-6-roadmap.md) · [6-11 · Use-level I/O](phase-6-11.md)

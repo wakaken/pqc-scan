@@ -15,6 +15,15 @@ pub(crate) struct AssessArgs {
     /// Scoped migration-context-v1 file; old assessment context is separate.
     #[arg(long)]
     context: Option<PathBuf>,
+    /// Review explicitly registered cryptographic uses in a fresh output directory.
+    #[arg(long)]
+    use_context: Option<PathBuf>,
+    /// Compare a prior use assessment without treating it as fresh evidence.
+    #[arg(long, requires = "use_context")]
+    compare_use_result: Option<PathBuf>,
+    /// Also compare the original inventory bound to that prior result.
+    #[arg(long, requires = "compare_use_result")]
+    previous_inventory: Option<PathBuf>,
     /// Explicit local knowledge package; emits migration assessment v2.
     #[arg(long)]
     kb_dir: Option<PathBuf>,
@@ -53,27 +62,84 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         context.as_ref(),
         &args.as_of,
     )?;
-    evidence.validate_output_paths(
-        context.as_ref(),
-        &[args.out_dir.join("scan.knowledge.v1.json")],
-    )?;
-    let receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
+    use pqc_scan_core::migration::uses;
+    let extra = if let Some(path) = args.use_context.as_deref() {
+        let bytes = uses::read_context(path)?;
+        let previous = args
+            .compare_use_result
+            .as_deref()
+            .map(uses::read_previous)
+            .transpose()?;
+        let inventory = args
+            .previous_inventory
+            .as_deref()
+            .map(uses::read_inventory)
+            .transpose()?;
+        let result = uses::assess(
+            &evidence,
+            &report,
+            uses::UseInputs {
+                context: &bytes,
+                previous: previous.as_deref(),
+                previous_inventory: inventory.as_deref(),
+            },
+        )?;
+        Some(pqc_scan_report::use_report::artifacts(&result, language)?)
+    } else {
+        None
+    };
+    let out = &args.out_dir;
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    let staging = extra
+        .as_ref()
+        .map(|_| pqc_scan_core::safe_output::ReportSet::new(out))
+        .transpose()
+        .map_err(|_| Error::UnsafeOutput)?;
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    let out = staging.as_ref().map_or(out.as_path(), |set| set.path());
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    if extra.is_some() {
+        return Err(Error::UnsafeOutput.into());
+    }
+    evidence.validate_output_paths(context.as_ref(), &[out.join("scan.knowledge.v1.json")])?;
+    let mut receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
         &report,
         &evidence,
         context.as_ref(),
-        &args.out_dir,
+        out,
         language,
         args.report_label.as_deref(),
         |_| {},
     )?;
-    super::knowledge_provenance::write_saved(
+    let provenance = super::knowledge_provenance::write_saved(
         &snapshot,
         &evidence,
         context.as_ref(),
         &report,
         &receipts,
-        &args.out_dir,
+        out,
     )?;
+    if let Some(files) = extra {
+        receipts.push(provenance);
+        for (name, data) in files {
+            receipts.push(
+                pqc_scan_core::safe_output::write_with_receipt(&out.join(name), data)
+                    .map_err(|_| Error::UnsafeOutput)?,
+            );
+        }
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        staging
+            .ok_or(Error::UnsafeOutput)?
+            .commit(&receipts)
+            .map_err(|_| Error::UnsafeOutput)?;
+        writeln!(
+            stdout,
+            "written {} {} {}",
+            uses::JSON,
+            uses::MARKDOWN,
+            uses::HTML
+        )?;
+    }
     writeln!(
         stdout,
         "written {} {} {}",

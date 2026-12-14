@@ -62,6 +62,7 @@ pub(super) fn project(
     Ok(SavedEvidence {
         knowledge: None,
         reprojection: None,
+        inventory_bytes: None,
         input,
         targets,
         scan_references: Default::default(),

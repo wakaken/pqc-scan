@@ -279,6 +279,8 @@ for the workflow and [reading the migration report](docs/user/REPORTS.md#saved-a
 for decision meanings. See [input and reassessment](docs/user/SCANNING.md#optional-migration-context-and-reassessment)
 and [saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) to reuse saved input.
 
+Use [assessment by operation](docs/user/SAVED-EVIDENCE.md#review-cryptographic-uses-by-operation) with `assess --use-context` to review operations sharing a change site separately.
+
 <a id="endpoint-probing"></a>
 
 ## Inspect TLS/SSH endpoints

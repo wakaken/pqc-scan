@@ -137,6 +137,10 @@ pub struct MigrationAssessment {
     policy: Version,
     model: Version,
     as_of: String,
+    // Preserve the submitted calendar day for use policies without changing
+    // the UTC timestamp or serialization of the existing assessment.
+    #[serde(skip)]
+    pub(super) use_clock: String,
     targets: Vec<Target>,
     claims: Vec<ResolvedClaim>,
     candidates: Vec<Candidate>,
@@ -501,6 +505,9 @@ fn evaluate_selected(
     as_of: &str,
     knowledge: Option<&super::knowledge::KnowledgeUse>,
 ) -> Result<MigrationAssessment> {
+    let use_clock = chrono::DateTime::parse_from_rfc3339(as_of)
+        .map_err(|_| Error::InvalidTime)?
+        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     let as_of = super::parse_as_of(as_of).map_err(|_| Error::InvalidTime)?;
     let now = timestamp(&as_of)?;
     if now < bounded::collection_timestamp(&evidence.input().collection_time)? {
@@ -730,6 +737,7 @@ fn evaluate_selected(
         }
     }
     let report = MigrationAssessment {
+        use_clock,
         knowledge: knowledge.map(super::knowledge::KnowledgeUse::reference),
         knowledge_record_ids: trace,
         knowledge_words,
@@ -1656,9 +1664,10 @@ fn candidate_id(target: &str, digest: &str, identifier: &str, purpose: Purpose) 
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
-    fn fixture() -> (SavedEvidence, MigrationContext, MigrationAssessment) {
+    pub(in crate::migration) fn fixture() -> (SavedEvidence, MigrationContext, MigrationAssessment)
+    {
         let mut v: Value = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../pqc_scan_cli/tests/fixtures/native-v1.golden.json"

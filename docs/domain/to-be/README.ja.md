@@ -66,3 +66,7 @@ Q1–Q3 以外の多重度や属性はモデル案です。実装方式は未決
 ## Phase 5 · 設計と開発手順
 
 [実装設計案](architecture.ja.md)で責務と実装順を、[開発手順](development-guide.ja.md)で15ルールとテストの対応を確認できます。
+
+## Phase 6 · 実装計画
+
+[実装ロードマップ](phase-6-roadmap.ja.md) · [6-11 · 利用別の入出力仕様](phase-6-11.ja.md)

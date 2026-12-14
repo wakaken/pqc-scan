@@ -1,0 +1,885 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "migration-uses-v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "pqc-scan.migration-uses"
+    },
+    "version": {
+      "const": 2
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "inventory-v1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "format",
+        "sha256"
+      ]
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scope"
+      },
+      "maxItems": 4096
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/use"
+      },
+      "maxItems": 1024
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/location"
+      },
+      "maxItems": 4096
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      },
+      "maxItems": 4096
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      },
+      "maxItems": 4096
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      },
+      "maxItems": 4096
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/policy"
+      },
+      "maxItems": 4096
+    },
+    "timing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/time"
+      },
+      "maxItems": 4096
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/option"
+      },
+      "maxItems": 4096
+    },
+    "trials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/trial"
+      },
+      "maxItems": 4096
+    },
+    "equivalences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/equivalence"
+      },
+      "maxItems": 4096
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/match"
+      },
+      "maxItems": 4096
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "input",
+    "scopes",
+    "uses",
+    "locations",
+    "evidence",
+    "links"
+  ],
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "system": {
+          "$ref": "#/$defs/token"
+        },
+        "environment": {
+          "$ref": "#/$defs/token"
+        },
+        "configuration": {
+          "$ref": "#/$defs/token"
+        },
+        "party": {
+          "$ref": "#/$defs/token"
+        }
+      },
+      "required": [
+        "id",
+        "system",
+        "environment",
+        "configuration",
+        "party"
+      ]
+    },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "scope": {
+          "$ref": "#/$defs/token"
+        },
+        "operation": {
+          "$ref": "#/$defs/token"
+        },
+        "role": {
+          "enum": [
+            "sign",
+            "verify",
+            "verify_archive",
+            "establish",
+            "encrypt"
+          ]
+        },
+        "peer": {
+          "$ref": "#/$defs/token"
+        }
+      },
+      "required": [
+        "id",
+        "scope",
+        "operation",
+        "role"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./ 　ぁ-ゖ゙-ヿ㐀-䶿一-鿿々〇〆-]{1,128}$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "line"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "observation": {
+          "type": "string",
+          "pattern": "^observation-v1-[0-9a-f]{64}$"
+        },
+        "finding": {
+          "type": "string",
+          "pattern": "^finding-v1-[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "observation"
+      ]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "caller": {
+          "$ref": "#/$defs/token"
+        },
+        "site": {
+          "$ref": "#/$defs/token"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/token"
+          },
+          "maxItems": 4096,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "evidence"
+      ]
+    },
+    "record": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/token"
+            },
+            "use": {
+              "$ref": "#/$defs/token"
+            },
+            "kind": {
+              "const": "usage"
+            },
+            "value": {
+              "enum": [
+                "active",
+                "unused",
+                "planned",
+                "test_only",
+                "unknown"
+              ]
+            },
+            "actor": {
+              "$ref": "#/$defs/token"
+            },
+            "reference": {
+              "$ref": "#/$defs/token"
+            },
+            "source": {
+              "enum": [
+                "operations",
+                "owner",
+                "review",
+                "policy",
+                "supplier",
+                "test"
+              ]
+            },
+            "asserted_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            },
+            "valid_until": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "id",
+            "use",
+            "kind",
+            "value",
+            "actor",
+            "reference",
+            "source",
+            "asserted_at"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/token"
+            },
+            "use": {
+              "$ref": "#/$defs/token"
+            },
+            "kind": {
+              "enum": [
+                "deployment",
+                "new_use",
+                "old_signing_stopped",
+                "interoperability",
+                "key_retired",
+                "rollback_prevented"
+              ]
+            },
+            "value": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "actor": {
+              "$ref": "#/$defs/token"
+            },
+            "reference": {
+              "$ref": "#/$defs/token"
+            },
+            "source": {
+              "enum": [
+                "operations",
+                "owner",
+                "review",
+                "policy",
+                "supplier",
+                "test"
+              ]
+            },
+            "asserted_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            },
+            "valid_until": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "id",
+            "use",
+            "kind",
+            "value",
+            "actor",
+            "reference",
+            "source",
+            "asserted_at"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/token"
+            },
+            "use": {
+              "$ref": "#/$defs/token"
+            },
+            "kind": {
+              "const": "retention"
+            },
+            "value": {
+              "enum": [
+                "allowed",
+                "prohibited",
+                "unknown"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/token"
+            },
+            "actor": {
+              "$ref": "#/$defs/token"
+            },
+            "reference": {
+              "$ref": "#/$defs/token"
+            },
+            "source": {
+              "enum": [
+                "operations",
+                "owner",
+                "review",
+                "policy",
+                "supplier",
+                "test"
+              ]
+            },
+            "asserted_at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            },
+            "valid_until": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+            }
+          },
+          "required": [
+            "id",
+            "use",
+            "kind",
+            "value",
+            "actor",
+            "reference",
+            "source",
+            "asserted_at"
+          ]
+        }
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "edition": {
+          "$ref": "#/$defs/token"
+        },
+        "clause": {
+          "$ref": "#/$defs/token"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/token"
+        },
+        "parameters": {
+          "$ref": "#/$defs/token"
+        },
+        "role": {
+          "enum": [
+            "sign",
+            "verify",
+            "verify_archive",
+            "establish",
+            "encrypt"
+          ]
+        },
+        "effective": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "requirement": {
+          "enum": [
+            "required",
+            "permitted",
+            "unknown"
+          ]
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "standard": {
+          "enum": [
+            "table2",
+            "table4",
+            "outside",
+            "unknown"
+          ]
+        },
+        "needs_exchange": {
+          "type": "boolean"
+        },
+        "actor": {
+          "$ref": "#/$defs/token"
+        },
+        "reference": {
+          "$ref": "#/$defs/token"
+        },
+        "source": {
+          "enum": [
+            "operations",
+            "owner",
+            "review",
+            "policy",
+            "supplier",
+            "test"
+          ]
+        },
+        "asserted_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "id",
+        "use",
+        "edition",
+        "clause",
+        "algorithm",
+        "parameters",
+        "role",
+        "effective",
+        "requirement",
+        "standard",
+        "actor",
+        "reference",
+        "source",
+        "asserted_at"
+      ]
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "preference": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "enterprise_months": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "confidentiality_months": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "exchange": {
+          "enum": [
+            "vulnerable",
+            "unknown",
+            "other"
+          ]
+        },
+        "criterion": {
+          "$ref": "#/$defs/token"
+        },
+        "classification": {
+          "$ref": "#/$defs/token"
+        },
+        "horizons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/token"
+              },
+              "months": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              }
+            },
+            "required": [
+              "id",
+              "months"
+            ]
+          },
+          "maxItems": 4096
+        },
+        "actor": {
+          "$ref": "#/$defs/token"
+        },
+        "reference": {
+          "$ref": "#/$defs/token"
+        },
+        "source": {
+          "enum": [
+            "operations",
+            "owner",
+            "review",
+            "policy",
+            "supplier",
+            "test"
+          ]
+        },
+        "asserted_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "id",
+        "use",
+        "actor",
+        "reference",
+        "source",
+        "asserted_at"
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "candidate": {
+          "$ref": "#/$defs/token"
+        },
+        "method": {
+          "$ref": "#/$defs/token"
+        },
+        "peer_use": {
+          "$ref": "#/$defs/token"
+        },
+        "alternative": {
+          "$ref": "#/$defs/token"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/token"
+              },
+              "status": {
+                "enum": [
+                  "supported",
+                  "blocked",
+                  "unknown"
+                ]
+              },
+              "contact": {
+                "$ref": "#/$defs/token"
+              }
+            },
+            "required": [
+              "name",
+              "status",
+              "contact"
+            ]
+          },
+          "maxItems": 4096,
+          "minItems": 1
+        },
+        "actor": {
+          "$ref": "#/$defs/token"
+        },
+        "reference": {
+          "$ref": "#/$defs/token"
+        },
+        "source": {
+          "enum": [
+            "operations",
+            "owner",
+            "review",
+            "policy",
+            "supplier",
+            "test"
+          ]
+        },
+        "asserted_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "id",
+        "use",
+        "candidate",
+        "method",
+        "conditions",
+        "actor",
+        "reference",
+        "source",
+        "asserted_at"
+      ]
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "option": {
+          "$ref": "#/$defs/token"
+        },
+        "scope": {
+          "$ref": "#/$defs/token"
+        },
+        "condition": {
+          "$ref": "#/$defs/token"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "performed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "actor": {
+          "$ref": "#/$defs/token"
+        },
+        "reference": {
+          "$ref": "#/$defs/token"
+        },
+        "source": {
+          "enum": [
+            "operations",
+            "owner",
+            "review",
+            "policy",
+            "supplier",
+            "test"
+          ]
+        },
+        "asserted_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "id",
+        "use",
+        "option",
+        "scope",
+        "condition",
+        "passed",
+        "performed_at",
+        "actor",
+        "reference",
+        "source",
+        "asserted_at"
+      ]
+    },
+    "equivalence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "use": {
+          "$ref": "#/$defs/token"
+        },
+        "trial": {
+          "$ref": "#/$defs/token"
+        },
+        "destination": {
+          "$ref": "#/$defs/token"
+        },
+        "condition": {
+          "$ref": "#/$defs/token"
+        },
+        "difference": {
+          "$ref": "#/$defs/token"
+        },
+        "actor": {
+          "$ref": "#/$defs/token"
+        },
+        "reference": {
+          "$ref": "#/$defs/token"
+        },
+        "source": {
+          "enum": [
+            "operations",
+            "owner",
+            "review",
+            "policy",
+            "supplier",
+            "test"
+          ]
+        },
+        "asserted_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "id",
+        "use",
+        "trial",
+        "destination",
+        "condition",
+        "difference",
+        "actor",
+        "reference",
+        "source",
+        "asserted_at"
+      ]
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "previous_result_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "previous_use": {
+          "$ref": "#/$defs/token"
+        },
+        "current_use": {
+          "$ref": "#/$defs/token"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/token"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      },
+      "required": [
+        "previous_result_sha256",
+        "previous_use",
+        "current_use",
+        "reviewer",
+        "reviewed_at"
+      ]
+    }
+  }
+}

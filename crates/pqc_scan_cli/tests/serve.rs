@@ -105,6 +105,10 @@ impl Session {
         self.exchange(format!("POST {}{route} HTTP/1.1\r\nHost: {}\r\nOrigin: http://{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",self.prefix,self.host,self.host,body.len()).as_bytes())
     }
     fn exchange(&self, request: &[u8]) -> (u16, String) {
+        let (status, bytes) = self.exchange_bytes(request);
+        (status, String::from_utf8(bytes).unwrap())
+    }
+    fn exchange_bytes(&self, request: &[u8]) -> (u16, Vec<u8>) {
         let mut stream = TcpStream::connect(&self.host).unwrap();
         stream
             .set_read_timeout(Some(Duration::from_secs(20)))
@@ -156,7 +160,7 @@ impl Session {
         }
         (
             headers.split_whitespace().nth(1).unwrap().parse().unwrap(),
-            String::from_utf8(body).unwrap(),
+            body,
         )
     }
     fn get(&self, route: &str) -> (u16, String) {
@@ -1189,3 +1193,41 @@ fn size_settings_flow_from_serve_default_or_request_into_real_report_scope() {
 
 #[path = "support/language_serve.rs"]
 mod language_serve;
+
+#[test]
+fn use_reports_check_job_digest_lengths_and_match_single_artifacts() {
+    let ordinary = Session::start();
+    assert_eq!(ordinary.get("uses.html").0, 404);
+    let s = Session::start_with(true);
+    let job = import(&s, &fixture::inventory("RSA"));
+    let (status, listing) = s.get(&format!("api/migration/use-evidence?job={job}"));
+    assert_eq!(status, 200);
+    let list: Value = serde_json::from_str(&listing).unwrap();
+    let digest = list["input"]["sha256"].as_str().unwrap();
+    let body=json!({"format":"pqc-scan.migration-uses","version":1,"input":list["input"],"scopes":[],"uses":[],"locations":[{"id":"site","path":"設定/動作 設定.yml","line":1}],"links":[],"evidence":[]}).to_string();
+    let host = &s.host;
+    let prefix = &s.prefix;
+    let send = |id: u64, hash: &str, length: usize, format: &str| {
+        s.exchange_bytes(format!("POST {prefix}api/migration/use-report?job={job} HTTP/1.1\r\nHost: {host}\r\nOrigin: http://{host}\r\nContent-Type: application/octet-stream\r\nX-Pqc-Job: {id}\r\nX-Pqc-Input: {hash}\r\nX-Pqc-Lengths: {length},0,0,0\r\nX-Pqc-As-Of: 2027-12-31T00:00:00+09:00\r\nX-Pqc-Language: ja\r\nX-Pqc-Format: {format}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).as_bytes())
+    };
+    let len = body.len();
+    assert_eq!(send(job + 1, digest, len, "bundle").0, 400);
+    assert_eq!(send(job, "wrong", len, "bundle").0, 400);
+    assert_eq!(send(job, digest, len + 1, "bundle").0, 400);
+    assert_eq!(send(job, digest, 1_048_577, "bundle").0, 413);
+    let (status, bundle) = send(job, digest, len, "bundle");
+    assert_eq!(status, 200);
+    let j = 8 + u32::from_be_bytes(bundle[..4].try_into().unwrap()) as usize;
+    let m = j + u32::from_be_bytes(bundle[4..8].try_into().unwrap()) as usize;
+    for (kind, expected) in [
+        ("json", &bundle[8..j]),
+        ("md", &bundle[j..m]),
+        ("html", &bundle[m..]),
+    ] {
+        let (status, bytes) = send(job, digest, len, kind);
+        assert_eq!(status, 200);
+        assert_eq!(bytes, expected);
+    }
+    let report: Value = serde_json::from_slice(&bundle[8..j]).unwrap();
+    assert_eq!(report["basis"]["as_of"], "2027-12-31T00:00:00+09:00");
+}

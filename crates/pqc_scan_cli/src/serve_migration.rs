@@ -892,6 +892,7 @@ fn dispatch(
     let parameters = query(query_text)?;
     let id = parameters.job;
     if route != "api/migration/targets"
+        && route != "api/migration/use-evidence"
         && (parameters.page != 0
             || parameters.limit != 100
             || !parameters.search.is_empty()
@@ -910,6 +911,17 @@ fn dispatch(
         bail!("generation busy");
     }
     match (request.method(), route) {
+        (&Method::Get, "api/migration/use-evidence") => {
+            let offset = parameters
+                .page
+                .checked_mul(parameters.limit)
+                .context("invalid page")?;
+            Ok(migration::uses::list(
+                &evidence(state, id)?,
+                offset,
+                parameters.limit,
+            )?)
+        }
         (&Method::Get, "api/migration/overview") => overview(state, id),
         (&Method::Post, "api/migration/scope") => scope(
             state,
@@ -964,13 +976,117 @@ fn dispatch(
         _ => bail!("invalid route"),
     }
 }
-pub(super) fn handle(mut request: Request, state: &Arc<State>, route: &str, query: &str) {
-    let result = dispatch(&mut request, state, route, query)
-        .and_then(|value| Ok(serde_json::to_vec(&value)?));
-    match result {
-        Ok(bytes) if bytes.len() <= RESPONSE_LIMIT => {
-            reply(request, 200, "application/json; charset=utf-8", bytes)
+// Each part stays byte-exact, including duplicate keys and line endings.
+// Do not parse and reserialize the supplied context or prior inventory in JS.
+fn use_report(
+    request: &mut Request,
+    state: &State,
+    query_text: &str,
+) -> Result<(&'static str, Vec<u8>)> {
+    use migration::uses::{self, UseInputs};
+    let q = query(query_text)?;
+    if request.method() != &Method::Post
+        || header(request, "Content-Type") != Some("application/octet-stream")
+        || header(request, "X-Pqc-Job") != Some(q.job.to_string().as_str())
+        || state.jobs.lock().unwrap().active
+    {
+        bail!("invalid request")
+    }
+    let format = match header(request, "X-Pqc-Format") {
+        Some("json") => "json",
+        Some("html") => "html",
+        Some("md") => "md",
+        Some("bundle") => "bundle",
+        _ => bail!("invalid format"),
+    };
+    if q.page != 0 || q.limit != 100 || !q.search.is_empty() || !q.role.is_empty() {
+        bail!("invalid query");
+    }
+    let as_of = header(request, "X-Pqc-As-Of")
+        .context("missing time")?
+        .to_owned();
+    let e = evidence_at(state, q.job, Some(&as_of))?;
+    if header(request, "X-Pqc-Input") != Some(e.input().sha256.as_str()) {
+        return Err(migration::Error::InputBindingMismatch.into());
+    }
+    let mut sizes = [0usize; 4];
+    let mut values = header(request, "X-Pqc-Lengths")
+        .context("missing sizes")?
+        .split(',');
+    for (s, max) in sizes.iter_mut().zip([
+        uses::INPUT_LIMIT,
+        uses::INPUT_LIMIT,
+        uses::RESULT_LIMIT,
+        INPUT_LIMIT,
+    ]) {
+        *s = values.next().context("missing size")?.parse()?;
+        if *s > max {
+            return Err(migration::Error::ResourceLimit.into());
         }
+    }
+    if values.next().is_some() || request.body_length() != Some(sizes.iter().sum()) || sizes[0] == 0
+    {
+        bail!("invalid sizes")
+    }
+    let mut parts = Vec::new();
+    for size in sizes {
+        let mut bytes = vec![0; size];
+        request.as_reader().read_exact(&mut bytes)?;
+        parts.push(bytes);
+    }
+    let part = |i: usize| (!parts[i].is_empty()).then_some(parts[i].as_slice());
+    let context = part(1).map(MigrationContext::from_bytes).transpose()?;
+    let base = migration::evaluate_with_knowledge(&e, context.as_ref(), &as_of)?;
+    let result = uses::assess(
+        &e,
+        &base,
+        UseInputs {
+            context: &parts[0],
+            previous: part(2),
+            previous_inventory: part(3),
+        },
+    )?;
+    let lang = match header(request, "X-Pqc-Language") {
+        Some("ja") => pqc_scan_report::ReportLanguage::Ja,
+        Some("en") => pqc_scan_report::ReportLanguage::En,
+        _ => bail!("invalid language"),
+    };
+    if format == "json" {
+        return Ok(("application/json; charset=utf-8", uses::encode(&result)?));
+    }
+    let [(_, json), (_, md), (_, html)] = pqc_scan_report::use_report::artifacts(&result, lang)?;
+    // A bounded, session-local preview. The first two big-endian u32 lengths
+    // delimit the original JSON and Markdown bytes, followed by the HTML.
+    // If they cannot fit together, use the original separate download routes.
+    if format == "bundle" && 8 + json.len() + md.len() + html.len() <= RESPONSE_LIMIT {
+        let mut bytes = Vec::with_capacity(8 + json.len() + md.len() + html.len());
+        for part in [&json, &md] {
+            bytes.extend_from_slice(&u32::try_from(part.len())?.to_be_bytes());
+        }
+        for part in [json, md, html] {
+            bytes.extend(part);
+        }
+        return Ok(("application/octet-stream", bytes));
+    }
+    Ok(if format == "md" {
+        ("text/markdown; charset=utf-8", md)
+    } else {
+        ("text/html; charset=utf-8", html)
+    })
+}
+pub(super) fn handle(mut request: Request, state: &Arc<State>, route: &str, query: &str) {
+    let result = if route == "api/migration/use-report" {
+        use_report(&mut request, state, query)
+    } else {
+        dispatch(&mut request, state, route, query).and_then(|value| {
+            Ok((
+                "application/json; charset=utf-8",
+                serde_json::to_vec(&value)?,
+            ))
+        })
+    };
+    match result {
+        Ok((mime, bytes)) if bytes.len() <= RESPONSE_LIMIT => reply(request, 200, mime, bytes),
         Ok(_) => json_reply(request, 413, json!({"error":"resource_limit"})),
         Err(error) => {
             let code = error

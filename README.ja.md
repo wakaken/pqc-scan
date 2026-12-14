@@ -302,6 +302,8 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 操作は[画面付きの8ステップ](docs/user/SCANNING.ja.md#web-migration-walkthrough)、判断の意味は[移行確認の読み方](docs/user/REPORTS.ja.md#saved-assessment)で説明しています。\
 保存した入力の使い方は、[入力と再評価](docs/user/SCANNING.ja.md#移行情報の任意入力と再評価)と[保存済み入力と申告](docs/user/SAVED-EVIDENCE.ja.md)を参照してください。
 
+同じ修正箇所を使う業務処理を別々に確認するには、[暗号利用の登録と比較](docs/user/SAVED-EVIDENCE.ja.md#業務処理ごとに暗号利用を確認する)で `assess --use-context` を使います。
+
 <a id="endpoint-probing"></a>
 
 ## TLS・SSH接続先を診断する

@@ -393,6 +393,12 @@
       overviewPanel.append(columns);
       const actions = document.createElement("div");
       actions.className = "overview-actions";
+      const uses = textNode("a", t("暗号利用を登録・比較", "Review cryptographic uses"), "text-link");
+      uses.id = "use-review";
+      uses.href = `uses.html?job=${job.id}&lang=${language}`;
+      uses.target = "_blank";
+      uses.rel = "noopener";
+      actions.append(uses);
       actions.append(
         button(
           t("入力せずにレポートを見る", "View report without context"),

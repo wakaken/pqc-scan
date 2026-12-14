@@ -22,6 +22,62 @@
 詳しくは[KBの選択と再評価](KNOWLEDGE.ja.md)を参照してください。\
 以下の画面例は、出力形式のバージョンが変更される前のものです。
 
+## 業務処理ごとに暗号利用を確認する
+
+同じ署名関数を通常送信と再送で使う場合、2つの処理を登録し、同じ修正箇所と根拠を選べます。通常送信だけを本番で確認すると、再送は未確認のままです。静的な検出から利用や廃止を推測しません。
+
+1. `pqc-scan serve --migration` で保存済みの `scan.inventory.v1.json` を読み込み、「移行の確認へ進む」から「暗号利用を登録・比較」を開きます。
+2. システム・環境・構成・実施者・処理・役割に識別子を入力します。相手が不明なら空欄にします。根拠を選んで「入力に追加」を押します。位置は `sign.rs:10` のように指定します。業務名や人名は匿名のIDにし、秘密情報を入れないでください。
+3. 「利用状況の確認を追加」で利用ID・記録ID・出所・担当者・根拠・申告日時・期限を入力します。評価日時が申告日時以上かつ期限未満のときだけ確認に使えます。期限不明や競合は再確認してください。
+4. 「プレビュー」でスコープ別件数と確認先を点検し、「評価・保存」で利用入力と評価のJSON、HTML、Markdownを保存します。保存した利用入力は同じ棚卸しで再読込できます。前回結果は「申告ファイル・前回と比較」で選びます。静的HTMLはオフラインで閲覧できます。
+
+### CLIで同じ結果を作る
+
+以下では利用入力を保存済みとし、評価日時を固定しています。一覧は0ページから100観測ずつです。元ファイルのバイト列を変更すると照合できません。対象は `inventory-v1` のみです。通常の `--context` も併用できます。
+
+```sh
+pqc-scan context-template scan.inventory.v1.json --input-format inventory-v1 --list-use-evidence --use-page 0
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v1.json \
+  --out-dir review-001 --lang ja
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v2.json \
+  --compare-use-result review-001/migration.use-assessment.v1.json \
+  --out-dir review-002 --lang ja
+```
+
+macOS・Linuxでは新しい出力先を指定します。従来の評価と来歴に加え、[利用別評価JSON](../../schemas/migration-use-assessment-v1.schema.json) と `migration.use-assessment.html`、`migration.use-assessment.md` が同時に公開されます。既存の出力先には書き込めません。利用入力を省略すると従来の動作になります。
+
+### 方針・期間・変更案を追加する
+
+[入力例](../domain/to-be/phase-6-11.ja.md)と [v1](../../schemas/migration-uses-v1.schema.json) を参照してください。追加項目は [v2](../../schemas/migration-uses-v2.schema.json) を使います。保存済み入力の `version` を2に変更し、次の2項目を最上位に追加します。ここでは署名処理のIDを `u1` とします。2027年12月末から期限まで6か月、企業見積もり9か月で3か月不足します。
+
+```json
+{
+  "policies": [{
+    "id": "p1", "use": "u1", "edition": "v2", "clause": "c1",
+    "source": "policy", "actor": "owner1", "reference": "rule7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z",
+    "effective": "2027-01-01", "role": "sign", "algorithm": "RSA",
+    "parameters": "2048", "standard": "table2",
+    "requirement": "required", "deadline": "2028-06-30"
+  }],
+  "timing": [{
+    "id": "t1", "use": "u1", "enterprise_months": 9,
+    "source": "owner", "actor": "owner1", "reference": "estimate7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z"
+  }]
+}
+```
+
+- 利用IDはスコープ・業務処理・役割・相手の組に対応します。各種IDは種類内で一意にし、英数字・`_.-` を1〜128文字使います。観測と検出は一覧の組を使います。検出のない観測では `finding` を省略します。未帰属はリンクの `use` を省略します。
+- 規程の対象と標準の該当表は担当者が確認します。期限と希望月は別です。月末以外の丸め、製品による期間推定、有効期限の自動設定は行いません。鍵確立の利用で `exchange=vulnerable` を確認した場合に限り、`horizons` の想定ごとに機密保持月数と見積月数を差し引きます。
+- `options` の条件に状態と照会先を記載します。`peer_use` は相手の検証利用を指します。`trials` は実施先を記録し、別環境での成功には対象・条件・差分を明示した `equivalences` が必要です。旧鍵廃止、切り戻し防止、保存分の検証許可は独立した `records` で扱います。
+- 別の棚卸しとの比較には、前回結果のSHA-256、旧・新の利用ID、確認者、確認日時を `matches` に記載します。検出差分には `--previous-inventory` も指定します。元の入力・申告・評価日時・知識・実行版を残してください。評価の一致は資料の真正性を保証しません。
+- 利用入力は1 MiB、前回結果と利用別生成物は各16 MiBまでです。利用1,024件、リンクの根拠参照は重複を除く前に合計8,192件、その他の入力配列は各4,096件が上限です。処理成功は終了0です。入力不正・参照不一致・出力失敗は終了1です。
+
+利用別の方針と月末計算には評価日時の時差を含めた現地の暦日を使います。申告の鮮度は同じ瞬間に換算して照合します。希望月と企業見積もりは別々に申告できます。値が競合する項目だけを保留します。同じシステム・環境・構成・実施者には同じスコープIDを使用します。相対パスは日本語と空白を含めて128文字までです。絶対パス、親への移動、制御文字は使用できません。
+
 <a id="browser-save"></a>
 
 ## ブラウザで保存・再評価するとき

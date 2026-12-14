@@ -1,6 +1,6 @@
 ---
 name: verify-pqc-scan
-description: Verify the real pqc-scan CLI, static detections, JSON/SARIF/CBOM exports, rendered HTML reports, and source-bound corpus evidence. Use after affected changes or when proving pqc-scan behavior against the project requirements.
+description: Verify the real pqc-scan CLI, static detections, JSON/SARIF/CBOM exports, rendered HTML reports, use-level migration input, comparison, internal migration scenarios, and source-bound corpus evidence. Use after affected changes or when proving pqc-scan behavior against the project requirements.
 ---
 
 # Verify pqc-scan
@@ -62,6 +62,38 @@ node --test shell/compact-report.test.cjs
 ```
 
 Run only applicable additional Node/Python/script suites and package checks from current CI. Check [the quality map](features/oss-quality.md) for exact existing corpus commands. No default mode starts a performance benchmark. Measurement requests require the applicable existing measurement protocols.
+
+## Phase 6 migration decisions
+
+Use the [implementation roadmap](../../../docs/domain/to-be/phase-6-roadmap.md) and [scenario expectations](../../../docs/domain/to-be/scenarios.md) to select assertions. Keep the [rule-to-test mapping](../../../docs/domain/to-be/development-guide.md) in sync with agreed changes. Run these commands sequentially with the default feature set. Save command logs and require a nonzero number of matching tests in each selected group. A successful Cargo exit with all tests filtered out proves nothing.
+
+```sh
+cargo test --locked -p pqc_scan_core --lib -- migration::attribution:: migration::scenarios:: sc01_zero_findings typed_public_certificates exclusions_describe detailed_statuses_partition
+cargo test --locked -p pqc_scan_core --test migration_source_binding --test migration073 --test migration067 --test migration068 --test migration069 --test migration_configuration
+cargo test --locked -p pqc_scan_core --test migration_uses
+cargo test --locked -p pqc_scan_core --lib staged_report
+cargo test --locked -p pqc_scan_cli --test context_template --test migration_assess --test inventory_diff
+node --check crates/pqc_scan_cli/src/serve-uses.js
+node --test crates/pqc_scan_cli/tests/*.test.cjs shell/compact-report.test.cjs
+```
+
+| Unit | Evidence to inspect |
+| --- | --- |
+| 01 · SC04 | In `migration::attribution`, count explicit operations separately from sites and components. Check shared and independent links, ordering, missing callers, foreign digests and wrong-kind IDs. |
+| 02 · SC01–02 | Follow the [inspection](features/detection.md) and [inventory](features/exports.md) checks. Compare two scans and both directions of the certificate-to-key relationship. |
+| 03 · SC03, SC05 | In `migration::scenarios`, retain static evidence and check operational records by scope. Exercise active, retired, stale, planned, conflicting and unconfirmed cases. |
+| 04–06 · SC06–08, SC11–13 | In `timing`, check both standard boundaries, usage exclusions, internal scope, preference independence, month ends, enterprise precedence and unknown duration. Hold confidentiality fixed across threat horizons and require missing inputs to remain visible. |
+| 07–09 · SC03, SC09–10 | In `change`, separate local prerequisites from partner and verifier support. Inspect per-option blockers, untested conditions, failures, conditional applicability and archived verification. Check the inventory-only case in `history`. |
+| 10 · SC07, SC14 | In `history`, replay with original evidence and context, then change policy alone. Exercise a missing old edition, missing key establishment, multiple changes, scope mismatch and a rules-only rescan. |
+| 11a · SC01–05 | Use [CLI checks](features/cli.md) and the [export contract](features/exports.md). Exercise a real observation and finding pair, a shared site, independent confirmation and an observation without a finding. Compare default and opt-in results. |
+| 11b · SC06–08, SC11–13 | In migration_uses, check both year boundaries, missing exchange, preference changes, calendar limits and three threat horizons. Check offset-local calendar boundaries separately from UTC freshness. Add a preference as a separate assertion, then conflict only the duration. Compare 9, 9.0 and 9e0, reject 9.5. Missing enterprise months must leave quantitative results unavailable. |
+| 11c · SC03, SC09–10 | Check peer roles, option blockers, separately scoped trial success or failure and explicit equivalence. Verify archive permission needs a reason and applicable policy. Never infer key retirement. |
+| 11d · SC07, SC14 | With the [approved contract](../../../docs/domain/to-be/phase-6-11.md), replay a reordered input, change only policy for a three-month shortfall, remove an edition, corrupt a reference and compare different scans with explicit one-to-one matches. Count new observations independently of operations. |
+| 11a–d · delivery | Check 1 MiB, 1,024 uses, 8,192 expanded references and each limit plus one. Exercise changed bytes, hard links, staging failure and unchanged prior output. Test Japanese relative paths with spaces, traversal and duplicate scopes. Keep other operations unchanged when editing one referenced site. Require [rendered evidence](features/html-report.md) for registration, preview, comparison, exports and offline use. |
+
+The `migration::scenarios` module runs only in core unit tests with explicit synthetic inputs. Keep scenario evidence separate from production support, automated estimation, real deployment records and cross-run identity. Do not count a recommendation as a test result or infer retirement from fewer observations.
+
+If `task_ids` reports a missing definition, inspect the failing checkout for ignored task directories. Preserve them. For a clean rerun, copy the tracked index and every applicable working change into a new isolated directory, verify the source hashes, use a separate Cargo target there and run the complete workspace suite. Record both outcomes and remove only that temporary copy after evidence is secure. Never skip the task test or invent task definitions.
 
 ## Evidence
 
