@@ -76,3 +76,17 @@ requires exact result digests and counts and does not approve runtime support,
 cryptographic safety or absence of dependency vulnerabilities. Source drift,
 changed/new results and excess duplicates remain actionable. Final hosted CI and
 the integrated main-branch analysis must validate this reviewed rebind.
+
+## Domain model review — December 15, 2026
+
+The release scanner built from the product sources in `5683b3a8` analyzed all
+248 prepared inputs. The 802 raw references include four additional matches
+against a synthetic repository read in the pipeline test. Consolidating saved
+TLS evidence handling removed two matches. The remaining 12 saved-format
+references describe the version of stored evidence. The corresponding bindings
+now follow the format type from `migration/mod.rs` to `migration/evidence.rs`.
+
+Independent review compared source context, complete canonical result digests,
+locations and duplicate counts against the 42 active file entries. The review
+preserved all 373 out-of-scope historical entries. A changed file or result
+still requires review, including extra copies of a previously reviewed result.
