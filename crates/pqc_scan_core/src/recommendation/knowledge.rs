@@ -24,12 +24,7 @@ pub(crate) fn annotate(
         };
         if values["field"] == "profile.dependency_name" {
             trace.insert(record.id.clone());
-            let matched = profile
-                .dependency_references
-                .iter()
-                .any(|(ecosystem, name)| {
-                    values.get("exclude_ecosystem") != Some(ecosystem) && matches_flag(values, name)
-                });
+            let matched = match_dependency(profile, values);
             merge_flag(&mut dependency_facts, &values["fact"], matched);
         }
     }
@@ -49,13 +44,7 @@ pub(crate) fn annotate(
                 continue;
             }
             trace.insert(record.id.clone());
-            let value = if field == "finding.location" {
-                Some(finding.location.file.as_str())
-            } else {
-                facts.get(field).map(String::as_str)
-            };
-            let matched = value.is_some_and(|v| matches_flag(values, v));
-            merge_flag(&mut facts, &values["fact"], matched);
+            premise_value(finding, &mut facts, values, field);
         }
         for (record, applicability) in kb.recommendations(&facts, date) {
             trace.insert(record.id.clone());
@@ -72,23 +61,13 @@ pub(crate) fn annotate(
                 unreachable!()
             };
             let mut applied = action_ref.is_none();
-            if let Some((mut message, used)) = action_ref
-                .as_deref()
-                .and_then(|id| kb.verified_at(id, date))
-                .and_then(|record| kb.render_message(record, date))
-            {
+            if let Some((mut message, used)) = selected_action(kb, date, action_ref) {
                 let Body::Message { action_id, .. } = &message.body else {
                     unreachable!()
                 };
                 let action_id = action_id.clone();
                 trace.extend(used);
-                for locale in ["en", "ja"] {
-                    if let Some(message) = kb.message_at(&action_id, locale, date) {
-                        if let Some((_, used)) = kb.render_message(message, date) {
-                            trace.extend(used);
-                        }
-                    }
-                }
+                collect_localized_messages(kb, trace, date, &action_id);
                 let selection = kb.select_recipe(
                     record,
                     kb.verified_at(action_ref.as_deref().expect("message reference"), date)
@@ -164,6 +143,56 @@ pub(crate) fn annotate(
     (variants, guidance)
 }
 
+fn premise_value(
+    finding: &mut Finding,
+    facts: &mut BTreeMap<String, String>,
+    values: &BTreeMap<String, String>,
+    field: &str,
+) {
+    let value = if field == "finding.location" {
+        Some(finding.location.file.as_str())
+    } else {
+        facts.get(field).map(String::as_str)
+    };
+    let matched = value.is_some_and(|v| matches_flag(values, v));
+    merge_flag(facts, &values["fact"], matched);
+}
+
+fn selected_action(
+    kb: &KnowledgeSnapshot,
+    date: &str,
+    action_ref: &Option<String>,
+) -> Option<(pqc_scan_knowledge::Record, BTreeSet<String>)> {
+    action_ref
+        .as_deref()
+        .and_then(|id| kb.verified_at(id, date))
+        .and_then(|record| kb.render_message(record, date))
+}
+
+fn collect_localized_messages(
+    kb: &KnowledgeSnapshot,
+    trace: &mut BTreeSet<String>,
+    date: &str,
+    action_id: &str,
+) {
+    for locale in ["en", "ja"] {
+        if let Some(message) = kb.message_at(action_id, locale, date) {
+            if let Some((_, used)) = kb.render_message(message, date) {
+                trace.extend(used);
+            }
+        }
+    }
+}
+
+fn match_dependency(profile: &RuntimeProfile, values: &BTreeMap<String, String>) -> bool {
+    profile
+        .dependency_references
+        .iter()
+        .any(|(ecosystem, name)| {
+            values.get("exclude_ecosystem") != Some(ecosystem) && matches_flag(values, name)
+        })
+}
+
 fn merge_flag(facts: &mut Premises, fact: &str, matched: bool) {
     let previous = facts.get(fact).is_some_and(|v| v == "true");
     facts.insert(fact.into(), (previous || matched).to_string());
@@ -223,19 +252,7 @@ fn premises(finding: &Finding, profile: &RuntimeProfile) -> Premises {
             .to_string(),
         ),
     ]);
-    for (field, metadata_key) in [
-        ("finding.dep_name", "dep_name"),
-        ("finding.dep_ecosystem", "dep_ecosystem"),
-    ] {
-        if let Some(value) = metadata
-            .get(metadata_key)
-            .filter(|s| s.len() <= 256 && !s.chars().any(char::is_control))
-        {
-            facts.insert(field.into(), value.clone());
-        } else if !metadata.contains_key(metadata_key) {
-            facts.insert(field.into(), String::new());
-        }
-    }
+    collect_premises(metadata, &mut facts);
     if finding.evidence.r#match.len() <= 256
         && !finding.evidence.r#match.chars().any(char::is_control)
     {
@@ -252,15 +269,7 @@ fn premises(finding: &Finding, profile: &RuntimeProfile) -> Premises {
         ("rust", &profile.rust_version),
         ("ruby", &profile.ruby_version),
     ] {
-        let exact = hint.as_deref().filter(|value| {
-            value.len() <= 64
-                && (1..=4).contains(&value.split('.').count())
-                && value.split('.').all(|p| {
-                    !p.is_empty()
-                        && p.bytes().all(|b| b.is_ascii_digit())
-                        && p.parse::<u64>().is_ok()
-                })
-        });
+        let exact = exact_match(hint);
         facts.insert(
             format!("runtime.{language}.hint_kind"),
             if exact.is_some() {
@@ -277,4 +286,30 @@ fn premises(finding: &Finding, profile: &RuntimeProfile) -> Premises {
         }
     }
     facts
+}
+
+fn collect_premises(metadata: &BTreeMap<String, String>, facts: &mut BTreeMap<String, String>) {
+    for (field, metadata_key) in [
+        ("finding.dep_name", "dep_name"),
+        ("finding.dep_ecosystem", "dep_ecosystem"),
+    ] {
+        if let Some(value) = metadata
+            .get(metadata_key)
+            .filter(|s| s.len() <= 256 && !s.chars().any(char::is_control))
+        {
+            facts.insert(field.into(), value.clone());
+        } else if !metadata.contains_key(metadata_key) {
+            facts.insert(field.into(), String::new());
+        }
+    }
+}
+
+fn exact_match(hint: &Option<String>) -> Option<&str> {
+    hint.as_deref().filter(|value| {
+        value.len() <= 64
+            && (1..=4).contains(&value.split('.').count())
+            && value.split('.').all(|p| {
+                !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) && p.parse::<u64>().is_ok()
+            })
+    })
 }

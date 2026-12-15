@@ -1,61 +1,79 @@
 //! Additive inspection outcomes. Legacy scan/report structures remain unchanged.
 
+pub use crate::model::DetectorStatus;
 use serde::Serialize;
 
-use crate::{Detection, ScanConfig, ScanResult};
+use crate::{Detection, ScanResult};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DetectorStatus {
-    Complete,
-    NotApplicable,
-    Unsupported,
-    Partial,
-    Truncated,
-    NotReported,
-}
-
-/// A detector's explicit statement about its own inspection, not finding severity.
-#[derive(Debug, Clone)]
-pub struct DetectorOutcome {
-    detections: Vec<Detection>,
-    source_occurrences: Vec<crate::recommendation::context::SourceOccurrence>,
-    project_manifests: Vec<crate::recommendation::project::ProjectManifest>,
-    status: DetectorStatus,
-    observations: Vec<crate::observation::ObservationDraft>,
-    explanation: Option<&'static str>,
-    limit_detail: Option<String>,
-    test_ranges: Vec<std::ops::Range<usize>>,
+#[derive(Debug, Clone, Default)]
+struct SourcePresentation {
     display_ranges: Vec<std::ops::Range<usize>>,
     sensitive_ranges: Vec<std::ops::Range<usize>>,
     public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     sensitive_source_context: bool,
     typed_source_references_only: bool,
+}
+
+#[derive(Debug, Clone)]
+struct InspectionResult {
+    status: DetectorStatus,
+    explanation: Option<&'static str>,
+    limit_detail: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+struct DetectionEvidence {
+    detections: Vec<Detection>,
+    source_occurrences: Vec<crate::recommendation::context::SourceOccurrence>,
+    observations: Vec<crate::observation::ObservationDraft>,
     knowledge_record_ids: std::collections::BTreeSet<String>,
 }
 
-impl DetectorOutcome {
-    pub fn new(detections: Vec<Detection>, status: DetectorStatus) -> Self {
+/// A detector's explicit statement about its own inspection, not finding severity.
+#[derive(Debug, Clone)]
+pub struct DetectorOutcome {
+    evidence: DetectionEvidence,
+    project_manifests: Vec<crate::recommendation::project::ProjectManifest>,
+    inspection: InspectionResult,
+    test_ranges: Vec<std::ops::Range<usize>>,
+    presentation: SourcePresentation,
+}
+
+impl InspectionResult {
+    fn new(status: DetectorStatus, has_hits: bool) -> Self {
         // Contradictory applicability must never turn returned hits into a clean scan.
-        let status = if status == DetectorStatus::NotApplicable && !detections.is_empty() {
+        let status = if status == DetectorStatus::NotApplicable && has_hits {
             DetectorStatus::Partial
         } else {
             status
         };
         Self {
-            detections,
-            source_occurrences: Vec::new(),
-            project_manifests: Vec::new(),
             status,
-            observations: Vec::new(),
             explanation: None,
             limit_detail: None,
+        }
+    }
+    fn record_limit(&mut self, reason: &'static str, limit: usize, processed: usize) {
+        self.limit_detail = Some(format!("Inspection limit: {reason}; limit={limit}; processed={processed}. Retained findings remain available; omitted findings are unknown. Inspect the remaining source separately."));
+    }
+    fn message(&self) -> Option<&str> {
+        self.limit_detail.as_deref().or(self.explanation)
+    }
+}
+impl DetectorOutcome {
+    pub fn new(detections: Vec<Detection>, status: DetectorStatus) -> Self {
+        Self {
+            inspection: InspectionResult::new(status, !detections.is_empty()),
+            evidence: DetectionEvidence {
+                detections,
+                source_occurrences: Vec::new(),
+                observations: Vec::new(),
+                knowledge_record_ids: Default::default(),
+            },
+            project_manifests: Vec::new(),
+
             test_ranges: Vec::new(),
-            display_ranges: Vec::new(),
-            sensitive_ranges: Vec::new(),
-            public_algorithm_ranges: Vec::new(),
-            sensitive_source_context: false,
-            typed_source_references_only: false,
-            knowledge_record_ids: Default::default(),
+            presentation: SourcePresentation::default(),
         }
     }
 
@@ -64,11 +82,11 @@ impl DetectorOutcome {
         mut self,
         facts: Vec<crate::recommendation::context::SourceOccurrence>,
     ) -> Self {
-        self.source_occurrences = facts;
+        self.evidence.source_occurrences = facts;
         self
     }
     pub fn source_occurrences(&self) -> &[crate::recommendation::context::SourceOccurrence] {
-        &self.source_occurrences
+        &self.evidence.source_occurrences
     }
     pub fn with_project_manifests(
         mut self,
@@ -83,15 +101,15 @@ impl DetectorOutcome {
 
     /// IDs consulted during bounded analysis, independently of retained hits.
     pub fn with_knowledge_records(mut self, ids: std::collections::BTreeSet<String>) -> Self {
-        self.knowledge_record_ids = ids;
+        self.evidence.knowledge_record_ids = ids;
         self
     }
     pub fn knowledge_record_ids(&self) -> &std::collections::BTreeSet<String> {
-        &self.knowledge_record_ids
+        &self.evidence.knowledge_record_ids
     }
 
     pub fn with_explanation(mut self, explanation: &'static str) -> Self {
-        self.explanation = Some(explanation);
+        self.inspection.explanation = Some(explanation);
         self
     }
     /// Optional syntax-proven test-only regions in decoded UTF-8 source.
@@ -105,21 +123,21 @@ impl DetectorOutcome {
     }
     /// Ephemeral syntax-proven diagnostic/display text, never stored as source.
     pub fn with_display_ranges(mut self, ranges: Vec<std::ops::Range<usize>>) -> Self {
-        self.display_ranges = ranges;
+        self.presentation.display_ranges = ranges;
         self
     }
     pub fn display_ranges(&self) -> &[std::ops::Range<usize>] {
-        &self.display_ranges
+        &self.presentation.display_ranges
     }
     /// Ephemeral decoded UTF-8 argument ranges that may contain key material.
     /// The pipeline protects overlapping evidence and source context, including
     /// context requested by other detectors. No payload or range is serialized.
     pub fn with_sensitive_ranges(mut self, ranges: Vec<std::ops::Range<usize>>) -> Self {
-        self.sensitive_ranges = ranges;
+        self.presentation.sensitive_ranges = ranges;
         self
     }
     pub fn sensitive_ranges(&self) -> &[std::ops::Range<usize>] {
-        &self.sensitive_ranges
+        &self.presentation.sensitive_ranges
     }
     /// Exact parser-selected public algorithm literals. These do not expose
     /// nearby arguments or upgrade a lexical observation's assurance.
@@ -127,40 +145,40 @@ impl DetectorOutcome {
         mut self,
         ranges: Vec<(std::ops::Range<usize>, String)>,
     ) -> Self {
-        self.public_algorithm_ranges = ranges;
+        self.presentation.public_algorithm_ranges = ranges;
         self
     }
     pub fn public_algorithm_ranges(&self) -> &[(std::ops::Range<usize>, String)] {
-        &self.public_algorithm_ranges
+        &self.presentation.public_algorithm_ranges
     }
     /// Suppress source context independently of successful parsing/binding.
     /// Ephemeral only; useful when partial analysis cannot enumerate key arguments.
     pub fn with_sensitive_source_context(mut self, sensitive: bool) -> Self {
-        self.sensitive_source_context = sensitive;
+        self.presentation.sensitive_source_context = sensitive;
         self
     }
     pub fn sensitive_source_context(&self) -> bool {
-        self.sensitive_source_context
+        self.presentation.sensitive_source_context
     }
     /// Restrict algorithm inventory to the bounded source handler's typed facts,
     /// independently of source presentation privacy. Ephemeral, not serialized.
     pub fn with_typed_source_references_only(mut self, typed_only: bool) -> Self {
-        self.typed_source_references_only = typed_only;
+        self.presentation.typed_source_references_only = typed_only;
         self
     }
     pub fn typed_source_references_only(&self) -> bool {
-        self.typed_source_references_only
+        self.presentation.typed_source_references_only
     }
     /// Fixed reason code and bounded numeric work counters only; never source text.
     pub fn with_limit(mut self, reason: &'static str, limit: usize, processed: usize) -> Self {
-        self.limit_detail = Some(format!("Inspection limit: {reason}; limit={limit}; processed={processed}. Retained findings remain available; omitted findings are unknown. Inspect the remaining source separately."));
+        self.inspection.record_limit(reason, limit, processed);
         self
     }
     pub fn explanation(&self) -> Option<&'static str> {
-        self.explanation
+        self.inspection.explanation
     }
     pub fn diagnostic_message(&self) -> Option<&str> {
-        self.limit_detail.as_deref().or(self.explanation)
+        self.inspection.message()
     }
     pub fn complete(detections: Vec<Detection>) -> Self {
         Self::new(detections, DetectorStatus::Complete)
@@ -170,25 +188,25 @@ impl DetectorOutcome {
         mut self,
         observations: Vec<crate::observation::ObservationDraft>,
     ) -> Self {
-        self.observations = observations;
+        self.evidence.observations = observations;
         self
     }
 
     pub fn observations(&self) -> &[crate::observation::ObservationDraft] {
-        &self.observations
+        &self.evidence.observations
     }
 
     pub fn status(&self) -> DetectorStatus {
-        self.status
+        self.inspection.status
     }
 
     pub fn detections(&self) -> &[Detection] {
-        &self.detections
+        &self.evidence.detections
     }
 
     /// Consume an outcome for a legacy detector entrypoint without cloning hits.
     pub fn into_detections(self) -> Vec<Detection> {
-        self.detections
+        self.evidence.detections
     }
 }
 
@@ -241,6 +259,16 @@ pub struct ScanDiagnostic {
 }
 
 impl ScanDiagnostic {
+    /// Records with the same reason may have different files or detectors.
+    /// Keep the exact safe explanation, including any limit and its units.
+    pub fn reason(&self) -> (DiagnosticCode, &str) {
+        (self.code, &self.message)
+    }
+
+    fn compare_position(&self, other: &Self) -> std::cmp::Ordering {
+        (&self.file, &self.detector, self.code).cmp(&(&other.file, &other.detector, other.code))
+    }
+
     pub(crate) fn with_explanation(mut self, explanation: Option<&str>) -> Self {
         if let Some(message) = explanation {
             self.message = message.into();
@@ -440,36 +468,7 @@ impl CoverageSummary {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
-pub struct InspectionScope {
-    max_file_size_bytes: usize,
-    git_ignore: bool,
-    git_global: bool,
-    git_exclude: bool,
-    default_excludes: Vec<&'static str>,
-    markdown_excluded: bool,
-}
-
-impl InspectionScope {
-    pub fn max_file_size_bytes(&self) -> usize {
-        self.max_file_size_bytes
-    }
-    pub fn default_excludes(&self) -> &[&'static str] {
-        &self.default_excludes
-    }
-    pub fn markdown_excluded(&self) -> bool {
-        self.markdown_excluded
-    }
-    pub fn git_ignore(&self) -> bool {
-        self.git_ignore
-    }
-    pub fn git_global(&self) -> bool {
-        self.git_global
-    }
-    pub fn git_exclude(&self) -> bool {
-        self.git_exclude
-    }
-}
+pub use crate::file_selection::InspectionScope;
 
 /// No Serialize implementation: this is not a replacement native scan schema.
 #[derive(Debug, Clone)]
@@ -493,10 +492,7 @@ impl ScanDocument {
         action: &crate::RecommendedAction,
         language: &str,
     ) -> Option<pqc_scan_knowledge::Record> {
-        let bound = self
-            .remediation_guidance
-            .get(&(finding_id.into(), action.action_id.clone()))
-            .filter(|bound| bound.matches(action))?;
+        let bound = bound_action(&self.remediation_guidance, finding_id, action)?;
         let mut message = self
             .knowledge_presentation
             .as_ref()?
@@ -504,27 +500,7 @@ impl ScanDocument {
         if let Some(plan) = &bound.migration {
             plan.project(&mut message);
         }
-        if let pqc_scan_knowledge::Body::Message {
-            fields,
-            steps,
-            references,
-            ..
-        } = &mut message.body
-        {
-            if action.code_examples.is_empty() {
-                fields.retain(|key, _| !key.starts_with("example."));
-            }
-            for (key, value) in fields {
-                *value = if matches!(key.as_str(), "example.before" | "example.after") {
-                    crate::privacy::redact_reference_text(value)
-                } else {
-                    crate::privacy::redact_text(value)
-                };
-            }
-            for value in steps.iter_mut().chain(references) {
-                *value = crate::privacy::redact_text(value);
-            }
-        }
+        message_fields(action, &mut message);
         for evidence in &mut message.evidence {
             evidence.locator = crate::privacy::redact_text(&evidence.locator);
             evidence.scope = crate::privacy::redact_text(&evidence.scope);
@@ -537,10 +513,7 @@ impl ScanDocument {
         finding_id: &str,
         action: &crate::RecommendedAction,
     ) -> Option<pqc_scan_knowledge::MigrationRole> {
-        self.remediation_guidance
-            .get(&(finding_id.into(), action.action_id.clone()))
-            .filter(|bound| bound.matches(action))
-            .and_then(|bound| bound.role)
+        bound_action(&self.remediation_guidance, finding_id, action).and_then(|bound| bound.role)
     }
     /// Prospective migration metadata exists only for the bound action payload.
     pub fn migration_guidance(
@@ -548,9 +521,7 @@ impl ScanDocument {
         finding_id: &str,
         action: &crate::RecommendedAction,
     ) -> Option<&pqc_scan_knowledge::MigrationPlan> {
-        self.remediation_guidance
-            .get(&(finding_id.into(), action.action_id.clone()))
-            .filter(|bound| bound.matches(action))
+        bound_action(&self.remediation_guidance, finding_id, action)
             .and_then(|bound| bound.migration.as_ref())
     }
     /// Applicability exists only for the exact scanner-selected action payload.
@@ -559,10 +530,7 @@ impl ScanDocument {
         finding_id: &str,
         action: &crate::RecommendedAction,
     ) -> Option<&crate::recommendation::guidance::RemediationGuidance> {
-        self.remediation_guidance
-            .get(&(finding_id.into(), action.action_id.clone()))
-            .filter(|bound| bound.matches(action))
-            .map(|bound| &bound.guidance)
+        bound_action(&self.remediation_guidance, finding_id, action).map(|bound| &bound.guidance)
     }
 
     /// Display knowledge bound to the selected snapshot and exact matched rules.
@@ -574,38 +542,14 @@ impl ScanDocument {
         &self.knowledge_record_ids
     }
 
-    pub(crate) fn record_custom_exclusion_policy(&mut self) {
-        self.scope
-            .default_excludes
-            .push("root .pqcignore patterns (explicit opt-out)");
-    }
-    pub(crate) fn record_test_exclusion_policy(&mut self) {
-        self.scope
-            .default_excludes
-            .push(crate::file_selection::TEST_POLICY_LABEL);
-        self.scope
-            .default_excludes
-            .push("syntax-proven Rust inline test findings (explicit opt-out)");
-    }
-    pub(crate) fn record_secret_exclusion_policy(&mut self) {
-        self.scope
-            .default_excludes
-            .push(crate::file_selection::SECRET_POLICY_LABEL);
-    }
-    pub(crate) fn record_binary_exclusion_policy(&mut self) {
-        self.scope
-            .default_excludes
-            .push(crate::file_selection::POLICY_LABEL);
-    }
-
     pub(crate) fn new(
         legacy: ScanResult,
         mut diagnostics: Vec<ScanDiagnostic>,
         mut coverage: CoverageSummary,
-        config: &ScanConfig,
+        scope: InspectionScope,
     ) -> Self {
-        diagnostics
-            .sort_by(|a, b| (&a.file, &a.detector, a.code).cmp(&(&b.file, &b.detector, b.code)));
+        // Keep the producer order of distinct explanations at the same position.
+        diagnostics.sort_by(ScanDiagnostic::compare_position);
         diagnostics.dedup();
         coverage.finish();
         Self {
@@ -616,14 +560,7 @@ impl ScanDocument {
             knowledge_record_ids: Default::default(),
             knowledge_presentation: None,
             remediation_guidance: Default::default(),
-            scope: InspectionScope {
-                max_file_size_bytes: config.max_file_size_bytes,
-                git_ignore: true,
-                git_global: true,
-                git_exclude: true,
-                default_excludes: crate::walker::DEFAULT_EXCLUDES.to_vec(),
-                markdown_excluded: true,
-            },
+            scope,
         }
     }
 
@@ -671,6 +608,40 @@ impl ScanDocument {
     }
 }
 
+fn bound_action<'a>(
+    guidance: &'a crate::recommendation::guidance::GuidanceMap,
+    finding_id: &str,
+    action: &crate::RecommendedAction,
+) -> Option<&'a crate::recommendation::guidance::BoundGuidance> {
+    guidance
+        .get(&(finding_id.into(), action.action_id.clone()))
+        .filter(|bound| bound.matches(action))
+}
+
+fn message_fields(action: &crate::RecommendedAction, message: &mut pqc_scan_knowledge::Record) {
+    if let pqc_scan_knowledge::Body::Message {
+        fields,
+        steps,
+        references,
+        ..
+    } = &mut message.body
+    {
+        if action.code_examples.is_empty() {
+            fields.retain(|key, _| !key.starts_with("example."));
+        }
+        for (key, value) in fields {
+            *value = if matches!(key.as_str(), "example.before" | "example.after") {
+                crate::privacy::redact_reference_text(value)
+            } else {
+                crate::privacy::redact_text(value)
+            };
+        }
+        for value in steps.iter_mut().chain(references) {
+            *value = crate::privacy::redact_text(value);
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct DiagnosticsReport<'a> {
     schema_version: &'static str,
@@ -678,4 +649,34 @@ pub struct DiagnosticsReport<'a> {
     scope: &'a InspectionScope,
     coverage: &'a CoverageSummary,
     diagnostics: &'a [ScanDiagnostic],
+}
+
+#[test]
+fn hits_and_limit_preserve_partial_inspection() {
+    let hit = Detection {
+        rule_id: "test".into(),
+        location: crate::model::Location {
+            file: "fixture".into(),
+            line: 1,
+            column: 1,
+        },
+        evidence: crate::model::Evidence {
+            r#type: "test".into(),
+            r#match: String::new(),
+            snippet_preview: String::new(),
+            metadata: Default::default(),
+        },
+    };
+    let result = DetectorOutcome::new(vec![hit], DetectorStatus::NotApplicable)
+        .with_knowledge_records(["reference".to_owned()].into())
+        .with_limit("test_limit", 2, 1)
+        .with_explanation("partial");
+    assert_eq!(result.status(), DetectorStatus::Partial);
+    assert_eq!(result.explanation(), Some("partial"));
+    assert!(result
+        .diagnostic_message()
+        .unwrap()
+        .contains("test_limit; limit=2; processed=1"));
+    assert_eq!(result.detections()[0].rule_id, "test");
+    assert!(result.knowledge_record_ids().contains("reference"));
 }

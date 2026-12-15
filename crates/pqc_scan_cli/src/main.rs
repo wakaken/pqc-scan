@@ -385,28 +385,12 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         args.policy_profile.as_deref() != Some("migration-review-v1"),
         "migration-review-v1 output is retired; use --policy-profile migration-review-v2; v1 saved input reading remains supported"
     );
-    let assessment_context = if let Some(path) = &args.assessment_context {
-        let file = std::fs::File::open(path)
-            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
-        let mut bytes = Vec::new();
-        file.take(16385)
-            .read_to_end(&mut bytes)
-            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
-        let text = std::str::from_utf8(&bytes)
-            .map_err(|_| anyhow::anyhow!("invalid assessment context encoding"))?;
-        pqc_scan_core::policy::AssessmentContext::from_json(text)?
-    } else {
-        pqc_scan_core::policy::AssessmentContext::default()
-    };
+    let assessment_context = assessment_context(&args)?;
     anyhow::ensure!(
         knowledge.is_none() || args.kb_dir.is_none(),
         "duplicate_knowledge_selection"
     );
-    let knowledge = if let Some(snapshot) = knowledge {
-        snapshot
-    } else {
-        knowledge_cache::load(args.kb_dir.as_deref(), Some(&args.path))?
-    };
+    let knowledge = scan_knowledge(&args, knowledge)?;
     let rules = rule_selection::load(args.rules_dir.as_deref(), knowledge)?;
     anyhow::ensure!(!rules.is_empty(), "no rules found in selected rule set");
 
@@ -436,31 +420,7 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         observer,
     )?;
     let assessment = if let Some(profile) = &args.policy_profile {
-        let native = document
-            .native()
-            .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?;
-        Some(if let Some(kb) = rules.shared_knowledge() {
-            let as_of = document
-                .legacy()
-                .generated_at
-                .format("%Y-%m-%d")
-                .to_string();
-            pqc_scan_core::policy::evaluate_with_knowledge(
-                native,
-                &assessment_context,
-                profile,
-                std::sync::Arc::clone(kb),
-                &as_of,
-            )?
-        } else {
-            pqc_scan_core::policy::evaluate(
-                document
-                    .native()
-                    .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
-                &assessment_context,
-                profile,
-            )?
-        })
+        require_native_result(assessment_context, &rules, &document, profile)?
     } else {
         None
     };
@@ -477,37 +437,16 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         args.format.into(),
         args.lang.into(),
     )?;
-    if args.cyclonedx_17 {
-        receipts.extend(pqc_scan_report::write_cyclonedx_17_with_receipts(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    if args.diagnostics {
-        receipts.push(pqc_scan_report::write_diagnostics_with_receipt(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    if args.inventory_json {
-        receipts.push(pqc_scan_report::write_inventory_json_with_receipt(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    let mut legacy_assessment_path = None;
-    if let Some(report) = &assessment {
-        if report.schema_version() == 2 {
-            receipts.push(
-                pqc_scan_report::write_knowledge_assessment_json_with_receipt(
-                    report,
-                    &args.out_dir,
-                )?,
-            );
-        } else {
-            legacy_assessment_path = Some(write_assessment_json(report, &args.out_dir)?);
-        }
-    }
+    publish_supplements(
+        args.cyclonedx_17,
+        args.diagnostics,
+        args.inventory_json,
+        &args.out_dir,
+        &document,
+        &mut receipts,
+    )?;
+    let legacy_assessment_path =
+        publish_assessment(&args.out_dir, assessment.as_ref(), &mut receipts)?;
     if let Some(kb) = rules.shared_knowledge() {
         receipts.push(knowledge_provenance::write(
             kb,
@@ -557,6 +496,107 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     Ok(ExitStatus::Success)
 }
 
+fn require_native_result(
+    assessment_context: pqc_scan_core::policy::AssessmentContext,
+    rules: &pqc_scan_rules::RuleSet,
+    document: &pqc_scan_core::ScanDocument,
+    profile: &str,
+) -> anyhow::Result<Option<pqc_scan_core::policy::AssessmentReport>> {
+    let native = document
+        .native()
+        .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?;
+    Ok(Some(if let Some(kb) = rules.shared_knowledge() {
+        let as_of = document
+            .legacy()
+            .generated_at
+            .format("%Y-%m-%d")
+            .to_string();
+        pqc_scan_core::policy::evaluate_with_knowledge(
+            native,
+            &assessment_context,
+            profile,
+            std::sync::Arc::clone(kb),
+            &as_of,
+        )?
+    } else {
+        pqc_scan_core::policy::evaluate(
+            document
+                .native()
+                .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
+            &assessment_context,
+            profile,
+        )?
+    }))
+}
+
+fn publish_assessment(
+    out: &std::path::Path,
+    assessment: Option<&pqc_scan_core::policy::AssessmentReport>,
+    receipts: &mut Vec<pqc_scan_core::safe_output::OutputReceipt>,
+) -> anyhow::Result<Option<PathBuf>> {
+    let Some(report) = assessment else {
+        return Ok(None);
+    };
+    if report.schema_version() != 2 {
+        return write_assessment_json(report, out).map(Some);
+    }
+    receipts.push(pqc_scan_report::write_knowledge_assessment_json_with_receipt(report, out)?);
+    Ok(None)
+}
+fn publish_supplements(
+    cyclonedx: bool,
+    diagnostics: bool,
+    inventory: bool,
+    out: &std::path::Path,
+    document: &pqc_scan_core::ScanDocument,
+    receipts: &mut Vec<pqc_scan_core::safe_output::OutputReceipt>,
+) -> anyhow::Result<()> {
+    if cyclonedx {
+        receipts.extend(pqc_scan_report::write_cyclonedx_17_with_receipts(
+            document, out,
+        )?);
+    }
+    if diagnostics {
+        receipts.push(pqc_scan_report::write_diagnostics_with_receipt(
+            document, out,
+        )?);
+    }
+    if inventory {
+        receipts.push(pqc_scan_report::write_inventory_json_with_receipt(
+            document, out,
+        )?);
+    }
+    Ok(())
+}
+fn assessment_context(
+    args: &ScanArgs,
+) -> std::result::Result<pqc_scan_core::policy::AssessmentContext, anyhow::Error> {
+    Ok(if let Some(path) = &args.assessment_context {
+        let file = std::fs::File::open(path)
+            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
+        let mut bytes = Vec::new();
+        file.take(16385)
+            .read_to_end(&mut bytes)
+            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
+        let text = std::str::from_utf8(&bytes)
+            .map_err(|_| anyhow::anyhow!("invalid assessment context encoding"))?;
+        pqc_scan_core::policy::AssessmentContext::from_json(text)?
+    } else {
+        pqc_scan_core::policy::AssessmentContext::default()
+    })
+}
+
+fn scan_knowledge(
+    args: &ScanArgs,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+) -> std::result::Result<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>, anyhow::Error> {
+    Ok(if let Some(snapshot) = knowledge {
+        snapshot
+    } else {
+        knowledge_cache::load(args.kb_dir.as_deref(), Some(&args.path))?
+    })
+}
+
 fn write_scope_note<W: Write>(not_enumerated: bool, stderr: &mut W) -> std::io::Result<()> {
     if not_enumerated {
         writeln!(stderr, "note: ignore and traversal policies may leave files unenumerated; inspection completeness applies within scope. Zero findings does not establish repository-wide safety.")?;
@@ -592,12 +632,7 @@ fn show_rule_cmd<WOut: Write>(args: RulesShowArgs, stdout: &mut WOut) -> Result<
         args.rules_dir.as_deref(),
         knowledge_cache::load(args.kb_dir.as_deref(), None)?,
     )?;
-    let source = args
-        .rules_dir
-        .as_deref()
-        .or(args.kb_dir.as_deref())
-        .map(|path| path.display().to_string())
-        .unwrap_or_else(|| "bundled knowledge".to_owned());
+    let source = rule_source(&args);
 
     let rule = rules
         .get(&args.rule_id)
@@ -617,6 +652,14 @@ fn show_rule_cmd<WOut: Write>(args: RulesShowArgs, stdout: &mut WOut) -> Result<
     }
 
     Ok(ExitStatus::Success)
+}
+
+fn rule_source(args: &RulesShowArgs) -> String {
+    args.rules_dir
+        .as_deref()
+        .or(args.kb_dir.as_deref())
+        .map(|path| path.display().to_string())
+        .unwrap_or_else(|| "bundled knowledge".to_owned())
 }
 
 #[cfg(test)]

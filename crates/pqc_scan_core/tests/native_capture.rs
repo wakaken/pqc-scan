@@ -217,3 +217,49 @@ fn native_loss_ledger_keeps_distinct_delimited_tuples_and_only_reports_actual_lo
     }
     doc.native().unwrap().validate().unwrap();
 }
+
+#[test]
+fn single_file_uses_the_same_finding_and_observation_bindings_as_its_directory() {
+    let fixture = Fixture::new("single-root");
+    let mut config = fixture.config();
+    let file = config.root.join("日本 app.txt");
+    std::fs::rename(config.root.join("app.txt"), &file).unwrap();
+    let rules = fixture.rules();
+    let detectors: Vec<Arc<dyn Detector>> = vec![Arc::new(OldConsumer(Arc::default()))];
+    let run = |cfg: &ScanConfig| {
+        let doc = scan_repository_native(
+            cfg,
+            &rules,
+            &detectors,
+            &NativeOptions::new(Some("test/project")).unwrap(),
+        )
+        .unwrap();
+        let n = serde_json::to_value(doc.native().unwrap()).unwrap();
+        let links = n["legacy_associations"].as_array().unwrap();
+        assert_eq!(links.len(), 2);
+        assert_eq!(n["legacy_loss_records"], serde_json::json!([]));
+        assert_eq!(n["unassociated_observation_ids"], serde_json::json!([]));
+        assert_eq!(n["observations"].as_array().unwrap().len(), 2);
+        links
+            .iter()
+            .zip(&doc.legacy().findings)
+            .map(|(link, f)| {
+                assert_eq!(f.location.file, "日本 app.txt");
+                assert_eq!(link["legacy_id"], f.finding_id);
+                assert_eq!(link["observation_ids"].as_array().unwrap().len(), 1);
+                let obs = n["observations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|o| o["id"] == link["observation_ids"][0])
+                    .unwrap();
+                assert_eq!(obs["target"]["line"], f.location.line);
+                assert!(!obs["occurrence_key"].is_null());
+                (f.finding_id.clone(), obs["occurrence_key"].clone())
+            })
+            .collect::<Vec<_>>()
+    };
+    let directory = run(&config);
+    config.root = file;
+    assert_eq!(run(&config), directory);
+}

@@ -98,13 +98,7 @@ fn preflight(text: &str, format: Format) -> Result<(), Failure> {
         let mut dots = 0;
         for c in line.chars() {
             if let Some(q) = quote {
-                if escape {
-                    escape = false;
-                } else if c == '\\' && q == '"' {
-                    escape = true;
-                } else if c == q {
-                    quote = None;
-                }
+                consume_escape(&mut quote, &mut escape, c, q);
                 continue;
             }
             if c == '#' {
@@ -136,6 +130,16 @@ fn preflight(text: &str, format: Format) -> Result<(), Failure> {
         }
     }
     Ok(())
+}
+
+fn consume_escape(quote: &mut Option<char>, escape: &mut bool, c: char, q: char) {
+    if *escape {
+        *escape = false;
+    } else if c == '\\' && q == '"' {
+        *escape = true;
+    } else if c == q {
+        *quote = None;
+    }
 }
 pub(super) fn decode(text: &str, format: Format) -> Result<Value, Failure> {
     decode_limited(text, format, 500_000)

@@ -47,54 +47,98 @@ pub(crate) struct ContextArgs {
 pub(crate) fn run(args: ContextArgs, stdout: &mut impl Write) -> anyhow::Result<()> {
     let evidence = SavedEvidence::read(&args.input, args.input_format.parse::<InputFormat>()?)?;
     if args.list_use_evidence {
-        let offset = args
-            .use_page
-            .unwrap_or(0)
-            .checked_mul(100)
-            .ok_or(Error::InvalidInput)?;
-        let listing = pqc_scan_core::migration::uses::list(&evidence, offset, 100)?;
-        stdout.write_all(&pqc_scan_core::migration::uses::encode(&listing)?)?;
-        writeln!(stdout)?;
-        return Ok(());
+        return list_evidence(&evidence, &args, stdout);
     }
     if args.list_targets {
-        if args.out.is_some()
-            || !args.target.is_empty()
-            || !args.values.is_empty()
-            || !args.unknown.is_empty()
-        {
-            return Err(Error::InvalidInput.into());
-        }
-        for (i, target) in evidence.targets().iter().enumerate() {
-            let location = target
-                .source_ref
-                .path
-                .as_deref()
-                .or(target.source_ref.detail_path.as_deref())
-                .unwrap_or("(saved record)");
-            writeln!(
-                stdout,
-                "{}\t{}\t{}\t{}{}\t{}",
-                i + 1,
-                target.technical.algorithm.identifier,
-                target.source_ref.role,
-                serde_json::to_string(location)?,
-                target
-                    .source_ref
-                    .line
-                    .map(|n| format!(":{n}"))
-                    .unwrap_or_default(),
-                if target.is_bindable() {
-                    "selectable"
-                } else {
-                    "ambiguous; cannot bind"
-                }
-            )?;
-        }
-        return Ok(());
+        return list_targets(&evidence, &args, stdout);
     }
-    let out = args.out.ok_or(Error::InvalidInput)?;
-    let as_of = args.as_of.ok_or(Error::InvalidTime)?;
+    let out = args.out.as_ref().ok_or(Error::InvalidInput)?;
+    let as_of = args.as_of.as_deref().ok_or(Error::InvalidTime)?;
+    let claims = context_claims(&args)?;
+    let selections = args
+        .target
+        .into_iter()
+        .map(|n| {
+            Ok(ContextSelection {
+                target_index: n.checked_sub(1).ok_or(Error::InvalidReference)?,
+                system_id: args.system.clone(),
+                claims: claims.clone(),
+            })
+        })
+        .collect::<pqc_scan_core::migration::Result<Vec<_>>>()?;
+    let bytes = generate_context(&evidence, &args.organization, &selections, as_of)?;
+    evidence.validate_output_paths(None, std::slice::from_ref(out))?;
+    pqc_scan_core::safe_output::create_dir_all(
+        out.parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(std::path::Path::new(".")),
+    )
+    .map_err(|_| Error::UnsafeOutput)?;
+    pqc_scan_core::safe_output::write(out, bytes).map_err(|_| Error::UnsafeOutput)?;
+    writeln!(
+        stdout,
+        "written migration-context v1; {} explicitly selected targets",
+        selections.len()
+    )?;
+    Ok(())
+}
+
+fn list_evidence(
+    evidence: &SavedEvidence,
+    args: &ContextArgs,
+    stdout: &mut impl Write,
+) -> anyhow::Result<()> {
+    let offset = args
+        .use_page
+        .unwrap_or(0)
+        .checked_mul(100)
+        .ok_or(Error::InvalidInput)?;
+    let listing = pqc_scan_core::migration::uses::list(evidence, offset, 100)?;
+    stdout.write_all(&pqc_scan_core::migration::uses::encode(&listing)?)?;
+    writeln!(stdout)?;
+    Ok(())
+}
+fn list_targets(
+    evidence: &SavedEvidence,
+    args: &ContextArgs,
+    stdout: &mut impl Write,
+) -> anyhow::Result<()> {
+    if args.out.is_some()
+        || !args.target.is_empty()
+        || !args.values.is_empty()
+        || !args.unknown.is_empty()
+    {
+        return Err(Error::InvalidInput.into());
+    }
+    for (i, target) in evidence.targets().iter().enumerate() {
+        let location = target
+            .source_ref
+            .path
+            .as_deref()
+            .or(target.source_ref.detail_path.as_deref())
+            .unwrap_or("(saved record)");
+        writeln!(
+            stdout,
+            "{}\t{}\t{}\t{}{}\t{}",
+            i + 1,
+            target.technical.algorithm.identifier,
+            target.source_ref.role,
+            serde_json::to_string(location)?,
+            target
+                .source_ref
+                .line
+                .map(|n| format!(":{n}"))
+                .unwrap_or_default(),
+            if target.is_bindable() {
+                "selectable"
+            } else {
+                "ambiguous; cannot bind"
+            }
+        )?;
+    }
+    Ok(())
+}
+fn answers(args: &ContextArgs) -> anyhow::Result<Vec<ClaimAnswer>> {
     let mut answers = Vec::new();
     for value in &args.values {
         if value.len() > 1024 * 1024 {
@@ -108,10 +152,15 @@ pub(crate) fn run(args: ContextArgs, stdout: &mut impl Write) -> anyhow::Result<
     }
     answers.extend(
         args.unknown
-            .into_iter()
+            .iter()
+            .cloned()
             .map(|field| ClaimAnswer { field, value: None }),
     );
-    let claims = if answers.is_empty() {
+    Ok(answers)
+}
+fn context_claims(args: &ContextArgs) -> anyhow::Result<ContextClaims> {
+    let answers = answers(args)?;
+    Ok(if answers.is_empty() {
         if args.actor.is_some() || args.asserted_at.is_some() || args.valid_until.is_some() {
             return Err(Error::InvalidInput.into());
         }
@@ -128,31 +177,5 @@ pub(crate) fn run(args: ContextArgs, stdout: &mut impl Write) -> anyhow::Result<
                 args.valid_until.as_deref(),
             )?,
         )?
-    };
-    let selections = args
-        .target
-        .into_iter()
-        .map(|n| {
-            Ok(ContextSelection {
-                target_index: n.checked_sub(1).ok_or(Error::InvalidReference)?,
-                system_id: args.system.clone(),
-                claims: claims.clone(),
-            })
-        })
-        .collect::<pqc_scan_core::migration::Result<Vec<_>>>()?;
-    let bytes = generate_context(&evidence, &args.organization, &selections, &as_of)?;
-    evidence.validate_output_paths(None, std::slice::from_ref(&out))?;
-    pqc_scan_core::safe_output::create_dir_all(
-        out.parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(std::path::Path::new(".")),
-    )
-    .map_err(|_| Error::UnsafeOutput)?;
-    pqc_scan_core::safe_output::write(&out, bytes).map_err(|_| Error::UnsafeOutput)?;
-    writeln!(
-        stdout,
-        "written migration-context v1; {} explicitly selected targets",
-        selections.len()
-    )?;
-    Ok(())
+    })
 }

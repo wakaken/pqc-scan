@@ -267,10 +267,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         },
                     );
                 } else if function_role(ctx, &name) == Some("key_generation") {
-                    let key = values.value(*n, 0).and_then(|v| match v {
-                        Value::Key(k) => Some(k),
-                        _ => None,
-                    });
+                    let key = values.value(*n, 0).and_then(as_key);
                     if key.is_none() {
                         names.mark_partial(PartialCause::OtherSourceUncertainty);
                     }
@@ -280,11 +277,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         API,
                         *n,
                         key.map(|k| k.algorithm),
-                        if key.is_some() {
-                            "explicit_key_type_request"
-                        } else {
-                            "unresolved_key_type"
-                        },
+                        key_request_reason(key),
                         function_label(ctx, &name, "label").unwrap_or("PHP OpenSSL key request"),
                     );
                 } else if function_role(ctx, &name) == Some("signature") {
@@ -299,11 +292,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         API,
                         *n,
                         key.map(|k| k.algorithm),
-                        if key.is_some() {
-                            "locally_typed_signature_request"
-                        } else {
-                            "unknown_signature_key_type"
-                        },
+                        signature_reason(key),
                         function_label(ctx, &name, "label")
                             .unwrap_or("PHP OpenSSL signature operation"),
                     );
@@ -317,16 +306,11 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                     let a = key("public_key_index", "public_key_label");
                     let b = key("private_key_index", "private_key_label");
                     let algorithm = match (a, b) {
-                        (Some(a), Some(b))
-                            if a.role == Role::OpenSsl
-                                && b.role == Role::OpenSsl
-                                && a.algorithm == b.algorithm =>
-                        {
-                            ctx.knowledge_target(&format!(
+                        (Some(a), Some(b)) if compatible_openssl_keys(a, b) => ctx
+                            .knowledge_target(&format!(
                                 "source.php.agreement_type:{}",
                                 a.algorithm
-                            ))
-                        }
+                            )),
                         _ => None,
                     };
                     emit(
@@ -576,6 +560,33 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
         ctx.limit("php_same_name_bindings", 64, 64);
     }
     facts.extend_partial_causes(names.partial_causes());
+}
+
+fn compatible_openssl_keys(a: Key<'_>, b: Key<'_>) -> bool {
+    a.role == Role::OpenSsl && b.role == Role::OpenSsl && a.algorithm == b.algorithm
+}
+
+fn as_key(v: Value<'_>) -> Option<Key<'_>> {
+    match v {
+        Value::Key(k) => Some(k),
+        _ => None,
+    }
+}
+
+fn key_request_reason(key: Option<Key<'_>>) -> &'static str {
+    if key.is_some() {
+        "explicit_key_type_request"
+    } else {
+        "unresolved_key_type"
+    }
+}
+
+fn signature_reason(key: Option<Key<'_>>) -> &'static str {
+    if key.is_some() {
+        "locally_typed_signature_request"
+    } else {
+        "unknown_signature_key_type"
+    }
 }
 fn in_error(mut node: Node<'_>, ctx: &Context<'_, '_>) -> bool {
     for _ in 0..64 {

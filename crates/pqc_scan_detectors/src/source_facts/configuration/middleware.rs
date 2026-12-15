@@ -88,12 +88,7 @@ fn apache(text: &str) -> Option<ConfigurationFacts> {
             if directive.eq_ignore_ascii_case("SSLEngine") {
                 enabled = words.as_slice() == ["SSLEngine", "on"];
             }
-            if ["SSLProtocol", "SSLCipherSuite", "SSLHonorCipherOrder"]
-                .iter()
-                .any(|s| directive.eq_ignore_ascii_case(s))
-            {
-                pending.push((start, end, directive.to_owned(), "tls_server"));
-            }
+            ssl_directive(&mut pending, start, end, directive);
         }
         if result.directives.len() + pending.len() > 1024 {
             return None;
@@ -104,6 +99,20 @@ fn apache(text: &str) -> Option<ConfigurationFacts> {
     }
     result.directives.sort_by_key(|r| r.0);
     Some(result)
+}
+
+fn ssl_directive(
+    pending: &mut Vec<(usize, usize, String, &'static str)>,
+    start: usize,
+    end: usize,
+    directive: &str,
+) {
+    if ["SSLProtocol", "SSLCipherSuite", "SSLHonorCipherOrder"]
+        .iter()
+        .any(|s| directive.eq_ignore_ascii_case(s))
+    {
+        pending.push((start, end, directive.to_owned(), "tls_server"));
+    }
 }
 
 fn haproxy(text: &str) -> Option<ConfigurationFacts> {
@@ -249,6 +258,10 @@ fn bounded(value: &Value, depth: usize, remaining: &mut usize) -> bool {
         return false;
     }
     *remaining -= 1;
+    bounded_value(value, depth, remaining)
+}
+
+fn bounded_value(value: &Value, depth: usize, remaining: &mut usize) -> bool {
     match value {
         Value::Object(map) => {
             map.len() <= 1024
@@ -387,23 +400,43 @@ fn block_lines(text: &str) -> Option<Vec<BlockLine>> {
             {
                 return None;
             }
-            if value.is_empty() {
-                parents.push((key_indent, key.into()));
-            } else {
-                result.push(BlockLine {
-                    start: offset,
-                    end: offset + line.len(),
-                    path: parents.iter().map(|(_, k)| k.clone()).collect(),
-                    key: key.into(),
-                    value: value.into(),
-                });
-            }
+            update_parents(
+                &mut parents,
+                &mut result,
+                offset,
+                line,
+                key_indent,
+                key,
+                value,
+            );
         } else if item.is_none() {
             return None;
         }
         offset += raw.len();
     }
     Some(result)
+}
+
+fn update_parents(
+    parents: &mut Vec<(usize, String)>,
+    result: &mut Vec<BlockLine>,
+    offset: usize,
+    line: &str,
+    key_indent: usize,
+    key: &str,
+    value: &str,
+) {
+    if value.is_empty() {
+        parents.push((key_indent, key.into()));
+    } else {
+        result.push(BlockLine {
+            start: offset,
+            end: offset + line.len(),
+            path: parents.iter().map(|(_, k)| k.clone()).collect(),
+            key: key.into(),
+            value: value.into(),
+        });
+    }
 }
 
 fn context(

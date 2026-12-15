@@ -2,10 +2,15 @@
 <title>pqc-scan · Uses</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:clamp(1rem,4vw,3rem);background:#f4f7f8;color:#142e3b;font:16px/1.6 system-ui,sans-serif}header,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}header strong{letter-spacing:.1em;color:#006961}h1{font-size:clamp(1.45rem,4vw,2rem);margin:.7rem 0}h2{font-size:1.13rem;margin:0 0 12px}section,article{background:white;border:1px solid #cedee1;border-radius:14px;padding:clamp(14px,3vw,26px);margin:16px 0}label{display:block;font-size:.9rem;font-weight:600}input,button,select,textarea,a{border:1px solid #89a9ad;border-radius:7px;padding:.58rem .72rem;background:white;color:inherit;font:inherit;max-width:100%}input,select,textarea{display:block;width:100%;margin-top:.3rem;font-weight:400}button,a,summary{cursor:pointer;font-weight:600;color:#00645e}button.primary{background:#00645e;color:white}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled),a:hover{box-shadow:0 0 0 2px #48b8aa}textarea{font:14px/1.5 ui-monospace,monospace;min-height:15rem}a{text-decoration:none}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}p,section,article{overflow-wrap:anywhere}details{padding:12px 0;border-top:1px solid #dce6e8;margin-top:.75rem}#items label{padding:10px 4px;border-bottom:1px solid #e6edee}input[type=checkbox]{display:inline;width:auto;margin-right:.7rem}#message{font-weight:600;color:#005850}#message.error{color:#a52815}#result:empty{display:none}:focus-visible{outline:3px solid #bd6400;outline-offset:2px}
+.bar[hidden]{display:none}
 </style>
 <header><strong>PQC-SCAN</strong><button id="lang"></button></header>
 <h1 data-label="暗号利用を登録・比較|Review cryptographic uses"></h1>
 <p id="info"></p>
+<details id="diagnosticPanel"><summary data-label="検査の詳細と診断|Inspection details and diagnostics"></summary>
+<p id="scopeInfo"></p>
+<div class="bar" id="diagNav"><button id="diagBack" disabled data-label="前の診断|Previous diagnostics"></button><span id="diagPage"></span><button id="diagMore" disabled data-label="次の診断|Next diagnostics"></button></div>
+<p id="diagnostics" aria-live="polite" style="white-space:pre-wrap"></p></details>
 <section><h2 data-label="1　業務処理と根拠|1　Operation and evidence"></h2>
 <div class="grid" id="fields"></div>
 <p data-label="確認できた根拠を選びます。同じ修正箇所には同じ位置を指定してください。|Select reviewed evidence. Reuse the same location for a shared site."></p>

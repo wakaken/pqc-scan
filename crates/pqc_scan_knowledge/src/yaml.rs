@@ -20,33 +20,14 @@ pub fn validate_yaml(text: &str) -> Result<()> {
         }
         // A document marker is not a plain scalar. Properties on the same
         // line belong to the new root node and must receive the same guard.
-        let content = if quote.is_none()
-            && (line.starts_with("---") || line.starts_with("..."))
-            && line.as_bytes().get(3).is_none_or(u8::is_ascii_whitespace)
-        {
-            &line[3..]
-        } else {
-            line
-        };
+        let content = unquoted_content(quote, line);
         let mut plain = false;
         let mut quoted = false;
         let mut previous = None;
         let mut chars = content.chars().peekable();
         while let Some(c) = chars.next() {
             if let Some(q) = quote {
-                if escaped {
-                    escaped = false;
-                } else if c == '\\' && q == '"' {
-                    escaped = true;
-                } else if c == q {
-                    // YAML single quotes escape themselves by doubling.
-                    if q == '\'' && chars.peek() == Some(&'\'') {
-                        chars.next();
-                    } else {
-                        quote = None;
-                        quoted = true;
-                    }
-                }
+                update_escape(&mut quote, &mut escaped, &mut quoted, &mut chars, q, c);
                 continue;
             }
             if c == '#' && previous.is_none_or(char::is_whitespace) {
@@ -111,4 +92,38 @@ pub fn validate_yaml(text: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn unquoted_content(quote: Option<char>, line: &str) -> &str {
+    if quote.is_none()
+        && (line.starts_with("---") || line.starts_with("..."))
+        && line.as_bytes().get(3).is_none_or(u8::is_ascii_whitespace)
+    {
+        &line[3..]
+    } else {
+        line
+    }
+}
+
+fn update_escape(
+    quote: &mut Option<char>,
+    escaped: &mut bool,
+    quoted: &mut bool,
+    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+    q: char,
+    c: char,
+) {
+    if *escaped {
+        *escaped = false;
+    } else if c == '\\' && q == '"' {
+        *escaped = true;
+    } else if c == q {
+        // YAML single quotes escape themselves by doubling.
+        if q == '\'' && chars.peek() == Some(&'\'') {
+            chars.next();
+        } else {
+            *quote = None;
+            *quoted = true;
+        }
+    }
 }

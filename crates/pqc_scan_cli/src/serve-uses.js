@@ -35,8 +35,35 @@
     $("lang").textContent=t("English","日本語");
     if (listing) show();
   }
+  let diagnosticPage=0;
+  function showDiagnostics() {
+    const {coverage:c, diagnostics:entries}=listing;
+    const total=entries.length, start=10*diagnosticPage;
+    $("info").textContent=[
+      t("検査範囲 ","Inspection ")+c.status,
+      listing.total+t(" 件の観測"," observations"),
+      t("読取失敗 ","Read failures ")+(c.read_failed_files??"—"),
+      t("解析失敗 ","Analysis failures ")+(c.analysis_failed_files??"—"),
+      t("診断 ","Diagnostics ")+total, listing.input.sha256
+    ].join(" · ");
+    $("scopeInfo").textContent=[
+      t("対象ファイル ","Selected files ")+(c.selected_files??"—"),
+      t("除外 ","Excluded ")+(c.excluded_enumerated_files??"—"),
+      t("ファイル上限（バイト） ","File limit (bytes) ")+(listing.inspection?.max_file_size_bytes??"—"),
+      t("Markdown 除外 ","Markdown excluded ")+(listing.inspection?.markdown_excluded??"—"),
+      t("Git 無視設定 ","Git ignore ")+(listing.inspection?.git_ignore??"—")
+    ].join(" · ");
+    $("diagNav").hidden=total<=10;
+    $("diagBack").disabled=!start;
+    $("diagMore").disabled=start+10>=total;
+    $("diagPage").textContent=(diagnosticPage+1)+" / "+Math.max(1,Math.ceil(total/10));
+    $("diagnostics").textContent=entries.slice(start,start+10)
+      .map((entry,i)=>[start+i+1,entry.code||"—",entry.file].join(" ")).join("\n");
+  }
+  $("diagMore").onclick=()=>{diagnosticPage++;showDiagnostics();};
+  $("diagBack").onclick=()=>{diagnosticPage--;showDiagnostics();};
   function show() {
-    $("info").textContent=t("検査範囲 ","Inspection ")+listing.coverage.status+" · "+listing.total+t(" 件の観測"," observations")+" · "+listing.input.sha256+" "+listing.diagnostics.slice(0,10).map(d=>[d.code,d.file].join(" ")).join(" · ");
+    showDiagnostics();
     $("items").replaceChildren();
     for (const o of listing.observations) {
       for (const f of o.findings.length?o.findings:[undefined]) {
@@ -44,7 +71,7 @@
         const key=o.observation+"/"+(f||"");
         box.type="checkbox"; box.checked=selected.has(key);
         box.onchange=()=>box.checked?selected.set(key,{observation:o.observation,finding:f}):selected.delete(key);
-        label.append(box,[o.rule||"—",o.path||"—",o.line||"—",f||o.observation].join(" · "));
+        label.append(box,[o.rule||"—",o.path||"—",o.line||"—",t("観測 ","Observation ")+o.observation, ...(f?[t("検出 ","Finding ")+f]:[])].join(" · "));
         $("items").append(label);
       }
     }
@@ -63,7 +90,7 @@
       const now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
       $("asof").value=now<data.as_of?data.as_of:now;
     } else if(listing.input.sha256!==data.input.sha256) throw Error("input_binding_mismatch");
-    listing=data; page=n; show();
+    diagnosticPage=0; listing=data; page=n; show();
   }
   const reportError=err=>message(t("入力を確認してください。","Check the input. ")+(/^[a-z_]+$/.test(err.message)?err.message:"invalid_input"),true);
   $("lang").onclick=()=>{en=!en;invalidate();localize();};

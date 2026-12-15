@@ -6,14 +6,34 @@ use std::{
 use tree_sitter::Node;
 
 #[derive(Default)]
-pub(super) struct Index<'tree> {
-    setters: Vec<(Scope, Node<'tree>, Node<'tree>)>,
+struct Namespaces {
     shadows: BTreeMap<usize, bool>,
+    namespaces: BTreeMap<usize, Namespace>,
+    namespace_order: Vec<usize>,
+}
+impl Namespaces {
+    fn resolve_shadows(&mut self) {
+        for id in &self.namespace_order {
+            let namespace = &self.namespaces[id];
+            let parent = namespace.parent.and_then(|id| self.namespaces.get(&id));
+            let relative = parent.is_some_and(|parent| parent.relative_shadow)
+                || self.shadows.contains_key(id);
+            let absolute = parent.is_some_and(|parent| parent.absolute_shadow)
+                || self.shadows.get(id).copied().unwrap_or(false);
+            if let Some(namespace) = self.namespaces.get_mut(id) {
+                namespace.relative_shadow = relative;
+                namespace.absolute_shadow = absolute;
+            }
+        }
+    }
+}
+#[derive(Default)]
+pub(super) struct Index<'tree> {
+    lexical: Namespaces,
+    setters: Vec<(Scope, Node<'tree>, Node<'tree>)>,
     contexts: BTreeMap<usize, Context>,
     regions: BTreeMap<Scope, Region>,
     region_order: Vec<Scope>,
-    namespaces: BTreeMap<usize, Namespace>,
-    namespace_order: Vec<usize>,
     parameters: BTreeSet<(Scope, String)>,
     names: BTreeMap<Scope, BTreeSet<String>>,
     declarations: BTreeMap<(Scope, String), usize>,
@@ -139,9 +159,7 @@ impl<'tree> Index<'tree> {
             let parent = matches!(node.kind(), "block" | "do_block" | "lambda")
                 .then_some(inherited.map(|context| context.scope))
                 .flatten();
-            let barrier = parent
-                .and_then(|parent| self.regions.get(&parent).map(|region| region.barrier))
-                .unwrap_or(owner);
+            let barrier = self.scope_barrier(owner, parent);
             self.regions.insert(
                 owner,
                 Region {
@@ -159,7 +177,7 @@ impl<'tree> Index<'tree> {
             return;
         };
         let namespace = if matches!(node.kind(), "class" | "module" | "program") {
-            self.namespaces.insert(
+            self.lexical.namespaces.insert(
                 node.id(),
                 Namespace {
                     parent: inherited.map(|context| context.namespace),
@@ -167,7 +185,7 @@ impl<'tree> Index<'tree> {
                     absolute_shadow: false,
                 },
             );
-            self.namespace_order.push(node.id());
+            self.lexical.namespace_order.push(node.id());
             node.id()
         } else if let Some(context) = inherited {
             context.namespace
@@ -190,37 +208,83 @@ impl<'tree> Index<'tree> {
                 parameter_path,
             },
         );
-        if let Some(name) = local(node, text) {
-            self.names.entry(owner).or_default().insert(name.to_owned());
-            if parameter_path {
-                self.parameters.insert((owner, name.to_owned()));
+        self.record_name(node, text, owner, parameter_path);
+        self.observe_binding(node, text, assignments, owner, namespace);
+    }
+
+    fn observe_binding(
+        &mut self,
+        node: Node<'tree>,
+        text: &str,
+        assignments: &mut Vec<(Scope, String, Node<'tree>)>,
+        owner: Scope,
+        namespace: usize,
+    ) {
+        match node.kind() {
+            "assignment" => self.observe_assignment(node, text, assignments, owner),
+            "class" | "module" => {
+                if let Some(name) = node.child_by_field_name("name") {
+                    self.shadow(name, node.parent().unwrap_or(node), text);
+                }
             }
+            "call" => {
+                self.observe_call(node, text, owner);
+                if node.child_by_field_name("method").is_some_and(|m| {
+                    matches!(
+                        source(m, text),
+                        "const_set"
+                            | "remove_const"
+                            | "autoload"
+                            | "class_eval"
+                            | "module_eval"
+                            | "eval"
+                            | "send"
+                            | "public_send"
+                            | "__send__"
+                    )
+                }) {
+                    self.lexical.shadows.insert(namespace, true);
+                }
+            }
+            "operator_assignment" | "multiple_assignment" => {
+                self.observe_operator(node, text, assignments, owner)
+            }
+            _ => {}
         }
-        if node.kind() == "assignment" {
-            if let (Some(left), Some(right)) = (
-                node.child_by_field_name("left"),
-                node.child_by_field_name("right"),
-            ) {
-                if let Some(name) = local(left, text) {
-                    self.names.entry(owner).or_default().insert(name.to_owned());
-                    assignments.push((owner, name.to_owned(), right));
-                } else if matches!(left.kind(), "constant" | "scope_resolution") {
-                    self.shadow(left, node, text);
-                } else if left.kind() == "call"
-                    && left
-                        .child_by_field_name("method")
-                        .is_some_and(|m| source(m, text) == "private_key")
-                {
-                    if let Some(receiver) = left.child_by_field_name("receiver") {
-                        self.setters.push((owner, receiver, right));
-                    }
+    }
+
+    fn observe_assignment(
+        &mut self,
+        node: Node<'tree>,
+        text: &str,
+        assignments: &mut Vec<(Scope, String, Node<'tree>)>,
+        owner: Scope,
+    ) {
+        if let (Some(left), Some(right)) = (
+            node.child_by_field_name("left"),
+            node.child_by_field_name("right"),
+        ) {
+            if let Some(name) = local(left, text) {
+                self.names.entry(owner).or_default().insert(name.to_owned());
+                assignments.push((owner, name.to_owned(), right));
+            } else if matches!(left.kind(), "constant" | "scope_resolution") {
+                self.shadow(left, node, text);
+            } else if left.kind() == "call"
+                && left
+                    .child_by_field_name("method")
+                    .is_some_and(|m| source(m, text) == "private_key")
+            {
+                if let Some(receiver) = left.child_by_field_name("receiver") {
+                    self.setters.push((owner, receiver, right));
                 }
             }
         }
-        if node.kind() == "call"
-            && node
-                .child_by_field_name("method")
-                .is_some_and(|m| source(m, text) == "private_key")
+    }
+
+    fn observe_call(&mut self, node: Node<'tree>, text: &str, owner: Scope) {
+        if node
+            .child_by_field_name("method")
+            .is_some_and(|m| source(m, text) == "private_key")
             && node.child_by_field_name("arguments").is_none()
         {
             if let (Some(receiver), Some(error)) = (
@@ -230,43 +294,42 @@ impl<'tree> Index<'tree> {
                 self.setters.push((owner, receiver, error));
             }
         }
-        if matches!(node.kind(), "class" | "module") {
-            if let Some(name) = node.child_by_field_name("name") {
-                self.shadow(name, node.parent().unwrap_or(node), text);
-            }
-        }
-        if node.kind() == "call"
-            && node.child_by_field_name("method").is_some_and(|m| {
-                matches!(
-                    source(m, text),
-                    "const_set"
-                        | "remove_const"
-                        | "autoload"
-                        | "class_eval"
-                        | "module_eval"
-                        | "eval"
-                        | "send"
-                        | "public_send"
-                        | "__send__"
-                )
-            })
-        {
-            self.shadows.insert(namespace, true);
-        }
-        if node.kind() == "operator_assignment" || node.kind() == "multiple_assignment" {
-            if let Some(left) = node.child_by_field_name("left") {
-                let mut cursor = left.walk();
-                let mut stack = vec![left];
-                for _ in 0..256 {
-                    let Some(part) = stack.pop() else { break };
-                    if let Some(name) = local(part, text) {
-                        self.names.entry(owner).or_default().insert(name.to_owned());
-                        assignments.push((owner, name.to_owned(), node));
-                    }
-                    stack.extend(part.named_children(&mut cursor));
+    }
+
+    fn observe_operator(
+        &mut self,
+        node: Node<'tree>,
+        text: &str,
+        assignments: &mut Vec<(Scope, String, Node<'tree>)>,
+        owner: Scope,
+    ) {
+        if let Some(left) = node.child_by_field_name("left") {
+            let mut cursor = left.walk();
+            let mut stack = vec![left];
+            for _ in 0..256 {
+                let Some(part) = stack.pop() else { break };
+                if let Some(name) = local(part, text) {
+                    self.names.entry(owner).or_default().insert(name.to_owned());
+                    assignments.push((owner, name.to_owned(), node));
                 }
+                stack.extend(part.named_children(&mut cursor));
             }
         }
+    }
+
+    fn record_name(&mut self, node: Node<'tree>, text: &str, owner: Scope, parameter_path: bool) {
+        if let Some(name) = local(node, text) {
+            self.names.entry(owner).or_default().insert(name.to_owned());
+            if parameter_path {
+                self.parameters.insert((owner, name.to_owned()));
+            }
+        }
+    }
+
+    fn scope_barrier(&mut self, owner: Scope, parent: Option<Scope>) -> Scope {
+        parent
+            .and_then(|parent| self.regions.get(&parent).map(|region| region.barrier))
+            .unwrap_or(owner)
     }
 
     fn scope(&self, node: Node<'_>) -> Option<Scope> {
@@ -286,18 +349,7 @@ impl<'tree> Index<'tree> {
                 *owner = *binding;
             }
         }
-        for id in &self.namespace_order {
-            let namespace = &self.namespaces[id];
-            let parent = namespace.parent.and_then(|id| self.namespaces.get(&id));
-            let relative = parent.is_some_and(|parent| parent.relative_shadow)
-                || self.shadows.contains_key(id);
-            let absolute = parent.is_some_and(|parent| parent.absolute_shadow)
-                || self.shadows.get(id).copied().unwrap_or(false);
-            if let Some(namespace) = self.namespaces.get_mut(id) {
-                namespace.relative_shadow = relative;
-                namespace.absolute_shadow = absolute;
-            }
-        }
+        self.lexical.resolve_shadows();
     }
 
     fn prepare_bindings(&mut self) {
@@ -402,7 +454,8 @@ impl<'tree> Index<'tree> {
             else {
                 return;
             };
-            self.shadows
+            self.lexical
+                .shadows
                 .entry(namespace)
                 .and_modify(|value| *value |= global)
                 .or_insert(global);
@@ -411,7 +464,7 @@ impl<'tree> Index<'tree> {
 
     fn trusted(&self, node: Node<'_>, absolute: bool) -> Option<bool> {
         let context = self.contexts.get(&node.id())?;
-        let namespace = self.namespaces.get(&context.namespace)?;
+        let namespace = self.lexical.namespaces.get(&context.namespace)?;
         Some(if absolute {
             !namespace.absolute_shadow
         } else {
@@ -539,11 +592,7 @@ impl<'tree> Origins<'_, 'tree, '_> {
             EcOrigin::Absent => {}
         }
         if self.remaining == 0 || depth == 8 {
-            return if self.potential.contains(&owner) {
-                EcOrigin::Possible
-            } else {
-                EcOrigin::Absent
-            };
+            return unresolved_origin(&self.potential, owner, false);
         }
         self.remaining -= 1;
         let Some(name) = local(node, self.text) else {
@@ -557,11 +606,7 @@ impl<'tree> Origins<'_, 'tree, '_> {
         let mut writes = 0;
         for (scope, alias, value) in self.assignments {
             if self.remaining == 0 {
-                return if found || self.potential.contains(&owner) {
-                    EcOrigin::Possible
-                } else {
-                    EcOrigin::Absent
-                };
+                return unresolved_origin(&self.potential, owner, found);
             }
             self.remaining -= 1;
             if *scope == owner && alias == name {
@@ -583,5 +628,13 @@ impl<'tree> Origins<'_, 'tree, '_> {
         } else {
             EcOrigin::Exact
         }
+    }
+}
+
+fn unresolved_origin(potential: &BTreeSet<Scope>, owner: Scope, found: bool) -> EcOrigin {
+    if found || potential.contains(&owner) {
+        EcOrigin::Possible
+    } else {
+        EcOrigin::Absent
     }
 }

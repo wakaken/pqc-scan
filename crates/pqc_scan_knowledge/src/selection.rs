@@ -124,13 +124,8 @@ impl KnowledgeSnapshot {
             return result;
         }
         let config = fields["remediation.kind"] == "configuration";
-        let middleware = config
-            && crate::migration::has_plan(message)
-            && self
-                .manifest()
-                .required_capabilities
-                .iter()
-                .any(|c| c == "middleware-reference-context.v1");
+        let middleware =
+            middleware_context(&self.manifest().required_capabilities, message, config);
         let required: &[&str] = if middleware {
             &[
                 "finding.rule_id",
@@ -233,12 +228,8 @@ impl KnowledgeSnapshot {
                             .strip_prefix("target.")
                             .map(|name| (name.to_owned(), v.clone()));
                     }
-                    (!k.starts_with("runtime.")
-                        && !k.starts_with("source.")
-                        && !k.starts_with("finding.")
-                        && !k.starts_with("reference.")
-                        && !k.starts_with("target."))
-                    .then(|| (k.clone(), v.clone()))
+                    (excluded_runtime_key(k) && !k.starts_with("target."))
+                        .then(|| (k.clone(), v.clone()))
                 })
                 .collect();
             if when.iter().any(|c| {
@@ -296,11 +287,30 @@ impl KnowledgeSnapshot {
                 .unresolved_conditions
                 .insert("target.deployment".into());
         }
-        result.applicability = if result.unresolved_conditions.is_empty() {
-            GuidanceApplicability::Matched
-        } else {
-            GuidanceApplicability::Conditional
-        };
+        result.applicability = resolved_applicability(&result);
         result
     }
+}
+
+fn middleware_context(capabilities: &[String], message: &Record, config: bool) -> bool {
+    config
+        && crate::migration::has_plan(message)
+        && capabilities
+            .iter()
+            .any(|c| c == "middleware-reference-context.v1")
+}
+
+fn resolved_applicability(result: &RecipeSelection) -> GuidanceApplicability {
+    if result.unresolved_conditions.is_empty() {
+        GuidanceApplicability::Matched
+    } else {
+        GuidanceApplicability::Conditional
+    }
+}
+
+fn excluded_runtime_key(k: &str) -> bool {
+    !k.starts_with("runtime.")
+        && !k.starts_with("source.")
+        && !k.starts_with("finding.")
+        && !k.starts_with("reference.")
 }

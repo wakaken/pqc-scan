@@ -61,11 +61,7 @@ impl TargetRequest {
         {
             return Err(ProbeError::InvalidTarget);
         }
-        let unbracketed = if host.starts_with('[') && host.ends_with(']') {
-            &host[1..host.len() - 1]
-        } else {
-            host
-        };
+        let unbracketed = strip_brackets(host);
         let host = if let Ok(ip) = unbracketed.parse::<IpAddr>() {
             if host.starts_with('[') && !matches!(ip, IpAddr::V6(_)) {
                 return Err(ProbeError::InvalidTarget);
@@ -75,9 +71,7 @@ impl TargetRequest {
             if host.contains(['[', ']', ':']) {
                 return Err(ProbeError::InvalidTarget);
             }
-            let ascii = idna::domain_to_ascii_strict(host)
-                .map_err(|_| ProbeError::InvalidTarget)?
-                .to_ascii_lowercase();
+            let ascii = ascii_hostname(host)?;
             let ascii = ascii.strip_suffix('.').unwrap_or(&ascii);
             if ascii.is_empty()
                 || ascii.len() > 253
@@ -99,6 +93,20 @@ impl TargetRequest {
     }
     pub fn port(&self) -> u16 {
         self.port
+    }
+}
+
+fn ascii_hostname(host: &str) -> std::result::Result<String, ProbeError> {
+    Ok(idna::domain_to_ascii_strict(host)
+        .map_err(|_| ProbeError::InvalidTarget)?
+        .to_ascii_lowercase())
+}
+
+fn strip_brackets(host: &str) -> &str {
+    if host.starts_with('[') && host.ends_with(']') {
+        &host[1..host.len() - 1]
+    } else {
+        host
     }
 }
 fn normalize(ip: IpAddr) -> IpAddr {
@@ -190,10 +198,7 @@ impl TargetPolicy {
         budget.begin_resolution()?;
         let deadline = budget.phase_deadline(budget.limits.dns_timeout);
         budget.check(deadline)?;
-        let answers = match &request.host {
-            ProbeHost::Ip(ip) => Ok(vec![*ip]),
-            ProbeHost::Dns(host) => resolver.resolve(host, deadline, budget.cancellation()),
-        };
+        let answers = resolve_answers(&request, resolver, budget, deadline);
         budget.check(deadline)?;
         let answers = answers?;
         if answers.len() > budget.limits.max_dns_answers {
@@ -206,11 +211,7 @@ impl TargetPolicy {
             return Err(ProbeError::AddressDenied);
         }
         let mut checked = Vec::new();
-        for ip in answers.into_iter().map(normalize) {
-            if !checked.contains(&ip) {
-                checked.push(ip);
-            }
-        }
+        normalize_unique_answers(answers, &mut checked);
         Ok(AuthorizedTarget {
             socket: SocketAddr::new(checked[0], request.port),
             host: request.host,
@@ -219,35 +220,50 @@ impl TargetPolicy {
         })
     }
 }
+
+fn normalize_unique_answers(answers: Vec<IpAddr>, checked: &mut Vec<IpAddr>) {
+    for ip in answers.into_iter().map(normalize) {
+        if !checked.contains(&ip) {
+            checked.push(ip);
+        }
+    }
+}
+
+fn resolve_answers(
+    request: &TargetRequest,
+    resolver: &mut impl Resolver,
+    budget: &ProbeBudget,
+    deadline: Instant,
+) -> std::result::Result<Vec<IpAddr>, ProbeError> {
+    match &request.host {
+        ProbeHost::Ip(ip) => Ok(vec![*ip]),
+        ProbeHost::Dns(host) => resolver.resolve(host, deadline, budget.cancellation()),
+    }
+}
 fn public_unicast(ip: IpAddr) -> bool {
     match ip {
-        IpAddr::V4(v4) => {
-            let [a, b, c, _] = v4.octets();
-            !(a == 0
-                || a == 10
-                || a == 127
-                || a >= 224
-                || (a == 100 && (64..=127).contains(&b))
-                || (a == 169 && b == 254)
-                || (a == 172 && (16..=31).contains(&b))
-                || (a == 192 && b == 168)
-                || (a == 192 && b == 0 && c == 0 && ![9, 10].contains(&v4.octets()[3]))
-                || (a == 192 && b == 0 && c == 2)
-                || (a == 192 && b == 88 && c == 99)
-                || (a == 198 && [18, 19].contains(&b))
-                || (a == 198 && b == 51 && c == 100)
-                || (a == 203 && b == 0 && c == 113))
-        }
-        IpAddr::V6(v6) => {
-            let segments = v6.segments();
-            // Permit native global unicast only. Special-purpose 2001::/23,
-            // documentation and 6to4 require explicit local authorization.
-            segments[0] & 0xe000 == 0x2000
-                && !(segments[0] == 0x2001 && segments[1] < 0x0200)
-                && !(segments[0] == 0x2001 && segments[1] == 0x0db8)
-                && segments[0] != 0x2002
-                && !(segments[0] == 0x3fff && segments[1] & 0xf000 == 0)
-        }
+        // Keep the two special-purpose anycast addresses in 192.0.0.0/24.
+        IpAddr::V4(v4) => match v4.octets() {
+            [192, 0, 0, 9 | 10] => true,
+            [0 | 10 | 127 | 224..=255, ..]
+            | [100, 64..=127, ..]
+            | [169, 254, ..]
+            | [172, 16..=31, ..]
+            | [192, 168, ..]
+            | [192, 0, 0 | 2, _]
+            | [192, 88, 99, _]
+            | [198, 18 | 19, ..]
+            | [198, 51, 100, _]
+            | [203, 0, 113, _] => false,
+            _ => true,
+        },
+        // Permit native global unicast only. Special-purpose 2001::/23,
+        // documentation and 6to4 require explicit local authorization.
+        IpAddr::V6(v6) => match v6.segments() {
+            [0x2001, 0..=0x01ff | 0x0db8, ..] | [0x2002, ..] | [0x3fff, 0..=0x0fff, ..] => false,
+            [0x2000..=0x3fff, ..] => true,
+            _ => false,
+        },
     }
 }
 /// A resolver adapter must stop and clean up on deadline/cancellation and retain
@@ -374,6 +390,11 @@ pub struct ProbeBudget {
     limits: ProbeLimits,
     cancellation: Cancellation,
     overall_deadline: Instant,
+    usage: ProbeUsage,
+}
+
+#[derive(Debug, Default)]
+struct ProbeUsage {
     resolved: Cell<bool>,
     #[cfg(feature = "probe-transport")]
     attempted: Cell<bool>,
@@ -393,12 +414,9 @@ impl ProbeBudget {
                 return Err(ProbeError::InvalidTarget);
             }
         }
-        if limits.max_dns_answers == 0
-            || limits.max_dns_answers > caps.max_dns_answers
-            || limits.max_received_bytes == 0
-            || limits.max_received_bytes > caps.max_received_bytes
-            || limits.max_sent_bytes == 0
-            || limits.max_sent_bytes > caps.max_sent_bytes
+        if !(1..=caps.max_dns_answers).contains(&limits.max_dns_answers)
+            || !(1..=caps.max_received_bytes).contains(&limits.max_received_bytes)
+            || !(1..=caps.max_sent_bytes).contains(&limits.max_sent_bytes)
         {
             return Err(ProbeError::InvalidTarget);
         }
@@ -411,11 +429,7 @@ impl ProbeBudget {
             overall_deadline: Instant::now() + limits.overall_timeout,
             limits,
             cancellation,
-            resolved: Cell::new(false),
-            #[cfg(feature = "probe-transport")]
-            attempted: Cell::new(false),
-            received: 0,
-            sent: 0,
+            usage: ProbeUsage::default(),
         })
     }
     pub fn limits(&self) -> &ProbeLimits {
@@ -449,7 +463,7 @@ impl ProbeBudget {
         )
     }
     fn begin_resolution(&self) -> Result<(), ProbeError> {
-        if self.resolved.replace(true) {
+        if self.usage.resolved.replace(true) {
             Err(ProbeError::AttemptLimit)
         } else {
             Ok(())
@@ -457,32 +471,62 @@ impl ProbeBudget {
     }
     #[cfg(feature = "probe-transport")]
     pub(crate) fn begin_attempt(&self) -> Result<(), ProbeError> {
-        if self.attempted.replace(true) {
+        if self.usage.attempted.replace(true) {
             Err(ProbeError::AttemptLimit)
         } else {
             Ok(())
         }
     }
     pub fn received_bytes(&self) -> u64 {
-        self.received
+        self.usage.received
     }
     pub fn sent_bytes(&self) -> u64 {
-        self.sent
+        self.usage.sent
     }
     #[cfg(feature = "probe-transport")]
     pub(crate) fn read_remaining(&self) -> u64 {
-        self.limits.max_received_bytes - self.received
+        self.limits.max_received_bytes - self.usage.received
     }
     #[cfg(feature = "probe-transport")]
     pub(crate) fn write_remaining(&self) -> u64 {
-        self.limits.max_sent_bytes - self.sent
+        self.limits.max_sent_bytes - self.usage.sent
     }
     #[cfg(feature = "probe-transport")]
     pub(crate) fn debit_read(&mut self, n: usize) {
-        self.received += n as u64;
+        self.usage.received += n as u64;
     }
     #[cfg(feature = "probe-transport")]
     pub(crate) fn debit_write(&mut self, n: usize) {
-        self.sent += n as u64;
+        self.usage.sent += n as u64;
+    }
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::*;
+    #[test]
+    fn endpoint_ranges_preserve_exceptions_and_boundaries() {
+        for address in [
+            "192.0.0.9",
+            "192.0.0.10",
+            "100.128.0.0",
+            "2001:200::1",
+            "3fff:1000::1",
+            "2003::1",
+        ] {
+            assert!(public_unicast(address.parse().unwrap()), "{address}");
+        }
+        for address in [
+            "192.0.0.8",
+            "192.0.0.11",
+            "100.127.255.255",
+            "2001:1ff::1",
+            "2001:db8::1",
+            "3fff:fff::1",
+            "2002::1",
+            "4000::1",
+        ] {
+            assert!(!public_unicast(address.parse().unwrap()), "{address}");
+        }
     }
 }

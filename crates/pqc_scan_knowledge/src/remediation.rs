@@ -64,10 +64,7 @@ pub(crate) fn validate_source_context(
     let source_key = key
         .strip_prefix("source.remediation.")
         .ok_or(Error::InvalidData)?;
-    let native_tls = source_key == "rule:PQC_RUBY_CLASSICAL_GROUPS:OpenSSL::SSL::SSLContext.groups"
-        || source_key == "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups"
-        || source_key == "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID"
-        || source_key == "source.c.api:SSL_CTX_set1_groups_list:api_call_reference";
+    let native_tls = native_tls_context(source_key);
     if native_tls
         && !manifest
             .required_capabilities
@@ -375,6 +372,13 @@ pub(crate) fn validate_source_context(
     Ok(())
 }
 
+fn native_tls_context(source_key: &str) -> bool {
+    source_key == "rule:PQC_RUBY_CLASSICAL_GROUPS:OpenSSL::SSL::SSLContext.groups"
+        || source_key == "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups"
+        || source_key == "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID"
+        || source_key == "source.c.api:SSL_CTX_set1_groups_list:api_call_reference"
+}
+
 fn is_current(record: &Record, date: &str) -> bool {
     record.verification == Verification::Verified
         && conditions::applies(record, &[], &crate::Premises::new(), date)
@@ -561,11 +565,7 @@ fn validate_message(
                 return Err(Error::InvalidData);
             }
             for c in &version_conditions {
-                let minimum = match c {
-                    crate::Condition::Equal { value, .. } => conditions::version(value),
-                    crate::Condition::VersionRange { min, .. } => conditions::version(min),
-                    _ => None,
-                };
+                let minimum = minimum_fields(c);
                 migration_minimum = migration_minimum.max(minimum);
             }
             let target = crate::Premises::from([(
@@ -651,6 +651,14 @@ fn validate_message(
     Ok(())
 }
 
+fn minimum_fields(c: &crate::Condition) -> Option<[u64; 4]> {
+    match c {
+        crate::Condition::Equal { value, .. } => conditions::version(value),
+        crate::Condition::VersionRange { min, .. } => conditions::version(min),
+        _ => None,
+    }
+}
+
 pub(crate) fn validate(manifest: &Manifest, records: &BTreeMap<String, Record>) -> Result<()> {
     let mut purposes: BTreeMap<&str, Vec<&Record>> = BTreeMap::new();
     for record in records.values() {
@@ -704,35 +712,7 @@ pub(crate) fn validate(manifest: &Manifest, records: &BTreeMap<String, Record>) 
             record,
         );
         if fields.keys().any(|k| k.starts_with("remediation.")) {
-            if crate::migration::has_plan(record)
-                && !manifest
-                    .required_capabilities
-                    .iter()
-                    .any(|c| c == crate::migration::CAPABILITY)
-            {
-                return Err(Error::UnsupportedCapability);
-            }
-            if !manifest
-                .required_capabilities
-                .iter()
-                .any(|c| c == CAPABILITY)
-            {
-                return Err(Error::UnsupportedCapability);
-            }
-            // Retired and future editions retain their own validity interval.
-            // A currently active recipe cannot borrow an expired capability.
-            let date = record
-                .valid_from
-                .as_deref()
-                .filter(|d| *d > manifest.reference_date.as_str())
-                .or_else(|| {
-                    record
-                        .valid_until
-                        .as_deref()
-                        .filter(|d| *d < manifest.reference_date.as_str())
-                })
-                .unwrap_or(&manifest.reference_date);
-            validate_message(record, records, date, &purposes, &mut remaining)?;
+            validate_migration_capability(manifest, records, &purposes, &mut remaining, record)?;
         }
     }
     if recipe_outputs.iter().any(|id| {
@@ -785,5 +765,42 @@ pub(crate) fn validate(manifest: &Manifest, records: &BTreeMap<String, Record>) 
             return Err(Error::Conflict);
         }
     }
+    Ok(())
+}
+
+fn validate_migration_capability(
+    manifest: &Manifest,
+    records: &BTreeMap<String, Record>,
+    purposes: &BTreeMap<&str, Vec<&Record>>,
+    remaining: &mut usize,
+    record: &Record,
+) -> std::result::Result<(), Error> {
+    if crate::migration::has_plan(record)
+        && !manifest
+            .required_capabilities
+            .iter()
+            .any(|c| c == crate::migration::CAPABILITY)
+    {
+        return Err(Error::UnsupportedCapability);
+    }
+    if !manifest
+        .required_capabilities
+        .iter()
+        .any(|c| c == CAPABILITY)
+    {
+        return Err(Error::UnsupportedCapability);
+    }
+    let date = record
+        .valid_from
+        .as_deref()
+        .filter(|d| *d > manifest.reference_date.as_str())
+        .or_else(|| {
+            record
+                .valid_until
+                .as_deref()
+                .filter(|d| *d < manifest.reference_date.as_str())
+        })
+        .unwrap_or(&manifest.reference_date);
+    validate_message(record, records, date, purposes, remaining)?;
     Ok(())
 }

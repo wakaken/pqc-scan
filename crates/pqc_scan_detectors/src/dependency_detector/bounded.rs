@@ -163,22 +163,26 @@ fn go(text: &str) -> anyhow::Result<Parsed> {
             incomplete = true;
             continue;
         };
-        if fields.len() == 2 && valid_go_module_version(fields[1]) {
-            b.add(
-                "golang",
-                fields[0],
-                Some(fields[1]),
-                Some(fields[1]),
-                None,
-                Origin::Manifest,
-                i + 1,
-                false,
-            );
-        } else {
-            incomplete = true;
-        }
+        parse_module(&mut b, &mut incomplete, i, fields);
     }
     finish(b, incomplete || block || metadata_block.is_some())
+}
+
+fn parse_module(b: &mut Build, incomplete: &mut bool, i: usize, fields: &[&str]) {
+    if fields.len() == 2 && valid_go_module_version(fields[1]) {
+        b.add(
+            "golang",
+            fields[0],
+            Some(fields[1]),
+            Some(fields[1]),
+            None,
+            Origin::Manifest,
+            i + 1,
+            false,
+        );
+    } else {
+        *incomplete = true;
+    }
 }
 fn valid_go_module_version(value: &str) -> bool {
     static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
@@ -230,17 +234,19 @@ fn valid_go_metadata(kind: &str, body: &str) -> bool {
         "exclude" => {
             fields.len() == 2 && valid_dependency_name(fields[0], "golang") && version(fields[1])
         }
-        "retract" => {
-            if let Some(range) = body.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
-                range
-                    .split_once(',')
-                    .is_some_and(|(lo, hi)| version(lo.trim()) && version(hi.trim()))
-            } else {
-                version(body)
-            }
-        }
+        "retract" => check_range(body, version),
 
         _ => false,
+    }
+}
+
+fn check_range(body: &str, version: fn(&str) -> bool) -> bool {
+    if let Some(range) = body.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+        range
+            .split_once(',')
+            .is_some_and(|(lo, hi)| version(lo.trim()) && version(hi.trim()))
+    } else {
+        version(body)
     }
 }
 pub(super) fn requirements(text: &str) -> anyhow::Result<Parsed> {
@@ -292,24 +298,28 @@ pub(super) fn requirements(text: &str) -> anyhow::Result<Parsed> {
             );
             // Preserve the flat inventory's historical first-version projection;
             // the full comparator list remains in the declaration facts.
-            if b.items.len() > count {
-                if let Some(spec) = spec {
-                    let version = spec
-                        .trim_start_matches(['=', '>', '<', '!', '~'])
-                        .trim()
-                        .split(',')
-                        .next()
-                        .unwrap_or("")
-                        .trim();
-                    b.items.last_mut().unwrap().version = version.to_string();
-                }
-            }
+            project_first_version(&mut b, spec, count);
         } else {
             incomplete = true;
             preserve(&mut b, "requirements.txt", &l, line);
         }
     }
     finish(b, incomplete)
+}
+
+fn project_first_version(b: &mut Build, spec: Option<&str>, count: usize) {
+    if b.items.len() > count {
+        if let Some(spec) = spec {
+            let version = spec
+                .trim_start_matches(['=', '>', '<', '!', '~'])
+                .trim()
+                .split(',')
+                .next()
+                .unwrap_or("")
+                .trim();
+            b.items.last_mut().unwrap().version = version.to_string();
+        }
+    }
 }
 fn gemfile(text: &str) -> anyhow::Result<Parsed> {
     let mut b = Build::new(DetectorStatus::Complete);
@@ -414,8 +424,7 @@ fn gemlock(text: &str) -> anyhow::Result<Parsed> {
             continue;
         }
         if !raw.starts_with(' ') {
-            incomplete |=
-                section == "GIT" && (!remote || !revision) || section == "PATH" && !remote;
+            incomplete |= incomplete_section(section, remote, revision);
             remote = false;
             revision = false;
             section = raw;
@@ -448,12 +457,7 @@ fn gemlock(text: &str) -> anyhow::Result<Parsed> {
             if !specs && raw.starts_with("  remote:") {
                 remote = raw.len() > "  remote: ".len();
             }
-            if !specs && raw.starts_with("  revision:") {
-                revision = raw.trim_start().strip_prefix("revision:").is_some_and(|s| {
-                    let s = s.trim();
-                    (7..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit())
-                });
-            }
+            revision_line(specs, &mut revision, raw);
             if !specs
                 && matches!(section, "GIT" | "PATH")
                 && [
@@ -471,11 +475,7 @@ fn gemlock(text: &str) -> anyhow::Result<Parsed> {
                 continue;
             }
             if let Some(c) = spec.captures(raw).filter(|_| specs) {
-                let origin = match section {
-                    "GIT" => Origin::Git,
-                    "PATH" => Origin::Path,
-                    _ => source,
-                };
+                let origin = section_origin(section, source);
                 let resolved = matches!(origin, Origin::LockResolved)
                     .then(|| gemlock_registry_version(&c[2], &platforms))
                     .flatten();
@@ -512,8 +512,29 @@ fn gemlock(text: &str) -> anyhow::Result<Parsed> {
             incomplete = true;
         }
     }
-    incomplete |= section == "GIT" && (!remote || !revision) || section == "PATH" && !remote;
+    incomplete |= incomplete_section(section, remote, revision);
     finish(b, incomplete)
+}
+
+fn incomplete_section(section: &str, remote: bool, revision: bool) -> bool {
+    section == "GIT" && (!remote || !revision) || section == "PATH" && !remote
+}
+
+fn revision_line(specs: bool, revision: &mut bool, raw: &str) {
+    if !specs && raw.starts_with("  revision:") {
+        *revision = raw.trim_start().strip_prefix("revision:").is_some_and(|s| {
+            let s = s.trim();
+            (7..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit())
+        });
+    }
+}
+
+fn section_origin(section: &str, source: Origin) -> Origin {
+    match section {
+        "GIT" => Origin::Git,
+        "PATH" => Origin::Path,
+        _ => source,
+    }
 }
 // Keep the original platform-qualified record as reported_version. Only a
 // corroborated platform suffix may be removed for the resolved registry version.
@@ -532,18 +553,22 @@ fn gemlock_registry_version<'a>(
             continue;
         }
         let suffix = &record[offset + 1..];
-        let declared = suffix != "ruby"
-            && (platforms.contains(suffix)
-                || suffix
-                    .strip_suffix("-gnu")
-                    .filter(|base| base.ends_with("-linux"))
-                    .is_some_and(|base| platforms.contains(base)));
+        let declared = declared_platform_suffix(platforms, suffix);
         let version = &record[..offset];
         if declared && resolved_dependency_version("gem", version) {
             return Some(version);
         }
     }
     None
+}
+
+fn declared_platform_suffix(platforms: &std::collections::BTreeSet<&str>, suffix: &str) -> bool {
+    suffix != "ruby"
+        && (platforms.contains(suffix)
+            || suffix
+                .strip_suffix("-gnu")
+                .filter(|base| base.ends_with("-linux"))
+                .is_some_and(|base| platforms.contains(base)))
 }
 
 fn pom(text: &str) -> anyhow::Result<Parsed> {
@@ -737,19 +762,11 @@ pub(super) fn pom_with_context(
                 declared.as_deref(),
                 declared.as_deref(),
                 None,
-                if conditional {
-                    Origin::ManifestOptional
-                } else {
-                    Origin::Manifest
-                },
+                manifest_origin(conditional),
                 line_col_for_offset(text, n.range().start).0,
                 false,
             );
-            if conditional {
-                if let Some(item) = b.items.get_mut(inserted) {
-                    item.context = Some("conditional_profile_declaration_not_effective");
-                }
-            }
+            conditional_dependency(&mut b, conditional, inserted);
         }
         if !any {
             let group = expand_maven(group, &base);
@@ -777,6 +794,22 @@ pub(super) fn pom_with_context(
         b.status = DetectorStatus::Truncated;
     }
     finish(b, incomplete)
+}
+
+fn manifest_origin(conditional: bool) -> Origin {
+    if conditional {
+        Origin::ManifestOptional
+    } else {
+        Origin::Manifest
+    }
+}
+
+fn conditional_dependency(b: &mut Build, conditional: bool, inserted: usize) {
+    if conditional {
+        if let Some(item) = b.items.get_mut(inserted) {
+            item.context = Some("conditional_profile_declaration_not_effective");
+        }
+    }
 }
 fn expand_maven(value: &str, properties: &std::collections::BTreeMap<String, String>) -> String {
     let re = Regex::new(r"\$\{([A-Za-z0-9_.-]+)\}").unwrap();

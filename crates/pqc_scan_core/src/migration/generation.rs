@@ -29,6 +29,22 @@ pub struct ClaimAnswer {
     pub value: Option<Value>,
 }
 
+impl ClaimAnswer {
+    fn destination<'a, 'b>(
+        &'a self,
+        set: &'b mut serde_json::Map<String, Value>,
+        support: &'b mut serde_json::Map<String, Value>,
+    ) -> Result<(&'b mut serde_json::Map<String, Value>, &'a str)> {
+        let (entries, name) = match self.field.strip_prefix("support.") {
+            Some(name) if SUPPORT_NAMES.contains(&name) => (support, name),
+            Some(_) => return Err(Error::InvalidInput),
+            None if self.field == "support" => return Err(Error::InvalidInput),
+            None => (set, self.field.as_str()),
+        };
+        Ok((entries, name))
+    }
+}
+
 /// Validated existing claim set, shared by headless and local UI callers.
 #[derive(Debug, Clone, Default)]
 pub struct ContextClaims(std::sync::Arc<ClaimSet>);
@@ -47,9 +63,10 @@ impl ContextClaims {
             return Err(Error::ResourceLimit);
         }
         let mut set = serde_json::Map::new();
-        let mut seen = BTreeSet::new();
+        let mut support = serde_json::Map::new();
         for answer in answers {
-            if !seen.insert(&answer.field) {
+            let (entries, name) = answer.destination(&mut set, &mut support)?;
+            if entries.contains_key(name) {
                 return Err(Error::InvalidInput);
             }
             let claim = match &answer.value {
@@ -58,21 +75,10 @@ impl ContextClaims {
                 }
                 None => serde_json::json!({"state":"unknown","provenance":provenance}),
             };
-            if let Some(name) = answer.field.strip_prefix("support.") {
-                if !SUPPORT_NAMES.contains(&name) {
-                    return Err(Error::InvalidInput);
-                }
-                set.entry("support")
-                    .or_insert_with(|| serde_json::json!({}))
-                    .as_object_mut()
-                    .ok_or(Error::InvalidInput)?
-                    .insert(name.to_owned(), claim);
-            } else {
-                if answer.field == "support" {
-                    return Err(Error::InvalidInput);
-                }
-                set.insert(answer.field.clone(), claim);
-            }
+            entries.insert(name.to_owned(), claim);
+        }
+        if !support.is_empty() {
+            set.insert("support".into(), Value::Object(support));
         }
         Self::parse_with_references(
             &serde_json::to_vec(&set).map_err(|_| Error::InvalidInput)?,
@@ -103,7 +109,7 @@ impl Provenance {
             valid_until: valid_until.map(str::to_owned),
             reference_id: None,
         };
-        provenance(&mut result, &BTreeSet::new())?;
+        result.validate(&BTreeSet::new())?;
         Ok(result)
     }
 }
@@ -114,6 +120,25 @@ pub struct ContextSelection {
     pub target_index: usize,
     pub system_id: String,
     pub claims: ContextClaims,
+}
+
+impl ContextSelection {
+    /// Charge the exact compact form after omitted fields have been removed.
+    fn binding_row(&self, target: &Target) -> Result<(Value, usize)> {
+        let mut row = serde_json::to_value(Binding {
+            target_id: target.id.clone(),
+            system_id: self.system_id.clone(),
+            claims: None,
+        })
+        .map_err(|_| Error::InvalidInput)?;
+        row["claims"] =
+            serde_json::to_value(self.claims.0.as_ref()).map_err(|_| Error::InvalidInput)?;
+        omit_absent(&mut row);
+        let size = serde_json::to_vec(&row)
+            .map_err(|_| Error::InvalidInput)?
+            .len();
+        Ok((row, size))
+    }
 }
 
 pub fn generate_context(
@@ -137,19 +162,60 @@ pub fn generate_context_with_references(
     if selections.len() > 4096 {
         return Err(Error::ResourceLimit);
     }
-    let mut systems = BTreeSet::new();
-    let mut seen = BTreeSet::new();
-    let mut bindings = Vec::new();
-    let mut minimum_size = 0usize;
+    let mut draft = SelectedBindings::default();
     for selection in selections {
         let target = evidence
             .targets()
             .get(selection.target_index)
             .ok_or(Error::InvalidReference)?;
-        if !seen.insert(&target.id) {
-            return Err(Error::AmbiguousContextBinding);
-        }
-        if !target.bindable {
+        draft.bind(selection, target)?;
+    }
+
+    let bytes = draft.encode(evidence, organization_id, references)?;
+    let context = MigrationContext::from_bytes(&bytes)?;
+    context.bind(evidence, as_of)?;
+    Ok(bytes)
+}
+
+#[derive(Default)]
+struct SelectedBindings<'a> {
+    systems: BTreeSet<String>,
+    targets: BTreeSet<&'a str>,
+    rows: Vec<Value>,
+    minimum_size: usize,
+}
+
+impl<'a> SelectedBindings<'a> {
+    fn encode(
+        self,
+        evidence: &SavedEvidence,
+        organization_id: &str,
+        references: &[ContextReference],
+    ) -> Result<Vec<u8>> {
+        let input = Input {
+            format: FORMAT.to_owned(),
+            version: 1,
+            input: InputBinding {
+                format: evidence.input().format,
+                sha256: evidence.input().sha256.clone(),
+            },
+            organization_id: organization_id.to_owned(),
+            systems: self
+                .systems
+                .into_iter()
+                .map(|id| System { id, defaults: None })
+                .collect(),
+            bindings: Vec::new(),
+            organization_defaults: None,
+            references: references.to_vec(),
+        };
+        let mut value = serde_json::to_value(&input).map_err(|_| Error::InvalidInput)?;
+        value["bindings"] = Value::Array(self.rows);
+        encode_value(value)
+    }
+
+    fn bind(&mut self, selection: &ContextSelection, target: &'a Target) -> Result<()> {
+        if !target.bindable || !self.targets.insert(&target.id) {
             return Err(Error::AmbiguousContextBinding);
         }
         if selection.system_id.len() > 64 {
@@ -158,54 +224,19 @@ pub fn generate_context_with_references(
         if !alias(&selection.system_id) {
             return Err(Error::InvalidInput);
         }
-        systems.insert(selection.system_id.clone());
-        if systems.len() > 256 {
+        self.systems.insert(selection.system_id.clone());
+        if self.systems.len() > 256 {
             return Err(Error::ResourceLimit);
         }
-        let mut row = serde_json::to_value(Binding {
-            target_id: target.id.clone(),
-            system_id: selection.system_id.clone(),
-            claims: None,
-        })
-        .map_err(|_| Error::InvalidInput)?;
-        row["claims"] =
-            serde_json::to_value(selection.claims.0.as_ref()).map_err(|_| Error::InvalidInput)?;
-        omit_absent(&mut row);
-        // A lower bound cannot reject any valid final pretty representation.
-        // Check before retaining another row; shared claims never multiply upfront.
-        minimum_size = minimum_size
-            .checked_add(
-                serde_json::to_vec(&row)
-                    .map_err(|_| Error::InvalidInput)?
-                    .len(),
-            )
+        let (row, size) = selection.binding_row(target)?;
+        self.minimum_size = self
+            .minimum_size
+            .checked_add(size)
             .filter(|n| *n <= LIMIT)
             .ok_or(Error::ResourceLimit)?;
-        bindings.push(row);
+        self.rows.push(row);
+        Ok(())
     }
-
-    let input = Input {
-        format: FORMAT.to_owned(),
-        version: 1,
-        input: InputBinding {
-            format: evidence.input().format,
-            sha256: evidence.input().sha256.clone(),
-        },
-        organization_id: organization_id.to_owned(),
-        systems: systems
-            .into_iter()
-            .map(|id| System { id, defaults: None })
-            .collect(),
-        bindings: Vec::new(),
-        organization_defaults: None,
-        references: references.to_vec(),
-    };
-    let mut value = serde_json::to_value(&input).map_err(|_| Error::InvalidInput)?;
-    value["bindings"] = Value::Array(bindings);
-    let bytes = encode_value(value)?;
-    let context = MigrationContext::from_bytes(&bytes)?;
-    context.bind(evidence, as_of)?;
-    Ok(bytes)
 }
 
 fn omit_absent(value: &mut Value) {

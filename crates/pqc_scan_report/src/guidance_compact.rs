@@ -141,12 +141,14 @@ pub(crate) fn strategy_steps(
         ]),
         _ => return None,
     };
-    Some(
-        if lang == ReportLanguage::Ja { ja } else { en }
-            .iter()
-            .map(|s| (*s).to_string())
-            .collect(),
-    )
+    Some(localized_step(lang, en, ja))
+}
+
+fn localized_step(lang: ReportLanguage, en: &[&str], ja: &[&str]) -> Vec<String> {
+    if lang == ReportLanguage::Ja { ja } else { en }
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect()
 }
 
 /// Optional library-family advice is ancillary, not proof that a library is used.

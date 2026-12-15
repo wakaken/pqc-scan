@@ -2,6 +2,58 @@
 
 `pqc-scan` is organized as a Rust workspace with clear module boundaries for CLI, core scanning, rule loading, detectors, and reporting.
 
+## Modular monolith and hexagonal boundaries
+
+The eight workspace crates ship as one executable. The CLI is the composition
+root. CLI commands and the loopback UI drive the same application code. The
+domain owns the facts, decisions and identities. An adapter supplies bounded
+inputs or renders an already computed result. Arrows below show source
+dependencies at the use-case boundary.
+
+```mermaid
+flowchart LR
+  CLI[CLI and loopback UI] --> Scan[Scan application]
+  CLI --> Review[Saved evidence review]
+  CLI --> Diff[Inventory comparison]
+  CLI --> Output[Report adapters]
+  Scan --> Ports[Repository, Detector, clock and progress]
+  Scan --> Facts[Findings, risk and inventory]
+  Review --> Decisions[Migration policy, timing and history]
+  Diff --> Facts
+  Output --> Facts
+  Output --> Decisions
+  Disk[Bounded filesystem] --> Ports
+  Detectors[Detector implementations] --> Ports
+```
+
+| Responsibility | Implementation and constraints |
+| --- | --- |
+| Scan entry and wiring | [pipeline](../crates/pqc_scan_core/src/pipeline.rs) retains the public entry points and supplies the filesystem and clock. [Application](../crates/pqc_scan_core/src/pipeline/application.rs) orders inspection, coverage, advice, inventory and redaction. |
+| Input ports | [Repository and scan parameters](../crates/pqc_scan_core/src/pipeline/ports.rs) bind enumeration, relative names, safe reads, repository context, runtime signals, project premises and snippet supply to one scan. [Detector](../crates/pqc_scan_core/src/detector.rs) remains the public extension point through a crate re-export. |
+| File inspection | [Inspection](../crates/pqc_scan_core/src/pipeline/inspection.rs) records each producer's status, merges privacy ranges and binds observations to the inspected snapshot. Coverage counts each file once. |
+| Filesystem | [Filesystem](../crates/pqc_scan_core/src/pipeline/filesystem.rs) uses the original selection and size limit. [InspectionScope](../crates/pqc_scan_core/src/file_selection.rs) defines path eligibility, the size bound and content preflight. The walker owns bounded reads and root-local ignore matching. It passes the same scope through the repository port to the scan document. Diagnostics, occurrence keys, finding IDs and native bindings must use the same relative names. A single-file root retains its basename in [legacy associations](../crates/pqc_scan_core/src/compat.rs) and label restoration as well as in findings. A new adapter must preserve that rule across all projections, including native evidence. |
+| Domain | [Findings](../crates/pqc_scan_core/src/domain/findings.rs) projects detections into stable IDs, severity, deduplicated findings, CBOM, dependency inventory and counts. It receives a path mapping. The [risk policy](../crates/pqc_scan_core/src/risk.rs) and [use decisions](../crates/pqc_scan_core/src/migration/uses/decisions.rs) have no adapter selection responsibilities. |
+| Use assessment | [Saved facts](../crates/pqc_scan_core/src/migration/evidence.rs) and [input accessors](../crates/pqc_scan_core/src/migration/uses/input.rs) feed the [shared projection](../crates/pqc_scan_core/src/migration/uses/projection.rs). [Declarations](../crates/pqc_scan_core/src/migration/uses/declarations.rs) validate references and preserve provenance. The evaluator works on typed roles, identifiers, evidence and month quantities. Only projection combines the assessment with the original operation metadata. The current-input adapter owns file access. Replay passes prior bytes through the same digest check, normalization and operation assessment. [History](../crates/pqc_scan_core/src/migration/uses/history.rs) rebuilds prior declarations before comparing them and checks trial references even for older evaluators. |
+| Saved evidence | [Review](../crates/pqc_scan_core/src/application.rs) pairs a validated assessment with the evidence that produced it. CLI and HTTP adapters supply optional use inputs after base validation. [File inputs](../crates/pqc_scan_core/src/migration/uses/files.rs) retain distinct byte limits. The existing lower-level assessment APIs remain available. |
+| Output | Return values cross the output boundary. [Protection](../crates/pqc_scan_core/src/pipeline/protection.rs) captures safe labels before native construction and masks raw evidence before returning. Only the caller selects a report language, format and destination. [Diff](../crates/pqc_scan_cli/src/diff_command.rs) owns input and output around the core comparison. |
+
+Knowledge lookup uses the snapshot indexes. [Resolution](../crates/pqc_scan_knowledge/src/model.rs) applies the precedence rules for conflicting scalar claims and incomplete candidate lists. [Use reports](../crates/pqc_scan_report/src/use_report.rs) localize existing results, including partial historical documents. They never re-evaluate a deadline or transfer a trial result.
+
+The boundaries are internal to the existing crates. Core also hosts legacy
+adapters, safe output and platform code. Native binding and project lookup
+still assume the selected repository's path semantics. The in-memory test
+covers inspection and a failed read. Full virtual filesystem support would also
+require independent native reference and single-file tests.
+
+The [domain boundary check](../.agents/skills/verify-pqc-scan/scripts/domain_boundaries.py)
+follows module dependencies through facades. History and decisions must
+stay independent of file adapters. The decision layer interprets validated
+claims and saved protocol facts. It does not initiate a scan or a connection.
+
+Use the [architecture checks](../.agents/skills/verify-pqc-scan/quality.md#architecture-gates-and-measurements)
+when moving a boundary. Exercise the workspace and enabled feature configurations
+separately because the syntax inventory combines conditional source.
+
 ## Workspace Modules
 
 - `pqc_scan_cli`
@@ -9,6 +61,7 @@
   - command dispatch (`scan`, `diff`, `rules list`, `rules show`, optional `probe`)
   - fail-on threshold behavior (`high`, `critical`)
 - `pqc_scan_core`
+  - scan and saved-evidence application services
   - repository walking
   - pipeline orchestration
   - finding normalization and deduplication
@@ -28,6 +81,9 @@
 - `pqc_scan_report`
   - report writers for JSON / HTML / Markdown / SARIF
   - CBOM and dependency SBOM output
+
+- `pqc_scan_knowledge` supplies the shared knowledge snapshot and catalog.
+- `pqc_scan_probe_ssh` and `pqc_scan_probe_tls` provide optional protocol adapters.
 
 ## End-to-End Scan Flow
 

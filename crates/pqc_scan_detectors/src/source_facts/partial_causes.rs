@@ -30,30 +30,32 @@ impl PartialCauses {
             std::array::from_fn(|bits| {
                 let causes = PartialCauses(bits as u8);
                 let mut message = String::from("Source inspection incomplete. ");
-                for cause in [
-                    PartialCause::ParserRecovery,
-                    PartialCause::ConditionalSource,
-                    PartialCause::UnresolvedCryptoBinding,
-                    PartialCause::OpaqueMacro,
-                    PartialCause::OtherSourceUncertainty,
-                ] {
-                    if causes.contains(cause)
-                        || (bits == 0 && cause == PartialCause::OtherSourceUncertainty)
-                    {
-                        message.push_str(match cause {
-                            PartialCause::ParserRecovery => "Parser recovery or missing syntax tokens: parsed regions were inspected; unresolved syntax remains unknown. ",
-                            PartialCause::ConditionalSource => "Conditional source: active branches and build definitions remain unknown. ",
-                            PartialCause::UnresolvedCryptoBinding => "Unresolved supported crypto binding: the receiver or selected algorithm remains unknown. ",
-                            PartialCause::OpaqueMacro => "Opaque macro syntax: source references were retained; macro expansion and build semantics remain unknown. ",
-                            PartialCause::OtherSourceUncertainty => "Other source uncertainty: some supported source facts could not be resolved. ",
-                        });
-                    }
-                }
+                explain_causes(bits, causes, &mut message);
                 message.push_str("Review the affected source and build configuration separately.");
                 message
             })
         });
         &MESSAGES[self.0 as usize]
+    }
+}
+
+fn explain_causes(bits: usize, causes: PartialCauses, message: &mut String) {
+    for cause in [
+        PartialCause::ParserRecovery,
+        PartialCause::ConditionalSource,
+        PartialCause::UnresolvedCryptoBinding,
+        PartialCause::OpaqueMacro,
+        PartialCause::OtherSourceUncertainty,
+    ] {
+        if causes.contains(cause) || (bits == 0 && cause == PartialCause::OtherSourceUncertainty) {
+            message.push_str(match cause {
+                PartialCause::ParserRecovery => "Parser recovery or missing syntax tokens: parsed regions were inspected; unresolved syntax remains unknown. ",
+                PartialCause::ConditionalSource => "Conditional source: active branches and build definitions remain unknown. ",
+                PartialCause::UnresolvedCryptoBinding => "Unresolved supported crypto binding: the receiver or selected algorithm remains unknown. ",
+                PartialCause::OpaqueMacro => "Opaque macro syntax: source references were retained; macro expansion and build semantics remain unknown. ",
+                PartialCause::OtherSourceUncertainty => "Other source uncertainty: some supported source facts could not be resolved. ",
+            });
+        }
     }
 }
 impl From<PartialCause> for PartialCauses {

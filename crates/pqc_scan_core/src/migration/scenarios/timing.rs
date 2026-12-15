@@ -60,7 +60,7 @@ pub(super) struct Need<'a> {
 
 use crate::migration::uses::timing::{self, Gap};
 fn schedule(now: NaiveDate, deadline: NaiveDate, duration: Duration) -> Option<(i64, NaiveDate)> {
-    timing::schedule(now, deadline, duration.months())
+    timing::schedule(now, deadline, timing::DurationMonths(duration.months()))
 }
 fn exposure(
     confirmed: bool,
@@ -71,10 +71,10 @@ fn exposure(
 ) -> timing::Exposure<'_> {
     timing::exposure(
         confirmed,
-        lifetime,
-        criterion,
-        duration.map(Duration::months),
-        horizon,
+        lifetime.map(timing::LifetimeMonths),
+        criterion.map(|(m, c)| (timing::LifetimeMonths(m), c)),
+        duration.map(Duration::months).map(timing::DurationMonths),
+        horizon.map(timing::HorizonMonths),
     )
 }
 pub(super) fn assess<'a>(

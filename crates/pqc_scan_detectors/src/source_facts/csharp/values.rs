@@ -56,10 +56,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 "variable_declarator" => {
                     if let Some(name) = n.child_by_field_name("name") {
                         let value = children(*n).into_iter().find(|c| c.id() != name.id());
-                        let field = n
-                            .parent()
-                            .and_then(|p| p.parent())
-                            .is_some_and(|p| p.kind() == "field_declaration");
+                        let field = is_field(n);
                         let hint = if !field {
                             n.parent()
                                 .and_then(|p| p.child_by_field_name("type"))
@@ -431,21 +428,25 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             "object_creation_expression" => {
                 let kind = unique_kind(self.names, node.child_by_field_name("type")?, true)?;
                 let mut key = kind.key()?;
-                if super::constructor_selector(self.names.ctx, kind) {
-                    if let Some(selected) = argument(node, 0, "parameters", self.names.ctx.text)
-                        .and_then(|n| self.selector(n, 0))
-                        .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s))
-                    {
-                        key.algorithm = selected;
-                    } else {
-                        self.names
-                            .mark_partial(PartialCause::UnresolvedCryptoBinding);
-                    }
-                }
+                self.constructor_selector(node, kind, &mut key);
                 Some(key)
             }
             "invocation_expression" => self.factory(node, depth),
             _ => None,
+        }
+    }
+
+    fn constructor_selector(&self, node: Node<'a>, kind: Kind<'_>, key: &mut Key<'_>) {
+        if super::constructor_selector(self.names.ctx, kind) {
+            if let Some(selected) = argument(node, 0, "parameters", self.names.ctx.text)
+                .and_then(|n| self.selector(n, 0))
+                .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s))
+            {
+                key.algorithm = selected;
+            } else {
+                self.names
+                    .mark_partial(PartialCause::UnresolvedCryptoBinding);
+            }
         }
     }
     pub fn factory(&self, node: Node<'a>, depth: usize) -> Option<Key<'c>> {
@@ -465,33 +466,8 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                 continue;
             }
             let mut key = kind.key()?;
-            if method == "Create"
-                && function
-                    .child_by_field_name("name")
-                    .is_some_and(|n| self.names.ctx.source(n) == "Create")
-                && matches!(
-                    kind,
-                    Kind::Configured {
-                        binding_key: Some("source.csharp.class:System.Security.Cryptography.RSA"),
-                        ..
-                    }
-                )
-            {
-                key.rsa_origin = RsaOrigin::Factory;
-            }
-            if matches!(kind.semantics(), Kind::Pqc(_))
-                && super::factory_selects_parameter(self.names.ctx, kind, method)
-            {
-                let selected = argument(node, 0, "algorithm", self.names.ctx.text)
-                    .and_then(|n| self.selector(n, 0))
-                    .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s));
-                if let Some(selected) = selected {
-                    key.algorithm = selected;
-                } else if super::required_factory_selector(self.names.ctx, kind, method) {
-                    self.names
-                        .mark_partial(PartialCause::UnresolvedCryptoBinding);
-                }
-            }
+            self.create_factory(function, method, kind, &mut key);
+            self.semantic_factory(node, method, kind, &mut key);
             found.push(key);
         }
         if found.len() == 1 {
@@ -502,6 +478,39 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                     .mark_partial(PartialCause::UnresolvedCryptoBinding);
             }
             None
+        }
+    }
+
+    fn create_factory(&self, function: Node<'_>, method: &str, kind: Kind<'_>, key: &mut Key<'_>) {
+        if method == "Create"
+            && function
+                .child_by_field_name("name")
+                .is_some_and(|n| self.names.ctx.source(n) == "Create")
+            && matches!(
+                kind,
+                Kind::Configured {
+                    binding_key: Some("source.csharp.class:System.Security.Cryptography.RSA"),
+                    ..
+                }
+            )
+        {
+            key.rsa_origin = RsaOrigin::Factory;
+        }
+    }
+
+    fn semantic_factory(&self, node: Node<'a>, method: &str, kind: Kind<'_>, key: &mut Key<'_>) {
+        if matches!(kind.semantics(), Kind::Pqc(_))
+            && super::factory_selects_parameter(self.names.ctx, kind, method)
+        {
+            let selected = argument(node, 0, "algorithm", self.names.ctx.text)
+                .and_then(|n| self.selector(n, 0))
+                .filter(|s| compatible(self.names.ctx, kind.family().unwrap_or(""), s));
+            if let Some(selected) = selected {
+                key.algorithm = selected;
+            } else if super::required_factory_selector(self.names.ctx, kind, method) {
+                self.names
+                    .mark_partial(PartialCause::UnresolvedCryptoBinding);
+            }
         }
     }
     pub fn selector(&self, node: Node<'a>, depth: usize) -> Option<String> {
@@ -564,6 +573,12 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         let selected = self.selector(argument(node, 1, "parameters", self.names.ctx.text)?, 0)?;
         compatible(self.names.ctx, families[0], &selected).then_some(selected)
     }
+}
+
+fn is_field(n: &Node<'_>) -> bool {
+    n.parent()
+        .and_then(|p| p.parent())
+        .is_some_and(|p| p.kind() == "field_declaration")
 }
 fn argument<'a>(node: Node<'a>, index: usize, label: &str, text: &str) -> Option<Node<'a>> {
     let args = node.child_by_field_name("arguments")?;

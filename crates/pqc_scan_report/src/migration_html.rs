@@ -73,28 +73,7 @@ pub(crate) fn migration_html_bytes_with_presentation(
     }
     let mut states = BTreeMap::new();
     for l in [ReportLanguage::En, ReportLanguage::Ja] {
-        let c = Labels(l);
-        let key = if l == ReportLanguage::Ja { "ja" } else { "en" };
-        let mut values = BTreeMap::new();
-        for d in r.decisions() {
-            values.insert(
-                format!("urgency:{}", enum_token(&d.urgency)),
-                c.urgency(d.urgency).to_owned(),
-            );
-            values.insert(
-                format!("information:{}", enum_token(&d.information)),
-                c.information(d.information).to_owned(),
-            );
-            values.insert(
-                format!("readiness:{}", enum_token(&d.readiness)),
-                c.readiness(d.readiness).to_owned(),
-            );
-            values.insert(
-                format!("action:{}", enum_token(&d.action.kind)),
-                c.action(d.action.kind).to_owned(),
-            );
-        }
-        states.insert(key, values);
+        localized_copy(r, &mut states, l);
     }
     write!(out,"<!doctype html><html lang=\"{active}\" data-theme=\"light\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><script>{}</script><style>{}\n{}\n{}</style></head><body>",Labels(language).pick("Migration review | pqc-scan","暗号移行レポート | pqc-scan"),include_str!("theme-init.js"),crate::html_report::css(),include_str!("compact.css"),include_str!("migration.css"))?;
     write!(out,"<div class=\"report-settings\" data-settings hidden><label>Language / 言語<select data-language aria-label=\"Language / 言語\"><option value=\"en\">English</option><option value=\"ja\">日本語</option></select></label><label>Theme / 表示<select data-theme-select aria-label=\"Theme / 表示\"><option value=\"light\">Light / ライト</option><option value=\"dark\">Dark / ダーク</option></select></label></div>")?;
@@ -127,6 +106,35 @@ pub(crate) fn migration_html_bytes_with_presentation(
         include_str!("presentation.js")
     )?;
     Ok(out.bytes)
+}
+
+fn localized_copy(
+    r: &MigrationAssessment,
+    states: &mut BTreeMap<&str, BTreeMap<String, String>>,
+    l: ReportLanguage,
+) {
+    let c = Labels(l);
+    let key = if l == ReportLanguage::Ja { "ja" } else { "en" };
+    let mut values = BTreeMap::new();
+    for d in r.decisions() {
+        values.insert(
+            format!("urgency:{}", enum_token(&d.urgency)),
+            c.urgency(d.urgency).to_owned(),
+        );
+        values.insert(
+            format!("information:{}", enum_token(&d.information)),
+            c.information(d.information).to_owned(),
+        );
+        values.insert(
+            format!("readiness:{}", enum_token(&d.readiness)),
+            c.readiness(d.readiness).to_owned(),
+        );
+        values.insert(
+            format!("action:{}", enum_token(&d.action.kind)),
+            c.action(d.action.kind).to_owned(),
+        );
+    }
+    states.insert(key, values);
 }
 fn fallback(
     out: &mut LimitedBuffer,

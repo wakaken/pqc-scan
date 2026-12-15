@@ -46,48 +46,12 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
     let snapshot = crate::knowledge_cache::load(args.kb_dir.as_deref(), None)?;
     let evidence =
         SavedEvidence::read_with_knowledge(&args.input, format, snapshot.clone(), &args.as_of)?;
-    let context = args
-        .context
-        .as_deref()
-        .map(MigrationContext::read)
-        .transpose()
-        .map_err(|e| match e {
-            Error::InvalidInput | Error::InvalidContextBinding => {
-                anyhow::anyhow!("invalid_context")
-            }
-            other => anyhow::Error::from(other),
-        })?;
-    let report = pqc_scan_core::migration::evaluate_with_knowledge(
-        &evidence,
-        context.as_ref(),
-        &args.as_of,
-    )?;
+    let context = read_context(&args)?;
+    let review =
+        pqc_scan_core::application::Review::start(&evidence, context.as_ref(), &args.as_of)?;
     use pqc_scan_core::migration::uses;
-    let extra = if let Some(path) = args.use_context.as_deref() {
-        let bytes = uses::read_context(path)?;
-        let previous = args
-            .compare_use_result
-            .as_deref()
-            .map(uses::read_previous)
-            .transpose()?;
-        let inventory = args
-            .previous_inventory
-            .as_deref()
-            .map(uses::read_inventory)
-            .transpose()?;
-        let result = uses::assess(
-            &evidence,
-            &report,
-            uses::UseInputs {
-                context: &bytes,
-                previous: previous.as_deref(),
-                previous_inventory: inventory.as_deref(),
-            },
-        )?;
-        Some(pqc_scan_report::use_report::artifacts(&result, language)?)
-    } else {
-        None
-    };
+    let report = review.assessment();
+    let extra = use_reports(&args, &review, language)?;
     let out = &args.out_dir;
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     let staging = extra
@@ -103,7 +67,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
     }
     evidence.validate_output_paths(context.as_ref(), &[out.join("scan.knowledge.v2.json")])?;
     let mut receipts = pqc_scan_report::write_knowledge_migration_assessment_reports(
-        &report,
+        report,
         &evidence,
         context.as_ref(),
         out,
@@ -115,7 +79,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         &snapshot,
         &evidence,
         context.as_ref(),
-        &report,
+        report,
         &receipts,
         out,
     )?;
@@ -148,4 +112,49 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         pqc_scan_report::MIGRATION_HTML
     )?;
     Ok(())
+}
+
+fn read_context(args: &AssessArgs) -> anyhow::Result<Option<MigrationContext>> {
+    let context = args
+        .context
+        .as_deref()
+        .map(MigrationContext::read)
+        .transpose()
+        .map_err(|e| match e {
+            Error::InvalidInput | Error::InvalidContextBinding => {
+                anyhow::anyhow!("invalid_context")
+            }
+            other => anyhow::Error::from(other),
+        })?;
+    Ok(context)
+}
+type UseReports = [(&'static str, Vec<u8>); 3];
+fn use_reports(
+    args: &AssessArgs,
+    review: &pqc_scan_core::application::Review<'_>,
+    language: pqc_scan_report::ReportLanguage,
+) -> anyhow::Result<Option<UseReports>> {
+    use pqc_scan_core::migration::uses;
+    let extra = if let Some(path) = args.use_context.as_deref() {
+        let bytes = uses::read_context(path)?;
+        let previous = args
+            .compare_use_result
+            .as_deref()
+            .map(uses::read_previous)
+            .transpose()?;
+        let inventory = args
+            .previous_inventory
+            .as_deref()
+            .map(uses::read_inventory)
+            .transpose()?;
+        let result = review.assess_uses(uses::UseInputs {
+            context: &bytes,
+            previous: previous.as_deref(),
+            previous_inventory: inventory.as_deref(),
+        })?;
+        Some(pqc_scan_report::use_report::artifacts(&result, language)?)
+    } else {
+        None
+    };
+    Ok(extra)
 }

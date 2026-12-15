@@ -182,46 +182,15 @@ impl SourceOccurrence {
         result
             .facts
             .insert("occurrence.binding".into(), "known".into());
-        for (key, value) in values {
-            if !["binding_ref", "kind"].contains(&key.as_str()) {
-                result
-                    .facts
-                    .insert(format!("occurrence.{key}"), value.clone());
-            }
-        }
+        collect_values(values, &mut result);
         result.records.extend([
             matcher.id.clone(),
             descriptor.id.clone(),
             binding.id.clone(),
         ]);
-        for record in [matcher, descriptor, binding] {
-            result
-                .records
-                .extend(record.evidence.iter().map(|e| e.source_ref.clone()));
-        }
+        trace_source_records(matcher, descriptor, binding, &mut result);
         result.algorithms(algorithms, kb, language)?;
-        if kind == SourceKind::Configuration {
-            if let Body::Detection {
-                target_ref: Some(target),
-                ..
-            } = &binding.body
-            {
-                if let Some(record) = kb.verified_at(target, &kb.manifest().reference_date) {
-                    if let Body::Algorithm { family_ref, .. } = &record.body {
-                        result
-                            .facts
-                            .insert("occurrence.algorithm_ref".into(), record.id.clone());
-                        result.records.insert(record.id.clone());
-                        if let Some(family) = family_ref {
-                            result
-                                .facts
-                                .insert("occurrence.algorithm_family_ref".into(), family.clone());
-                            result.records.insert(family.clone());
-                        }
-                    }
-                }
-            }
-        }
+        configuration_reference(kind, kb, binding, &mut result);
         Some(result)
     }
     pub fn from_parser_algorithms(
@@ -287,6 +256,15 @@ impl SourceOccurrence {
                 self.records.insert(family.clone());
             }
         }
+        self.collect_algorithms(targets, unresolved);
+        Some(())
+    }
+
+    fn collect_algorithms(
+        &mut self,
+        targets: BTreeSet<(String, Option<String>)>,
+        unresolved: bool,
+    ) {
         if let Some((algorithm, family)) = targets
             .first()
             .filter(|_| targets.len() == 1 && !unresolved)
@@ -304,7 +282,6 @@ impl SourceOccurrence {
             self.facts
                 .insert("occurrence.algorithm_state".into(), "conflict".into());
         }
-        Some(())
     }
     pub fn premises(&self) -> &Premises {
         &self.facts
@@ -401,6 +378,59 @@ impl SourceOccurrence {
         )
     }
 }
+
+fn collect_values(values: &BTreeMap<String, String>, result: &mut SourceOccurrence) {
+    for (key, value) in values {
+        if !["binding_ref", "kind"].contains(&key.as_str()) {
+            result
+                .facts
+                .insert(format!("occurrence.{key}"), value.clone());
+        }
+    }
+}
+
+fn configuration_reference(
+    kind: SourceKind,
+    kb: &std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+    binding: &pqc_scan_knowledge::Record,
+    result: &mut SourceOccurrence,
+) {
+    if kind == SourceKind::Configuration {
+        if let Body::Detection {
+            target_ref: Some(target),
+            ..
+        } = &binding.body
+        {
+            if let Some(record) = kb.verified_at(target, &kb.manifest().reference_date) {
+                if let Body::Algorithm { family_ref, .. } = &record.body {
+                    result
+                        .facts
+                        .insert("occurrence.algorithm_ref".into(), record.id.clone());
+                    result.records.insert(record.id.clone());
+                    if let Some(family) = family_ref {
+                        result
+                            .facts
+                            .insert("occurrence.algorithm_family_ref".into(), family.clone());
+                        result.records.insert(family.clone());
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn trace_source_records(
+    matcher: &pqc_scan_knowledge::Record,
+    descriptor: &pqc_scan_knowledge::Record,
+    binding: &pqc_scan_knowledge::Record,
+    result: &mut SourceOccurrence,
+) {
+    for record in [matcher, descriptor, binding] {
+        result
+            .records
+            .extend(record.evidence.iter().map(|e| e.source_ref.clone()));
+    }
+}
 type Key = (String, String, usize, usize, [u8; 32]);
 
 pub(crate) fn validate_file(file: &crate::ScannableFile, occurrences: &mut Vec<SourceOccurrence>) {
@@ -420,15 +450,19 @@ pub(crate) fn validate_file(file: &crate::ScannableFile, occurrences: &mut Vec<S
             if wanted.peek().is_none() {
                 break;
             }
-            if ch == '\n' {
-                line += 1;
-                column = 1;
-            } else {
-                column += 1;
-            }
+            advance_position(&mut line, &mut column, ch);
         }
     }
     occurrences.retain(|o| o.valid_for_file(file, positions.get(&o.span.0).copied()));
+}
+
+fn advance_position(line: &mut usize, column: &mut usize, ch: char) {
+    if ch == '\n' {
+        *line += 1;
+        *column = 1;
+    } else {
+        *column += 1;
+    }
 }
 
 pub(crate) fn bind(

@@ -110,11 +110,7 @@ pub fn record_title(kb: &KnowledgeSnapshot, record: &Record) -> String {
             text(&words(operation), "documented operation"),
             subject(kb, algorithm_ref)
         ),
-        Body::Recommendation { action_ref, .. } => action_ref
-            .as_deref()
-            .and_then(|id| kb.record(id))
-            .map(|r| format!("Guidance: {}", record_title(kb, r)))
-            .unwrap_or_else(|| "Guidance selection".into()),
+        Body::Recommendation { action_ref, .. } => action_title(kb, action_ref),
         Body::Message {
             fields, language, ..
         } => format!(
@@ -158,53 +154,117 @@ pub fn record_title(kb: &KnowledgeSnapshot, record: &Record) -> String {
             .flatten()
             .map(|v| text(&words(v), "source context"))
             .collect();
-            if parts.is_empty() {
-                "Source reference interpretation".into()
-            } else {
-                format!("Source reference: {}", parts.join(" · "))
-            }
+            source_title(parts)
         }
     }
 }
 
-fn field_label(field: &str) -> Option<&'static str> {
-    Some(match field {
-        "library.version" => "product or library version",
-        "backend" => "cryptographic backend",
-        "backend.version" => "cryptographic backend version",
-        "provider" => "cryptographic provider",
-        "provider.version" => "cryptographic provider version",
-        "configuration.role" => "configuration role",
-        "os" => "operating system",
-        "implementation" | "implementation.runtime.name" => "runtime implementation",
-        "implementation.runtime.version" => "runtime implementation version",
-        "tls.version" => "TLS version",
-        "peer.hybrid_available" => "peer support for hybrid key exchange",
-        "authentication.chain_and_hostname" => "certificate-chain and hostname verification",
-        "authentication.host_key_and_user" => "SSH host-key and user authentication",
-        "build.tls_enabled" => "TLS support in the selected build",
-        "build.hybrid_group_enabled" => "hybrid TLS group support in the selected build",
-        "build.hybrid_kex_enabled" => "hybrid SSH key-exchange support in the selected build",
-        "build.fips" | "feature.fips" => "FIPS mode",
-        "tls.fips_only" => "FIPS-only TLS mode",
-        "build.pqc" => "post-quantum support in the selected build",
-        "feature.aws_lc_rs" => "aws-lc-rs provider feature",
-        "feature.std" => "standard-library feature",
-        "feature.tls12" => "TLS 1.2 feature",
-        "runtime.godebug.tlsmlkem" => "Go TLS ML-KEM runtime setting",
-        "backend.algorithm_available" | "provider.algorithm_available" => {
-            "required algorithm in the cryptographic implementation"
-        }
-        "provider.loaded" => "required cryptographic provider",
-        "runtime.parameter_supported" => "required runtime parameter set",
-        "experimental.spki_acknowledged" => "acknowledgement of the experimental public-key format",
-        "wrapper.groups_setter_available" => "group-configuration method in the language wrapper",
-        "wrapper.group_getter_available" => {
-            "negotiated-group inspection method in the language wrapper"
-        }
-        _ => return None,
-    })
+fn action_title(kb: &KnowledgeSnapshot, action_ref: &Option<String>) -> String {
+    action_ref
+        .as_deref()
+        .and_then(|id| kb.record(id))
+        .map(|r| format!("Guidance: {}", record_title(kb, r)))
+        .unwrap_or_else(|| "Guidance selection".into())
 }
+
+fn source_title(parts: Vec<String>) -> String {
+    if parts.is_empty() {
+        "Source reference interpretation".into()
+    } else {
+        format!("Source reference: {}", parts.join(" · "))
+    }
+}
+
+const FIELD_LABELS: &[(&str, &str)] = &[
+    (
+        "authentication.chain_and_hostname",
+        "certificate-chain and hostname verification",
+    ),
+    (
+        "authentication.host_key_and_user",
+        "SSH host-key and user authentication",
+    ),
+    ("backend", "cryptographic backend"),
+    (
+        "backend.algorithm_available",
+        "required algorithm in the cryptographic implementation",
+    ),
+    ("backend.version", "cryptographic backend version"),
+    ("build.fips", "FIPS mode"),
+    (
+        "build.hybrid_group_enabled",
+        "hybrid TLS group support in the selected build",
+    ),
+    (
+        "build.hybrid_kex_enabled",
+        "hybrid SSH key-exchange support in the selected build",
+    ),
+    ("build.pqc", "post-quantum support in the selected build"),
+    ("build.tls_enabled", "TLS support in the selected build"),
+    ("configuration.role", "configuration role"),
+    (
+        "experimental.spki_acknowledged",
+        "acknowledgement of the experimental public-key format",
+    ),
+    ("feature.aws_lc_rs", "aws-lc-rs provider feature"),
+    ("feature.fips", "FIPS mode"),
+    ("feature.std", "standard-library feature"),
+    ("feature.tls12", "TLS 1.2 feature"),
+    ("implementation", "runtime implementation"),
+    ("implementation.runtime.name", "runtime implementation"),
+    (
+        "implementation.runtime.version",
+        "runtime implementation version",
+    ),
+    ("library.version", "product or library version"),
+    ("os", "operating system"),
+    (
+        "peer.hybrid_available",
+        "peer support for hybrid key exchange",
+    ),
+    ("provider", "cryptographic provider"),
+    (
+        "provider.algorithm_available",
+        "required algorithm in the cryptographic implementation",
+    ),
+    ("provider.loaded", "required cryptographic provider"),
+    ("provider.version", "cryptographic provider version"),
+    ("runtime.godebug.tlsmlkem", "Go TLS ML-KEM runtime setting"),
+    (
+        "runtime.parameter_supported",
+        "required runtime parameter set",
+    ),
+    ("tls.fips_only", "FIPS-only TLS mode"),
+    ("tls.version", "TLS version"),
+    (
+        "wrapper.group_getter_available",
+        "negotiated-group inspection method in the language wrapper",
+    ),
+    (
+        "wrapper.groups_setter_available",
+        "group-configuration method in the language wrapper",
+    ),
+];
+fn field_label(field: &str) -> Option<&'static str> {
+    let i = FIELD_LABELS
+        .binary_search_by_key(&field, |entry| entry.0)
+        .ok()?;
+    Some(FIELD_LABELS[i].1)
+}
+#[test]
+fn field_labels_are_sorted_with_explicit_aliases() {
+    assert!(FIELD_LABELS.windows(2).all(|w| w[0].0 < w[1].0));
+    assert_eq!(
+        field_label("implementation"),
+        Some("runtime implementation")
+    );
+    assert_eq!(
+        field_label("implementation.runtime.name"),
+        field_label("implementation")
+    );
+    assert_eq!(field_label("unregistered"), None);
+}
+
 /// Explains an unresolved predicate without leaking its graph key or field path.
 pub fn condition(condition: &Condition) -> String {
     let field = match condition {
@@ -218,6 +278,10 @@ pub fn condition(condition: &Condition) -> String {
         return "Check the additional environment prerequisite in the referenced documentation."
             .into();
     };
+    condition_text(condition, label)
+}
+
+fn condition_text(condition: &Condition, label: &str) -> String {
     match condition {
         Condition::Equal { value, .. } if value == "true" => {
             format!("Confirm that {label} is enabled.")

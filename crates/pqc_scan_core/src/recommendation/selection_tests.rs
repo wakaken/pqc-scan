@@ -196,7 +196,10 @@ fn truthful_selection_controls_code_terminal_dedup_locales_and_payload_binding()
         result,
         vec![],
         crate::diagnostic::CoverageSummary::new(),
-        &crate::ScanConfig::default(),
+        crate::InspectionScope::new(
+            crate::ScanConfig::default().max_file_size_bytes,
+            Default::default(),
+        ),
     );
     document.remediation_guidance = map.clone();
     assert_eq!(
@@ -519,7 +522,10 @@ fn document_locale_provenance_is_occurrence_bound_even_for_identical_english_act
         result.clone(),
         vec![],
         crate::CoverageSummary::new(),
-        &crate::ScanConfig::default(),
+        crate::InspectionScope::new(
+            crate::ScanConfig::default().max_file_size_bytes,
+            Default::default(),
+        ),
     );
     doc.remediation_guidance = map;
     let matched_action = &f.recommended_actions[0];

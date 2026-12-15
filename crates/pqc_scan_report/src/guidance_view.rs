@@ -117,11 +117,7 @@ pub(crate) fn paragraphs(
         knowledge,
         if ja { "ja" } else { "en" },
     );
-    let (record, fallback) = if record.is_some() {
-        (record, false)
-    } else {
-        (message(document, finding_id, action, knowledge, "en"), ja)
-    };
+    let (record, fallback) = selected_record(document, finding_id, action, knowledge, ja, record);
     if fallback {
         out.push((
             "案内の言語",
@@ -144,4 +140,19 @@ pub(crate) fn paragraphs(
         }
     }
     out
+}
+
+fn selected_record(
+    document: Option<&ScanDocument>,
+    finding_id: &str,
+    action: &RecommendedAction,
+    knowledge: Option<&KnowledgePresentation>,
+    ja: bool,
+    record: Option<Record>,
+) -> (Option<Record>, bool) {
+    if record.is_some() {
+        (record, false)
+    } else {
+        (message(document, finding_id, action, knowledge, "en"), ja)
+    }
 }

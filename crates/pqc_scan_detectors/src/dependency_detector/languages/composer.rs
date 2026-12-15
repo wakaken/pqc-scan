@@ -28,19 +28,7 @@ fn declarations(b: &mut Build, text: &SourceText<'_>, value: &Value, dev: bool, 
             b.reject();
             continue;
         }
-        let context = if disabled {
-            Some(Context::PlatformDisabled)
-        } else if emulated {
-            Some(Context::PlatformEmulated)
-        } else if is_platform {
-            Some(if dev {
-                Context::PlatformDevelopment
-            } else {
-                Context::PlatformRequirement
-            })
-        } else {
-            None
-        };
+        let context = declaration_context(dev, emulated, is_platform, disabled);
         add(
             b,
             if is_platform {
@@ -60,6 +48,27 @@ fn declarations(b: &mut Build, text: &SourceText<'_>, value: &Value, dev: bool, 
         );
     }
 }
+
+fn declaration_context(
+    dev: bool,
+    emulated: bool,
+    is_platform: bool,
+    disabled: bool,
+) -> Option<Context> {
+    if disabled {
+        Some(Context::PlatformDisabled)
+    } else if emulated {
+        Some(Context::PlatformEmulated)
+    } else if is_platform {
+        Some(if dev {
+            Context::PlatformDevelopment
+        } else {
+            Context::PlatformRequirement
+        })
+    } else {
+        None
+    }
+}
 pub(super) fn inspect(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Parsed> {
     let value = match json(text) {
         Ok(v) => v,
@@ -68,41 +77,11 @@ pub(super) fn inspect(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Re
     let root = object(&value)?;
     let mut b = Build::new(DetectorStatus::Complete);
     if file.file_name() == Some("composer.json") {
-        for (section, dev) in [("require", false), ("require-dev", true)] {
-            if let Some(v) = root.get(section) {
-                declarations(&mut b, text, v, dev, false);
-            }
-        }
+        collect_requirements(text, root, &mut b);
         if let Some(repositories) = root.get("repositories") {
-            let custom = match repositories {
-                Value::Array(a) => !a.is_empty(),
-                Value::Object(o) => !o.is_empty(),
-                _ => {
-                    b.reject();
-                    true
-                }
-            };
-            if custom {
-                for item in &mut b.items {
-                    if item.ecosystem == "composer" {
-                        if matches!(item.origin, Origin::ManifestDev) {
-                            item.language_context = Some(Context::Development);
-                        }
-                        item.origin = Origin::Unknown;
-                        item.purl.clear();
-                    }
-                }
-            }
+            custom_repositories(&mut b, repositories);
         }
-        if let Some(config) = root.get("config") {
-            if let Some(config) = config.as_object() {
-                if let Some(v) = config.get("platform") {
-                    declarations(&mut b, text, v, false, true);
-                }
-            } else {
-                b.reject();
-            }
-        }
+        inspect_configuration(text, root, &mut b);
     } else {
         // Composer has no stable numeric lock schema edition. Inspect named arrays only.
         if !root.contains_key("packages") {
@@ -158,35 +137,92 @@ pub(super) fn inspect(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Re
                     b.reject();
                     origin = Origin::Unknown;
                 }
-                let before = b.items.len();
-                b.add(
-                    "composer",
-                    &name,
-                    Some(version),
-                    None,
-                    None,
-                    origin,
-                    line(text, &name),
-                    false,
-                );
-                // Even unverified plain lock records have no authenticated registry identity.
-                for item in &mut b.items[before..] {
-                    item.purl.clear();
-                }
-                if dev {
-                    b.context(before, Context::Development);
-                }
+                add_composer_dependency(text, &mut b, dev, version, name, origin);
             }
         }
-        for (section, dev, emulated) in [
-            ("platform", false, false),
-            ("platform-dev", true, false),
-            ("platform-overrides", false, true),
-        ] {
-            if let Some(v) = root.get(section) {
-                declarations(&mut b, text, v, dev, emulated);
+        collect_platforms(text, root, &mut b);
+    }
+    b.finish()
+}
+
+fn custom_repositories(b: &mut Build, repositories: &Value) {
+    let custom = match repositories {
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+        _ => {
+            b.reject();
+            true
+        }
+    };
+    if custom {
+        for item in &mut b.items {
+            if item.ecosystem == "composer" {
+                if matches!(item.origin, Origin::ManifestDev) {
+                    item.language_context = Some(Context::Development);
+                }
+                item.origin = Origin::Unknown;
+                item.purl.clear();
             }
         }
     }
-    b.finish()
+}
+
+fn add_composer_dependency(
+    text: &SourceText<'_>,
+    b: &mut Build,
+    dev: bool,
+    version: &str,
+    name: String,
+    origin: Origin,
+) {
+    let before = b.items.len();
+    b.add(
+        "composer",
+        &name,
+        Some(version),
+        None,
+        None,
+        origin,
+        line(text, &name),
+        false,
+    );
+    // Even unverified plain lock records have no authenticated registry identity.
+    for item in &mut b.items[before..] {
+        item.purl.clear();
+    }
+    if dev {
+        b.context(before, Context::Development);
+    }
+}
+
+fn collect_platforms(text: &SourceText<'_>, root: &Map<String, Value>, b: &mut Build) {
+    for (section, dev, emulated) in [
+        ("platform", false, false),
+        ("platform-dev", true, false),
+        ("platform-overrides", false, true),
+    ] {
+        if let Some(v) = root.get(section) {
+            declarations(b, text, v, dev, emulated);
+        }
+    }
+}
+
+fn collect_requirements(text: &SourceText<'_>, root: &Map<String, Value>, b: &mut Build) {
+    for (section, dev) in [("require", false), ("require-dev", true)] {
+        if let Some(v) = root.get(section) {
+            declarations(b, text, v, dev, false);
+        }
+    }
+}
+
+fn inspect_configuration(text: &SourceText<'_>, root: &Map<String, Value>, b: &mut Build) {
+    if let Some(config) = root.get("config") {
+        if let Some(config) = config.as_object() {
+            if let Some(v) = config.get("platform") {
+                declarations(b, text, v, false, true);
+            }
+        } else {
+            b.reject();
+        }
+    }
 }

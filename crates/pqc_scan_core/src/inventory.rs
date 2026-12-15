@@ -2,7 +2,8 @@
 use crate::compat::{associate, losses, LegacyAssociation, LegacyLossRecord};
 use crate::identity::{native_id, relative_path, valid_scope};
 use crate::observation::{AlgorithmSpec, Observation, ObservationDraft};
-use crate::{Finding, RuleSet};
+use crate::Finding;
+use pqc_scan_rules::RuleSet;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -209,14 +210,7 @@ impl NativeScan {
         knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
     ) -> Self {
         let mut knowledge_record_ids = BTreeSet::new();
-        for draft in &mut drafts {
-            draft.target.path = relative_path(root, &draft.raw_path);
-            if draft.certificate.as_ref().is_some_and(|c| !c.valid()) {
-                draft.certificate = None;
-                draft.assurance = "unknown".into();
-                draft.evidence.capture_status = "invalid_typed_facts_omitted".into();
-            }
-        }
+        normalize_draft_paths(root, &mut drafts);
         // Physical positions are order/tie-breakers, never structural identity input.
         drafts.sort_by_key(|d| {
             (
@@ -283,139 +277,28 @@ impl NativeScan {
                     &mut knowledge_record_ids,
                 ));
             }
-            if let Some(cert) = &draft.certificate {
-                let sig = AlgorithmSpec::oid(
-                    &cert.signature_oid,
-                    "certificate_signature",
-                    BTreeMap::from([("parameter_interpretation".into(), "not_available".into())]),
-                );
-                let mut params =
-                    BTreeMap::from([("parameters_kind".into(), cert.parameters_kind.clone())]);
-                if let Some(curve) = &cert.named_curve_oid {
-                    params.insert("named_curve_oid".into(), curve.clone());
-                }
-                if cert.parameters_kind == "sequence" || cert.parameters_kind == "unknown" {
-                    params.insert("parameter_interpretation".into(), "not_available".into());
-                }
-                let key_alg = AlgorithmSpec::oid(&cert.public_key_oid, "public_key", params);
-                let sig_id =
-                    insert_algorithm(&mut assets, &sig, knowledge, &mut knowledge_record_ids);
-                let key_alg_id =
-                    insert_algorithm(&mut assets, &key_alg, knowledge, &mut knowledge_record_ids);
-                let key_id = native_id("asset", &["public_key", &cert.spki_sha256]);
-                insert_asset(
-                    &mut assets,
-                    CryptoAsset {
-                        id: key_id.clone(),
-                        kind: "public_key".into(),
-                        identity_basis: "public_spki_sha256".into(),
-                        attributes: json!({"spki_sha256":cert.spki_sha256,"key_bits":cert.key_bits,"named_curve_oid":cert.named_curve_oid}),
-                        relations: vec![relation("algorithm", &key_alg_id)],
-                        uncertainty: vec!["public_key_not_cryptographically_validated".into()],
-                    },
-                );
-                let cert_id = native_id("asset", &["certificate", &cert.certificate_sha256]);
-                insert_asset(
-                    &mut assets,
-                    CryptoAsset {
-                        id: cert_id.clone(),
-                        kind: "certificate".into(),
-                        identity_basis: "public_certificate_der_sha256".into(),
-                        attributes: json!({"certificate_sha256":cert.certificate_sha256,"not_before_unix":cert.not_before_unix,"not_after_unix":cert.not_after_unix}),
-                        relations: vec![
-                            relation("subject_key", &key_id),
-                            relation("signature_algorithm", &sig_id),
-                        ],
-                        uncertainty: vec!["trust_and_signature_not_verified".into()],
-                    },
-                );
-                refs.extend([sig_id, key_alg_id, key_id, cert_id]);
-            }
-            if let Some(dep) = &draft.dependency {
-                let dep_id = if draft.typed_dependency {
-                    native_id(
-                        "asset",
-                        &[
-                            "dependency_assertion_v1",
-                            options.repository_scope.as_deref().unwrap_or(run),
-                            draft.target.path.as_deref().unwrap_or("unavailable"),
-                            &draft.target.object_index.unwrap_or(0).to_string(),
-                            &serde_json::to_string(dep).expect("typed dependency"),
-                        ],
-                    )
-                } else {
-                    native_id(
-                        "asset",
-                        &[
-                            "dependency_report",
-                            &dep.ecosystem,
-                            &dep.name,
-                            dep.reported_version.as_deref().unwrap_or(""),
-                        ],
-                    )
-                };
-                insert_asset(
-                    &mut assets,
-                    CryptoAsset {
-                        id: dep_id.clone(),
-                        kind: "dependency".into(),
-                        identity_basis: if draft.typed_dependency {
-                            "scoped_source_assertion_not_installed_package"
-                        } else {
-                            "reported_package_identity_not_runtime_use"
-                        }
-                        .into(),
-                        attributes: serde_json::to_value(dep).expect("typed dependency"),
-                        relations: Vec::new(),
-                        uncertainty: if draft.typed_dependency {
-                            {
-                                let mut reasons =
-                                    vec!["source_ordinal_can_shift_no_inferred_dependency_graph"
-                                        .into()];
-                                if draft.evidence.capture_status.starts_with("conditional_")
-                                    || draft.evidence.capture_status.starts_with("deferred_")
-                                {
-                                    reasons.push(
-                                        "conditional_declaration_not_effective_dependency".into(),
-                                    );
-                                }
-                                reasons
-                            }
-                        } else {
-                            vec!["declared_vs_resolved_version_unavailable".into()]
-                        },
-                    },
-                );
-                refs.push(dep_id);
-            }
-            let usage_id = occurrence
-                .as_ref()
-                .map(|key| native_id("asset", &["usage", key]))
-                .unwrap_or_else(|| native_id("asset", &["run_local_usage", run, &id]));
+            certificate_assets(
+                knowledge,
+                &mut knowledge_record_ids,
+                &mut assets,
+                &draft,
+                &mut refs,
+            );
+            dependency_assets(options, run, &mut assets, &draft, &mut refs);
+            let usage_id = usage_id(run, &occurrence, &id);
             insert_asset(
                 &mut assets,
                 CryptoAsset {
                     id: usage_id.clone(),
                     kind: "usage".into(),
-                    identity_basis: if occurrence.is_some() {
-                        "scoped_weak_source_anchor"
-                    } else {
-                        "run_local_only"
-                    }
-                    .into(),
+                    identity_basis: identity_basis(&occurrence),
                     attributes: json!({"path":draft.target.path,"method":draft.method,"local_ordinal":local,"ambiguous":duplicate,"anchor":anchor}),
                     relations: refs.iter().map(|a| relation("references", a)).collect(),
                     uncertainty: vec!["static_reference_not_active_use".into()],
                 },
             );
             refs.push(usage_id);
-            let confidence = if duplicate {
-                "ambiguous_duplicate_anchor"
-            } else if occurrence.is_some() {
-                "weak_structural_anchor"
-            } else {
-                "run_local_only"
-            };
+            let confidence = identity_confidence(duplicate, &occurrence);
             capture_reasons.insert(
                 id.clone(),
                 if draft.certificate.is_some() {
@@ -447,11 +330,7 @@ impl NativeScan {
             .iter()
             .flat_map(|l| l.observation_ids.iter().cloned())
             .collect();
-        let unassociated = observations
-            .iter()
-            .filter(|o| !linked.contains(&o.id))
-            .map(|o| o.id.clone())
-            .collect();
+        let unassociated = unassociated_observations(&observations, linked);
         let mut assets: Vec<_> = assets.into_values().collect();
         assets.sort_by_key(|a| (a.kind.clone(), a.attributes.to_string()));
         Self {
@@ -491,6 +370,171 @@ impl NativeScan {
             ],
         }
     }
+}
+
+fn certificate_assets(
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    knowledge_record_ids: &mut BTreeSet<String>,
+    assets: &mut BTreeMap<String, CryptoAsset>,
+    draft: &ObservationDraft,
+    refs: &mut Vec<String>,
+) {
+    if let Some(cert) = &draft.certificate {
+        let sig = AlgorithmSpec::oid(
+            &cert.signature_oid,
+            "certificate_signature",
+            BTreeMap::from([("parameter_interpretation".into(), "not_available".into())]),
+        );
+        let mut params = BTreeMap::from([("parameters_kind".into(), cert.parameters_kind.clone())]);
+        if let Some(curve) = &cert.named_curve_oid {
+            params.insert("named_curve_oid".into(), curve.clone());
+        }
+        if cert.parameters_kind == "sequence" || cert.parameters_kind == "unknown" {
+            params.insert("parameter_interpretation".into(), "not_available".into());
+        }
+        let key_alg = AlgorithmSpec::oid(&cert.public_key_oid, "public_key", params);
+        let sig_id = insert_algorithm(assets, &sig, knowledge, knowledge_record_ids);
+        let key_alg_id = insert_algorithm(assets, &key_alg, knowledge, knowledge_record_ids);
+        let key_id = native_id("asset", &["public_key", &cert.spki_sha256]);
+        insert_asset(
+            assets,
+            CryptoAsset {
+                id: key_id.clone(),
+                kind: "public_key".into(),
+                identity_basis: "public_spki_sha256".into(),
+                attributes: json!({"spki_sha256":cert.spki_sha256,"key_bits":cert.key_bits,"named_curve_oid":cert.named_curve_oid}),
+                relations: vec![relation("algorithm", &key_alg_id)],
+                uncertainty: vec!["public_key_not_cryptographically_validated".into()],
+            },
+        );
+        let cert_id = native_id("asset", &["certificate", &cert.certificate_sha256]);
+        insert_asset(
+            assets,
+            CryptoAsset {
+                id: cert_id.clone(),
+                kind: "certificate".into(),
+                identity_basis: "public_certificate_der_sha256".into(),
+                attributes: json!({"certificate_sha256":cert.certificate_sha256,"not_before_unix":cert.not_before_unix,"not_after_unix":cert.not_after_unix}),
+                relations: vec![
+                    relation("subject_key", &key_id),
+                    relation("signature_algorithm", &sig_id),
+                ],
+                uncertainty: vec!["trust_and_signature_not_verified".into()],
+            },
+        );
+        refs.extend([sig_id, key_alg_id, key_id, cert_id]);
+    }
+}
+
+fn dependency_assets(
+    options: &NativeOptions,
+    run: &str,
+    assets: &mut BTreeMap<String, CryptoAsset>,
+    draft: &ObservationDraft,
+    refs: &mut Vec<String>,
+) {
+    if let Some(dep) = &draft.dependency {
+        let dep_id = if draft.typed_dependency {
+            native_id(
+                "asset",
+                &[
+                    "dependency_assertion_v1",
+                    options.repository_scope.as_deref().unwrap_or(run),
+                    draft.target.path.as_deref().unwrap_or("unavailable"),
+                    &draft.target.object_index.unwrap_or(0).to_string(),
+                    &serde_json::to_string(dep).expect("typed dependency"),
+                ],
+            )
+        } else {
+            native_id(
+                "asset",
+                &[
+                    "dependency_report",
+                    &dep.ecosystem,
+                    &dep.name,
+                    dep.reported_version.as_deref().unwrap_or(""),
+                ],
+            )
+        };
+        insert_asset(
+            assets,
+            CryptoAsset {
+                id: dep_id.clone(),
+                kind: "dependency".into(),
+                identity_basis: if draft.typed_dependency {
+                    "scoped_source_assertion_not_installed_package"
+                } else {
+                    "reported_package_identity_not_runtime_use"
+                }
+                .into(),
+                attributes: serde_json::to_value(dep).expect("typed dependency"),
+                relations: Vec::new(),
+                uncertainty: if draft.typed_dependency {
+                    {
+                        let mut reasons =
+                            vec!["source_ordinal_can_shift_no_inferred_dependency_graph".into()];
+                        if draft.evidence.capture_status.starts_with("conditional_")
+                            || draft.evidence.capture_status.starts_with("deferred_")
+                        {
+                            reasons.push("conditional_declaration_not_effective_dependency".into());
+                        }
+                        reasons
+                    }
+                } else {
+                    vec!["declared_vs_resolved_version_unavailable".into()]
+                },
+            },
+        );
+        refs.push(dep_id);
+    }
+}
+
+fn identity_basis(occurrence: &Option<String>) -> String {
+    if occurrence.is_some() {
+        "scoped_weak_source_anchor"
+    } else {
+        "run_local_only"
+    }
+    .into()
+}
+
+fn identity_confidence(duplicate: bool, occurrence: &Option<String>) -> &'static str {
+    if duplicate {
+        "ambiguous_duplicate_anchor"
+    } else if occurrence.is_some() {
+        "weak_structural_anchor"
+    } else {
+        "run_local_only"
+    }
+}
+
+fn normalize_draft_paths(root: &Path, drafts: &mut Vec<ObservationDraft>) {
+    for draft in drafts {
+        draft.target.path = relative_path(root, &draft.raw_path);
+        if draft.certificate.as_ref().is_some_and(|c| !c.valid()) {
+            draft.certificate = None;
+            draft.assurance = "unknown".into();
+            draft.evidence.capture_status = "invalid_typed_facts_omitted".into();
+        }
+    }
+}
+
+fn unassociated_observations(
+    observations: &[Observation],
+    linked: BTreeSet<String>,
+) -> Vec<String> {
+    observations
+        .iter()
+        .filter(|o| !linked.contains(&o.id))
+        .map(|o| o.id.clone())
+        .collect()
+}
+
+fn usage_id(run: &str, occurrence: &Option<String>, id: &str) -> String {
+    occurrence
+        .as_ref()
+        .map(|key| native_id("asset", &["usage", key]))
+        .unwrap_or_else(|| native_id("asset", &["run_local_usage", run, id]))
 }
 fn relation(kind: &str, target: &str) -> AssetRelation {
     AssetRelation {

@@ -57,12 +57,7 @@ pub fn migration_markdown_bytes(
             .or_insert(0usize) += 1;
     }
     let mut shared_checks = BTreeMap::new();
-    for d in r.decisions() {
-        let steps = &d.action.validation_steps;
-        if check_counts[steps] > 1 && !shared_checks.contains_key(steps) {
-            shared_checks.insert(steps.clone(), shared_checks.len() + 1);
-        }
-    }
+    index_shared_checks(r, check_counts, &mut shared_checks);
     writeln!(
         out,
         "# {}\n",
@@ -491,6 +486,19 @@ pub fn migration_markdown_bytes(
         r.json_file_name()
     )?;
     Ok(out.bytes)
+}
+
+fn index_shared_checks(
+    r: &MigrationAssessment,
+    check_counts: BTreeMap<Vec<String>, usize>,
+    shared_checks: &mut BTreeMap<Vec<String>, usize>,
+) {
+    for d in r.decisions() {
+        let steps = &d.action.validation_steps;
+        if check_counts[steps] > 1 && !shared_checks.contains_key(steps) {
+            shared_checks.insert(steps.clone(), shared_checks.len() + 1);
+        }
+    }
 }
 
 #[cfg(test)]

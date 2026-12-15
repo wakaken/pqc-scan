@@ -82,8 +82,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
                             after_as = true;
                             continue;
                         }
-                        if after_as && child.is_named() && body.is_none_or(|b| b.id() != child.id())
-                        {
+                        if alias_target(body, after_as, child) {
                             result.invalidate_target(child, child.end_byte(), 0);
                         }
                     }
@@ -164,26 +163,23 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         if !self.names.charge() {
             return;
         }
-        match node.kind() {
-            "variable_name" => self.add(node, None, None, end),
-            "subscript_expression" | "parenthesized_expression" | "by_ref" => {
-                if let Some(base) = node.named_child(0) {
-                    self.invalidate_target(base, end, depth + 1);
-                }
-            }
-            "member_access_expression" => {
-                if let Some(base) = node.child_by_field_name("object") {
-                    self.invalidate_target(base, end, depth + 1);
-                }
-            }
+        let base = match node.kind() {
+            "variable_name" => return self.add(node, None, None, end),
+            "subscript_expression" | "parenthesized_expression" | "by_ref" => node.named_child(0),
+            "member_access_expression" => node.child_by_field_name("object"),
             "list_literal" | "pair" => {
                 for child in children(node) {
                     self.invalidate_target(child, end, depth + 1);
                 }
+                return;
             }
-            _ => {}
+            _ => return,
+        };
+        if let Some(base) = base {
+            self.invalidate_target(base, end, depth + 1);
         }
     }
+
     fn add(
         &mut self,
         name: Node<'a>,
@@ -469,25 +465,7 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
             {
                 continue;
             }
-            if node.kind() == "binary_expression"
-                && node
-                    .child_by_field_name("operator")
-                    .is_some_and(|n| self.names.ctx.source(n) == "instanceof")
-                && node
-                    .child_by_field_name("left")
-                    .is_some_and(|n| self.names.ctx.source(n) == raw)
-                && node
-                    .child_by_field_name("right")
-                    .and_then(|n| self.names.resolve(n, CLASS))
-                    .is_some_and(|s| {
-                        self.names
-                            .ctx
-                            .knowledge_values(&format!("source.php.guard_type:{s}"))
-                            .is_some()
-                    })
-            {
-                checked = Some(node.end_byte());
-            }
+            self.check_binary_guard(raw, &mut checked, node);
         }
         let Some(checked) = checked else {
             return false;
@@ -523,6 +501,28 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         }
         true
     }
+
+    fn check_binary_guard(&self, raw: &str, checked: &mut Option<usize>, node: &Node<'_>) {
+        if node.kind() == "binary_expression"
+            && node
+                .child_by_field_name("operator")
+                .is_some_and(|n| self.names.ctx.source(n) == "instanceof")
+            && node
+                .child_by_field_name("left")
+                .is_some_and(|n| self.names.ctx.source(n) == raw)
+            && node
+                .child_by_field_name("right")
+                .and_then(|n| self.names.resolve(n, CLASS))
+                .is_some_and(|s| {
+                    self.names
+                        .ctx
+                        .knowledge_values(&format!("source.php.guard_type:{s}"))
+                        .is_some()
+                })
+        {
+            *checked = Some(node.end_byte());
+        }
+    }
     fn openssl_type(&self, node: Node<'a>, depth: usize, option: &str) -> Option<&'c str> {
         let array = self.expression(node, depth)?;
         if array.kind() != "array_creation_expression" {
@@ -556,6 +556,10 @@ impl<'a, 's, 'n, 'c> Values<'a, 's, 'n, 'c> {
         }
         result
     }
+}
+
+fn alias_target(body: Option<Node<'_>>, after_as: bool, child: Node<'_>) -> bool {
+    after_as && child.is_named() && body.is_none_or(|b| b.id() != child.id())
 }
 pub(super) fn pair<'k>(
     ctx: &super::Context<'_, '_>,

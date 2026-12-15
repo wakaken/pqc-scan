@@ -44,11 +44,7 @@ pub(super) fn compatible_tree(
     if !tree.root_node().has_error() {
         return Ok((tree, false));
     }
-    let flow = language == "javascript"
-        && text
-            .lines()
-            .take(5)
-            .any(|l| l.trim_start().starts_with("//") && l.contains("@flow"));
+    let flow = flow_source(text, language);
     if flow {
         parser
             .set_language(&tree_sitter_typescript::LANGUAGE_TSX.into())
@@ -100,4 +96,12 @@ pub(super) fn compatible_tree(
         .parse(&bytes, None)
         .map(|tree| (tree, false))
         .ok_or_else(|| anyhow!("source parser produced no tree"))
+}
+
+fn flow_source(text: &str, language: &str) -> bool {
+    language == "javascript"
+        && text
+            .lines()
+            .take(5)
+            .any(|l| l.trim_start().starts_with("//") && l.contains("@flow"))
 }

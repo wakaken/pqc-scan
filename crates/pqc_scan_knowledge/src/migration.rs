@@ -43,32 +43,8 @@ pub(crate) fn has_plan(record: &Record) -> bool {
 
 pub(crate) fn validate_gate(record: &Record, manifest: &Manifest) -> Result<()> {
     let new_semantics = match &record.body {
-        Body::Detection { key, values, .. } => {
-            key.starts_with("source.implementation.")
-                || key.starts_with("source.node.webcrypto.")
-                || key.starts_with("source.remediation.")
-                    && values
-                        .get("api")
-                        .is_some_and(|v| v.starts_with("webcrypto."))
-        }
-        Body::Recommendation { when, .. } => when.iter().any(|c| {
-            let field = match c {
-                Condition::Equal { field, .. }
-                | Condition::NotEqual { field, .. }
-                | Condition::IntegerRange { field, .. }
-                | Condition::VersionRange { field, .. }
-                | Condition::VersionBaseline { field, .. } => field,
-            };
-            [
-                "occurrence.implementation",
-                "occurrence.provider",
-                "occurrence.provider_mode",
-            ]
-            .contains(&field.as_str())
-                || field.starts_with("target.")
-                || field.starts_with("migration.")
-                || field.starts_with("project.build.")
-        }),
+        Body::Detection { key, values, .. } => implementation_key(key, values),
+        Body::Recommendation { when, .. } => when.iter().any(requires_migration_field),
         _ => has_plan(record),
     };
     if new_semantics
@@ -140,6 +116,34 @@ pub(crate) fn validate_gate(record: &Record, manifest: &Manifest) -> Result<()> 
     Ok(())
 }
 
+fn requires_migration_field(c: &Condition) -> bool {
+    let field = match c {
+        Condition::Equal { field, .. }
+        | Condition::NotEqual { field, .. }
+        | Condition::IntegerRange { field, .. }
+        | Condition::VersionRange { field, .. }
+        | Condition::VersionBaseline { field, .. } => field,
+    };
+    [
+        "occurrence.implementation",
+        "occurrence.provider",
+        "occurrence.provider_mode",
+    ]
+    .contains(&field.as_str())
+        || field.starts_with("target.")
+        || field.starts_with("migration.")
+        || field.starts_with("project.build.")
+}
+
+fn implementation_key(key: &str, values: &std::collections::BTreeMap<String, String>) -> bool {
+    key.starts_with("source.implementation.")
+        || key.starts_with("source.node.webcrypto.")
+        || key.starts_with("source.remediation.")
+            && values
+                .get("api")
+                .is_some_and(|v| v.starts_with("webcrypto."))
+}
+
 pub(crate) fn validate(record: &Record) -> Result<()> {
     let Body::Message { fields, .. } = &record.body else {
         return Ok(());
@@ -148,15 +152,7 @@ pub(crate) fn validate(record: &Record) -> Result<()> {
         return Ok(());
     }
     if fields.get("remediation.kind").map(String::as_str) == Some("strategy") {
-        return if fields.keys().filter(|k| k.starts_with(PREFIX)).count() == 1
-            && matches!(
-                fields.get(&format!("{PREFIX}role")).map(String::as_str),
-                Some("primary" | "alternative")
-            ) {
-            Ok(())
-        } else {
-            Err(Error::InvalidData)
-        };
+        return check_plan_fields(fields);
     }
     if fields
         .keys()
@@ -193,6 +189,21 @@ pub(crate) fn validate(record: &Record) -> Result<()> {
         return Err(Error::InvalidData);
     }
     Ok(())
+}
+
+fn check_plan_fields(
+    fields: &std::collections::BTreeMap<String, String>,
+) -> std::result::Result<(), Error> {
+    if fields.keys().filter(|k| k.starts_with(PREFIX)).count() == 1
+        && matches!(
+            fields.get(&format!("{PREFIX}role")).map(String::as_str),
+            Some("primary" | "alternative")
+        )
+    {
+        Ok(())
+    } else {
+        Err(Error::InvalidData)
+    }
 }
 
 fn portable_openssh(value: &str) -> bool {
@@ -245,12 +256,7 @@ pub fn migration_plan(record: &Record, facts: &Premises) -> Option<MigrationPlan
         Some("missing") | None => DeclaredVersion::Missing,
         _ => DeclaredVersion::Unresolved,
     };
-    let build_target = (facts.get("occurrence.language").map(String::as_str) == Some("java")
-        && facts.get("project.build.java.kind").map(String::as_str) == Some("exact_declaration"))
-    .then(|| facts.get("project.build.java.declared_version"))
-    .flatten()
-    .filter(|v| v.len() <= 64 && conditions::version(v).is_some())
-    .cloned();
+    let build_target = build_target(facts);
     Some(MigrationPlan {
         role: if value("role") == "primary" {
             MigrationRole::Primary
@@ -263,6 +269,15 @@ pub fn migration_plan(record: &Record, facts: &Premises) -> Option<MigrationPlan
         declared_version,
         build_target,
     })
+}
+
+fn build_target(facts: &std::collections::BTreeMap<String, String>) -> Option<String> {
+    (facts.get("occurrence.language").map(String::as_str) == Some("java")
+        && facts.get("project.build.java.kind").map(String::as_str) == Some("exact_declaration"))
+    .then(|| facts.get("project.build.java.declared_version"))
+    .flatten()
+    .filter(|v| v.len() <= 64 && conditions::version(v).is_some())
+    .cloned()
 }
 
 pub fn migration_role(record: &Record) -> Option<MigrationRole> {
@@ -290,12 +305,7 @@ impl MigrationPlan {
             return;
         };
         let ja = language == "ja";
-        let role = match (self.role, ja) {
-            (MigrationRole::Primary, false) => "Primary migration after upgrade",
-            (MigrationRole::Primary, true) => "更新後の移行例（第一候補）",
-            (MigrationRole::Alternative, false) => "Alternative implementation after upgrade",
-            (MigrationRole::Alternative, true) => "更新後の参考例（代替手段）",
-        };
+        let role = role_label(self.role, ja);
         if let Some(title) = fields.get_mut("title") {
             *title = format!("{role}: {title}");
         }
@@ -324,5 +334,13 @@ impl MigrationPlan {
                 format!("The declared Java compilation target is {version}, not the running JVM version. Check build compatibility and actual runtime support separately; this build-target number alone does not require a runtime upgrade.")
             });
         }
+    }
+}
+fn role_label(role: MigrationRole, ja: bool) -> &'static str {
+    match (role, ja) {
+        (MigrationRole::Primary, false) => "Primary migration after upgrade",
+        (MigrationRole::Primary, true) => "更新後の移行例（第一候補）",
+        (MigrationRole::Alternative, false) => "Alternative implementation after upgrade",
+        (MigrationRole::Alternative, true) => "更新後の参考例（代替手段）",
     }
 }

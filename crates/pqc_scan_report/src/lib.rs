@@ -160,6 +160,14 @@ pub enum ReportLanguage {
     Ja,
 }
 
+fn localized<'a>(lang: ReportLanguage, en: &'a str, ja: &'a str) -> &'a str {
+    if lang == ReportLanguage::Ja {
+        ja
+    } else {
+        en
+    }
+}
+
 impl ReportFormat {
     pub fn expand(self) -> Vec<ReportFormat> {
         match self {
@@ -256,55 +264,18 @@ fn publish_reports_context(
     let mut outputs = Vec::new();
     for selected in format.expand() {
         let receipt = match selected {
-            ReportFormat::Json => {
-                if let Some(context) = context {
-                    json_report::write_document_json_report(
-                        context.document,
-                        &sanitized,
-                        &out_dir.join("report.json"),
-                    )?
-                } else {
-                    json_report::write_json_report(&sanitized, &out_dir.join("report.json"))?
-                }
-            }
+            ReportFormat::Json => publish_json(out_dir, context, &sanitized)?,
             ReportFormat::Html => {
                 let path = out_dir.join("report.html");
-                let receipts = if let Some(context) = context {
-                    compact::html_report_with_context(&sanitized, &path, language, Some(context))?
-                } else if language == ReportLanguage::Ja {
-                    japanese::write_html(&sanitized, &path)?
-                } else {
-                    html_report::write_html_report(&sanitized, &path)?
-                };
+                let receipts = context_html(language, context, &sanitized, path)?;
                 outputs.extend(receipts);
                 continue;
             }
             ReportFormat::Markdown => {
                 let path = out_dir.join("report.md");
-                if let Some(context) = context {
-                    compact::markdown_report_with_context(
-                        &sanitized,
-                        &path,
-                        language,
-                        Some(context),
-                    )?
-                } else if language == ReportLanguage::Ja {
-                    japanese::write_markdown(&sanitized, &path)?
-                } else {
-                    markdown_report::write_markdown_report(&sanitized, &path)?
-                }
+                publish_markdown(language, context, &sanitized, path)?
             }
-            ReportFormat::Sarif => {
-                if let Some(context) = context {
-                    sarif_report::write_sarif_report_with_document(
-                        &sanitized,
-                        Some(context.document),
-                        &out_dir.join("report.sarif"),
-                    )?
-                } else {
-                    sarif_report::write_sarif_report(&sanitized, &out_dir.join("report.sarif"))?
-                }
-            }
+            ReportFormat::Sarif => publish_sarif(out_dir, context, &sanitized)?,
             ReportFormat::All => continue,
         };
         outputs.push(receipt);
@@ -318,6 +289,68 @@ fn publish_reports_context(
         &out_dir.join("dependency-sbom.json"),
     )?);
     Ok(outputs)
+}
+
+fn context_html(
+    language: ReportLanguage,
+    context: Option<&inspection::HumanContext<'_>>,
+    sanitized: &ScanResult,
+    path: PathBuf,
+) -> std::result::Result<Vec<pqc_scan_core::safe_output::OutputReceipt>, anyhow::Error> {
+    Ok(if let Some(context) = context {
+        compact::html_report_with_context(sanitized, &path, language, Some(context))?
+    } else if language == ReportLanguage::Ja {
+        japanese::write_html(sanitized, &path)?
+    } else {
+        html_report::write_html_report(sanitized, &path)?
+    })
+}
+
+fn publish_json(
+    out_dir: &Path,
+    context: Option<&inspection::HumanContext<'_>>,
+    sanitized: &ScanResult,
+) -> std::result::Result<pqc_scan_core::safe_output::OutputReceipt, anyhow::Error> {
+    Ok(if let Some(context) = context {
+        json_report::write_document_json_report(
+            context.document,
+            sanitized,
+            &out_dir.join("report.json"),
+        )?
+    } else {
+        json_report::write_json_report(sanitized, &out_dir.join("report.json"))?
+    })
+}
+
+fn publish_markdown(
+    language: ReportLanguage,
+    context: Option<&inspection::HumanContext<'_>>,
+    sanitized: &ScanResult,
+    path: PathBuf,
+) -> std::result::Result<pqc_scan_core::safe_output::OutputReceipt, anyhow::Error> {
+    Ok(if let Some(context) = context {
+        compact::markdown_report_with_context(sanitized, &path, language, Some(context))?
+    } else if language == ReportLanguage::Ja {
+        japanese::write_markdown(sanitized, &path)?
+    } else {
+        markdown_report::write_markdown_report(sanitized, &path)?
+    })
+}
+
+fn publish_sarif(
+    out_dir: &Path,
+    context: Option<&inspection::HumanContext<'_>>,
+    sanitized: &ScanResult,
+) -> std::result::Result<pqc_scan_core::safe_output::OutputReceipt, anyhow::Error> {
+    Ok(if let Some(context) = context {
+        sarif_report::write_sarif_report_with_document(
+            sanitized,
+            Some(context.document),
+            &out_dir.join("report.sarif"),
+        )?
+    } else {
+        sarif_report::write_sarif_report(sanitized, &out_dir.join("report.sarif"))?
+    })
 }
 
 fn sanitize_scan_result(result: &mut ScanResult) {

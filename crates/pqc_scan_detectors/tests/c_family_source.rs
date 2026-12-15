@@ -1788,3 +1788,34 @@ fn partial_repair_namespace_fragment_reclassifies_only_the_proven_terminal_macro
         );
     }
 }
+
+#[test]
+fn single_file_preserves_public_labels_and_protects_source_and_cbom() {
+    let f = Fixture::new();
+    let source = "#include <oqs/oqs.h>\nvoid f(){ OQS_KEM *k=OQS_KEM_new(\"ML-KEM-768\"); OQS_KEM_decaps(k,\"PRIVATE080_KEY_CANARY_RS256\",data,more); }";
+    let (_, directory) = f.document(source, "c");
+    let document = scan_repository_native(
+        &ScanConfig {
+            root: f.root.join("input/case.c"),
+            threads: 1,
+            ..Default::default()
+        },
+        &f.rules,
+        &[Arc::new(TreeSitterDetector)],
+        &NativeOptions::new(Some("v05/c-family")).unwrap(),
+    )
+    .unwrap();
+    let file = serde_json::to_value(document.legacy()).unwrap();
+    assert!(!file.to_string().contains("PRIVATE080_KEY_CANARY"));
+    assert!(!serde_json::to_string(document.native().unwrap())
+        .unwrap()
+        .contains("PRIVATE080_KEY_CANARY"));
+    assert!(file["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|row| row["evidence"]["match"] == "C/C++ liboqs include reference"));
+    assert_eq!(file["findings"], directory["findings"]);
+    assert!(!file["cbom"].as_array().unwrap().is_empty());
+    assert_eq!(file["cbom"], directory["cbom"]);
+}

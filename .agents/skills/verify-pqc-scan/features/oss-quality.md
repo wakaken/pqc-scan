@@ -47,6 +47,39 @@ catalog route, not a scan. Follow `benchmark/README.md` for the run interface;
 set protocol `collectPerformance:false` while observation is held. Never fetch
 or update scanned dependencies or replace frozen commits with latest clones.
 
+### Ten-project release comparison
+
+This separate, explicitly requested regression run uses the frozen nine-language
+snapshot and Hitch. It does not use the held catalog job. Preserve the input
+manifest with all ten commit IDs, tree hashes, file counts and available license
+hashes. Materialize regular blobs from those commits into a fresh local input
+directory, verify identities and reject links. Never run project build tools in
+the inputs. Fail if a project, revision or input is missing. Keep the performance
+comparison and any accuracy claims separate.
+
+1. Bind both dirty source identities and build each CLI with
+   `cargo build --locked --release --bin pqc-scan`. Copy each to a distinct
+   path and verify its SHA-256 before and after every drive. Keep the same host,
+   defaults, knowledge and rules. Complete other CPU-heavy work first.
+2. Run `scan` on each project with `--threads 2 --diagnostics --inventory-json
+   --format all --lang ja` and a fresh output directory. Fix
+   `RAYON_NUM_THREADS=2`. For paired `assess` runs use the same saved inventory
+   bytes, explicit time, and a use context bound to that inventory. Register its
+   observations as evidence only. Include a separate synthetic input with known
+   operations and independently reassess both versions' own scan inventories.
+3. Warm up each release binary once. Run five sequential paired rounds,
+   alternating which version goes first. Record command, identity, exit,
+   monotonic wall time, platform-specific peak RSS units and artifact hashes
+   per process. Compare medians of per-round totals and the largest single
+   process RSS per round. Keep per-project samples and dispersion. Avoid
+   performance conclusions from a single run.
+4. Require complete successful pairs, matching file sets and knowledge receipts,
+   exact finding IDs and order, inspection states, coverage and valid references.
+   Account for timestamps and run-bound identifiers explicitly. Rebind those
+   identifiers by observation and reference position and inspect ties separately.
+   Require byte equality for fixed-input assessments. Preserve mismatches for
+   investigation. Apply the storage policy to raw evidence and intermediates.
+
 ## Gotchas
 
 `tests/quality/run.py --skip-benchmarks` skips synthetic benchmark repetitions but

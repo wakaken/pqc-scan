@@ -6,6 +6,16 @@ use serde::{Deserialize, Serialize};
 
 use pqc_scan_rules::{Risk, Severity};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DetectorStatus {
+    Complete,
+    NotApplicable,
+    Unsupported,
+    Partial,
+    Truncated,
+    NotReported,
+}
+
 #[derive(Debug, Clone)]
 pub struct ScanConfig {
     pub root: PathBuf,

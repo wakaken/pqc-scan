@@ -42,17 +42,7 @@ pub fn evaluate_inventory_with_knowledge_and_trace(
                 .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
                 .collect();
             parameters.remove("observed_role");
-            if let Some(extra) = extra {
-                if let Some(bits) = extra["key_bits"].as_u64().filter(|b| *b > 0 && *b <= 65536) {
-                    parameters.insert("key_bits".into(), bits.to_string());
-                }
-                if let Some(oid) = extra["named_curve_oid"].as_str().filter(|s| s.len() <= 64) {
-                    parameters.insert("named_curve_oid".into(), oid.into());
-                }
-                if extra["observed_role"] == "certificate_signature" {
-                    parameters.insert("observed_role".into(), "certificate_signature".into());
-                }
-            }
+            add_extra_evidence(extra, &mut parameters);
             assess_algorithm_traced(
                 knowledge,
                 asset.attributes["namespace"].as_str().unwrap_or(""),
@@ -63,6 +53,23 @@ pub fn evaluate_inventory_with_knowledge_and_trace(
             )
         })?;
     Ok((assessments, trace.into_inner()))
+}
+
+fn add_extra_evidence(
+    extra: Option<&serde_json::Value>,
+    parameters: &mut std::collections::BTreeMap<String, String>,
+) {
+    if let Some(extra) = extra {
+        if let Some(bits) = extra["key_bits"].as_u64().filter(|b| *b > 0 && *b <= 65536) {
+            parameters.insert("key_bits".into(), bits.to_string());
+        }
+        if let Some(oid) = extra["named_curve_oid"].as_str().filter(|s| s.len() <= 64) {
+            parameters.insert("named_curve_oid".into(), oid.into());
+        }
+        if extra["observed_role"] == "certificate_signature" {
+            parameters.insert("observed_role".into(), "certificate_signature".into());
+        }
+    }
 }
 
 pub fn assess_algorithm_with_knowledge(
@@ -128,6 +135,16 @@ fn text<'a>(
     }
 }
 
+pub(crate) fn purpose(kb: &KnowledgeSnapshot, id: &str, p: &Premises, date: &str) -> Purpose {
+    match text(kb, id, "purpose", p, date) {
+        Some("key_establishment") => Purpose::KeyEstablishment,
+        Some("signature") => Purpose::Signature,
+        Some("encryption") => Purpose::Encryption,
+        Some("hash") => Purpose::Hash,
+        _ => Purpose::Unknown,
+    }
+}
+
 pub(crate) fn assess_record(
     kb: &KnowledgeSnapshot,
     r: &Record,
@@ -145,12 +162,7 @@ pub(crate) fn assess_record(
     else {
         return unknown();
     };
-    let conflicting_identity_parameters = p.iter().any(|(key, value)| {
-        legacy
-            .parameters
-            .get(key)
-            .is_some_and(|expected| expected != value)
-    });
+    let conflicting_identity_parameters = conflicting_parameters(p, legacy);
     let mut parameters = legacy.parameters.clone();
     parameters.extend(p.clone());
     let p = &parameters;
@@ -163,13 +175,7 @@ pub(crate) fn assess_record(
     a.standardization = text(kb, &r.id, "standardization", p, date)
         .unwrap_or("unknown")
         .into();
-    a.purpose = match text(kb, &r.id, "purpose", p, date) {
-        Some("key_establishment") => Purpose::KeyEstablishment,
-        Some("signature") => Purpose::Signature,
-        Some("encryption") => Purpose::Encryption,
-        Some("hash") => Purpose::Hash,
-        _ => Purpose::Unknown,
-    };
+    a.purpose = purpose(kb, &r.id, p, date);
     a.quantum = match text(kb, &r.id, "quantum", p, date) {
         Some("vulnerable") => QuantumExposure::Vulnerable,
         Some("designed_resistant") => QuantumExposure::DesignedResistant,
@@ -180,6 +186,109 @@ pub(crate) fn assess_record(
         kb.assessment(&r.id, "parameters_known", p, date),
         Resolution::Known(FactValue::Boolean(true))
     );
+    collect_concerns(kb, r, date, p, &mut a);
+    parameter_rule(kb, r, date, trace, p, &mut a);
+    note_parameter_interpretation(p, &mut a);
+    if conflicting_identity_parameters {
+        a.parameters_known = false;
+        a.classical_concerns.push("contradictory_parameters".into());
+    }
+    check_design_status(&mut a);
+    let mut sources = BTreeSet::new();
+    for (claim, applicability) in kb.claims_for(&r.id, p, date) {
+        trace.insert(claim.id.clone());
+        if applicability == pqc_scan_knowledge::Applicability::Applicable {
+            collect_claim(claim, &r.id, &mut a, &mut sources);
+        }
+    }
+    assess_components(kb, date, depth, trace, components, &mut a, &mut sources);
+    a.combiner_assessment = text(kb, &r.id, "combiner_assessment", p, date).map(str::to_owned);
+    a.source_ids = sources.into_iter().collect();
+    a.classical_concerns.sort();
+    a.classical_concerns.dedup();
+    a
+}
+
+fn collect_claim(
+    claim: &Record,
+    subject: &str,
+    result: &mut AlgorithmAssessment,
+    sources: &mut BTreeSet<String>,
+) {
+    let Body::Assessment {
+        subject_ref,
+        property,
+        value,
+        ..
+    } = &claim.body
+    else {
+        return;
+    };
+    if subject_ref != subject {
+        return;
+    }
+    sources.extend(claim.evidence.iter().map(|e| e.source_ref.clone()));
+    if property.starts_with("attack_model.") {
+        result.attack_models.extend(AttackModel::from_fact(value));
+    }
+}
+
+impl AttackModel {
+    fn from_fact(value: &FactValue) -> Option<Self> {
+        let FactValue::Fields(model) = value else {
+            return None;
+        };
+        let positive = |name: &str| {
+            model
+                .get(name)?
+                .parse::<std::num::NonZeroU32>()
+                .ok()
+                .map(std::num::NonZeroU32::get)
+        };
+        Some(Self {
+            attack: model.get("attack")?.clone(),
+            exponent_numerator: positive("exponent_numerator")?,
+            exponent_denominator: positive("exponent_denominator")?,
+            assumption: model.get("assumption")?.clone(),
+        })
+    }
+}
+
+fn assess_components(
+    kb: &KnowledgeSnapshot,
+    date: &str,
+    depth: usize,
+    trace: &mut BTreeSet<String>,
+    components: &[pqc_scan_knowledge::Component],
+    a: &mut AlgorithmAssessment,
+    sources: &mut BTreeSet<String>,
+) {
+    for component in components {
+        let child = kb
+            .verified_at(&component.algorithm_ref, date)
+            .map(|r| assess_record(kb, r, &component.parameters, date, depth + 1, trace))
+            .unwrap_or_else(unknown);
+        sources.extend(child.source_ids.iter().cloned());
+        a.components.push(ComponentAssessment {
+            role: component.role.clone(),
+            assessment: child,
+        });
+    }
+}
+
+fn check_design_status(a: &mut AlgorithmAssessment) {
+    if a.quantum == QuantumExposure::DesignedResistant && !a.parameters_known {
+        a.quantum = QuantumExposure::Unknown;
+    }
+}
+
+fn collect_concerns(
+    kb: &KnowledgeSnapshot,
+    r: &Record,
+    date: &str,
+    p: &std::collections::BTreeMap<String, String>,
+    a: &mut AlgorithmAssessment,
+) {
     for (property, prefix) in [
         ("classical_concerns", ""),
         ("standards_restrictions", "standards_restriction:"),
@@ -196,6 +305,39 @@ pub(crate) fn assess_record(
                 .push(format!("knowledge_unknown:{property}")),
         }
     }
+}
+
+fn conflicting_parameters(
+    p: &std::collections::BTreeMap<String, String>,
+    legacy: &pqc_scan_knowledge::LegacyIdentity,
+) -> bool {
+    p.iter().any(|(key, value)| {
+        legacy
+            .parameters
+            .get(key)
+            .is_some_and(|expected| expected != value)
+    })
+}
+
+fn note_parameter_interpretation(
+    p: &std::collections::BTreeMap<String, String>,
+    a: &mut AlgorithmAssessment,
+) {
+    if p.get("parameter_interpretation")
+        .is_some_and(|v| v == "not_available")
+    {
+        a.parameters_known = false;
+    }
+}
+
+fn parameter_rule(
+    kb: &KnowledgeSnapshot,
+    r: &Record,
+    date: &str,
+    trace: &mut BTreeSet<String>,
+    p: &std::collections::BTreeMap<String, String>,
+    a: &mut AlgorithmAssessment,
+) {
     match kb.assessment(&r.id, "parameter_rule", p, date) {
         Resolution::Known(FactValue::Fields(rule)) => {
             let curve_bits = if rule
@@ -207,78 +349,13 @@ pub(crate) fn assess_record(
             } else {
                 None
             };
-            apply_parameters(&mut a, rule, p, curve_bits);
+            apply_parameters(a, rule, p, curve_bits);
         }
         Resolution::Unknown("knowledge_unavailable") | Resolution::NotApplicable => {}
         _ => a
             .classical_concerns
             .push("knowledge_unknown:parameter_rule".into()),
     }
-    if p.get("parameter_interpretation")
-        .is_some_and(|v| v == "not_available")
-    {
-        a.parameters_known = false;
-    }
-    if conflicting_identity_parameters {
-        a.parameters_known = false;
-        a.classical_concerns.push("contradictory_parameters".into());
-    }
-    if a.quantum == QuantumExposure::DesignedResistant && !a.parameters_known {
-        a.quantum = QuantumExposure::Unknown;
-    }
-    let mut sources = BTreeSet::new();
-    for (claim, applicability) in kb.claims_for(&r.id, p, date) {
-        trace.insert(claim.id.clone());
-        if applicability != pqc_scan_knowledge::Applicability::Applicable {
-            continue;
-        }
-        let Body::Assessment {
-            subject_ref,
-            property,
-            value,
-            ..
-        } = &claim.body
-        else {
-            continue;
-        };
-        if subject_ref != &r.id {
-            continue;
-        }
-        sources.extend(claim.evidence.iter().map(|e| e.source_ref.clone()));
-        if property.starts_with("attack_model.") {
-            if let FactValue::Fields(model) = value {
-                let item = (|| {
-                    Some(AttackModel {
-                        attack: model.get("attack")?.clone(),
-                        exponent_numerator: model.get("exponent_numerator")?.parse().ok()?,
-                        exponent_denominator: model.get("exponent_denominator")?.parse().ok()?,
-                        assumption: model.get("assumption")?.clone(),
-                    })
-                })();
-                if let Some(item) =
-                    item.filter(|i| i.exponent_numerator > 0 && i.exponent_denominator > 0)
-                {
-                    a.attack_models.push(item);
-                }
-            }
-        }
-    }
-    for component in components {
-        let child = kb
-            .verified_at(&component.algorithm_ref, date)
-            .map(|r| assess_record(kb, r, &component.parameters, date, depth + 1, trace))
-            .unwrap_or_else(unknown);
-        sources.extend(child.source_ids.iter().cloned());
-        a.components.push(ComponentAssessment {
-            role: component.role.clone(),
-            assessment: child,
-        });
-    }
-    a.combiner_assessment = text(kb, &r.id, "combiner_assessment", p, date).map(str::to_owned);
-    a.source_ids = sources.into_iter().collect();
-    a.classical_concerns.sort();
-    a.classical_concerns.dedup();
-    a
 }
 
 fn curve_bits(
@@ -309,42 +386,46 @@ fn apply_parameters(
     curve: Option<u64>,
 ) {
     let limit = rule.get("max_key_bits").and_then(|s| s.parse::<u64>().ok());
-    let bits = p.get("key_bits").and_then(|v| {
-        if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        v.parse::<u64>()
-            .ok()
-            .filter(|n| *n > 0 && limit.is_none_or(|max| *n <= max))
-    });
-    if p.contains_key("key_bits") && bits.is_none() {
+    let bits = p.get("key_bits").and_then(|v| bounded_u64(limit, v));
+    if (p.contains_key("key_bits") && bits.is_none())
+        || (p.contains_key("named_curve_oid") && curve.is_none())
+    {
         a.parameters_known = false;
         return;
     }
-    if p.contains_key("named_curve_oid") && curve.is_none() {
-        a.parameters_known = false;
-        return;
-    }
-    let fixed_expected = rule
+    let fixed = rule
         .get("expected_key_bits")
         .and_then(|v| v.parse::<u64>().ok());
-    let expected = fixed_expected.or(curve);
-    if fixed_expected
-        .zip(curve)
-        .is_some_and(|(fixed, actual)| fixed != actual)
+    // A fixed size, a resolved curve and an explicit key size must agree pairwise.
+    let expected = fixed.or(curve).or(bits);
+    if [fixed, curve, bits]
+        .into_iter()
+        .flatten()
+        .any(|v| Some(v) != expected)
     {
         a.parameters_known = false;
         a.classical_concerns.push("contradictory_parameters".into());
         return;
     }
-    if bits
-        .zip(expected)
-        .is_some_and(|(actual, expected)| actual != expected)
-    {
-        a.parameters_known = false;
-        a.classical_concerns.push("contradictory_parameters".into());
-        return;
+    apply_strength(a, rule, curve, bits);
+    mismatched_parameter_kind(a, rule, p);
+}
+
+fn bounded_u64(limit: Option<u64>, v: &str) -> Option<u64> {
+    if !v.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
     }
+    v.parse::<u64>()
+        .ok()
+        .filter(|n| *n > 0 && limit.is_none_or(|max| *n <= max))
+}
+
+fn apply_strength(
+    a: &mut AlgorithmAssessment,
+    rule: &std::collections::BTreeMap<String, String>,
+    curve: Option<u64>,
+    bits: Option<u64>,
+) {
     if let Some(bits) = bits.or(curve) {
         if rule.get("interpret_key_bits").is_some_and(|v| v == "true") {
             a.parameters_known = true;
@@ -361,6 +442,13 @@ fn apply_parameters(
             );
         }
     }
+}
+
+fn mismatched_parameter_kind(
+    a: &mut AlgorithmAssessment,
+    rule: &std::collections::BTreeMap<String, String>,
+    p: &std::collections::BTreeMap<String, String>,
+) {
     if rule
         .get("parameters_kind")
         .zip(p.get("parameters_kind"))

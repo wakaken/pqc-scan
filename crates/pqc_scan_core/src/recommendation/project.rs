@@ -20,14 +20,14 @@ pub fn manifest_ecosystem(path: &Path) -> Option<&'static str> {
         "packages.config" | "Directory.Packages.props" | "Directory.Build.props" => Some("nuget"),
         "composer.json" => Some("composer"),
         "CMakeLists.txt" | "vcpkg.json" | "conanfile.txt" => Some("native"),
-        _ if path
-            .extension()
-            .is_some_and(|s| s == "csproj" || s == "fsproj" || s == "vbproj") =>
-        {
-            Some("nuget")
-        }
+        _ if dotnet_project(path) => Some("nuget"),
         _ => None,
     }
+}
+
+fn dotnet_project(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|s| s == "csproj" || s == "fsproj" || s == "vbproj")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -232,26 +232,9 @@ impl ProjectIndex {
             .into_iter()
             .filter_map(|key| facts.get(key).map(|v| (key.into(), v.clone())))
             .collect();
-        let runtime = match ecosystem {
-            "npm" => "node",
-            "cargo" => "rust",
-            "golang" => "go",
-            "maven" => "java",
-            "pypi" => "python",
-            "gem" => "ruby",
-            "nuget" => "dotnet",
-            "composer" => "php",
-            _ => "unknown",
-        };
+        let runtime = runtime_name(ecosystem);
         let runtime = format!("project.runtime.{runtime}");
-        let missing = if facts.get("project.inspection").map(String::as_str)
-            == Some("partial_or_unavailable")
-            || facts.get("project.state").map(String::as_str) == Some("unavailable")
-        {
-            "constraint_or_unresolved"
-        } else {
-            "missing"
-        };
+        let missing = missing_reason(facts);
         let mut copy = |input: &str, output: &str| {
             for suffix in ["kind", "declared_version"] {
                 if let Some(value) = facts.get(&format!("{input}.{suffix}")) {
@@ -276,22 +259,7 @@ impl ProjectIndex {
         selected
     }
     fn unselected_boundary(&self, dir: &Path, ecosystem: &str, selected: &[PathBuf]) -> bool {
-        let names: &[&str] = match ecosystem {
-            "npm" => &["package.json"],
-            "cargo" => &["Cargo.toml"],
-            "golang" => &["go.mod"],
-            "maven" => &["pom.xml", "build.gradle", "build.gradle.kts"],
-            "pypi" => &["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"],
-            "gem" => &["Gemfile", "gems.rb"],
-            "composer" => &["composer.json"],
-            "native" => &[
-                "CMakeLists.txt",
-                "vcpkg.json",
-                "conanfile.txt",
-                "conanfile.py",
-            ],
-            _ => &[],
-        };
+        let names: &[&str] = boundary_names(ecosystem);
         crate::safe_read::project_boundaries(
             &self.root,
             dir,
@@ -315,44 +283,10 @@ impl ProjectIndex {
                 ]);
                 let mut versions: BTreeMap<String, BTreeSet<Version>> = BTreeMap::new();
                 let mut incomplete = self.unselected_boundary(dir, ecosystem, paths);
-                for path in paths {
-                    match self.manifests.get(path) {
-                        Some(records) if records.len() == 1 => {
-                            let manifest = &records[0];
-                            incomplete |= manifest.status != DetectorStatus::Complete;
-                            for (name, values) in &manifest.versions {
-                                versions
-                                    .entry(name.clone())
-                                    .or_default()
-                                    .extend(values.iter().cloned());
-                            }
-                        }
-                        _ => incomplete = true,
-                    }
-                }
-                facts.insert(
-                    "project.inspection".into(),
-                    if incomplete {
-                        "partial_or_unavailable"
-                    } else {
-                        "complete"
-                    }
-                    .into(),
-                );
+                collect_manifests(&self.manifests, &mut versions, &mut incomplete, paths);
+                facts.insert("project.inspection".into(), inspection_state(incomplete));
                 for (name, values) in versions {
-                    let kind = if values.len() > 1 {
-                        "conflict"
-                    } else if incomplete || values.contains(&Version::Unresolved) {
-                        "constraint_or_unresolved"
-                    } else {
-                        "exact_declaration"
-                    };
-                    facts.insert(format!("project.{name}.kind"), kind.into());
-                    if kind == "exact_declaration" {
-                        if let Some(Version::Exact(value)) = values.first() {
-                            facts.insert(format!("project.{name}.declared_version"), value.clone());
-                        }
-                    }
+                    declaration_state(&mut facts, incomplete, name, values);
                 }
                 return facts;
             }
@@ -369,6 +303,102 @@ impl ProjectIndex {
             return Premises::from([("project.state".into(), "unavailable".into())]);
         }
         Premises::from([("project.state".into(), "missing".into())])
+    }
+}
+
+fn collect_manifests(
+    manifests: &BTreeMap<PathBuf, Vec<ProjectManifest>>,
+    versions: &mut BTreeMap<String, BTreeSet<Version>>,
+    incomplete: &mut bool,
+    paths: &[PathBuf],
+) {
+    for path in paths {
+        match manifests.get(path) {
+            Some(records) if records.len() == 1 => {
+                let manifest = &records[0];
+                *incomplete |= manifest.status != DetectorStatus::Complete;
+                for (name, values) in &manifest.versions {
+                    versions
+                        .entry(name.clone())
+                        .or_default()
+                        .extend(values.iter().cloned());
+                }
+            }
+            _ => *incomplete = true,
+        }
+    }
+}
+
+fn declaration_state(
+    facts: &mut BTreeMap<String, String>,
+    incomplete: bool,
+    name: String,
+    values: BTreeSet<Version>,
+) {
+    let kind = if values.len() > 1 {
+        "conflict"
+    } else if incomplete || values.contains(&Version::Unresolved) {
+        "constraint_or_unresolved"
+    } else {
+        "exact_declaration"
+    };
+    facts.insert(format!("project.{name}.kind"), kind.into());
+    if kind == "exact_declaration" {
+        if let Some(Version::Exact(value)) = values.first() {
+            facts.insert(format!("project.{name}.declared_version"), value.clone());
+        }
+    }
+}
+
+fn inspection_state(incomplete: bool) -> String {
+    if incomplete {
+        "partial_or_unavailable"
+    } else {
+        "complete"
+    }
+    .into()
+}
+
+fn boundary_names(ecosystem: &str) -> &[&str] {
+    match ecosystem {
+        "npm" => &["package.json"],
+        "cargo" => &["Cargo.toml"],
+        "golang" => &["go.mod"],
+        "maven" => &["pom.xml", "build.gradle", "build.gradle.kts"],
+        "pypi" => &["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"],
+        "gem" => &["Gemfile", "gems.rb"],
+        "composer" => &["composer.json"],
+        "native" => &[
+            "CMakeLists.txt",
+            "vcpkg.json",
+            "conanfile.txt",
+            "conanfile.py",
+        ],
+        _ => &[],
+    }
+}
+
+fn missing_reason(facts: &BTreeMap<String, String>) -> &str {
+    if facts.get("project.inspection").map(String::as_str) == Some("partial_or_unavailable")
+        || facts.get("project.state").map(String::as_str) == Some("unavailable")
+    {
+        "constraint_or_unresolved"
+    } else {
+        "missing"
+    }
+}
+
+fn runtime_name(ecosystem: &str) -> &'static str {
+    match ecosystem {
+        "npm" => "node",
+        "cargo" => "rust",
+        "golang" => "go",
+        "maven" => "java",
+        "pypi" => "python",
+        "gem" => "ruby",
+        "nuget" => "dotnet",
+        "composer" => "php",
+        _ => "unknown",
     }
 }
 

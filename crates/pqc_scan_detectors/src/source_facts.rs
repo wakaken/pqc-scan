@@ -142,8 +142,38 @@ pub(crate) struct Facts {
     pub public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     jwt_literal_arguments: Vec<std::ops::Range<usize>>,
     reference_contexts: Vec<(usize, usize, String, Vec<String>)>,
-    remaining_candidates: Option<usize>,
-    remaining_bytes: Option<usize>,
+    remaining: MatchBudget,
+}
+#[derive(Default)]
+struct MatchBudget {
+    candidates: Option<usize>,
+    bytes: Option<usize>,
+}
+impl MatchBudget {
+    // Charge bytes first, including the final attempt when the candidate cap is exhausted.
+    fn charge(&mut self, bytes: usize) -> bool {
+        if let Some(left) = &mut self.bytes {
+            if bytes > *left {
+                return false;
+            }
+            *left -= bytes;
+        }
+        if let Some(left) = &mut self.candidates {
+            if *left == 0 {
+                return false;
+            }
+            *left -= 1;
+        }
+        true
+    }
+    fn available(&self, mut budget: crate::DetectorBudget) -> Option<crate::DetectorBudget> {
+        if self.candidates == Some(0) || self.bytes == Some(0) {
+            return None;
+        }
+        budget.max_ast_candidates = self.candidates.unwrap_or(budget.max_ast_candidates);
+        budget.max_ast_match_bytes = self.bytes.unwrap_or(budget.max_ast_match_bytes);
+        Some(budget)
+    }
 }
 impl Facts {
     /// Enrich only an existing accepted detection; never creates a hit or
@@ -203,20 +233,9 @@ impl Facts {
         self.partial_causes.extend(causes);
     }
     fn push(&mut self, id: &'static str, start: usize, end: usize, reason: &'static str) {
-        if let Some(remaining) = &mut self.remaining_bytes {
-            let bytes = end.saturating_sub(start);
-            if bytes > *remaining {
-                self.truncated = true;
-                return;
-            }
-            *remaining -= bytes;
-        }
-        if let Some(remaining) = &mut self.remaining_candidates {
-            if *remaining == 0 {
-                self.truncated = true;
-                return;
-            }
-            *remaining -= 1;
+        if !self.remaining.charge(end.saturating_sub(start)) {
+            self.truncated = true;
+            return;
         }
         let hits = self.hits.entry(id.to_owned()).or_default();
         if start < end {
@@ -356,28 +375,16 @@ impl Facts {
             self.sensitive_ranges.push(arguments.byte_range());
         }
     }
-    pub fn rule_matches(&self, rule: &Rule, rules: &RuleSet) -> &[SourceMatch] {
-        if !builtin(rule, rules) {
-            return &[];
+    pub(crate) fn for_rule(&self, rule: &Rule, rules: &RuleSet) -> RuleMatches<'_> {
+        let handler = handler(rule, rules);
+        let hits = handler
+            .and_then(|_| self.hits.get(rule.id.as_str()))
+            .map_or(&[][..], Vec::as_slice);
+        RuleMatches {
+            hits,
+            replaces_generic: handler.is_some_and(Handler::replaces_generic),
+            ruby_pqc: handler == Some(Handler::RubyPqc),
         }
-        self.hits.get(rule.id.as_str()).map_or(&[], Vec::as_slice)
-    }
-    pub fn replaces(&self, rule: &Rule, rules: &RuleSet) -> bool {
-        handler(rule, rules).is_some_and(Handler::replaces_generic)
-    }
-    pub fn references_at(
-        &self,
-        rule: &Rule,
-        start: usize,
-        end: usize,
-        rules: &RuleSet,
-    ) -> &[String] {
-        let hits = self.rule_matches(rule, rules);
-        hits.binary_search_by_key(&start, |h| h.start)
-            .ok()
-            .and_then(|i| hits.get(i))
-            .filter(|h| h.end == end)
-            .map_or(&[], |h| h.algorithm_references.as_slice())
     }
 
     pub fn status(&self) -> DetectorStatus {
@@ -391,6 +398,23 @@ impl Facts {
     }
 }
 
+// One immutable binding per rule and pass. A matching ID alone must
+// never make facts from another rule definition visible to a detector.
+pub(crate) struct RuleMatches<'a> {
+    pub hits: &'a [SourceMatch],
+    pub replaces_generic: bool,
+    pub ruby_pqc: bool,
+}
+impl RuleMatches<'_> {
+    pub fn references_at(&self, start: usize, end: usize) -> &[String] {
+        let hits = self.hits;
+        hits.binary_search_by_key(&start, |h| h.start)
+            .ok()
+            .and_then(|i| hits.get(i))
+            .filter(|h| h.end == end)
+            .map_or(&[], |h| h.algorithm_references.as_slice())
+    }
+}
 pub(crate) fn builtin(rule: &Rule, rules: &RuleSet) -> bool {
     handler(rule, rules).is_some()
 }
@@ -442,15 +466,10 @@ pub(crate) fn inspect_in_repository(
             continue;
         }
         facts.knowledge_record_ids.insert(binding.id.clone());
-        if facts.remaining_candidates == Some(0) || facts.remaining_bytes == Some(0) {
+        let Some(remaining) = facts.remaining.available(budget) else {
             facts.truncated = true;
             break;
-        }
-        let mut remaining = budget;
-        remaining.max_ast_candidates = facts
-            .remaining_candidates
-            .unwrap_or(budget.max_ast_candidates);
-        remaining.max_ast_match_bytes = facts.remaining_bytes.unwrap_or(budget.max_ast_match_bytes);
+        };
         let mut added = inspect_source_view(
             root,
             text,
@@ -479,8 +498,7 @@ pub(crate) fn inspect_in_repository(
             .extend(added.public_algorithm_ranges);
         facts.truncated |= added.truncated;
         facts.limit_reason = facts.limit_reason.or(added.limit_reason);
-        facts.remaining_candidates = added.remaining_candidates;
-        facts.remaining_bytes = added.remaining_bytes;
+        facts.remaining = added.remaining;
     }
     if facts.truncated || facts.is_partial() {
         facts
@@ -502,8 +520,10 @@ fn inspect_source_view(
     let mut facts = Facts {
         knowledge: rules.shared_knowledge().cloned(),
         language: Some(language.into()),
-        remaining_candidates: Some(budget.max_ast_candidates),
-        remaining_bytes: Some(budget.max_ast_match_bytes),
+        remaining: MatchBudget {
+            candidates: Some(budget.max_ast_candidates),
+            bytes: Some(budget.max_ast_match_bytes),
+        },
         ..Facts::default()
     };
     if root.has_error() {
@@ -518,11 +538,7 @@ fn inspect_source_view(
     }
     let mut context = Context::new(root, text, language, budget);
     context.knowledge = rules.shared_knowledge().cloned();
-    for h in Handler::ALL.into_iter().filter(|h| h.handles(language)) {
-        if let Some((_, record)) = rules.get(h.id()).and_then(|r| rules.source_binding(r)) {
-            facts.knowledge_record_ids.insert(record.id.clone());
-        }
-    }
+    record_handler_bindings(language, rules, &mut facts);
     if context.truncated.get() {
         facts.truncated = true;
         facts.limit_reason = context.limit_reason.get();
@@ -577,20 +593,13 @@ fn inspect_source_view(
                             break;
                         }
                         let start = node.start_byte() + hit.start();
-                        let embedded = text[..start]
-                            .chars()
-                            .next_back()
-                            .is_some_and(|c| c.is_alphanumeric() || c == '_');
+                        let embedded = preceded_by_identifier_char(text, start);
                         if context.code_at(start) && !embedded {
                             facts.push(
                                 "PQC_JAVA_API",
                                 start,
                                 node.start_byte() + hit.end(),
-                                if node.kind() == "ERROR" {
-                                    "bounded_syntax_recovery"
-                                } else {
-                                    "explicit_api_request"
-                                },
+                                match_reason(node),
                             );
                         }
                     }
@@ -605,29 +614,66 @@ fn inspect_source_view(
     facts.truncated |= context.truncated.get();
     facts.limit_reason = facts.limit_reason.or(context.limit_reason.get());
     for (id, matches) in &mut facts.hits {
-        if let Some(pattern) = rules
-            .get(id)
-            .filter(|r| builtin(r, rules))
-            .and_then(|r| r.compiled_pattern())
-            .filter(|_| !matches!(language, "php" | "csharp" | "c" | "cpp"))
-        {
-            for hit in matches.iter_mut() {
-                if let Some(original) = pattern
-                    .find(&text[hit.start..hit.end])
-                    .filter(|m| m.start() == 0)
-                {
-                    hit.end = hit.start + original.end();
-                }
-            }
-        }
-        matches.sort_by_key(|m| (m.start, m.end));
-        if matches!(language, "php" | "csharp" | "c" | "cpp") {
-            matches.dedup_by_key(|m| (m.start, m.end));
-        } else {
-            matches.dedup_by_key(|m| m.start);
-        }
+        inspect_builtin_pattern(text, language, rules, id, matches);
     }
     facts
+}
+
+fn inspect_builtin_pattern(
+    text: &str,
+    language: &str,
+    rules: &SourceRules<'_>,
+    id: &str,
+    matches: &mut Vec<SourceMatch>,
+) {
+    if let Some(pattern) = rules
+        .get(id)
+        .filter(|r| builtin(r, rules))
+        .and_then(|r| r.compiled_pattern())
+        .filter(|_| !matches!(language, "php" | "csharp" | "c" | "cpp"))
+    {
+        for hit in matches.iter_mut() {
+            if let Some(original) = pattern
+                .find(&text[hit.start..hit.end])
+                .filter(|m| m.start() == 0)
+            {
+                hit.end = hit.start + original.end();
+            }
+        }
+    }
+    matches.sort_by_key(|m| (m.start, m.end));
+    deduplicate_matches(language, matches);
+}
+
+fn match_reason(node: &Node<'_>) -> &'static str {
+    if node.kind() == "ERROR" {
+        "bounded_syntax_recovery"
+    } else {
+        "explicit_api_request"
+    }
+}
+
+fn record_handler_bindings(language: &str, rules: &SourceRules<'_>, facts: &mut Facts) {
+    for h in Handler::ALL.into_iter().filter(|h| h.handles(language)) {
+        if let Some((_, record)) = rules.get(h.id()).and_then(|r| rules.source_binding(r)) {
+            facts.knowledge_record_ids.insert(record.id.clone());
+        }
+    }
+}
+
+fn preceded_by_identifier_char(text: &str, start: usize) -> bool {
+    text[..start]
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_alphanumeric() || c == '_')
+}
+
+fn deduplicate_matches(language: &str, matches: &mut Vec<SourceMatch>) {
+    if matches!(language, "php" | "csharp" | "c" | "cpp") {
+        matches.dedup_by_key(|m| (m.start, m.end));
+    } else {
+        matches.dedup_by_key(|m| m.start);
+    }
 }
 pub(crate) fn for_regex(
     file: &ScannableFile,
@@ -661,4 +707,44 @@ pub(crate) fn for_regex(
         facts.mark_partial(PartialCause::OtherSourceUncertainty);
     }
     Some(facts)
+}
+
+#[test]
+fn match_budget_never_refunds_bytes_when_candidates_run_out() {
+    let mut budget = MatchBudget {
+        candidates: Some(1),
+        bytes: Some(4),
+    };
+    assert!(!budget.charge(5));
+    assert_eq!(budget.candidates, Some(1));
+    assert!(budget.charge(3));
+    assert!(!budget.charge(1));
+    assert_eq!(budget.bytes, Some(0));
+    assert_eq!(budget.candidates, Some(0));
+}
+
+#[test]
+fn bound_hits_require_matching_rule_semantics() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules/default");
+    let rules = RuleSet::load_from_dir(&root).unwrap();
+    for (kind, replace, ruby) in [
+        (Handler::RubyPqc, false, true),
+        (Handler::RubyCipher, true, false),
+    ] {
+        let rule = rules.get(kind.id()).unwrap();
+        let mut facts = Facts::default();
+        facts.push(kind.id(), 3, 8, "fixture");
+        facts.hits.get_mut(kind.id()).unwrap()[0]
+            .algorithm_references
+            .push("example".into());
+        let bound = facts.for_rule(rule, &rules);
+        assert_eq!(bound.references_at(3, 8), ["example"]);
+        assert!(bound.references_at(3, 7).is_empty());
+        assert_eq!((bound.replaces_generic, bound.ruby_pqc), (replace, ruby));
+        let mut altered = rule.clone();
+        altered.pattern.push('x');
+        let other = facts.for_rule(&altered, &rules);
+        assert!(other.hits.is_empty() && other.references_at(3, 8).is_empty());
+        assert!(!other.replaces_generic && !other.ruby_pqc);
+    }
 }

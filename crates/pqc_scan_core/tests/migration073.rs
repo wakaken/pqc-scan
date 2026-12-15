@@ -335,3 +335,43 @@ fn input_support_hints_match_actual_signing_encryption_and_certificate_requireme
         Error::InvalidInput
     );
 }
+
+#[test]
+fn authoring_rejects_duplicate_support_and_preserves_limit_precedence() {
+    let p = Provenance::operator("owner", "2026-11-17T09:00:00+09:00", None).unwrap();
+    let peer = answer("support.peer", None);
+    assert_eq!(
+        ContextClaims::from_answers(
+            &[peer.clone(), answer("support.peer", Some(json!(false)))],
+            p.clone()
+        )
+        .unwrap_err(),
+        Error::InvalidInput
+    );
+    assert_eq!(
+        ContextClaims::from_answers(&[answer("support", None)], p.clone()).unwrap_err(),
+        Error::InvalidInput
+    );
+    assert_eq!(
+        ContextClaims::from_answers(&vec![peer; 21], p).unwrap_err(),
+        Error::ResourceLimit
+    );
+    let e = evidence();
+    let first = selection(ContextClaims::default());
+    let mut overlong = first.clone();
+    overlong.system_id = "s".repeat(65);
+    assert_eq!(
+        generate_context(
+            &e,
+            "organization",
+            std::slice::from_ref(&overlong),
+            ctx::AS_OF
+        )
+        .unwrap_err(),
+        Error::ResourceLimit
+    );
+    assert_eq!(
+        generate_context(&e, "organization", &[first, overlong], ctx::AS_OF).unwrap_err(),
+        Error::AmbiguousContextBinding
+    );
+}

@@ -67,11 +67,7 @@ pub(super) fn prepare(tree: &Tree, text: &str, language: &str) -> Prepared {
     if calls.len() > 256 {
         return empty();
     }
-    let imports: Vec<_> = all
-        .iter()
-        .filter(|n| n.kind() == "import_from_statement")
-        .map(|n| compact(*n, text))
-        .collect();
+    let imports: Vec<_> = collect_imports(text, &all);
     if !imports.iter().any(|s| {
         s == "fromcryptography.hazmat.primitives.asymmetricimportpadding,rsa"
             || s == "fromcryptography.hazmat.primitives.asymmetricimportrsa,padding"
@@ -203,6 +199,13 @@ pub(super) fn prepare(tree: &Tree, text: &str, language: &str) -> Prepared {
         }
     }
     Prepared { generations }
+}
+
+fn collect_imports(text: &str, all: &Vec<Node<'_>>) -> Vec<String> {
+    all.iter()
+        .filter(|n| n.kind() == "import_from_statement")
+        .map(|n| compact(*n, text))
+        .collect()
 }
 pub(super) fn occurrence(
     ready: &Prepared,

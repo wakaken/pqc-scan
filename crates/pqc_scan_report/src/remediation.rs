@@ -91,7 +91,74 @@ fn supplement(
     }
     let clean = pqc_scan_core::privacy::redact_text;
     let text = |value: &Option<String>| value.as_deref().map(clean);
-    let migration = document.migration_guidance(finding_id, action).map(|plan| {
+    let migration = migration_details(document, finding_id, action, clean, text);
+    Some(Remediation {
+        schema_version: 2,
+        language: "en",
+        kind: kind.clone(),
+        applicability: guidance_applicability(guidance),
+        reference_only: true,
+        prerequisites: text(&guidance.prerequisites),
+        cautions: text(&guidance.cautions),
+        validation: text(&guidance.validation),
+        unresolved_conditions: unresolved(document, guidance),
+        capabilities: guidance_capabilities(document, guidance),
+        sources: message_sources(document, message),
+        role: document.migration_role(finding_id, action).map(role),
+        migration,
+    })
+}
+
+fn guidance_applicability(
+    guidance: &pqc_scan_core::recommendation::guidance::RemediationGuidance,
+) -> &'static str {
+    match guidance.applicability {
+        GuidanceApplicability::Matched => "matched",
+        GuidanceApplicability::Conditional => "conditional",
+        GuidanceApplicability::Strategy => "strategy",
+    }
+}
+
+fn guidance_capabilities(
+    document: &ScanDocument,
+    guidance: &pqc_scan_core::recommendation::guidance::RemediationGuidance,
+) -> Vec<String> {
+    guidance
+        .capability_refs
+        .iter()
+        .filter_map(|id| document.knowledge_presentation()?.record_title(id))
+        .collect()
+}
+
+fn message_sources(
+    document: &ScanDocument,
+    message: pqc_scan_knowledge::Record,
+) -> Vec<pqc_scan_core::knowledge::public::PublicSource> {
+    message
+        .evidence
+        .iter()
+        .filter_map(|e| {
+            document
+                .knowledge_presentation()?
+                .record(&e.source_ref)
+                .and_then(|record| pqc_scan_core::knowledge::public::citation(record, &e.locator))
+        })
+        .fold(Vec::new(), |mut sources, source| {
+            if !sources.contains(&source) {
+                sources.push(source);
+            }
+            sources
+        })
+}
+
+fn migration_details(
+    document: &ScanDocument,
+    finding_id: &str,
+    action: &RecommendedAction,
+    clean: fn(&str) -> String,
+    text: impl Fn(&Option<String>) -> Option<String>,
+) -> Option<Migration> {
+    document.migration_guidance(finding_id, action).map(|plan| {
         let (state, value) = match &plan.declared_version {
             DeclaredVersion::Below(v) => ("below", Some(clean(v))),
             DeclaredVersion::AtOrAbove(v) => ("at_or_above", Some(clean(v))),
@@ -107,45 +174,6 @@ fn supplement(
             declared_version: Declaration { state, value },
             build_target: text(&plan.build_target),
         }
-    });
-    Some(Remediation {
-        schema_version: 2,
-        language: "en",
-        kind: kind.clone(),
-        applicability: match guidance.applicability {
-            GuidanceApplicability::Matched => "matched",
-            GuidanceApplicability::Conditional => "conditional",
-            GuidanceApplicability::Strategy => "strategy",
-        },
-        reference_only: true,
-        prerequisites: text(&guidance.prerequisites),
-        cautions: text(&guidance.cautions),
-        validation: text(&guidance.validation),
-        unresolved_conditions: unresolved(document, guidance),
-        capabilities: guidance
-            .capability_refs
-            .iter()
-            .filter_map(|id| document.knowledge_presentation()?.record_title(id))
-            .collect(),
-        sources: message
-            .evidence
-            .iter()
-            .filter_map(|e| {
-                document
-                    .knowledge_presentation()?
-                    .record(&e.source_ref)
-                    .and_then(|record| {
-                        pqc_scan_core::knowledge::public::citation(record, &e.locator)
-                    })
-            })
-            .fold(Vec::new(), |mut sources, source| {
-                if !sources.contains(&source) {
-                    sources.push(source);
-                }
-                sources
-            }),
-        role: document.migration_role(finding_id, action).map(role),
-        migration,
     })
 }
 

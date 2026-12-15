@@ -123,10 +123,14 @@ fn tag(source: &[u8], start: usize, i: &mut usize, amps: &mut Vec<usize>) -> boo
         if !quoted(source, i, false) {
             return false;
         }
-        for (offset, b) in source[content..*i - 1].iter().enumerate() {
-            if *b == b'&' {
-                amps.push(content + offset);
-            }
+        inspect_tag(source, i, amps, content);
+    }
+}
+
+fn inspect_tag(source: &[u8], i: &mut usize, amps: &mut Vec<usize>, content: usize) {
+    for (offset, b) in source[content..*i - 1].iter().enumerate() {
+        if *b == b'&' {
+            amps.push(content + offset);
         }
     }
 }

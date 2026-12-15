@@ -2158,3 +2158,55 @@ fn cache_reuses_only_current_authenticated_complete_knowledge() {
 
 #[path = "occurrence_tests.rs"]
 mod occurrence_context;
+
+#[test]
+fn claim_precedence_is_independent_of_lookup_order() {
+    use crate::model::Query;
+    let kb = bundled();
+    let facts = Premises::new();
+    assert!(matches!(
+        kb.capabilities("missing", "absent", "absent", &facts, "2026-12-01"),
+        Resolution::Unknown("capability_unavailable")
+    ));
+    assert!(matches!(
+        kb.migrations("absent", "unknown", &facts, "2026-12-01"),
+        Resolution::Unknown("migration_unavailable")
+    ));
+    assert_eq!(
+        Resolution::agreement([(1, Applicable), (1, Unknown)].into_iter()),
+        Resolution::Unknown("missing_condition_premise")
+    );
+    use Applicability::{Applicable, NotApplicable, Unknown};
+    for rows in [
+        [(1, Unknown), (2, Applicable), (1, Applicable)],
+        [(1, Applicable), (2, Applicable), (1, Unknown)],
+    ] {
+        assert_eq!(
+            Resolution::agreement(rows.into_iter()),
+            Resolution::Unknown("contradictory_claims")
+        );
+        assert_eq!(
+            Resolution::candidates(rows.into_iter(), Query::Migration),
+            Resolution::Unknown("missing_migration_premise")
+        );
+    }
+    assert_eq!(
+        Resolution::agreement([(1, Applicable), (1, Applicable)].into_iter()),
+        Resolution::Known(1)
+    );
+    assert_eq!(
+        Resolution::agreement([(1, NotApplicable)].into_iter()),
+        Resolution::NotApplicable
+    );
+    assert_eq!(
+        Resolution::<i32>::agreement(std::iter::empty()),
+        Resolution::Unknown("knowledge_unavailable")
+    );
+    assert_eq!(
+        Resolution::candidates(
+            [(2, Applicable), (0, NotApplicable), (1, Applicable)].into_iter(),
+            Query::Capability
+        ),
+        Resolution::Known(vec![2, 1])
+    );
+}

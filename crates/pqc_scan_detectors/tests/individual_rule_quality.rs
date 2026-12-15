@@ -151,3 +151,77 @@ fn constructor_inspection_cannot_displace_prior_candidates_or_match_byte_work() 
     }
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn constructor_pass_keeps_discovery_order_and_parallel_evidence_at_the_cap() {
+    use pqc_scan_detectors::DetectorBudget;
+    let rules =
+        RuleSet::load_from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules")).unwrap();
+    let text="class Use {\nObject a = new RSAKeyGenParameterSpec(1024, RSAKeyGenParameterSpec.F4);\nObject b = new RSAKeyGenParameterSpec(2048, RSAKeyGenParameterSpec.F4);\n}";
+    let file = ScannableFile::from_bytes("Use.java".into(), text.as_bytes().to_vec());
+    for (cap, expected, status) in [
+        (0, vec![], DetectorStatus::Truncated),
+        (1, vec![3], DetectorStatus::Truncated),
+        (2, vec![3, 2], DetectorStatus::Complete),
+        (3, vec![3, 2], DetectorStatus::Complete),
+    ] {
+        let detector = TreeSitterDetector::with_budget(DetectorBudget {
+            max_hits_per_rule: cap,
+            ..Default::default()
+        });
+        let result = detector.detect_observed(&file, &rules).unwrap();
+        assert_eq!(result.status(), status);
+        assert_eq!(result.detections().len(), result.observations().len());
+        assert_eq!(result.detections().len(), result.source_occurrences().len());
+        assert_eq!(
+            result
+                .detections()
+                .iter()
+                .map(|d| d.location.line)
+                .collect::<Vec<_>>(),
+            expected
+        );
+        for (hit, draft) in result.detections().iter().zip(result.observations()) {
+            assert_eq!(hit.rule_id, "TS_RSA_KEY_SIZE_LITERAL");
+            let (start, end) = draft.source_span().unwrap();
+            assert!(text[start..end].contains(if hit.location.line == 3 {
+                "2048"
+            } else {
+                "1024"
+            }));
+        }
+    }
+}
+
+#[test]
+fn rsa_constructor_resumes_the_ordinary_rules_counters() {
+    use pqc_scan_detectors::DetectorBudget;
+    let rules =
+        RuleSet::load_from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules")).unwrap();
+    let text="class Use {\nObject b = new RSAKeyGenParameterSpec(1024, RSAKeyGenParameterSpec.F4);\nString a = \"RSA 2048\";\n}";
+    let file = ScannableFile::from_bytes("Use.java".into(), text.as_bytes().to_vec());
+    for (hits, examined, expected, status) in [
+        (1, 10, vec![3], DetectorStatus::Truncated),
+        (10, 1, vec![3], DetectorStatus::Truncated),
+        // The Java string literal and its child expose the same token.
+        // Both inspections count even though they produce a single detection.
+        (2, 2, vec![3], DetectorStatus::Truncated),
+        (2, 3, vec![3, 2], DetectorStatus::Complete),
+    ] {
+        let result = TreeSitterDetector::with_budget(DetectorBudget {
+            max_hits_per_rule: hits,
+            max_match_candidates: examined,
+            ..Default::default()
+        })
+        .detect_observed(&file, &rules)
+        .unwrap();
+        let lines = result
+            .detections()
+            .iter()
+            .filter(|d| d.rule_id == "TS_RSA_KEY_SIZE_LITERAL")
+            .map(|d| d.location.line)
+            .collect::<Vec<_>>();
+        assert_eq!(lines, expected);
+        assert_eq!(result.status(), status);
+    }
+}

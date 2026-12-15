@@ -1,4 +1,10 @@
 use chrono::{Datelike, Months, NaiveDate};
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub(crate) struct DurationMonths(pub u32);
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub(crate) struct HorizonMonths(pub u32);
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub(crate) struct LifetimeMonths(pub u32);
 fn month_end(d: NaiveDate) -> bool {
     d.succ_opt().is_some_and(|next| next.day() == 1)
 }
@@ -6,7 +12,7 @@ fn month_end(d: NaiveDate) -> bool {
 pub(crate) fn schedule(
     as_of: NaiveDate,
     deadline: NaiveDate,
-    months: u32,
+    months: DurationMonths,
 ) -> Option<(i64, NaiveDate)> {
     if !month_end(as_of) || !month_end(deadline) {
         return None;
@@ -14,11 +20,11 @@ pub(crate) fn schedule(
 
     let latest = deadline
         .succ_opt()?
-        .checked_sub_months(Months::new(months))?
+        .checked_sub_months(Months::new(months.0))?
         .pred_opt()?;
     let remaining = i64::from(deadline.year() - as_of.year()) * 12 + i64::from(deadline.month())
         - i64::from(as_of.month());
-    Some((remaining - i64::from(months), latest))
+    Some((remaining - i64::from(months.0), latest))
 }
 
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
@@ -42,10 +48,10 @@ pub(crate) struct Exposure<'a> {
 // All quantities here are already expressed in months.
 pub(crate) fn exposure<'a>(
     vulnerable_exchange_confirmed: bool,
-    lifetime: Option<u32>,
-    criterion: Option<(u32, &'a str)>,
-    duration: Option<u32>,
-    horizon: Option<u32>,
+    lifetime: Option<LifetimeMonths>,
+    criterion: Option<(LifetimeMonths, &'a str)>,
+    duration: Option<DurationMonths>,
+    horizon: Option<HorizonMonths>,
 ) -> Exposure<'a> {
     let mut result = Exposure {
         qualitative: None,
@@ -76,6 +82,6 @@ pub(crate) fn exposure<'a>(
     }
     result.margin_months = horizon
         .zip(duration)
-        .map(|(h, d)| i64::from(h) - i64::from(life) - i64::from(d));
+        .map(|(h, d)| i64::from(h.0) - i64::from(life.0) - i64::from(d.0));
     result
 }

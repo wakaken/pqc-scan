@@ -1,5 +1,5 @@
 //! Ambiguous headers have two candidate views and one shared work allocation.
-use super::{scope_matches, TreeSitterDetector};
+use super::{candidates::detect_candidate, scope_matches};
 use crate::DetectorBudget;
 use pqc_scan_core::{DetectorOutcome, DetectorStatus, RepositoryContext, ScannableFile};
 use pqc_scan_rules::RuleSet;
@@ -24,7 +24,6 @@ fn half(b: DetectorBudget, second: bool) -> DetectorBudget {
     }
 }
 pub(super) fn inspect(
-    detector: &TreeSitterDetector,
     file: &ScannableFile,
     rules: &RuleSet,
     observe: bool,
@@ -33,7 +32,7 @@ pub(super) fn inspect(
 ) -> anyhow::Result<DetectorOutcome> {
     // Drafts are retained internally even for legacy callers so comparison uses
     // exact source spans and typed identities, rather than masked preview text.
-    let c = detector.detect_candidate(
+    let c = detect_candidate(
         file,
         rules,
         true,
@@ -41,7 +40,7 @@ pub(super) fn inspect(
         repository,
         Some((tree_sitter_c::LANGUAGE.into(), "c")),
     )?;
-    let cpp = detector.detect_candidate(
+    let cpp = detect_candidate(
         file,
         rules,
         true,
@@ -84,20 +83,8 @@ fn consolidate(
         }
     }
     for (i, d) in c.detections().iter().enumerate() {
-        let counterpart = c
-            .observations()
-            .get(i)
-            .and_then(|o| o.source_span())
-            .and_then(|span| index.get(&(d.rule_id.as_str(), span)))
-            .copied()
-            .flatten();
-        let same = counterpart.filter(|j| {
-            !used.contains(j)
-                && c.observations()
-                    .get(i)
-                    .zip(cpp.observations().get(*j))
-                    .is_some_and(|(a, b)| a.equivalent_source_reference(b))
-        });
+        let counterpart = counterpart_observation(c, &index, i, d);
+        let same = same_finding(c, cpp, &used, i, counterpart);
         if let Some(j) = same {
             used.insert(j);
             let mut hit = d.clone();
@@ -116,23 +103,52 @@ fn consolidate(
             let only_c = rules
                 .get(&d.rule_id)
                 .is_some_and(|r| !scope_matches(&r.scope, "cpp"));
-            if only_c {
-                let mut hit = d.clone();
-                hit.evidence
-                    .metadata
-                    .insert("language".into(), "c,cpp".into());
-                detections.push(hit);
-                if observe {
-                    observations.push(c.observations()[i].clone());
-                }
-            }
+            record_c_only(c, observe, &mut detections, &mut observations, i, d, only_c);
         }
     }
+    collect_counterparts(
+        cpp,
+        rules,
+        observe,
+        &mut detections,
+        &mut observations,
+        &mut disagreement,
+        used,
+    );
+    identity_disagreement |= disagreement
+        && c.status() == DetectorStatus::Complete
+        && cpp.status() == DetectorStatus::Complete;
+    let status = merged_status(c, cpp, disagreement);
+    let outcome = DetectorOutcome::new(detections, status)
+        .with_knowledge_records(consulted)
+        .with_observations(observations)
+        .with_sensitive_ranges(
+            c.sensitive_ranges()
+                .iter()
+                .chain(cpp.sensitive_ranges())
+                .cloned()
+                .collect(),
+        )
+        .with_sensitive_source_context(
+            c.sensitive_source_context() || cpp.sensitive_source_context(),
+        );
+    combine_outcomes(identity_disagreement, status, outcome)
+}
+
+fn collect_counterparts(
+    cpp: &DetectorOutcome,
+    rules: &RuleSet,
+    observe: bool,
+    detections: &mut Vec<pqc_scan_core::Detection>,
+    observations: &mut Vec<pqc_scan_core::ObservationDraft>,
+    disagreement: &mut bool,
+    used: std::collections::HashSet<usize>,
+) {
     for (j, d) in cpp.detections().iter().enumerate() {
         if used.contains(&j) {
             continue;
         }
-        disagreement = true;
+        *disagreement = true;
         let only_cpp = rules
             .get(&d.rule_id)
             .is_some_and(|r| !scope_matches(&r.scope, "c"));
@@ -147,10 +163,37 @@ fn consolidate(
             }
         }
     }
-    identity_disagreement |= disagreement
-        && c.status() == DetectorStatus::Complete
-        && cpp.status() == DetectorStatus::Complete;
-    let status = if [c.status(), cpp.status()].contains(&DetectorStatus::Truncated) {
+}
+
+fn combine_outcomes(
+    identity_disagreement: bool,
+    status: DetectorStatus,
+    outcome: DetectorOutcome,
+) -> DetectorOutcome {
+    match status {
+        DetectorStatus::Truncated=>outcome.with_explanation("Ambiguous C/C++ header: shared inspection budget exhausted; omitted or conflicting facts remain unknown."),
+        DetectorStatus::Partial if identity_disagreement=>outcome.with_explanation("Ambiguous C/C++ header: candidate source identities disagree; only agreeing facts and explicitly scoped references were retained. Configured build language is unknown."),
+        DetectorStatus::Partial=>outcome.with_explanation("Ambiguous C/C++ header: one or both candidate inspections are incomplete; retained source identities do not disagree. Configured build language is unknown."),
+        _=>outcome,
+    }
+}
+
+fn counterpart_observation(
+    c: &DetectorOutcome,
+    index: &std::collections::HashMap<(&str, (usize, usize)), Option<usize>>,
+    i: usize,
+    d: &pqc_scan_core::Detection,
+) -> Option<usize> {
+    c.observations()
+        .get(i)
+        .and_then(|o| o.source_span())
+        .and_then(|span| index.get(&(d.rule_id.as_str(), span)))
+        .copied()
+        .flatten()
+}
+
+fn merged_status(c: &DetectorOutcome, cpp: &DetectorOutcome, disagreement: bool) -> DetectorStatus {
+    if [c.status(), cpp.status()].contains(&DetectorStatus::Truncated) {
         DetectorStatus::Truncated
     } else if disagreement
         || c.status() != DetectorStatus::Complete
@@ -159,26 +202,44 @@ fn consolidate(
         DetectorStatus::Partial
     } else {
         DetectorStatus::Complete
-    };
-    let outcome = DetectorOutcome::new(detections, status)
-        .with_knowledge_records(consulted)
-        .with_observations(observations)
-        .with_sensitive_ranges(
-            c.sensitive_ranges()
-                .iter()
-                .chain(cpp.sensitive_ranges())
-                .cloned()
-                .collect(),
-        )
-        .with_sensitive_source_context(
-            c.sensitive_source_context() || cpp.sensitive_source_context(),
-        );
-    match status {
-        DetectorStatus::Truncated=>outcome.with_explanation("Ambiguous C/C++ header: shared inspection budget exhausted; omitted or conflicting facts remain unknown."),
-        DetectorStatus::Partial if identity_disagreement=>outcome.with_explanation("Ambiguous C/C++ header: candidate source identities disagree; only agreeing facts and explicitly scoped references were retained. Configured build language is unknown."),
-        DetectorStatus::Partial=>outcome.with_explanation("Ambiguous C/C++ header: one or both candidate inspections are incomplete; retained source identities do not disagree. Configured build language is unknown."),
-        _=>outcome,
     }
+}
+
+fn record_c_only(
+    c: &DetectorOutcome,
+    observe: bool,
+    detections: &mut Vec<pqc_scan_core::Detection>,
+    observations: &mut Vec<pqc_scan_core::ObservationDraft>,
+    i: usize,
+    d: &pqc_scan_core::Detection,
+    only_c: bool,
+) {
+    if only_c {
+        let mut hit = d.clone();
+        hit.evidence
+            .metadata
+            .insert("language".into(), "c,cpp".into());
+        detections.push(hit);
+        if observe {
+            observations.push(c.observations()[i].clone());
+        }
+    }
+}
+
+fn same_finding(
+    c: &DetectorOutcome,
+    cpp: &DetectorOutcome,
+    used: &std::collections::HashSet<usize>,
+    i: usize,
+    counterpart: Option<usize>,
+) -> Option<usize> {
+    counterpart.filter(|j| {
+        !used.contains(j)
+            && c.observations()
+                .get(i)
+                .zip(cpp.observations().get(*j))
+                .is_some_and(|(a, b)| a.equivalent_source_reference(b))
+    })
 }
 
 #[cfg(test)]

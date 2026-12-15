@@ -168,11 +168,7 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
             "CSHARP_CRYPTO_REFERENCE" => REFERENCE,
             _ => return None,
         };
-        let key = if exact.is_some() {
-            format!("source.csharp.class:{name}")
-        } else {
-            format!("source.csharp.prefix:{prefix}")
-        };
+        let key = class_key(name, exact, prefix);
         let algorithm = ctx.knowledge_target(&key);
         if algorithm.is_none()
             && !matches!(
@@ -195,14 +191,28 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
                 .knowledge
                 .as_ref()
                 .and_then(|kb| kb.detection("lookup.v1", &key))
-                .and_then(|r| {
-                    if let pqc_scan_knowledge::Body::Detection { key, .. } = &r.body {
-                        Some(key.as_str())
-                    } else {
-                        None
-                    }
-                }),
+                .and_then(class_binding),
         })
+    }
+}
+
+fn class_binding(r: &pqc_scan_knowledge::Record) -> Option<&str> {
+    if let pqc_scan_knowledge::Body::Detection { key, .. } = &r.body {
+        Some(key.as_str())
+    } else {
+        None
+    }
+}
+
+fn class_key(
+    name: &str,
+    exact: Option<&std::collections::BTreeMap<String, String>>,
+    prefix: &str,
+) -> String {
+    if exact.is_some() {
+        format!("source.csharp.class:{name}")
+    } else {
+        format!("source.csharp.prefix:{prefix}")
     }
 }
 fn parameter(ctx: &Context<'_, '_>, name: &str) -> Option<String> {
@@ -451,19 +461,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         ))
                     })
                 };
-                if let Some(component) = component.filter(|_| {
-                    rules
-                        .get("SOURCE_CONSTRUCTION_REFERENCE")
-                        .is_some_and(|r| builtin(r, rules))
-                }) {
-                    facts.source_api(
-                        "SOURCE_CONSTRUCTION_REFERENCE",
-                        *n,
-                        "composite_traditional_component_reference_not_whole_construction_safety",
-                        &[component],
-                        "C# composite implementation component reference",
-                    );
-                }
+                record_component(facts, rules, n, component);
                 if let Some(key) = values.factory(*n, 0) {
                     emit(
                         facts,
@@ -601,6 +599,27 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
         ctx.limit("csharp_same_name_bindings", 64, 64);
     }
     facts.extend_partial_causes(names.partial_causes());
+}
+
+fn record_component(
+    facts: &mut Facts,
+    rules: &SourceRules<'_>,
+    n: &Node<'_>,
+    component: Option<&str>,
+) {
+    if let Some(component) = component.filter(|_| {
+        rules
+            .get("SOURCE_CONSTRUCTION_REFERENCE")
+            .is_some_and(|r| builtin(r, rules))
+    }) {
+        facts.source_api(
+            "SOURCE_CONSTRUCTION_REFERENCE",
+            *n,
+            "composite_traditional_component_reference_not_whole_construction_safety",
+            &[component],
+            "C# composite implementation component reference",
+        );
+    }
 }
 fn unique_kind<'k>(
     names: &Names<'_, '_, 'k>,

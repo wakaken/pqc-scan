@@ -523,3 +523,54 @@ fn context_file_read_is_regular_immutable_and_does_not_echo_rejected_contents() 
         .contains("CANARY"));
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn claim_limits_precede_reference_lookup_and_expiry_is_exclusive() {
+    let evidence = ingest(&inventory("RSA"), InputFormat::InventoryV1).unwrap();
+    let mut v = context(&evidence);
+    v["references"] = json!([reference()]);
+    v["bindings"][0]["claims"] = json!({"business_critical":known(json!(true))});
+    let path = "/bindings/0/claims/business_critical/provenance";
+    let p = v.pointer_mut(path).unwrap();
+    p["actor_id"] = "a".repeat(64).into();
+    p["reference_id"] = "policy-1".into();
+    p["valid_until"] = "2026-11-18T09:00:00+09:00".into();
+    let parsed = parse(&v).unwrap();
+    for (clock, freshness) in [
+        ("2026-11-17T23:59:59Z", ClaimFreshness::Active),
+        (NOW, ClaimFreshness::Stale),
+    ] {
+        let bound = parsed.bind(&evidence, clock).unwrap();
+        let claim = bound
+            .target(&evidence.targets()[0].id)
+            .unwrap()
+            .claim("business_critical")
+            .unwrap();
+        assert_eq!(claim.freshness, freshness);
+        assert_eq!(claim.provenance.valid_until(), Some(NOW));
+    }
+    v.pointer_mut(path).unwrap()["reference_id"] = "missing".into();
+    assert!(matches!(parse(&v), Err(Error::InvalidReference)));
+    v.pointer_mut(path).unwrap()["actor_id"] = "a".repeat(65).into();
+    assert!(matches!(parse(&v), Err(Error::ResourceLimit)));
+}
+
+#[test]
+fn reference_authority_requires_a_closed_ip_and_a_valid_optional_port() {
+    let e = ingest(&inventory("RSA"), InputFormat::InventoryV1).unwrap();
+    let mut input = context(&e);
+    input["references"] = json!([reference()]);
+    for authority in ["[2001:db8::1]", "[2001:db8::1]:443"] {
+        input["references"][0]["https_uri"] = format!("https://{authority}/policy").into();
+        parse(&input).unwrap();
+    }
+    for authority in [
+        "[2001:db8::1",
+        "[2001:db8::1]443",
+        "[2001:db8::1]:",
+        "[2001:db8::1]:65536",
+    ] {
+        input["references"][0]["https_uri"] = format!("https://{authority}/policy").into();
+        assert_eq!(parse(&input).unwrap_err(), Error::InvalidReference);
+    }
+}

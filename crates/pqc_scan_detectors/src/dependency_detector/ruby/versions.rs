@@ -52,9 +52,7 @@ fn supported_call(node: Node<'_>, text: &str) -> bool {
     ) {
         return true;
     }
-    let setter = node
-        .parent()
-        .is_some_and(|p| p.kind() == "assignment" && p.child_by_field_name("left") == Some(node));
+    let setter = setter_call(node);
     if name == "metadata"
         && node
             .parent()
@@ -115,6 +113,11 @@ fn supported_call(node: Node<'_>, text: &str) -> bool {
                 | "executables"
                 | "extra_rdoc_files"
         )
+}
+
+fn setter_call(node: Node<'_>) -> bool {
+    node.parent()
+        .is_some_and(|p| p.kind() == "assignment" && p.child_by_field_name("left") == Some(node))
 }
 fn metadata_array(node: Node<'_>, text: &str) -> bool {
     matches!(method(node, text), Some("requirements" | "rdoc_options"))

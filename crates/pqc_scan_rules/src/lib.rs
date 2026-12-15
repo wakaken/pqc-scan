@@ -226,6 +226,17 @@ impl Default for RuleSet {
     }
 }
 
+fn binding_matches(
+    rule: &Rule,
+    binding: &pqc_scan_knowledge::RuleBinding,
+    kind: &serde_json::Value,
+) -> bool {
+    binding.id == rule.id
+        && binding.pattern == rule.pattern
+        && binding.scope == rule.scope
+        && kind.as_str() == Some(binding.kind.as_str())
+}
+
 impl RuleSet {
     /// Materialize matcher definitions from independently admitted KB records.
     pub fn from_knowledge(
@@ -342,14 +353,7 @@ impl RuleSet {
                 continue;
             }
 
-            let raw = std::fs::read_to_string(entry.path())
-                .with_context(|| format!("failed to read {}", entry.path().display()))?;
-            let mut loaded = load_rules_from_yaml(&raw)
-                .with_context(|| format!("failed to parse {}", entry.path().display()))?;
-            for rule in &mut loaded {
-                rule.compile()?;
-            }
-            rules.extend(loaded);
+            read_rule_entry(&mut rules, entry)?;
         }
 
         rules.sort_by(|a, b| a.id.cmp(&b.id));
@@ -404,11 +408,7 @@ impl RuleSet {
             serde_json::from_value(serde_json::Value::String(values.get("handler")?.clone()))
                 .ok()?;
         let kind = serde_json::to_value(rule.kind).ok()?;
-        (binding.id == rule.id
-            && binding.pattern == rule.pattern
-            && binding.scope == rule.scope
-            && kind.as_str() == Some(binding.kind.as_str()))
-        .then_some((handler, record))
+        (binding_matches(rule, binding, &kind)).then_some((handler, record))
     }
 
     /// Restrict regex matching to literal import paths parsed from Go source.
@@ -436,11 +436,7 @@ impl RuleSet {
                 else {
                     return None;
                 };
-                (binding.id == rule.id
-                    && binding.pattern == rule.pattern
-                    && binding.scope == rule.scope
-                    && kind.as_str() == Some(binding.kind.as_str()))
-                .then_some(record)
+                (binding_matches(rule, binding, &kind)).then_some(record)
             })
     }
 
@@ -487,6 +483,21 @@ impl RuleSet {
     }
 }
 
+fn read_rule_entry(
+    rules: &mut Vec<Rule>,
+    entry: walkdir::DirEntry,
+) -> std::result::Result<(), anyhow::Error> {
+    let raw = std::fs::read_to_string(entry.path())
+        .with_context(|| format!("failed to read {}", entry.path().display()))?;
+    let mut loaded = load_rules_from_yaml(&raw)
+        .with_context(|| format!("failed to parse {}", entry.path().display()))?;
+    for rule in &mut loaded {
+        rule.compile()?;
+    }
+    rules.extend(loaded);
+    Ok(())
+}
+
 fn load_rules_from_yaml(raw: &str) -> Result<Vec<Rule>> {
     let value: serde_yaml::Value = serde_yaml::from_str(raw)?;
     match value {
@@ -503,6 +514,42 @@ mod tests {
     use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    #[test]
+    fn specialized_binding_requires_every_matcher_field() {
+        let rules = RuleSet::from_knowledge(pqc_scan_knowledge::bundled_shared()).unwrap();
+        let rule = rules
+            .all()
+            .iter()
+            .find(|r| rules.source_binding(r).is_some())
+            .unwrap();
+        let mut altered = rule.clone();
+        altered.pattern.push('x');
+        assert!(rules.source_binding(&altered).is_none());
+        altered = rule.clone();
+        altered.scope.push('x');
+        assert!(rules.source_binding(&altered).is_none());
+        altered = rule.clone();
+        altered.kind = if rule.kind == RuleKind::Regex {
+            RuleKind::TreeSitter
+        } else {
+            RuleKind::Regex
+        };
+        assert!(rules.source_binding(&altered).is_none());
+        altered = rule.clone();
+        altered.id.push('x');
+        let (_, record) = rules.source_binding(rule).unwrap();
+        let pqc_scan_knowledge::Body::Detection {
+            rule: Some(binding),
+            ..
+        } = &record.body
+        else {
+            panic!("expected a detector binding")
+        };
+        let kind = serde_json::to_value(rule.kind).unwrap();
+        assert!(binding_matches(rule, binding, &kind));
+        assert!(!binding_matches(&altered, binding, &kind));
+        assert!(rules.source_binding(&altered).is_none());
+    }
     fn temp_dir(prefix: &str) -> PathBuf {
         let mut dir = std::env::temp_dir();
         let nanos = SystemTime::now()

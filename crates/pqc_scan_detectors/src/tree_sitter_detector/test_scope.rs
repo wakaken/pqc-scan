@@ -73,11 +73,7 @@ pub(super) fn rust_test_ranges(root: Node<'_>, text: &str, max_nodes: usize) -> 
             if uncertain || !complete {
                 opaque.push(node.byte_range());
             }
-            if cfg_test {
-                ranges.push((node.byte_range(), false));
-            } else if test && !uncertain && complete {
-                ranges.push((node.byte_range(), true));
-            }
+            record_test_scope(&mut ranges, cfg_test, test, uncertain, complete, node);
         }
         let mut cursor = node.walk();
         for child in node.named_children(&mut cursor) {
@@ -90,13 +86,7 @@ pub(super) fn rust_test_ranges(root: Node<'_>, text: &str, max_nodes: usize) -> 
     }
     opaque.sort_by_key(|r| (r.start, std::cmp::Reverse(r.end)));
     let mut merged: Vec<Range<usize>> = Vec::new();
-    for range in opaque {
-        if let Some(last) = merged.last_mut().filter(|last| range.start < last.end) {
-            last.end = last.end.max(range.end);
-        } else {
-            merged.push(range);
-        }
-    }
+    collect_opaque(opaque, &mut merged);
     ranges.retain(|(range, test_attribute)| {
         if *test_attribute && !builtin_test {
             return false;
@@ -111,12 +101,41 @@ pub(super) fn rust_test_ranges(root: Node<'_>, text: &str, max_nodes: usize) -> 
     });
     ranges.sort_by_key(|(r, _)| (r.start, std::cmp::Reverse(r.end)));
     let mut disjoint: Vec<Range<usize>> = Vec::new();
+    merge_ranges(ranges, &mut disjoint);
+    disjoint
+}
+
+fn collect_opaque(opaque: Vec<Range<usize>>, merged: &mut Vec<Range<usize>>) {
+    for range in opaque {
+        if let Some(last) = merged.last_mut().filter(|last| range.start < last.end) {
+            last.end = last.end.max(range.end);
+        } else {
+            merged.push(range);
+        }
+    }
+}
+
+fn merge_ranges(ranges: Vec<(Range<usize>, bool)>, disjoint: &mut Vec<Range<usize>>) {
     for (range, _) in ranges {
         if disjoint.last().is_none_or(|outer| range.start >= outer.end) {
             disjoint.push(range);
         }
     }
-    disjoint
+}
+
+fn record_test_scope(
+    ranges: &mut Vec<(Range<usize>, bool)>,
+    cfg_test: bool,
+    test: bool,
+    uncertain: bool,
+    complete: bool,
+    node: Node<'_>,
+) {
+    if cfg_test {
+        ranges.push((node.byte_range(), false));
+    } else if test && !uncertain && complete {
+        ranges.push((node.byte_range(), true));
+    }
 }
 
 #[cfg(test)]

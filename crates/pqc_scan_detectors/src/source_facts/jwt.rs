@@ -231,20 +231,24 @@ fn closed_literal(node: Node<'_>, depth: usize) -> bool {
     }
     match node.kind() {
         "string" | "number" | "true" | "false" | "null" => true,
-        "object" => children(node).into_iter().all(|pair| {
-            pair.kind() == "pair"
-                && pair
-                    .child_by_field_name("key")
-                    .is_some_and(|key| key.kind() == "property_identifier")
-                && pair
-                    .child_by_field_name("value")
-                    .is_some_and(|value| closed_literal(value, depth + 1))
-        }),
+        "object" => closed_object(node, depth),
         "array" => children(node)
             .into_iter()
             .all(|value| closed_literal(value, depth + 1)),
         _ => false,
     }
+}
+
+fn closed_object(node: Node<'_>, depth: usize) -> bool {
+    children(node).into_iter().all(|pair| {
+        pair.kind() == "pair"
+            && pair
+                .child_by_field_name("key")
+                .is_some_and(|key| key.kind() == "property_identifier")
+            && pair
+                .child_by_field_name("value")
+                .is_some_and(|value| closed_literal(value, depth + 1))
+    })
 }
 
 fn literal_owner(ctx: &Context<'_, '_>, function: Node<'_>) -> bool {
@@ -329,9 +333,7 @@ fn literal_presentation(
         return None;
     }
     let mut ranges = vec![key.byte_range()];
-    if payload.kind() != "object" || payload.named_child_count() != 0 {
-        ranges.push(payload.byte_range());
-    }
+    check_payload(payload, &mut ranges);
     for pair in children(options) {
         let field = ctx.source(pair.child_by_field_name("key")?);
         if field == "__proto__" {
@@ -356,6 +358,12 @@ fn literal_presentation(
     Some(ranges)
 }
 
+fn check_payload(payload: Node<'_>, ranges: &mut Vec<std::ops::Range<usize>>) {
+    if payload.kind() != "object" || payload.named_child_count() != 0 {
+        ranges.push(payload.byte_range());
+    }
+}
+
 pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
     let changed = namespace_may_change(ctx);
     // Presentation protection is independent of algorithm resolution and
@@ -377,12 +385,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                             .is_some_and(|n| signing(ctx, n, 0) && literal_owner(ctx, n)))
                     .then(|| literal_presentation(ctx, arguments))
                     .flatten();
-                    if let Some(ranges) = precise {
-                        facts.jwt_literal_arguments.push(arguments.byte_range());
-                        facts.sensitive_ranges.extend(ranges);
-                    } else {
-                        facts.sensitive_ranges.push(arguments.byte_range());
-                    }
+                    protect_ranges(facts, precise, arguments);
                 }
             }
         }
@@ -455,5 +458,18 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 }
             }
         }
+    }
+}
+
+fn protect_ranges(
+    facts: &mut Facts,
+    precise: Option<Vec<std::ops::Range<usize>>>,
+    arguments: Node<'_>,
+) {
+    if let Some(ranges) = precise {
+        facts.jwt_literal_arguments.push(arguments.byte_range());
+        facts.sensitive_ranges.extend(ranges);
+    } else {
+        facts.sensitive_ranges.push(arguments.byte_range());
     }
 }

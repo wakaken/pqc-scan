@@ -88,27 +88,7 @@ pub(super) fn ranges_with_knowledge(
             out.push(node.byte_range());
             continue;
         }
-        if matches!(
-            node.kind(),
-            "variable_declarator" | "init_declarator" | "enumerator"
-        ) {
-            if let Some(name) = node
-                .child_by_field_name("name")
-                .or_else(|| node.child_by_field_name("declarator"))
-                .filter(|n| matches!(n.kind(), "identifier" | "field_identifier"))
-            {
-                let token = &source[name.byte_range()];
-                if token.starts_with("TLS_")
-                    && token.contains("_WITH_")
-                    && token.len() <= 128
-                    && token
-                        .bytes()
-                        .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
-                {
-                    out.push(name.byte_range());
-                }
-            }
-        }
+        variable_declaration(source, &mut out, node);
         // Java imports/throws name exception types, not callable local values.
         // The Java case below still requires a literal directly in `throw new`.
         if language_name == "java" && matches!(node.kind(), "import_declaration" | "throws") {
@@ -117,22 +97,9 @@ pub(super) fn ranges_with_knowledge(
         // Any visible non-callee use may introduce, rename, shadow or escape
         // an error name. This deliberately over-approximates bindings instead
         // of assuming that an unlisted loop/pattern/alias syntax is unbound.
-        if (node.kind().contains("identifier") || node.kind() == "constant")
-            && !callee_reference(node)
-        {
-            shadowed.insert(source[node.byte_range()].to_string());
-        }
-        if node.kind() == "import_spec" && node.child_by_field_name("name").is_none() {
-            if let Some(path) = node.child_by_field_name("path") {
-                let name = source[path.byte_range()].trim_matches(['"', '`']);
-                if matches!(name, "errors" | "fmt") {
-                    trusted_go.insert(name.to_string());
-                }
-            }
-        }
-        if node.kind() == "attribute_item" && source[node.byte_range()].contains("macro_use") {
-            shadowed.insert("*".into());
-        }
+        record_shadowed_name(source, &mut shadowed, node);
+        inspect_import(source, &mut trusted_go, node);
+        inspect_attribute(source, &mut shadowed, node);
         if matches!(
             node.kind(),
             "variable_declarator"
@@ -159,12 +126,7 @@ pub(super) fn ranges_with_knowledge(
                 | "assignment"
                 | "assignment_expression"
         ) {
-            if let Some(binding) = node
-                .child_by_field_name("name")
-                .or_else(|| node.child_by_field_name("left"))
-                .or_else(|| node.child_by_field_name("pattern"))
-                .or_else(|| node.child_by_field_name("parameter"))
-            {
+            if let Some(binding) = declared_name(node) {
                 if !binding_names(binding, source, &mut shadowed) {
                     return vec![];
                 }
@@ -203,31 +165,11 @@ pub(super) fn ranges_with_knowledge(
             ]
             .iter()
             .any(|s| lower.contains(s));
-            let plain = value
-                .as_bytes()
-                .first()
-                .is_some_and(|b| matches!(b, b'\'' | b'"' | b'`'))
-                && !value.contains("#{")
-                && !value.contains("${");
+            let plain = plain_value(value);
             // An RFC-style Received header records transport history. The
             // literal itself does not select a cipher, even inside test code.
-            if plain && value.len() <= 4096 {
-                let body = value.trim_start_matches(['\'', '"', '`']).trim_start();
-                let unfolded = body
-                    .replace("\\r", " ")
-                    .replace("\\n", " ")
-                    .replace("\\t", " ");
-                let normalized = unfolded.split_whitespace().collect::<Vec<_>>().join(" ");
-                if body.starts_with("Received:")
-                    || (normalized.starts_with("from ")
-                        && normalized.contains(" by ")
-                        && normalized.contains(" with ")
-                        && normalized.contains(';'))
-                {
-                    out.push(node.byte_range());
-                }
-            }
-            if !partial_tree && value.len() <= 512 && phrase && plain {
+            plain_literal(&mut out, value, plain, node);
+            if inspect_value(partial_tree, value, phrase, plain) {
                 strings.push(node);
             }
             if plain {
@@ -244,12 +186,133 @@ pub(super) fn ranges_with_knowledge(
         let mut cursor = node.walk();
         stack.extend(node.named_children(&mut cursor));
     }
+    collect_string_ranges(
+        language_name,
+        source,
+        &mut out,
+        shadowed,
+        trusted_go,
+        strings,
+    );
+    out
+}
+
+fn variable_declaration(source: &str, out: &mut Vec<Range<usize>>, node: Node<'_>) {
+    if matches!(
+        node.kind(),
+        "variable_declarator" | "init_declarator" | "enumerator"
+    ) {
+        if let Some(name) = node
+            .child_by_field_name("name")
+            .or_else(|| node.child_by_field_name("declarator"))
+            .filter(|n| matches!(n.kind(), "identifier" | "field_identifier"))
+        {
+            let token = &source[name.byte_range()];
+            tls_literal(out, token, name);
+        }
+    }
+}
+
+fn declared_name(node: Node<'_>) -> Option<Node<'_>> {
+    node.child_by_field_name("name")
+        .or_else(|| node.child_by_field_name("left"))
+        .or_else(|| node.child_by_field_name("pattern"))
+        .or_else(|| node.child_by_field_name("parameter"))
+}
+
+fn collect_string_ranges(
+    language_name: &str,
+    source: &str,
+    out: &mut Vec<Range<usize>>,
+    shadowed: std::collections::BTreeSet<String>,
+    trusted_go: std::collections::BTreeSet<String>,
+    strings: Vec<Node<'_>>,
+) {
     for node in strings {
         if error_context(node, source, &shadowed, language_name, &trusted_go) {
             out.push(node.byte_range());
         }
     }
-    out
+}
+
+fn inspect_attribute(
+    source: &str,
+    shadowed: &mut std::collections::BTreeSet<String>,
+    node: Node<'_>,
+) {
+    if node.kind() == "attribute_item" && source[node.byte_range()].contains("macro_use") {
+        shadowed.insert("*".into());
+    }
+}
+
+fn inspect_import(
+    source: &str,
+    trusted_go: &mut std::collections::BTreeSet<String>,
+    node: Node<'_>,
+) {
+    if node.kind() == "import_spec" && node.child_by_field_name("name").is_none() {
+        if let Some(path) = node.child_by_field_name("path") {
+            let name = source[path.byte_range()].trim_matches(['"', '`']);
+            if matches!(name, "errors" | "fmt") {
+                trusted_go.insert(name.to_string());
+            }
+        }
+    }
+}
+
+fn record_shadowed_name(
+    source: &str,
+    shadowed: &mut std::collections::BTreeSet<String>,
+    node: Node<'_>,
+) {
+    if (node.kind().contains("identifier") || node.kind() == "constant") && !callee_reference(node)
+    {
+        shadowed.insert(source[node.byte_range()].to_string());
+    }
+}
+
+fn inspect_value(partial_tree: bool, value: &str, phrase: bool, plain: bool) -> bool {
+    !partial_tree && value.len() <= 512 && phrase && plain
+}
+
+fn plain_literal(out: &mut Vec<Range<usize>>, value: &str, plain: bool, node: Node<'_>) {
+    if plain && value.len() <= 4096 {
+        let body = value.trim_start_matches(['\'', '"', '`']).trim_start();
+        let unfolded = body
+            .replace("\\r", " ")
+            .replace("\\n", " ")
+            .replace("\\t", " ");
+        let normalized = unfolded.split_whitespace().collect::<Vec<_>>().join(" ");
+        if body.starts_with("Received:")
+            || (normalized.starts_with("from ")
+                && normalized.contains(" by ")
+                && normalized.contains(" with ")
+                && normalized.contains(';'))
+        {
+            out.push(node.byte_range());
+        }
+    }
+}
+
+fn plain_value(value: &str) -> bool {
+    value
+        .as_bytes()
+        .first()
+        .is_some_and(|b| matches!(b, b'\'' | b'"' | b'`'))
+        && !value.contains("#{")
+        && !value.contains("${")
+}
+
+fn tls_literal(out: &mut Vec<Range<usize>>, token: &str, name: Node<'_>) {
+    if token.starts_with("TLS_")
+        && token.contains("_WITH_")
+        && token.len() <= 128
+        && token
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    {
+        out.push(name.byte_range());
+    }
 }
 fn callee_reference(mut node: Node<'_>) -> bool {
     for _ in 0..8 {
@@ -333,10 +396,9 @@ fn error_context(
         };
         match parent.kind() {
             "variable_declarator" => {
-                return parent.child_by_field_name("name").is_some_and(|name| {
-                    let name = text[name.byte_range()].to_ascii_uppercase();
-                    name.contains("ERROR") && (name.contains("MESSAGE") || name.contains("TEXT"))
-                });
+                return parent
+                    .child_by_field_name("name")
+                    .is_some_and(|name| error_type(text, name));
             }
             "new_expression"
             | "object_creation_expression"
@@ -344,13 +406,7 @@ fn error_context(
             | "call"
             | "method_invocation"
             | "macro_invocation" => {
-                let callee = parent
-                    .child_by_field_name("function")
-                    .or_else(|| parent.child_by_field_name("constructor"))
-                    .or_else(|| parent.child_by_field_name("type"))
-                    .or_else(|| parent.child_by_field_name("name"))
-                    .or_else(|| parent.child_by_field_name("method"))
-                    .or_else(|| parent.child_by_field_name("macro"));
+                let callee = callee_name(parent);
                 let Some(callee) = callee else {
                     return false;
                 };
@@ -381,18 +437,9 @@ fn error_context(
                             | "AssertionError"
                     ),
                     "ruby" => value == "raise",
-                    "go" => {
-                        (value == "errors.New" && trusted_go.contains("errors"))
-                            || (value == "fmt.Errorf" && trusted_go.contains("fmt"))
-                    }
+                    "go" => trusted_error_call(trusted_go, value),
                     "rust" => parent.kind() == "macro_invocation" && value == "panic",
-                    "java" => {
-                        parent.kind() == "object_creation_expression"
-                            && (value.ends_with("Exception") || value == "Error")
-                            && parent
-                                .parent()
-                                .is_some_and(|n| n.kind() == "throw_statement")
-                    }
+                    "java" => error_constructor(parent, value),
                     _ => false,
                 };
             }
@@ -405,6 +452,34 @@ fn error_context(
         node = parent;
     }
     false
+}
+
+fn error_type(text: &str, name: Node<'_>) -> bool {
+    let name = text[name.byte_range()].to_ascii_uppercase();
+    name.contains("ERROR") && (name.contains("MESSAGE") || name.contains("TEXT"))
+}
+
+fn error_constructor(parent: Node<'_>, value: &str) -> bool {
+    parent.kind() == "object_creation_expression"
+        && (value.ends_with("Exception") || value == "Error")
+        && parent
+            .parent()
+            .is_some_and(|n| n.kind() == "throw_statement")
+}
+
+fn trusted_error_call(trusted_go: &std::collections::BTreeSet<String>, value: &str) -> bool {
+    (value == "errors.New" && trusted_go.contains("errors"))
+        || (value == "fmt.Errorf" && trusted_go.contains("fmt"))
+}
+
+fn callee_name(parent: Node<'_>) -> Option<Node<'_>> {
+    parent
+        .child_by_field_name("function")
+        .or_else(|| parent.child_by_field_name("constructor"))
+        .or_else(|| parent.child_by_field_name("type"))
+        .or_else(|| parent.child_by_field_name("name"))
+        .or_else(|| parent.child_by_field_name("method"))
+        .or_else(|| parent.child_by_field_name("macro"))
 }
 
 #[cfg(test)]

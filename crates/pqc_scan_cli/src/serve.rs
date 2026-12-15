@@ -184,9 +184,7 @@ fn handle(request: Request, state: &Arc<State>) {
         json_reply(request, 403, json!({"error":"Invalid host"}));
         return;
     }
-    let document_navigation = request.method() == &Method::Get
-        && header(&request, "Sec-Fetch-Mode") == Some("navigate")
-        && header(&request, "Sec-Fetch-Dest") == Some("document");
+    let document_navigation = is_document_navigation(&request);
     if header(&request, "Origin").is_some_and(|o| o != state.origin)
         || (header(&request, "Sec-Fetch-Site") == Some("cross-site") && !document_navigation)
     {
@@ -328,6 +326,12 @@ fn handle(request: Request, state: &Arc<State>) {
     } else {
         json_reply(request, 405, json!({"error":"Method not allowed"}));
     }
+}
+
+fn is_document_navigation(request: &Request) -> bool {
+    request.method() == &Method::Get
+        && header(request, "Sec-Fetch-Mode") == Some("navigate")
+        && header(request, "Sec-Fetch-Dest") == Some("document")
 }
 fn decode(value: &str) -> Result<String> {
     let mut bytes = Vec::new();
@@ -500,19 +504,7 @@ fn start_scan(
             require_complete: false,
         };
         let observer = |event| {
-            use pqc_scan_core::pipeline::ScanProgress as P;
-            let mut jobs = owner.jobs.lock().unwrap();
-            if let Some(job) = jobs.entries.get_mut(&id) {
-                job["progress"] = match event {
-                    P::Enumerating => json!({"phase":"enumerating"}),
-                    P::Inspecting { processed, total } => {
-                        let previous = job["progress"]["processed"].as_u64().unwrap_or(0);
-                        json!({"phase":"inspecting","processed":processed.max(previous),"total":total})
-                    }
-                    P::Aggregating => json!({"phase":"aggregating"}),
-                    P::WritingReports => json!({"phase":"writing"}),
-                };
-            }
+            update_job_progress(id, &owner, event);
         };
         let result = std::panic::catch_unwind(|| {
             super::scan_cmd_with_knowledge_and_progress(
@@ -547,6 +539,22 @@ fn start_scan(
         jobs.entries.insert(id, value);
     });
     Ok(id)
+}
+
+fn update_job_progress(id: u64, owner: &Arc<State>, event: pqc_scan_core::pipeline::ScanProgress) {
+    use pqc_scan_core::pipeline::ScanProgress as P;
+    let mut jobs = owner.jobs.lock().unwrap();
+    if let Some(job) = jobs.entries.get_mut(&id) {
+        job["progress"] = match event {
+            P::Enumerating => json!({"phase":"enumerating"}),
+            P::Inspecting { processed, total } => {
+                let previous = job["progress"]["processed"].as_u64().unwrap_or(0);
+                json!({"phase":"inspecting","processed":processed.max(previous),"total":total})
+            }
+            P::Aggregating => json!({"phase":"aggregating"}),
+            P::WritingReports => json!({"phase":"writing"}),
+        };
+    }
 }
 fn report_file(request: Request, state: &State, route: &str) {
     let parts: Vec<_> = route.split('/').collect();
@@ -626,6 +634,17 @@ fn report_file(request: Request, state: &State, route: &str) {
             return;
         }
     };
+    serve_artifact(request, state, parts, id, migration_artifact, mime);
+}
+
+fn serve_artifact(
+    request: Request,
+    state: &State,
+    parts: Vec<&str>,
+    id: u64,
+    migration_artifact: bool,
+    mime: &str,
+) {
     let directory = state.output.join(id.to_string());
     let file = if migration_artifact {
         directory
@@ -638,6 +657,17 @@ fn report_file(request: Request, state: &State, route: &str) {
     } else {
         directory.join(parts[2])
     };
+    reply_with_artifact(request, id, migration_artifact, mime, directory, file);
+}
+
+fn reply_with_artifact(
+    request: Request,
+    id: u64,
+    migration_artifact: bool,
+    mime: &str,
+    directory: PathBuf,
+    file: PathBuf,
+) {
     match fs::read(file) {
         Ok(bytes) if mime.starts_with("text/html") => {
             let scan_reference = if migration_artifact && directory.join("report.html").is_file() {

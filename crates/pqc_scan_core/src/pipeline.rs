@@ -1,33 +1,33 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::sync::{
-    atomic::{AtomicU64, Ordering},
-    Arc,
-};
+mod application;
+mod filesystem;
+mod inspection;
+pub(crate) mod ports;
+mod protection;
 
-use anyhow::Result;
-use chrono::Utc;
-use rayon::prelude::*;
+#[cfg(test)]
+use inspection::inspect_file;
 
-use pqc_scan_rules::{RuleSet, Severity};
-
-use crate::model::{
-    CbomEntry, DependencySbomEntry, Detection, Finding, ScanConfig, ScanResult, ScanSummary,
-    ScannableFile, SourceSnippet, SourceSnippetLine,
-};
 use crate::{
-    recommendation, risk, walker, CoverageSummary, Detector, DetectorStatus, DiagnosticCode,
-    ScanDiagnostic, ScanDocument,
+    recommendation, Detection, Detector, Finding, ScanConfig, ScanDiagnostic, ScanDocument,
+    ScanResult, ScannableFile, SourceSnippet, SourceSnippetLine,
+};
+use anyhow::Result;
+use pqc_scan_rules::{RuleSet, Severity};
+use std::{
+    collections::{BTreeSet, HashMap},
+    sync::Arc,
 };
 
-/// Work completed, not evidence of successful or complete inspection.
-/// Callbacks may run concurrently; consumers must tolerate out-of-order counts.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ScanProgress {
-    Enumerating,
-    Inspecting { processed: u64, total: u64 },
-    Aggregating,
-    WritingReports,
-}
+#[cfg(test)]
+use {
+    crate::{
+        domain::findings::{make_finding_id, normalize_findings},
+        walker, CoverageSummary, DetectorStatus, DiagnosticCode,
+    },
+    std::collections::BTreeMap,
+};
+
+pub use ports::ScanProgress;
 
 pub fn scan_repository(
     config: &ScanConfig,
@@ -117,405 +117,19 @@ fn scan_with_progress_reader<F>(
 where
     F: Fn(&std::path::Path) -> std::io::Result<Vec<u8>> + Sync,
 {
-    let notify = |event| {
-        if let Some(observer) = observer {
-            observer(event);
-        }
-    };
-    notify(ScanProgress::Enumerating);
-    let walk = walker::walk_repository_detailed_with_scope(
-        &config.root,
-        config.max_file_size_bytes,
-        selection,
-    )?;
-    let files = walk.files;
-    let context = crate::RepositoryContext::new(&config.root, &files, config.max_file_size_bytes);
-    let mut diagnostics = walk.diagnostics;
-    let mut coverage = CoverageSummary::new();
-    coverage.selected_files = files.len() as u64;
-    coverage.excluded_enumerated_files = walk.excluded;
-    coverage.enumeration_failed_entries = walk.failed_entries;
-
-    let thread_count = if config.threads == 0 {
-        num_cpus::get()
-    } else {
-        config.threads
-    };
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(thread_count)
-        .build()?;
-
-    let total = files.len() as u64;
-    let processed = AtomicU64::new(0);
-    notify(ScanProgress::Inspecting {
-        processed: 0,
-        total,
-    });
-    let outcomes: Vec<FileOutcome> = pool.install(|| {
-        files
-            .par_iter()
-            .map(|path| {
-                let relative = walker::relative_path(&config.root, path);
-                let bytes = match read(path) {
-                    Ok(v) => v,
-                    Err(_) => {
-                        return FileOutcome {
-                            detections: Vec::new(),
-                            observations: Vec::new(),
-                            source_occurrences: Vec::new(),
-                            project_manifests: Vec::new(),
-                            knowledge_record_ids: Default::default(),
-                            diagnostics: vec![ScanDiagnostic::new(
-                                DiagnosticCode::ReadFailed,
-                                Some(relative),
-                                None,
-                            )],
-                            disposition: FileDisposition::ReadFailed,
-                            privacy: None,
-                            test_ranges: Vec::new(),
-                        }
-                    }
-                };
-
-                let file = ScannableFile::from_bytes(path.clone(), bytes);
-                let mut outcome = inspect_file(
-                    &file,
-                    &relative,
-                    rules,
-                    detectors,
-                    native.is_some(),
-                    context.as_ref(),
-                );
-                if selection.exclude_tests {
-                    outcome.exclude_test_findings(&file);
-                }
-                outcome
-            })
-            .inspect(|_| {
-                let processed = processed.fetch_add(1, Ordering::Relaxed) + 1;
-                notify(ScanProgress::Inspecting { processed, total });
-            })
-            .collect()
-    });
-    notify(ScanProgress::Aggregating);
-
-    let mut detections = Vec::new();
-    let mut observations = Vec::new();
-    let mut source_occurrences = Vec::new();
-    let mut project_manifests = Vec::new();
-    let mut knowledge_record_ids = BTreeSet::new();
-    let mut privacy_by_file = HashMap::new();
-    for outcome in outcomes {
-        if let Some((path, privacy)) = outcome.privacy {
-            privacy_by_file.insert(path, privacy);
-        }
-        use FileDisposition as D;
-        if outcome.disposition != D::ReadFailed {
-            coverage.read_ok_files += 1;
-        }
-        match outcome.disposition {
-            D::ReadFailed => coverage.read_failed_files += 1,
-            D::Analyzed => coverage.analyzed_files += 1,
-            D::Partial => coverage.partial_files += 1,
-            D::Failed => coverage.analysis_failed_files += 1,
-            D::Unsupported => coverage.unsupported_files += 1,
-            D::NotApplicable => coverage.not_applicable_files += 1,
-            D::Unknown => coverage.unknown_files += 1,
-        }
-        knowledge_record_ids.extend(outcome.knowledge_record_ids);
-        source_occurrences.extend(outcome.source_occurrences);
-        project_manifests.extend(outcome.project_manifests);
-        observations.extend(outcome.observations);
-        detections.extend(outcome.detections);
-        diagnostics.extend(outcome.diagnostics);
-    }
-
-    let dependency_sbom = build_dependency_sbom(&config.root, &detections);
-    let runtime_profile = recommendation::RuntimeProfile::from_repository_with_knowledge_limited(
-        &config.root,
-        &files,
-        &dependency_sbom,
-        config.max_file_size_bytes,
-        rules.knowledge(),
-    );
-    let mut findings = normalize_findings(&config.root, detections, rules);
-    let occurrence_facts = recommendation::context::bind(
-        &config.root,
-        source_occurrences,
-        &findings,
-        &mut knowledge_record_ids,
-    );
-    let mut projects =
-        recommendation::project::ProjectIndex::new(&config.root, &files, project_manifests);
-    let scoped_facts: BTreeMap<_, _> = findings
-        .iter()
-        .map(|finding| {
-            let mut facts = occurrence_facts
-                .get(&finding.finding_id)
-                .cloned()
-                .unwrap_or_default();
-            facts.extend(projects.for_finding(finding, &facts));
-            (finding.finding_id.clone(), facts)
-        })
-        .collect();
-    let (action_variants, remediation_guidance) = if let Some(kb) = rules.shared_knowledge() {
-        recommendation::knowledge::annotate(
-            &mut findings,
-            &runtime_profile,
-            kb,
-            &mut knowledge_record_ids,
-            &scoped_facts,
-        )
-    } else {
-        recommendation::annotate_findings(&mut findings, &runtime_profile);
-        (BTreeMap::new(), BTreeMap::new())
-    };
-    attach_source_snippets(
-        &config.root,
-        config.max_file_size_bytes,
-        &mut findings,
-        &privacy_by_file,
-    );
-    findings.sort_by(|a, b| {
-        b.severity
-            .cmp(&a.severity)
-            .then(a.location.file.cmp(&b.location.file))
-    });
-
-    let cbom = build_cbom(&findings);
-
-    let mut summary = ScanSummary {
-        total_findings: findings.len(),
-        by_severity: BTreeMap::new(),
-        by_risk: BTreeMap::new(),
-        scanned_files: walk.stats.scanned,
-        skipped_files: walk.stats.skipped,
-    };
-
-    for finding in &findings {
-        *summary
-            .by_severity
-            .entry(finding.severity.as_str().to_string())
-            .or_insert(0) += 1;
-        *summary
-            .by_risk
-            .entry(finding.risk.as_str().to_string())
-            .or_insert(0) += 1;
-    }
-
-    let sensitive_ids = findings
-        .iter()
-        .filter(|f| {
-            privacy_by_file.get(&f.location.file).is_some_and(|p| {
-                p.sensitive_match(
-                    f.location.line,
-                    f.location.column,
-                    f.evidence.metadata.get("detector").is_none_or(|d| {
-                        !matches!(
-                            d.as_str(),
-                            "regex_detector" | "certificate_detector" | "dependency_detector"
-                        )
-                    }),
-                    &f.evidence.r#match,
-                )
-            })
-        })
-        .map(|f| f.finding_id.clone())
-        .collect();
-    // A detector may truncate a surrounding preview before we see it. Once
-    // syntax is lost, protect the entire preview for files with known context.
-    for f in &mut findings {
-        if privacy_by_file
-            .get(&f.location.file)
-            .is_some_and(|p| p.protects_preview())
-        {
-            f.evidence.snippet_preview = "[masked-sensitive-content]".into();
-        }
-    }
-    // Associate fixed library/configuration labels and core-redacted source
-    // excerpts before raw equality material is discarded. The source-display
-    // flag keeps those excerpts out of CBOM algorithm restoration.
-    let mut public_source_labels = BTreeMap::new();
-    for draft in &observations {
-        if let Some(label) = draft.public_source_label() {
-            let source_display = draft.source_api_display.as_ref() == Some(&label);
-            let label = (label, source_display);
-            for binding in &draft.bindings {
-                if let Some(key) = binding.key(&config.root) {
-                    public_source_labels
-                        .entry(key)
-                        .and_modify(|old| {
-                            if *old != Some(label.clone()) {
-                                *old = None;
-                            }
-                        })
-                        .or_insert(Some(label.clone()));
-                }
-            }
-        }
-    }
-    let safe_finding_labels: Vec<_> = findings
-        .iter()
-        .map(|f| {
-            public_source_labels
-                .get(&(
-                    f.rule_id.clone(),
-                    f.location.file.clone(),
-                    f.location.line,
-                    f.location.column,
-                    f.evidence.r#match.clone(),
-                ))
-                .cloned()
-                .flatten()
-        })
-        .collect();
-    let safe_cbom_labels: BTreeMap<_, _> = findings
-        .iter()
-        .zip(&safe_finding_labels)
-        .filter_map(|(f, label)| {
-            label
-                .as_ref()
-                // API excerpts are presentation only. CBOM has no column and
-                // can represent several calls on one source line; assigning a
-                // particular call name would invent an algorithm identity.
-                .filter(|(_, source_display)| !source_display)
-                .map(|label| {
-                    (
-                        (
-                            format!("{}:{}", f.location.file, f.location.line),
-                            f.category.clone(),
-                            f.evidence.r#match.clone(),
-                        ),
-                        label.0.clone(),
-                    )
-                })
-        })
-        .collect();
-    let safe_cbom_labels: Vec<_> = cbom
-        .iter()
-        .map(|r| {
-            safe_cbom_labels
-                .get(&(
-                    r.location.clone(),
-                    r.usage_type.clone(),
-                    r.algorithm.clone(),
-                ))
-                .cloned()
-        })
-        .collect();
-    let legacy = ScanResult {
-        generated_at: Utc::now(),
-        findings,
-        cbom,
-        dependency_sbom,
-        summary,
-    };
-    let mut document = ScanDocument::new(legacy, diagnostics, coverage, config);
-    document.remediation_guidance = remediation_guidance;
-    document.knowledge_presentation = crate::knowledge::KnowledgePresentation::capture(
+    let scan = ports::Scan {
+        config,
         rules,
-        &document.legacy().findings,
-        &mut knowledge_record_ids,
-        action_variants,
-    );
-    if let Some(presentation) = &mut document.knowledge_presentation {
-        presentation.bind_migrations(&document.remediation_guidance);
-    }
-    document.knowledge_record_ids.extend(knowledge_record_ids);
-    document.knowledge_record_ids.extend(
-        observations
-            .iter()
-            .flat_map(|o| o.knowledge_record_ids.iter().cloned()),
-    );
-    document.record_secret_exclusion_policy();
-    if !selection.files.include_non_scannable {
-        document.record_binary_exclusion_policy();
-    }
-    if selection.exclude_tests {
-        document.record_test_exclusion_policy();
-    }
-    if walk.custom_excludes {
-        document.record_custom_exclusion_policy();
-    }
-    if let Some(options) = native {
-        let native = crate::inventory::NativeScan::build(
-            &config.root,
-            rules,
-            &document.legacy().findings,
-            observations,
-            options,
-            serde_json::to_value(document.diagnostics_report())?,
-            &document.legacy().generated_at.to_rfc3339(),
-        );
-        document
-            .knowledge_record_ids
-            .extend(native.knowledge_record_ids.iter().cloned());
-        document = document.with_native(native);
-    }
-    let display_reference_ids: HashSet<_> = document
-        .legacy()
-        .findings
-        .iter()
-        .filter(|f| {
-            f.evidence
-                .metadata
-                .get("reference_kind")
-                .is_some_and(|s| s == "display_text")
-                && f.description
-                    == "An algorithm name appears in non-executable text or a symbol declaration."
-        })
-        .map(|f| f.finding_id.clone())
-        .collect();
-    crate::privacy::sanitize_with_context(document.legacy_mut(), &sensitive_ids);
-    for finding in &mut document.legacy_mut().findings {
-        if privacy_by_file
-            .get(&finding.location.file)
-            .is_some_and(|p| p.restricts_source_matches())
-        {
-            // Metadata is detector-owned and may duplicate a secret token. Native
-            // typed facts have already been constructed without raw metadata.
-            for value in finding.evidence.metadata.values_mut() {
-                *value = "[masked-sensitive-content]".into();
-            }
-        }
-        // Restore only the fixed classification produced before sanitization,
-        // never a scanned token, preview or arbitrary detector metadata value.
-        if display_reference_ids.contains(&finding.finding_id) {
-            finding
-                .evidence
-                .metadata
-                .insert("reference_kind".into(), "display_text".into());
-        }
-    }
-    for (finding, label) in document
-        .legacy_mut()
-        .findings
-        .iter_mut()
-        .zip(safe_finding_labels)
-    {
-        if let Some((label, _)) = label {
-            finding.evidence.r#match = label;
-        }
-        // Producer previews may already be shortened. Use the sanitized source
-        // window rather than trying to reconstruct lost credential syntax.
-        if let Some(snippet) = &finding.source_snippet {
-            finding.evidence.snippet_preview = snippet
-                .lines
-                .iter()
-                .map(|l| l.text.as_str())
-                .collect::<Vec<_>>()
-                .join(" ")
-                .chars()
-                .take(240)
-                .collect();
-        }
-    }
-    for (row, label) in document.legacy_mut().cbom.iter_mut().zip(safe_cbom_labels) {
-        if let Some(label) = label {
-            row.algorithm = label;
-        }
-    }
-    Ok(document)
+        detectors,
+        native,
+        selection,
+        observer,
+    };
+    application::execute(
+        scan,
+        &filesystem::Filesystem { config, read },
+        chrono::Utc::now,
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -554,42 +168,13 @@ impl FileOutcome {
             .collect();
         let mut omitted = std::collections::HashSet::new();
         self.detections.retain(|d| {
-            let line = d
-                .location
-                .line
-                .checked_sub(1)
-                .and_then(|line| starts.get(line))
-                .copied();
-            let column = d.location.column.checked_sub(1);
-            // Legacy producers use character or UTF-8 byte columns. Accept only
-            // exact source matches and retain any ambiguity crossing the scope.
-            let candidates = line
-                .zip(column)
-                .map(|(line, column)| {
-                    let rest = text[line..].split('\n').next().unwrap_or("");
-                    [
-                        (column < rest.len()).then(|| line + column),
-                        rest.char_indices()
-                            .nth(column)
-                            .map(|(offset, _)| line + offset),
-                    ]
-                })
-                .unwrap_or([None, None]);
-            let mut exact = candidates
-                .into_iter()
-                .flatten()
-                .filter_map(|start| {
-                    let end = start.checked_add(d.evidence.r#match.len())?;
-                    (start < end && text.get(start..end) == Some(d.evidence.r#match.as_str()))
-                        .then_some(start..end)
-                })
-                .peekable();
-            let drop = exact.peek().is_some()
-                && exact.all(|span| {
-                    self.test_ranges
-                        .iter()
-                        .any(|r| r.start <= span.start && span.end <= r.end && r.end <= text.len())
-                });
+            let candidates = offsets(text, &starts, d);
+            let exact = candidates.into_iter().flatten().filter_map(|start| {
+                let end = start.checked_add(d.evidence.r#match.len())?;
+                (start < end && text.get(start..end) == Some(d.evidence.r#match.as_str()))
+                    .then_some(start..end)
+            });
+            let drop = in_scope(exact, &self.test_ranges, text.len());
             if drop {
                 omitted.insert((
                     Some(d.rule_id.clone()),
@@ -611,251 +196,73 @@ impl FileOutcome {
     }
 }
 
-fn inspect_file(
-    file: &ScannableFile,
-    relative: &str,
-    rules: &RuleSet,
-    detectors: &[Arc<dyn Detector>],
-    native: bool,
-    context: Option<&crate::RepositoryContext>,
-) -> FileOutcome {
-    let mut source_privacy = file
-        .text
-        .as_deref()
-        .map(crate::privacy::SourcePrivacy::from_text)
-        .unwrap_or_default();
-    let source_offsets = native
-        .then(|| {
-            file.text
-                .as_deref()
-                .and_then(|text| crate::text_encoding::source_offsets(&file.bytes, text))
+fn offsets(text: &str, starts: &[usize], d: &Detection) -> [Option<usize>; 2] {
+    let line = d
+        .location
+        .line
+        .checked_sub(1)
+        .and_then(|line| starts.get(line))
+        .copied();
+    let column = d.location.column.checked_sub(1);
+    // Legacy producers use character or UTF-8 byte columns. Accept only
+    // exact source matches and retain any ambiguity crossing the scope.
+    line.zip(column)
+        .map(|(line, column)| {
+            let rest = text[line..].split('\n').next().unwrap_or("");
+            [
+                (column < rest.len()).then(|| line + column),
+                rest.char_indices()
+                    .nth(column)
+                    .map(|(offset, _)| line + offset),
+            ]
         })
-        .flatten();
-    let mut observations = Vec::new();
-    let mut source_occurrences = Vec::new();
-    let mut project_manifests = Vec::new();
-    let mut knowledge_record_ids = BTreeSet::new();
-    let mut detections = Vec::new();
-    let mut diagnostics = Vec::new();
-    let mut typed_source_references_only = false;
-    let mut test_ranges = Vec::new();
-    let mut display_ranges = Vec::new();
-    let mut public_algorithm_ranges =
-        std::collections::BTreeMap::<(usize, usize), BTreeSet<String>>::new();
-    let (mut complete, mut failed, mut unsupported, mut partial, mut unknown) =
-        (false, false, false, false, detectors.is_empty());
-    if detectors.is_empty() {
-        diagnostics.push(ScanDiagnostic::new(DiagnosticCode::NoDetectors, None, None));
+        .unwrap_or([None, None])
+}
+fn display_token<'a>(text: &'a str, start: usize, matched: &'a str) -> Option<&'a str> {
+    let end = start.checked_add(matched.len())?;
+    if text.get(start..end) == Some(matched) {
+        return Some(matched);
     }
-    for detector in detectors {
-        let mut explanation = None;
-        let code = match detector.detect_in_repository(file, rules, context, native) {
-            Err(_) => {
-                failed = true;
-                Some(DiagnosticCode::DetectorFailed)
-            }
-            Ok(outcome) => {
-                for (range, name) in outcome.public_algorithm_ranges() {
-                    if range.start < range.end
-                        && file.text.as_ref().is_some_and(|t| range.end <= t.len())
-                    {
-                        let names = public_algorithm_ranges
-                            .entry((range.start, range.end))
-                            .or_default();
-                        if names.len() < 16 {
-                            names.insert(name.clone());
-                        }
-                    }
-                }
-                typed_source_references_only |= outcome.typed_source_references_only();
-                if outcome.sensitive_source_context() {
-                    source_privacy.protect_source_context();
-                }
-                test_ranges.extend_from_slice(outcome.test_ranges());
-                display_ranges.extend_from_slice(outcome.display_ranges());
-                if let Some(text) = &file.text {
-                    source_privacy.add_sensitive_ranges(text, outcome.sensitive_ranges());
-                }
-                explanation = outcome.diagnostic_message().map(str::to_owned);
-                let code = match outcome.status() {
-                    DetectorStatus::Complete => {
-                        complete = true;
-                        None
-                    }
-                    DetectorStatus::NotApplicable => None,
-                    DetectorStatus::Unsupported => {
-                        unsupported = true;
-                        Some(DiagnosticCode::DetectorUnsupported)
-                    }
-                    DetectorStatus::Partial => {
-                        partial = true;
-                        Some(DiagnosticCode::DetectorPartial)
-                    }
-                    DetectorStatus::Truncated => {
-                        partial = true;
-                        Some(DiagnosticCode::DetectorTruncated)
-                    }
-                    DetectorStatus::NotReported => {
-                        unknown = true;
-                        Some(DiagnosticCode::DetectorNotReported)
-                    }
-                };
-                if let Some(kb) = rules.shared_knowledge() {
-                    knowledge_record_ids.extend(
-                        outcome
-                            .knowledge_record_ids()
-                            .iter()
-                            .filter(|id| kb.verified(id).is_some())
-                            .cloned(),
-                    );
-                }
-                source_occurrences.extend(outcome.source_occurrences().iter().cloned());
-                project_manifests.extend(
-                    outcome
-                        .project_manifests()
-                        .iter()
-                        .filter(|m| m.belongs_to(file))
-                        .cloned(),
-                );
-                observations.extend(outcome.observations().iter().cloned());
-                detections.extend(outcome.into_detections());
-                code
-            }
-        };
-        if let Some(code) = code {
-            // Legacy coverage notices are detector-wide, avoiding one duplicate per file.
-            let target =
-                (code != DiagnosticCode::DetectorNotReported).then(|| relative.to_string());
-            diagnostics.push(
-                ScanDiagnostic::new(code, target, Some(detector.name().into()))
-                    .with_explanation(explanation.as_deref()),
-            );
-        }
+    masked_suite(text.get(start..)?, matched)
+}
+fn masked_suite<'a>(rest: &'a str, matched: &str) -> Option<&'a str> {
+    // Long regex previews are masked. Recover only a bounded
+    // public TLS suite token, requiring the exact same preview;
+    // never reconstruct arbitrary source or private-key data.
+
+    let size = rest
+        .bytes()
+        .take(129)
+        .take_while(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_')
+        .count();
+    if size > 128 {
+        return None;
     }
-    // Build presentation from the inspected snapshot after all producers have
-    // supplied secret spans, before native byte-coordinate conversion.
-    for draft in &mut observations {
-        if !draft.source_api_typed {
-            if let Some((start, end)) = draft
-                .target
-                .byte_start
-                .zip(draft.target.byte_end)
-                .filter(|(a, b)| a < b)
-            {
-                if let Some(((_, public_end), names)) = public_algorithm_ranges
-                    .range(..=(start, usize::MAX))
-                    .next_back()
-                {
-                    if end <= *public_end {
-                        draft.use_public_algorithm_literal(names);
-                    }
-                }
-            }
-        }
-        if draft.source_api_display.is_some() {
-            draft.source_api_display = file.text.as_deref().and_then(|text| {
-                let (start, end) = draft.source_span()?;
-                source_privacy.source_excerpt(text, start, end)
-            });
-        }
-        if !draft.source_api_typed
-            && source_privacy.sensitive(
-                draft.target.line.unwrap_or(0),
-                draft.target.column.unwrap_or(0),
-                true,
-            )
-        {
-            draft.algorithms.clear();
-        }
-        if matches!(
-            draft.method.as_str(),
-            "lexical_match" | "ast_pattern" | "configuration_match"
-        ) {
-            if let Some(map) = &source_offsets {
-                let raw = |offset: usize| {
-                    map.binary_search_by_key(&offset, |p| p.0)
-                        .ok()
-                        .map(|i| map[i].1)
-                };
-                draft.target.byte_start = draft.target.byte_start.and_then(raw);
-                draft.target.byte_end = draft.target.byte_end.and_then(raw);
-            }
-        }
-    }
-    observations = observations
-        .into_iter()
-        .map(|draft| draft.bind_to_inspected_file(&file.path, relative))
-        .collect();
-    // Every admitted text family uses the protected inspected snapshot. The
-    // fallback loader still withholds dependency containers without a snapshot.
-    if !detections.is_empty() {
-        if let Some(text) = &file.text {
-            source_privacy.capture_source(text);
-        }
-    }
-    if file.text.is_none()
-        && crate::text_encoding::has_wide_bom(&file.bytes)
-        && !crate::file_selection::is_secret_key_path(&file.path)
+    let token = rest.get(..size)?;
+    if !token.starts_with("TLS_")
+        || !token.contains("_WITH_")
+        || crate::model::mask_preview(token) != matched
     {
-        unsupported = true;
-        diagnostics.push(ScanDiagnostic::new(
-            DiagnosticCode::DetectorUnsupported,
-            Some(relative.into()),
-            Some("text_decoder".into()),
-        ));
+        return None;
     }
-    if typed_source_references_only || source_privacy.restricts_source_matches() {
-        // Opaque lexical tokens in a key-bearing source file may themselves be
-        // key payload. Preserve occurrences/links, but never promote payload
-        // vocabulary to an algorithm. Explicit finite source API facts survive.
-        for draft in &mut observations {
-            if !draft.source_api_typed
-                && matches!(
-                    draft.method.as_str(),
-                    "lexical_match" | "ast_pattern" | "configuration_match"
-                )
-            {
-                draft.algorithms.clear();
-            }
+    Some(token)
+}
+fn in_scope(
+    spans: impl Iterator<Item = std::ops::Range<usize>>,
+    ranges: &[std::ops::Range<usize>],
+    len: usize,
+) -> bool {
+    let mut found = false;
+    for span in spans {
+        if !ranges
+            .iter()
+            .any(|r| r.start <= span.start && span.end <= r.end && r.end <= len)
+        {
+            return false;
         }
+        found = true;
     }
-    recommendation::context::validate_file(file, &mut source_occurrences);
-    for occurrence in &mut source_occurrences {
-        occurrence.mark_display(&display_ranges);
-    }
-    let privacy = (!source_privacy.is_empty()).then(|| (relative.to_owned(), source_privacy));
-    mark_display_references(
-        &mut detections,
-        file,
-        &display_ranges,
-        rules.knowledge(),
-        &mut knowledge_record_ids,
-    );
-    let usable = complete || !detections.is_empty();
-    let disposition = if partial || ((failed || unsupported) && usable) {
-        FileDisposition::Partial
-    } else if failed {
-        FileDisposition::Failed
-    } else if unsupported {
-        FileDisposition::Unsupported
-    } else if unknown {
-        FileDisposition::Unknown
-    } else if complete {
-        FileDisposition::Analyzed
-    } else {
-        FileDisposition::NotApplicable
-    };
-    FileOutcome {
-        knowledge_record_ids,
-        observations,
-        source_occurrences,
-        project_manifests,
-        detections,
-        diagnostics,
-        disposition,
-        privacy,
-        test_ranges,
-    }
+    found
 }
 
 fn mark_display_references(
@@ -881,66 +288,15 @@ fn mark_display_references(
         ) {
             continue;
         }
-        let Some(line) = d
-            .location
-            .line
-            .checked_sub(1)
-            .and_then(|i| starts.get(i))
-            .copied()
-        else {
-            continue;
-        };
-        let Some(column) = d.location.column.checked_sub(1) else {
-            continue;
-        };
-        let rest = text[line..].split('\n').next().unwrap_or("");
-        let offsets = [
-            (column < rest.len()).then(|| line + column),
-            rest.char_indices().nth(column).map(|(i, _)| line + i),
-        ];
-        let mut exact = offsets
-            .into_iter()
-            .flatten()
-            .filter_map(|start| {
-                let matched = d.evidence.r#match.as_str();
-                let end = start.checked_add(matched.len())?;
-                let raw = if text.get(start..end) == Some(matched) {
-                    matched
-                } else {
-                    // Long regex previews are masked. Recover only a bounded
-                    // public TLS suite token, requiring the exact same preview;
-                    // never reconstruct arbitrary source or private-key data.
-                    let rest = text.get(start..)?;
-                    let size = rest
-                        .bytes()
-                        .take(129)
-                        .take_while(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_')
-                        .count();
-                    if size > 128 {
-                        return None;
-                    }
-                    let token = rest.get(..size)?;
-                    if !token.starts_with("TLS_")
-                        || !token.contains("_WITH_")
-                        || crate::model::mask_preview(token) != matched
-                    {
-                        return None;
-                    }
-                    token
-                };
-                let token = raw.trim_matches(['\'', '"']).to_ascii_uppercase();
-                let classification = knowledge.display_reference(&token)?;
-                consulted.insert(classification.id.clone());
-                Some(start..start.checked_add(raw.len())?)
-            })
-            .peekable();
-        if exact.peek().is_some()
-            && exact.all(|span| {
-                ranges
-                    .iter()
-                    .any(|r| r.start <= span.start && span.end <= r.end && r.end <= text.len())
-            })
-        {
+        let offsets = offsets(text, &starts, d);
+        let exact = offsets.into_iter().flatten().filter_map(|start| {
+            let raw = display_token(text, start, &d.evidence.r#match)?;
+            let token = raw.trim_matches(['\'', '"']).to_ascii_uppercase();
+            let classification = knowledge.display_reference(&token)?;
+            consulted.insert(classification.id.clone());
+            Some(start..start.checked_add(raw.len())?)
+        });
+        if in_scope(exact, ranges, text.len()) {
             d.evidence
                 .metadata
                 .insert("reference_kind".into(), "display_text".into());
@@ -948,196 +304,12 @@ fn mark_display_references(
     }
 }
 
-fn normalize_findings(
-    root: &std::path::Path,
-    detections: Vec<Detection>,
-    rules: &RuleSet,
-) -> Vec<Finding> {
-    let mut dedup = HashSet::new();
-    let mut findings = Vec::new();
-
-    for detection in detections {
-        let rule = match rules.get(&detection.rule_id) {
-            Some(v) => v,
-            None => continue,
-        };
-
-        let relative_file = relativize_path(root, &detection.location.file);
-        let finding_id = make_finding_id(
-            &rule.id,
-            &relative_file,
-            detection.location.line,
-            detection.location.column,
-            &detection.evidence.r#match,
-        );
-        if !dedup.insert(finding_id.clone()) {
-            continue;
-        }
-        let display_reference = detection
-            .evidence
-            .metadata
-            .get("reference_kind")
-            .is_some_and(|s| s == "display_text");
-        let severity = if display_reference {
-            pqc_scan_rules::Severity::Info
-        } else {
-            risk::adjusted_severity(rule, &detection)
-        };
-
-        let description = rule
-            .description
-            .clone()
-            .unwrap_or_else(|| format!("Rule {} matched a quantum-relevant crypto usage", rule.id));
-
-        findings.push(Finding {
-            finding_id,
-            rule_id: rule.id.clone(),
-            category: rule.category.clone(),
-            risk: rule.risk,
-            severity,
-            confidence: rule.confidence,
-            description: if display_reference { "An algorithm name appears in non-executable text or a symbol declaration.".into() } else { description },
-            migration_hint: if display_reference { "This text alone does not establish cryptographic use. Inspect the implementation and effective configuration separately.".into() } else { rule.migration_hint.clone() },
-            location: crate::model::Location {
-                file: relative_file,
-                line: detection.location.line,
-                column: detection.location.column,
-            },
-            evidence: detection.evidence,
-            recommended_actions: Vec::new(),
-            source_snippet: None,
-        });
-    }
-
-    findings
-}
-
-fn make_finding_id(
-    rule_id: &str,
-    file: &str,
-    line: usize,
-    column: usize,
-    evidence: &str,
-) -> String {
-    crate::identity::native_id(
-        "finding",
-        &[
-            rule_id,
-            file,
-            &line.to_string(),
-            &column.to_string(),
-            evidence,
-        ],
-    )
-}
-
-fn relativize_path(root: &std::path::Path, path: &str) -> String {
-    walker::relative_path(root, std::path::Path::new(path))
-}
-
-fn build_cbom(findings: &[Finding]) -> Vec<CbomEntry> {
-    let mut seen = HashSet::new();
-    let mut cbom = Vec::new();
-
-    for finding in findings {
-        let location = format!("{}:{}", finding.location.file, finding.location.line);
-        let key = (
-            finding.rule_id.as_str(),
-            finding.location.file.as_str(),
-            finding.location.line,
-            finding.evidence.r#match.as_str(),
-        );
-        if !seen.insert(key) {
-            continue;
-        }
-
-        cbom.push(CbomEntry {
-            component: finding
-                .location
-                .file
-                .split('/')
-                .next()
-                .unwrap_or("repo")
-                .to_string(),
-            algorithm: finding.evidence.r#match.clone(),
-            usage_type: finding.category.clone(),
-            location,
-            quantum_risk: finding.risk,
-            migration_hint: finding.migration_hint.clone(),
-        });
-    }
-
-    cbom
-}
-
-fn build_dependency_sbom(
-    root: &std::path::Path,
-    detections: &[Detection],
-) -> Vec<DependencySbomEntry> {
-    let mut seen = HashSet::new();
-    let mut out = Vec::new();
-
-    for detection in detections {
-        let meta = &detection.evidence.metadata;
-        let marker = meta
-            .get("inventory_type")
-            .map(|x| x.as_str())
-            .unwrap_or_default();
-        if marker != "dependency" {
-            continue;
-        }
-
-        let name = meta.get("dep_name").cloned().unwrap_or_default();
-        if name.is_empty() {
-            continue;
-        }
-        let version = meta
-            .get("dep_version")
-            .cloned()
-            .unwrap_or_else(|| "unknown".to_string());
-        let ecosystem = meta
-            .get("dep_ecosystem")
-            .cloned()
-            .unwrap_or_else(|| "unknown".to_string());
-        let source_type = meta
-            .get("dep_source_type")
-            .cloned()
-            .unwrap_or_else(|| "manifest".to_string());
-        let purl = meta.get("dep_purl").cloned().unwrap_or_default();
-        let source_file = relativize_path(root, &detection.location.file);
-
-        let dedup_key = format!("{}:{}:{}:{}", ecosystem, name, version, source_file);
-        if !seen.insert(dedup_key) {
-            continue;
-        }
-
-        out.push(DependencySbomEntry {
-            name,
-            version,
-            ecosystem,
-            source_file,
-            source_type,
-            purl,
-        });
-    }
-
-    out.sort_by(|a, b| {
-        a.ecosystem
-            .cmp(&b.ecosystem)
-            .then(a.name.cmp(&b.name))
-            .then(a.version.cmp(&b.version))
-            .then(a.source_file.cmp(&b.source_file))
-    });
-    out
-}
-
 pub fn exceeds_fail_threshold(findings: &[Finding], threshold: Severity) -> bool {
     findings.iter().any(|f| f.severity >= threshold)
 }
 
 fn attach_source_snippets(
-    root: &std::path::Path,
-    max_bytes: usize,
+    repository: &impl ports::Repository,
     findings: &mut [Finding],
     privacy: &HashMap<String, crate::privacy::SourcePrivacy>,
 ) {
@@ -1156,32 +328,9 @@ fn attach_source_snippets(
         }
 
         let rel_file = finding.location.file.clone();
-        let source = text_cache.entry(rel_file.clone()).or_insert_with(|| {
-            if let Some(lines) = privacy.get(&rel_file).and_then(|p| p.source_lines.as_ref()) {
-                CachedSnippetSource::TextLines(
-                    lines.iter().map(|l| sanitize_source_line(l)).collect(),
-                )
-            } else if privacy
-                .get(&rel_file)
-                .is_some_and(|p| p.masks_source_context())
-            {
-                CachedSnippetSource::MaskedSensitiveFile
-            } else {
-                load_snippet_source(
-                    root,
-                    &if root.is_file()
-                        && root.file_name().is_some_and(|n| {
-                            std::path::Path::new(n) == std::path::Path::new(&rel_file)
-                        })
-                    {
-                        root.to_path_buf()
-                    } else {
-                        root.join(&rel_file)
-                    },
-                    max_bytes,
-                )
-            }
-        });
+        let source = text_cache
+            .entry(rel_file.clone())
+            .or_insert_with(|| snippet_source(repository, privacy, &rel_file));
 
         finding.source_snippet = match source {
             CachedSnippetSource::MaskedSensitiveFile => {
@@ -1202,11 +351,23 @@ fn attach_source_snippets(
     }
 }
 
-enum CachedSnippetSource {
-    MaskedSensitiveFile,
-    TextLines(Vec<String>),
-    Unavailable,
+fn snippet_source(
+    repository: &impl ports::Repository,
+    privacy: &HashMap<String, crate::privacy::SourcePrivacy>,
+    rel_file: &str,
+) -> CachedSnippetSource {
+    if let Some(lines) = privacy.get(rel_file).and_then(|p| p.source_lines.as_ref()) {
+        CachedSnippetSource::TextLines(lines.iter().map(|l| sanitize_source_line(l)).collect())
+    } else if privacy
+        .get(rel_file)
+        .is_some_and(|p| p.masks_source_context())
+    {
+        CachedSnippetSource::MaskedSensitiveFile
+    } else {
+        repository.snippet(rel_file)
+    }
 }
+use ports::CachedSnippetSource;
 
 fn load_snippet_source(
     root: &std::path::Path,
@@ -1694,7 +855,12 @@ mod tests {
             let file = ScannableFile::from_bytes(root.join("app.js"), b"RS256".to_vec());
             let detection = CompleteDetector.detect(&file, &rules).unwrap().remove(0);
             assert_eq!(
-                normalize_findings(root, vec![detection.clone(), detection], &rules).len(),
+                normalize_findings(
+                    |name| walker::relative_path(root, name.as_ref()),
+                    vec![detection.clone(), detection],
+                    &rules
+                )
+                .len(),
                 1
             );
         }
@@ -1817,6 +983,91 @@ mod tests {
     }
 
     #[test]
+    fn memory_repository_supplies_selection_bytes_and_time_without_a_real_root() {
+        use ports::{Repository, Scan, WalkOutcome, WalkStats};
+        use std::path::Path;
+        struct Memory;
+        impl Repository for Memory {
+            fn enumerate(&self, selection: crate::ScanSelection) -> Result<WalkOutcome> {
+                assert!(selection.exclude_tests);
+                Ok(WalkOutcome {
+                    files: vec!["virtual/app.js".into(), "virtual/missing.js".into()],
+                    stats: WalkStats {
+                        scanned: 2,
+                        skipped: 0,
+                    },
+                    diagnostics: vec![],
+                    excluded: 0,
+                    failed_entries: 0,
+                    scope: crate::InspectionScope::new(
+                        crate::ScanConfig::default().max_file_size_bytes,
+                        selection,
+                    ),
+                })
+            }
+            fn relative(&self, path: &Path) -> String {
+                path.strip_prefix("virtual")
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+                    .into()
+            }
+            fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+                if path.ends_with("app.js") {
+                    Ok(b"RS256".to_vec())
+                } else {
+                    Err(std::io::ErrorKind::PermissionDenied.into())
+                }
+            }
+            fn runtime(
+                &self,
+                _: &[PathBuf],
+                _: &[crate::DependencySbomEntry],
+                _: &pqc_scan_knowledge::KnowledgeSnapshot,
+            ) -> recommendation::RuntimeProfile {
+                Default::default()
+            }
+            fn context(&self, _: &[PathBuf]) -> Option<crate::RepositoryContext> {
+                None
+            }
+            fn scope(
+                &self,
+                _: &[PathBuf],
+                _: Vec<crate::recommendation::project::ProjectManifest>,
+                _: &[crate::Finding],
+                occurrence_facts: &std::collections::BTreeMap<String, pqc_scan_knowledge::Premises>,
+            ) -> std::collections::BTreeMap<String, pqc_scan_knowledge::Premises> {
+                occurrence_facts.clone()
+            }
+            fn snippet(&self, _: &str) -> CachedSnippetSource {
+                CachedSnippetSource::Unavailable
+            }
+        }
+        let time = "2026-01-01T00:00:00Z".parse().unwrap();
+        let document = application::execute(
+            Scan {
+                config: &test_config("virtual".into()),
+                rules: &test_rules(),
+                detectors: &[Arc::new(CompleteDetector)],
+                native: None,
+                selection: crate::ScanSelection {
+                    exclude_tests: true,
+                    ..Default::default()
+                },
+                observer: None,
+            },
+            &Memory,
+            || time,
+        )
+        .unwrap();
+        assert_eq!(document.legacy().generated_at, time);
+        assert_eq!(document.legacy().findings.len(), 1);
+        assert_eq!(document.legacy().findings[0].location.file, "app.js");
+        assert_eq!(document.coverage().read_failed_files, 1);
+        assert_eq!(document.coverage().analyzed_files, 1);
+    }
+
+    #[test]
     fn normalization_preserves_declared_confidence_and_metadata_exactly() {
         let root = temp_dir("normalization-confidence");
         let rule_dir = root.join("rules");
@@ -1841,7 +1092,11 @@ mod tests {
                 },
             };
             let expected_evidence = detection.evidence.clone();
-            let normalized = normalize_findings(&root, vec![detection], &rules);
+            let normalized = normalize_findings(
+                |name| walker::relative_path(&root, name.as_ref()),
+                vec![detection],
+                &rules,
+            );
             assert_eq!(normalized.len(), 1);
             let finding = &normalized[0];
             assert_eq!(finding.confidence.to_bits(), confidence.to_bits());

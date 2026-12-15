@@ -40,9 +40,9 @@ function editor(report) {
       return { ok:true, blob: () => report(format) };
     }
   });
-  return { elements, requests, downloads, async start() {
+  return { elements, requests, downloads, async start(data = {}) {
     ready({ observations:[], diagnostics:[], total:0, coverage:{status:"unknown"},
-      input:{format:"inventory-v1",sha256:"a".repeat(64)}, as_of:"2027-01-01T00:00:00Z" });
+      input:{format:"inventory-v1",sha256:"a".repeat(64)}, as_of:"2027-01-01T00:00:00Z", ...data });
     await nextTurn();
   }};
 }
@@ -109,4 +109,26 @@ test("a valid response arriving after an edit cannot restore old decisions", asy
   assert.deepEqual(e.result.children,[]);
   await e.evaluate.onclick();
   assert.deepEqual(e.files.children,[]);
+});
+
+test("diagnostic pages and distinct observations for one finding", async () => {
+  const { elements:e, start } = editor();
+  const diagnostics = Array.from({length:10}, () => ({code:"excluded_path"}));
+  diagnostics.push({code:"read_failed",file:"設定.yml"});
+  const observations = ["obs1","obs2"].map(observation =>
+    ({observation, findings:["same"], rule:"JWT",path:"app.py",line:1}));
+  await start({observations,diagnostics,total:2,coverage:{status:"partial",read_failed_files:1}});
+  assert.match(e.info.textContent,/11/);
+  assert.match(e.info.textContent,/読取失敗 1/);
+  assert.equal(e.items.children.length, 2);
+  for (const [i,label] of e.items.children.entries()) {
+    assert(label.children[1].includes(observations[i].observation));
+    assert(label.children[1].includes("same"));
+  }
+  assert(e.diagBack.disabled && !e.diagMore.disabled);
+  e.diagMore.onclick();
+  assert.match(e.diagnostics.textContent,/read_failed.*設定.yml/);
+  assert(e.diagMore.disabled);
+  e.diagBack.onclick();
+  assert(!e.diagnostics.textContent.includes("read_failed"));
 });

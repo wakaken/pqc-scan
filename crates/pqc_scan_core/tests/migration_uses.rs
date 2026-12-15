@@ -159,6 +159,18 @@ fn trials_require_explicit_equivalence_and_do_not_prove_retirement() {
     )]);
     assert_eq!(option(&v)["tests"][0]["applicable"], true);
     assert_eq!(option(&v)["state"], "blocked");
+    // An older decision is allowed, but its trial must still refer to this scope and review.
+    let mut prior = assess(&v);
+    prior["basis"]["evaluator"] = json!("old");
+    assert!(run(&v, NOW, Some(&prior)).is_ok());
+    for (key, value) in [("scope", "prod"), ("review", "other")] {
+        let mut changed = prior.clone();
+        changed["uses"][0]["options"][0]["tests"][0][key] = json!(value);
+        assert!(matches!(
+            run(&v, NOW, Some(&changed)),
+            Err(migration::Error::InvalidReference)
+        ));
+    }
     v["trials"][0]["passed"] = json!(false);
     assert_eq!(option(&v)["tests"][0]["applicable"], false);
     assert_eq!(
@@ -183,6 +195,15 @@ fn archive_permission_requires_both_reason_and_policy() {
     p.as_object_mut().unwrap().remove("deadline");
     v["policies"] = json!([p]);
     assert_eq!(assess(&v)["uses"][0]["operations"]["retention"], "allowed");
+    let mut other = p.clone();
+    other["id"] = json!("other");
+    other["parameters"] = json!("3072");
+    v["policies"] = json!([p, other]);
+    assert_eq!(assess(&v)["uses"][0]["operations"]["retention"], "unknown");
+    other["parameters"] = p["parameters"].clone();
+    other["algorithm"] = json!("ECDSA");
+    v["policies"] = json!([p, other]);
+    assert_eq!(assess(&v)["uses"][0]["operations"]["retention"], "unknown");
 }
 #[test]
 fn reject_bad_references_foreign_inputs_and_inconsistent_history() {
@@ -292,6 +313,43 @@ fn sc04_and_sc14_share_real_finding_ids_and_compare_only_reviewed_pairs() {
     assert_eq!(a["comparison"]["reason"], "new_detections_with_rule_change");
     assert_eq!(a["comparison"]["added"], 1);
     assert_eq!(a["scopes"][0]["registered"], 2);
+    let renewed = json!(native_id("observation", &["fresh"]));
+    let mut next = scan.clone();
+    next["observations"][0]["id"] = renewed.clone();
+    next["legacy_associations"][0]["observation_ids"][0] = renewed.clone();
+    let mut linked = v.clone();
+    linked["evidence"][0]["observation"] = renewed;
+    let missing = eval(&next, linked.clone(), Some(bytes.as_bytes()), None).unwrap();
+    assert_eq!(missing["comparison"]["reason"], "previous_inventory_needed");
+    for moved in [false, true] {
+        if moved {
+            next["observations"][0]["target"]["line"] = json!(731);
+        }
+        let result = eval(
+            &next,
+            linked.clone(),
+            Some(bytes.as_bytes()),
+            Some(inventory.as_bytes()),
+        )
+        .unwrap();
+        let delta = &result["comparison"];
+        assert_eq!(
+            delta["changes"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("evidence")),
+            moved
+        );
+        for pair in delta["uses"].as_array().unwrap() {
+            assert_eq!(
+                pair["changed"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!("links")),
+                moved
+            );
+        }
+    }
     v["matches"][0]["previous_use"] = json!("b");
     assert!(compare(v).is_err());
 }
@@ -761,4 +819,346 @@ fn sc05_confirmed_retired_and_unknown_do_not_share_evidence() {
     assert_eq!(a["uses"][1]["links"][0]["evidence"][0], "e");
     v["records"][1]["source"] = json!("test");
     assert_eq!(assess(&v)["scopes"][0]["retired"], 0);
+}
+
+#[test]
+fn regression_consistent_policies_preserve_overdue_and_partial_agreement() {
+    let mut v = input();
+    let mut p = policy();
+    p["deadline"] = json!("2027-11-30");
+    let mut other = p.clone();
+    other["id"] = json!("q");
+    other["reference"] = json!("review");
+    v["policies"] = json!([p, other]);
+    let r = assess(&v);
+    let u = &r["uses"][0];
+    assert_eq!(u["need"]["urgency"], "past_deadline");
+    assert!(!u["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("resolve_policy_conflict")));
+    v["policies"][1]["deadline"] = json!("2028-01-31");
+    let r = assess(&v);
+    let u = &r["uses"][0];
+    assert_eq!(u["need"]["standard"], "before_deprecation");
+    assert_eq!(u["need"]["requirement"], "required");
+    assert!(u["need"]["deadline"].is_null());
+    assert!(u["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("resolve_policy_conflict")));
+    v["policies"][1]["requirement"] = json!("permitted");
+    v["policies"][1].as_object_mut().unwrap().remove("deadline");
+    assert_eq!(assess(&v)["uses"][0]["need"]["requirement"], "unknown");
+}
+
+fn inventory_case(scan: &Value, previous: Option<&Value>) -> Value {
+    let raw = scan.to_string();
+    let e = SavedEvidence::from_bytes_with_knowledge(
+        raw.as_bytes(),
+        InputFormat::InventoryV1,
+        pqc_scan_knowledge::bundled_shared(),
+        NOW,
+    )
+    .unwrap();
+    let report = migration::evaluate_with_knowledge(&e, None, NOW).unwrap();
+    let v = json!({"format":"pqc-scan.migration-uses","version":1,"input":uses::list(&e,0,1).unwrap()["input"],"scopes":[],"uses":[],"evidence":[],"links":[],"locations":[]});
+    let old = previous.map(Value::to_string);
+    uses::assess(
+        &e,
+        &report,
+        UseInputs {
+            context: v.to_string().as_bytes(),
+            previous: old.as_deref().map(str::as_bytes),
+            previous_inventory: previous.map(|_| raw.as_bytes()),
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn regression_ambiguous_key_does_not_imply_shared_key() {
+    use pqc_scan_core::identity::native_id;
+    let mut scan = fixture::inventory("RSA");
+    let key = |id: &str| json!({"id":native_id("asset",&[id]),"kind":"public_key","identity_basis":"public_spki_sha256","attributes":{"spki_sha256":id.repeat(64),"key_bits":2048,"named_curve_oid":null},"relations":[],"uncertainty":[]});
+    let cert = |id: &str, keys: &[&str]| json!({"id":native_id("asset",&[id]),"kind":"certificate","identity_basis":"public_certificate_der_sha256","attributes":{"certificate_sha256":id.repeat(64),"not_before_unix":1700000000,"not_after_unix":1900000000},"relations":keys.iter().map(|id|json!({"relationship":"subject_key","target":key(id)["id"]})).collect::<Vec<_>>(),"uncertainty":[]});
+    scan["assets"] = json!([
+        key("a"),
+        key("b"),
+        cert("c", &["a", "b"]),
+        cert("d", &["a"])
+    ]);
+    scan["observations"] = json!([]);
+    let mut legacy = inventory_case(&scan, None);
+    let rows = legacy["certificates_by_key"].clone();
+    legacy["basis"]["evaluator"] = json!("0.6.1");
+    let mut both = vec![native_id("asset", &["c"]), native_id("asset", &["d"])];
+    both.sort();
+    let mut old_rows = [
+        json!({"key":key("a")["id"],"certificates":both}),
+        json!({"key":key("b")["id"],"certificates":[native_id("asset",&["c"])]}),
+    ];
+    old_rows.sort_by_key(|x| x["key"].to_string());
+    legacy["certificates_by_key"] = json!(old_rows);
+    let current = inventory_case(&scan, Some(&legacy));
+    assert_eq!(current["certificates_by_key"], rows);
+    assert_eq!(
+        current["comparison"]["replay"],
+        "original_conditions_needed"
+    );
+    assert_eq!(rows.as_array().unwrap().len(), 1);
+    assert_eq!(rows[0]["certificates"], json!([native_id("asset", &["d"])]));
+}
+
+#[test]
+fn regression_unresolved_assets_are_not_changes() {
+    let mut scan: Value = serde_json::from_str(include_str!(
+        "../../pqc_scan_cli/tests/fixtures/native-v1.golden.json"
+    ))
+    .unwrap();
+    scan["run"] = fixture::inventory("RSA")["run"].clone();
+    scan["observations"] = json!([]);
+    scan["legacy_associations"] = json!([]);
+    let old = inventory_case(&scan, None);
+    let a = inventory_case(&scan, Some(&old));
+    assert_eq!(a["comparison"]["replay"], "matched");
+    assert_eq!(a["comparison"]["asset_changes"], 0);
+}
+
+#[test]
+fn regression_missing_previous_use_is_identified() {
+    let mut v = input();
+    let old = assess(&v);
+    v["uses"].as_array_mut().unwrap().pop();
+    v["links"].as_array_mut().unwrap().pop();
+    let a = run(&v, NOW, Some(&old)).unwrap();
+    assert_eq!(a["comparison"]["reason"], "scope_unmatched");
+    assert_eq!(a["comparison"]["unmatched"], json!(["b"]));
+}
+
+#[test]
+fn regression_operational_conflicts_need_followup() {
+    let mut v = input();
+    v["policies"] = json!([policy()]);
+    v["timing"] = json!([assertion("t", json!({"enterprise_months":3}))]);
+    for value in ["yes", "no"] {
+        v["records"]
+            .as_array_mut()
+            .unwrap()
+            .push(assertion(value, json!({"kind":"deployment","value":value})));
+    }
+    let a = assess(&v);
+    assert_eq!(a["uses"][0]["operations"]["deployment"], "conflict");
+    assert!(a["uses"][0]["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("resolve_operation_conflict")));
+}
+fn supported_option() -> Value {
+    assertion(
+        "o",
+        json!({"candidate":"next","method":"update","conditions":[{"name":"device","contact":"vendor","status":"supported"}]}),
+    )
+}
+#[test]
+fn regression_separate_failed_trial_from_production_success() {
+    let mut v = input();
+    v["options"] = json!([supported_option()]);
+    let trial = |scope: &str, passed: bool| {
+        assertion(
+            scope,
+            json!({"option":"o","scope":scope,"condition":"load","performed_at":"2026-12-01T00:00:00Z","passed":passed}),
+        )
+    };
+    v["trials"] = json!([trial("prod", true), trial("test", false)]);
+    let a = assess(&v);
+    let next = a["uses"][0]["next"].as_array().unwrap();
+    assert!(next.contains(&json!("investigate_failure")));
+    assert!(!next.contains(&json!("test_load")));
+    v["trials"][1]["scope"] = json!("prod");
+    assert!(assess(&v)["uses"][0]["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("test_load")));
+}
+
+#[test]
+fn regression_future_capability_is_separate() {
+    for status in ["unknown", "blocked", "supported"] {
+        let mut v = input();
+        v["options"] = json!([supported_option()]);
+        v["options"][0]["conditions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name":"future_candidate","contact":"vendor","status":status}));
+        let a = assess(&v);
+        let plan = &a["uses"][0]["options"][0];
+        assert_eq!(plan["state"], "supported");
+        assert_eq!(plan["dependencies"][0]["status"], status);
+        assert_eq!(
+            plan["next"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("ask_supplier")),
+            status != "supported"
+        );
+    }
+}
+
+#[test]
+fn deadline_margin_and_change_reason_are_independent_of_confirmation() {
+    let mut v = input();
+    v["policies"] = json!([policy()]);
+    v["timing"] = json!([assertion("t", json!({"enterprise_months":6}))]);
+    let old = assess(&v);
+    let need = &old["uses"][0]["need"];
+    assert_eq!(need["margin_months"], 0);
+    assert_eq!(need["urgency"], "no_margin");
+    assert_eq!(need["latest_start"], "2027-12-31");
+    assert_eq!(need["past_deadline"], false);
+    let mut unused = v.clone();
+    unused["records"][0]["value"] = json!("unused");
+    let changed = run(&unused, NOW, Some(&old)).unwrap();
+    assert_eq!(changed["uses"][0]["need"], *need);
+    assert_eq!(
+        changed["comparison"]["uses"][0]["changed"],
+        json!(["confirmation"])
+    );
+    for (duration, margin, urgency) in [(5, 1, "margin"), (7, -1, "shortfall")] {
+        v["timing"][0]["enterprise_months"] = json!(duration);
+        let now = run(&v, NOW, Some(&old)).unwrap();
+        assert_eq!(now["uses"][0]["need"]["urgency"], urgency);
+        assert_eq!(now["uses"][1], old["uses"][1]);
+        assert_eq!(now["comparison"]["changes"], json!(["timing"]));
+        assert_eq!(now["comparison"]["reason"], "undetermined");
+        assert_eq!(now["comparison"]["uses"][0]["changed"], json!(["need"]));
+        assert_eq!(now["comparison"]["uses"][0]["before"], 0);
+        assert_eq!(now["comparison"]["uses"][0]["after"], margin);
+    }
+    v["timing"][0]["enterprise_months"] = json!(0);
+    let on = run(&v, "2028-06-30T00:00:00Z", None).unwrap();
+    assert_eq!(on["uses"][0]["need"]["past_deadline"], false);
+    let after = run(&v, "2028-07-01T00:00:00Z", None).unwrap();
+    assert_eq!(after["uses"][0]["need"]["urgency"], "past_deadline");
+    assert!(after["uses"][0]["need"]["margin_months"].is_null());
+}
+
+#[test]
+fn expired_option_withholds_local_and_supplier_support_together() {
+    let mut v = input();
+    v["options"] = json!([assertion(
+        "o",
+        json!({"candidate":"next","method":"update",
+        "conditions":[{"name":"device","status":"supported","contact":"vendor"},
+                      {"name":"future_candidate","status":"supported","contact":"vendor"}]})
+    )]);
+    let before = assess(&v);
+    let current = &before["uses"][0]["options"][0];
+    assert_eq!(current["state"], "supported");
+    assert!(!current["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("ask_supplier")));
+    v["options"][0]["valid_until"] = json!(NOW);
+    let expired = assess(&v);
+    let option = &expired["uses"][0]["options"][0];
+    assert_eq!(option["state"], "unknown");
+    assert_eq!(option["supported"], json!([]));
+    assert_eq!(option["missing"][0]["status"], "unknown");
+    assert_eq!(option["dependencies"][0]["status"], "unknown");
+    assert!(option["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("ask_supplier")));
+    assert_eq!(before["uses"][0]["need"], expired["uses"][0]["need"]);
+}
+
+#[test]
+fn supplier_support_alone_cannot_establish_local_readiness() {
+    let mut v = input();
+    let supplier = json!({"name":"future_candidate","status":"supported","contact":"vendor"});
+    v["options"] = json!([assertion(
+        "o",
+        json!({
+            "candidate":"next","method":"update","conditions":[supplier]
+        })
+    )]);
+    let result = assess(&v);
+    let item = &result["uses"][0];
+    let option = &item["options"][0];
+    assert_eq!(option["state"], "unknown");
+    assert_eq!(option["dependencies"], json!([supplier]));
+    assert!(item["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("check_prerequisites")));
+    assert!(!item["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("ask_supplier")));
+}
+
+#[test]
+fn archive_prohibition_and_required_change_each_override_permission() {
+    let mut v = input();
+    v["uses"][0]["role"] = json!("verify_archive");
+    v["policies"] = json!([policy()]);
+    v["policies"][0]["role"] = json!("verify_archive");
+    v["records"] = json!([assertion(
+        "archive",
+        json!({
+            "kind":"retention","value":"allowed","reason":"contract"
+        })
+    )]);
+    let retention = |v: &Value| assess(v)["uses"][0]["operations"]["retention"].clone();
+    assert_eq!(retention(&v), "action_required");
+    v["policies"][0].as_object_mut().unwrap().remove("deadline");
+    v["policies"][0]["requirement"] = json!("permitted");
+    assert_eq!(retention(&v), "allowed");
+    v["records"][0].as_object_mut().unwrap().remove("reason");
+    let missing = assess(&v);
+    assert_eq!(missing["uses"][0]["operations"]["retention"], "unknown");
+    assert!(missing["uses"][0]["next"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("review_archive_permission")));
+    v["records"][0]["value"] = json!("prohibited");
+    assert_eq!(retention(&v), "action_required");
+}
+
+#[test]
+fn conflicting_qualitative_reviews_do_not_discard_a_zero_margin() {
+    for (criterion, classification) in [
+        ("other", "priority"),
+        ("cr", "ordinary"),
+        ("cr", "priority"),
+    ] {
+        let mut v = input();
+        v["uses"][0]["role"] = json!("establish");
+        v["timing"] = json!([
+            assertion(
+                "a",
+                json!({"criterion":"cr","classification":"priority","enterprise_months":24,
+                "confidentiality_months":120,"exchange":"vulnerable","horizons":[{"id":"q","months":144}]})
+            ),
+            assertion(
+                "b",
+                json!({"criterion":criterion,"classification":classification})
+            ),
+            assertion("c", json!({"criterion":"cr","classification":"priority"}))
+        ]);
+        let a = assess(&v);
+        let usage = &a["uses"][0];
+        let h = &usage["hndl"];
+        let disputed = criterion != "cr" || classification != "priority";
+        assert_eq!(h["criterion"].is_null(), disputed);
+        assert_eq!(h["classification"].is_null(), disputed);
+        assert_eq!(h["horizons"][0]["margin_months"], 0);
+        for action in ["resolve_timing_conflict", "confirm_criterion"] {
+            assert_eq!(
+                usage["next"].as_array().unwrap().contains(&json!(action)),
+                disputed
+            );
+        }
+    }
 }

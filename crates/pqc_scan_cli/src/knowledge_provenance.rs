@@ -48,16 +48,27 @@ pub fn write(
         let Some(actual) = rules.get(&binding.id) else {
             continue;
         };
-        let expected = pqc_scan_rules::Rule::from_knowledge_record(kb, record)?;
-        if serde_json::to_value(&expected)? == serde_json::to_value(actual)? {
-            consulted.insert(record.id.clone());
-            consulted.extend(message_ref.iter().cloned());
-        }
+        verify_consulted_rule(kb, &mut consulted, record, message_ref, actual)?;
     }
     write_receipt(kb, &consulted,
         json!({"sha256":rules.definitions_sha256(),"basis":"sorted_deserialized_rule_definitions_json"}),
         assessment.map(serde_json::to_value).transpose()?.map(|a|json!({"schema_version":a["schema_version"],"catalog_version":a["catalog_version"],"profile":a["profile"],"reference_date":a["knowledge"]["reference_date"]})).unwrap_or(serde_json::Value::Null),
         "explicit_knowledge_observation_and_assessment_paths_and_matching_finding_rules", outputs, out_dir)
+}
+
+fn verify_consulted_rule(
+    kb: &KnowledgeSnapshot,
+    consulted: &mut BTreeSet<String>,
+    record: &pqc_scan_knowledge::Record,
+    message_ref: &Option<String>,
+    actual: &pqc_scan_rules::Rule,
+) -> anyhow::Result<()> {
+    let expected = pqc_scan_rules::Rule::from_knowledge_record(kb, record)?;
+    if serde_json::to_value(&expected)? == serde_json::to_value(actual)? {
+        consulted.insert(record.id.clone());
+        consulted.extend(message_ref.iter().cloned());
+    }
+    Ok(())
 }
 
 pub fn write_saved(
@@ -158,19 +169,7 @@ fn write_receipt(
             "knowledge_duplicate_output"
         );
     }
-    let upstream: Vec<_> = kb
-        .manifest()
-        .files
-        .iter()
-        .filter(|f| {
-            matches!(
-                f.role,
-                pqc_scan_knowledge::FileRole::UpstreamData
-                    | pqc_scan_knowledge::FileRole::UpstreamSchema
-            )
-        })
-        .map(|f| json!({"path":f.path,"sha256":f.sha256}))
-        .collect();
+    let upstream: Vec<_> = upstream_files(kb);
     let value = json!({
         "schema_version":2,
         "knowledge":{"data_version":kb.manifest().data_version,"schema_version":kb.manifest().schema_version,
@@ -186,4 +185,19 @@ fn write_receipt(
         &out_dir.join("scan.knowledge.v2.json"),
         serde_json::to_vec_pretty(&value)?,
     )?)
+}
+
+fn upstream_files(kb: &KnowledgeSnapshot) -> Vec<serde_json::Value> {
+    kb.manifest()
+        .files
+        .iter()
+        .filter(|f| {
+            matches!(
+                f.role,
+                pqc_scan_knowledge::FileRole::UpstreamData
+                    | pqc_scan_knowledge::FileRole::UpstreamSchema
+            )
+        })
+        .map(|f| json!({"path":f.path,"sha256":f.sha256}))
+        .collect()
 }

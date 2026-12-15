@@ -1,6 +1,6 @@
 ---
 name: verify-pqc-scan
-description: Verify the real pqc-scan CLI, static detections, JSON/SARIF/CBOM exports, rendered HTML reports, use-level migration input, comparison, internal migration scenarios, and source-bound corpus evidence. Use after affected changes or when proving pqc-scan behavior against the project requirements.
+description: Verify the real pqc-scan CLI, static detections, JSON/SARIF/CBOM exports, rendered HTML reports, use-level migration input, comparison, internal migration scenarios, source-bound corpus evidence, and structural quality comparisons. Use after affected changes or when proving pqc-scan behavior against the project requirements.
 ---
 
 # Verify pqc-scan
@@ -9,7 +9,7 @@ Use this as the project verification driver. Read [AGENTS.md](../../../AGENTS.md
 
 ## Launch
 
-Run from the repository root on a POSIX host with Python 3 and rustup. Cargo selects Rust 1.93.1 through `rust-toolchain.toml`. The helpers use only the Python standard library. It builds the real default-feature executable with `cargo build --locked --bin pqc-scan`, then drives that exact binary. It needs no database, credentials, production inputs, server, or dependency installation in scanned projects.
+Run from the repository root on a POSIX host with Python 3 and rustup. Cargo selects Rust 1.93.1 through `rust-toolchain.toml`. The CLI helpers use only the Python standard library. It builds the real default-feature executable with `cargo build --locked --bin pqc-scan`, then drives that exact binary. It needs no database, credentials, production inputs, server, or dependency installation in scanned projects.
 
 ```sh
 .agents/skills/verify-pqc-scan/scripts/verify.py doctor
@@ -109,6 +109,17 @@ knowledge_data_updates remediation --locked`). The current recipes remain
 Conditional when deployment/upgrade premises are unknown. Browser checks and
 finite resources are independent evidence; no mode restarts held research.
 
+## Source quality and domain alignment
+
+Run the [architecture procedure](quality.md#architecture-gates-and-measurements) with [architecture.py](scripts/architecture.py) for structural changes. It includes the [source inventory](scripts/quality.py), ArchUnitRust boundary rules and metrics, the core module graph and complexity measurements. Run [domain_boundaries.py](scripts/domain_boundaries.py) on the checked result in the same checkout. Inspect direct I/O, transitive paths and cycles. Confirm that the scope returned
+by enumeration reaches the scan document unchanged. Check the exact size limit,
+one byte above, secret paths, symlinks, an invalid root policy and binary opt-out.
+For current and replayed use decisions, run the typed boundary controls in
+[the domain tests](tests/test_domain_boundaries.py). Verify three-way disagreement,
+a missing inventory, a renewed observation ID, a changed position and a zero
+margin in both output languages. Compare registration, decision, history and
+reporting together and inspect the call sites of methods omitted from static edges. Treat missing or mismatched evidence as an incomplete inspection. Use the [comparison procedure](quality.md) for decision changes. Compare product Rust thresholds separately from tests and tools. Check all new functions and the complete workflow for regressions. Use the [equal-span check](quality.md#equal-span-javascript-functions) for ambiguous JavaScript IDs. Record the dirty baseline, dependencies, model links, behavioral controls and final independent assessment. The optional parser packages are scoped to this inventory. Keep actual CLI verification and browser journeys separate.
+
 ## Phase 6 migration decisions
 
 Use the [implementation roadmap](../../../docs/domain/to-be/phase-6-roadmap.md) and [scenario expectations](../../../docs/domain/to-be/scenarios.md) to select assertions. Keep the [rule-to-test mapping](../../../docs/domain/to-be/development-guide.md) in sync with agreed changes. Run these commands sequentially with the default feature set. Save command logs and require a nonzero number of matching tests in each selected group. A successful Cargo exit with all tests filtered out proves nothing.
@@ -117,6 +128,7 @@ Use the [implementation roadmap](../../../docs/domain/to-be/phase-6-roadmap.md) 
 cargo test --locked -p pqc_scan_core --lib -- migration::attribution:: migration::scenarios:: sc01_zero_findings typed_public_certificates exclusions_describe detailed_statuses_partition
 cargo test --locked -p pqc_scan_core --test migration_source_binding --test migration073 --test migration067 --test migration068 --test migration069 --test migration_configuration
 cargo test --locked -p pqc_scan_core --test migration_uses
+cargo test --locked -p pqc_scan_report --lib use_report_distinguishes
 cargo test --locked -p pqc_scan_core --lib staged_report
 cargo test --locked -p pqc_scan_cli --test context_template --test migration_assess --test inventory_diff
 node --check crates/pqc_scan_cli/src/serve-uses.js
@@ -131,10 +143,10 @@ node --test crates/pqc_scan_cli/tests/*.test.cjs shell/compact-report.test.cjs
 | 04–06 · SC06–08, SC11–13 | In `timing`, check both standard boundaries, usage exclusions, internal scope, preference independence, month ends, enterprise precedence and unknown duration. Hold confidentiality fixed across threat horizons and require missing inputs to remain visible. |
 | 07–09 · SC03, SC09–10 | In `change`, separate local prerequisites from partner and verifier support. Inspect per-option blockers, untested conditions, failures, conditional applicability and archived verification. Check the inventory-only case in `history`. |
 | 10 · SC07, SC14 | In `history`, replay with original evidence and context, then change policy alone. Exercise a missing old edition, missing key establishment, multiple changes, scope mismatch and a rules-only rescan. |
-| 11a · SC01–05 | Use [CLI checks](features/cli.md) and the [export contract](features/exports.md). Exercise a real observation and finding pair, a shared site, independent confirmation and an observation without a finding. Compare default and opt-in results. |
-| 11b · SC06–08, SC11–13 | In migration_uses, check both year boundaries, missing exchange, preference changes, calendar limits and three threat horizons. Check offset-local calendar boundaries separately from UTC freshness. Add a preference as a separate assertion, then conflict only the duration. Compare 9, 9.0 and 9e0, reject 9.5. Missing enterprise months must leave quantitative results unavailable. |
-| 11c · SC03, SC09–10 | Check peer roles, option blockers, separately scoped trial success or failure and explicit equivalence. Verify archive permission needs a reason and applicable policy. Never infer key retirement. |
-| 11d · SC07, SC14 | With the [approved contract](../../../docs/domain/to-be/phase-6-11.md), replay a reordered input, change only policy for a three-month shortfall, remove an edition, corrupt a reference and compare different scans with explicit one-to-one matches. Count new observations independently of operations. |
+| 11a · SC01–05 | Use [CLI checks](features/cli.md) and the [export contract](features/exports.md). Exercise a real observation and finding pair, a shared site, independent confirmation and an observation without a finding. Compare default and opt-in results. Give one certificate conflicting subject keys. Exclude it from confirmed groups while preserving other certificates. Check both IDs for two observations of one finding and page through 11 diagnostics. |
+| 11b · SC06–08, SC11–13 | In migration_uses, check both year boundaries, missing exchange, preference changes, calendar limits and three threat horizons. Check offset-local calendar boundaries separately from UTC freshness. Add a preference as a separate assertion, then conflict only the duration. Compare 9, 9.0 and 9e0, reject 9.5. Missing enterprise months must leave quantitative results unavailable. Duplicate a policy under another ID and preserve overdue status. Dispute only the deadline and retain the agreed standard. Dispute the algorithm and parameters separately and withhold archive permission. |
+| 11c · SC03, SC09–10 | Check peer roles, option blockers, separately scoped trial success or failure and explicit equivalence. Verify archive permission needs a reason and applicable policy. Never infer key retirement. Require a follow-up for conflicting deployment declarations. Combine a successful local load test with a failed test in another scope and retain both the success and the investigation. Vary future_candidate support without changing present readiness. |
+| 11d · SC07, SC14 | With the [approved contract](../../../docs/domain/to-be/phase-6-11.md), replay a reordered input, change only policy for a three-month shortfall, remove an edition, corrupt a reference and compare different scans with explicit one-to-one matches. Count new observations independently of operations. Remove a previous use and check its ID. Exclude unresolved assets from confirmed changes. Verify legacy certificate grouping only when validating earlier results. Run dt29_two_real_scans_preserve_linked_usage_across_rule_addition with regenerated observation IDs and a moved line as a negative control. |
 | 11a–d · delivery | Check 1 MiB, 1,024 uses, 8,192 expanded references and each limit plus one. Exercise changed bytes, hard links, staging failure and unchanged prior output. Test Japanese relative paths with spaces, traversal and duplicate scopes. Keep other operations unchanged when editing one referenced site. Require [rendered evidence](features/html-report.md) for registration, preview, comparison, exports and offline use. |
 
 The `migration::scenarios` module runs only in core unit tests with explicit synthetic inputs. Keep scenario evidence separate from production support, automated estimation, real deployment records and cross-run identity. Do not count a recommendation as a test result or infer retirement from fewer observations.

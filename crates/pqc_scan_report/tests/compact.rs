@@ -742,3 +742,73 @@ fn dialog_explanations_omit_followup_but_standalone_navigation_survives() {
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn plan_aliases_use_each_location_even_when_actions_are_reordered() {
+    let root = std::env::temp_dir().join(format!("pqc-compact-aliases-{}", std::process::id()));
+    let mut raw = result(2);
+    raw.findings[1].recommended_actions.reverse();
+    write_reports_with_language(&raw, &root, ReportFormat::Html, ReportLanguage::Ja).unwrap();
+    let html = fs::read_to_string(root.join("report.html")).unwrap();
+    let guide = fs::read_to_string(root.join("report.rules.html")).unwrap();
+    for (_, active, _) in localized(&html, &guide) {
+        for (index, action) in [(0, 0), (1, 1)] {
+            let expected = format!("id=\"finding-{index}-action-{action}\" data-anchor-alias=\"finding-{index}-technical\"");
+            assert_eq!(active.matches(&expected).count(), 1, "{expected}");
+            assert_eq!(
+                active
+                    .matches(&format!("id=\"finding-{index}-technical\""))
+                    .count(),
+                1
+            );
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn both_languages_keep_first_group_and_all_originals() {
+    let root = std::env::temp_dir().join(format!("pqc-guide-first-{}", std::process::id()));
+    let mut scan = result(3);
+    for (i, f) in scan.findings.iter_mut().enumerate() {
+        f.rule_id = if i == 0 { "CUSTOM_A" } else { "CUSTOM_Z" }.into();
+        f.location.file = "example.java".into();
+        f.location.line = if i < 2 { 1 } else { 2 };
+        f.recommended_actions.clear();
+    }
+    write_reports_with_language(&scan, &root, ReportFormat::Html, ReportLanguage::Ja).unwrap();
+    let page = fs::read_to_string(root.join("report.html")).unwrap();
+    let guide = fs::read_to_string(root.join("report.rules.html")).unwrap();
+    for (lang, view, rules) in localized(&page, &guide) {
+        assert_eq!(view.matches("class=\"occurrence\"").count(), 2);
+        for i in 0..3 {
+            assert_eq!(
+                view.matches(&format!("id=\"scan-match-occurrence-{i}\""))
+                    .count(),
+                1
+            );
+        }
+        let z = rules
+            .split_once("<code>CUSTOM_Z</code>")
+            .unwrap()
+            .1
+            .split("</section>")
+            .next()
+            .unwrap();
+        assert!(
+            z.contains(&format!("href=\"report.html?lang={lang}#rule-0\"")),
+            "{lang}"
+        );
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+fn localized<'a>(page: &'a str, guide: &'a str) -> [(&'static str, &'a str, &'a str); 2] {
+    let (ja, en) = page
+        .split_once("<template data-report-translation")
+        .unwrap();
+    let (ja_guide, en_guide) = guide
+        .split_once("<template data-report-translation")
+        .unwrap();
+    [("ja", ja, ja_guide), ("en", en, en_guide)]
+}

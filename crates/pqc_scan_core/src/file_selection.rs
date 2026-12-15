@@ -59,6 +59,10 @@ pub fn is_secret_key_path(path: &Path) -> bool {
     } else {
         return false;
     };
+    private_key_basename(stem)
+}
+
+fn private_key_basename(stem: String) -> bool {
     matches!(
         stem.as_str(),
         "id_rsa"
@@ -187,6 +191,111 @@ pub(crate) fn non_text(path: &Path, bytes: &[u8]) -> bool {
         && crate::text_encoding::decode(bytes).is_none()
 }
 
+const DEFAULT_EXCLUDES: &[&str] = &[".git", "node_modules", "target", "dist", "docs"];
+
+pub(crate) enum FileCheck {
+    TooLarge,
+    InspectContent,
+    Select,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct InspectionScope {
+    #[serde(skip)]
+    selection: ScanSelection,
+    max_file_size_bytes: usize,
+    git_ignore: bool,
+    git_global: bool,
+    git_exclude: bool,
+    default_excludes: Vec<&'static str>,
+    markdown_excluded: bool,
+}
+
+impl InspectionScope {
+    pub(crate) fn new(max_file_size_bytes: usize, selection: ScanSelection) -> Self {
+        let mut default_excludes = DEFAULT_EXCLUDES.to_vec();
+        default_excludes.push(SECRET_POLICY_LABEL);
+        if !selection.files.include_non_scannable {
+            default_excludes.push(POLICY_LABEL);
+        }
+        if selection.exclude_tests {
+            default_excludes.extend([
+                TEST_POLICY_LABEL,
+                "syntax-proven Rust inline test findings (explicit opt-out)",
+            ]);
+        }
+        Self {
+            selection,
+            max_file_size_bytes,
+            git_ignore: true,
+            git_global: true,
+            git_exclude: true,
+            default_excludes,
+            markdown_excluded: true,
+        }
+    }
+
+    pub(crate) fn register_root_policy(&mut self) {
+        self.default_excludes
+            .push("root .pqcignore patterns (explicit opt-out)");
+    }
+
+    // The root file's name is in scope, its ancestors are not. Display labels
+    // in default_excludes must never become directory matching patterns.
+    pub(crate) fn excludes(&self, root: &Path, path: &Path, custom: impl FnOnce() -> bool) -> bool {
+        is_secret_key_path(path)
+            || (self.selection.exclude_tests && test_path(root, path))
+            || self.excluded_by_default(root, path)
+            || custom()
+            || (!self.selection.files.include_non_scannable && known_extension(path))
+    }
+
+    fn excluded_by_default(&self, root: &Path, path: &Path) -> bool {
+        let relative = if path == root {
+            path.file_name().map(Path::new).unwrap_or(path)
+        } else {
+            path.strip_prefix(root).unwrap_or(path)
+        };
+        relative.components().any(|c| {
+            let value = c.as_os_str().to_string_lossy();
+            DEFAULT_EXCLUDES
+                .iter()
+                .any(|name| value.eq_ignore_ascii_case(name))
+        }) || (self.markdown_excluded
+            && relative
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("md")))
+    }
+    pub(crate) fn check_file(&self, path: &Path, size: u64) -> FileCheck {
+        if size > self.max_file_size_bytes as u64 {
+            FileCheck::TooLarge
+        } else if self.selection.files.include_non_scannable || protects_crypto(path) {
+            FileCheck::Select
+        } else {
+            FileCheck::InspectContent
+        }
+    }
+
+    pub fn max_file_size_bytes(&self) -> usize {
+        self.max_file_size_bytes
+    }
+    pub fn default_excludes(&self) -> &[&'static str] {
+        &self.default_excludes
+    }
+    pub fn markdown_excluded(&self) -> bool {
+        self.markdown_excluded
+    }
+    pub fn git_ignore(&self) -> bool {
+        self.git_ignore
+    }
+    pub fn git_global(&self) -> bool {
+        self.git_global
+    }
+    pub fn git_exclude(&self) -> bool {
+        self.git_exclude
+    }
+}
+
 /// Additive scan scope; existing FileSelection callers keep their defaults.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ScanSelection {
@@ -234,6 +343,10 @@ pub(crate) fn test_path(root: &Path, path: &Path) -> bool {
         return true;
     }
     let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+    test_filename(name) || name.ends_with("Test.java") || name.ends_with("Tests.java")
+}
+
+fn test_filename(name: &str) -> bool {
     matches!(name, "tests.py" | "tests.rs")
         || name.starts_with("test_") && name.ends_with(".py")
         || name.ends_with("_test.py")
@@ -245,8 +358,6 @@ pub(crate) fn test_path(root: &Path, path: &Path) -> bool {
             .any(|ext| {
                 name.ends_with(&format!(".test.{ext}")) || name.ends_with(&format!(".spec.{ext}"))
             })
-        || name.ends_with("Test.java")
-        || name.ends_with("Tests.java")
 }
 
 #[cfg(test)]
@@ -359,4 +470,31 @@ mod secret_path_tests {
             assert!(!is_secret_key_path(Path::new(name)), "{name}");
         }
     }
+}
+
+#[test]
+fn file_limits_are_inclusive_and_never_narrow_metadata_sizes() {
+    let path = Path::new("code.rs");
+    let scope = InspectionScope::new(4, ScanSelection::default());
+    assert!(matches!(
+        scope.check_file(path, 4),
+        FileCheck::InspectContent
+    ));
+    for size in [5, 1u64 << 32, u64::MAX] {
+        assert!(matches!(scope.check_file(path, size), FileCheck::TooLarge));
+        assert!(matches!(
+            scope.check_file(Path::new("cert.der"), size),
+            FileCheck::TooLarge
+        ));
+    }
+    assert!(matches!(
+        scope.check_file(Path::new("cert.der"), 4),
+        FileCheck::Select
+    ));
+    assert!(!scope.excludes(Path::new(""), Path::new(POLICY_LABEL), || false));
+    assert!(
+        scope.excludes(Path::new(""), Path::new("secret.key"), || panic!(
+            "secret path reached custom matcher"
+        ))
+    );
 }

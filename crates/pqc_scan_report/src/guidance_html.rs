@@ -106,14 +106,7 @@ pub(crate) fn conditions(
     action: &RecommendedAction,
     lang: ReportLanguage,
 ) -> Conditions {
-    let mut out = Conditions {
-        summary: String::new(),
-        strategy: document
-            .and_then(|doc| crate::guidance_compact::strategy_steps(doc, finding, action, lang)),
-        compact: document
-            .and_then(|doc| crate::guidance_compact::constraints(doc, finding, action, lang)),
-        details: String::new(),
-    };
+    let mut out = condition_details(document, finding, action, lang);
     let Some(doc) = document else {
         return out;
     };
@@ -142,41 +135,15 @@ pub(crate) fn conditions(
             let Body::Capability { when, .. } = &record.body else {
                 continue;
             };
-            let title = kb
-                .record_title(id)
-                .unwrap_or_else(|| if ja { "適用範囲" } else { "Scope" }.into());
+            let title = source_title(kb, ja, id);
             let mut source_numbers = BTreeSet::new();
-            for evidence in &record.evidence {
-                if let Some(c) = kb
-                    .record(&evidence.source_ref)
-                    .and_then(|r| pqc_scan_core::knowledge::public::citation(r, &evidence.locator))
-                {
-                    let mut citation = format!(
-                        "{} · {} · {} · {:?} · SHA256 <code>{}</code>",
-                        h(&c.title),
-                        h(&c.edition),
-                        h(c.locator.as_deref().unwrap_or("")),
-                        c.authority,
-                        h(&c.sha256)
-                    );
-                    if let Some(url) = c.url {
-                        if url.starts_with("https://") || url.starts_with("http://") {
-                            write!(
-                                citation,
-                                " <a href=\"{}\" rel=\"noopener noreferrer\">{}</a>",
-                                h(&url),
-                                h(&url)
-                            )
-                            .unwrap();
-                        }
-                    }
-                    let number = *citation_numbers.entry(citation.clone()).or_insert_with(|| {
-                        citations.push(citation);
-                        citations.len()
-                    });
-                    source_numbers.insert(number);
-                }
-            }
+            collect_evidence(
+                kb,
+                &mut citation_numbers,
+                &mut citations,
+                record,
+                &mut source_numbers,
+            );
             let source_labels = source_numbers
                 .iter()
                 .map(|n| format!("[{}]", n))
@@ -217,31 +184,7 @@ pub(crate) fn conditions(
             }
         }
         if !resolved {
-            let text = if key == "migration.upgrade_or_configuration_not_attested" {
-                if ja {
-                    "必要な更新・設定変更の実施は未確認です。"
-                } else {
-                    "Required upgrade or configuration completion is unconfirmed."
-                }
-                .into()
-            } else if key == "target.deployment" {
-                if ja {
-                    "実際の配備環境の対応状況は未確認です。"
-                } else {
-                    "Actual deployment support is unconfirmed."
-                }
-                .into()
-            } else {
-                format!(
-                    "{}: {}",
-                    if ja {
-                        "追加条件の原文（未確認）"
-                    } else {
-                        "Additional original prerequisite (unconfirmed)"
-                    },
-                    clean(key, index + 1)
-                )
-            };
+            let text = condition_label(ja, index, key);
             groups.insert(format!("unknown:{index}:{key}"), (text.clone(), Vec::new()));
             write!(
                 raw,
@@ -306,6 +249,99 @@ pub(crate) fn conditions(
         }
     }
     out
+}
+
+fn collect_evidence(
+    kb: &pqc_scan_core::knowledge::KnowledgePresentation,
+    citation_numbers: &mut BTreeMap<String, usize>,
+    citations: &mut Vec<String>,
+    record: &pqc_scan_knowledge::Record,
+    source_numbers: &mut BTreeSet<usize>,
+) {
+    for evidence in &record.evidence {
+        if let Some(c) = kb
+            .record(&evidence.source_ref)
+            .and_then(|r| pqc_scan_core::knowledge::public::citation(r, &evidence.locator))
+        {
+            let mut citation = format!(
+                "{} · {} · {} · {:?} · SHA256 <code>{}</code>",
+                h(&c.title),
+                h(&c.edition),
+                h(c.locator.as_deref().unwrap_or("")),
+                c.authority,
+                h(&c.sha256)
+            );
+            if let Some(url) = c.url {
+                if url.starts_with("https://") || url.starts_with("http://") {
+                    write!(
+                        citation,
+                        " <a href=\"{}\" rel=\"noopener noreferrer\">{}</a>",
+                        h(&url),
+                        h(&url)
+                    )
+                    .unwrap();
+                }
+            }
+            let number = *citation_numbers.entry(citation.clone()).or_insert_with(|| {
+                citations.push(citation);
+                citations.len()
+            });
+            source_numbers.insert(number);
+        }
+    }
+}
+
+fn condition_details(
+    document: Option<&ScanDocument>,
+    finding: &Finding,
+    action: &RecommendedAction,
+    lang: ReportLanguage,
+) -> Conditions {
+    Conditions {
+        summary: String::new(),
+        strategy: document
+            .and_then(|doc| crate::guidance_compact::strategy_steps(doc, finding, action, lang)),
+        compact: document
+            .and_then(|doc| crate::guidance_compact::constraints(doc, finding, action, lang)),
+        details: String::new(),
+    }
+}
+
+fn condition_label(ja: bool, index: usize, key: &str) -> String {
+    if key == "migration.upgrade_or_configuration_not_attested" {
+        if ja {
+            "必要な更新・設定変更の実施は未確認です。"
+        } else {
+            "Required upgrade or configuration completion is unconfirmed."
+        }
+        .into()
+    } else if key == "target.deployment" {
+        if ja {
+            "実際の配備環境の対応状況は未確認です。"
+        } else {
+            "Actual deployment support is unconfirmed."
+        }
+        .into()
+    } else {
+        format!(
+            "{}: {}",
+            if ja {
+                "追加条件の原文（未確認）"
+            } else {
+                "Additional original prerequisite (unconfirmed)"
+            },
+            clean(key, index + 1)
+        )
+    }
+}
+
+fn source_title(
+    kb: &pqc_scan_core::knowledge::KnowledgePresentation,
+    ja: bool,
+    id: &str,
+) -> String {
+    kb.record_title(id)
+        .unwrap_or_else(|| if ja { "適用範囲" } else { "Scope" }.into())
 }
 
 #[cfg(test)]

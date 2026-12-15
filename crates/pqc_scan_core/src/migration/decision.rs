@@ -4,12 +4,15 @@ use super::{
     InputReference, MigrationContext, ResolvedClaim, Result, SavedEvidence, Target, TargetContext,
     CATALOG_ID, CATALOG_VERSION,
 };
+use crate::policy::UseCase;
 use crate::{
     assessment::{AlgorithmAssessment, Purpose, QuantumExposure},
     identity::native_id,
 };
 use serde::Serialize;
-use serde_json::{json, Value};
+#[cfg(test)]
+use serde_json::json;
+use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const POLICY_ID: &str = "migration-decision-v1";
@@ -216,32 +219,22 @@ impl MigrationAssessment {
     ) -> Result<()> {
         if self.knowledge.is_some() || evidence.knowledge.is_some() {
             let expected = evaluate(evidence, context, &self.as_of)?;
-            if serde_json::to_value(self).map_err(|_| Error::InvalidInput)?
-                != serde_json::to_value(expected).map_err(|_| Error::InvalidInput)?
-            {
-                return Err(Error::InvalidReference);
-            }
-            return Ok(());
+            return validate_replay(self, expected);
         }
-        if &self.input != evidence.input()
-            || self.context.as_ref().map(|c| c.sha256.as_str())
-                != context.map(MigrationContext::sha256)
-            || self.targets != evidence.targets()
-            || self.format != "pqc-scan.migration-assessment"
-            || self.version != 1
-            || self.catalog.id != CATALOG_ID
-            || self.catalog.version != CATALOG_VERSION
-            || self.policy.id != POLICY_ID
-            || self.policy.version != POLICY_VERSION
-            || self.model.id != MODEL_ID
-            || self.model.version != MODEL_VERSION
-            || self
-                .context
-                .as_ref()
-                .is_some_and(|c| c.format != "pqc-scan.migration-context" || c.version != 1)
-        {
-            return Err(Error::InvalidReference);
-        }
+        let bound = self.legacy_binding(evidence, context)?;
+        self.validate_references()?;
+        let digest = context.map(MigrationContext::sha256).unwrap_or("absent");
+        self.validate_claims(bound.as_ref(), digest)?;
+        self.validate_candidates(bound.as_ref(), digest)?;
+        self.validate_sources(bound.as_ref())
+    }
+
+    fn legacy_binding(
+        &self,
+        evidence: &SavedEvidence,
+        context: Option<&MigrationContext>,
+    ) -> Result<Option<BoundContext>> {
+        self.validate_legacy_input(evidence, context)?;
         let bound = context.map(|c| c.bind(evidence, &self.as_of)).transpose()?;
         if super::parse_as_of(&self.as_of).map_err(|_| Error::InvalidTime)? != self.as_of
             || timestamp(&self.as_of)?
@@ -249,169 +242,234 @@ impl MigrationAssessment {
         {
             return Err(Error::InvalidTime);
         }
-        self.validate_references()?;
-        let claim_index: BTreeMap<_, _> = self.claims.iter().map(|c| (c.id.as_str(), c)).collect();
-        let mut used_claims = BTreeSet::new();
-        for decision in &self.decisions {
-            if decision.id
-                != decision_id(
-                    &decision.target_id,
-                    context.map(MigrationContext::sha256).unwrap_or("absent"),
-                    &self.as_of,
-                )
-            {
-                return Err(Error::InvalidReference);
-            }
-            let actual = bound.as_ref().and_then(|b| b.target(&decision.target_id));
-            if decision.system_id.as_deref() != actual.map(|t| t.system_id.as_str()) {
-                return Err(Error::InvalidReference);
-            }
-            for id in &decision.applied_claim_ids {
-                let claim = actual
-                    .and_then(|t| t.claims().find(|c| &c.id == id))
-                    .ok_or(Error::InvalidReference)?;
-                let stored = claim_index
-                    .get(id.as_str())
-                    .copied()
-                    .ok_or(Error::InvalidReference)?;
-                if claim != stored {
-                    return Err(Error::InvalidReference);
-                }
-                used_claims.insert(id.as_str());
-            }
-        }
-        if used_claims.len() != claim_index.len() {
-            return Err(Error::InvalidReference);
-        }
-        let target_index: BTreeMap<_, _> = evidence
-            .targets()
+        Ok(bound)
+    }
+
+    fn validate_legacy_input(
+        &self,
+        evidence: &SavedEvidence,
+        context: Option<&MigrationContext>,
+    ) -> Result<()> {
+        if &self.input != evidence.input()
+            || self.context.as_ref().map(|c| c.sha256.as_str())
+                != context.map(MigrationContext::sha256)
+            || self.targets != evidence.targets()
+            || (self.format.as_str(), self.version) != ("pqc-scan.migration-assessment", 1)
+            || [
+                (&self.catalog, CATALOG_ID, CATALOG_VERSION),
+                (&self.policy, POLICY_ID, POLICY_VERSION),
+                (&self.model, MODEL_ID, MODEL_VERSION),
+            ]
             .iter()
-            .map(|t| (t.id.as_str(), t))
-            .collect();
-        for candidate in &self.candidates {
-            let actual = bound.as_ref().and_then(|b| b.target(&candidate.target_id));
-            let target = target_index
-                .get(candidate.target_id.as_str())
-                .ok_or(Error::InvalidReference)?;
-            if candidate.purpose != effective_purpose(target, actual)
-                || candidate.id
-                    != candidate_id(
-                        &candidate.target_id,
-                        context.map(MigrationContext::sha256).unwrap_or("absent"),
-                        &candidate.identifier,
-                        candidate.purpose,
-                    )
-            {
-                return Err(Error::InvalidReference);
-            }
-            if candidate
-                .prerequisites
-                .iter()
-                .map(|p| p.name.as_str())
-                .collect::<Vec<_>>()
-                != requirements(target, actual, candidate.purpose)
-            {
-                return Err(Error::InvalidReference);
-            }
-            for prerequisite in &candidate.prerequisites {
-                let field = format!("support.{}", prerequisite.name);
-                let expected_claim = actual.and_then(|t| t.claim(&field));
-                let expected_ids = expected_claim
-                    .map(|c| vec![c.id.clone()])
-                    .unwrap_or_default();
-                if prerequisite.applied_claim_ids != expected_ids
-                    || prerequisite.claimed_support != boolean(actual, &field)
-                {
-                    return Err(Error::InvalidReference);
-                }
-            }
-        }
-        let mut expected_sources = BTreeMap::new();
-        for target in &self.targets {
-            add_algorithm_sources(&target.technical.algorithm, &mut expected_sources)?;
-            if let Some(id) = &target.technical.protocol_ref {
-                add_source(id, &mut expected_sources)?;
-            }
-        }
-        for candidate in &self.candidates {
-            for id in &candidate.source_ids {
-                add_source(id, &mut expected_sources)?;
-            }
-        }
-        for decision in &self.decisions {
-            for id in &decision.source_ids {
-                if !id.starts_with("context:") {
-                    add_source(id, &mut expected_sources)?;
-                }
-            }
-        }
-        if let Some(context) = &bound {
-            for claim in &self.claims {
-                add_reference_sources(claim, context, &mut expected_sources)?;
-            }
-        }
-        add_source("F14", &mut expected_sources)?;
-        if self.sources != expected_sources.into_values().collect::<Vec<_>>() {
+            .any(|(actual, id, version)| {
+                (actual.id.as_str(), actual.version.as_str()) != (*id, *version)
+            })
+            || self.context.as_ref().is_some_and(|c| {
+                (c.format.as_str(), c.version) != ("pqc-scan.migration-context", 1)
+            })
+        {
             return Err(Error::InvalidReference);
         }
         Ok(())
     }
+
+    fn validate_claims(&self, bound: Option<&BoundContext>, digest: &str) -> Result<()> {
+        let claims: BTreeMap<_, _> = self.claims.iter().map(|c| (&c.id, c)).collect();
+        let mut used = BTreeSet::new();
+        for decision in &self.decisions {
+            let actual = bound.and_then(|b| b.target(&decision.target_id));
+            if (&decision.id, decision.system_id.as_ref())
+                != (
+                    &decision_id(&decision.target_id, digest, &self.as_of),
+                    actual.map(|t| &t.system_id),
+                )
+            {
+                return Err(Error::InvalidReference);
+            }
+            for id in &decision.applied_claim_ids {
+                // validate_references has already checked every stored ID.
+                let expected = actual
+                    .into_iter()
+                    .flat_map(TargetContext::claims)
+                    .find(|c| &c.id == id);
+                if claims.get(id).copied() != expected {
+                    return Err(Error::InvalidReference);
+                }
+                used.insert(id);
+            }
+        }
+        if used.len() != claims.len() {
+            return Err(Error::InvalidReference);
+        }
+        Ok(())
+    }
+
+    fn validate_candidates(&self, bound: Option<&BoundContext>, digest: &str) -> Result<()> {
+        let targets: BTreeMap<_, _> = self.targets.iter().map(|t| (&t.id, t)).collect();
+        for candidate in &self.candidates {
+            let actual = bound.and_then(|b| b.target(&candidate.target_id));
+            let target = targets
+                .get(&candidate.target_id)
+                .ok_or(Error::InvalidReference)?;
+            let id = candidate_id(
+                &candidate.target_id,
+                digest,
+                &candidate.identifier,
+                candidate.purpose,
+            );
+            if (candidate.purpose, &candidate.id) != (effective_purpose(target, actual), &id)
+                || candidate
+                    .prerequisites
+                    .iter()
+                    .map(|p| p.name.as_str())
+                    .ne(requirements(target, actual, candidate.purpose))
+                || !candidate
+                    .prerequisites
+                    .iter()
+                    .all(|p| p.matches_claim(actual))
+            {
+                return Err(Error::InvalidReference);
+            }
+        }
+        Ok(())
+    }
+
+    fn add_context_sources(
+        &self,
+        bound: Option<&BoundContext>,
+        expected: &mut BTreeMap<String, SourceRecord>,
+    ) -> Result<()> {
+        if let Some(context) = bound {
+            for claim in &self.claims {
+                add_reference_sources(claim, context, expected)?;
+            }
+        }
+        add_source("F14", expected)
+    }
+
+    fn validate_sources(&self, bound: Option<&BoundContext>) -> Result<()> {
+        let mut expected = BTreeMap::new();
+        for target in &self.targets {
+            target_sources(target, &mut expected, None, "", &mut BTreeSet::new())?;
+        }
+        let options = self.candidates.iter().flat_map(|c| &c.source_ids);
+        let policy = self
+            .decisions
+            .iter()
+            .flat_map(|d| &d.source_ids)
+            .filter(|id| !id.starts_with("context:"));
+        for id in options.chain(policy) {
+            add_source(id, &mut expected)?;
+        }
+        self.add_context_sources(bound, &mut expected)?;
+        if self.sources.iter().ne(expected.values()) {
+            return Err(Error::InvalidReference);
+        }
+        Ok(())
+    }
+
     fn validate_references(&self) -> Result<()> {
-        let targets: BTreeSet<_> = self.targets.iter().map(|t| t.id.as_str()).collect();
-        let claims: BTreeSet<_> = self.claims.iter().map(|c| c.id.as_str()).collect();
-        let sources: BTreeSet<_> = self.sources.iter().map(|s| s.id.as_str()).collect();
-        let candidates: BTreeMap<_, _> =
-            self.candidates.iter().map(|c| (c.id.as_str(), c)).collect();
-        if targets.len() != self.targets.len()
-            || claims.len() != self.claims.len()
-            || sources.len() != self.sources.len()
-            || candidates.len() != self.candidates.len()
-            || self.decisions.len() != targets.len()
+        let index = References::index(self)?;
+        for target in &self.targets {
+            validate_algorithm_sources(&target.technical.algorithm, &index.sources)?;
+            if target
+                .technical
+                .protocol_ref
+                .as_deref()
+                .is_some_and(|id| !index.sources.contains(id))
+            {
+                return Err(Error::InvalidReference);
+            }
+        }
+        if !self.candidates.iter().all(|c| index.permits(c)) {
+            return Err(Error::InvalidReference);
+        }
+        index.check_decisions(&self.decisions)
+    }
+}
+
+fn validate_replay(actual: &MigrationAssessment, expected: MigrationAssessment) -> Result<()> {
+    if serde_json::to_value(actual).map_err(|_| Error::InvalidInput)?
+        != serde_json::to_value(expected).map_err(|_| Error::InvalidInput)?
+    {
+        return Err(Error::InvalidReference);
+    }
+    Ok(())
+}
+
+impl Prerequisite {
+    fn matches_claim(&self, context: Option<&TargetContext>) -> bool {
+        let field = format!("support.{}", self.name);
+        let claim = context.and_then(|t| t.claim(&field));
+        self.applied_claim_ids.iter().eq(claim.map(|c| &c.id))
+            && self.claimed_support == boolean(context, &field)
+    }
+}
+
+// References are scoped to one immutable assessment. A candidate ID is only
+// usable by the decision for its own target.
+struct References<'a> {
+    targets: BTreeSet<&'a str>,
+    claims: BTreeSet<&'a str>,
+    sources: BTreeSet<&'a str>,
+    candidates: BTreeMap<&'a str, &'a str>,
+}
+impl<'a> References<'a> {
+    fn index(report: &'a MigrationAssessment) -> Result<Self> {
+        let index = Self {
+            targets: report.targets.iter().map(|t| t.id.as_str()).collect(),
+            claims: report.claims.iter().map(|c| c.id.as_str()).collect(),
+            sources: report.sources.iter().map(|s| s.id.as_str()).collect(),
+            candidates: report
+                .candidates
+                .iter()
+                .map(|c| (c.id.as_str(), c.target_id.as_str()))
+                .collect(),
+        };
+        if index.targets.len() != report.targets.len()
+            || index.claims.len() != report.claims.len()
+            || index.sources.len() != report.sources.len()
+            || index.candidates.len() != report.candidates.len()
+            || report.decisions.len() != index.targets.len()
         {
             return Err(Error::InvalidReference);
         }
-        let mut decided = BTreeSet::new();
-        let mut referenced_candidates = BTreeSet::new();
-        for t in &self.targets {
-            validate_algorithm_sources(&t.technical.algorithm, &sources)?;
-            if t.technical
-                .protocol_ref
-                .as_deref()
-                .is_some_and(|s| !sources.contains(s))
-            {
-                return Err(Error::InvalidReference);
-            }
-        }
-        for c in &self.candidates {
-            if !targets.contains(c.target_id.as_str())
-                || c.source_ids.iter().any(|s| !sources.contains(s.as_str()))
-                || c.prerequisites.iter().any(|p| {
-                    p.applied_claim_ids
-                        .iter()
-                        .any(|id| !claims.contains(id.as_str()))
-                })
-            {
-                return Err(Error::InvalidReference);
-            }
-        }
-        for d in &self.decisions {
-            if !targets.contains(d.target_id.as_str())
-                || !decided.insert(d.target_id.as_str())
+        Ok(index)
+    }
+
+    fn permits(&self, c: &Candidate) -> bool {
+        self.targets.contains(c.target_id.as_str())
+            && c.source_ids
+                .iter()
+                .all(|id| self.sources.contains(id.as_str()))
+            && c.prerequisites
+                .iter()
+                .flat_map(|p| &p.applied_claim_ids)
+                .all(|id| self.claims.contains(id.as_str()))
+    }
+
+    fn check_decisions(self, decisions: &[Decision]) -> Result<()> {
+        let mut undecided = self.targets;
+        let mut used = BTreeSet::new();
+        for d in decisions {
+            if !undecided.remove(d.target_id.as_str())
                 || d.applied_claim_ids
                     .iter()
-                    .any(|id| !claims.contains(id.as_str()))
-                || d.source_ids.iter().any(|id| !sources.contains(id.as_str()))
-                || d.action.candidate_ids.iter().any(|id| {
-                    candidates
-                        .get(id.as_str())
-                        .is_none_or(|c| c.target_id != d.target_id)
-                })
+                    .any(|id| !self.claims.contains(id.as_str()))
+                || d.source_ids
+                    .iter()
+                    .any(|id| !self.sources.contains(id.as_str()))
             {
                 return Err(Error::InvalidReference);
             }
-            referenced_candidates.extend(d.action.candidate_ids.iter().map(String::as_str));
+            for id in &d.action.candidate_ids {
+                if self.candidates.get(id.as_str()).copied() != Some(d.target_id.as_str()) {
+                    return Err(Error::InvalidReference);
+                }
+                used.insert(id);
+            }
         }
-        if referenced_candidates.len() != candidates.len() {
+        if used.len() != self.candidates.len() {
             return Err(Error::InvalidReference);
         }
         Ok(())
@@ -499,21 +557,305 @@ pub fn evaluate_with_knowledge(
     evaluate_selected(evidence, context, as_of, Some(knowledge))
 }
 
+struct Selection<'a> {
+    bound: &'a Option<BoundContext>,
+    digest: &'a str,
+    as_of: &'a str,
+    now: i64,
+    snapshot: Option<&'a pqc_scan_knowledge::KnowledgeSnapshot>,
+}
+
+#[derive(Default)]
+struct AssessmentFacts {
+    decisions: Vec<Decision>,
+    candidates: Vec<Candidate>,
+    claims: BTreeMap<String, ResolvedClaim>,
+    sources: BTreeMap<String, SourceRecord>,
+}
+
+impl AssessmentFacts {
+    fn include(
+        &mut self,
+        target: &Target,
+        selection: &Selection<'_>,
+        trace: &mut BTreeSet<String>,
+    ) -> Result<()> {
+        let date = &selection.as_of[..10];
+        let kb = selection.snapshot;
+        target_sources(target, &mut self.sources, kb, date, trace)?;
+        let context = selection.bound.as_ref().and_then(|b| b.target(&target.id));
+        let (decision, options, used) = decide(
+            target,
+            context,
+            selection.digest,
+            selection.as_of,
+            selection.now,
+            kb,
+            trace,
+        )?;
+        for id in &decision.source_ids {
+            add_source_selected(id, &mut self.sources, kb, date, trace)?;
+        }
+        for claim in used {
+            include_reference_sources(selection.bound, &mut self.claims, &mut self.sources, claim)?;
+        }
+        self.include_options(options, kb, date, trace)?;
+        self.decisions.push(decision);
+        Ok(())
+    }
+
+    fn include_options(
+        &mut self,
+        options: Vec<Candidate>,
+        kb: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+        date: &str,
+        trace: &mut BTreeSet<String>,
+    ) -> Result<()> {
+        for option in &options {
+            for id in &option.source_ids {
+                add_source_selected(id, &mut self.sources, kb, date, trace)?;
+            }
+        }
+        if self.candidates.len() + options.len() > 65536 {
+            return Err(Error::ResourceLimit);
+        }
+        self.candidates.extend(options);
+        Ok(())
+    }
+}
+
+struct DisplaySources<'a> {
+    kb: &'a pqc_scan_knowledge::KnowledgeSnapshot,
+    date: &'a str,
+    sources: &'a mut BTreeMap<String, SourceRecord>,
+    trace: &'a mut BTreeSet<String>,
+    words: &'a mut BTreeMap<String, BTreeMap<String, String>>,
+}
+
+impl DisplaySources<'_> {
+    fn cite(&mut self, ids: impl IntoIterator<Item = String>) -> Result<()> {
+        for id in ids {
+            self.trace.insert(id.clone());
+            if let Some(record) = self.kb.verified_at(&id, self.date) {
+                for evidence in &record.evidence {
+                    add_source_selected(
+                        &evidence.source_ref,
+                        self.sources,
+                        Some(self.kb),
+                        self.date,
+                        self.trace,
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn describe(&mut self, evidence: &SavedEvidence, candidates: &[Candidate]) -> Result<()> {
+        let codes: BTreeSet<_> = evidence
+            .targets()
+            .iter()
+            .flat_map(|t| &t.technical.algorithm.classical_concerns)
+            .chain(candidates.iter().flat_map(|c| &c.validation_steps))
+            .collect();
+        for code in codes {
+            if code.starts_with("knowledge_unknown:") {
+                continue;
+            }
+            let code = code.strip_prefix("standards_restriction:").unwrap_or(code);
+            let mut words = BTreeMap::new();
+            for locale in ["en", "ja"] {
+                if let Some((description, used)) = self.description(code, locale) {
+                    words.insert(locale.into(), description);
+                    self.cite(used)?;
+                }
+            }
+            if !words.is_empty() {
+                self.words.insert(code.to_owned(), words);
+            }
+        }
+        Ok(())
+    }
+
+    fn description(&self, code: &str, locale: &str) -> Option<(String, BTreeSet<String>)> {
+        let record = self
+            .kb
+            .message_at(&format!("status.{code}"), locale, self.date)?;
+        let (message, used) = self.kb.render_message(record, self.date)?;
+        let pqc_scan_knowledge::Body::Message { mut fields, .. } = message.body else {
+            unreachable!()
+        };
+        Some((
+            fields.remove("description").filter(|s| !s.is_empty())?,
+            used,
+        ))
+    }
+
+    fn translated_pair(&self, id: &str) -> Option<StepPair> {
+        use pqc_scan_knowledge::Body::Message;
+        let record = self.kb.verified_at(id, self.date)?;
+        let Message {
+            action_id,
+            language,
+            ..
+        } = &record.body
+        else {
+            return None;
+        };
+        if language != "en" {
+            return None;
+        }
+        let (english, en_used) = self.kb.render_message(record, self.date)?;
+        let paired = self.kb.message_at(action_id, "ja", self.date)?;
+        let (japanese, ja_used) = self.kb.render_message(paired, self.date)?;
+        let (Message { steps: en, .. }, Message { steps: ja, .. }) = (english.body, japanese.body)
+        else {
+            return None;
+        };
+        (en.len() == ja.len()).then_some(StepPair {
+            en,
+            ja,
+            en_used,
+            ja_used,
+        })
+    }
+
+    // A translation applies only to a complete ordered pair from the same snapshot.
+    fn translate_steps(&mut self, candidates: &[Candidate]) -> Result<()> {
+        let steps: BTreeSet<_> = candidates
+            .iter()
+            .flat_map(|c| &c.validation_steps)
+            .collect();
+        let mut ambiguous = BTreeSet::new();
+        for id in self.trace.clone() {
+            let Some(pair) = self.translated_pair(&id) else {
+                continue;
+            };
+            if pair.apply(&steps, &mut ambiguous, self.words) {
+                self.cite(pair.en_used.into_iter().chain(pair.ja_used))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+struct StepPair {
+    en: Vec<String>,
+    ja: Vec<String>,
+    en_used: BTreeSet<String>,
+    ja_used: BTreeSet<String>,
+}
+impl StepPair {
+    fn apply(
+        &self,
+        steps: &BTreeSet<&String>,
+        ambiguous: &mut BTreeSet<String>,
+        output: &mut BTreeMap<String, BTreeMap<String, String>>,
+    ) -> bool {
+        let mut used = false;
+        for (en, ja) in self.en.iter().zip(&self.ja) {
+            if !steps.contains(en) || ambiguous.contains(en) {
+                continue;
+            }
+            let words =
+                BTreeMap::from([("en".to_owned(), en.clone()), ("ja".to_owned(), ja.clone())]);
+            if output.get(en).is_some_and(|previous| previous != &words) {
+                output.remove(en);
+                ambiguous.insert(en.clone());
+            } else {
+                output.insert(en.clone(), words);
+            }
+            used = true;
+        }
+        used
+    }
+}
+
 fn evaluate_selected(
     evidence: &SavedEvidence,
     context: Option<&MigrationContext>,
     as_of: &str,
     knowledge: Option<&super::knowledge::KnowledgeUse>,
 ) -> Result<MigrationAssessment> {
-    let use_clock = chrono::DateTime::parse_from_rfc3339(as_of)
-        .map_err(|_| Error::InvalidTime)?
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
-    let as_of = super::parse_as_of(as_of).map_err(|_| Error::InvalidTime)?;
-    let now = timestamp(&as_of)?;
-    if now < bounded::collection_timestamp(&evidence.input().collection_time)? {
-        return Err(Error::InvalidTime);
+    let clock = AssessmentTime::at(as_of, evidence)?;
+    let bound = context
+        .map(|c| c.bind(evidence, &clock.as_of))
+        .transpose()?;
+    let (digest, snapshot, mut trace) = selected_knowledge(context, knowledge);
+    let selection = Selection {
+        bound: &bound,
+        digest: &digest,
+        as_of: &clock.as_of,
+        now: clock.now,
+        snapshot,
+    };
+    let mut assessment = selection.assess(evidence, &mut trace)?;
+    let words = assessment.presentation(evidence, snapshot, &clock.as_of[..10], &mut trace)?;
+    let report = MigrationAssessment {
+        use_clock: clock.use_clock,
+        as_of: clock.as_of,
+        knowledge_record_ids: trace,
+        knowledge_words: words,
+        targets: evidence.targets().to_vec(),
+        coverage: evaluation_coverage(evidence),
+        claims: assessment.claims.into_values().collect(),
+        sources: assessment.sources.into_values().collect(),
+        candidates: assessment.candidates,
+        decisions: assessment.decisions,
+        knowledge: knowledge.map(super::knowledge::KnowledgeUse::reference),
+        format: "pqc-scan.migration-assessment".into(),
+        version: if knowledge.is_some() { 2 } else { 1 },
+        input: evidence.input().clone(),
+        context: context.map(|c| ContextDescriptor {
+            format: "pqc-scan.migration-context".into(),
+            version: 1,
+            sha256: c.sha256().into(),
+        }),
+        catalog: catalog_version(knowledge),
+        policy: policy_version(knowledge),
+        model: Version {
+            id: MODEL_ID.into(),
+            version: MODEL_VERSION.into(),
+        },
+        limitations: vec![
+            "saved_content_not_collector_attestation".into(),
+            "no_offline_cryptographic_reverification".into(),
+            "local_advisory_policy_not_practitioner_validation".into(),
+        ],
+    };
+    report.validate_references()?;
+    Ok(report)
+}
+
+struct AssessmentTime {
+    use_clock: String,
+    as_of: String,
+    now: i64,
+}
+impl AssessmentTime {
+    fn at(as_of: &str, evidence: &SavedEvidence) -> Result<Self> {
+        let use_clock = evaluation_timestamp(as_of)?;
+        let as_of = super::parse_as_of(as_of).map_err(|_| Error::InvalidTime)?;
+        let now = timestamp(&as_of)?;
+        if now < bounded::collection_timestamp(&evidence.input().collection_time)? {
+            return Err(Error::InvalidTime);
+        }
+        Ok(Self {
+            use_clock,
+            as_of,
+            now,
+        })
     }
-    let bound = context.map(|c| c.bind(evidence, &as_of)).transpose()?;
+}
+
+fn selected_knowledge<'a>(
+    context: Option<&MigrationContext>,
+    knowledge: Option<&'a super::knowledge::KnowledgeUse>,
+) -> (
+    String,
+    Option<&'a pqc_scan_knowledge::KnowledgeSnapshot>,
+    BTreeSet<String>,
+) {
     let original_digest = context.map(MigrationContext::sha256).unwrap_or("absent");
     let selected_digest = knowledge.map(|k| {
         native_id(
@@ -530,69 +872,86 @@ fn evaluate_selected(
             ],
         )
     });
-    let context_digest = selected_digest.as_deref().unwrap_or(original_digest);
-    let snapshot = knowledge.map(|k| k.snapshot.as_ref());
-    let mut trace = knowledge.map(|k| k.consulted.clone()).unwrap_or_default();
-    let mut decisions = vec![];
-    let mut candidates = vec![];
-    let mut claims = BTreeMap::new();
-    let mut sources = BTreeMap::new();
-    for t in evidence.targets() {
-        add_algorithm_sources_selected(
-            &t.technical.algorithm,
-            &mut sources,
-            snapshot,
-            &as_of[..10],
-            &mut trace,
+    (
+        selected_digest.unwrap_or_else(|| original_digest.into()),
+        knowledge.map(|k| k.snapshot.as_ref()),
+        knowledge.map(|k| k.consulted.clone()).unwrap_or_default(),
+    )
+}
+
+impl Selection<'_> {
+    fn assess(
+        &self,
+        evidence: &SavedEvidence,
+        trace: &mut BTreeSet<String>,
+    ) -> Result<AssessmentFacts> {
+        let mut assessment = AssessmentFacts::default();
+        for target in evidence.targets() {
+            assessment.include(target, self, trace)?;
+        }
+        add_source_selected(
+            "F14",
+            &mut assessment.sources,
+            self.snapshot,
+            &self.as_of[..10],
+            trace,
         )?;
-        if let Some(id) = &t.technical.protocol_ref {
-            add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
+        for decision in &mut assessment.decisions {
+            collect_applied_claims(&assessment.claims, decision);
         }
-        let target_context = bound.as_ref().and_then(|b| b.target(&t.id));
-        let (d, cs, used) = decide(
-            t,
-            target_context,
-            context_digest,
-            &as_of,
-            now,
-            snapshot,
-            &mut trace,
-        )?;
-        for id in &d.source_ids {
-            add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
-        }
-        for claim in used {
-            if let Some(bound) = &bound {
-                add_reference_sources(&claim, bound, &mut sources)?;
-            }
-            claims.insert(claim.id.clone(), claim);
-        }
-        for candidate in &cs {
-            for id in &candidate.source_ids {
-                add_source_selected(id, &mut sources, snapshot, &as_of[..10], &mut trace)?;
-            }
-        }
-        decisions.push(d);
-        if candidates.len() + cs.len() > 65536 {
-            return Err(Error::ResourceLimit);
-        }
-        candidates.extend(cs);
+        Ok(assessment)
     }
-    add_source_selected("F14", &mut sources, snapshot, &as_of[..10], &mut trace)?;
-    // Decision source references include only used context references, plus the
-    // fixed technical/local policy sources. Source namespaces cannot collide.
-    for d in &mut decisions {
-        for id in &d.applied_claim_ids {
-            if let Some(claim) = claims.get(id) {
-                if let Some(r) = reference_id(claim) {
-                    d.source_ids.push(format!("context:{r}"));
-                }
+}
+impl AssessmentFacts {
+    fn presentation(
+        &mut self,
+        evidence: &SavedEvidence,
+        snapshot: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+        date: &str,
+        trace: &mut BTreeSet<String>,
+    ) -> Result<BTreeMap<String, BTreeMap<String, String>>> {
+        let mut knowledge_words = BTreeMap::new();
+        if let Some(kb) = snapshot {
+            let mut display = DisplaySources {
+                kb,
+                date,
+                sources: &mut self.sources,
+                trace,
+                words: &mut knowledge_words,
+            };
+            display.describe(evidence, &self.candidates)?;
+            display.translate_steps(&self.candidates)?;
+        }
+        Ok(knowledge_words)
+    }
+}
+fn collect_applied_claims(claims: &BTreeMap<String, ResolvedClaim>, d: &mut Decision) {
+    for id in &d.applied_claim_ids {
+        if let Some(claim) = claims.get(id) {
+            if let Some(r) = reference_id(claim) {
+                d.source_ids.push(format!("context:{r}"));
             }
         }
-        d.source_ids.sort();
-        d.source_ids.dedup();
     }
-    let coverage = Coverage {
+    d.source_ids.sort();
+    d.source_ids.dedup();
+}
+
+fn include_reference_sources(
+    bound: &Option<BoundContext>,
+    claims: &mut BTreeMap<String, ResolvedClaim>,
+    sources: &mut BTreeMap<String, SourceRecord>,
+    claim: ResolvedClaim,
+) -> Result<()> {
+    if let Some(bound) = bound {
+        add_reference_sources(&claim, bound, sources)?;
+    }
+    claims.insert(claim.id.clone(), claim);
+    Ok(())
+}
+
+fn evaluation_coverage(evidence: &SavedEvidence) -> Coverage {
+    Coverage {
         collection_outcome: evidence.collection_outcome().into(),
         input_count: 1,
         target_count: evidence.targets().len(),
@@ -610,190 +969,45 @@ fn evaluate_selected(
         } else {
             vec!["one_saved_attempt_not_endpoint_coverage".into()]
         },
-    };
-    let mut knowledge_words = BTreeMap::new();
-    if let Some(kb) = snapshot {
-        let codes: BTreeSet<_> = evidence
-            .targets()
-            .iter()
-            .flat_map(|t| &t.technical.algorithm.classical_concerns)
-            .chain(candidates.iter().flat_map(|c| &c.validation_steps))
-            .collect();
-        for code in codes {
-            if code.starts_with("knowledge_unknown:") {
-                continue;
-            }
-            let code = code.strip_prefix("standards_restriction:").unwrap_or(code);
-            let mut words = BTreeMap::new();
-            for locale in ["en", "ja"] {
-                let Some(message) = kb.message_at(&format!("status.{code}"), locale, &as_of[..10])
-                else {
-                    continue;
-                };
-                let Some((message, used)) = kb.render_message(message, &as_of[..10]) else {
-                    continue;
-                };
-                let pqc_scan_knowledge::Body::Message { fields, .. } = &message.body else {
-                    unreachable!()
-                };
-                if let Some(description) = fields.get("description").filter(|s| !s.is_empty()) {
-                    words.insert(locale.into(), description.clone());
-                    for id in used {
-                        trace.insert(id.clone());
-                        if let Some(record) = kb.verified_at(&id, &as_of[..10]) {
-                            for evidence in &record.evidence {
-                                add_source_selected(
-                                    &evidence.source_ref,
-                                    &mut sources,
-                                    snapshot,
-                                    &as_of[..10],
-                                    &mut trace,
-                                )?;
-                            }
-                        }
-                    }
-                }
-            }
-            if !words.is_empty() {
-                knowledge_words.insert(code.to_owned(), words);
-            }
-        }
-        // Canonical candidate steps stay in the machine report. Human reports
-        // may use the paired message from this same captured snapshot, only
-        // when the complete ordered step lists have matching cardinality.
-        let candidate_steps: BTreeSet<_> = candidates
-            .iter()
-            .flat_map(|c| c.validation_steps.iter().map(String::as_str))
-            .collect();
-        let mut ambiguous = BTreeSet::new();
-        for id in trace.clone() {
-            let Some(record) = kb.verified_at(&id, &as_of[..10]) else {
-                continue;
-            };
-            let pqc_scan_knowledge::Body::Message {
-                action_id,
-                language,
-                ..
-            } = &record.body
-            else {
-                continue;
-            };
-            if language != "en" {
-                continue;
-            }
-            let Some((english, en_used)) = kb.render_message(record, &as_of[..10]) else {
-                continue;
-            };
-            let Some((japanese, ja_used)) = kb
-                .message_at(action_id, "ja", &as_of[..10])
-                .and_then(|r| kb.render_message(r, &as_of[..10]))
-            else {
-                continue;
-            };
-            let (
-                pqc_scan_knowledge::Body::Message { steps: en, .. },
-                pqc_scan_knowledge::Body::Message { steps: ja, .. },
-            ) = (&english.body, &japanese.body)
-            else {
-                continue;
-            };
-            if en.len() != ja.len() {
-                continue;
-            }
-            let mut used = false;
-            for (en, ja) in en.iter().zip(ja) {
-                if !candidate_steps.contains(en.as_str()) || ambiguous.contains(en) {
-                    continue;
-                }
-                let words =
-                    BTreeMap::from([("en".to_owned(), en.clone()), ("ja".to_owned(), ja.clone())]);
-                if knowledge_words
-                    .get(en)
-                    .is_some_and(|previous| previous != &words)
-                {
-                    knowledge_words.remove(en);
-                    ambiguous.insert(en.clone());
-                } else {
-                    knowledge_words.insert(en.clone(), words);
-                }
-                used = true;
-            }
-            if used {
-                for id in en_used.into_iter().chain(ja_used) {
-                    trace.insert(id.clone());
-                    if let Some(record) = kb.verified_at(&id, &as_of[..10]) {
-                        for evidence in &record.evidence {
-                            add_source_selected(
-                                &evidence.source_ref,
-                                &mut sources,
-                                snapshot,
-                                &as_of[..10],
-                                &mut trace,
-                            )?;
-                        }
-                    }
-                }
-            }
-        }
     }
-    let report = MigrationAssessment {
-        use_clock,
-        knowledge: knowledge.map(super::knowledge::KnowledgeUse::reference),
-        knowledge_record_ids: trace,
-        knowledge_words,
-        format: "pqc-scan.migration-assessment".into(),
-        version: if knowledge.is_some() { 2 } else { 1 },
-        input: evidence.input().clone(),
-        context: context.map(|c| ContextDescriptor {
-            format: "pqc-scan.migration-context".into(),
-            version: 1,
-            sha256: c.sha256().into(),
-        }),
-        catalog: Version {
-            id: if knowledge.is_some() {
-                crate::knowledge::CATALOG_ID
-            } else {
-                CATALOG_ID
-            }
+}
+
+fn evaluation_timestamp(as_of: &str) -> Result<String> {
+    Ok(chrono::DateTime::parse_from_rfc3339(as_of)
+        .map_err(|_| Error::InvalidTime)?
+        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+}
+
+fn catalog_version(knowledge: Option<&super::knowledge::KnowledgeUse>) -> Version {
+    Version {
+        id: if knowledge.is_some() {
+            crate::knowledge::CATALOG_ID
+        } else {
+            CATALOG_ID
+        }
+        .into(),
+        version: knowledge
+            .map(|k| k.snapshot.manifest().assessment_catalog_version.as_str())
+            .unwrap_or(CATALOG_VERSION)
             .into(),
-            version: knowledge
-                .map(|k| k.snapshot.manifest().assessment_catalog_version.as_str())
-                .unwrap_or(CATALOG_VERSION)
-                .into(),
-        },
-        policy: Version {
-            id: if knowledge.is_some() {
-                KNOWLEDGE_POLICY_ID
-            } else {
-                POLICY_ID
-            }
-            .into(),
-            version: if knowledge.is_some() {
-                KNOWLEDGE_POLICY_VERSION
-            } else {
-                POLICY_VERSION
-            }
-            .into(),
-        },
-        model: Version {
-            id: MODEL_ID.into(),
-            version: MODEL_VERSION.into(),
-        },
-        as_of,
-        targets: evidence.targets().to_vec(),
-        claims: claims.into_values().collect(),
-        candidates,
-        decisions,
-        sources: sources.into_values().collect(),
-        coverage,
-        limitations: vec![
-            "saved_content_not_collector_attestation".into(),
-            "no_offline_cryptographic_reverification".into(),
-            "local_advisory_policy_not_practitioner_validation".into(),
-        ],
-    };
-    report.validate_references()?;
-    Ok(report)
+    }
+}
+
+fn policy_version(knowledge: Option<&super::knowledge::KnowledgeUse>) -> Version {
+    Version {
+        id: if knowledge.is_some() {
+            KNOWLEDGE_POLICY_ID
+        } else {
+            POLICY_ID
+        }
+        .into(),
+        version: if knowledge.is_some() {
+            KNOWLEDGE_POLICY_VERSION
+        } else {
+            POLICY_VERSION
+        }
+        .into(),
+    }
 }
 fn timestamp(value: &str) -> Result<i64> {
     chrono::DateTime::parse_from_rfc3339(value)
@@ -809,15 +1023,6 @@ fn text<'a>(c: Option<&'a TargetContext>, field: &str) -> Option<&'a str> {
 fn boolean(c: Option<&TargetContext>, field: &str) -> Option<bool> {
     value(c, field)?.as_bool()
 }
-fn purpose(usage: Option<&str>) -> Purpose {
-    match usage {
-        Some("key_establishment") => Purpose::KeyEstablishment,
-        Some("signature" | "jwt" | "pki") => Purpose::Signature,
-        Some("encryption") => Purpose::Encryption,
-        Some("hashing") => Purpose::Hash,
-        _ => Purpose::Unknown,
-    }
-}
 fn effective_purpose(t: &Target, c: Option<&TargetContext>) -> Purpose {
     if c.is_some_and(|c| c.purpose_conflicting) || t.technical.algorithm.identifier == "unknown" {
         return Purpose::Unknown;
@@ -826,7 +1031,10 @@ fn effective_purpose(t: &Target, c: Option<&TargetContext>) -> Purpose {
 }
 fn effective_from_usage(t: &Target, usage: Option<&str>) -> Purpose {
     let actual = t.technical.algorithm.purpose;
-    let claimed = purpose(usage);
+    let claimed = usage
+        .and_then(UseCase::declared)
+        .unwrap_or_default()
+        .purpose();
     if actual != Purpose::Unknown {
         actual
     } else if matches!(t.technical.algorithm.identifier.as_str(), "RSA" | "EC")
@@ -840,12 +1048,7 @@ fn effective_from_usage(t: &Target, usage: Option<&str>) -> Purpose {
 /// Input-question hints only. Reuse the evaluator's prerequisite vocabulary;
 /// these do not establish active claims, readiness or an assessment decision.
 pub fn input_support_fields(t: &Target, usage: Option<&str>) -> Result<Vec<&'static str>> {
-    if usage.is_some_and(|s| {
-        !matches!(
-            s,
-            "signature" | "jwt" | "pki" | "key_establishment" | "encryption" | "hashing"
-        )
-    }) {
+    if usage.is_some_and(|s| UseCase::declared(s).is_none()) {
         return Err(Error::InvalidInput);
     }
     Ok(support_requirements(
@@ -854,6 +1057,7 @@ pub fn input_support_fields(t: &Target, usage: Option<&str>) -> Result<Vec<&'sta
         effective_from_usage(t, usage),
     ))
 }
+
 fn requirements(t: &Target, c: Option<&TargetContext>, p: Purpose) -> Vec<&'static str> {
     support_requirements(t, text(c, "use_case"), p)
 }
@@ -921,13 +1125,7 @@ fn bounded_no_concern(
                 return false;
             };
             trace.insert(record.id.clone());
-            for (claim, _) in kb.claims_for(&record.id, &BTreeMap::new(), date) {
-                if matches!(&claim.body, pqc_scan_knowledge::Body::Assessment { property, .. }
-                    if property == "negotiated_hybrid_monitor")
-                {
-                    trace.insert(claim.id.clone());
-                }
-            }
+            check_claims(date, trace, record, kb);
             return matches!(
                 kb.assessment(
                     &record.id,
@@ -939,13 +1137,21 @@ fn bounded_no_concern(
             );
         }
         // Frozen v1 validation retains its original local policy vocabulary.
-        return a.quantum != QuantumExposure::Unknown
-            || a.construction == "hybrid"
-                && matches!(
-                    a.standardization.as_str(),
-                    "rfc_standard" | "rfc_informational"
-                );
+        return has_quantum_classification(a);
     }
+    known_target_exposure(t, a)
+}
+
+fn has_quantum_classification(a: &AlgorithmAssessment) -> bool {
+    a.quantum != QuantumExposure::Unknown
+        || a.construction == "hybrid"
+            && matches!(
+                a.standardization.as_str(),
+                "rfc_standard" | "rfc_informational"
+            )
+}
+
+fn known_target_exposure(t: &Target, a: &AlgorithmAssessment) -> bool {
     a.quantum != QuantumExposure::Unknown
         && t.observation.assurance != "unauthenticated_advertisement"
         && t.observation.assurance != "unknown"
@@ -957,6 +1163,377 @@ fn bounded_no_concern(
             || t.technical.encoding_assurance == "known")
 }
 
+fn check_claims(
+    date: &str,
+    trace: &mut BTreeSet<String>,
+    record: &pqc_scan_knowledge::Record,
+    kb: &pqc_scan_knowledge::KnowledgeSnapshot,
+) {
+    for (claim, _) in kb.claims_for(&record.id, &BTreeMap::new(), date) {
+        if matches!(&claim.body, pqc_scan_knowledge::Body::Assessment { property, .. }
+            if property == "negotiated_hybrid_monitor")
+        {
+            trace.insert(claim.id.clone());
+        }
+    }
+}
+
+// Ordered advisory rows P1–P8. P4 has distinct reasons and evidence sets.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Advisory {
+    Outside,
+    Classical,
+    Deadline,
+    CriticalSigning,
+    Protection(&'static [&'static str]),
+    Refresh,
+    Plan,
+    Monitor,
+    Unresolved,
+}
+
+impl Advisory {
+    fn outcome(self) -> (Urgency, &'static str, &'static [&'static str]) {
+        match self {
+            Self::Outside => (
+                Urgency::NotApplicable,
+                "outside_declared_scope",
+                &["applicability"],
+            ),
+            Self::Classical => (Urgency::Urgent, "known_classical_concern", &[]),
+            Self::Deadline => (
+                Urgency::Urgent,
+                "deadline_reached_or_lead_time_boundary",
+                &["deadline", "migration_lead_seconds"],
+            ),
+            Self::CriticalSigning => (
+                Urgency::Urgent,
+                "critical_use_declared",
+                &["business_critical"],
+            ),
+            Self::Protection(fields) => (
+                Urgency::Urgent,
+                "long_protection_or_historical_ciphertext",
+                fields,
+            ),
+            Self::Refresh => (
+                Urgency::Urgent,
+                "stale_urgent_claim_requires_refresh",
+                &["deadline"],
+            ),
+            Self::Plan => (
+                Urgency::Plan,
+                "known_concern_plan",
+                &["business_critical", "deadline"],
+            ),
+            Self::Monitor => (Urgency::Monitor, "bounded_role_no_known_concern", &[]),
+            Self::Unresolved => (Urgency::Undetermined, "insufficient_information", &[]),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Deadline {
+    Undeclared,
+    ExplicitlyNone,
+    MissingLead,
+    WithinLead,
+    Later,
+    Unresolved,
+}
+
+fn deadline_status(c: Option<&TargetContext>, now: i64) -> Result<Deadline> {
+    let horizon = value(c, "migration_lead_seconds")
+        .and_then(Value::as_u64)
+        .map(|lead| now.checked_add(lead as i64).ok_or(Error::InvalidTime))
+        .transpose()?;
+    let Some(deadline) = value(c, "deadline") else {
+        return Ok(Deadline::Undeclared);
+    };
+    if deadline["kind"] == "none" {
+        return Ok(Deadline::ExplicitlyNone);
+    }
+    let Some(at) = deadline["at"].as_str().filter(|_| deadline["kind"] == "at") else {
+        return Ok(Deadline::Unresolved);
+    };
+    let due = timestamp(at)?;
+    Ok(match horizon {
+        None => Deadline::MissingLead,
+        Some(end) if due <= end => Deadline::WithinLead,
+        Some(_) => Deadline::Later,
+    })
+}
+
+struct DeclaredUse<'a> {
+    target: &'a Target,
+    context: Option<&'a TargetContext>,
+    purpose: Purpose,
+    conflict: bool,
+    applicable: bool,
+    known: bool,
+    active: bool,
+    confidentiality: bool,
+    deadline: Deadline,
+    stale_due: bool,
+    protection_until: Option<i64>,
+    now: i64,
+}
+
+impl<'a> DeclaredUse<'a> {
+    fn resolve(t: &'a Target, c: Option<&'a TargetContext>, now: i64) -> Result<Self> {
+        let purpose = effective_purpose(t, c);
+        Ok(Self {
+            target: t,
+            context: c,
+            purpose,
+            conflict: c.is_some_and(|c| c.purpose_conflicting),
+            applicable: text(c, "applicability") == Some("applicable"),
+            known: text(c, "use_case").is_some() && purpose != Purpose::Unknown,
+            active: matches!(text(c, "usage_state"), Some("active" | "planned")),
+            confidentiality: matches!(purpose, Purpose::KeyEstablishment | Purpose::Encryption),
+            deadline: deadline_status(c, now)?,
+            stale_due: stale_deadline_claim(c, now)?,
+            protection_until: value(c, "confidentiality_until")
+                .and_then(Value::as_str)
+                .map(timestamp)
+                .transpose()?,
+            now,
+        })
+    }
+
+    fn urgent_use(&self) -> Option<Advisory> {
+        let c = self.context;
+        if self.purpose == Purpose::Signature
+            && self.active
+            && boolean(c, "business_critical") == Some(true)
+        {
+            return Some(Advisory::CriticalSigning);
+        }
+        if !self.confidentiality || boolean(c, "confidential") != Some(true) {
+            return None;
+        }
+        if boolean(c, "historical_ciphertext") == Some(true) {
+            return Some(Advisory::Protection(&[
+                "confidential",
+                "historical_ciphertext",
+            ]));
+        }
+        (self.active && self.protection_until.is_some_and(|d| d > self.now)).then_some(
+            Advisory::Protection(&["confidential", "confidentiality_until"]),
+        )
+    }
+
+    fn can_plan(&self) -> bool {
+        boolean(self.context, "business_critical") == Some(false)
+            && matches!(self.deadline, Deadline::ExplicitlyNone | Deadline::Later)
+            && (!self.confidentiality
+                || boolean(self.context, "confidential") == Some(false)
+                || self.protection_until.is_some_and(|d| d <= self.now)
+                    && boolean(self.context, "historical_ciphertext") == Some(false))
+    }
+
+    fn advisory(
+        &self,
+        classical: bool,
+        concern: bool,
+        knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+        date: &str,
+        trace: &mut BTreeSet<String>,
+    ) -> Advisory {
+        if text(self.context, "applicability") == Some("not_applicable") {
+            Advisory::Outside
+        } else if classical {
+            Advisory::Classical
+        } else if concern {
+            self.concern_row()
+        } else if self.applicable
+            && self.known
+            && adequate_use(self.target, self.context)
+            && bounded_no_concern(self.target, knowledge, date, trace)
+        {
+            Advisory::Monitor
+        } else {
+            Advisory::Unresolved
+        }
+    }
+    fn concern_row(&self) -> Advisory {
+        if self.applicable && self.deadline == Deadline::WithinLead {
+            return Advisory::Deadline;
+        }
+        if self.applicable && self.known {
+            if let Some(row) = self.urgent_use() {
+                return row;
+            }
+        }
+        if self.stale_due {
+            Advisory::Refresh
+        } else if self.applicable && self.known && self.can_plan() {
+            Advisory::Plan
+        } else {
+            Advisory::Unresolved
+        }
+    }
+
+    fn missing_policy(&self, fields: &mut Vec<&'static str>, missing: &mut BTreeSet<String>) {
+        let c = self.context;
+        match self.deadline {
+            Deadline::Undeclared => {
+                fields.push("deadline");
+                missing.insert("deadline".into());
+            }
+            Deadline::MissingLead => {
+                fields.extend(["deadline", "migration_lead_seconds"]);
+                missing.insert("migration_lead_seconds".into());
+            }
+            _ => {}
+        }
+        if boolean(c, "business_critical").is_none() {
+            missing.insert("business_critical".into());
+            fields.push("business_critical");
+        }
+        if self.confidentiality {
+            self.missing_protection(fields, missing);
+        }
+    }
+
+    fn missing_protection(&self, fields: &mut Vec<&'static str>, missing: &mut BTreeSet<String>) {
+        match boolean(self.context, "confidential") {
+            None => {
+                missing.insert("confidential".into());
+                fields.push("confidential");
+            }
+            Some(true)
+                if boolean(self.context, "historical_ciphertext") != Some(true)
+                    && self.protection_until.is_none_or(|d| d <= self.now) =>
+            {
+                for field in ["confidentiality_until", "historical_ciphertext"] {
+                    if value(self.context, field).is_none() {
+                        missing.insert(field.into());
+                    }
+                    fields.push(field);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn planning_evidence(&self, fields: &mut Vec<&'static str>) {
+        if self.deadline == Deadline::Later {
+            fields.push("migration_lead_seconds");
+        }
+        if self.confidentiality {
+            fields.push("confidential");
+            if boolean(self.context, "confidential") != Some(false) {
+                fields.extend(["confidentiality_until", "historical_ciphertext"]);
+            }
+        }
+    }
+}
+
+impl DecisionEvidence<'_> {
+    fn record_use(&self, fields: &mut Vec<&'static str>, missing: &mut BTreeSet<String>) {
+        if self.context.is_none() {
+            missing.insert("context.binding".into());
+        }
+        for field in ["applicability", "use_case"] {
+            if value(self.context, field).is_none() {
+                missing.insert(field.into());
+            }
+            fields.push(field);
+        }
+        if !adequate_use(self.target, self.context)
+            && self.row != Advisory::Refresh
+            && text(self.context, "usage_state").is_none()
+        {
+            missing.insert("usage_state".into());
+        }
+        if value(self.context, "usage_state").is_some() {
+            fields.push("usage_state");
+        }
+        if self.purpose == Purpose::Signature
+            && value(self.context, "signature_verification_until").is_some()
+        {
+            fields.push("signature_verification_until");
+        }
+        self.record_technical_gaps(missing);
+    }
+
+    fn action(
+        &self,
+        usage: &DeclaredUse<'_>,
+        stale: bool,
+        urgency: Urgency,
+        readiness: Readiness,
+    ) -> ActionKind {
+        match self.row {
+            Advisory::Outside => ActionKind::None,
+            Advisory::Monitor => ActionKind::Monitor,
+            _ if self.requires_investigation(usage.conflict, usage.applicable, stale) => {
+                ActionKind::Investigate
+            }
+            _ => match (readiness, urgency) {
+                (Readiness::Blocked, _) => ActionKind::Unblock,
+                (Readiness::Ready, Urgency::Urgent) => ActionKind::Migrate,
+                (Readiness::Ready, Urgency::Plan) => ActionKind::Plan,
+                _ => ActionKind::Investigate,
+            },
+        }
+    }
+}
+
+#[derive(Default)]
+struct SupportReview {
+    missing: BTreeSet<String>,
+    used: BTreeMap<String, ResolvedClaim>,
+    blockers: Vec<String>,
+    candidates: Vec<Candidate>,
+}
+
+impl SupportReview {
+    fn assess(
+        &mut self,
+        usage: &DeclaredUse<'_>,
+        digest: &str,
+        knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+        date: &str,
+        trace: &mut BTreeSet<String>,
+        concern: bool,
+    ) -> Result<Readiness> {
+        let c = usage.context;
+        let t = usage.target;
+        let mut required: Vec<String> = requirements(t, c, usage.purpose)
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        if concern && usage.purpose != Purpose::Unknown {
+            self.candidates = make_candidates(t, c, digest, &mut required, knowledge, date, trace)?;
+        }
+        let lacks_candidate = knowledge.is_some() && concern && self.candidates.is_empty();
+        if lacks_candidate {
+            self.missing.insert("migration.candidate".into());
+        }
+        let complete = required_claims(
+            c,
+            &mut self.missing,
+            &mut self.used,
+            &mut self.blockers,
+            &required,
+        );
+        Ok(
+            match (
+                self.blockers.is_empty(),
+                lacks_candidate,
+                usage.known,
+                complete,
+            ) {
+                (false, ..) => Readiness::Blocked,
+                (true, false, true, true) => Readiness::Ready,
+                _ => Readiness::Unknown,
+            },
+        )
+    }
+}
+
 fn decide(
     t: &Target,
     c: Option<&TargetContext>,
@@ -966,171 +1543,124 @@ fn decide(
     knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
     trace: &mut BTreeSet<String>,
 ) -> Result<(Decision, Vec<Candidate>, Vec<ResolvedClaim>)> {
-    let p = effective_purpose(t, c);
-    let conflict = c.is_some_and(|c| c.purpose_conflicting);
-    let known_classical = classical_concern(t, p);
-    let known_quantum = t.technical.algorithm.quantum == QuantumExposure::Vulnerable;
-    let concern = known_classical || known_quantum;
-    let applicable = text(c, "applicability") == Some("applicable");
-    let use_known = text(c, "use_case").is_some() && !conflict && p != Purpose::Unknown;
-    let active = matches!(text(c, "usage_state"), Some("active" | "planned"));
-    let deadline = value(c, "deadline");
-    let lead = value(c, "migration_lead_seconds").and_then(Value::as_u64);
-    let due = deadline
-        .filter(|d| d["kind"] == "at")
-        .and_then(|d| d["at"].as_str())
-        .map(timestamp)
-        .transpose()?;
-    let horizon = lead
-        .map(|l| now.checked_add(l as i64).ok_or(Error::InvalidTime))
-        .transpose()?;
-    let stale_due = c
-        .and_then(|c| c.claim("deadline"))
+    let usage = DeclaredUse::resolve(t, c, now)?;
+    let classical = classical_concern(t, usage.purpose);
+    let concern = classical || t.technical.algorithm.quantum == QuantumExposure::Vulnerable;
+    let row = usage.advisory(classical, concern, knowledge, &as_of[..10], trace);
+    let evidence = DecisionEvidence {
+        target: t,
+        purpose: usage.purpose,
+        context: c,
+        row,
+    };
+    let mut review = SupportReview::default();
+    let (urgency, reason, initial) = row.outcome();
+    let mut fields = initial.to_vec();
+    if row != Advisory::Outside {
+        evidence.record_use(&mut fields, &mut review.missing);
+        if row == Advisory::Unresolved && concern && usage.applicable {
+            usage.missing_policy(&mut fields, &mut review.missing);
+        }
+        if row == Advisory::Plan {
+            usage.planning_evidence(&mut fields);
+        }
+    }
+    let readiness = if matches!(row, Advisory::Outside | Advisory::Monitor) {
+        Readiness::NotApplicable
+    } else {
+        fields.push("migration_target");
+        review.assess(&usage, digest, knowledge, &as_of[..10], trace, concern)?
+    };
+    collect_claims(c, fields, &mut review.used);
+    evidence.finish(&usage, review, readiness, (urgency, reason), digest, as_of)
+}
+
+impl DecisionEvidence<'_> {
+    fn finish(
+        &self,
+        usage: &DeclaredUse<'_>,
+        review: SupportReview,
+        readiness: Readiness,
+        (urgency, reason): (Urgency, &str),
+        digest: &str,
+        as_of: &str,
+    ) -> Result<(Decision, Vec<Candidate>, Vec<ResolvedClaim>)> {
+        let SupportReview {
+            missing,
+            mut used,
+            blockers,
+            candidates: cs,
+        } = review;
+        let stale = used.values().any(|c| c.freshness != ClaimFreshness::Active);
+        let information = information_status(usage.conflict, self.row, &missing, stale);
+        let action = self.action(usage, stale, urgency, readiness);
+        let mut reasons = vec![reason.to_string()];
+        self.append_limits(&mut reasons);
+        if stale {
+            reasons.push("stale_claim".into());
+        }
+        if usage.conflict {
+            reasons.push("purpose_mismatch".into());
+        }
+        if reasons.len().max(missing.len()) > 16 || cs.len() > 4 {
+            return Err(Error::ResourceLimit);
+        }
+        let mut source_ids = self.target.technical.algorithm.source_ids.clone();
+        source_ids.push("F14".into());
+        if fields_time(&used) {
+            source_ids.push("F13".into());
+        }
+        // Planning metadata must not influence policy or freshness.
+        if let Some(goal) = self
+            .context
+            .and_then(|ctx| ctx.claim("migration_goal_month"))
+        {
+            used.insert(goal.id.clone(), goal.clone());
+        }
+        let d = Decision {
+            id: decision_id(&self.target.id, digest, as_of),
+            target_id: self.target.id.clone(),
+            system_id: self.context.map(|c| c.system_id.clone()),
+            urgency,
+            information,
+            readiness,
+            reason_codes: reasons,
+            missing_inputs: missing.into_iter().collect(),
+            applied_claim_ids: used.keys().cloned().collect(),
+            action: selected_action(blockers, &cs, action),
+            source_ids,
+        };
+        Ok((d, cs, used.into_values().collect()))
+    }
+}
+
+fn stale_deadline_claim(c: Option<&TargetContext>, now: i64) -> Result<bool> {
+    Ok(c.and_then(|c| c.claim("deadline"))
         .filter(|d| d.freshness == ClaimFreshness::Stale)
         .and_then(|d| d.value.as_ref())
         .filter(|d| d["kind"] == "at")
         .and_then(|d| d["at"].as_str())
         .map(timestamp)
         .transpose()?
-        .is_some_and(|d| d <= now);
-    let future_protection = value(c, "confidentiality_until")
-        .and_then(Value::as_str)
-        .map(timestamp)
-        .transpose()?
-        .is_some_and(|d| d > now);
-    let historical = boolean(c, "historical_ciphertext") == Some(true);
-    let confidentiality = matches!(p, Purpose::KeyEstablishment | Purpose::Encryption);
-    let signing = p == Purpose::Signature;
-    let deadline_clear = deadline.is_some_and(|d| d["kind"] == "none")
-        || due.zip(horizon).is_some_and(|(d, h)| d > h);
-    let protection_clear = boolean(c, "confidential") == Some(false)
-        || value(c, "confidentiality_until")
-            .and_then(Value::as_str)
-            .map(timestamp)
-            .transpose()?
-            .is_some_and(|d| d <= now)
-            && boolean(c, "historical_ciphertext") == Some(false);
-    let (row, urgency, reason, mut fields): (u8, Urgency, &str, Vec<&str>) =
-        if text(c, "applicability") == Some("not_applicable") {
-            (
-                1,
-                Urgency::NotApplicable,
-                "outside_declared_scope",
-                vec!["applicability"],
-            )
-        } else if known_classical {
-            (2, Urgency::Urgent, "known_classical_concern", vec![])
-        } else if concern && applicable && due.zip(horizon).is_some_and(|(d, h)| d <= h) {
-            (
-                3,
-                Urgency::Urgent,
-                "deadline_reached_or_lead_time_boundary",
-                vec!["applicability", "deadline", "migration_lead_seconds"],
-            )
-        } else if known_quantum
-            && applicable
-            && use_known
-            && signing
-            && active
-            && boolean(c, "business_critical") == Some(true)
-        {
-            (
-                4,
-                Urgency::Urgent,
-                "critical_use_declared",
-                vec![
-                    "applicability",
-                    "use_case",
-                    "usage_state",
-                    "business_critical",
-                ],
-            )
-        } else if known_quantum
-            && applicable
-            && use_known
-            && confidentiality
-            && boolean(c, "confidential") == Some(true)
-            && (historical || active && future_protection)
-        {
-            (
-                4,
-                Urgency::Urgent,
-                "long_protection_or_historical_ciphertext",
-                if historical {
-                    vec![
-                        "applicability",
-                        "use_case",
-                        "confidential",
-                        "historical_ciphertext",
-                    ]
-                } else {
-                    vec![
-                        "applicability",
-                        "use_case",
-                        "confidential",
-                        "usage_state",
-                        "confidentiality_until",
-                    ]
-                },
-            )
-        } else if concern && stale_due {
-            (
-                5,
-                Urgency::Urgent,
-                "stale_urgent_claim_requires_refresh",
-                vec!["deadline"],
-            )
-        } else if concern
-            && applicable
-            && use_known
-            && boolean(c, "business_critical") == Some(false)
-            && deadline_clear
-            && (!confidentiality || protection_clear)
-        {
-            (
-                6,
-                Urgency::Plan,
-                "known_concern_plan",
-                vec!["applicability", "use_case", "business_critical", "deadline"],
-            )
-        } else if !concern
-            && applicable
-            && use_known
-            && adequate_use(t, c)
-            && bounded_no_concern(t, knowledge, &as_of[..10], trace)
-        {
-            (
-                7,
-                Urgency::Monitor,
-                "bounded_role_no_known_concern",
-                vec!["applicability", "use_case"],
-            )
-        } else {
-            (8, Urgency::Undetermined, "insufficient_information", vec![])
-        };
-    let mut missing = BTreeSet::new();
-    let mut used = BTreeMap::new();
-    let mut blockers = vec![];
-    if row != 1 {
-        if c.is_none() {
-            missing.insert("context.binding".into());
-        }
-        for field in ["applicability", "use_case"] {
-            if value(c, field).is_none() {
-                missing.insert(field.to_string());
-            }
-            fields.push(field);
-        }
-        if !adequate_use(t, c) && row != 5 && text(c, "usage_state").is_none() {
-            missing.insert("usage_state".into());
-        }
-        if value(c, "usage_state").is_some() {
-            fields.push("usage_state");
-        }
-        if t.technical.algorithm.identifier == "unknown" {
+        .is_some_and(|d| d <= now))
+}
+
+// Evidence available for one selected decision row. Gaps do not erase
+// an already established concern or upgrade the assurance of an observation.
+struct DecisionEvidence<'a> {
+    target: &'a Target,
+    purpose: Purpose,
+    context: Option<&'a TargetContext>,
+    row: Advisory,
+}
+impl DecisionEvidence<'_> {
+    fn record_technical_gaps(&self, missing: &mut BTreeSet<String>) {
+        let t = self.target;
+        let a = &t.technical.algorithm;
+        if a.identifier == "unknown" {
             missing.insert("technical.identity".into());
         }
-        if !t.technical.algorithm.parameters_known && row != 2 {
+        if self.row != Advisory::Classical && !a.parameters_known {
             missing.insert("technical.parameters".into());
         }
         if t.source_ref.role.starts_with("certificate")
@@ -1138,231 +1668,133 @@ fn decide(
         {
             missing.insert("technical.encoding".into());
         }
-        if row == 8
-            && t.technical
-                .algorithm
-                .knowledge_uncertainty()
-                .next()
-                .is_some()
-        {
+        if self.row == Advisory::Unresolved {
+            self.record_unresolved_use(missing);
+        }
+    }
+    fn record_unresolved_use(&self, missing: &mut BTreeSet<String>) {
+        let a = &self.target.technical.algorithm;
+        if a.knowledge_uncertainty().next().is_some() {
             missing.insert("technical.knowledge_conditions".into());
         }
-        if row == 8
-            && t.technical
-                .algorithm
-                .classical_concerns
+        if self.purpose != Purpose::Signature
+            && a.classical_concerns
                 .iter()
                 .any(|s| s == "weak_collision_resistance")
-            && p != Purpose::Signature
         {
             missing.insert("technical.collision_sensitive_use".into());
         }
-        if row == 8 && t.observation.assurance == "unauthenticated_advertisement" {
+        if self.target.observation.assurance == "unauthenticated_advertisement" {
             missing.insert("observation.selected_use".into());
         }
-        if row == 8 && concern && applicable {
-            if deadline.is_none() {
-                missing.insert("deadline".into());
-                fields.push("deadline");
-            } else if due.is_some() && lead.is_none() {
-                missing.insert("migration_lead_seconds".into());
-                fields.extend(["deadline", "migration_lead_seconds"]);
-            }
-            if boolean(c, "business_critical").is_none() {
-                missing.insert("business_critical".into());
-                fields.push("business_critical");
-            }
-            if confidentiality && boolean(c, "confidential").is_none() {
-                missing.insert("confidential".into());
-                fields.push("confidential");
-            }
-            if confidentiality
-                && boolean(c, "confidential") == Some(true)
-                && !historical
-                && !future_protection
-            {
-                for field in ["confidentiality_until", "historical_ciphertext"] {
-                    if value(c, field).is_none() {
-                        missing.insert(field.into());
-                    }
-                    fields.push(field);
-                }
+    }
+    fn requires_investigation(&self, conflict: bool, applicable: bool, stale: bool) -> bool {
+        matches!(self.row, Advisory::Refresh | Advisory::Unresolved)
+            || conflict
+            || stale
+            || !adequate_use(self.target, self.context)
+            || !applicable
+    }
+    fn append_limits(&self, reasons: &mut Vec<String>) {
+        for code in [
+            "reference_only",
+            "unauthenticated_advertisement",
+            "collection_incomplete",
+            "verification_not_completed",
+            "unknown_primitive",
+            "unknown_parameter_encoding",
+            "unknown_binding",
+            "combiner_implementation_unverified",
+        ] {
+            if self.target.limitations.iter().any(|l| l == code) {
+                reasons.push(code.into());
             }
         }
-        if row == 6 && due.is_some() {
-            fields.push("migration_lead_seconds");
-        }
-        if row == 6 && confidentiality {
-            fields.push("confidential");
-            if boolean(c, "confidential") != Some(false) {
-                fields.extend(["confidentiality_until", "historical_ciphertext"]);
-            }
-        }
-        if value(c, "signature_verification_until").is_some() && signing {
-            fields.push("signature_verification_until");
+        if self.context.is_none() && !reasons.iter().any(|s| s == "unknown_binding") {
+            reasons.push("unknown_binding".into());
         }
     }
-    let mut required: Vec<String> = requirements(t, c, p)
-        .into_iter()
-        .map(str::to_owned)
-        .collect();
-    let mut cs = if row != 1 && row != 7 && concern && p != Purpose::Unknown && !conflict {
-        make_candidates(t, c, digest, &required, knowledge, &as_of[..10], trace)?
-    } else {
-        vec![]
-    };
-    if knowledge.is_some() {
-        for name in cs.iter().flat_map(|c| &c.prerequisites).map(|p| &p.name) {
-            if !required.contains(name) {
-                required.push(name.clone());
-            }
-        }
-        for candidate in &mut cs {
-            candidate.prerequisites = prerequisites(c, &required);
-        }
-        if concern && row != 1 && row != 7 && cs.is_empty() {
-            missing.insert("migration.candidate".into());
-        }
-    }
-    let readiness = if row == 1 || row == 7 {
-        Readiness::NotApplicable
-    } else {
-        for name in &required {
-            let field = format!("support.{name}");
-            // Unknown/conflicting purpose still retains the universal runtime,
-            // provider and parameter prerequisites selected by requirements().
-            // An unrelated purpose-specific claim is never consulted here.
-            match boolean(c, &field) {
-                Some(false) => blockers.push((*name).to_string()),
-                Some(true) => {}
-                None => {
-                    missing.insert(field.clone());
-                }
-            }
-            if let Some(claim) = c.and_then(|c| c.claim(&field)) {
-                used.insert(claim.id.clone(), claim.clone());
-            }
-        }
-        if !blockers.is_empty() {
-            Readiness::Blocked
-        } else if (knowledge.is_some() && concern && cs.is_empty())
-            || !use_known
-            || t.technical.algorithm.identifier == "unknown"
-            || required
-                .iter()
-                .any(|n| boolean(c, &format!("support.{n}")).is_none())
-        {
-            Readiness::Unknown
-        } else {
-            Readiness::Ready
-        }
-    };
-    if let Some(claim) = c.and_then(|c| c.claim("migration_target")) {
-        if row != 1 && row != 7 {
-            used.insert(claim.id.clone(), claim.clone());
-        }
-    }
+}
+fn collect_claims(
+    c: Option<&TargetContext>,
+    fields: Vec<&str>,
+    used: &mut BTreeMap<String, ResolvedClaim>,
+) {
     for field in fields {
         if let Some(claim) = c.and_then(|c| c.claim(field)) {
             used.insert(claim.id.clone(), claim.clone());
         }
     }
-    let stale = used.values().any(|c| c.freshness != ClaimFreshness::Active);
-    let information = if row == 1 {
+}
+
+fn information_status(
+    conflict: bool,
+    row: Advisory,
+    missing: &BTreeSet<String>,
+    stale: bool,
+) -> Information {
+    if row == Advisory::Outside {
         Information::Sufficient
     } else if conflict {
         Information::Conflicting
-    } else if !missing.is_empty() || stale || row == 8 {
+    } else if !missing.is_empty() || stale || row == Advisory::Unresolved {
         Information::Incomplete
     } else {
         Information::Sufficient
-    };
-    let action = if row == 1 {
-        ActionKind::None
-    } else if row == 7 {
-        ActionKind::Monitor
-    } else if row == 5 || conflict || stale || row == 8 || !adequate_use(t, c) || !applicable {
-        ActionKind::Investigate
-    } else if readiness == Readiness::Blocked {
-        ActionKind::Unblock
-    } else if readiness == Readiness::Ready && urgency == Urgency::Urgent {
-        ActionKind::Migrate
-    } else if readiness == Readiness::Ready && urgency == Urgency::Plan {
-        ActionKind::Plan
-    } else {
-        ActionKind::Investigate
-    };
-    let mut reasons = vec![reason.to_string()];
-    for code in [
-        "reference_only",
-        "unauthenticated_advertisement",
-        "collection_incomplete",
-        "verification_not_completed",
-        "unknown_primitive",
-        "unknown_parameter_encoding",
-        "unknown_binding",
-        "combiner_implementation_unverified",
-    ] {
-        if t.limitations.iter().any(|l| l == code) {
-            reasons.push(code.into());
+    }
+}
+
+fn required_claims(
+    c: Option<&TargetContext>,
+    missing: &mut BTreeSet<String>,
+    used: &mut BTreeMap<String, ResolvedClaim>,
+    blockers: &mut Vec<String>,
+    required: &[String],
+) -> bool {
+    let mut complete = true;
+    for name in required {
+        let field = format!("support.{name}");
+        // Unknown/conflicting purpose still retains the universal runtime,
+        // provider and parameter prerequisites selected by requirements().
+        // An unrelated purpose-specific claim is never consulted here.
+        match boolean(c, &field) {
+            Some(false) => blockers.push((*name).to_string()),
+            Some(true) => {}
+            None => {
+                complete = false;
+                missing.insert(field.clone());
+            }
+        }
+        if let Some(claim) = c.and_then(|c| c.claim(&field)) {
+            used.insert(claim.id.clone(), claim.clone());
         }
     }
-    if c.is_none() && !reasons.iter().any(|s| s == "unknown_binding") {
-        reasons.push("unknown_binding".into());
-    }
-    if stale {
-        reasons.push("stale_claim".into());
-    }
-    if conflict {
-        reasons.push("purpose_mismatch".into());
-    }
-    if reasons.len() > 16 || missing.len() > 16 || cs.len() > 4 {
-        return Err(Error::ResourceLimit);
-    }
-    let mut source_ids = t.technical.algorithm.source_ids.clone();
-    source_ids.push("F14".into());
-    if fields_time(&used) {
-        source_ids.push("F13".into());
-    }
-    // Planning metadata is retained for review without entering any policy branch.
-    if let Some(claim) = c.and_then(|c| c.claim("migration_goal_month")) {
-        used.insert(claim.id.clone(), claim.clone());
-    }
-    let id = decision_id(&t.id, digest, as_of);
-    let d = Decision {
-        id,
-        target_id: t.id.clone(),
-        system_id: c.map(|c| c.system_id.clone()),
-        urgency,
-        information,
-        readiness,
-        reason_codes: reasons,
-        missing_inputs: missing.into_iter().collect(),
-        applied_claim_ids: used.keys().cloned().collect(),
-        action: Action {
-            kind: action,
-            candidate_ids: cs.iter().map(|c| c.id.clone()).collect(),
-            blocking_prerequisites: blockers,
-            validation_steps: match action {
-                ActionKind::None | ActionKind::Monitor => vec![],
-                ActionKind::Investigate => vec![
-                    "confirm_actual_use_and_required_purpose".into(),
-                    "refresh_missing_or_stale_scoped_claims".into(),
-                ],
-                ActionKind::Unblock => vec![
-                    "resolve_declared_blocking_prerequisites".into(),
-                    "validate_implementation_and_interoperability_separately".into(),
-                ],
-                _ => vec![
-                    "verify_exact_parameters_and_protocol_encoding".into(),
-                    "test_runtime_provider_peer_and_rollout".into(),
-                ],
-            },
-        },
-        source_ids,
-    };
-    Ok((d, cs, used.into_values().collect()))
+    complete
 }
+
+fn selected_action(blockers: Vec<String>, cs: &[Candidate], action: ActionKind) -> Action {
+    Action {
+        kind: action,
+        candidate_ids: cs.iter().map(|c| c.id.clone()).collect(),
+        blocking_prerequisites: blockers,
+        validation_steps: match action {
+            ActionKind::None | ActionKind::Monitor => vec![],
+            ActionKind::Investigate => vec![
+                "confirm_actual_use_and_required_purpose".into(),
+                "refresh_missing_or_stale_scoped_claims".into(),
+            ],
+            ActionKind::Unblock => vec![
+                "resolve_declared_blocking_prerequisites".into(),
+                "validate_implementation_and_interoperability_separately".into(),
+            ],
+            _ => vec![
+                "verify_exact_parameters_and_protocol_encoding".into(),
+                "test_runtime_provider_peer_and_rollout".into(),
+            ],
+        },
+    }
+}
+
 fn fields_time(used: &BTreeMap<String, ResolvedClaim>) -> bool {
     used.values().any(|c| {
         matches!(
@@ -1380,74 +1812,88 @@ fn make_candidates(
     t: &Target,
     c: Option<&TargetContext>,
     digest: &str,
-    required: &[String],
+    required: &mut Vec<String>,
     knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
     date: &str,
     trace: &mut BTreeSet<String>,
 ) -> Result<Vec<Candidate>> {
     let p = effective_purpose(t, c);
-    let usage = text(c, "use_case").unwrap_or(match p {
+    let Some(usage) = candidate_usage(c, p) else {
+        return Ok(vec![]);
+    };
+    let context = crate::policy::AssessmentContext::for_use(
+        UseCase::declared(usage).ok_or(Error::InvalidInput)?,
+    );
+    let mut algorithm = t.technical.algorithm.clone();
+    algorithm.purpose = p;
+    let candidates = candidate_assessments(knowledge, date, trace, context, algorithm);
+    let mut selected = Vec::new();
+    for old in candidates {
+        if let Some(kb) = knowledge {
+            if !candidate_claim_scope_matches(&old.identifier, usage, c, kb, date, trace) {
+                continue;
+            }
+            for prerequisite in old.prerequisites {
+                let name = prerequisite_name(prerequisite);
+                if !required.contains(&name) {
+                    required.push(name);
+                }
+            }
+        }
+        selected.push(Candidate {
+            id: candidate_id(&t.id, digest, &old.identifier, old.purpose),
+            target_id: t.id.clone(),
+            identifier: old.identifier,
+            purpose: old.purpose,
+            status: old.status,
+            parameter_selection: old.parameter_selection,
+            prerequisites: Vec::new(),
+            validation_steps: old.validation_steps,
+            source_ids: old.source_ids,
+        });
+    }
+    // All options for the target use the same ordered union of requirements.
+    for candidate in &mut selected {
+        candidate.prerequisites = prerequisites(c, required);
+    }
+    Ok(selected)
+}
+
+fn candidate_usage(c: Option<&TargetContext>, p: Purpose) -> Option<&str> {
+    Some(text(c, "use_case").unwrap_or(match p {
         Purpose::KeyEstablishment => "key_establishment",
         Purpose::Signature => "signature",
         Purpose::Encryption => "encryption",
         Purpose::Hash => "hashing",
-        Purpose::Unknown => return Ok(vec![]),
-    });
-    let context = crate::policy::AssessmentContext::from_json(
-        &json!({"version":1,"use_case":usage}).to_string(),
-    )
-    .map_err(|_| Error::InvalidInput)?;
-    let mut algorithm = t.technical.algorithm.clone();
-    algorithm.purpose = p;
-    let candidates = knowledge
+        Purpose::Unknown => return None,
+    }))
+}
+
+fn candidate_assessments(
+    knowledge: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    date: &str,
+    trace: &mut BTreeSet<String>,
+    context: crate::policy::AssessmentContext,
+    algorithm: AlgorithmAssessment,
+) -> Vec<crate::policy::MigrationCandidate> {
+    knowledge
         .map(|kb| crate::policy::candidates_with_knowledge(&algorithm, &context, kb, date, trace))
-        .unwrap_or_else(|| crate::policy::candidates(&algorithm, &context));
-    Ok(candidates
-        .into_iter()
-        .filter(|candidate| {
-            knowledge.is_none_or(|kb| {
-                candidate_claim_scope_matches(&candidate.identifier, usage, c, kb, date, trace)
-            })
-        })
-        .map(|old| {
-            let id = candidate_id(&t.id, digest, &old.identifier, old.purpose);
-            Candidate {
-                id,
-                target_id: t.id.clone(),
-                identifier: old.identifier,
-                purpose: old.purpose,
-                status: old.status,
-                parameter_selection: old.parameter_selection,
-                prerequisites: if knowledge.is_some() {
-                    let mut names = required.to_vec();
-                    for prerequisite in old.prerequisites {
-                        let name = match prerequisite.name.as_str() {
-                            "runtime_api" => "runtime",
-                            "provider_implementation" => "provider",
-                            "parameter_agreement" => "parameters",
-                            "peer_capability" => "peer",
-                            "protocol_binding" => "protocol",
-                            "jose_identifier_and_encoding" => "jose",
-                            "verifier_rollout" => "verifiers",
-                            "certificate_algorithm_binding" | "issuer_and_trust_store_support" => {
-                                "pki"
-                            }
-                            name => name,
-                        }
-                        .to_string();
-                        if !names.contains(&name) {
-                            names.push(name);
-                        }
-                    }
-                    prerequisites(c, &names)
-                } else {
-                    prerequisites(c, required)
-                },
-                validation_steps: old.validation_steps,
-                source_ids: old.source_ids,
-            }
-        })
-        .collect())
+        .unwrap_or_else(|| crate::policy::candidates(&algorithm, &context))
+}
+
+fn prerequisite_name(prerequisite: crate::policy::Prerequisite) -> String {
+    match prerequisite.name.as_str() {
+        "runtime_api" => "runtime",
+        "provider_implementation" => "provider",
+        "parameter_agreement" => "parameters",
+        "peer_capability" => "peer",
+        "protocol_binding" => "protocol",
+        "jose_identifier_and_encoding" => "jose",
+        "verifier_rollout" => "verifiers",
+        "certificate_algorithm_binding" | "issuer_and_trust_store_support" => "pki",
+        name => name,
+    }
+    .to_string()
 }
 
 // The v1 support booleans describe its configured path, not every future KB
@@ -1462,10 +1908,7 @@ fn candidate_claim_scope_matches(
     trace: &mut BTreeSet<String>,
 ) -> bool {
     let Some(configuration) = value(context, "migration_target") else {
-        return !super::context::SUPPORT_NAMES
-            .iter()
-            .any(|name| boolean(context, &format!("support.{name}")).is_some())
-            || super::context::context_v1_configuration_allowed(usage, identifier);
+        return unconfigured_scope_matches(identifier, usage, context);
     };
     if configuration["use_case"].as_str() != Some(usage) {
         return false;
@@ -1505,6 +1948,17 @@ fn candidate_claim_scope_matches(
     }
     false
 }
+
+fn unconfigured_scope_matches(
+    identifier: &str,
+    usage: &str,
+    context: Option<&TargetContext>,
+) -> bool {
+    !super::context::SUPPORT_NAMES
+        .iter()
+        .any(|name| boolean(context, &format!("support.{name}")).is_some())
+        || super::context::context_v1_configuration_allowed(usage, identifier)
+}
 fn prerequisites(c: Option<&TargetContext>, names: &[String]) -> Vec<Prerequisite> {
     names
         .iter()
@@ -1521,11 +1975,18 @@ fn prerequisites(c: Option<&TargetContext>, names: &[String]) -> Vec<Prerequisit
         })
         .collect()
 }
-fn add_algorithm_sources(
-    a: &AlgorithmAssessment,
+fn target_sources(
+    target: &Target,
     sources: &mut BTreeMap<String, SourceRecord>,
+    kb: Option<&pqc_scan_knowledge::KnowledgeSnapshot>,
+    date: &str,
+    trace: &mut BTreeSet<String>,
 ) -> Result<()> {
-    add_algorithm_sources_selected(a, sources, None, "", &mut BTreeSet::new())
+    add_algorithm_sources_selected(&target.technical.algorithm, sources, kb, date, trace)?;
+    if let Some(id) = &target.technical.protocol_ref {
+        add_source_selected(id, sources, kb, date, trace)?;
+    }
+    Ok(())
 }
 fn add_algorithm_sources_selected(
     a: &AlgorithmAssessment,
@@ -1564,25 +2025,12 @@ fn add_source_selected(
         return Ok(());
     }
     let insert = |edition: &str, clause: &str, uri: &str, scope_limit: &str| {
-        let remote = uri.starts_with("https://");
-        SourceRecord {
-            id: id.into(),
-            edition: edition.into(),
-            clause: clause.into(),
-            uri: remote.then(|| uri.into()),
-            local_source_id: (!remote).then(|| uri.into()),
-            scope_limit: scope_limit.into(),
-        }
+        projected_source(id, edition, clause, uri, scope_limit)
     };
     let projected = if let Some(s) = super::technical::local_source(id) {
         insert(s.edition, s.clause, s.uri, s.scope_limit)
     } else if let Some(kb) = knowledge {
-        let p = kb
-            .source_projection(id, date)
-            .ok_or(Error::InvalidReference)?;
-        trace.insert(p.record.id.clone());
-        trace.extend(p.record.evidence.iter().map(|e| e.source_ref.clone()));
-        insert(p.edition, p.clause, p.uri, p.scope_limit)
+        verified_projection(id, date, trace, insert, kb)?
     } else {
         // Historical v1 validation/public compatibility chooses its own bundled API.
         let s = source(id).ok_or(Error::InvalidReference)?;
@@ -1590,6 +2038,39 @@ fn add_source_selected(
     };
     sources.entry(id.into()).or_insert(projected);
     Ok(())
+}
+
+fn projected_source(
+    id: &str,
+    edition: &str,
+    clause: &str,
+    uri: &str,
+    scope_limit: &str,
+) -> SourceRecord {
+    let remote = uri.starts_with("https://");
+    SourceRecord {
+        id: id.into(),
+        edition: edition.into(),
+        clause: clause.into(),
+        uri: remote.then(|| uri.into()),
+        local_source_id: (!remote).then(|| uri.into()),
+        scope_limit: scope_limit.into(),
+    }
+}
+
+fn verified_projection(
+    id: &str,
+    date: &str,
+    trace: &mut BTreeSet<String>,
+    insert: impl Fn(&str, &str, &str, &str) -> SourceRecord,
+    kb: &pqc_scan_knowledge::KnowledgeSnapshot,
+) -> Result<SourceRecord> {
+    let p = kb
+        .source_projection(id, date)
+        .ok_or(Error::InvalidReference)?;
+    trace.insert(p.record.id.clone());
+    trace.extend(p.record.evidence.iter().map(|e| e.source_ref.clone()));
+    Ok(insert(p.edition, p.clause, p.uri, p.scope_limit))
 }
 
 fn reference_id(claim: &ResolvedClaim) -> Option<&str> {
@@ -1698,6 +2179,87 @@ pub(super) mod tests {
         let context = MigrationContext::from_bytes(&serde_json::to_vec(&c).unwrap()).unwrap();
         let report = evaluate(&evidence, Some(&context), "2026-11-18T00:00:00Z").unwrap();
         (evidence, context, report)
+    }
+    #[test]
+    fn legacy_references_are_bound_without_a_knowledge_replay() {
+        let (mut evidence, context, report) = fixture();
+        evidence.knowledge = None;
+        // A v1 document has local source IDs and derives its decision and
+        // option IDs from the context digest without a knowledge selection.
+        let mut valid = report;
+        valid.version = 1;
+        valid.knowledge = None;
+        valid.catalog = catalog_version(None);
+        valid.policy = policy_version(None);
+        evidence.targets[0].technical.algorithm.source_ids = vec!["F14".into()];
+        valid.targets = evidence.targets.clone();
+        let target = &valid.targets[0];
+        let bound = context.bind(&evidence, valid.as_of()).unwrap();
+        let actual = bound.target(&target.id);
+        let purpose = effective_purpose(target, actual);
+        let required: Vec<_> = requirements(target, actual, purpose)
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let mut candidate = valid.candidates.remove(0);
+        candidate.id = candidate_id(&target.id, context.sha256(), &candidate.identifier, purpose);
+        candidate.source_ids = vec!["F14".into()];
+        candidate.prerequisites = prerequisites(actual, &required);
+        let decision = &mut valid.decisions[0];
+        decision.id = decision_id(&target.id, context.sha256(), &valid.as_of);
+        decision.action.candidate_ids = vec![candidate.id.clone()];
+        decision.source_ids = vec!["F14".into()];
+        valid.candidates = vec![candidate];
+        let mut sources = BTreeMap::new();
+        add_source("F14", &mut sources).unwrap();
+        valid.sources = sources.into_values().collect();
+        assert!(valid.knowledge().is_none());
+        assert_eq!(valid.version, 1);
+        valid.validate_for(&evidence, Some(&context)).unwrap();
+        assert!(valid.validate_for(&evidence, None).is_err());
+        let reject = |bad: MigrationAssessment| {
+            assert!(matches!(
+                bad.validate_for(&evidence, Some(&context)),
+                Err(Error::InvalidReference)
+            ));
+        };
+        let mut wrong = valid.clone();
+        wrong
+            .claims
+            .iter_mut()
+            .find(|c| c.field == "business_critical")
+            .unwrap()
+            .value = Some(json!(false));
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.candidates[0].prerequisites[0]
+            .applied_claim_ids
+            .clear();
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.candidates[0].identifier.push_str("-substitution");
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.sources[0].scope_limit.clear();
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.decisions[0].action.candidate_ids.clear();
+        assert!(wrong.validate_references().is_err());
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.decisions[0].applied_claim_ids.push("missing".into());
+        assert!(wrong.validate_references().is_err());
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.claims.push(wrong.claims[0].clone());
+        assert!(wrong.validate_references().is_err());
+        reject(wrong);
+        let mut wrong = valid.clone();
+        wrong.decisions[0].applied_claim_ids.clear();
+        reject(wrong);
+        let mut wrong = valid;
+        wrong.catalog.version.push_str(".other");
+        reject(wrong);
     }
     #[test]
     fn output_validation_rejects_missing_duplicate_extra_and_substituted_references() {

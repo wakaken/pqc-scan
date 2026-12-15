@@ -94,18 +94,34 @@ pub(super) struct Prepared<'a> {
     go_groups: Vec<(usize, usize)>,
     functions: BTreeMap<usize, Function<'a>>,
 }
-impl Prepared<'_> {
-    pub(super) fn contains_rustls_group(&self, start: usize, end: usize) -> bool {
-        let index = self.rustls_groups.partition_point(|&(a, _)| a <= start);
+pub(super) struct GroupScope<'a> {
+    ranges: &'a [(usize, usize)],
+    pub(super) record: &'static str,
+    binding: &'static str,
+}
+impl GroupScope<'_> {
+    pub(super) fn contains(&self, start: usize, end: usize) -> bool {
+        let index = self.ranges.partition_point(|&(a, _)| a <= start);
         index
             .checked_sub(1)
-            .is_some_and(|i| end <= self.rustls_groups[i].1)
+            .is_some_and(|i| end <= self.ranges[i].1)
     }
-    pub(super) fn contains_go_group(&self, start: usize, end: usize) -> bool {
-        let index = self.go_groups.partition_point(|&(a, _)| a <= start);
-        index
-            .checked_sub(1)
-            .is_some_and(|i| end <= self.go_groups[i].1)
+}
+impl Prepared<'_> {
+    pub(super) fn group_scope(&self, language: &str, id: &str) -> Option<GroupScope<'_>> {
+        match (language, id) {
+            ("go", "TS_GO_CLASSICAL_GROUP_REFERENCE") => Some(GroupScope {
+                ranges: &self.go_groups,
+                record: "det:rule-go-classical-group-reference",
+                binding: "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID",
+            }),
+            ("rust", "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE") => Some(GroupScope {
+                ranges: &self.rustls_groups,
+                record: "det:rule-rustls-classical-group-reference",
+                binding: "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups",
+            }),
+            _ => None,
+        }
     }
 }
 
@@ -122,31 +138,16 @@ pub(super) fn prepare<'a>(
         go_groups: Vec::new(),
         functions: BTreeMap::new(),
     };
-    let native_go_groups = language == "go"
-        && rules
-            .get("TS_GO_CLASSICAL_GROUP_REFERENCE")
-            .and_then(|r| rules.detection_binding(r))
-            .is_some_and(|r| r.id == "det:rule-go-classical-group-reference");
-    let native_groups = native_go_groups
-        || language == "rust"
-            && rules
-                .get("TS_RUSTLS_CLASSICAL_GROUP_REFERENCE")
-                .and_then(|r| rules.detection_binding(r))
-                .is_some_and(|r| r.id == "det:rule-rustls-classical-group-reference");
-    if native_groups && text.len() > 512 * 1024 {
-        prepared.limit = Some(("tls_group_context_bytes", 512 * 1024, text.len()));
-    }
+    let native_go_groups = native_go_groups(language, rules);
+    let native_groups = native_groups(language, rules, native_go_groups);
+    inspect_groups(text, &mut prepared, native_groups);
     if !["go", "rust"].contains(&language)
         || text.len() > 512 * 1024
         || tree.root_node().has_error()
     {
         return prepared;
     }
-    let api = if language == "go" {
-        "tls.Config.CurvePreferences"
-    } else {
-        "rustls.aws_lc_rs.kx_groups"
-    };
+    let api = api_name(language);
     if rules
         .knowledge()
         .detection(
@@ -168,47 +169,11 @@ pub(super) fn prepare<'a>(
         prepared.rustls_groups = rustls_struct_groups(&all, text).unwrap_or_default();
     }
     let ready = if language == "go" {
-        let imports: Vec<_> = all
-            .iter()
-            .filter(|n| n.kind() == "import_spec")
-            .filter_map(|n| raw(*n, text))
-            .map(compact)
-            .collect();
-        unshadowed(&all, text, "tls", "go")
-            && imports
-                .iter()
-                .filter(|s| s.as_str() == "\"crypto/tls\"")
-                .count()
-                == 1
-            && !imports.iter().any(|s| {
-                s.starts_with('.')
-                    || s.starts_with("tls\"")
-                    || s.ends_with("/tls\"") && s != "\"crypto/tls\""
-            })
+        collect_imports(text, &all)
     } else {
-        unshadowed(&all, text, "rustls", "rust")
-            && unshadowed(&all, text, "std", "rust")
-            && !all.iter().any(|n| {
-                matches!(n.kind(), "attribute_item" | "inner_attribute_item")
-                    || n.kind() == "use_declaration"
-                        && raw(*n, text).is_some_and(|v| v.contains('*'))
-                    || n.kind() == "macro_invocation"
-                        && n.child_by_field_name("macro").and_then(|m| raw(m, text))
-                            != Some("std::vec")
-            })
+        unshadowed_rustls(text, &all)
     };
-    if ready && language == "go" {
-        for &node in all.iter().filter(|n| n.kind() == "composite_literal") {
-            if syntax_equal(node, text, "[]tls.CurveID{tls.X25519}")
-                || syntax_equal(node, text, "[]tls.CurveID{tls.X25519,}")
-            {
-                prepared
-                    .go_groups
-                    .push((node.start_byte(), node.end_byte()));
-            }
-        }
-        prepared.go_groups.sort_unstable();
-    }
+    prepare_language(text, language, &mut prepared, all, ready);
     if !ready {
         return prepared;
     }
@@ -253,6 +218,89 @@ pub(super) fn prepare<'a>(
     prepared
 }
 
+fn collect_imports(text: &str, all: &Vec<Node<'_>>) -> bool {
+    let imports: Vec<_> = all
+        .iter()
+        .filter(|n| n.kind() == "import_spec")
+        .filter_map(|n| raw(*n, text))
+        .map(compact)
+        .collect();
+    unshadowed(all, text, "tls", "go")
+        && imports
+            .iter()
+            .filter(|s| s.as_str() == "\"crypto/tls\"")
+            .count()
+            == 1
+        && !imports.iter().any(|s| {
+            s.starts_with('.')
+                || s.starts_with("tls\"")
+                || s.ends_with("/tls\"") && s != "\"crypto/tls\""
+        })
+}
+
+fn unshadowed_rustls(text: &str, all: &Vec<Node<'_>>) -> bool {
+    unshadowed(all, text, "rustls", "rust")
+        && unshadowed(all, text, "std", "rust")
+        && !all.iter().any(|n| {
+            matches!(n.kind(), "attribute_item" | "inner_attribute_item")
+                || n.kind() == "use_declaration" && raw(*n, text).is_some_and(|v| v.contains('*'))
+                || n.kind() == "macro_invocation"
+                    && n.child_by_field_name("macro").and_then(|m| raw(m, text)) != Some("std::vec")
+        })
+}
+
+fn api_name(language: &str) -> &'static str {
+    if language == "go" {
+        "tls.Config.CurvePreferences"
+    } else {
+        "rustls.aws_lc_rs.kx_groups"
+    }
+}
+
+fn inspect_groups(text: &str, prepared: &mut Prepared<'_>, native_groups: bool) {
+    if native_groups && text.len() > 512 * 1024 {
+        prepared.limit = Some(("tls_group_context_bytes", 512 * 1024, text.len()));
+    }
+}
+
+fn native_go_groups(language: &str, rules: &RuleSet) -> bool {
+    language == "go"
+        && rules
+            .get("TS_GO_CLASSICAL_GROUP_REFERENCE")
+            .and_then(|r| rules.detection_binding(r))
+            .is_some_and(|r| r.id == "det:rule-go-classical-group-reference")
+}
+
+fn native_groups(language: &str, rules: &RuleSet, native_go_groups: bool) -> bool {
+    native_go_groups
+        || language == "rust"
+            && rules
+                .get("TS_RUSTLS_CLASSICAL_GROUP_REFERENCE")
+                .and_then(|r| rules.detection_binding(r))
+                .is_some_and(|r| r.id == "det:rule-rustls-classical-group-reference")
+}
+
+fn prepare_language(
+    text: &str,
+    language: &str,
+    prepared: &mut Prepared<'_>,
+    all: Vec<Node<'_>>,
+    ready: bool,
+) {
+    if ready && language == "go" {
+        for &node in all.iter().filter(|n| n.kind() == "composite_literal") {
+            if syntax_equal(node, text, "[]tls.CurveID{tls.X25519}")
+                || syntax_equal(node, text, "[]tls.CurveID{tls.X25519,}")
+            {
+                prepared
+                    .go_groups
+                    .push((node.start_byte(), node.end_byte()));
+            }
+        }
+        prepared.go_groups.sort_unstable();
+    }
+}
+
 pub(super) fn occurrence(
     tree: &Tree,
     text: &str,
@@ -262,32 +310,16 @@ pub(super) fn occurrence(
     language: &str,
     prepared: &Prepared<'_>,
 ) -> Option<SourceOccurrence> {
-    if language == "go" && d.rule_id == "TS_GO_CLASSICAL_GROUP_REFERENCE" {
-        return prepared
-            .contains_go_group(span.0, span.1)
+    if let Some(scope) = prepared.group_scope(language, &d.rule_id) {
+        return scope
+            .contains(span.0, span.1)
             .then(|| {
                 SourceOccurrence::from_source_binding(
                     d,
                     span,
-                    "go",
+                    language,
                     SourceKind::ApiCall,
-                    "rule:TS_GO_CLASSICAL_GROUP_REFERENCE:tls.CurveID",
-                    &["X25519".into()],
-                    rules,
-                )
-            })
-            .flatten();
-    }
-    if language == "rust" && d.rule_id == "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE" {
-        return prepared
-            .contains_rustls_group(span.0, span.1)
-            .then(|| {
-                SourceOccurrence::from_source_binding(
-                    d,
-                    span,
-                    "rust",
-                    SourceKind::ApiCall,
-                    "rule:TS_RUSTLS_CLASSICAL_GROUP_REFERENCE:rustls.aws_lc_rs.kx_groups",
+                    scope.binding,
                     &["X25519".into()],
                     rules,
                 )
@@ -326,14 +358,7 @@ pub(super) fn occurrence(
         if field_count("CurvePreferences") != 1 || field_count("CipherSuites") != 1 {
             return None;
         }
-        let classical = elements
-            .iter()
-            .filter(|n| {
-                raw(**n, text).is_some_and(|s| {
-                    compact(s).trim_end_matches(',') == "CurvePreferences:[]tls.CurveID{tls.X25519}"
-                })
-            })
-            .count();
+        let classical = classical_group(text, &elements);
         let suite = elements
             .iter()
             .find(|n| n.start_byte() <= span.0 && span.1 <= n.end_byte())?;
@@ -443,6 +468,17 @@ pub(super) fn occurrence(
         &["X25519".into()],
         rules,
     )
+}
+
+fn classical_group(text: &str, elements: &Vec<Node<'_>>) -> usize {
+    elements
+        .iter()
+        .filter(|n| {
+            raw(**n, text).is_some_and(|s| {
+                compact(s).trim_end_matches(',') == "CurvePreferences:[]tls.CurveID{tls.X25519}"
+            })
+        })
+        .count()
 }
 
 fn rustls_struct_groups(all: &[Node<'_>], text: &str) -> Option<Vec<(usize, usize)>> {
@@ -555,12 +591,21 @@ fn rustls_struct_groups(all: &[Node<'_>], text: &str) -> Option<Vec<(usize, usiz
                 default_count += 1;
             }
         }
-        if group_count == 1 && default_count == 1 {
-            if let Some(field) = group {
-                spans.push((field.start_byte(), field.end_byte()));
-            }
-        }
+        group_declaration(&mut spans, group_count, default_count, group);
     }
     spans.sort_unstable();
     Some(spans)
+}
+
+fn group_declaration(
+    spans: &mut Vec<(usize, usize)>,
+    group_count: i32,
+    default_count: i32,
+    group: Option<Node<'_>>,
+) {
+    if group_count == 1 && default_count == 1 {
+        if let Some(field) = group {
+            spans.push((field.start_byte(), field.end_byte()));
+        }
+    }
 }

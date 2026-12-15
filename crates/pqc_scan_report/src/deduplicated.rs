@@ -87,26 +87,7 @@ pub(crate) fn project_with_document<'a>(
         } else {
             ""
         };
-        let k = serde_json::to_string(&(
-            &f.location.file,
-            f.location.line,
-            f.location.column,
-            evidence,
-            issue(f, knowledge),
-            f.risk.as_str(),
-            isolated,
-            &f.source_snippet,
-            // Coincident records may carry different selected conditions or
-            // locale bindings even when their visible action text is equal.
-            document.map(|doc| {
-                f.recommended_actions
-                    .iter()
-                    .filter(|a| doc.remediation_guidance(&f.finding_id, a).is_some())
-                    .map(|a| crate::guidance_view::identity(Some(doc), f, a, knowledge))
-                    .collect::<Vec<_>>()
-            }),
-        ))
-        .unwrap();
+        let k = group_key(knowledge, document, f, evidence, isolated);
         buckets.entry(k).or_insert_with(Vec::new).push(f);
     }
     let mut view = View {
@@ -156,6 +137,35 @@ pub(crate) fn project_with_document<'a>(
             .or_default() += 1;
     }
     view
+}
+
+fn group_key(
+    knowledge: Option<&pqc_scan_core::knowledge::KnowledgePresentation>,
+    document: Option<&pqc_scan_core::ScanDocument>,
+    f: &Finding,
+    evidence: &str,
+    isolated: &str,
+) -> String {
+    serde_json::to_string(&(
+        &f.location.file,
+        f.location.line,
+        f.location.column,
+        evidence,
+        issue(f, knowledge),
+        f.risk.as_str(),
+        isolated,
+        &f.source_snippet,
+        // Coincident records may carry different selected conditions or
+        // locale bindings even when their visible action text is equal.
+        document.map(|doc| {
+            f.recommended_actions
+                .iter()
+                .filter(|a| doc.remediation_guidance(&f.finding_id, a).is_some())
+                .map(|a| crate::guidance_view::identity(Some(doc), f, a, knowledge))
+                .collect::<Vec<_>>()
+        }),
+    ))
+    .unwrap()
 }
 
 #[cfg(test)]

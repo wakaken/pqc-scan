@@ -76,12 +76,7 @@ pub(super) fn inspect<'a>(
                         (name, name)
                     };
                     let original_name = ctx.source(original);
-                    let canonical = {
-                        match module_prefix.as_deref() {
-                            Some("") | None => original_name.into(),
-                            Some(prefix) => format!("{prefix}.{original_name}"),
-                        }
-                    };
+                    let canonical = canonical_method(&module_prefix, original_name);
                     let namespace = {
                         ctx.knowledge_values(&format!("source.python.namespace:{canonical}"))
                             .is_some()
@@ -248,5 +243,12 @@ pub(super) fn inspect<'a>(
                 }
             }
         }
+    }
+}
+
+fn canonical_method(module_prefix: &Option<String>, original_name: &str) -> String {
+    match module_prefix.as_deref() {
+        Some("") | None => original_name.into(),
+        Some(prefix) => format!("{prefix}.{original_name}"),
     }
 }

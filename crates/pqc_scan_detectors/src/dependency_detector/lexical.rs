@@ -175,11 +175,7 @@ fn gradle_map_body(text: &str) -> &str {
             continue;
         }
         if let Some(q) = quote {
-            if ch == '\\' {
-                escaped = true;
-            } else if ch == q {
-                quote = None;
-            }
+            consume_escape(&mut quote, &mut escaped, ch, q);
             continue;
         }
         if matches!(ch, '\'' | '"') {
@@ -192,6 +188,14 @@ fn gradle_map_body(text: &str) -> &str {
         }
     }
     text
+}
+
+fn consume_escape(quote: &mut Option<char>, escaped: &mut bool, ch: char, q: char) {
+    if ch == '\\' {
+        *escaped = true;
+    } else if ch == q {
+        *quote = None;
+    }
 }
 
 pub(super) fn parse_build_gradle(text: &str) -> Vec<DependencyItem> {
@@ -368,15 +372,7 @@ fn static_declarations(text: &str, hash_comments: bool) -> Vec<StaticDeclaration
                 cursor += 1;
                 continue;
             }
-            if (parenthesized && bytes.get(cursor) != Some(&b')'))
-                || (!parenthesized
-                    && bytes
-                        .get(cursor)
-                        .is_some_and(|b| !matches!(b, b'\n' | b'}' | b';' | b'#'))
-                    && !bytes[cursor..].starts_with(b"//"))
-            {
-                args.clear();
-            }
+            invalid_declaration_end(bytes, cursor, parenthesized, &mut args);
             break;
         }
         if !args.is_empty() {
@@ -389,6 +385,23 @@ fn static_declarations(text: &str, hash_comments: bool) -> Vec<StaticDeclaration
         }
     }
     out
+}
+
+fn invalid_declaration_end(
+    bytes: &[u8],
+    cursor: usize,
+    parenthesized: bool,
+    args: &mut Vec<String>,
+) {
+    if (parenthesized && bytes.get(cursor) != Some(&b')'))
+        || (!parenthesized
+            && bytes
+                .get(cursor)
+                .is_some_and(|b| !matches!(b, b'\n' | b'}' | b';' | b'#'))
+            && !bytes[cursor..].starts_with(b"//"))
+    {
+        args.clear();
+    }
 }
 
 fn quoted_literal(text: &str, start: usize) -> Option<(&str, usize)> {

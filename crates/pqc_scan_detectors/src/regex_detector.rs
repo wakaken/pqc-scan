@@ -50,17 +50,8 @@ impl RegexDetector {
         let mut observations = Vec::new();
         let mut source_occurrences = Vec::new();
         let mut out = Vec::new();
-        let is_go = file.ext().is_some_and(|e| e.eq_ignore_ascii_case("go"))
-            && !crate::source_kind::is_dockerfile(&file.path, text);
-        let imports = if is_go
-            && rules
-                .by_kind(RuleKind::Regex)
-                .any(|r| rules.uses_go_import_selector(r))
-        {
-            Some(go_imports::collect(text, budget.max_ast_nodes))
-        } else {
-            None
-        };
+        let is_go = go_source(file, text);
+        let imports = collect_go_imports(rules, budget, text, is_go);
         let mut status = imports
             .as_ref()
             .map_or(DetectorStatus::NotApplicable, |i| i.status);
@@ -84,13 +75,9 @@ impl RegexDetector {
                 handler == pqc_scan_knowledge::SourceHandler::NodeRsaSign
             }) {
                 if let Some(facts) = &source_facts {
-                    if facts.status() != DetectorStatus::Complete
-                        && (status != DetectorStatus::Truncated || facts.truncated)
-                    {
-                        status = facts.status();
-                    }
+                    merge_status(&mut status, facts);
                     let mut remaining_bytes = budget.max_ast_match_bytes;
-                    for (accepted, found) in facts.rule_matches(rule, rules).iter().enumerate() {
+                    for (accepted, found) in facts.for_rule(rule, rules).hits.iter().enumerate() {
                         if accepted >= budget.max_hits_per_rule
                             || accepted >= budget.max_match_candidates
                         {
@@ -111,50 +98,10 @@ impl RegexDetector {
                                 line,
                                 column,
                             },
-                            evidence: Evidence {
-                                r#type: "regex_match".into(),
-                                r#match: found
-                                    .safe_preview
-                                    .clone()
-                                    .unwrap_or_else(|| mask_preview(raw)),
-                                snippet_preview: found.safe_preview.clone().unwrap_or_else(|| {
-                                    snippet_around(text, found.start, found.end, 64)
-                                }),
-                                metadata: std::collections::BTreeMap::from([
-                                    ("detector".into(), self.name().into()),
-                                    ("scope".into(), rule.scope.clone()),
-                                    ("source_resolution".into(), found.reason.into()),
-                                ]),
-                            },
+                            evidence: rule_evidence(self.name(), text, rule, found, raw),
                         };
-                        if let Some(occurrence) = found.occurrence(
-                            (found.start, found.end),
-                            &detection,
-                            rules,
-                            if file.ext() == Some("ts") {
-                                "typescript"
-                            } else {
-                                "javascript"
-                            },
-                        ) {
-                            source_occurrences.push(occurrence);
-                        }
-                        if observe {
-                            let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
-                                &detection,
-                                pqc_scan_core::ObservationMethod::AstPattern,
-                                raw,
-                                Some((found.start, found.end)),
-                                rules,
-                            );
-                            observations.push(
-                                if rules.shared_knowledge().is_some() && found.source_api_typed {
-                                    draft.with_source_api_references(&found.algorithm_references)
-                                } else {
-                                    draft
-                                },
-                            );
-                        }
+                        collect_occurrence(file, rules, &mut source_occurrences, found, &detection);
+                        collect_draft(rules, observe, &mut observations, found, raw, &detection);
                         out.push(detection);
                     }
                     continue;
@@ -237,20 +184,15 @@ impl RegexDetector {
                         },
                     });
                     let detection = out.last().expect("accepted detection");
-                    source_occurrences.push(
-                        configuration
-                            .as_ref()
-                            .and_then(|c| c.occurrence(detection, (start, end), rules))
-                            .or_else(|| ruby_tls.occurrence(detection, (start, end), rules))
-                            .unwrap_or_else(|| {
-                                pqc_scan_core::recommendation::context::SourceOccurrence::syntax(
-                                    detection,
-                                    (start, end),
-                                    context_language,
-                                    pqc_scan_core::recommendation::context::SourceKind::Unknown,
-                                )
-                            }),
-                    );
+                    source_occurrences.push(configuration_context(
+                        rules,
+                        context_language,
+                        &configuration,
+                        &ruby_tls,
+                        end,
+                        start,
+                        detection,
+                    ));
                     if observe {
                         observations.push(pqc_scan_core::ObservationDraft::source_in_knowledge(
                             out.last().expect("accepted detection"),
@@ -269,27 +211,7 @@ impl RegexDetector {
             }
         }
 
-        let outcome = DetectorOutcome::new(out, status)
-            .with_source_occurrences(source_occurrences)
-            .with_observations(observations)
-            .with_sensitive_ranges(
-                source_facts
-                    .as_ref()
-                    .map(|f| f.sensitive_ranges.clone())
-                    .unwrap_or_default(),
-            )
-            .with_public_algorithm_ranges(
-                source_facts
-                    .as_ref()
-                    .map(|f| f.public_algorithm_ranges.clone())
-                    .unwrap_or_default(),
-            )
-            .with_knowledge_records(
-                source_facts
-                    .as_ref()
-                    .map(|f| f.knowledge_record_ids.clone())
-                    .unwrap_or_default(),
-            );
+        let outcome = regex_outcome(observations, source_occurrences, out, status, &source_facts);
         Ok(
             if let Some((reason, limit, processed)) = source_facts
                 .as_ref()
@@ -306,6 +228,160 @@ impl RegexDetector {
             },
         )
     }
+}
+fn rule_evidence(
+    detector: &str,
+    text: &str,
+    rule: &pqc_scan_rules::Rule,
+    found: &crate::source_facts::SourceMatch,
+    raw: &str,
+) -> Evidence {
+    Evidence {
+        r#type: "regex_match".into(),
+        r#match: found
+            .safe_preview
+            .clone()
+            .unwrap_or_else(|| mask_preview(raw)),
+        snippet_preview: found
+            .safe_preview
+            .clone()
+            .unwrap_or_else(|| snippet_around(text, found.start, found.end, 64)),
+        metadata: std::collections::BTreeMap::from([
+            ("detector".into(), detector.into()),
+            ("scope".into(), rule.scope.clone()),
+            ("source_resolution".into(), found.reason.into()),
+        ]),
+    }
+}
+
+fn collect_go_imports(
+    rules: &RuleSet,
+    budget: crate::DetectorBudget,
+    text: &str,
+    is_go: bool,
+) -> Option<go_imports::Imports> {
+    if is_go
+        && rules
+            .by_kind(RuleKind::Regex)
+            .any(|r| rules.uses_go_import_selector(r))
+    {
+        Some(go_imports::collect(text, budget.max_ast_nodes))
+    } else {
+        None
+    }
+}
+
+fn collect_draft(
+    rules: &RuleSet,
+    observe: bool,
+    observations: &mut Vec<pqc_scan_core::ObservationDraft>,
+    found: &crate::source_facts::SourceMatch,
+    raw: &str,
+    detection: &Detection,
+) {
+    if observe {
+        let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
+            detection,
+            pqc_scan_core::ObservationMethod::AstPattern,
+            raw,
+            Some((found.start, found.end)),
+            rules,
+        );
+        observations.push(
+            if rules.shared_knowledge().is_some() && found.source_api_typed {
+                draft.with_source_api_references(&found.algorithm_references)
+            } else {
+                draft
+            },
+        );
+    }
+}
+
+fn collect_occurrence(
+    file: &ScannableFile,
+    rules: &RuleSet,
+    source_occurrences: &mut Vec<pqc_scan_core::recommendation::context::SourceOccurrence>,
+    found: &crate::source_facts::SourceMatch,
+    detection: &Detection,
+) {
+    if let Some(occurrence) = found.occurrence(
+        (found.start, found.end),
+        detection,
+        rules,
+        if file.ext() == Some("ts") {
+            "typescript"
+        } else {
+            "javascript"
+        },
+    ) {
+        source_occurrences.push(occurrence);
+    }
+}
+
+fn configuration_context(
+    rules: &RuleSet,
+    context_language: &str,
+    configuration: &Option<crate::source_facts::configuration::ConfigurationFacts>,
+    ruby_tls: &ruby_tls::Prepared,
+    end: usize,
+    start: usize,
+    detection: &Detection,
+) -> pqc_scan_core::recommendation::context::SourceOccurrence {
+    configuration
+        .as_ref()
+        .and_then(|c| c.occurrence(detection, (start, end), rules))
+        .or_else(|| ruby_tls.occurrence(detection, (start, end), rules))
+        .unwrap_or_else(|| {
+            pqc_scan_core::recommendation::context::SourceOccurrence::syntax(
+                detection,
+                (start, end),
+                context_language,
+                pqc_scan_core::recommendation::context::SourceKind::Unknown,
+            )
+        })
+}
+
+fn go_source(file: &ScannableFile, text: &str) -> bool {
+    file.ext().is_some_and(|e| e.eq_ignore_ascii_case("go"))
+        && !crate::source_kind::is_dockerfile(&file.path, text)
+}
+
+fn merge_status(status: &mut DetectorStatus, facts: &crate::source_facts::Facts) {
+    if facts.status() != DetectorStatus::Complete
+        && (*status != DetectorStatus::Truncated || facts.truncated)
+    {
+        *status = facts.status();
+    }
+}
+
+fn regex_outcome(
+    observations: Vec<pqc_scan_core::ObservationDraft>,
+    source_occurrences: Vec<pqc_scan_core::recommendation::context::SourceOccurrence>,
+    out: Vec<Detection>,
+    status: DetectorStatus,
+    source_facts: &Option<crate::source_facts::Facts>,
+) -> DetectorOutcome {
+    DetectorOutcome::new(out, status)
+        .with_source_occurrences(source_occurrences)
+        .with_observations(observations)
+        .with_sensitive_ranges(
+            source_facts
+                .as_ref()
+                .map(|f| f.sensitive_ranges.clone())
+                .unwrap_or_default(),
+        )
+        .with_public_algorithm_ranges(
+            source_facts
+                .as_ref()
+                .map(|f| f.public_algorithm_ranges.clone())
+                .unwrap_or_default(),
+        )
+        .with_knowledge_records(
+            source_facts
+                .as_ref()
+                .map(|f| f.knowledge_record_ids.clone())
+                .unwrap_or_default(),
+        )
 }
 
 pub struct BoundedRegexDetector(crate::DetectorBudget);

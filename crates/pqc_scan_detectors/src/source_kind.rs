@@ -13,12 +13,7 @@ pub(crate) fn is_dockerfile(path: &Path, text: &str) -> bool {
     {
         return false;
     }
-    let Some(line) = text
-        .trim_start_matches('\u{feff}')
-        .lines()
-        .map(str::trim)
-        .find(|line| !line.is_empty() && !line.starts_with('#'))
-    else {
+    let Some(line) = docker_prefix(text) else {
         return false;
     };
     let Some((instruction, argument)) = line.split_once(char::is_whitespace) else {
@@ -27,11 +22,7 @@ pub(crate) fn is_dockerfile(path: &Path, text: &str) -> bool {
     let argument = argument.trim();
     if instruction.eq_ignore_ascii_case("ARG") {
         let name = argument.split('=').next().unwrap_or("");
-        return !name.is_empty()
-            && name
-                .bytes()
-                .enumerate()
-                .all(|(i, b)| b == b'_' || b.is_ascii_alphabetic() || i > 0 && b.is_ascii_digit());
+        return valid_directive_name(name);
     }
     if !instruction.eq_ignore_ascii_case("FROM") {
         return false;
@@ -49,6 +40,25 @@ pub(crate) fn is_dockerfile(path: &Path, text: &str) -> bool {
     if image.is_empty() || image.starts_with(['=', '-']) {
         return false;
     }
+    docker_instruction(words)
+}
+
+fn valid_directive_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .enumerate()
+            .all(|(i, b)| b == b'_' || b.is_ascii_alphabetic() || i > 0 && b.is_ascii_digit())
+}
+
+fn docker_prefix(text: &str) -> Option<&str> {
+    text.trim_start_matches('\u{feff}')
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with('#'))
+}
+
+fn docker_instruction(mut words: std::str::SplitWhitespace<'_>) -> bool {
     match words.next() {
         None => true,
         Some(word) if word.eq_ignore_ascii_case("AS") => {

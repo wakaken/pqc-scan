@@ -13,10 +13,14 @@ pub(crate) fn read(root: &Path, path: &Path, max: usize) -> io::Result<Vec<u8>> 
         return Err(invalid());
     }
     let file = open(root, &parts)?;
-    if !file.metadata()?.is_file() || file.metadata()?.len() > max as u64 {
+    if non_file_or_oversized(max, &file)? {
         return Err(invalid());
     }
     read_bounded(file, max)
+}
+
+fn non_file_or_oversized(max: usize, file: &File) -> std::result::Result<bool, io::Error> {
+    Ok(!file.metadata()?.is_file() || file.metadata()?.len() > max as u64)
 }
 
 fn read_bounded(reader: impl Read, max: usize) -> io::Result<Vec<u8>> {

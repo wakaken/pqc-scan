@@ -98,7 +98,7 @@ pub(crate) fn group_findings_with_key(
     groups
 }
 
-fn general(action: &RecommendedAction) -> bool {
+pub(crate) fn general(action: &RecommendedAction) -> bool {
     matches!(
         action.action_id.as_str(),
         "plan.hybrid-migration"

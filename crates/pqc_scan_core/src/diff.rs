@@ -149,6 +149,137 @@ pub fn compare(before: &NativeScan, after: &NativeScan, scope: &str) -> Result<D
         "repository scopes must match explicit scope"
     );
     let mut drift = Vec::new();
+    comparison_reasons(before, after, &mut drift);
+    let old_assets: BTreeMap<_, _> = before.assets.iter().map(|a| (a.id.as_str(), a)).collect();
+    let new_assets: BTreeMap<_, _> = after.assets.iter().map(|a| (a.id.as_str(), a)).collect();
+    let mut assets = Vec::new();
+    for key in old_assets
+        .keys()
+        .chain(new_assets.keys())
+        .copied()
+        .collect::<BTreeSet<_>>()
+    {
+        compare_asset(&old_assets, &new_assets, &mut assets, key);
+    }
+    let old_occ = occurrences(before);
+    let new_occ = occurrences(after);
+    let mut occurrences = Vec::new();
+    for key in old_occ
+        .keys()
+        .chain(new_occ.keys())
+        .copied()
+        .collect::<BTreeSet<_>>()
+    {
+        compare_occurrence(&old_occ, &new_occ, &mut occurrences, key);
+    }
+    // Run-local observations have no cross-scan key. Keep every record visible,
+    // including when neither side can be correlated.
+    index_sources(before, after, &mut occurrences);
+    occurrences.sort_by(|a, b| a.key.cmp(&b.key));
+    let move_candidates = moves(before, after, &old_occ, &new_occ);
+    Ok(DiffReport {
+        schema_version: 1,
+        repository_scope: scope.into(),
+        identity_scheme: IDENTITY_SCHEME.into(),
+        drift,
+        assets,
+        occurrences,
+        move_candidates,
+        limitations: vec![
+            "inventory_v1_has_no_target_level_exhaustive_native_inspection_proof".into(),
+            "absence_is_not_risk_resolution".into(),
+            "weak_occurrence_keys_are_correlation_hints_only".into(),
+            "unknown_extra_input_fields_are_not_compared".into(),
+        ],
+    })
+}
+
+struct IdentityReasons {
+    unknown: &'static str,
+    same: &'static str,
+    different: &'static str,
+}
+
+// Absence from the new scan cannot establish deletion or remediation.
+fn compare_identity<T>(
+    old: Option<&T>,
+    new: Option<&T>,
+    known: fn(&T) -> bool,
+    facts: fn(&T) -> Value,
+    reasons: IdentityReasons,
+) -> (ChangeStatus, &'static str) {
+    let Some(new) = new else {
+        return (ChangeStatus::Unresolved, "target_inspection_not_proven");
+    };
+    if old.is_some_and(|item| !known(item)) || !known(new) {
+        return (ChangeStatus::Unresolved, reasons.unknown);
+    }
+    let Some(old) = old else {
+        return (ChangeStatus::Added, "newly_present_in_observation_set");
+    };
+    if facts(old) == facts(new) {
+        (ChangeStatus::Unchanged, reasons.same)
+    } else {
+        (ChangeStatus::Changed, reasons.different)
+    }
+}
+fn compare_asset(
+    old_assets: &BTreeMap<&str, &CryptoAsset>,
+    new_assets: &BTreeMap<&str, &CryptoAsset>,
+    assets: &mut Vec<RecordChange>,
+    key: &str,
+) {
+    let old = old_assets.get(key).copied();
+    let new = new_assets.get(key).copied();
+    let (status, reason) = compare_identity(
+        old,
+        new,
+        asset_correspondence,
+        asset_facts,
+        IdentityReasons {
+            unknown: "ambiguous_or_unknown_asset_identity",
+            same: "same_exact_asset_key_and_facts",
+            different: "same_exact_asset_key_changed_facts",
+        },
+    );
+    assets.push(change(
+        key,
+        status,
+        old.map(|a| a.id.as_str()),
+        new.map(|a| a.id.as_str()),
+        reason,
+    ));
+}
+
+fn compare_occurrence(
+    old_occ: &BTreeMap<&str, &Observation>,
+    new_occ: &BTreeMap<&str, &Observation>,
+    occurrences: &mut Vec<RecordChange>,
+    key: &str,
+) {
+    let old = old_occ.get(key).copied();
+    let new = new_occ.get(key).copied();
+    let (status, reason) = compare_identity(
+        old,
+        new,
+        observation_correspondence,
+        observation_facts,
+        IdentityReasons {
+            unknown: "ambiguous_or_unknown_occurrence_identity",
+            same: "same_weak_occurrence_key_and_facts",
+            different: "same_weak_occurrence_key_changed_facts",
+        },
+    );
+    occurrences.push(change(
+        key,
+        status,
+        old.map(|o| o.id.as_str()),
+        new.map(|o| o.id.as_str()),
+        reason,
+    ));
+}
+
+fn comparison_reasons(before: &NativeScan, after: &NativeScan, drift: &mut Vec<String>) {
     for (changed, reason) in [
         (
             before.rules_digest != after.rules_digest,
@@ -177,88 +308,9 @@ pub fn compare(before: &NativeScan, after: &NativeScan, scope: &str) -> Result<D
             drift.push(reason.into());
         }
     }
-    let old_assets: BTreeMap<_, _> = before.assets.iter().map(|a| (a.id.as_str(), a)).collect();
-    let new_assets: BTreeMap<_, _> = after.assets.iter().map(|a| (a.id.as_str(), a)).collect();
-    let mut assets = Vec::new();
-    for key in old_assets
-        .keys()
-        .chain(new_assets.keys())
-        .copied()
-        .collect::<BTreeSet<_>>()
-    {
-        let old = old_assets.get(key).copied();
-        let new = new_assets.get(key).copied();
-        let (status, reason) = match (old, new) {
-            (Some(a), Some(b)) if !asset_correspondence(a) || !asset_correspondence(b) => (
-                ChangeStatus::Unresolved,
-                "ambiguous_or_unknown_asset_identity",
-            ),
-            (Some(a), Some(b)) if asset_facts(a) == asset_facts(b) => {
-                (ChangeStatus::Unchanged, "same_exact_asset_key_and_facts")
-            }
-            (Some(_), Some(_)) => (ChangeStatus::Changed, "same_exact_asset_key_changed_facts"),
-            (None, Some(b)) if !asset_correspondence(b) => (
-                ChangeStatus::Unresolved,
-                "ambiguous_or_unknown_asset_identity",
-            ),
-            (None, Some(_)) => (ChangeStatus::Added, "newly_present_in_observation_set"),
-            _ => (ChangeStatus::Unresolved, "target_inspection_not_proven"),
-        };
-        assets.push(change(
-            key,
-            status,
-            old.map(|a| a.id.as_str()),
-            new.map(|a| a.id.as_str()),
-            reason,
-        ));
-    }
-    let old_occ = occurrences(before);
-    let new_occ = occurrences(after);
-    let mut occurrences = Vec::new();
-    for key in old_occ
-        .keys()
-        .chain(new_occ.keys())
-        .copied()
-        .collect::<BTreeSet<_>>()
-    {
-        let old = old_occ.get(key).copied();
-        let new = new_occ.get(key).copied();
-        let (status, reason) = match (old, new) {
-            (Some(a), Some(b))
-                if !observation_correspondence(a) || !observation_correspondence(b) =>
-            {
-                (
-                    ChangeStatus::Unresolved,
-                    "ambiguous_or_unknown_occurrence_identity",
-                )
-            }
-            (Some(a), Some(b)) if observation_facts(a) == observation_facts(b) => (
-                ChangeStatus::Unchanged,
-                "same_weak_occurrence_key_and_facts",
-            ),
-            (Some(_), Some(_)) => (
-                ChangeStatus::Changed,
-                "same_weak_occurrence_key_changed_facts",
-            ),
-            (None, Some(b)) if observation_correspondence(b) => {
-                (ChangeStatus::Added, "newly_present_in_observation_set")
-            }
-            (None, Some(_)) => (
-                ChangeStatus::Unresolved,
-                "ambiguous_or_unknown_occurrence_identity",
-            ),
-            _ => (ChangeStatus::Unresolved, "target_inspection_not_proven"),
-        };
-        occurrences.push(change(
-            key,
-            status,
-            old.map(|o| o.id.as_str()),
-            new.map(|o| o.id.as_str()),
-            reason,
-        ));
-    }
-    // Run-local observations have no cross-scan key. Keep every record visible,
-    // including when neither side can be correlated.
+}
+
+fn index_sources(before: &NativeScan, after: &NativeScan, occurrences: &mut Vec<RecordChange>) {
     for (source, side) in [(before, "before"), (after, "after")] {
         for o in source
             .observations
@@ -274,23 +326,6 @@ pub fn compare(before: &NativeScan, after: &NativeScan, scope: &str) -> Result<D
             ));
         }
     }
-    occurrences.sort_by(|a, b| a.key.cmp(&b.key));
-    let move_candidates = moves(before, after, &old_occ, &new_occ);
-    Ok(DiffReport {
-        schema_version: 1,
-        repository_scope: scope.into(),
-        identity_scheme: IDENTITY_SCHEME.into(),
-        drift,
-        assets,
-        occurrences,
-        move_candidates,
-        limitations: vec![
-            "inventory_v1_has_no_target_level_exhaustive_native_inspection_proof".into(),
-            "absence_is_not_risk_resolution".into(),
-            "weak_occurrence_keys_are_correlation_hints_only".into(),
-            "unknown_extra_input_fields_are_not_compared".into(),
-        ],
-    })
 }
 
 fn change(
@@ -455,6 +490,21 @@ fn moves(
     let a = candidates(before, &unchanged_content);
     let b = candidates(after, &unchanged_content);
     let mut result = Vec::new();
+    collect_moves(old, new, a, b, &mut result);
+    result.sort_by(|a, b| {
+        (&a.before_occurrence_key, &a.after_occurrence_key)
+            .cmp(&(&b.before_occurrence_key, &b.after_occurrence_key))
+    });
+    result
+}
+
+fn collect_moves(
+    old: &BTreeMap<&str, &Observation>,
+    new: &BTreeMap<&str, &Observation>,
+    a: BTreeMap<String, Vec<(&Observation, Option<Value>)>>,
+    b: BTreeMap<String, Vec<(&Observation, Option<Value>)>>,
+    result: &mut Vec<MoveCandidate>,
+) {
     for (anchor, left) in a {
         let Some(right) = b.get(&anchor) else {
             continue;
@@ -481,9 +531,4 @@ fn moves(
             });
         }
     }
-    result.sort_by(|a, b| {
-        (&a.before_occurrence_key, &a.after_occurrence_key)
-            .cmp(&(&b.before_occurrence_key, &b.after_occurrence_key))
-    });
-    result
 }

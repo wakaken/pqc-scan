@@ -119,12 +119,7 @@ fn decode_backslashes(text: &str) -> String {
             out.push('\\');
             break;
         };
-        let width = match next {
-            'x' => 2,
-            'u' => 4,
-            'U' => 8,
-            _ => 0,
-        };
+        let width = escape_width(next);
         if width > 0 {
             let mut digits = String::new();
             if next == 'u' && chars.peek() == Some(&'{') {
@@ -155,19 +150,32 @@ fn decode_backslashes(text: &str) -> String {
                 out.push_str(&digits);
             }
         } else {
-            match next {
-                'n' => out.push('\n'),
-                'r' => out.push('\r'),
-                't' => out.push('\t'),
-                '\\' | '/' | '"' | '\'' => out.push(next),
-                _ => {
-                    out.push('\\');
-                    out.push(next);
-                }
-            }
+            push_escape(&mut out, next);
         }
     }
     out
+}
+
+fn escape_width(next: char) -> i32 {
+    match next {
+        'x' => 2,
+        'u' => 4,
+        'U' => 8,
+        _ => 0,
+    }
+}
+
+fn push_escape(out: &mut String, next: char) {
+    match next {
+        'n' => out.push('\n'),
+        'r' => out.push('\r'),
+        't' => out.push('\t'),
+        '\\' | '/' | '"' | '\'' => out.push(next),
+        _ => {
+            out.push('\\');
+            out.push(next);
+        }
+    }
 }
 fn decoded_literal(raw: &str) -> String {
     let body = serde_json::from_str::<String>(raw)
@@ -220,85 +228,25 @@ fn scan(text: &str, depth: usize, fuel: &mut usize) -> Vec<Range<usize>> {
             if let Some(end) = lexed.value_end(text, value) {
                 ranges.push(tokens[value].span.start..end);
             } else if let Some(token) = tokens.get(value) {
-                if token.kind == SourceTokenKind::Word
-                    && super::literal(&text[token.span.clone()])
-                    && !lexed.symbol(value + 1, b'(')
-                    && !lexed.symbol(value + 1, b'.')
-                {
-                    let end = text[token.span.start..]
-                        .find(|c: char| {
-                            c.is_whitespace() || matches!(c, ',' | ';' | '}' | ']' | '<' | '>')
-                        })
-                        .map_or(text.len(), |n| token.span.start + n);
-                    ranges.push(token.span.start..end);
-                }
+                scan_word_token(text, &mut ranges, &lexed, value, token);
             }
         }
-        if token.kind == SourceTokenKind::Quoted && raw.contains('<') && !raw.contains(['\\', '&'])
-        {
-            let body = token.quoted_body.as_ref().unwrap();
-            if text[body.clone()].trim_start().starts_with('<') {
-                if depth >= 2 {
-                    ranges.push(token.span.clone());
-                } else {
-                    ranges.extend(
-                        scan(&text[body.clone()], depth + 1, fuel)
-                            .into_iter()
-                            .map(|r| body.start + r.start..body.start + r.end),
-                    );
-                }
-            }
-        }
+        scan_quoted_markup(text, depth, fuel, &mut ranges, token, raw);
         if token.kind == SourceTokenKind::Quoted && raw.contains(['\\', '&', '%']) {
             let decoded = decoded_literal(raw);
-            if decoded != raw.trim_matches(['\'', '"']) {
-                if depth >= 2 || *fuel < decoded.len() {
-                    // Preserve ordinary escaped literals; withhold only syntax-bearing
-                    // regions that cannot be inspected within the shared budget.
-                    if decoded.contains([':', '=', '@', '<']) {
-                        ranges.push(token.span.clone());
-                    }
-                } else if decoded.contains('\u{fffd}') && decoded.contains("://")
-                    || !scan(&decoded, depth + 1, fuel).is_empty()
-                    || super::redact_text(&decoded) != decoded
-                {
-                    ranges.push(token.span.clone());
-                }
-            }
+            scan_decoded_value(depth, fuel, &mut ranges, token, raw, decoded);
         }
     }
     for comment in &lexed.comments {
         let raw = &text[comment.clone()];
-        let prefix = if raw.starts_with("//") || raw.starts_with("/*") {
-            2
-        } else {
-            1
-        };
+        let prefix = opening_width(raw);
         let end = if raw.ends_with("*/") {
             comment.end - 2
         } else {
             comment.end
         };
         let start = comment.start + prefix;
-        if start < end {
-            if depth >= 2 {
-                let fragment = &text[start..end];
-                if fragment
-                    .split(|c: char| !c.is_ascii_alphanumeric() && !matches!(c, '_' | '-'))
-                    .any(credential)
-                    || fragment.contains(['\\', '%', '&'])
-                        && fragment.contains([':', '=', '@', '<'])
-                {
-                    ranges.push(start..end);
-                }
-            } else {
-                ranges.extend(
-                    scan(&text[start..end], depth + 1, fuel)
-                        .into_iter()
-                        .map(|r| start + r.start..start + r.end),
-                );
-            }
-        }
+        scan_nested_value(text, depth, fuel, &mut ranges, end, start);
     }
     // Encoded unquoted locators (requirements/lockfile forms) have no token-to-
     // decoded offset map either. Keep the exact original token as the boundary.
@@ -306,21 +254,128 @@ fn scan(text: &str, depth: usize, fuel: &mut usize) -> Vec<Range<usize>> {
     for part in
         text.split_inclusive(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>'))
     {
-        if part.contains('%') || part.contains("&#") {
-            let decoded = decode_percent(&decode_entities(part));
-            if decoded != part
-                && (urls().is_match(&decoded)
-                    || super::redact_text(&decoded) != decoded
-                    || decoded.contains('\u{fffd}') && decoded.contains("://"))
-            {
-                ranges.push(offset..offset + part.len());
-            }
-        }
+        scan_encoded_part(&mut ranges, offset, part);
         offset += part.len();
     }
     yaml_aliases(text, &lexed, &mut ranges, fuel);
     ranges.sort_unstable_by_key(|r| (r.start, r.end));
     ranges
+}
+
+fn opening_width(raw: &str) -> usize {
+    if raw.starts_with("//") || raw.starts_with("/*") {
+        2
+    } else {
+        1
+    }
+}
+
+fn scan_quoted_markup(
+    text: &str,
+    depth: usize,
+    fuel: &mut usize,
+    ranges: &mut Vec<Range<usize>>,
+    token: &super::SourceToken,
+    raw: &str,
+) {
+    if token.kind == SourceTokenKind::Quoted && raw.contains('<') && !raw.contains(['\\', '&']) {
+        let body = token.quoted_body.as_ref().unwrap();
+        if text[body.clone()].trim_start().starts_with('<') {
+            if depth >= 2 {
+                ranges.push(token.span.clone());
+            } else {
+                ranges.extend(
+                    scan(&text[body.clone()], depth + 1, fuel)
+                        .into_iter()
+                        .map(|r| body.start + r.start..body.start + r.end),
+                );
+            }
+        }
+    }
+}
+
+fn scan_decoded_value(
+    depth: usize,
+    fuel: &mut usize,
+    ranges: &mut Vec<Range<usize>>,
+    token: &super::SourceToken,
+    raw: &str,
+    decoded: String,
+) {
+    if decoded != raw.trim_matches(['\'', '"']) {
+        if depth >= 2 || *fuel < decoded.len() {
+            // Preserve ordinary escaped literals; withhold only syntax-bearing
+            // regions that cannot be inspected within the shared budget.
+            if decoded.contains([':', '=', '@', '<']) {
+                ranges.push(token.span.clone());
+            }
+        } else if decoded.contains('\u{fffd}') && decoded.contains("://")
+            || !scan(&decoded, depth + 1, fuel).is_empty()
+            || super::redact_text(&decoded) != decoded
+        {
+            ranges.push(token.span.clone());
+        }
+    }
+}
+
+fn scan_encoded_part(ranges: &mut Vec<Range<usize>>, offset: usize, part: &str) {
+    if part.contains('%') || part.contains("&#") {
+        let decoded = decode_percent(&decode_entities(part));
+        if decoded != part
+            && (urls().is_match(&decoded)
+                || super::redact_text(&decoded) != decoded
+                || decoded.contains('\u{fffd}') && decoded.contains("://"))
+        {
+            ranges.push(offset..offset + part.len());
+        }
+    }
+}
+
+fn scan_nested_value(
+    text: &str,
+    depth: usize,
+    fuel: &mut usize,
+    ranges: &mut Vec<Range<usize>>,
+    end: usize,
+    start: usize,
+) {
+    if start < end {
+        if depth >= 2 {
+            let fragment = &text[start..end];
+            if fragment
+                .split(|c: char| !c.is_ascii_alphanumeric() && !matches!(c, '_' | '-'))
+                .any(credential)
+                || fragment.contains(['\\', '%', '&']) && fragment.contains([':', '=', '@', '<'])
+            {
+                ranges.push(start..end);
+            }
+        } else {
+            ranges.extend(
+                scan(&text[start..end], depth + 1, fuel)
+                    .into_iter()
+                    .map(|r| start + r.start..start + r.end),
+            );
+        }
+    }
+}
+
+fn scan_word_token(
+    text: &str,
+    ranges: &mut Vec<Range<usize>>,
+    lexed: &SourceTokens,
+    value: usize,
+    token: &super::SourceToken,
+) {
+    if token.kind == SourceTokenKind::Word
+        && super::literal(&text[token.span.clone()])
+        && !lexed.symbol(value + 1, b'(')
+        && !lexed.symbol(value + 1, b'.')
+    {
+        let end = text[token.span.start..]
+            .find(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '}' | ']' | '<' | '>'))
+            .map_or(text.len(), |n| token.span.start + n);
+        ranges.push(token.span.start..end);
+    }
 }
 fn yaml_aliases(
     text: &str,
@@ -339,16 +394,7 @@ fn yaml_aliases(
     let offsets: Vec<_> = std::iter::once(0)
         .chain(text.match_indices('\n').map(|(i, _)| i + 1))
         .collect();
-    let indents: Vec<_> = offsets
-        .iter()
-        .enumerate()
-        .map(|(row, &start)| {
-            let end = offsets.get(row + 1).copied().unwrap_or(text.len());
-            let line = &text[start..end];
-            let trimmed = line.trim_start_matches([' ', '\t']);
-            line.len() - trimmed.len() + if trimmed.starts_with("- ") { 2 } else { 0 }
-        })
-        .collect();
+    let indents: Vec<_> = line_indents(text, &offsets);
     let mut anchors: BTreeMap<String, Vec<Range<usize>>> = BTreeMap::new();
     for c in anchor.captures_iter(text) {
         let marker = c.get(0).unwrap();
@@ -361,14 +407,7 @@ fn yaml_aliases(
                 .trim_start_matches([' ', '\t'])
                 .len();
         let mut end = line_end;
-        if let Ok(i) = lexed.tokens.binary_search_by_key(&start, |t| t.span.start) {
-            let token = &lexed.tokens[i];
-            if token.kind == SourceTokenKind::Quoted {
-                end = token.span.end;
-            } else if matches!(token.kind, SourceTokenKind::Symbol(b'{' | b'[')) {
-                end = token.close.map_or(text.len(), |j| lexed.tokens[j].span.end);
-            }
-        }
+        token_at_offset(text, lexed, start, &mut end);
         if end == line_end {
             let base = indents[row];
             for j in row + 1..offsets.len() {
@@ -404,12 +443,46 @@ fn yaml_aliases(
         }
         *fuel -= region.len();
         for c in alias.captures_iter(&text[region]) {
-            if visited.insert(c["name"].to_owned()) {
-                if let Some(values) = anchors.get(&c["name"]) {
-                    ranges.extend(values.iter().cloned());
-                    pending.extend(values.iter().cloned());
-                }
-            }
+            visit_alias(ranges, &anchors, &mut pending, &mut visited, c);
+        }
+    }
+}
+
+fn line_indents(text: &str, offsets: &[usize]) -> Vec<usize> {
+    offsets
+        .iter()
+        .enumerate()
+        .map(|(row, &start)| {
+            let end = offsets.get(row + 1).copied().unwrap_or(text.len());
+            let line = &text[start..end];
+            let trimmed = line.trim_start_matches([' ', '\t']);
+            line.len() - trimmed.len() + if trimmed.starts_with("- ") { 2 } else { 0 }
+        })
+        .collect()
+}
+
+fn token_at_offset(text: &str, lexed: &SourceTokens, start: usize, end: &mut usize) {
+    if let Ok(i) = lexed.tokens.binary_search_by_key(&start, |t| t.span.start) {
+        let token = &lexed.tokens[i];
+        if token.kind == SourceTokenKind::Quoted {
+            *end = token.span.end;
+        } else if matches!(token.kind, SourceTokenKind::Symbol(b'{' | b'[')) {
+            *end = token.close.map_or(text.len(), |j| lexed.tokens[j].span.end);
+        }
+    }
+}
+
+fn visit_alias(
+    ranges: &mut Vec<Range<usize>>,
+    anchors: &std::collections::BTreeMap<String, Vec<Range<usize>>>,
+    pending: &mut Vec<Range<usize>>,
+    visited: &mut std::collections::BTreeSet<String>,
+    c: regex::Captures<'_>,
+) {
+    if visited.insert(c["name"].to_owned()) {
+        if let Some(values) = anchors.get(&c["name"]) {
+            ranges.extend(values.iter().cloned());
+            pending.extend(values.iter().cloned());
         }
     }
 }
@@ -479,32 +552,44 @@ fn xml(text: &str, ranges: &mut Vec<Range<usize>>) {
         }
         let attrs = tag.name("attrs").unwrap();
         let parsed: Vec<_> = attributes().captures_iter(attrs.as_str()).collect();
-        let named_secret = parsed.iter().any(|a| {
-            matches!(a["key"].to_ascii_lowercase().as_str(), "name" | "key")
-                && credential(&decoded_literal(&a["value"]))
-        });
+        let named_secret = named_secret(&parsed);
         for attr in parsed {
             if credential(&attr["key"])
                 || (named_secret && attr["key"].eq_ignore_ascii_case("value"))
             {
                 let v = attr.name("value").unwrap();
-                let end = if v.as_str().starts_with('"') && !v.as_str().ends_with('"')
-                    || v.as_str().starts_with('\'') && !v.as_str().ends_with('\'')
-                {
-                    whole.end()
-                } else {
-                    attrs.start() + v.end()
-                };
+                let end = attribute_end(whole, attrs, v);
                 ranges.push(attrs.start() + v.start()..end);
             }
         }
-        if !close && !empty && (credential(&name) || named_secret) {
+        if secret_element(&name, close, empty, named_secret) {
             active = Some((name, whole.end(), 1));
         }
     }
     if let Some((_, start, _)) = active {
         ranges.push(start..text.len());
     }
+}
+
+fn attribute_end(whole: regex::Match<'_>, attrs: regex::Match<'_>, v: regex::Match<'_>) -> usize {
+    if v.as_str().starts_with('"') && !v.as_str().ends_with('"')
+        || v.as_str().starts_with('\'') && !v.as_str().ends_with('\'')
+    {
+        whole.end()
+    } else {
+        attrs.start() + v.end()
+    }
+}
+
+fn named_secret(parsed: &Vec<regex::Captures<'_>>) -> bool {
+    parsed.iter().any(|a| {
+        matches!(a["key"].to_ascii_lowercase().as_str(), "name" | "key")
+            && credential(&decoded_literal(&a["value"]))
+    })
+}
+
+fn secret_element(name: &str, close: bool, empty: bool, named_secret: bool) -> bool {
+    !close && !empty && (credential(name) || named_secret)
 }
 fn yaml_blocks(text: &str, ranges: &mut Vec<Range<usize>>) {
     static KEY: OnceLock<Regex> = OnceLock::new();

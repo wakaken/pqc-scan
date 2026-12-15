@@ -151,26 +151,32 @@ impl KnowledgeSnapshot {
                 .into_iter()
                 .map(str::to_owned),
         );
-        let mut render = |text: &str| -> Option<String> {
-            let mut output = String::new();
-            let mut offset = 0;
-            for (start, end, id, property) in substitutions(text).ok()? {
-                output.push_str(&text[offset..start]);
-                let target = self.verified_at(id, date)?;
-                output.push_str(version_value(target, property)?);
-                used.insert(id.into());
-                offset = end;
-            }
-            output.push_str(&text[offset..]);
-            (output.len() <= 4096).then_some(output)
-        };
+
         let mut result = record.clone();
         let Body::Message { fields, steps, .. } = &mut result.body else {
             return None;
         };
         for value in fields.values_mut().chain(steps.iter_mut()) {
-            *value = render(value)?;
+            *value = substitute_message(value, &mut used, |id| self.verified_at(id, date))?;
         }
         Some((result, used))
     }
+}
+
+fn substitute_message<'a>(
+    text: &str,
+    used: &mut BTreeSet<String>,
+    verified: impl Fn(&str) -> Option<&'a Record>,
+) -> Option<String> {
+    let mut output = String::new();
+    let mut offset = 0;
+    for (start, end, id, property) in substitutions(text).ok()? {
+        output.push_str(&text[offset..start]);
+        let target = verified(id)?;
+        output.push_str(version_value(target, property)?);
+        used.insert(id.into());
+        offset = end;
+    }
+    output.push_str(&text[offset..]);
+    (output.len() <= 4096).then_some(output)
 }

@@ -54,28 +54,9 @@ pub(super) fn normalize(
     let Some(ts) = tokens(text, tree, bytes, left) else {
         return false;
     };
-    let mut depth = 0;
-    let mut strict = module
-        || strict_directive(&ts)
-        || text
-            .lines()
-            .take(10)
-            .any(|l| l.trim_start().starts_with("// Flags:") && l.contains("--use-strict"));
-    for (i, t) in ts.iter().enumerate() {
-        if depth == 0
-            && (t.value == "export"
-                || t.value == "import"
-                    && ts.get(i + 1).is_some_and(|n| !matches!(n.value, "(" | ".")))
-        {
-            strict = true;
-        }
-        if t.value == "{" {
-            depth += 1;
-        }
-        if t.value == "}" {
-            depth -= 1;
-        }
-    }
+    let depth = 0;
+    let mut strict = strict_mode(text, module, &ts);
+    collect_scope_tokens(&ts, depth, &mut strict);
     let mut functions = vec![];
     let mut classes = vec![];
     for (i, t) in ts.iter().enumerate() {
@@ -145,25 +126,7 @@ pub(super) fn normalize(
                 ));
             }
         }
-        if n.kind() == "statement_block"
-            && n.parent().is_some_and(|p| {
-                matches!(
-                    p.kind(),
-                    "catch_clause"
-                        | "try_statement"
-                        | "if_statement"
-                        | "for_statement"
-                        | "for_in_statement"
-                        | "while_statement"
-                        | "function_declaration"
-                        | "generator_function_declaration"
-                        | "program"
-                        | "statement_block"
-                )
-            })
-        {
-            block_ends.insert(n.end_byte());
-        }
+        normalize_statement(&mut block_ends, n);
         let mut c = n.walk();
         nodes.extend(n.named_children(&mut c));
     }
@@ -318,31 +281,91 @@ pub(super) fn normalize(
         if spend(left, 1).is_none() {
             return false;
         }
-        if n.kind() == "call_expression" && !n.has_error() && !text[n.byte_range()].contains("?.") {
-            let after = text[n.end_byte()..].trim_start();
-            if (after.starts_with('=') && !after.starts_with("==") && !after.starts_with("=>"))
-                || after.starts_with("**=")
-                || after.starts_with("in ")
-            {
-                blank(bytes, n.start_byte(), n.end_byte());
-                bytes[n.start_byte()] = b'_';
-            }
-        }
-        if n.kind() == "parenthesized_expression"
-            && n.named_child_count() == 1
-            && n.named_child(0).is_some_and(|c| c.kind() == "identifier")
-            && n.parent()
-                .is_some_and(|p| matches!(p.kind(), "array_pattern" | "assignment_pattern"))
-        {
-            bytes[n.start_byte()] = b' ';
-            bytes[n.end_byte() - 1] = b' ';
-        }
+        normalize_call(text, bytes, n);
+        normalize_parentheses(bytes, n);
         let mut c = n.walk();
         for ch in n.named_children(&mut c) {
             pending.push(ch);
         }
     }
     *left > 0
+}
+
+fn collect_scope_tokens(ts: &Vec<Token<'_>>, mut depth: i32, strict: &mut bool) {
+    for (i, t) in ts.iter().enumerate() {
+        if depth == 0
+            && (t.value == "export"
+                || t.value == "import"
+                    && ts.get(i + 1).is_some_and(|n| !matches!(n.value, "(" | ".")))
+        {
+            *strict = true;
+        }
+        if t.value == "{" {
+            depth += 1;
+        }
+        if t.value == "}" {
+            depth -= 1;
+        }
+    }
+}
+
+fn normalize_call(text: &str, bytes: &mut [u8], n: tree_sitter::Node<'_>) {
+    if n.kind() == "call_expression" && !n.has_error() && !text[n.byte_range()].contains("?.") {
+        let after = text[n.end_byte()..].trim_start();
+        if (after.starts_with('=') && !after.starts_with("==") && !after.starts_with("=>"))
+            || after.starts_with("**=")
+            || after.starts_with("in ")
+        {
+            blank(bytes, n.start_byte(), n.end_byte());
+            bytes[n.start_byte()] = b'_';
+        }
+    }
+}
+
+fn normalize_parentheses(bytes: &mut [u8], n: tree_sitter::Node<'_>) {
+    if n.kind() == "parenthesized_expression"
+        && n.named_child_count() == 1
+        && n.named_child(0).is_some_and(|c| c.kind() == "identifier")
+        && n.parent()
+            .is_some_and(|p| matches!(p.kind(), "array_pattern" | "assignment_pattern"))
+    {
+        bytes[n.start_byte()] = b' ';
+        bytes[n.end_byte() - 1] = b' ';
+    }
+}
+
+fn normalize_statement(
+    block_ends: &mut std::collections::BTreeSet<usize>,
+    n: tree_sitter::Node<'_>,
+) {
+    if n.kind() == "statement_block"
+        && n.parent().is_some_and(|p| {
+            matches!(
+                p.kind(),
+                "catch_clause"
+                    | "try_statement"
+                    | "if_statement"
+                    | "for_statement"
+                    | "for_in_statement"
+                    | "while_statement"
+                    | "function_declaration"
+                    | "generator_function_declaration"
+                    | "program"
+                    | "statement_block"
+            )
+        })
+    {
+        block_ends.insert(n.end_byte());
+    }
+}
+
+fn strict_mode(text: &str, module: bool, ts: &Vec<Token<'_>>) -> bool {
+    module
+        || strict_directive(ts)
+        || text
+            .lines()
+            .take(10)
+            .any(|l| l.trim_start().starts_with("// Flags:") && l.contains("--use-strict"))
 }
 
 #[cfg(test)]

@@ -93,31 +93,9 @@ impl CertificateDetector {
         let (mut objects, mut status) = {
             // A DER name/extension may itself contain PEM-looking text. Prefer
             // actual DER parsing rather than a substring-based format guess.
-            let der = parse_der_object(&file.bytes, knowledge.as_ref());
-            if der.0.is_empty() && der.1 != DetectorStatus::NotApplicable {
-                decoded_pem = true;
-                parse_pem_objects(
-                    file.text
-                        .as_deref()
-                        .map(str::as_bytes)
-                        .unwrap_or(&file.bytes),
-                    knowledge.as_ref(),
-                )
-            } else {
-                der
-            }
+            parse_certificate_input(file, &knowledge, &mut decoded_pem)
         };
-        if decoded_pem {
-            if let Some(map) = file.decoded_source_offsets() {
-                for object in &mut objects {
-                    if let Ok(i) = map.binary_search_by_key(&object.byte_offset, |p| p.0) {
-                        object.byte_offset = map[i].1;
-                    } else {
-                        status = DetectorStatus::Partial;
-                    }
-                }
-            }
-        }
+        map_pem_offsets(file, decoded_pem, &mut objects, &mut status);
         let file_path = file.path.to_string_lossy().into_owned();
         if objects.is_empty() && status == DetectorStatus::NotApplicable {
             let observations = if observe {
@@ -225,15 +203,7 @@ impl CertificateDetector {
                 mark_partial(&mut status);
             }
             let interval_valid = info.not_before_unix <= info.not_after_unix;
-            let validity = assessment_time.filter(|_| interval_valid).map(|now| {
-                if now < info.not_before_unix {
-                    "not_yet_valid"
-                } else if now > info.not_after_unix {
-                    "expired"
-                } else {
-                    "valid"
-                }
-            });
+            let validity = validity_at(assessment_time, info, interval_valid);
             if !interval_valid
                 || (assessment_time.is_none()
                     && rules
@@ -366,27 +336,98 @@ impl CertificateDetector {
                 }
             }
         }
-        let outcome = DetectorOutcome::new(
-            out,
-            if applicable {
-                status
-            } else {
-                DetectorStatus::NotApplicable
-            },
+        let outcome = inspection_outcome(applicable, knowledge, status, out, observations);
+        Ok(parameter_status(status, missing_dsa_parameters, outcome))
+    }
+}
+
+fn validity_at(
+    assessment_time: Option<i64>,
+    info: &CertificateAttributes,
+    interval_valid: bool,
+) -> Option<&str> {
+    assessment_time.filter(|_| interval_valid).map(|now| {
+        if now < info.not_before_unix {
+            "not_yet_valid"
+        } else if now > info.not_after_unix {
+            "expired"
+        } else {
+            "valid"
+        }
+    })
+}
+
+fn parse_certificate_input(
+    file: &ScannableFile,
+    knowledge: &Option<knowledge::DerKnowledge<'_>>,
+    decoded_pem: &mut bool,
+) -> (Vec<LocatedCertificate>, DetectorStatus) {
+    let der = parse_der_object(&file.bytes, knowledge.as_ref());
+    if der.0.is_empty() && der.1 != DetectorStatus::NotApplicable {
+        *decoded_pem = true;
+        parse_pem_objects(
+            file.text
+                .as_deref()
+                .map(str::as_bytes)
+                .unwrap_or(&file.bytes),
+            knowledge.as_ref(),
         )
-        .with_observations(observations)
-        .with_knowledge_records(
-            knowledge
-                .map(knowledge::DerKnowledge::into_consulted)
-                .unwrap_or_default(),
-        );
-        Ok(
-            if missing_dsa_parameters && status == DetectorStatus::Partial {
-                outcome.with_explanation("DSA algorithm identified; absent public-key parameters prevent complete key-attribute inspection.")
-            } else {
-                outcome
-            },
-        )
+    } else {
+        der
+    }
+}
+
+fn map_pem_offsets(
+    file: &ScannableFile,
+    decoded_pem: bool,
+    objects: &mut Vec<LocatedCertificate>,
+    status: &mut DetectorStatus,
+) {
+    if decoded_pem {
+        if let Some(map) = file.decoded_source_offsets() {
+            for object in objects {
+                if let Ok(i) = map.binary_search_by_key(&object.byte_offset, |p| p.0) {
+                    object.byte_offset = map[i].1;
+                } else {
+                    *status = DetectorStatus::Partial;
+                }
+            }
+        }
+    }
+}
+
+fn inspection_outcome(
+    applicable: bool,
+    knowledge: Option<knowledge::DerKnowledge<'_>>,
+    status: DetectorStatus,
+    out: Vec<Detection>,
+    observations: Vec<pqc_scan_core::ObservationDraft>,
+) -> DetectorOutcome {
+    DetectorOutcome::new(
+        out,
+        if applicable {
+            status
+        } else {
+            DetectorStatus::NotApplicable
+        },
+    )
+    .with_observations(observations)
+    .with_knowledge_records(
+        knowledge
+            .map(knowledge::DerKnowledge::into_consulted)
+            .unwrap_or_default(),
+    )
+}
+
+fn parameter_status(
+    status: DetectorStatus,
+    missing_dsa_parameters: bool,
+    outcome: DetectorOutcome,
+) -> DetectorOutcome {
+    if missing_dsa_parameters && status == DetectorStatus::Partial {
+        outcome.with_explanation("DSA algorithm identified; absent public-key parameters prevent complete key-attribute inspection.")
+    } else {
+        outcome
     }
 }
 fn container_explanation() -> &'static str {
@@ -575,19 +616,7 @@ fn parse_pem_objects(
                 Some(b) if b.label == label => {
                     if label == b"CERTIFICATE" {
                         let decoded = pem::parse(&bytes[b.byte_offset..offset + line.len()]);
-                        match decoded.and_then(|p| {
-                            attributes::parse_certificate_der_in(p.contents(), knowledge)
-                                .map_err(|_| pem::PemError::MalformedFraming)
-                        }) {
-                            Ok(attributes) => objects.push(LocatedCertificate {
-                                attributes,
-                                line: b.line,
-                                column: b.column,
-                                object_index: b.index,
-                                byte_offset: b.byte_offset,
-                            }),
-                            Err(_) => malformed = true,
-                        }
+                        parse_pem_block(knowledge, &mut objects, &mut malformed, b, decoded);
                     } else if known_non_certificate_pem(label) {
                         other_objects = true;
                     } else {
@@ -605,7 +634,7 @@ fn parse_pem_objects(
     let incomplete_attributes = objects
         .iter()
         .any(|o| o.attributes.status != DetectorStatus::Complete);
-    let status = if malformed || incomplete_attributes || (!objects.is_empty() && unsupported) {
+    let status = if partial_pem(&objects, malformed, unsupported, incomplete_attributes) {
         DetectorStatus::Partial
     } else if unsupported {
         DetectorStatus::Unsupported
@@ -617,6 +646,37 @@ fn parse_pem_objects(
         DetectorStatus::Complete
     };
     (objects, status)
+}
+
+fn partial_pem(
+    objects: &[LocatedCertificate],
+    malformed: bool,
+    unsupported: bool,
+    incomplete_attributes: bool,
+) -> bool {
+    malformed || incomplete_attributes || (!objects.is_empty() && unsupported)
+}
+
+fn parse_pem_block(
+    knowledge: Option<&knowledge::DerKnowledge<'_>>,
+    objects: &mut Vec<LocatedCertificate>,
+    malformed: &mut bool,
+    b: PemBlock<'_>,
+    decoded: std::result::Result<pem::Pem, pem::PemError>,
+) {
+    match decoded.and_then(|p| {
+        attributes::parse_certificate_der_in(p.contents(), knowledge)
+            .map_err(|_| pem::PemError::MalformedFraming)
+    }) {
+        Ok(attributes) => objects.push(LocatedCertificate {
+            attributes,
+            line: b.line,
+            column: b.column,
+            object_index: b.index,
+            byte_offset: b.byte_offset,
+        }),
+        Err(_) => *malformed = true,
+    }
 }
 
 fn pem_label<'a>(line: &'a [u8], prefix: &[u8]) -> Option<&'a [u8]> {

@@ -81,12 +81,7 @@ fn scope(state: &State, id: u64, request: ScopeRequest) -> Result<Value> {
         let entry = cohorts.entry(key.clone()).or_insert_with(|| json!({"key":key,"purpose":parts[0],"role":parts[1],"location":parts[2],"total":0,"eligible":0,"owned":0}));
         entry["total"] = (entry["total"].as_u64().unwrap() + 1).into();
         if t.is_bindable() {
-            let field = if excluded.contains(&(i + 1)) {
-                "owned"
-            } else {
-                "eligible"
-            };
-            entry[field] = (entry[field].as_u64().unwrap() + 1).into();
+            ownership_field(&excluded, i, entry);
         }
         if !keys.contains(&key) {
             continue;
@@ -108,6 +103,15 @@ fn scope(state: &State, id: u64, request: ScopeRequest) -> Result<Value> {
     Ok(
         json!({"input":e.input(),"total":all,"ambiguous":ambiguous,"owned":owned,"targets":rows,"cohorts":cohorts.into_values().collect::<Vec<_>>()}),
     )
+}
+
+fn ownership_field(excluded: &std::collections::BTreeSet<usize>, i: usize, entry: &mut Value) {
+    let field = if excluded.contains(&(i + 1)) {
+        "owned"
+    } else {
+        "eligible"
+    };
+    entry[field] = (entry[field].as_u64().unwrap() + 1).into();
 }
 
 #[derive(Deserialize)]
@@ -335,13 +339,19 @@ fn targets(state: &State, query: &TargetQuery) -> Result<Value> {
     let role_labels = roles.iter().map(|role| (role.clone(), json!({"ja":pqc_scan_report::migration_role_label(role,pqc_scan_report::ReportLanguage::Ja),"en":pqc_scan_report::migration_role_label(role,pqc_scan_report::ReportLanguage::En)}))).collect::<BTreeMap<_,_>>();
     let mut value = json!({"input":e.input(),"total":rows.len(),"all_total":e.targets().len(),"roles":roles,"role_labels":role_labels,"page":query.page,"targets":result});
     if let Some(snapshot) = &state.knowledge {
-        let date = e
-            .knowledge()
-            .map(|r| r.reference_date)
-            .unwrap_or_else(|| snapshot.manifest().reference_date.clone());
+        let date = evidence_date(e, snapshot);
         value["context_choices"] = context_choices(snapshot, &date);
     }
     Ok(value)
+}
+
+fn evidence_date(
+    e: SavedEvidence,
+    snapshot: &Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+) -> String {
+    e.knowledge()
+        .map(|r| r.reference_date)
+        .unwrap_or_else(|| snapshot.manifest().reference_date.clone())
 }
 
 // Choices are public catalog references, not deployment/support assertions.
@@ -463,15 +473,25 @@ fn group_selections(
                 references,
             )?
         };
-        for number in group.selected {
-            selections.push(ContextSelection {
-                target_index: number.checked_sub(1).context("invalid index")?,
-                system_id: group.system_id.clone(),
-                claims: claims.clone(),
-            });
-        }
+        append_selections(&mut selections, group.selected, &group.system_id, claims)?;
     }
     Ok(selections)
+}
+
+fn append_selections(
+    selections: &mut Vec<ContextSelection>,
+    selected: Vec<usize>,
+    system_id: &str,
+    claims: ContextClaims,
+) -> anyhow::Result<()> {
+    for number in selected {
+        selections.push(ContextSelection {
+            target_index: number.checked_sub(1).context("invalid index")?,
+            system_id: system_id.to_owned(),
+            claims: claims.clone(),
+        });
+    }
+    Ok(())
 }
 fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Value> {
     if filename.as_ref().is_some_and(|name| {
@@ -482,15 +502,7 @@ fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Val
     }) {
         bail!("invalid filename");
     }
-    if let Some(kb) = &state.knowledge {
-        SavedEvidence::from_bytes_with_knowledge_at_collection(
-            &bytes,
-            InputFormat::InventoryV1,
-            kb.clone(),
-        )?;
-    } else {
-        SavedEvidence::from_bytes(&bytes, InputFormat::InventoryV1)?;
-    }
+    read_import(state, &bytes)?;
     let mut jobs = state.jobs.lock().unwrap();
     if jobs.active || jobs.next >= 20 {
         bail!("session busy or full");
@@ -508,6 +520,19 @@ fn import(state: &State, bytes: Vec<u8>, filename: Option<String>) -> Result<Val
     }
     jobs.entries.insert(id, job.clone());
     Ok(job)
+}
+
+fn read_import(state: &State, bytes: &[u8]) -> anyhow::Result<()> {
+    if let Some(kb) = &state.knowledge {
+        SavedEvidence::from_bytes_with_knowledge_at_collection(
+            bytes,
+            InputFormat::InventoryV1,
+            kb.clone(),
+        )?;
+    } else {
+        SavedEvidence::from_bytes(bytes, InputFormat::InventoryV1)?;
+    }
+    Ok(())
 }
 fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
     let e = evidence_at(state, id, Some(request.as_of()))?;
@@ -542,16 +567,7 @@ fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
                 if selected.is_empty() {
                     bail!("unbound answers");
                 }
-                let answers = answers
-                    .into_iter()
-                    .map(|a| match a {
-                        Answer::Known { field, value } => ClaimAnswer {
-                            field,
-                            value: Some(value.into_value()),
-                        },
-                        Answer::Unknown { field } => ClaimAnswer { field, value: None },
-                    })
-                    .collect::<Vec<_>>();
+                let answers = map_answers(answers);
                 ContextClaims::from_answers(
                     &answers,
                     Provenance::operator(
@@ -604,11 +620,7 @@ fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
             input_sha256,
             as_of,
             context,
-        } => {
-            let c = MigrationContext::from_bytes(context.as_bytes())?;
-            c.bind(&e, &as_of)?;
-            (input_sha256, as_of, Some(c.to_bytes()?))
-        }
+        } => preview_binding(&e, input_sha256, as_of, context)?,
     };
     if sha != e.input().sha256 {
         return Err(migration::Error::InputBindingMismatch.into());
@@ -618,26 +630,15 @@ fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
     let mut purpose_conflicting = false;
     if let Some(bytes) = &bytes {
         let v: Value = serde_json::from_slice(bytes)?;
-        let context = MigrationContext::from_bytes(bytes)?;
-        let bound = context.bind(&e, &as_of)?;
-        let lookup = e
-            .targets()
-            .iter()
-            .enumerate()
-            .map(|(i, t)| (t.id.as_str(), (i, t)))
-            .collect::<BTreeMap<_, _>>();
-        for binding in v["bindings"].as_array().context("invalid context")? {
-            let (i, t) = lookup
-                .get(binding["target_id"].as_str().context("invalid target")?)
-                .context("invalid target")?;
-            scope.push(display(*i, t));
-            if let Some(target) = bound.target(&t.id) {
-                purpose_conflicting |= target.purpose_conflicting;
-                for claim in target.claims() {
-                    resolved.push(json!({"target_number":i+1,"field":claim.field,"freshness":claim.freshness}));
-                }
-            }
-        }
+        validate_preview_binding(
+            e,
+            &as_of,
+            &mut scope,
+            &mut resolved,
+            &mut purpose_conflicting,
+            v,
+            bytes,
+        )?;
     }
     let token = random_token()?;
     let as_of = migration::parse_as_of(&as_of)?;
@@ -657,6 +658,64 @@ fn preview(state: &State, id: u64, request: Preview) -> Result<Value> {
     Ok(
         json!({"token":token,"input_sha256":sha,"as_of":as_of,"scope":scope,"context":context,"resolved":resolved,"purpose_conflicting":purpose_conflicting}),
     )
+}
+
+fn validate_preview_binding(
+    e: SavedEvidence,
+    as_of: &str,
+    scope: &mut Vec<Value>,
+    resolved: &mut Vec<Value>,
+    purpose_conflicting: &mut bool,
+    v: Value,
+    bytes: &[u8],
+) -> anyhow::Result<()> {
+    let context = MigrationContext::from_bytes(bytes)?;
+    let bound = context.bind(&e, as_of)?;
+    let lookup = e
+        .targets()
+        .iter()
+        .enumerate()
+        .map(|(i, t)| (t.id.as_str(), (i, t)))
+        .collect::<BTreeMap<_, _>>();
+    for binding in v["bindings"].as_array().context("invalid context")? {
+        let (i, t) = lookup
+            .get(binding["target_id"].as_str().context("invalid target")?)
+            .context("invalid target")?;
+        scope.push(display(*i, t));
+        if let Some(target) = bound.target(&t.id) {
+            *purpose_conflicting |= target.purpose_conflicting;
+            for claim in target.claims() {
+                resolved.push(
+                    json!({"target_number":i+1,"field":claim.field,"freshness":claim.freshness}),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+fn preview_binding(
+    e: &SavedEvidence,
+    input_sha256: String,
+    as_of: String,
+    context: String,
+) -> anyhow::Result<(String, String, Option<Vec<u8>>)> {
+    let c = MigrationContext::from_bytes(context.as_bytes())?;
+    c.bind(e, &as_of)?;
+    Ok((input_sha256, as_of, Some(c.to_bytes()?)))
+}
+
+fn map_answers(answers: Vec<Answer>) -> Vec<ClaimAnswer> {
+    answers
+        .into_iter()
+        .map(|a| match a {
+            Answer::Known { field, value } => ClaimAnswer {
+                field,
+                value: Some(value.into_value()),
+            },
+            Answer::Unknown { field } => ClaimAnswer { field, value: None },
+        })
+        .collect::<Vec<_>>()
 }
 fn confirm(
     state: &State,
@@ -684,11 +743,7 @@ fn confirm(
         .map(MigrationContext::from_bytes)
         .transpose()?;
     progress(json!({"phase":"evaluating","targets":e.targets().len()}));
-    let report = if state.knowledge.is_some() {
-        migration::evaluate_with_knowledge(&e, context.as_ref(), &draft.as_of)?
-    } else {
-        migration::evaluate(&e, context.as_ref(), &draft.as_of)?
-    };
+    let report = confirmed_report(state, &draft, &e, &context)?;
     let language = match confirmation.language.as_deref().unwrap_or("ja") {
         "en" => pqc_scan_report::ReportLanguage::En,
         "ja" => pqc_scan_report::ReportLanguage::Ja,
@@ -713,36 +768,12 @@ fn confirm(
         .entries
         .get_mut(&id)
         .context("unavailable job")?["migration_ready"] = false.into();
-    let label = state
-        .jobs
-        .lock()
-        .unwrap()
-        .entries
-        .get(&id)
-        .and_then(|j| {
-            if j["kind"] == "saved" {
-                j["display_name"].as_str()
-            } else {
-                j["path"]
-                    .as_str()
-                    .filter(|p| !p.is_empty() && *p != ".")
-                    .or_else(|| j["display_name"].as_str())
-            }
-        })
-        .unwrap_or("Saved scan")
-        .chars()
-        .take(120)
-        .collect::<String>();
+    let label = job_label(state, id);
     let mut label = label
         .chars()
         .filter(|c| !c.is_control())
         .collect::<String>();
-    if label.len() > 256 {
-        while label.len() > 253 {
-            label.pop();
-        }
-        label.push_str("...");
-    }
+    truncate_label(&mut label);
     let report_progress = |phase| {
         use pqc_scan_report::MigrationReportProgress as P;
         progress(match phase {
@@ -783,14 +814,7 @@ fn confirm(
         vec![]
     };
     progress(json!({"phase":"context"}));
-    if let Some(bytes) = draft.context {
-        receipts.push(pqc_scan_core::safe_output::write_with_receipt(
-            &context_path,
-            bytes,
-        )?);
-    } else if context_path.exists() {
-        std::fs::remove_file(&context_path)?;
-    }
+    write_confirmed_context(draft, context_path, &mut receipts)?;
     if let Some(kb) = state.knowledge.as_deref() {
         super::super::knowledge_provenance::write_saved(
             kb,
@@ -814,6 +838,67 @@ fn confirm(
         result["knowledge"] = format!("reports/{id}/migration.knowledge.v2.json").into();
     }
     Ok(result)
+}
+
+fn write_confirmed_context(
+    draft: Draft,
+    context_path: PathBuf,
+    receipts: &mut Vec<pqc_scan_core::safe_output::OutputReceipt>,
+) -> anyhow::Result<()> {
+    if let Some(bytes) = draft.context {
+        receipts.push(pqc_scan_core::safe_output::write_with_receipt(
+            &context_path,
+            bytes,
+        )?);
+    } else if context_path.exists() {
+        std::fs::remove_file(&context_path)?;
+    }
+    Ok(())
+}
+
+fn confirmed_report(
+    state: &State,
+    draft: &Draft,
+    e: &SavedEvidence,
+    context: &Option<MigrationContext>,
+) -> std::result::Result<migration::MigrationAssessment, anyhow::Error> {
+    Ok(if state.knowledge.is_some() {
+        migration::evaluate_with_knowledge(e, context.as_ref(), &draft.as_of)?
+    } else {
+        migration::evaluate(e, context.as_ref(), &draft.as_of)?
+    })
+}
+
+fn job_label(state: &State, id: u64) -> String {
+    state
+        .jobs
+        .lock()
+        .unwrap()
+        .entries
+        .get(&id)
+        .and_then(|j| {
+            if j["kind"] == "saved" {
+                j["display_name"].as_str()
+            } else {
+                j["path"]
+                    .as_str()
+                    .filter(|p| !p.is_empty() && *p != ".")
+                    .or_else(|| j["display_name"].as_str())
+            }
+        })
+        .unwrap_or("Saved scan")
+        .chars()
+        .take(120)
+        .collect::<String>()
+}
+
+fn truncate_label(label: &mut String) {
+    if label.len() > 256 {
+        while label.len() > 253 {
+            label.pop();
+        }
+        label.push_str("...");
+    }
 }
 fn start_generation(state: &Arc<State>, id: u64, confirmation: Confirmation) -> Result<Value> {
     if !matches!(
@@ -850,31 +935,35 @@ fn start_generation(state: &Arc<State>, id: u64, confirmation: Confirmation) -> 
     );
     let owner = Arc::clone(state);
     std::thread::spawn(move || {
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            confirm(&owner, id, confirmation, |phase| {
-                let mut runs = owner.generations.lock().unwrap();
-                if let Some(run) = runs.get_mut(&id) {
-                    run.value = phase;
-                    run.value["status"] = "running".into();
-                }
-            })
-        }));
-        let value = match result {
-            Ok(Ok(result)) => json!({"status":"ready","phase":"complete","result":result}),
-            Ok(Err(error)) => {
-                json!({"status":"failed","error":error.downcast_ref::<migration::Error>().map(ToString::to_string).unwrap_or_else(||if error.to_string()=="resource_limit" {"resource_limit".into()}else{"generation_failed".into()})})
-            }
-            Err(_) => json!({"status":"failed","error":"generation_failed"}),
-        };
-        if value["status"] == "failed" {
-            owner.drafts.lock().unwrap().remove(&id);
-        }
-        owner.jobs.lock().unwrap().active = false;
-        if let Some(run) = owner.generations.lock().unwrap().get_mut(&id) {
-            run.value = value;
-        }
+        finish_generation(id, confirmation, owner);
     });
     Ok(json!({"token":token,"status":"running"}))
+}
+
+fn finish_generation(id: u64, confirmation: Confirmation, owner: Arc<State>) {
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        confirm(&owner, id, confirmation, |phase| {
+            let mut runs = owner.generations.lock().unwrap();
+            if let Some(run) = runs.get_mut(&id) {
+                run.value = phase;
+                run.value["status"] = "running".into();
+            }
+        })
+    }));
+    let value = match result {
+        Ok(Ok(result)) => json!({"status":"ready","phase":"complete","result":result}),
+        Ok(Err(error)) => {
+            json!({"status":"failed","error":error.downcast_ref::<migration::Error>().map(ToString::to_string).unwrap_or_else(||if error.to_string()=="resource_limit" {"resource_limit".into()}else{"generation_failed".into()})})
+        }
+        Err(_) => json!({"status":"failed","error":"generation_failed"}),
+    };
+    if value["status"] == "failed" {
+        owner.drafts.lock().unwrap().remove(&id);
+    }
+    owner.jobs.lock().unwrap().active = false;
+    if let Some(run) = owner.generations.lock().unwrap().get_mut(&id) {
+        run.value = value;
+    }
 }
 fn dispatch(
     request: &mut Request,
@@ -911,48 +1000,19 @@ fn dispatch(
         bail!("generation busy");
     }
     match (request.method(), route) {
-        (&Method::Get, "api/migration/use-evidence") => {
-            let offset = parameters
-                .page
-                .checked_mul(parameters.limit)
-                .context("invalid page")?;
-            Ok(migration::uses::list(
-                &evidence(state, id)?,
-                offset,
-                parameters.limit,
-            )?)
-        }
+        (&Method::Get, "api/migration/use-evidence") => list_use_evidence(state, &parameters, id),
         (&Method::Get, "api/migration/overview") => overview(state, id),
         (&Method::Post, "api/migration/scope") => scope(
             state,
             id,
             serde_json::from_slice(&body(request, PREVIEW_LIMIT)?)?,
         ),
-        (&Method::Get, "api/migration/progress") => {
-            let runs = state.generations.lock().unwrap();
-            let run = runs
-                .get(&id)
-                .filter(|g| Some(g.token.as_str()) == header(request, "X-Pqc-Migration-Token"))
-                .context("unavailable generation")?;
-            Ok(run.value.clone())
-        }
+        (&Method::Get, "api/migration/progress") => generation_status(request, state, id),
         (&Method::Post, "api/migration/start") => {
             start_generation(state, id, serde_json::from_slice(&body(request, 1024)?)?)
         }
         (&Method::Get, "api/migration/targets") => targets(state, &parameters),
-        (&Method::Post, "api/migration/preview") => {
-            let mut value = preview(
-                state,
-                id,
-                serde_json::from_slice(&body(request, PREVIEW_LIMIT)?)?,
-            )?;
-            if header(request, "X-Pqc-Compact-Preview") == Some("1") {
-                value.as_object_mut().unwrap().retain(|key, _| {
-                    ["token", "input_sha256", "as_of", "context"].contains(&key.as_str())
-                });
-            }
-            Ok(value)
-        }
+        (&Method::Post, "api/migration/preview") => preview_response(request, state, id),
         (&Method::Post, "api/migration/assess") => {
             if state.jobs.lock().unwrap().active {
                 bail!("busy");
@@ -975,6 +1035,46 @@ fn dispatch(
         }
         _ => bail!("invalid route"),
     }
+}
+
+fn preview_response(request: &mut Request, state: &Arc<State>, id: u64) -> anyhow::Result<Value> {
+    let mut value = preview(
+        state,
+        id,
+        serde_json::from_slice(&body(request, PREVIEW_LIMIT)?)?,
+    )?;
+    if header(request, "X-Pqc-Compact-Preview") == Some("1") {
+        value
+            .as_object_mut()
+            .unwrap()
+            .retain(|key, _| ["token", "input_sha256", "as_of", "context"].contains(&key.as_str()));
+    }
+    Ok(value)
+}
+
+fn list_use_evidence(
+    state: &Arc<State>,
+    parameters: &TargetQuery,
+    id: u64,
+) -> anyhow::Result<Value> {
+    let offset = parameters
+        .page
+        .checked_mul(parameters.limit)
+        .context("invalid page")?;
+    Ok(migration::uses::list(
+        &evidence(state, id)?,
+        offset,
+        parameters.limit,
+    )?)
+}
+
+fn generation_status(request: &mut Request, state: &Arc<State>, id: u64) -> anyhow::Result<Value> {
+    let runs = state.generations.lock().unwrap();
+    let run = runs
+        .get(&id)
+        .filter(|g| Some(g.token.as_str()) == header(request, "X-Pqc-Migration-Token"))
+        .context("unavailable generation")?;
+    Ok(run.value.clone())
 }
 // Each part stays byte-exact, including duplicate keys and line endings.
 // Do not parse and reserialize the supplied context or prior inventory in JS.
@@ -999,7 +1099,7 @@ fn use_report(
         Some("bundle") => "bundle",
         _ => bail!("invalid format"),
     };
-    if q.page != 0 || q.limit != 100 || !q.search.is_empty() || !q.role.is_empty() {
+    if invalid_export_query(&q) {
         bail!("invalid query");
     }
     let as_of = header(request, "X-Pqc-As-Of")
@@ -1029,23 +1129,15 @@ fn use_report(
         bail!("invalid sizes")
     }
     let mut parts = Vec::new();
-    for size in sizes {
-        let mut bytes = vec![0; size];
-        request.as_reader().read_exact(&mut bytes)?;
-        parts.push(bytes);
-    }
+    read_report_parts(request, sizes, &mut parts)?;
     let part = |i: usize| (!parts[i].is_empty()).then_some(parts[i].as_slice());
     let context = part(1).map(MigrationContext::from_bytes).transpose()?;
-    let base = migration::evaluate_with_knowledge(&e, context.as_ref(), &as_of)?;
-    let result = uses::assess(
-        &e,
-        &base,
-        UseInputs {
-            context: &parts[0],
-            previous: part(2),
-            previous_inventory: part(3),
-        },
-    )?;
+    let review = pqc_scan_core::application::Review::start(&e, context.as_ref(), &as_of)?;
+    let result = review.assess_uses(UseInputs {
+        context: &parts[0],
+        previous: part(2),
+        previous_inventory: part(3),
+    })?;
     let lang = match header(request, "X-Pqc-Language") {
         Some("ja") => pqc_scan_report::ReportLanguage::Ja,
         Some("en") => pqc_scan_report::ReportLanguage::En,
@@ -1060,19 +1152,45 @@ fn use_report(
     // If they cannot fit together, use the original separate download routes.
     if format == "bundle" && 8 + json.len() + md.len() + html.len() <= RESPONSE_LIMIT {
         let mut bytes = Vec::with_capacity(8 + json.len() + md.len() + html.len());
-        for part in [&json, &md] {
-            bytes.extend_from_slice(&u32::try_from(part.len())?.to_be_bytes());
-        }
+        append_bundle_lengths(&json, &md, &mut bytes)?;
         for part in [json, md, html] {
             bytes.extend(part);
         }
         return Ok(("application/octet-stream", bytes));
     }
-    Ok(if format == "md" {
+    Ok(report_response(format, md, html))
+}
+
+fn read_report_parts(
+    request: &mut Request,
+    sizes: [usize; 4],
+    parts: &mut Vec<Vec<u8>>,
+) -> anyhow::Result<()> {
+    for size in sizes {
+        let mut bytes = vec![0; size];
+        request.as_reader().read_exact(&mut bytes)?;
+        parts.push(bytes);
+    }
+    Ok(())
+}
+
+fn append_bundle_lengths(json: &[u8], md: &[u8], bytes: &mut Vec<u8>) -> anyhow::Result<()> {
+    for part in [json, md] {
+        bytes.extend_from_slice(&u32::try_from(part.len())?.to_be_bytes());
+    }
+    Ok(())
+}
+
+fn invalid_export_query(q: &TargetQuery) -> bool {
+    q.page != 0 || q.limit != 100 || !q.search.is_empty() || !q.role.is_empty()
+}
+
+fn report_response(format: &str, md: Vec<u8>, html: Vec<u8>) -> (&str, Vec<u8>) {
+    if format == "md" {
         ("text/markdown; charset=utf-8", md)
     } else {
         ("text/html; charset=utf-8", html)
-    })
+    }
 }
 pub(super) fn handle(mut request: Request, state: &Arc<State>, route: &str, query: &str) {
     let result = if route == "api/migration/use-report" {

@@ -197,14 +197,7 @@ pub(super) fn ranges_with_knowledge(
                     .filter(|n| n.kind() != "comment")
                     .enumerate()
                 {
-                    let named = argument
-                        .child_by_field_name("name")
-                        .and_then(|n| text.get(n.byte_range()))
-                        .map(|s| {
-                            s.trim_start_matches('$')
-                                .replace('_', "")
-                                .to_ascii_lowercase()
-                        });
+                    let named = argument_name(text, argument);
                     let qualified = if let Some(canonical) = canonical {
                         canonical.as_str()
                     } else if node.start_byte() <= callee.end_byte() {
@@ -346,21 +339,14 @@ pub(super) fn ranges_with_knowledge(
                     continue;
                 }
                 let value = unwrap_value(*value);
-                if literal_data(value) {
-                    out.push(value.byte_range());
-                    if value.kind() == "binary_expression" {
-                        uncertain_scopes.insert(*local_scope);
-                    }
-                } else if let Some(alias) = reference_name(value, text) {
-                    added.push((*local_scope, alias.to_owned()));
-                } else {
-                    // A known key initializer whose expression cannot be
-                    // resolved stays protected beyond the unwrap envelope.
-                    protect_nested_values(value, &mut out);
-                    if !literal_only_call(value) {
-                        uncertain_scopes.insert(*local_scope);
-                    }
-                }
+                record_literal(
+                    text,
+                    &mut out,
+                    &mut uncertain_scopes,
+                    &mut added,
+                    local_scope,
+                    value,
+                );
             }
         }
         let before = secret_names.len();
@@ -386,44 +372,14 @@ pub(super) fn ranges_with_knowledge(
         // The key's definition is unresolved beyond the finite alias envelope.
         // Protect literal initializers in the affected function, not unrelated
         // functions or their normal statements/variable references.
-        let scopes: BTreeSet<_> = if exhausted || node_limited {
-            secret_names
-                .iter()
-                .map(|(scope, _)| *scope)
-                .chain(uncertain_scopes)
-                .collect()
-        } else {
-            uncertain_scopes
-        };
+        let scopes: BTreeSet<_> =
+            affected_scopes(secret_names, uncertain_scopes, node_limited, exhausted);
         let mut scopes = scopes;
-        for (scope, range) in scoped_literals {
-            if node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0) {
-                out.push(range);
-            }
-        }
+        collect_scope_ranges(&mut out, scoped_literals, node_limited, &scopes);
         if name == "ruby" {
             ruby.extend_captures(&mut scopes);
         }
-        for (local_scope, _, value) in &assignments {
-            if matches!(local_scope, Scope::Ruby(_)) {
-                if node_limited || scopes.contains(local_scope) {
-                    ruby::protect_values(*value, &mut out);
-                }
-                continue;
-            }
-            if (node_limited || scopes.contains(local_scope) || *local_scope == Scope::Legacy(0))
-                && (literal_data(unwrap_value(*value))
-                    || matches!(
-                        unwrap_value(*value).kind(),
-                        "parenthesized_expression"
-                            | "cast_expression"
-                            | "pointer_expression"
-                            | "ref_expression"
-                    ))
-            {
-                out.push(value.byte_range());
-            }
-        }
+        collect_local_values(&mut out, assignments, node_limited, scopes);
     }
     // Recovered or budget-omitted call shapes must not publish their uninspected
     // argument content. Ordinary matched calls preserve variable references.
@@ -433,6 +389,100 @@ pub(super) fn ranges_with_knowledge(
             .map(|(start, end)| *start..*end),
     );
     out
+}
+
+fn affected_scopes(
+    secret_names: BTreeSet<(Scope, String)>,
+    uncertain_scopes: BTreeSet<Scope>,
+    node_limited: bool,
+    exhausted: bool,
+) -> BTreeSet<Scope> {
+    if exhausted || node_limited {
+        secret_names
+            .iter()
+            .map(|(scope, _)| *scope)
+            .chain(uncertain_scopes)
+            .collect()
+    } else {
+        uncertain_scopes
+    }
+}
+
+fn argument_name(text: &str, argument: Node<'_>) -> Option<String> {
+    argument
+        .child_by_field_name("name")
+        .and_then(|n| text.get(n.byte_range()))
+        .map(|s| {
+            s.trim_start_matches('$')
+                .replace('_', "")
+                .to_ascii_lowercase()
+        })
+}
+
+fn collect_local_values(
+    out: &mut Vec<Range<usize>>,
+    assignments: Vec<(Scope, String, Node<'_>)>,
+    node_limited: bool,
+    scopes: BTreeSet<Scope>,
+) {
+    for (local_scope, _, value) in &assignments {
+        if matches!(local_scope, Scope::Ruby(_)) {
+            if node_limited || scopes.contains(local_scope) {
+                ruby::protect_values(*value, out);
+            }
+            continue;
+        }
+        if (node_limited || scopes.contains(local_scope) || *local_scope == Scope::Legacy(0))
+            && (literal_data(unwrap_value(*value))
+                || matches!(
+                    unwrap_value(*value).kind(),
+                    "parenthesized_expression"
+                        | "cast_expression"
+                        | "pointer_expression"
+                        | "ref_expression"
+                ))
+        {
+            out.push(value.byte_range());
+        }
+    }
+}
+
+fn collect_scope_ranges(
+    out: &mut Vec<Range<usize>>,
+    scoped_literals: Vec<(Scope, Range<usize>)>,
+    node_limited: bool,
+    scopes: &BTreeSet<Scope>,
+) {
+    for (scope, range) in scoped_literals {
+        if node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0) {
+            out.push(range);
+        }
+    }
+}
+
+fn record_literal(
+    text: &str,
+    out: &mut Vec<Range<usize>>,
+    uncertain_scopes: &mut BTreeSet<Scope>,
+    added: &mut Vec<(Scope, String)>,
+    local_scope: &Scope,
+    value: Node<'_>,
+) {
+    if literal_data(value) {
+        out.push(value.byte_range());
+        if value.kind() == "binary_expression" {
+            uncertain_scopes.insert(*local_scope);
+        }
+    } else if let Some(alias) = reference_name(value, text) {
+        added.push((*local_scope, alias.to_owned()));
+    } else {
+        // A known key initializer whose expression cannot be
+        // resolved stays protected beyond the unwrap envelope.
+        protect_nested_values(value, out);
+        if !literal_only_call(value) {
+            uncertain_scopes.insert(*local_scope);
+        }
+    }
 }
 
 // Walk only a secret-valued expression, never the file. Preserve the public
@@ -608,12 +658,16 @@ fn reference_name<'a>(node: Node<'_>, text: &'a str) -> Option<&'a str> {
         "->get()",
     ] {
         if let Some(base) = raw.strip_suffix(suffix) {
-            if !base.is_empty() && base.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
+            if valid_reference_name(base) {
                 return Some(base);
             }
         }
     }
-    (!raw.is_empty() && raw.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')).then_some(raw)
+    (valid_reference_name(raw)).then_some(raw)
+}
+
+fn valid_reference_name(raw: &str) -> bool {
+    !raw.is_empty() && raw.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
 }
 
 fn literal_data(node: Node<'_>) -> bool {
@@ -649,15 +703,7 @@ fn secret_named_argument(name: &str, parameter: &str, qualified: &str) -> bool {
         return false;
     }
     if name.starts_with("sodium_crypto_") {
-        return matches!(
-            parameter,
-            "secretkey" | "keypair" | "clientkeypair" | "serverkeypair" | "decapsulationkey"
-        ) || (parameter == "seed" && name.ends_with("_seed_keypair"))
-            || (parameter == "n"
-                && matches!(
-                    name,
-                    "sodium_crypto_scalarmult" | "sodium_crypto_scalarmult_base"
-                ));
+        return private_parameter(name, parameter);
     }
     if matches!(name, "mldsa44_sign" | "mldsa65_sign" | "mldsa87_sign") {
         return parameter == "sk";
@@ -687,6 +733,18 @@ fn secret_named_argument(name: &str, parameter: &str, qualified: &str) -> bool {
             );
     }
     false
+}
+
+fn private_parameter(name: &str, parameter: &str) -> bool {
+    matches!(
+        parameter,
+        "secretkey" | "keypair" | "clientkeypair" | "serverkeypair" | "decapsulationkey"
+    ) || (parameter == "seed" && name.ends_with("_seed_keypair"))
+        || (parameter == "n"
+            && matches!(
+                name,
+                "sodium_crypto_scalarmult" | "sodium_crypto_scalarmult_base"
+            ))
 }
 
 fn secret_argument(name: &str, index: usize, qualified: &str) -> bool {
@@ -723,17 +781,10 @@ fn registered_secret_argument_shape(
                     "lookup.v1",
                     &format!("source.php.static:{class}::frombytes"),
                 )?;
-                let field_is = |record: &pqc_scan_knowledge::Record,
-                                field: &str,
-                                allowed: &[&str]| match &record.body
-                {
-                    pqc_scan_knowledge::Body::Detection {
-                        values, language, ..
-                    } if language.as_deref().is_none_or(|v| v == "php") => values
-                        .get(field)
-                        .is_some_and(|v| allowed.contains(&v.as_str())),
-                    _ => false,
-                };
+                let field_is =
+                    |record: &pqc_scan_knowledge::Record, field: &str, allowed: &[&str]| {
+                        registered_argument(record, field, allowed)
+                    };
                 if field_is(owner, "role", &["encap", "verify"])
                     && field_is(operation, "operation", &["import"])
                 {
@@ -757,7 +808,29 @@ fn registered_secret_argument_shape(
     }
     let name = callee.to_ascii_lowercase();
     let php = ["openssl_", "sodium_crypto_", "mlkem", "mldsa", "xwing_"];
-    let eligible = match language {
+    let eligible = eligible_argument(language, callee, &name, php);
+    if !eligible {
+        return None;
+    }
+    let positional = secret_argument_shape(&name, index, qualified)?;
+    Some(named.map_or(positional, |parameter| {
+        secret_named_argument(&name, parameter, qualified)
+    }))
+}
+
+fn registered_argument(record: &pqc_scan_knowledge::Record, field: &str, allowed: &[&str]) -> bool {
+    match &record.body {
+        pqc_scan_knowledge::Body::Detection {
+            values, language, ..
+        } if language.as_deref().is_none_or(|v| v == "php") => values
+            .get(field)
+            .is_some_and(|v| allowed.contains(&v.as_str())),
+        _ => false,
+    }
+}
+
+fn eligible_argument(language: &str, callee: &str, name: &str, php: [&str; 5]) -> bool {
+    match language {
         "php" => php.iter().any(|prefix| name.starts_with(prefix)),
         "c" | "cpp" => matches!(
             callee,
@@ -784,14 +857,7 @@ fn registered_secret_argument_shape(
                 | "EVP_DigestSignInit_ex"
         ),
         _ => false,
-    };
-    if !eligible {
-        return None;
     }
-    let positional = secret_argument_shape(&name, index, qualified)?;
-    Some(named.map_or(positional, |parameter| {
-        secret_named_argument(&name, parameter, qualified)
-    }))
 }
 
 // Preserve the existing selective privacy handler for its known call shapes.
@@ -846,13 +912,7 @@ fn secret_argument_shape(name: &str, index: usize, qualified: &str) -> Option<bo
         | "sodium_crypto_kx_secretkey"
         | "sodium_crypto_kx_client_session_keys"
         | "sodium_crypto_kx_server_session_keys" => index == 0,
-        n if n.starts_with("sodium_crypto_kem_")
-            && (n.ends_with("_seed_keypair")
-                || n.ends_with("_secretkey")
-                || n.ends_with("_publickey")) =>
-        {
-            index == 0
-        }
+        n if sodium_kem_argument(n) => index == 0,
         "sodium_crypto_sign_seed_keypair" | "sodium_crypto_box_seed_keypair" => index == 0,
         "evp_pkey_new_raw_private_key" => index == 2,
         "evp_pkey_new_raw_private_key_ex" => index == 3,
@@ -880,24 +940,30 @@ fn secret_argument_shape(name: &str, index: usize, qualified: &str) -> Option<bo
         "derivekeyfromhmac" => index >= 2,
         "createfrompem" | "createfromencryptedpem" => true,
         "createencryptor" | "createdecryptor" => index == 0,
-        "frombytes" => {
-            qualified.to_ascii_lowercase().contains("signingkey")
-                || qualified.to_ascii_lowercase().contains("privatekey")
-                || qualified.to_ascii_lowercase().contains("secretkey")
-                || qualified.to_ascii_lowercase().contains("decapsulationkey")
-        }
-        n if n.starts_with("import")
-            && (n.contains("private")
-                || n.contains("seed")
-                || n.contains("decapsulation")
-                || n.contains("encrypted")
-                || n == "importfrompem") =>
-        {
-            true
-        }
+        "frombytes" => signature_argument(qualified),
+        n if n.starts_with("import") && (sensitive_name(n) || n == "importfrompem") => true,
         n if n.starts_with("sodium_crypto_kem") && n.ends_with("_dec") => index == 1,
         _ => return None,
     })
+}
+
+fn sodium_kem_argument(n: &str) -> bool {
+    n.starts_with("sodium_crypto_kem_")
+        && (n.ends_with("_seed_keypair") || n.ends_with("_secretkey") || n.ends_with("_publickey"))
+}
+
+fn signature_argument(qualified: &str) -> bool {
+    qualified.to_ascii_lowercase().contains("signingkey")
+        || qualified.to_ascii_lowercase().contains("privatekey")
+        || qualified.to_ascii_lowercase().contains("secretkey")
+        || qualified.to_ascii_lowercase().contains("decapsulationkey")
+}
+
+fn sensitive_name(n: &str) -> bool {
+    n.contains("private")
+        || n.contains("seed")
+        || n.contains("decapsulation")
+        || n.contains("encrypted")
 }
 
 // Privacy recognizes the registered call shape independently of matching rules,

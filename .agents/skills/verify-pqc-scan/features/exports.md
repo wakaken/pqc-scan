@@ -37,6 +37,8 @@ Same-binary copy/recipe/condition changes and stale receipt suppression use
 `cargo test -p pqc_scan_cli --test knowledge_data_updates remediation --locked`;
 this complements rather than replaces independent working-example admission.
 
+For use assessment comparisons, check the sorted union of unpaired IDs from both runs in `comparison.unmatched`. A shared ID across unmatched scopes can appear just once. Require `asset_changes` to exclude unresolved matches. Recheck a legacy 0.6.1 result against its original inventory and require the current evaluator to distinguish replay from reassessment. Do not treat changed run-local IDs alone as changed links. Require unique unchanged occurrences, matching positions and the same finding for a renewed ID.
+
 ## Gotchas
 
 JSON parse success and CycloneDX headers are not schema validation. Schema validity is not accurate cryptographic interpretation. Preserve default filenames, IDs, ordering, legacy arrays, and opt-in behavior. Native inventory without policy has `not_evaluated` assessment status. `--format all` also writes a companion `report.rules.html` that must stay beside the main HTML report.

@@ -42,19 +42,7 @@ pub(super) fn strict_yield_binding(
             return (false, true);
         }
         examined += 1;
-        let strict = inherited
-            || matches!(n.kind(), "class" | "class_declaration")
-            || matches!(
-                n.kind(),
-                "function_declaration"
-                    | "function_expression"
-                    | "generator_function_declaration"
-                    | "generator_function"
-                    | "arrow_function"
-                    | "method_definition"
-            ) && n
-                .child_by_field_name("body")
-                .is_some_and(|b| b.kind() == "statement_block" && directive(b, text));
+        let strict = strict_context(text, n, inherited);
         if strict
             && n.kind() == "identifier"
             && &text[n.byte_range()] == "yield"
@@ -76,4 +64,20 @@ pub(super) fn strict_yield_binding(
         stack.extend(n.named_children(&mut c).map(|n| (n, strict)));
     }
     (false, false)
+}
+
+fn strict_context(text: &str, n: Node<'_>, inherited: bool) -> bool {
+    inherited
+        || matches!(n.kind(), "class" | "class_declaration")
+        || matches!(
+            n.kind(),
+            "function_declaration"
+                | "function_expression"
+                | "generator_function_declaration"
+                | "generator_function"
+                | "arrow_function"
+                | "method_definition"
+        ) && n
+            .child_by_field_name("body")
+            .is_some_and(|b| b.kind() == "statement_block" && directive(b, text))
 }

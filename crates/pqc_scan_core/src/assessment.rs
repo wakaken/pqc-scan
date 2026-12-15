@@ -265,21 +265,7 @@ pub(crate) fn evaluate_inventory_using(
                 result.identifier = "certificate_roles".into();
                 result.construction = "certificate".into();
                 result.purpose = Purpose::Signature;
-                if let Some(sig) = related(asset, "signature_algorithm", "algorithm", &index) {
-                    let mut a = from_asset(
-                        sig,
-                        Some(&serde_json::json!({"observed_role":"certificate_signature"})),
-                    );
-                    if a.purpose != Purpose::Unknown && a.purpose != Purpose::Signature {
-                        a.classical_concerns
-                            .push("certificate_signature_purpose_mismatch".into());
-                        a.parameters_known = false;
-                    }
-                    result.components.push(ComponentAssessment {
-                        role: "certificate_signature".into(),
-                        assessment: a,
-                    });
-                }
+                assess_signature(from_asset, &index, asset, &mut result);
                 if let Some(key) = related(asset, "subject_key", "public_key", &index) {
                     result.components.push(ComponentAssessment {
                         role: "subject_public_key".into(),
@@ -291,59 +277,10 @@ pub(crate) fn evaluate_inventory_using(
                     .iter()
                     .flat_map(|c| c.assessment.classical_concerns.iter().cloned())
                     .collect();
-                result.quantum = if result
-                    .components
-                    .iter()
-                    .any(|c| c.assessment.quantum == QuantumExposure::Vulnerable)
-                {
-                    QuantumExposure::Vulnerable
-                } else if result.components.len() == 2
-                    && result
-                        .components
-                        .iter()
-                        .all(|c| c.assessment.quantum == QuantumExposure::DesignedResistant)
-                {
-                    QuantumExposure::DesignedResistant
-                } else {
-                    QuantumExposure::Unknown
-                };
-                if result
-                    .classical_concerns
-                    .iter()
-                    .any(|c| c == "certificate_signature_purpose_mismatch")
-                {
-                    result.quantum = QuantumExposure::Unknown;
-                }
-                result.parameters_known = result.components.len() == 2
-                    && result
-                        .components
-                        .iter()
-                        .all(|c| c.assessment.parameters_known);
-                match (
-                    now,
-                    asset.attributes["not_before_unix"].as_i64(),
-                    asset.attributes["not_after_unix"].as_i64(),
-                ) {
-                    (Some(now), Some(start), Some(end)) if start <= end => {
-                        if now < start {
-                            result
-                                .classical_concerns
-                                .push("certificate_not_yet_valid".into());
-                        }
-                        if now > end {
-                            result.classical_concerns.push("certificate_expired".into());
-                        }
-                    }
-                    (_, Some(start), Some(end)) if start > end => result
-                        .classical_concerns
-                        .push("invalid_certificate_validity_interval".into()),
-                    _ => {
-                        result
-                            .classical_concerns
-                            .push("certificate_validity_unknown".into());
-                        result.parameters_known = false;
-                    }
-                }
+                result.quantum = aggregate_exposure(&result);
+                note_classical_concerns(&mut result);
+                result.parameters_known = known_pair(&result);
+                validity_period(now, asset, &mut result);
                 result.source_ids.extend(
                     result
                         .components
@@ -388,12 +325,7 @@ pub(crate) fn evaluate_inventory_using(
             asset_id: asset.id.clone(),
             asset_kind: kind,
             algorithm,
-            certainty: if observations.iter().all(|o| o.assurance == "unknown") {
-                "unknown"
-            } else {
-                "uncalibrated_static_evidence"
-            }
-            .into(),
+            certainty: observation_certainty(&observations),
             observations,
             limitations: vec![
                 "references_do_not_prove_active_use".into(),
@@ -403,4 +335,108 @@ pub(crate) fn evaluate_inventory_using(
         });
     }
     Ok(results)
+}
+
+fn aggregate_exposure(result: &AlgorithmAssessment) -> QuantumExposure {
+    if result
+        .components
+        .iter()
+        .any(|c| c.assessment.quantum == QuantumExposure::Vulnerable)
+    {
+        QuantumExposure::Vulnerable
+    } else if result.components.len() == 2
+        && result
+            .components
+            .iter()
+            .all(|c| c.assessment.quantum == QuantumExposure::DesignedResistant)
+    {
+        QuantumExposure::DesignedResistant
+    } else {
+        QuantumExposure::Unknown
+    }
+}
+
+fn known_pair(result: &AlgorithmAssessment) -> bool {
+    result.components.len() == 2
+        && result
+            .components
+            .iter()
+            .all(|c| c.assessment.parameters_known)
+}
+
+fn assess_signature(
+    from_asset: &dyn Fn(
+        &crate::inventory::CryptoAsset,
+        Option<&serde_json::Value>,
+    ) -> AlgorithmAssessment,
+    index: &BTreeMap<&str, &crate::inventory::CryptoAsset>,
+    asset: &crate::inventory::CryptoAsset,
+    result: &mut AlgorithmAssessment,
+) {
+    if let Some(sig) = related(asset, "signature_algorithm", "algorithm", index) {
+        let mut a = from_asset(
+            sig,
+            Some(&serde_json::json!({"observed_role":"certificate_signature"})),
+        );
+        if a.purpose != Purpose::Unknown && a.purpose != Purpose::Signature {
+            a.classical_concerns
+                .push("certificate_signature_purpose_mismatch".into());
+            a.parameters_known = false;
+        }
+        result.components.push(ComponentAssessment {
+            role: "certificate_signature".into(),
+            assessment: a,
+        });
+    }
+}
+
+fn note_classical_concerns(result: &mut AlgorithmAssessment) {
+    if result
+        .classical_concerns
+        .iter()
+        .any(|c| c == "certificate_signature_purpose_mismatch")
+    {
+        result.quantum = QuantumExposure::Unknown;
+    }
+}
+
+fn observation_certainty(observations: &[ObservationSupport]) -> String {
+    if observations.iter().all(|o| o.assurance == "unknown") {
+        "unknown"
+    } else {
+        "uncalibrated_static_evidence"
+    }
+    .into()
+}
+
+fn validity_period(
+    now: Option<i64>,
+    asset: &crate::inventory::CryptoAsset,
+    result: &mut AlgorithmAssessment,
+) {
+    match (
+        now,
+        asset.attributes["not_before_unix"].as_i64(),
+        asset.attributes["not_after_unix"].as_i64(),
+    ) {
+        (Some(now), Some(start), Some(end)) if start <= end => {
+            if now < start {
+                result
+                    .classical_concerns
+                    .push("certificate_not_yet_valid".into());
+            }
+            if now > end {
+                result.classical_concerns.push("certificate_expired".into());
+            }
+        }
+        (_, Some(start), Some(end)) if start > end => result
+            .classical_concerns
+            .push("invalid_certificate_validity_interval".into()),
+        _ => {
+            result
+                .classical_concerns
+                .push("certificate_validity_unknown".into());
+            result.parameters_known = false;
+        }
+    }
 }

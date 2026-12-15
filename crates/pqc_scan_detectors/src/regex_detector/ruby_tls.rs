@@ -208,15 +208,7 @@ impl Prepared {
                 .child_by_field_name("method")
                 .map(|m| raw(m, text))
                 .unwrap_or("");
-            if path_is(receiver, text, "OpenSSL::SSL::SSLContext")
-                || path_is(receiver, text, "OpenSSL::SSL::SSLServer")
-            {
-                method != "new"
-            } else if path_is(receiver, text, "OpenSSL::SSL::SSLSocket") {
-                !matches!(method, "new" | "method_defined?")
-            } else {
-                false
-            }
+            check_receiver(text, receiver, method)
         }) {
             return result;
         }
@@ -287,14 +279,7 @@ impl Prepared {
             return result;
         }
         for (name, initialized, block) in bindings {
-            let writes = all
-                .iter()
-                .filter(|n| {
-                    matches!(n.kind(), "assignment" | "operator_assignment")
-                        && n.child_by_field_name("left")
-                            .is_some_and(|v| raw(v, text) == name)
-                })
-                .count();
+            let writes = count_writes(text, &all, name);
             if writes != 1
                 || all.iter().any(|n| {
                     matches!(
@@ -337,11 +322,7 @@ impl Prepared {
                                             | "respond_to?"
                                     )
                                 })
-                            || p.kind() == "argument_list"
-                                && p.parent().is_some_and(|call| {
-                                    native_constructor(call, text, "OpenSSL::SSL::SSLSocket")
-                                        || native_constructor(call, text, "OpenSSL::SSL::SSLServer")
-                                })
+                            || is_call_argument(text, p)
                     })
                 });
             if !safe {
@@ -371,14 +352,7 @@ impl Prepared {
                         "'X25519'" | "\"X25519\"" | "'P-256'" | "\"P-256\""
                     )
                 {
-                    let selector = if raw(right, text).contains("P-256") {
-                        "P-256"
-                    } else {
-                        "X25519"
-                    };
-                    result
-                        .spans
-                        .push((node.start_byte(), node.end_byte(), selector));
+                    curve_selector(&mut result, text, node, right);
                 }
             }
         }
@@ -414,4 +388,45 @@ impl Prepared {
             rules,
         )
     }
+}
+
+fn curve_selector(result: &mut Prepared, text: &str, node: &Node<'_>, right: Node<'_>) {
+    let selector = if raw(right, text).contains("P-256") {
+        "P-256"
+    } else {
+        "X25519"
+    };
+    result
+        .spans
+        .push((node.start_byte(), node.end_byte(), selector));
+}
+
+fn is_call_argument(text: &str, p: Node<'_>) -> bool {
+    p.kind() == "argument_list"
+        && p.parent().is_some_and(|call| {
+            native_constructor(call, text, "OpenSSL::SSL::SSLSocket")
+                || native_constructor(call, text, "OpenSSL::SSL::SSLServer")
+        })
+}
+
+fn check_receiver(text: &str, receiver: Node<'_>, method: &str) -> bool {
+    if path_is(receiver, text, "OpenSSL::SSL::SSLContext")
+        || path_is(receiver, text, "OpenSSL::SSL::SSLServer")
+    {
+        method != "new"
+    } else if path_is(receiver, text, "OpenSSL::SSL::SSLSocket") {
+        !matches!(method, "new" | "method_defined?")
+    } else {
+        false
+    }
+}
+
+fn count_writes(text: &str, all: &Vec<Node<'_>>, name: &str) -> usize {
+    all.iter()
+        .filter(|n| {
+            matches!(n.kind(), "assignment" | "operator_assignment")
+                && n.child_by_field_name("left")
+                    .is_some_and(|v| raw(v, text) == name)
+        })
+        .count()
 }

@@ -25,6 +25,10 @@ For 11a–d start `serve --migration --no-open --port 0` on a dedicated syntheti
 
 Serve the generated HTML alone on loopback. Record the URL, browser version and desktop/mobile captures. Reload, disconnect, use Tab and Enter to inspect the caller, site and next checks, then Space to collapse. Check for horizontal overflow. Preserve the session secret by recording just the origin for the editor. The existing preview body remains capped at 3 MiB. The separate use endpoint checks four part lengths against 1, 1, 16 and 32 MiB respectively.
 
+In the use editor, target the usage check by its heading or the details element containing `#record`. Expand inspection details separately. Check the selected and excluded counts, size limit, Git and Markdown settings. At ten diagnostics or fewer the navigation must be hidden. With eleven, inspect the last failure and its Japanese relative path on page two, switch language and return to page one. Confirm that raw diagnostic messages stay hidden. For shared findings check the observation ID and finding ID together. Inspect both languages at desktop and mobile widths.
+
+Compare the static HTML and Markdown for conflicting policy deadlines, timing inputs and operational follow-ups. Check that future capability is labelled separately from peer support and that previous-only IDs and confirmed asset differences are explained.
+
 ## Gotchas
 
 Do not serve the repository, home directory, or private inputs. Do not repeatedly try unsupported `file://` navigation. Required unavailable browser checks remain unexecuted. Use fixtures with more than 20 groups or occurrences before claiming pagination. Preserve the visible report tab and report its loopback URL. Stop only the server you started, according to the requested viewing workflow. Keep screenshots and logs after teardown.

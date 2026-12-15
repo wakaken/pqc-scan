@@ -18,6 +18,58 @@ struct Scope<'a> {
     class: bool,
     bindings: HashMap<String, Vec<Binding<'a>>>,
 }
+// Treat comments and literals as non-code. Retain the original intervals
+// of incomplete strings separately, even if two protected ranges overlap.
+#[derive(Default)]
+struct SourceRanges {
+    protected: Vec<(usize, usize)>,
+    dangling_strings: Vec<(usize, usize)>,
+}
+impl SourceRanges {
+    fn observe(&mut self, node: Node<'_>) {
+        let kind = node.kind();
+        if kind.contains("comment")
+            || matches!(
+                kind,
+                "string" | "string_literal" | "raw_string_literal" | "char_literal"
+            )
+        {
+            self.protected.push((node.start_byte(), node.end_byte()));
+        }
+        if kind != "string_start" {
+            return;
+        }
+        let mut end = node.end_byte();
+        for ancestor in std::iter::successors(node.parent(), Node::parent).take(64) {
+            if ancestor.kind() == "string" {
+                let mut cursor = ancestor.walk();
+                if ancestor
+                    .named_children(&mut cursor)
+                    .any(|n| matches!((n.kind(), n.is_missing()), ("string_end", false)))
+                {
+                    return;
+                }
+            }
+            if ancestor.kind() == "ERROR" {
+                end = end.max(ancestor.end_byte());
+            }
+        }
+        self.protected.push((node.start_byte(), end));
+        self.dangling_strings.push((node.start_byte(), end));
+    }
+    fn merge(&mut self) {
+        self.protected.sort_unstable();
+        let mut merged: Vec<(usize, usize)> = Vec::new();
+        for (start, end) in self.protected.drain(..) {
+            if let Some(last) = merged.last_mut().filter(|last| start <= last.1) {
+                last.1 = last.1.max(end);
+            } else {
+                merged.push((start, end));
+            }
+        }
+        self.protected = merged;
+    }
+}
 pub(super) struct Context<'a, 's> {
     pub knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
     pub knowledge_record_ids: std::rc::Rc<std::cell::RefCell<std::collections::BTreeSet<String>>>,
@@ -31,61 +83,48 @@ pub(super) struct Context<'a, 's> {
     node_scopes: HashMap<usize, usize>,
     node_positions: HashMap<usize, usize>,
     writes: HashSet<usize>,
-    protected: Vec<(usize, usize)>,
-    dangling_strings: Vec<(usize, usize)>,
+    ranges: SourceRanges,
     unresolved_binding: Binding<'a>,
 }
 impl<'a, 's> Context<'a, 's> {
-    /// A bounded identity lookup; no unregistered scanned value is retained.
+    // Record the consultation even when the language does not match.
+    fn lookup_descriptor(&self, key: &str) -> Option<&pqc_scan_knowledge::Body> {
+        if key.len() > 512 {
+            return None;
+        }
+        let record = self.knowledge.as_deref()?.detection("lookup.v1", key)?;
+        self.knowledge_record_ids
+            .borrow_mut()
+            .insert(record.id.clone());
+        let pqc_scan_knowledge::Body::Detection { language, .. } = &record.body else {
+            return None;
+        };
+        language
+            .as_deref()
+            .is_none_or(|language| language == self.language)
+            .then_some(&record.body)
+    }
+
     pub fn knowledge_values(
         &self,
         key: &str,
     ) -> Option<&std::collections::BTreeMap<String, String>> {
-        if key.len() > 512 {
-            return None;
-        }
-        let kb = self.knowledge.as_deref()?;
-        let record = kb.detection("lookup.v1", key)?;
-        self.knowledge_record_ids
-            .borrow_mut()
-            .insert(record.id.clone());
-        let pqc_scan_knowledge::Body::Detection {
-            values, language, ..
-        } = &record.body
+        let pqc_scan_knowledge::Body::Detection { values, .. } = self.lookup_descriptor(key)?
         else {
             return None;
         };
-        if language
-            .as_deref()
-            .is_some_and(|language| language != self.language)
-        {
-            return None;
-        }
         Some(values)
     }
+
     pub fn knowledge_target(&self, key: &str) -> Option<&str> {
-        if key.len() > 512 {
-            return None;
-        }
-        let kb = self.knowledge.as_deref()?;
-        let record = kb.detection("lookup.v1", key)?;
-        self.knowledge_record_ids
-            .borrow_mut()
-            .insert(record.id.clone());
         let pqc_scan_knowledge::Body::Detection {
             target_ref: Some(id),
-            language,
             ..
-        } = &record.body
+        } = self.lookup_descriptor(key)?
         else {
             return None;
         };
-        if language
-            .as_deref()
-            .is_some_and(|language| language != self.language)
-        {
-            return None;
-        }
+        let kb = self.knowledge.as_deref()?;
         let target = kb.verified_at(id, &kb.manifest().reference_date)?;
         self.knowledge_record_ids
             .borrow_mut()
@@ -127,8 +166,7 @@ impl<'a, 's> Context<'a, 's> {
             node_scopes: HashMap::new(),
             node_positions: HashMap::new(),
             writes: HashSet::new(),
-            protected: Vec::new(),
-            dangling_strings: Vec::new(),
+            ranges: SourceRanges::default(),
             unresolved_binding: Binding {
                 id: usize::MAX,
                 declared_at: 0,
@@ -152,71 +190,67 @@ impl<'a, 's> Context<'a, 's> {
                 continue;
             }
             let kind = node.kind();
-            let function = (language == "cpp" && kind == "lambda_expression")
-                || (language == "csharp"
-                    && matches!(
-                        kind,
+            let function = matches!(
+                (language, kind),
+                ("cpp", "lambda_expression")
+                    | (
+                        "csharp",
                         "method_declaration"
                             | "constructor_declaration"
                             | "local_function_statement"
                             | "lambda_expression"
                             | "anonymous_method_expression"
-                    ))
-                || (language == "php"
-                    && matches!(kind, "method_declaration" | "anonymous_function"))
-                || matches!(
-                    kind,
-                    "function_declaration"
-                        | "function_expression"
-                        | "generator_function_declaration"
-                        | "generator_function"
-                        | "arrow_function"
-                        | "function_item"
-                        | "closure_expression"
-                        | "function_definition"
-                        | "lambda"
-                        | "method_definition"
-                        | "method_signature"
-                        | "function_signature"
-                        | "function_type"
-                        | "constructor_type"
-                        | "call_signature"
-                        | "construct_signature"
-                );
-            let block = (matches!(language, "c" | "cpp")
-                && matches!(
-                    kind,
+                    )
+                    | ("php", "method_declaration" | "anonymous_function")
+                    | (
+                        _,
+                        "function_declaration"
+                            | "function_expression"
+                            | "generator_function_declaration"
+                            | "generator_function"
+                            | "arrow_function"
+                            | "function_item"
+                            | "closure_expression"
+                            | "function_definition"
+                            | "lambda"
+                            | "method_definition"
+                            | "method_signature"
+                            | "function_signature"
+                            | "function_type"
+                            | "constructor_type"
+                            | "call_signature"
+                            | "construct_signature"
+                    )
+            );
+            let block = match (language, kind) {
+                ("python", "for_statement" | "block") => false,
+                (
+                    "c" | "cpp",
                     "compound_statement"
-                        | "namespace_definition"
-                        | "field_declaration_list"
-                        | "template_declaration"
-                ))
-                || (language == "csharp"
-                    && matches!(
-                        kind,
-                        "foreach_statement"
-                            | "switch_section"
-                            | "using_statement"
-                            | "class_declaration"
-                            | "struct_declaration"
-                            | "interface_declaration"
-                            | "record_declaration"
-                            | "enum_declaration"
-                            | "delegate_declaration"
-                    ))
-                || matches!(
-                    kind,
-                    "statement_block"
-                        | "for_in_statement"
-                        | "for_statement"
-                        | "catch_clause"
-                        | "class_definition"
-                        | "class_body"
-                        | "declaration_list"
-                        | "impl_item"
-                        | "trait_item"
-                ) && !(language == "python" && kind == "for_statement")
-                || (kind == "block" && language != "python");
+                    | "namespace_definition"
+                    | "field_declaration_list"
+                    | "template_declaration",
+                )
+                | (
+                    "csharp",
+                    "foreach_statement"
+                    | "switch_section"
+                    | "using_statement"
+                    | "class_declaration"
+                    | "struct_declaration"
+                    | "interface_declaration"
+                    | "record_declaration"
+                    | "enum_declaration"
+                    | "delegate_declaration",
+                )
+                | (
+                    _,
+                    "statement_block" | "for_in_statement" | "for_statement" | "catch_clause"
+                    | "class_definition" | "class_body" | "declaration_list" | "impl_item"
+                    | "trait_item" | "block",
+                ) => true,
+                _ => false,
+            };
             let scope = if function || block {
                 let id = result.scopes.len();
                 result.scopes.push(Scope {
@@ -232,41 +266,7 @@ impl<'a, 's> Context<'a, 's> {
             result.node_scopes.insert(node.id(), scope);
             result.node_positions.insert(node.id(), node.start_byte());
             result.nodes.push(node);
-            if kind.contains("comment")
-                || matches!(
-                    kind,
-                    "string" | "string_literal" | "raw_string_literal" | "char_literal"
-                )
-            {
-                result.protected.push((node.start_byte(), node.end_byte()));
-            }
-            if kind == "string_start" {
-                let mut parent = node.parent();
-                let mut end = node.end_byte();
-                let mut complete = false;
-                for _ in 0..64 {
-                    let Some(ancestor) = parent else {
-                        break;
-                    };
-                    if ancestor.kind() == "string" {
-                        let mut cursor = ancestor.walk();
-                        complete = ancestor
-                            .named_children(&mut cursor)
-                            .any(|n| n.kind() == "string_end" && !n.is_missing());
-                        if complete {
-                            break;
-                        }
-                    }
-                    if ancestor.kind() == "ERROR" {
-                        end = end.max(ancestor.end_byte());
-                    }
-                    parent = ancestor.parent();
-                }
-                if !complete {
-                    result.protected.push((node.start_byte(), end));
-                    result.dangling_strings.push((node.start_byte(), end));
-                }
-            }
+            result.ranges.observe(node);
             let mut cursor = node.walk();
             for child in node.named_children(&mut cursor) {
                 if scheduled >= max_nodes {
@@ -278,16 +278,7 @@ impl<'a, 's> Context<'a, 's> {
             }
         }
         result.nodes.sort_by_key(|n| (n.start_byte(), n.end_byte()));
-        result.protected.sort_unstable();
-        let mut merged: Vec<(usize, usize)> = Vec::new();
-        for (start, end) in result.protected.drain(..) {
-            if let Some(last) = merged.last_mut().filter(|last| start <= last.1) {
-                last.1 = last.1.max(end);
-            } else {
-                merged.push((start, end));
-            }
-        }
-        result.protected = merged;
+        result.ranges.merge();
         result
     }
     pub fn bounded_source(&self, node: Node<'_>) -> &'s str {
@@ -375,7 +366,10 @@ impl<'a, 's> Context<'a, 's> {
         let mut function_seen = false;
         for _ in 0..128 {
             if let Some(bindings) = self.scopes[scope].bindings.get(name).filter(|_| {
-                !(self.language == "python" && function_seen && self.scopes[scope].class)
+                !matches!(
+                    (self.language, function_seen, self.scopes[scope].class),
+                    ("python", true, true)
+                )
             }) {
                 let binding = if self.language == "rust" {
                     bindings
@@ -407,11 +401,15 @@ impl<'a, 's> Context<'a, 's> {
         }
     }
     pub fn code_at(&self, start: usize) -> bool {
-        let i = self.protected.partition_point(|&(left, _)| left <= start);
-        i == 0 || self.protected[i - 1].1 <= start
+        let i = self
+            .ranges
+            .protected
+            .partition_point(|&(left, _)| left <= start);
+        i == 0 || self.ranges.protected[i - 1].1 <= start
     }
     pub fn unambiguous_string_context(&self, start: usize) -> bool {
         !self
+            .ranges
             .dangling_strings
             .iter()
             .any(|&(left, right)| left <= start && start < right)

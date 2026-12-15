@@ -108,14 +108,7 @@ pub(super) fn java_call(
             }
             let kind = arg.child_by_field_name("type")?;
             let type_name = text.get(kind.byte_range())?;
-            if type_name == "org.bouncycastle.jce.provider.BouncyCastleProvider"
-                && ready.bc_qualified
-                || type_name == "BouncyCastleProvider" && ready.bc_import
-            {
-                "BC-object"
-            } else {
-                "dynamic"
-            }
+            provider_type(ready, type_name)
         }
         _ => "dynamic",
     };
@@ -126,6 +119,16 @@ pub(super) fn java_call(
     Some((context, consulted))
 }
 
+fn provider_type(ready: &JavaContext, type_name: &str) -> &'static str {
+    if type_name == "org.bouncycastle.jce.provider.BouncyCastleProvider" && ready.bc_qualified
+        || type_name == "BouncyCastleProvider" && ready.bc_import
+    {
+        "BC-object"
+    } else {
+        "dynamic"
+    }
+}
+
 pub(super) struct JavaContext {
     qualified: bool,
     signature_import: bool,
@@ -133,10 +136,7 @@ pub(super) struct JavaContext {
     bc_import: bool,
 }
 pub(super) fn java_ready(tree: &Tree, text: &str, language: &str) -> JavaContext {
-    let qualified = language == "java"
-        && text.len() <= 512 * 1024
-        && !tree.root_node().has_error()
-        && !shadowed(tree.root_node(), text, "java");
+    let qualified = qualified_call(tree, text, language);
     if !qualified {
         return JavaContext {
             qualified: false,
@@ -164,6 +164,13 @@ pub(super) fn java_ready(tree: &Tree, text: &str, language: &str) -> JavaContext
     }
 }
 
+fn qualified_call(tree: &Tree, text: &str, language: &str) -> bool {
+    language == "java"
+        && text.len() <= 512 * 1024
+        && !tree.root_node().has_error()
+        && !shadowed(tree.root_node(), text, "java")
+}
+
 fn shadowed(root: Node<'_>, text: &str, name: &str) -> bool {
     let mut stack = vec![root];
     let mut visited = 0;
@@ -186,13 +193,7 @@ fn shadowed(root: Node<'_>, text: &str, name: &str) -> bool {
             return true;
         }
         if node.kind() == "identifier" && text.get(node.byte_range()) == Some(name) {
-            let owned_use = node.parent().is_some_and(|parent| {
-                matches!(parent.kind(), "field_access" | "scoped_identifier")
-                    || parent.kind() == "method_invocation"
-                        && parent
-                            .child_by_field_name("object")
-                            .is_some_and(|object| object.id() == node.id())
-            });
+            let owned_use = owned_use(node);
             if !owned_use {
                 return true;
             }
@@ -239,4 +240,14 @@ fn shadowed(root: Node<'_>, text: &str, name: &str) -> bool {
         stack.extend(node.named_children(&mut cursor));
     }
     false
+}
+
+fn owned_use(node: Node<'_>) -> bool {
+    node.parent().is_some_and(|parent| {
+        matches!(parent.kind(), "field_access" | "scoped_identifier")
+            || parent.kind() == "method_invocation"
+                && parent
+                    .child_by_field_name("object")
+                    .is_some_and(|object| object.id() == node.id())
+    })
 }

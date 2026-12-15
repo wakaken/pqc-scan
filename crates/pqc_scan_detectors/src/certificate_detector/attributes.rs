@@ -281,7 +281,24 @@ fn public_key_attributes(
         .filter(|p| universal_shape(p, Tag::Oid, false))
         .and_then(|p| p.as_oid().ok())
         .map(|o| o.to_id_string());
-    let mut out = PublicKeyAttributes {
+    let mut out = initial_key_attributes(spki, knowledge, oid, parameters, parameters_oid);
+    if spki.subject_public_key.unused_bits != 0 {
+        out.status = DetectorStatus::Partial;
+        return out;
+    }
+    let data = spki.subject_public_key.data.as_ref();
+    inspect_key_with_knowledge(knowledge, &mut out, parameters, data);
+    out
+}
+
+fn initial_key_attributes(
+    spki: &SubjectPublicKeyInfo<'_>,
+    knowledge: &DerKnowledge<'_>,
+    oid: String,
+    parameters: Option<&Any<'_>>,
+    parameters_oid: Option<String>,
+) -> PublicKeyAttributes {
+    PublicKeyAttributes {
         algorithm: knowledge
             .name("public_key", &oid)
             .unwrap_or_else(|| oid.clone()),
@@ -302,14 +319,7 @@ fn public_key_attributes(
         spki_der_bytes: spki.raw.len(),
         spki_sha256: fingerprint(spki.raw),
         status: DetectorStatus::Unsupported,
-    };
-    if spki.subject_public_key.unused_bits != 0 {
-        out.status = DetectorStatus::Partial;
-        return out;
     }
-    let data = spki.subject_public_key.data.as_ref();
-    inspect_key_with_knowledge(knowledge, &mut out, parameters, data);
-    out
 }
 
 fn bundled_curve_name(oid: &str) -> Option<&'static str> {
@@ -343,20 +353,21 @@ fn signature_shape(
     };
     let parameters_ok = match values.get("parameters").map(String::as_str) {
         Some("absent") => parameters.is_none(),
-        Some("absent_or_null") => {
-            parameters.is_none()
-                || parameters
-                    .is_some_and(|p| universal_shape(p, Tag::Null, false) && p.as_null().is_ok())
-        }
-        Some("absent_or_sequence") => {
-            parameters.is_none()
-                || parameters.is_some_and(|p| {
-                    universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok()
-                })
-        }
+        Some("absent_or_null") => absent_or_null(parameters),
+        Some("absent_or_sequence") => absent_or_sequence(parameters),
         Some("opaque") => true,
         _ => false,
     };
+    valid_signature_shape(kb, bytes, target, values, parameters_ok)
+}
+
+fn valid_signature_shape(
+    kb: &DerKnowledge<'_>,
+    bytes: usize,
+    target: &pqc_scan_knowledge::Record,
+    values: &std::collections::BTreeMap<String, String>,
+    parameters_ok: bool,
+) -> bool {
     parameters_ok
         && match values.get("encoding").map(String::as_str) {
             Some("raw_fixed") => kb.integer(target, "signature_bytes") == Some(bytes),
@@ -364,6 +375,17 @@ fn signature_shape(
             Some("opaque") => true,
             _ => false,
         }
+}
+
+fn absent_or_null(parameters: Option<&Any<'_>>) -> bool {
+    parameters.is_none()
+        || parameters.is_some_and(|p| universal_shape(p, Tag::Null, false) && p.as_null().is_ok())
+}
+
+fn absent_or_sequence(parameters: Option<&Any<'_>>) -> bool {
+    parameters.is_none()
+        || parameters
+            .is_some_and(|p| universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok())
 }
 
 fn inspect_key_with_knowledge(
@@ -386,12 +408,7 @@ fn inspect_key_with_knowledge(
     let parameters_ok = match values.get("parameters").map(String::as_str) {
         Some("absent") => parameters.is_none(),
         Some("absent_or_null") => parameters.is_none() || out.parameters_kind == "null",
-        Some("absent_or_sequence") => {
-            parameters.is_none()
-                || parameters.is_some_and(|p| {
-                    universal_shape(p, Tag::Sequence, true) && p.as_sequence().is_ok()
-                })
-        }
+        Some("absent_or_sequence") => absent_or_sequence(parameters),
         Some("oid") => out.parameters_kind == "oid",
         Some("dsa_sequence") => parameters.is_some_and(|p| integer_parameter_fields(p).is_ok()),
         _ => false,
@@ -401,13 +418,7 @@ fn inspect_key_with_knowledge(
     }
     match values.get("encoding").map(String::as_str) {
         Some("rsa_integers") => {
-            if let Ok((rest, bits)) = parse_rsa_modulus_bits(data) {
-                if rest.is_empty() {
-                    out.key_bits = Some(bits);
-                    out.key_size_kind = "rsa_modulus";
-                    out.status = DetectorStatus::Complete;
-                }
-            }
+            parse_key_bits(out, data);
         }
         Some("ec_point") => {
             out.named_curve_oid = out.parameters_oid.clone();
@@ -425,11 +436,7 @@ fn inspect_key_with_knowledge(
             // The legacy static label field cannot borrow a runtime snapshot.
             // Keep the exact OID; report projection retrieves its owned label.
             let coordinate_bytes = bits.div_ceil(8);
-            let shape_ok = match data.first() {
-                Some(4) => data.len() == 1 + 2 * coordinate_bytes,
-                Some(2 | 3) => data.len() == 1 + coordinate_bytes,
-                _ => false,
-            };
+            let shape_ok = valid_key_shape(data, coordinate_bytes);
             if shape_ok {
                 out.key_bits = Some(bits);
                 out.key_size_kind = "ec_field";
@@ -443,27 +450,53 @@ fn inspect_key_with_knowledge(
         }
         Some("dsa_integers") => {
             let fields = parameters.and_then(|p| integer_parameter_fields(p).ok());
-            let valid = fields.is_some_and(|fields| {
-                fields.len() == 3
-                    && fields.iter().all(|f| {
-                        Any::from_der(f).ok().is_some_and(|(rest, v)| {
-                            rest.is_empty()
-                                && universal_shape(&v, Tag::Integer, false)
-                                && positive_integer_bits(v.as_bytes()).is_some()
-                        })
-                    })
-            });
-            if valid
-                && Any::from_der(data).ok().is_some_and(|(rest, y)| {
-                    rest.is_empty()
-                        && universal_shape(&y, Tag::Integer, false)
-                        && positive_integer_bits(y.as_bytes()).is_some()
-                })
-            {
-                out.status = DetectorStatus::Complete;
-            }
+            let valid = valid_fields(fields);
+            check_der(out, data, valid);
         }
         _ => {}
+    }
+}
+
+fn check_der(out: &mut PublicKeyAttributes, data: &[u8], valid: bool) {
+    if valid
+        && Any::from_der(data).ok().is_some_and(|(rest, y)| {
+            rest.is_empty()
+                && universal_shape(&y, Tag::Integer, false)
+                && positive_integer_bits(y.as_bytes()).is_some()
+        })
+    {
+        out.status = DetectorStatus::Complete;
+    }
+}
+
+fn parse_key_bits(out: &mut PublicKeyAttributes, data: &[u8]) {
+    if let Ok((rest, bits)) = parse_rsa_modulus_bits(data) {
+        if rest.is_empty() {
+            out.key_bits = Some(bits);
+            out.key_size_kind = "rsa_modulus";
+            out.status = DetectorStatus::Complete;
+        }
+    }
+}
+
+fn valid_fields(fields: Option<Vec<&[u8]>>) -> bool {
+    fields.is_some_and(|fields| {
+        fields.len() == 3
+            && fields.iter().all(|f| {
+                Any::from_der(f).ok().is_some_and(|(rest, v)| {
+                    rest.is_empty()
+                        && universal_shape(&v, Tag::Integer, false)
+                        && positive_integer_bits(v.as_bytes()).is_some()
+                })
+            })
+    })
+}
+
+fn valid_key_shape(data: &[u8], coordinate_bytes: usize) -> bool {
+    match data.first() {
+        Some(4) => data.len() == 1 + 2 * coordinate_bytes,
+        Some(2 | 3) => data.len() == 1 + coordinate_bytes,
+        _ => false,
     }
 }
 

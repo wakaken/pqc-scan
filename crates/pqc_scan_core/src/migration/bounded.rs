@@ -1,5 +1,5 @@
 //! Bounded, duplicate-aware JSON ingestion shared by the saved-only readers.
-use super::{Error, Result};
+use super::error::{Error, Result};
 use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Number, Value};
 use std::{fmt, fs::File, io::Read, path::Path};
@@ -156,4 +156,62 @@ pub(crate) fn vocabulary(value: &str, allowed: &[&str]) -> String {
         "unknown"
     }
     .into()
+}
+
+pub(super) fn absolute_path(path: &Path) -> Result<std::path::PathBuf> {
+    // Existing input paths resolve now; retain their actual path for later alias
+    // checks as well as the held inode. No path enters serialized output.
+    std::fs::canonicalize(path).map_err(|_| Error::InputUnavailable)
+}
+/// The original absolute path and its open handle must refer to the same input.
+#[derive(Debug)]
+pub(super) struct InputFile {
+    path: std::path::PathBuf,
+    file: File,
+}
+impl InputFile {
+    pub(super) fn path(&self) -> &Path {
+        &self.path
+    }
+    pub(super) fn capture(path: &Path, file: File) -> Result<Self> {
+        Ok(Self {
+            path: absolute_path(path)?,
+            file,
+        })
+    }
+    pub(super) fn conflicts(input: Option<&Self>, destination: &Path) -> Result<bool> {
+        match input {
+            Some(held) => aliases(destination, Some(&held.path), Some(&held.file)),
+            None => Ok(false),
+        }
+    }
+}
+
+pub(super) fn aliases(
+    destination: &Path,
+    input_path: Option<&Path>,
+    input_file: Option<&File>,
+) -> Result<bool> {
+    if let Some(input_path) = input_path {
+        if std::fs::canonicalize(destination).ok().as_deref() == Some(input_path) {
+            return Ok(true);
+        }
+        if destination
+            .parent()
+            .and_then(|p| std::fs::canonicalize(p).ok())
+            .zip(destination.file_name())
+            .is_some_and(|(p, n)| p.join(n) == input_path)
+        {
+            return Ok(true);
+        }
+    }
+    #[cfg(unix)]
+    if let (Some(file), Ok(destination)) = (input_file, std::fs::metadata(destination)) {
+        use std::os::unix::fs::MetadataExt;
+        let input = file.metadata().map_err(|_| Error::InputUnavailable)?;
+        if (input.dev(), input.ino()) == (destination.dev(), destination.ino()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }

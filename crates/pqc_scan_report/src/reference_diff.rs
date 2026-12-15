@@ -30,22 +30,8 @@ pub(crate) fn highlight(text: &str) -> String {
             continue;
         };
         let mut end = start + c.len_utf8();
-        let mut escaped = false;
-        while let Some(&(i, next)) = chars.peek() {
-            if class == "syntax-string" {
-                chars.next();
-                end = i + next.len_utf8();
-                if next == c && !escaped {
-                    break;
-                }
-                escaped = next == '\\' && !escaped;
-            } else if next.is_alphanumeric() || next == '_' {
-                chars.next();
-                end = i + next.len_utf8();
-            } else {
-                break;
-            }
-        }
+        let escaped = false;
+        advance_spans(&mut chars, class, &mut end, escaped, c);
         let token = &text[start..end];
         let class = if class == "syntax-word" {
             if matches!(
@@ -78,13 +64,41 @@ pub(crate) fn highlight(text: &str) -> String {
         } else {
             class
         };
-        if class.is_empty() {
-            out.push_str(&escape(token));
-        } else {
-            write!(out, "<span class=\"{class}\">{}</span>", escape(token)).unwrap();
-        }
+        append_token(&mut out, token, class);
     }
     out
+}
+
+fn advance_spans(
+    chars: &mut std::iter::Peekable<std::str::CharIndices<'_>>,
+    class: &str,
+    end: &mut usize,
+    mut escaped: bool,
+    c: char,
+) {
+    while let Some(&(i, next)) = chars.peek() {
+        if class == "syntax-string" {
+            chars.next();
+            *end = i + next.len_utf8();
+            if next == c && !escaped {
+                break;
+            }
+            escaped = next == '\\' && !escaped;
+        } else if next.is_alphanumeric() || next == '_' {
+            chars.next();
+            *end = i + next.len_utf8();
+        } else {
+            break;
+        }
+    }
+}
+
+fn append_token(out: &mut String, token: &str, class: &str) {
+    if class.is_empty() {
+        out.push_str(&escape(token));
+    } else {
+        write!(out, "<span class=\"{class}\">{}</span>", escape(token)).unwrap();
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -272,10 +286,7 @@ pub(crate) fn html(before: &str, after: &str, lang: ReportLanguage) -> String {
             } else {
                 None
             };
-            let text = paired.map_or_else(
-                || highlight(row.text),
-                |other| changed_words(row.text, other.text),
-            );
+            let text = paired_text(row, paired);
             write!(out,"<div class=\"diff-row {}\"><span class=\"diff-number\">{}</span><span class=\"diff-number\">{}</span><span class=\"diff-sign\">{}</span><code>{text}</code></div>",match row.sign {'-'=>"diff-remove",'+'=>"diff-add",_=>"diff-context"},row.old.map_or(String::new(),|n|n.to_string()),row.new.map_or(String::new(),|n|n.to_string()),row.sign).unwrap();
         }
         previous = end;
@@ -291,6 +302,13 @@ pub(crate) fn html(before: &str, after: &str, lang: ReportLanguage) -> String {
     }
     out.push_str("</div>");
     out
+}
+
+fn paired_text(row: &Row<'_>, paired: Option<&Row<'_>>) -> String {
+    paired.map_or_else(
+        || highlight(row.text),
+        |other| changed_words(row.text, other.text),
+    )
 }
 
 #[cfg(test)]

@@ -326,19 +326,9 @@ impl SourceTokens {
                 continue;
             }
             if comments && bytes.get(i..i + 2) == Some(b"/*") {
-                let mut depth = 1usize;
+                let depth = 1usize;
                 i += 2;
-                while depth > 0 && i < bytes.len() {
-                    if bytes.get(i..i + 2) == Some(b"/*") {
-                        depth += 1;
-                        i += 2;
-                    } else if bytes.get(i..i + 2) == Some(b"*/") {
-                        depth -= 1;
-                        i += 2;
-                    } else {
-                        i += 1;
-                    }
-                }
+                scan_nested_comment(bytes, &mut i, depth);
                 result.comments.push(start..i);
                 continue;
             }
@@ -393,17 +383,7 @@ impl SourceTokens {
                 kind,
                 span: start..i,
                 close: None,
-                quoted_body: (kind == SourceTokenKind::Quoted).then(|| {
-                    let quote = bytes[start];
-                    let width = if bytes.get(start..start + 3) == Some(&[quote; 3]) {
-                        3
-                    } else {
-                        1
-                    };
-                    let closed = i >= start + width * 2
-                        && bytes.get(i - width..i) == Some(&[quote; 3][..width]);
-                    start + width..i - if closed { width } else { 0 }
-                }),
+                quoted_body: quoted_body(bytes, i, start, kind),
             });
             match kind {
                 SourceTokenKind::CommentOpen => {
@@ -421,18 +401,10 @@ impl SourceTokens {
                     }
                 }
                 SourceTokenKind::Symbol(open @ (b'{' | b'[' | b'(')) => {
-                    let literal = stack.last().is_some_and(|(_, _, literal)| *literal)
-                        || comment_literals
-                            .as_ref()
-                            .is_some_and(|s| s.contains(&start));
-                    stack.push((open, index, literal));
+                    literal_state(&mut stack, &comment_literals, start, index, open);
                 }
                 SourceTokenKind::Symbol(close @ (b'}' | b']' | b')')) => {
-                    let open = match close {
-                        b'}' => b'{',
-                        b']' => b'[',
-                        _ => b'(',
-                    };
+                    let open = opening_delimiter(close);
                     if stack.last().is_some_and(|(symbol, _, _)| *symbol == open) {
                         let (_, index, _) = stack.pop().unwrap();
                         result.tokens[index].close = Some(result.tokens.len() - 1);
@@ -470,40 +442,35 @@ impl SourceTokens {
             SourceTokenKind::Number => {
                 numeric_literal(&text[token.span.clone()]).then_some(start + 1)
             }
-            SourceTokenKind::Symbol(b'-' | b'+') => {
-                let next = self.tokens.get(start + 1)?;
-                (next.kind == SourceTokenKind::Number
-                    && token.span.end == next.span.start
-                    && numeric_literal(&text[next.span.clone()]))
-                .then_some(start + 2)
-            }
+            SourceTokenKind::Symbol(b'-' | b'+') => self.signed_number_end(text, start, token),
             SourceTokenKind::Symbol(b'[' | b'{') => {
                 Some(token.close.map_or(self.tokens.len(), |n| n + 1))
             }
             SourceTokenKind::Word if &text[token.span.clone()] == "b" => {
-                let next = self.tokens.get(start + 1)?;
-                (next.kind == SourceTokenKind::Quoted && token.span.end == next.span.start)
-                    .then_some(start + 2)
+                self.byte_string_end(start, token)
             }
             _ => None,
         }
+    }
+
+    fn signed_number_end(&self, text: &str, start: usize, token: &SourceToken) -> Option<usize> {
+        let next = self.tokens.get(start + 1)?;
+        (next.kind == SourceTokenKind::Number
+            && token.span.end == next.span.start
+            && numeric_literal(&text[next.span.clone()]))
+        .then_some(start + 2)
+    }
+
+    fn byte_string_end(&self, start: usize, token: &SourceToken) -> Option<usize> {
+        let next = self.tokens.get(start + 1)?;
+        (next.kind == SourceTokenKind::Quoted && token.span.end == next.span.start)
+            .then_some(start + 2)
     }
     fn value_end(&self, text: &str, start: usize) -> Option<usize> {
         let start = self.skip_comments(start);
         let mut i = start;
         if self.tokens.get(i)?.kind == SourceTokenKind::Word {
-            let wrapper = &text[self.tokens[i].span.clone()];
-            if matches!(wrapper, "bytes" | "bytearray" | "Uint8Array") {
-                i += 1;
-            } else if wrapper == "Buffer"
-                && self.symbol(i + 1, b'.')
-                && self
-                    .tokens
-                    .get(i + 2)
-                    .is_some_and(|t| &text[t.span.clone()] == "from")
-            {
-                i += 3;
-            }
+            self.wrapper_end(text, &mut i);
         }
         let end = if self.symbol(i, b'(') {
             let mut parentheses = 1usize;
@@ -542,14 +509,7 @@ impl SourceTokens {
         };
         let last = self.tokens.get(end.checked_sub(1)?)?;
         let first = &self.tokens[start];
-        let offset = if end == self.tokens.len()
-            && matches!(first.kind, SourceTokenKind::Symbol(b'{' | b'['))
-            && first.close.is_none()
-        {
-            text.len()
-        } else {
-            last.span.end
-        };
+        let offset = self.end_offset(text, end, last, first);
         let boundary = self.tokens.get(self.skip_comments(end)).is_none_or(|next| {
             text[offset..next.span.start].contains(['\n', '\r'])
                 || matches!(
@@ -559,6 +519,87 @@ impl SourceTokens {
                 )
         });
         boundary.then_some(offset)
+    }
+
+    fn wrapper_end(&self, text: &str, i: &mut usize) {
+        let wrapper = &text[self.tokens[*i].span.clone()];
+        if matches!(wrapper, "bytes" | "bytearray" | "Uint8Array") {
+            *i += 1;
+        } else if wrapper == "Buffer"
+            && self.symbol(*i + 1, b'.')
+            && self
+                .tokens
+                .get(*i + 2)
+                .is_some_and(|t| &text[t.span.clone()] == "from")
+        {
+            *i += 3;
+        }
+    }
+
+    fn end_offset(&self, text: &str, end: usize, last: &SourceToken, first: &SourceToken) -> usize {
+        if end == self.tokens.len()
+            && matches!(first.kind, SourceTokenKind::Symbol(b'{' | b'['))
+            && first.close.is_none()
+        {
+            text.len()
+        } else {
+            last.span.end
+        }
+    }
+}
+
+fn literal_state(
+    stack: &mut Vec<(u8, usize, bool)>,
+    comment_literals: &Option<HashSet<usize>>,
+    start: usize,
+    index: usize,
+    open: u8,
+) {
+    let literal = stack.last().is_some_and(|(_, _, literal)| *literal)
+        || comment_literals
+            .as_ref()
+            .is_some_and(|s| s.contains(&start));
+    stack.push((open, index, literal));
+}
+
+fn opening_delimiter(close: u8) -> u8 {
+    match close {
+        b'}' => b'{',
+        b']' => b'[',
+        _ => b'(',
+    }
+}
+
+fn quoted_body(
+    bytes: &[u8],
+    i: usize,
+    start: usize,
+    kind: SourceTokenKind,
+) -> Option<std::ops::Range<usize>> {
+    (kind == SourceTokenKind::Quoted).then(|| {
+        let quote = bytes[start];
+        let width = if bytes.get(start..start + 3) == Some(&[quote; 3]) {
+            3
+        } else {
+            1
+        };
+        let closed =
+            i >= start + width * 2 && bytes.get(i - width..i) == Some(&[quote; 3][..width]);
+        start + width..i - if closed { width } else { 0 }
+    })
+}
+
+fn scan_nested_comment(bytes: &[u8], i: &mut usize, mut depth: usize) {
+    while depth > 0 && *i < bytes.len() {
+        if bytes.get(*i..*i + 2) == Some(b"/*") {
+            depth += 1;
+            *i += 2;
+        } else if bytes.get(*i..*i + 2) == Some(b"*/") {
+            depth -= 1;
+            *i += 2;
+        } else {
+            *i += 1;
+        }
     }
 }
 fn numeric_literal(text: &str) -> bool {
@@ -775,6 +816,26 @@ fn structured_ranges(
             .into_iter()
             .filter_map(|(object, range)| objects[object].then_some(range)),
     );
+    comment_ranges(
+        text,
+        nesting,
+        remaining_bytes,
+        scan_comments,
+        lexed,
+        &mut ranges,
+    );
+    ranges.sort_unstable_by_key(|r| (r.start, r.end));
+    ranges
+}
+
+fn comment_ranges(
+    text: &str,
+    nesting: usize,
+    remaining_bytes: &mut usize,
+    scan_comments: bool,
+    lexed: SourceTokens,
+    ranges: &mut Vec<std::ops::Range<usize>>,
+) {
     if scan_comments {
         let mut comments = lexed.comments.into_iter().peekable();
         while let Some(mut region) = comments.next() {
@@ -797,8 +858,6 @@ fn structured_ranges(
             );
         }
     }
-    ranges.sort_unstable_by_key(|r| (r.start, r.end));
-    ranges
 }
 
 // Only reference examples can retain a sole Envoy DataSource filename. Inline
@@ -865,26 +924,14 @@ pub fn redact_source_text(input: &str) -> String {
         .peekable();
     let mut out = String::new();
     for (index, part) in input.split_inclusive('\n').enumerate() {
-        let (line, terminator) = if let Some(line) = part.strip_suffix("\r\n") {
-            (line, "\r\n")
-        } else if let Some(line) = part.strip_suffix('\n') {
-            (line, "\n")
-        } else {
-            (part, "")
-        };
+        let (line, terminator) = split_terminator(part);
         let number = index + 1;
-        for (lines, destination) in [
-            (&mut private_lines, &mut privacy.private_lines),
-            (&mut exact_private_lines, &mut privacy.exact_private_lines),
-        ] {
-            while lines.peek().is_some_and(|r| r.1 < number) {
-                lines.next();
-            }
-            destination.clear();
-            if let Some(range) = lines.peek().filter(|r| r.0 <= number) {
-                destination.push(*range);
-            }
-        }
+        merge_line_ranges(
+            &mut privacy,
+            &mut private_lines,
+            &mut exact_private_lines,
+            number,
+        );
         let mut ranges = [
             (privacy.credentials.remove(&number).unwrap_or_default(), 0),
             (
@@ -933,6 +980,36 @@ pub fn redact_source_text(input: &str) -> String {
     out
 }
 
+fn merge_line_ranges(
+    privacy: &mut SourcePrivacy,
+    private_lines: &mut std::iter::Peekable<std::vec::IntoIter<(usize, usize)>>,
+    exact_private_lines: &mut std::iter::Peekable<std::vec::IntoIter<(usize, usize)>>,
+    number: usize,
+) {
+    for (lines, destination) in [
+        (private_lines, &mut privacy.private_lines),
+        (exact_private_lines, &mut privacy.exact_private_lines),
+    ] {
+        while lines.peek().is_some_and(|r| r.1 < number) {
+            lines.next();
+        }
+        destination.clear();
+        if let Some(range) = lines.peek().filter(|r| r.0 <= number) {
+            destination.push(*range);
+        }
+    }
+}
+
+fn split_terminator(part: &str) -> (&str, &str) {
+    if let Some(line) = part.strip_suffix("\r\n") {
+        (line, "\r\n")
+    } else if let Some(line) = part.strip_suffix('\n') {
+        (line, "\n")
+    } else {
+        (part, "")
+    }
+}
+
 fn field(value: &mut String) {
     let replacement = redact(value);
     if replacement.as_ref() != value {
@@ -965,6 +1042,27 @@ fn sanitize_finding(finding: &mut Finding, sensitive: bool) {
     }
     evidence_field(&mut finding.evidence.snippet_preview);
     let jwk_metadata = finding.evidence.metadata.contains_key("kty");
+    sanitize_metadata(finding, jwk_metadata);
+    field(&mut finding.description);
+    field(&mut finding.migration_hint);
+    sanitize_snippet(finding);
+    for action in &mut finding.recommended_actions {
+        field(&mut action.title);
+        field(&mut action.rationale);
+        for s in &mut action.steps {
+            field(s);
+        }
+        for s in &mut action.references {
+            field(s);
+        }
+        for example in &mut action.code_examples {
+            example.before = redact_reference_text(&example.before);
+            example.after = redact_reference_text(&example.after);
+        }
+    }
+}
+
+fn sanitize_metadata(finding: &mut Finding, jwk_metadata: bool) {
     for (key, value) in &mut finding.evidence.metadata {
         if secret_name(key) || (jwk_metadata && JWK_PRIVATE_FIELDS.contains(&key.as_str())) {
             *value = masked_value(value);
@@ -972,8 +1070,9 @@ fn sanitize_finding(finding: &mut Finding, sensitive: bool) {
             field(value);
         }
     }
-    field(&mut finding.description);
-    field(&mut finding.migration_hint);
+}
+
+fn sanitize_snippet(finding: &mut Finding) {
     if let Some(snippet) = &mut finding.source_snippet {
         // Caller-provided snapshots need the same multiline privacy envelope.
         // Display order/coordinates stay intact; joining does not assert that
@@ -993,20 +1092,6 @@ fn sanitize_finding(finding: &mut Finding, sensitive: bool) {
                 .collect::<Vec<_>>()
                 .join("\n");
             evidence_field(&mut line.text);
-        }
-    }
-    for action in &mut finding.recommended_actions {
-        field(&mut action.title);
-        field(&mut action.rationale);
-        for s in &mut action.steps {
-            field(s);
-        }
-        for s in &mut action.references {
-            field(s);
-        }
-        for example in &mut action.code_examples {
-            example.before = redact_reference_text(&example.before);
-            example.after = redact_reference_text(&example.after);
         }
     }
 }
@@ -1076,42 +1161,9 @@ impl SourcePrivacy {
             let number = index + 1;
             last = number;
             if has_private_marker(line) {
-                let upper = line.to_ascii_uppercase();
-                if active.is_none() {
-                    for &label in LABELS {
-                        if upper.contains(&format!("BEGIN {label}")) {
-                            active = Some((number, label));
-                            out.private_marker = true;
-                            break;
-                        }
-                    }
-                }
-                let was_active = active.is_some();
-                if let Some((start, label)) = active {
-                    if upper.contains(&format!("END {label}")) {
-                        out.private_lines.push((start, number));
-                        active = None;
-                    }
-                }
-                if LABELS
-                    .iter()
-                    .any(|label| upper.contains(&format!("END {label}")))
-                {
-                    out.private_marker = true;
-                    if !was_active {
-                        let start = out.private_lines.last().map_or(1, |r| r.1 + 1);
-                        out.private_lines.push((start, number));
-                    }
-                }
+                track_private_block(&mut out, &mut active, line, number);
             }
-            let mut ranges: Vec<_> = assignment()
-                .captures_iter(line)
-                .filter(|c| literal(&c["value"]))
-                .map(|c| {
-                    let m = c.name("value").unwrap();
-                    (m.start(), m.end())
-                })
-                .collect();
+            let mut ranges: Vec<_> = assignment_ranges(line);
             ranges.extend(query_value().captures_iter(line).map(|c| {
                 let m = c.name("value").unwrap();
                 (m.start(), m.end())
@@ -1121,28 +1173,7 @@ impl SourcePrivacy {
                 (m.start(), m.end())
             }));
             ranges.sort_unstable();
-            let mut merged: Vec<(usize, usize)> = Vec::new();
-            for (a, b) in ranges {
-                if let Some(last) = merged.last_mut() {
-                    if a <= last.1 {
-                        last.1 = last.1.max(b);
-                        continue;
-                    }
-                }
-                merged.push((a, b));
-            }
-            let (mut offset, mut column) = (0, 1);
-            let mut columns = Vec::new();
-            for (a, b) in merged {
-                column += line[offset..a].chars().count();
-                let start = column;
-                column += line[a..b].chars().count();
-                columns.push((start, column, a + 1, b + 1));
-                offset = b;
-            }
-            if !columns.is_empty() {
-                out.credentials.insert(number, columns);
-            }
+            merged_assignments(&mut out, line, number, ranges);
         }
         if let Some((start, _)) = active {
             out.private_lines.push((start, last));
@@ -1158,30 +1189,7 @@ impl SourcePrivacy {
             ))
             .expect("fixed private marker regex")
         });
-        for marker in markers.find_iter(text) {
-            let upper = marker.as_str().to_ascii_uppercase();
-            if upper.contains("BEGIN ") {
-                if active.is_none() {
-                    let label = LABELS
-                        .iter()
-                        .find(|label| upper.contains(&format!("BEGIN {label}")))
-                        .unwrap();
-                    active = Some((marker.start(), (*label).into()));
-                }
-            } else if let Some((start, label)) = &active {
-                if upper.contains(&format!("END {label}")) {
-                    private_spans.push(*start..marker.end());
-                    active = None;
-                }
-            } else {
-                private_spans.push(
-                    private_spans
-                        .last()
-                        .map_or(0, |r: &std::ops::Range<usize>| r.end)
-                        ..marker.end(),
-                );
-            }
-        }
+        collect_markers(text, &mut private_spans, &mut active, markers);
         if let Some((start, _)) = active {
             private_spans.push(start..text.len());
         }
@@ -1196,11 +1204,7 @@ impl SourcePrivacy {
             .collect();
         out.add_sensitive_ranges(text, &private_spans);
         // Collect whole-input quoted values too: a value may span source lines.
-        let multiline: Vec<_> = assignment()
-            .captures_iter(text)
-            .filter(|c| literal(&c["value"]))
-            .filter_map(|c| c.name("value").map(|v| v.range()))
-            .collect();
+        let multiline: Vec<_> = multiline_assignments(text);
         out.add_sensitive_ranges(text, &multiline);
         let mut presentation = Self::default();
         presentation.add_sensitive_ranges(text, &structured_private_ranges(text));
@@ -1319,7 +1323,18 @@ impl SourcePrivacy {
             merged.push(range);
         }
         self.syntax_sensitive_context |= !merged.is_empty();
-        let (mut offset, mut first) = (0, 0);
+        let (offset, first) = (0, 0);
+        self.index_lines(text, merged, offset, first);
+        self.merge_credentials();
+    }
+
+    fn index_lines(
+        &mut self,
+        text: &str,
+        merged: Vec<std::ops::Range<usize>>,
+        mut offset: usize,
+        mut first: usize,
+    ) {
         for (index, line) in text.split_inclusive('\n').enumerate() {
             let end = offset + line.len();
             while first < merged.len() && merged[first].end <= offset {
@@ -1337,6 +1352,9 @@ impl SourcePrivacy {
             }
             offset = end;
         }
+    }
+
+    fn merge_credentials(&mut self) {
         for ranges in self.credentials.values_mut() {
             ranges.sort_unstable();
             let mut merged: Vec<(usize, usize, usize, usize)> = Vec::new();
@@ -1398,6 +1416,16 @@ impl SourcePrivacy {
         mixed: bool,
         value: &str,
     ) -> bool {
+        self.sensitive_location(line, column, mixed, value)
+            || self.credentials.get(&line).is_some_and(|ranges| {
+                value.contains("***")
+                    || ranges.iter().any(|&(start, _, _, _)| {
+                        column <= start && start < column.saturating_add(value.chars().count())
+                    })
+            })
+    }
+
+    fn sensitive_location(&self, line: usize, column: usize, mixed: bool, value: &str) -> bool {
         self.sensitive(line, column, mixed)
             || (line == 0 && !self.export_credentials.is_empty())
             || self.export_credentials.get(&line).is_some_and(|ranges| {
@@ -1411,12 +1439,6 @@ impl SourcePrivacy {
                         column < end && start < column.saturating_add(value.chars().count())
                     })
             })
-            || self.credentials.get(&line).is_some_and(|ranges| {
-                value.contains("***")
-                    || ranges.iter().any(|&(start, _, _, _)| {
-                        column <= start && start < column.saturating_add(value.chars().count())
-                    })
-            })
     }
     pub(crate) fn is_empty(&self) -> bool {
         !self.masks_source_context()
@@ -1424,6 +1446,125 @@ impl SourcePrivacy {
             && self.export_credentials.is_empty()
             && self.source_lines.is_none()
     }
+}
+
+fn track_private_block(
+    out: &mut SourcePrivacy,
+    active: &mut Option<(usize, &str)>,
+    line: &str,
+    number: usize,
+) {
+    let upper = line.to_ascii_uppercase();
+    if active.is_none() {
+        for &label in LABELS {
+            if upper.contains(&format!("BEGIN {label}")) {
+                *active = Some((number, label));
+                out.private_marker = true;
+                break;
+            }
+        }
+    }
+    let was_active = active.is_some();
+    if let Some((start, label)) = *active {
+        if upper.contains(&format!("END {label}")) {
+            out.private_lines.push((start, number));
+            *active = None;
+        }
+    }
+    if LABELS
+        .iter()
+        .any(|label| upper.contains(&format!("END {label}")))
+    {
+        out.private_marker = true;
+        if !was_active {
+            let start = out.private_lines.last().map_or(1, |r| r.1 + 1);
+            out.private_lines.push((start, number));
+        }
+    }
+}
+
+fn merged_assignments(
+    out: &mut SourcePrivacy,
+    line: &str,
+    number: usize,
+    ranges: Vec<(usize, usize)>,
+) {
+    let mut merged: Vec<(usize, usize)> = Vec::new();
+    merge_assignments(ranges, &mut merged);
+    let (mut offset, mut column) = (0, 1);
+    let mut columns = Vec::new();
+    for (a, b) in merged {
+        column += line[offset..a].chars().count();
+        let start = column;
+        column += line[a..b].chars().count();
+        columns.push((start, column, a + 1, b + 1));
+        offset = b;
+    }
+    if !columns.is_empty() {
+        out.credentials.insert(number, columns);
+    }
+}
+
+fn assignment_ranges(line: &str) -> Vec<(usize, usize)> {
+    assignment()
+        .captures_iter(line)
+        .filter(|c| literal(&c["value"]))
+        .map(|c| {
+            let m = c.name("value").unwrap();
+            (m.start(), m.end())
+        })
+        .collect()
+}
+
+fn collect_markers(
+    text: &str,
+    private_spans: &mut Vec<std::ops::Range<usize>>,
+    active: &mut Option<(usize, String)>,
+    markers: &Regex,
+) {
+    for marker in markers.find_iter(text) {
+        let upper = marker.as_str().to_ascii_uppercase();
+        if upper.contains("BEGIN ") {
+            if active.is_none() {
+                let label = LABELS
+                    .iter()
+                    .find(|label| upper.contains(&format!("BEGIN {label}")))
+                    .unwrap();
+                *active = Some((marker.start(), (*label).into()));
+            }
+        } else if let Some((start, label)) = &*active {
+            if upper.contains(&format!("END {label}")) {
+                private_spans.push(*start..marker.end());
+                *active = None;
+            }
+        } else {
+            private_spans.push(
+                private_spans
+                    .last()
+                    .map_or(0, |r: &std::ops::Range<usize>| r.end)..marker.end(),
+            );
+        }
+    }
+}
+
+fn merge_assignments(ranges: Vec<(usize, usize)>, merged: &mut Vec<(usize, usize)>) {
+    for (a, b) in ranges {
+        if let Some(last) = merged.last_mut() {
+            if a <= last.1 {
+                last.1 = last.1.max(b);
+                continue;
+            }
+        }
+        merged.push((a, b));
+    }
+}
+
+fn multiline_assignments(text: &str) -> Vec<std::ops::Range<usize>> {
+    assignment()
+        .captures_iter(text)
+        .filter(|c| literal(&c["value"]))
+        .filter_map(|c| c.name("value").map(|v| v.range()))
+        .collect()
 }
 
 #[cfg(test)]
