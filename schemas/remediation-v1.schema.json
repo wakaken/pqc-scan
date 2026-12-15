@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pqc-scan.dev/schemas/remediation-v1.schema.json",
+  "title": "Optional action remediation metadata v1",
+  "description": "Canonical English advisory guidance on document-aware report actions. Omission leaves applicability unconfirmed. Reference examples are not automatic patches. Does not extend inventory or assessment schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "recipe_id", "message_id", "message_identity", "language", "kind", "applicability", "reference_only", "unresolved_conditions", "capability_refs", "evidence"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "recipe_id": {"$ref": "#/$defs/text"},
+    "message_id": {"$ref": "#/$defs/text"},
+    "message_identity": {"$ref": "#/$defs/text"},
+    "language": {"const": "en"},
+    "kind": {"enum": ["code", "configuration", "strategy"]},
+    "applicability": {"enum": ["matched", "conditional", "strategy"]},
+    "reference_only": {"const": true},
+    "prerequisites": {"$ref": "#/$defs/text"},
+    "cautions": {"$ref": "#/$defs/text"},
+    "validation": {"$ref": "#/$defs/text"},
+    "unresolved_conditions": {"type": "array", "uniqueItems": true, "maxItems": 258, "items": {"$ref": "#/$defs/text"}},
+    "capability_refs": {"type": "array", "uniqueItems": true, "maxItems": 8, "items": {"$ref": "#/$defs/text"}},
+    "evidence": {"type": "array", "maxItems": 64, "items": {"type": "object", "additionalProperties": false, "required": ["source_ref", "locator", "scope"], "properties": {"source_ref": {"$ref": "#/$defs/text"}, "locator": {"$ref": "#/$defs/text"}, "scope": {"$ref": "#/$defs/text"}}}},
+    "role": {"enum": ["primary", "alternative"]},
+    "migration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stage", "version_field", "minimum_version", "tested_version", "declared_version"],
+      "properties": {
+        "stage": {"const": "after_upgrade"},
+        "version_field": {"$ref": "#/$defs/text"},
+        "minimum_version": {"$ref": "#/$defs/text"},
+        "tested_version": {"$ref": "#/$defs/text"},
+        "build_target": {"$ref": "#/$defs/text"},
+        "declared_version": {
+          "type": "object", "additionalProperties": false, "required": ["state"],
+          "properties": {"state": {"enum": ["below", "at_or_above", "missing", "unresolved", "conflict"]}, "value": {"$ref": "#/$defs/text"}},
+          "if": {"properties": {"state": {"enum": ["below", "at_or_above"]}}},
+          "then": {"required": ["value"]}, "else": {"not": {"required": ["value"]}}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"applicability": {"const": "matched"}}}, "then": {"properties": {"unresolved_conditions": {"maxItems": 0}}}},
+    {"if": {"properties": {"applicability": {"const": "conditional"}}}, "then": {"properties": {"unresolved_conditions": {"minItems": 1}}}},
+    {"if": {"properties": {"kind": {"enum": ["code", "configuration"]}}}, "then": {"required": ["prerequisites", "validation"], "properties": {"applicability": {"enum": ["matched", "conditional"]}, "capability_refs": {"minItems": 1}}}, "else": {"properties": {"applicability": {"const": "strategy"}}}},
+    {"if": {"required": ["migration"]}, "then": {"required": ["role"], "properties": {"applicability": {"const": "conditional"}}}}
+  ],
+  "$defs": {"text": {"type": "string", "minLength": 1}}
+}

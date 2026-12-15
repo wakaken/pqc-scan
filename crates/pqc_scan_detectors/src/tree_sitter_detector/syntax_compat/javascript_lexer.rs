@@ -147,15 +147,7 @@ fn tokens_inner<'a>(
         if matches!(s[i], b'\'' | b'"') {
             let q = s[i];
             i += 1;
-            while i < s.len() {
-                let c = s[i];
-                i += 1;
-                if c == b'\\' {
-                    i = (i + 1).min(s.len());
-                } else if c == q {
-                    break;
-                }
-            }
+            consume_quoted_literal(s, &mut i, q);
         } else if s[i] == b'`' {
             let tagged = discover_tags || tags.contains(&a);
             i += 1;
@@ -181,27 +173,12 @@ fn tokens_inner<'a>(
                     continue;
                 }
                 if s[i] == b'\\' {
-                    if tagged
-                        && interpolation == 0
-                        && !s
-                            .get(i + 1)
-                            .is_some_and(|c| matches!(*c, b'`' | b'\\' | b'$'))
-                    {
-                        bytes[i] = b'x';
-                    }
+                    tagged_template(bytes, s, i, tagged, interpolation);
                     i = (i + 2).min(s.len());
                 } else if interpolation > 0 && matches!(s[i], b'\'' | b'"') {
                     let q = s[i];
                     i += 1;
-                    while i < s.len() {
-                        let c = s[i];
-                        i += 1;
-                        if c == b'\\' {
-                            i = (i + 1).min(s.len());
-                        } else if c == q {
-                            break;
-                        }
-                    }
+                    consume_quoted_literal(s, &mut i, q);
                 } else if s[i] == b'`' && interpolation == 0 {
                     i += 1;
                     break;
@@ -212,15 +189,7 @@ fn tokens_inner<'a>(
                     // Nested template contents are left untouched. Incomplete
                     // nested syntax cannot be repaired by the outer tag.
                     i += 1;
-                    while i < s.len() {
-                        let c = s[i];
-                        i += 1;
-                        if c == b'\\' {
-                            i = (i + 1).min(s.len());
-                        } else if c == b'`' {
-                            break;
-                        }
-                    }
+                    consume_quoted_literal(s, &mut i, b'`');
                 } else if s[i..].starts_with(b"${") {
                     interpolation += 1;
                     i += 2;
@@ -262,4 +231,27 @@ fn tokens_inner<'a>(
         }
     }
     Some(out)
+}
+
+fn consume_quoted_literal(s: &[u8], i: &mut usize, q: u8) {
+    while *i < s.len() {
+        let c = s[*i];
+        *i += 1;
+        if c == b'\\' {
+            *i = (*i + 1).min(s.len());
+        } else if c == q {
+            break;
+        }
+    }
+}
+
+fn tagged_template(bytes: &mut [u8], s: &[u8], i: usize, tagged: bool, interpolation: usize) {
+    if tagged
+        && interpolation == 0
+        && !s
+            .get(i + 1)
+            .is_some_and(|c| matches!(*c, b'`' | b'\\' | b'$'))
+    {
+        bytes[i] = b'x';
+    }
 }

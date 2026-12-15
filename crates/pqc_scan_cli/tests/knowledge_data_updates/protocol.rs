@@ -5,10 +5,10 @@ mod runtime_fixture;
 
 fn validate_receipt(out: &Path) -> Value {
     let trace: Value =
-        serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v1.json")).unwrap())
+        serde_json::from_slice(&std::fs::read(out.join("scan.knowledge.v2.json")).unwrap())
             .unwrap();
     let schema: Value =
-        serde_json::from_str(include_str!("../../../../schemas/knowledge-v1.schema.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../schemas/knowledge-v2.schema.json")).unwrap();
     let validator = jsonschema::validator_for(&schema).unwrap();
     assert!(
         validator.is_valid(&trace),
@@ -86,9 +86,7 @@ fn same_executable_projects_selected_source_editions_without_legacy_fallback() {
             .find(|s| s["id"] == "F09");
         if let Some(edition) = edition.filter(|_| verified) {
             assert_eq!(source.unwrap()["edition"], edition);
-            assert!(trace["trace"]["records"]
-                .as_array()
-                .unwrap()
+            assert!(trace_records(&trace, root)
                 .iter()
                 .any(|r| r["id"] == "det:test-protocol-source"));
         } else {
@@ -256,9 +254,7 @@ fn same_executable_adds_an_unauthenticated_ssh_offer_identity_and_receipt() {
                 .digest()
         );
         if registered {
-            assert!(receipt["trace"]["records"]
-                .as_array()
-                .unwrap()
+            assert!(trace_records(&receipt, root)
                 .iter()
                 .any(|r| r["id"] == "claim:test-kex-construction"));
         }

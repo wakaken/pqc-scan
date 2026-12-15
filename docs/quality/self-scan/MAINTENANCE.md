@@ -58,3 +58,35 @@ identities, run the projection/source-drift/new-result/duplicate negative contro
 then run final-source hosted quality and self-scan validation. Confirm the exact
 main commit's analysis and live alert state after integration. An empty reviewed
 queue is not proof of product safety or exhaustive inspection.
+
+## v0.6.1 review — December 10, 2026
+
+The release candidate's fresh hosted self-scan at `c2df95b9` produced 800 raw
+results in 42 product files. Independent source-context review admitted 661
+synthetic-test references, 71 rule-vocabulary references, 35 static matcher
+references, 14 saved-schema identifiers, 10 dependency-capability references,
+four diagnostic SSH proposals, four conditional report-copy references and one
+privacy API-name reference. All 800 complete result identities, positions and
+duplicate counts were reviewed; raw SARIF and the per-result classification are
+retained in the external `v061-publication-20261210` evidence directory.
+
+The 42 active whole-file/result bindings were updated only after that review.
+The 373 unrelated historical file objects remain unchanged. The policy still
+requires exact result digests and counts and does not approve runtime support,
+cryptographic safety or absence of dependency vulnerabilities. Source drift,
+changed/new results and excess duplicates remain actionable. Final hosted CI and
+the integrated main-branch analysis must validate this reviewed rebind.
+
+## Domain model review — December 15, 2026
+
+The release scanner built from the product sources in `5683b3a8` analyzed all
+248 prepared inputs. The 802 raw references include four additional matches
+against a synthetic repository read in the pipeline test. Consolidating saved
+TLS evidence handling removed two matches. The remaining 12 saved-format
+references describe the version of stored evidence. The corresponding bindings
+now follow the format type from `migration/mod.rs` to `migration/evidence.rs`.
+
+Independent review compared source context, complete canonical result digests,
+locations and duplicate counts against the 42 active file entries. The review
+preserved all 373 out-of-scope historical entries. A changed file or result
+still requires review, including extra copies of a previously reviewed result.

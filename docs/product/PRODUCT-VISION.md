@@ -1,5 +1,7 @@
 # Product vision
 
+For the product purpose and boundaries agreed on 13 December 2026, see the [Phase 1 product vision](../domain/product-vision.md). The November proposal below retains its original scope and status.
+
 Design date: 2026-11-09. Status: proposed implementation plan; no capabilities are implemented by this document.
 
 ## Intent

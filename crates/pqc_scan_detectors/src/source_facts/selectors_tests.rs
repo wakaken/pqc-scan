@@ -263,3 +263,50 @@ fn an_authorized_matcher_does_not_invent_unregistered_algorithm_knowledge() {
         .flatten()
         .all(|hit| hit.algorithm_references.is_empty()));
 }
+
+#[test]
+fn mismatched_language_records_only_the_consulted_descriptor() {
+    use pqc_scan_knowledge::Body;
+    let kb = pqc_scan_knowledge::bundled_shared();
+    let (id, key) = kb
+        .records()
+        .find_map(|record| {
+            let Body::Detection {
+                adapter,
+                language: Some(language),
+                key,
+                ..
+            } = &record.body
+            else {
+                return None;
+            };
+            (adapter == "lookup.v1"
+                && language != "javascript"
+                && kb
+                    .detection(adapter, key)
+                    .is_some_and(|found| found.id == record.id))
+            .then_some((&record.id, key))
+        })
+        .unwrap();
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_javascript::LANGUAGE.into())
+        .unwrap();
+    let tree = parser.parse("", None).unwrap();
+    let ctx = Context::new(
+        tree.root_node(),
+        "",
+        "javascript",
+        crate::DetectorBudget::default(),
+    );
+    assert!(ctx.knowledge_values(key).is_none());
+    assert_eq!(
+        ctx.knowledge_record_ids.take(),
+        std::collections::BTreeSet::from([id.clone()])
+    );
+    assert!(ctx.knowledge_target(key).is_none());
+    assert_eq!(
+        *ctx.knowledge_record_ids.borrow(),
+        std::collections::BTreeSet::from([id.clone()])
+    );
+}

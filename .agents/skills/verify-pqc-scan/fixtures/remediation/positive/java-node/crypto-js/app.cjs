@@ -1,0 +1,1 @@
+const {generateKeyPairSync,createSign}=require('node:crypto'); const p=generateKeyPairSync('rsa',{modulusLength:2048}); const s=createSign('SHA256'); s.sign(p.privateKey);

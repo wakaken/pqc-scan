@@ -16,13 +16,7 @@ fn imports(ctx: &mut Context<'_, '_>, node: Node<'_>, prefix: &str, scope: usize
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
         return;
     }
-    let join = |name: &str| {
-        if prefix.is_empty() {
-            name.trim_start_matches("::").to_owned()
-        } else {
-            format!("{prefix}::{name}")
-        }
-    };
+    let join = |name: &str| join_import(prefix, name);
     match node.kind() {
         "scoped_use_list" => {
             let prefix = node
@@ -54,6 +48,14 @@ fn imports(ctx: &mut Context<'_, '_>, node: Node<'_>, prefix: &str, scope: usize
             ctx.add_hoisted(scope, name, Some(format!("tls:{path}")), node.id());
         }
         _ => {}
+    }
+}
+
+fn join_import(prefix: &str, name: &str) -> String {
+    if prefix.is_empty() {
+        name.trim_start_matches("::").to_owned()
+    } else {
+        format!("{prefix}::{name}")
     }
 }
 fn canonical(ctx: &Context<'_, '_>, node: Node<'_>) -> Option<String> {
@@ -137,6 +139,12 @@ pub(super) fn inspect(ctx: &mut Context<'_, '_>, facts: &mut Facts) {
                 function.start_byte(),
                 function.end_byte(),
                 "rust_openssl_tls_api_reference_no_negotiated_algorithm",
+            );
+            facts.bind_context(
+                ID,
+                function.start_byte(),
+                format!("source.rust.tls_method:{path}::{method}"),
+                pqc_scan_core::recommendation::context::SourceKind::ApiCall,
             );
         }
     }

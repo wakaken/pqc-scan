@@ -120,15 +120,7 @@ impl<'a> Resolver<'a, '_, '_> {
         self.remaining -= 1;
         if let Some(value) = literal(self.ctx.text, node) {
             // Interpolated Ruby strings are not literal algorithm selections.
-            let allowed = {
-                self.ctx
-                    .knowledge_values(&format!("source.recognized:{value}"))
-                    .is_some_and(|values| {
-                        values
-                            .get("selector.ruby_cipher")
-                            .is_some_and(|v| v == "true")
-                    })
-            };
+            let allowed = self.allowed_values(value);
             if allowed {
                 out.push(value.to_owned());
             }
@@ -140,13 +132,7 @@ impl<'a> Resolver<'a, '_, '_> {
         let (class, method, singleton) = owners(node);
         if node.kind() == "constant" {
             let name = self.ctx.source(node);
-            if class != 0 && !self.dynamic_constants && !self.changed_constants.contains(name) {
-                if let Some(values) = self.constants.get(&(class, name.to_owned())) {
-                    if values.len() == 1 && literal(self.ctx.text, values[0]).is_some() {
-                        self.values(values[0], depth + 1, out);
-                    }
-                }
-            }
+            self.class_members(depth, out, class, name);
             return;
         }
         // Class/eigenclass bodies and their instance-variable storage have
@@ -158,26 +144,7 @@ impl<'a> Resolver<'a, '_, '_> {
         let class_receiver = singleton;
         match node.kind() {
             "identifier" | "instance_variable" => {
-                let name = self.ctx.source(node).to_string();
-                let local = if node.kind() == "instance_variable" {
-                    0
-                } else {
-                    method
-                };
-                if let Some(assignments) =
-                    self.variables
-                        .get(&(class, class_receiver, local, name.clone()))
-                {
-                    // Reassignment is deliberately unresolved, never last-write guessing.
-                    if assignments.len() == 1 {
-                        let value = assignments[0];
-                        if local == 0 || value.start_byte() < node.start_byte() {
-                            self.values(value, depth + 1, out);
-                        }
-                    }
-                } else if node.kind() == "identifier" {
-                    self.method(class, class_receiver, &name, depth, out);
-                }
+                self.local_assignment(node, depth, out, class, method, class_receiver);
             }
             "call" => {
                 // Only a zero-argument same-class method reference is modeled.
@@ -206,18 +173,10 @@ impl<'a> Resolver<'a, '_, '_> {
                     .child_by_field_name("operator")
                     .is_some_and(|n| matches!(self.ctx.source(n), "||" | "or")) =>
             {
-                for field in ["left", "right"] {
-                    if let Some(n) = node.child_by_field_name(field) {
-                        self.values(n, depth + 1, out);
-                    }
-                }
+                self.child_values(node, depth, out, ["left", "right"]);
             }
             "if" | "elsif" | "unless" => {
-                for field in ["consequence", "alternative"] {
-                    if let Some(n) = node.child_by_field_name(field) {
-                        self.values(n, depth + 1, out);
-                    }
-                }
+                self.child_values(node, depth, out, ["consequence", "alternative"]);
             }
             "body_statement"
             | "then"
@@ -230,6 +189,70 @@ impl<'a> Resolver<'a, '_, '_> {
                 }
             }
             _ => {}
+        }
+    }
+
+    fn local_assignment(
+        &mut self,
+        node: Node<'a>,
+        depth: usize,
+        out: &mut Vec<String>,
+        class: usize,
+        method: usize,
+        class_receiver: bool,
+    ) {
+        let name = self.ctx.source(node).to_string();
+        let local = if node.kind() == "instance_variable" {
+            0
+        } else {
+            method
+        };
+        if let Some(assignments) = self
+            .variables
+            .get(&(class, class_receiver, local, name.clone()))
+        {
+            // Reassignment is deliberately unresolved, never last-write guessing.
+            if assignments.len() == 1 {
+                let value = assignments[0];
+                if local == 0 || value.start_byte() < node.start_byte() {
+                    self.values(value, depth + 1, out);
+                }
+            }
+        } else if node.kind() == "identifier" {
+            self.method(class, class_receiver, &name, depth, out);
+        }
+    }
+
+    fn allowed_values(&mut self, value: &str) -> bool {
+        self.ctx
+            .knowledge_values(&format!("source.recognized:{value}"))
+            .is_some_and(|values| {
+                values
+                    .get("selector.ruby_cipher")
+                    .is_some_and(|v| v == "true")
+            })
+    }
+
+    fn child_values(
+        &mut self,
+        node: Node<'a>,
+        depth: usize,
+        out: &mut Vec<String>,
+        fields: [&str; 2],
+    ) {
+        for field in fields {
+            if let Some(n) = node.child_by_field_name(field) {
+                self.values(n, depth + 1, out);
+            }
+        }
+    }
+    fn class_members(&mut self, depth: usize, out: &mut Vec<String>, class: usize, name: &str) {
+        if class != 0 && !self.dynamic_constants && !self.changed_constants.contains(name) {
+            if let Some(values) = self.constants.get(&(class, name.to_owned())) {
+                if values.len() == 1 && literal(self.ctx.text, values[0]).is_some() {
+                    self.values(values[0], depth + 1, out);
+                }
+            }
         }
     }
     fn method(
@@ -330,11 +353,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                 // A parameter shadows a same-named method, even when its value
                 // or default is dynamic. Do not treat a bare parameter as a call.
                 for child in children(node) {
-                    let name = if child.kind() == "identifier" {
-                        Some(child)
-                    } else {
-                        child.child_by_field_name("name")
-                    };
+                    let name = parameter_name(child);
                     if let Some(name) = name {
                         let values = resolver
                             .variables
@@ -392,16 +411,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                     if matches!(left.kind(), "identifier" | "instance_variable") {
                         resolver
                             .variables
-                            .entry((
-                                class,
-                                singleton || method == 0,
-                                if left.kind() == "instance_variable" {
-                                    0
-                                } else {
-                                    method
-                                },
-                                name.to_owned(),
-                            ))
+                            .entry(receiver_scope(class, method, singleton, name, left))
                             .or_default()
                             // Keep opaque writes as unresolved rather than
                             // borrowing a block-local or rebound receiver value.
@@ -457,10 +467,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
         let Some(parent) = node.parent() else {
             continue;
         };
-        let definition = parent.kind() == "assignment"
-            && parent
-                .child_by_field_name("left")
-                .is_some_and(|n| n.id() == node.id());
+        let definition = is_assignment_target(node, parent);
         let constructor = parent.kind() == "argument_list"
             && parent.named_child_count() == 1
             && parent
@@ -495,9 +502,53 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
             end,
             "ruby_openssl_cipher_candidate_references",
         );
-        if let Some(hit) = facts.hits.get_mut(ID).and_then(|v| v.get_mut(before)) {
-            hit.algorithm_references = values;
-        }
+        record_reference(facts, values, before);
+        facts.bind_context(
+            ID,
+            node.start_byte(),
+            "source.ruby.constructor:OpenSSL::Cipher:new".into(),
+            pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+        );
+    }
+}
+
+fn is_assignment_target(node: Node<'_>, parent: Node<'_>) -> bool {
+    parent.kind() == "assignment"
+        && parent
+            .child_by_field_name("left")
+            .is_some_and(|n| n.id() == node.id())
+}
+
+fn parameter_name(child: Node<'_>) -> Option<Node<'_>> {
+    if child.kind() == "identifier" {
+        Some(child)
+    } else {
+        child.child_by_field_name("name")
+    }
+}
+
+fn receiver_scope(
+    class: usize,
+    method: usize,
+    singleton: bool,
+    name: &str,
+    left: Node<'_>,
+) -> (usize, bool, usize, String) {
+    (
+        class,
+        singleton || method == 0,
+        if left.kind() == "instance_variable" {
+            0
+        } else {
+            method
+        },
+        name.to_owned(),
+    )
+}
+
+fn record_reference(facts: &mut Facts, values: Vec<String>, before: usize) {
+    if let Some(hit) = facts.hits.get_mut(ID).and_then(|v| v.get_mut(before)) {
+        hit.algorithm_references = values;
     }
 }
 
@@ -557,13 +608,7 @@ pub(super) fn inspect_pqc(
                         .bounded_source(target)
                         .split_whitespace()
                         .collect::<String>();
-                    let scope = if path.starts_with("::") {
-                        0
-                    } else {
-                        node.parent()
-                            .and_then(|p| scopes.get(&p.id()).copied())
-                            .unwrap_or(0)
-                    };
+                    let scope = path_scope(&scopes, node, &path);
                     shadowed.insert((scope, path.trim_start_matches("::").to_owned()));
                 }
                 "left_assignment_list" | "destructured_left_assignment" | "rest_assignment" => {
@@ -644,5 +689,15 @@ pub(super) fn inspect_pqc(
             arg.end_byte(),
             "ruby_pqc_algorithm_argument_reference",
         );
+    }
+}
+
+fn path_scope(scopes: &HashMap<usize, usize>, node: &Node<'_>, path: &str) -> usize {
+    if path.starts_with("::") {
+        0
+    } else {
+        node.parent()
+            .and_then(|p| scopes.get(&p.id()).copied())
+            .unwrap_or(0)
     }
 }

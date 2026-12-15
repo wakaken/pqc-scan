@@ -669,3 +669,54 @@ fn purpose_conflict_preserves_universal_false_blockers_but_not_jose_for_kem() {
         assert!(r.claims().iter().all(|c| c.field != "support.jose"));
     }
 }
+
+#[test]
+fn deadline_precedes_criticality_only_inside_the_declared_scope_and_horizon() {
+    let mut claims = ctx::critical_signing();
+    claims["support"] = ctx::support();
+    claims["support"]["peer"] = ctx::claim(json!(false));
+    claims["migration_lead_seconds"] = ctx::claim(json!(86400));
+    for (at, reason, field, ignored) in [
+        (
+            "2026-11-19T00:00:00Z",
+            "deadline_reached_or_lead_time_boundary",
+            "deadline",
+            "business_critical",
+        ),
+        (
+            "2026-11-19T00:00:01Z",
+            "critical_use_declared",
+            "business_critical",
+            "deadline",
+        ),
+    ] {
+        claims["deadline"] = ctx::claim(json!({
+            "kind":"at","at":at,"reference_id":"org-deadline","scope_reason":"organization_policy"
+        }));
+        let report = assessed(&rsa(), InputFormat::InventoryV1, Some(claims.clone()));
+        result(
+            &report,
+            Urgency::Urgent,
+            Information::Sufficient,
+            Readiness::Blocked,
+            ActionKind::Unblock,
+            reason,
+        );
+        assert!(report.claims().iter().any(|c| c.field == field));
+        assert!(!report.claims().iter().any(|c| c.field == ignored));
+        let mut excluded = claims.clone();
+        excluded["applicability"] = ctx::claim(json!("not_applicable"));
+        let report = assessed(&rsa(), InputFormat::InventoryV1, Some(excluded));
+        result(
+            &report,
+            Urgency::NotApplicable,
+            Information::Sufficient,
+            Readiness::NotApplicable,
+            ActionKind::None,
+            "outside_declared_scope",
+        );
+        assert!(report.candidates().is_empty());
+        assert_eq!(report.claims().len(), 1);
+        assert_eq!(report.claims()[0].field, "applicability");
+    }
+}

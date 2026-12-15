@@ -38,19 +38,14 @@ pub(super) fn run(command: KnowledgeCommand, stdout: &mut impl Write) -> Result<
         return Ok(());
     }
     if let KnowledgeCommand::ExportRules { kb_dir, out_dir } = command {
-        let knowledge = match kb_dir {
-            Some(path) => std::sync::Arc::new(KnowledgeSnapshot::load(&path)?),
-            None => pqc_scan_knowledge::bundled_shared(),
-        };
+        let knowledge = load_knowledge(kb_dir)?;
         let rules = pqc_scan_rules::RuleSet::from_knowledge(knowledge)?;
         anyhow::ensure!(
             rules.definitions_sha256() == rules.knowledge().manifest().generated_rules,
             "knowledge_generated_rules_digest_mismatch"
         );
         for (name, yaml) in rules.export_knowledge_rules()? {
-            let path = out_dir.join("default").join(name);
-            pqc_scan_core::safe_output::write(&path, yaml)?;
-            writeln!(stdout, "written {}", path.display())?;
+            export_rule_file(stdout, name, yaml, &out_dir)?;
         }
         return Ok(());
     }
@@ -62,20 +57,11 @@ pub(super) fn run(command: KnowledgeCommand, stdout: &mut impl Write) -> Result<
         } => (Some(kb_dir), publishable),
         KnowledgeCommand::ExportRules { .. } | KnowledgeCommand::Diff { .. } => unreachable!(),
     };
-    let snapshot = match path {
-        Some(path) => std::sync::Arc::new(KnowledgeSnapshot::load(&path)?),
-        None => pqc_scan_knowledge::bundled_shared(),
-    };
+    let snapshot = load_knowledge(path)?;
     let mut verified = 0;
     let mut draft = 0;
     let mut rejected = 0;
-    for record in snapshot.records() {
-        match record.verification {
-            Verification::Verified => verified += 1,
-            Verification::Draft => draft += 1,
-            Verification::Rejected => rejected += 1,
-        }
-    }
+    count_verification(&snapshot, &mut verified, &mut draft, &mut rejected);
     let synthetic = snapshot.records().any(|r| {
         matches!(
             r.body,
@@ -85,26 +71,11 @@ pub(super) fn run(command: KnowledgeCommand, stdout: &mut impl Write) -> Result<
             }
         )
     });
-    if publishable && (draft != 0 || rejected != 0 || verified == 0 || synthetic) {
+    if invalid_publication(publishable, verified, draft, rejected, synthetic) {
         anyhow::bail!("knowledge_admission_incomplete");
     }
-    let has_rules = snapshot.records().any(|r| {
-        snapshot
-            .verified_at(&r.id, &snapshot.manifest().reference_date)
-            .is_some()
-            && matches!(
-                &r.body,
-                pqc_scan_knowledge::Body::Detection { rule: Some(_), .. }
-            )
-    });
-    let compiled_digest = if has_rules {
-        Some(
-            pqc_scan_rules::RuleSet::from_knowledge(std::sync::Arc::clone(&snapshot))?
-                .definitions_sha256(),
-        )
-    } else {
-        None
-    };
+    let has_rules = contains_verified_rules(&snapshot);
+    let compiled_digest = compiled_digest(&snapshot, has_rules)?;
     if publishable
         && compiled_digest.as_deref() != Some(snapshot.manifest().generated_rules.as_str())
     {
@@ -128,6 +99,76 @@ pub(super) fn run(command: KnowledgeCommand, stdout: &mut impl Write) -> Result<
     Ok(())
 }
 
+fn export_rule_file(
+    stdout: &mut impl Write,
+    name: String,
+    yaml: String,
+    out_dir: &std::path::Path,
+) -> anyhow::Result<()> {
+    let path = out_dir.join("default").join(name);
+    pqc_scan_core::safe_output::write(&path, yaml)?;
+    writeln!(stdout, "written {}", path.display())?;
+    Ok(())
+}
+
+fn load_knowledge(kb_dir: Option<PathBuf>) -> anyhow::Result<std::sync::Arc<KnowledgeSnapshot>> {
+    Ok(match kb_dir {
+        Some(path) => std::sync::Arc::new(KnowledgeSnapshot::load(&path)?),
+        None => pqc_scan_knowledge::bundled_shared(),
+    })
+}
+
+fn invalid_publication(
+    publishable: bool,
+    verified: i32,
+    draft: i32,
+    rejected: i32,
+    synthetic: bool,
+) -> bool {
+    publishable && (draft != 0 || rejected != 0 || verified == 0 || synthetic)
+}
+
+fn compiled_digest(
+    snapshot: &std::sync::Arc<KnowledgeSnapshot>,
+    has_rules: bool,
+) -> std::result::Result<Option<String>, anyhow::Error> {
+    Ok(if has_rules {
+        Some(
+            pqc_scan_rules::RuleSet::from_knowledge(std::sync::Arc::clone(snapshot))?
+                .definitions_sha256(),
+        )
+    } else {
+        None
+    })
+}
+
+fn contains_verified_rules(snapshot: &std::sync::Arc<KnowledgeSnapshot>) -> bool {
+    snapshot.records().any(|r| {
+        snapshot
+            .verified_at(&r.id, &snapshot.manifest().reference_date)
+            .is_some()
+            && matches!(
+                &r.body,
+                pqc_scan_knowledge::Body::Detection { rule: Some(_), .. }
+            )
+    })
+}
+
+fn count_verification(
+    snapshot: &std::sync::Arc<KnowledgeSnapshot>,
+    verified: &mut i32,
+    draft: &mut i32,
+    rejected: &mut i32,
+) {
+    for record in snapshot.records() {
+        match record.verification {
+            Verification::Verified => *verified += 1,
+            Verification::Draft => *draft += 1,
+            Verification::Rejected => *rejected += 1,
+        }
+    }
+}
+
 fn compare(before: &KnowledgeSnapshot, after: &KnowledgeSnapshot) -> Result<serde_json::Value> {
     use std::collections::{BTreeMap, BTreeSet};
     let old: BTreeMap<_, _> = before.records().map(|r| (r.id.as_str(), r)).collect();
@@ -142,27 +183,7 @@ fn compare(before: &KnowledgeSnapshot, after: &KnowledgeSnapshot) -> Result<serd
             continue;
         }
         changed.insert(id);
-        let kind = if previous.is_none() {
-            "added"
-        } else if current.is_none() {
-            "removed"
-        } else {
-            "changed"
-        };
-        let fields: Vec<_> = match (previous, current) {
-            (Some(a), Some(b)) => {
-                let a = serde_json::to_value(a)?;
-                let b = serde_json::to_value(b)?;
-                a.as_object()
-                    .unwrap()
-                    .keys()
-                    .filter(|k| a[*k] != b[*k])
-                    .cloned()
-                    .collect()
-            }
-            _ => vec![],
-        };
-        changes.push(json!({"id":id,"change":kind,"fields":fields}));
+        describe_record_change(&mut changes, id, previous, current)?;
     }
     // Both sides matter: a removed reference can invalidate an old consumer,
     // while a new one can introduce a dependency. This is direct impact only.
@@ -171,6 +192,7 @@ fn compare(before: &KnowledgeSnapshot, after: &KnowledgeSnapshot) -> Result<serd
         let mut refs: Vec<&str> = r.evidence.iter().map(|e| e.source_ref.as_str()).collect();
         refs.extend(pqc_scan_knowledge::message_dependencies(r)?);
         refs.extend(pqc_scan_knowledge::condition_dependencies(r));
+        refs.extend(pqc_scan_knowledge::source_context_dependencies(r));
         refs.extend(r.supersedes.iter().map(String::as_str));
         match &r.body {
             pqc_scan_knowledge::Body::Algorithm {
@@ -219,4 +241,41 @@ fn compare(before: &KnowledgeSnapshot, after: &KnowledgeSnapshot) -> Result<serd
         "changes":changes,"directly_affected_records":dependents,
         "scope":"validated_record_diff_and_direct_references_not_semantic_approval_or_transitive_impact"}),
     )
+}
+
+fn describe_record_change(
+    changes: &mut Vec<serde_json::Value>,
+    id: &str,
+    previous: Option<&&pqc_scan_knowledge::Record>,
+    current: Option<&&pqc_scan_knowledge::Record>,
+) -> anyhow::Result<()> {
+    let kind = if previous.is_none() {
+        "added"
+    } else if current.is_none() {
+        "removed"
+    } else {
+        "changed"
+    };
+    let fields: Vec<_> = changed_fields(previous, current)?;
+    changes.push(json!({"id":id,"change":kind,"fields":fields}));
+    Ok(())
+}
+
+fn changed_fields(
+    previous: Option<&&pqc_scan_knowledge::Record>,
+    current: Option<&&pqc_scan_knowledge::Record>,
+) -> std::result::Result<Vec<String>, anyhow::Error> {
+    Ok(match (previous, current) {
+        (Some(a), Some(b)) => {
+            let a = serde_json::to_value(a)?;
+            let b = serde_json::to_value(b)?;
+            a.as_object()
+                .unwrap()
+                .keys()
+                .filter(|k| a[*k] != b[*k])
+                .cloned()
+                .collect()
+        }
+        _ => vec![],
+    })
 }

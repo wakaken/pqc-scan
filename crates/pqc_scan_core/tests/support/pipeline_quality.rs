@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::findings::{build_cbom, build_dependency_sbom};
 
 #[test]
 fn cbom_keeps_distinct_locations_when_paths_and_matches_contain_colons() {
@@ -111,19 +112,13 @@ fn nameless_dependency_metadata_is_never_exported_as_a_named_component() {
             metadata: BTreeMap::from([("inventory_type".into(), "dependency".into())]),
         },
     };
-    assert!(
-        build_dependency_sbom(std::path::Path::new("."), std::slice::from_ref(&detection))
-            .is_empty()
-    );
+    assert!(build_dependency_sbom(str::to_owned, std::slice::from_ref(&detection)).is_empty());
     let mut named = detection;
     named
         .evidence
         .metadata
         .insert("dep_name".into(), "unrelated".into());
-    assert_eq!(
-        build_dependency_sbom(std::path::Path::new("."), &[named]).len(),
-        1
-    );
+    assert_eq!(build_dependency_sbom(str::to_owned, &[named]).len(), 1);
 }
 
 #[test]

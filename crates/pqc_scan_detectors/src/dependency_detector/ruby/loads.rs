@@ -126,25 +126,29 @@ fn pure_module(node: Node<'_>, text: &str, depth: usize, limited: &mut bool) -> 
             pure
         }
         "comment" => true,
-        "module" => {
-            node.child_by_field_name("name").is_some_and(|n| {
-                n.kind() == "constant"
-                    && !matches!(
-                        &text[n.byte_range()],
-                        "Gem" | "File" | "Kernel" | "Object" | "BasicObject" | "Module" | "Class"
-                    )
-            }) && node
-                .child_by_field_name("body")
-                .is_none_or(|n| pure_module(n, text, depth + 1, limited))
-        }
-        "assignment" if depth > 0 => {
-            node.child_by_field_name("left")
-                .is_some_and(|n| n.kind() == "constant" && &text[n.byte_range()] == "VERSION")
-                && node
-                    .child_by_field_name("right")
-                    .and_then(|n| literal(n, text))
-                    .is_some_and(|s| s.len() <= 128 && s.is_ascii())
-        }
+        "module" => named_definition(node, text, depth, limited),
+        "assignment" if depth > 0 => simple_assignment(node, text),
         _ => false,
     }
+}
+
+fn simple_assignment(node: Node<'_>, text: &str) -> bool {
+    node.child_by_field_name("left")
+        .is_some_and(|n| n.kind() == "constant" && &text[n.byte_range()] == "VERSION")
+        && node
+            .child_by_field_name("right")
+            .and_then(|n| literal(n, text))
+            .is_some_and(|s| s.len() <= 128 && s.is_ascii())
+}
+
+fn named_definition(node: Node<'_>, text: &str, depth: usize, limited: &mut bool) -> bool {
+    node.child_by_field_name("name").is_some_and(|n| {
+        n.kind() == "constant"
+            && !matches!(
+                &text[n.byte_range()],
+                "Gem" | "File" | "Kernel" | "Object" | "BasicObject" | "Module" | "Class"
+            )
+    }) && node
+        .child_by_field_name("body")
+        .is_none_or(|n| pure_module(n, text, depth + 1, limited))
 }

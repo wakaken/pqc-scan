@@ -498,6 +498,20 @@ fn native_certificate_subject_signature_and_ambiguous_links_keep_distinct_roles(
     v["observations"][0]["asset_ids"] = json!([cert_id]);
     let r = ingest(&v, InputFormat::InventoryV1).unwrap();
     assert_eq!(r.targets().len(), 2);
+    assert_eq!(
+        r.targets()[0].source_ref.role,
+        "certificate.signature_algorithm"
+    );
+    assert_eq!(
+        r.targets()[1].source_ref.role,
+        "certificate.subject_key.algorithm"
+    );
+    let mut conflict = v.clone();
+    conflict["assets"][0]["attributes"]["parameters"]["key_bits"] = json!("2048");
+    assert_eq!(
+        ingest(&conflict, InputFormat::InventoryV1).unwrap_err(),
+        Error::ContradictorySavedFacts
+    );
     let key = r
         .targets()
         .iter()
@@ -866,4 +880,98 @@ fn existing_smaller_probe_limits_remain_enforced_at_boundaries() {
             "ssh name {n}"
         );
     }
+}
+
+#[test]
+fn saved_peer_and_traffic_must_match_the_same_bounded_attempt() {
+    let mut baseline = tls();
+    baseline["limits"]["max_received_bytes"] = baseline["traffic"]["received_bytes"].clone();
+    baseline["limits"]["max_sent_bytes"] = baseline["traffic"]["sent_bytes"].clone();
+    ingest(&baseline, InputFormat::TlsV1).unwrap();
+    let mut invalid_shape = baseline.clone();
+    invalid_shape["traffic"]["received_bytes"] = json!(524289);
+    assert_eq!(
+        ingest(&invalid_shape, InputFormat::TlsV1).unwrap_err(),
+        Error::InvalidInput
+    );
+    for (path, invalid) in [
+        ("/target/connected_peer", json!("192.0.2.123:1234")),
+        ("/target/pinned_address", json!("192.0.2.123:1234")),
+        (
+            "/traffic/received_bytes",
+            json!(baseline["limits"]["max_received_bytes"].as_u64().unwrap() + 1),
+        ),
+        (
+            "/traffic/sent_bytes",
+            json!(baseline["limits"]["max_sent_bytes"].as_u64().unwrap() + 1),
+        ),
+    ] {
+        let mut v = baseline.clone();
+        *v.pointer_mut(path).unwrap() = invalid;
+        assert_eq!(
+            ingest(&v, InputFormat::TlsV1).unwrap_err(),
+            Error::ContradictorySavedFacts,
+            "{path}"
+        );
+    }
+    let mut v = offers();
+    v["details"]["client_profile"]["offers"]["kex_algorithms"] = json!(["a".repeat(65)]);
+    assert_eq!(
+        ingest(&v, InputFormat::SshOffersV1).unwrap_err(),
+        Error::ResourceLimit
+    );
+}
+
+#[test]
+fn certificate_status_controls_which_attributes_may_be_present() {
+    let mut v = tls();
+    v["outcome"] = "partial".into();
+    v["diagnostics"] = json!(["certificate_parse_incomplete"]);
+    v["details"]["certificate_collection"]["status"] = "partial".into();
+    let mut incomplete = v.clone();
+    incomplete["details"]["peer_certificates"][0]["spki_sha256"] = Value::Null;
+    assert_eq!(
+        ingest(&incomplete, InputFormat::TlsV1).unwrap_err(),
+        Error::ContradictorySavedFacts
+    );
+    let cert = &mut v["details"]["peer_certificates"][0];
+    cert["attribute_status"] = "unsupported_or_malformed".into();
+    for field in [
+        "signature_oid",
+        "public_key_oid",
+        "spki_sha256",
+        "key_bits",
+        "named_curve_oid",
+        "not_before_unix",
+        "not_after_unix",
+    ] {
+        cert[field] = Value::Null;
+    }
+    let result = ingest(&v, InputFormat::TlsV1).unwrap();
+    assert_eq!(result.targets().len(), 3);
+    for target in &result.targets()[1..] {
+        assert_eq!(target.observation.assurance, "unknown");
+        assert_eq!(target.observation.collection_outcome, "partial");
+    }
+    v["details"]["peer_certificates"][0]["key_bits"] = 2048.into();
+    assert_eq!(
+        ingest(&v, InputFormat::TlsV1).unwrap_err(),
+        Error::ContradictorySavedFacts
+    );
+}
+
+#[test]
+fn invalid_observation_domain_precedes_an_earlier_relationship_limit() {
+    let mut v = inventory("RSA");
+    let edge = json!({"relationship":"future","target":v["assets"][0]["id"]});
+    v["assets"][0]["relations"] = json!(vec![edge; 65]);
+    assert_eq!(
+        ingest(&v, InputFormat::InventoryV1).unwrap_err(),
+        Error::ResourceLimit
+    );
+    v["observations"][0]["id"] = native_id("asset", &["wrong-domain"]).into();
+    assert_eq!(
+        ingest(&v, InputFormat::InventoryV1).unwrap_err(),
+        Error::InvalidReference
+    );
 }

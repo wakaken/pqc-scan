@@ -1,12 +1,16 @@
+mod candidates;
 mod display_references;
 mod header;
 mod javascript_validation;
 mod module_syntax;
 mod positions;
+mod python_signature;
+mod reference_context;
 mod source_api;
 mod source_privacy;
 mod syntax_compat;
 mod test_scope;
+mod tls_context;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
@@ -43,7 +47,7 @@ impl Detector for TreeSitterDetector {
     }
 
     fn detect_detailed(&self, file: &ScannableFile, rules: &RuleSet) -> Result<DetectorOutcome> {
-        self.detect_internal(file, rules, false, crate::DetectorBudget::default())
+        self.detect_in_repository(file, rules, None, false)
     }
     fn detect_in_repository(
         &self,
@@ -52,26 +56,20 @@ impl Detector for TreeSitterDetector {
         repository: Option<&pqc_scan_core::RepositoryContext>,
         observe: bool,
     ) -> Result<DetectorOutcome> {
-        let budget = crate::DetectorBudget::default();
-        self.detect_source(file, rules, observe, budget, repository)
-            .map(|outcome| decorate_source_outcome(outcome, file, rules, budget))
+        self.inspect(
+            file,
+            rules,
+            observe,
+            crate::DetectorBudget::default(),
+            repository,
+        )
     }
     fn detect_observed(&self, file: &ScannableFile, rules: &RuleSet) -> Result<DetectorOutcome> {
-        self.detect_internal(file, rules, true, crate::DetectorBudget::default())
+        self.detect_in_repository(file, rules, None, true)
     }
 }
 impl TreeSitterDetector {
-    fn detect_internal(
-        &self,
-        file: &ScannableFile,
-        rules: &RuleSet,
-        observe: bool,
-        budget: crate::DetectorBudget,
-    ) -> Result<DetectorOutcome> {
-        self.detect_source(file, rules, observe, budget, None)
-            .map(|outcome| decorate_source_outcome(outcome, file, rules, budget))
-    }
-    fn detect_source(
+    fn inspect(
         &self,
         file: &ScannableFile,
         rules: &RuleSet,
@@ -79,669 +77,177 @@ impl TreeSitterDetector {
         budget: crate::DetectorBudget,
         repository: Option<&pqc_scan_core::RepositoryContext>,
     ) -> Result<DetectorOutcome> {
-        if file.text.is_none()
-            && !crate::source_kind::is_dockerfile(&file.path, "")
-            && file.ext().is_some_and(|e| {
-                matches!(
-                    e.to_ascii_lowercase().as_str(),
-                    "php"
-                        | "phtml"
-                        | "cs"
-                        | "c"
-                        | "cc"
-                        | "cpp"
-                        | "cxx"
-                        | "h"
-                        | "hpp"
-                        | "hh"
-                        | "hxx"
-                )
-            })
-        {
-            return Ok(DetectorOutcome::new(Vec::new(), DetectorStatus::Partial)
-                .with_explanation("Source text could not be decoded; syntax and cryptographic references remain uninspected."));
-        }
-        // Legacy reports also need transient typed associations for safe public
-        // excerpts. This does not request inventory serialization or expand the
-        // shared parser budgets.
-        let observe = observe
-            || file
-                .text
-                .as_deref()
-                .and_then(|text| resolve_language(&file.path, text))
-                .is_some_and(|(_, name)| is_new_language(name));
-        if file.path.extension().is_some_and(|e| e == "h") {
-            return header::inspect(self, file, rules, observe, budget, repository);
-        }
-        self.detect_candidate(file, rules, observe, budget, repository, None)
+        let outcome = if file.text.is_none() && requires_source_text(&file.path) {
+            DetectorOutcome::new(Vec::new(), DetectorStatus::Partial)
+                .with_explanation("Source text could not be decoded; syntax and cryptographic references remain uninspected.")
+        } else if file.path.extension().is_some_and(|e| e == "h") {
+            let typed = observe
+                || file
+                    .text
+                    .as_deref()
+                    .and_then(|text| resolve_language(&file.path, text))
+                    .is_some_and(|(_, lang)| is_new_language(lang));
+            header::inspect(file, rules, typed, budget, repository)?
+        } else {
+            candidates::detect_candidate(file, rules, observe, budget, repository, None)?
+        };
+        Ok(decorate_source_outcome(outcome, file, rules, budget))
     }
-    fn detect_candidate(
-        &self,
-        file: &ScannableFile,
-        rules: &RuleSet,
-        observe: bool,
-        budget: crate::DetectorBudget,
-        repository: Option<&pqc_scan_core::RepositoryContext>,
-        selected: Option<(Language, &'static str)>,
-    ) -> Result<DetectorOutcome> {
-        let text = match file.text.as_ref() {
-            Some(v) => v,
-            None => {
-                return Ok(DetectorOutcome::new(
-                    Vec::new(),
-                    DetectorStatus::NotApplicable,
-                ))
-            }
-        };
+}
 
-        let (language, language_name) =
-            match selected.or_else(|| resolve_language(&file.path, text)) {
-                Some(v) => v,
-                None => {
-                    return Ok(DetectorOutcome::new(
-                        Vec::new(),
-                        DetectorStatus::NotApplicable,
-                    ))
-                }
-            };
+fn candidate_evidence(
+    detector: &str,
+    text: &str,
+    language_name: &str,
+    rule: &pqc_scan_rules::Rule,
+    found: &crate::source_facts::SourceMatch,
+    raw: &str,
+) -> Evidence {
+    Evidence {
+        r#type: "tree_sitter_match".into(),
+        r#match: found
+            .safe_preview
+            .clone()
+            .unwrap_or_else(|| mask_preview(raw)),
+        snippet_preview: found.safe_preview.clone().unwrap_or_else(|| {
+            pqc_scan_core::model::snippet_around(text, found.start, found.end, 64)
+        }),
+        metadata: BTreeMap::from([
+            ("detector".into(), detector.into()),
+            ("language".into(), language_name.into()),
+            ("node_kind".into(), "bounded_source_fact".into()),
+            ("scope".into(), rule.scope.clone()),
+            ("source_resolution".into(), found.reason.into()),
+        ]),
+    }
+}
 
-        if !rules
-            .by_kind(RuleKind::TreeSitter)
-            .any(|rule| scope_matches(&rule.scope, language_name))
-        {
-            return Ok(DetectorOutcome::new(
-                Vec::new(),
-                DetectorStatus::NotApplicable,
-            ));
+fn record_candidate(
+    rules: &RuleSet,
+    text: &str,
+    language_name: &str,
+    original_tree: &tree_sitter::Tree,
+    observations: &mut Vec<pqc_scan_core::ObservationDraft>,
+    found: &crate::source_facts::SourceMatch,
+    draft: pqc_scan_core::ObservationDraft,
+) {
+    let draft = observation_draft(rules, language_name, found, draft);
+    observations.push(if is_new_language(language_name) {
+        let mut draft = draft.with_source_api_references(&found.algorithm_references);
+        if let Some(name) = public_call_name(original_tree, text, found.start, found.end) {
+            draft = draft.with_source_api_display_name(name);
         }
+        let draft = constructor_draft(rules, found, draft);
+        let draft = resolved_draft(found, draft);
+        draft.with_code_point_columns()
+    } else {
+        draft
+    });
+}
 
-        let ParsedSource {
-            tree,
-            original_tree,
-            compatibility_limited,
-            template_pending,
-            template_limited,
-        } = source_tree(text, &file.path, language, language_name, budget)?;
-        let rsa_constructors = language_name == "java"
-            && rules
-                .get("TS_RSA_KEY_SIZE_LITERAL")
-                .is_some_and(|r| r.kind == RuleKind::TreeSitter && scope_matches(&r.scope, "java"));
-        let mut alias_knowledge = std::collections::BTreeSet::new();
-        let constructor_types: std::collections::BTreeSet<_> = if rsa_constructors {
-            rules
-                .knowledge()
-                .detections_with_prefix(
-                    "lookup.v1",
-                    "source.java.parameter_constructor:",
-                    &rules.knowledge().manifest().reference_date,
-                )
-                .filter_map(|record| {
-                    let pqc_scan_knowledge::Body::Detection { key, language, .. } = &record.body
-                    else {
-                        return None;
-                    };
-                    alias_knowledge.insert(record.id.clone());
-                    if language
-                        .as_deref()
-                        .is_some_and(|language| language != "java")
-                    {
-                        return None;
-                    }
-                    key.strip_prefix("source.java.parameter_constructor:")
-                })
-                .collect()
-        } else {
-            Default::default()
-        };
-        let positions = is_new_language(language_name)
-            .then(|| positions::Positions::new(text, budget.max_ast_nodes));
-        let (mut candidates, mut status, mut constructors) = collect_candidate_nodes(
-            text,
-            &tree,
-            budget,
-            &constructor_types,
+fn constructor_draft(
+    rules: &RuleSet,
+    found: &crate::source_facts::SourceMatch,
+    draft: pqc_scan_core::ObservationDraft,
+) -> pqc_scan_core::ObservationDraft {
+    if rules.shared_knowledge().is_some() {
+        match found.safe_preview.as_deref() {
+            Some(label) => draft.with_source_library_name(label),
+            None => draft,
+        }
+    } else if let Some(reference) = found.source_library {
+        draft.with_source_library_reference(reference)
+    } else {
+        draft
+    }
+}
+
+fn new_language_candidate(
+    language_name: &str,
+    found: &crate::source_facts::SourceMatch,
+    start: usize,
+    end: usize,
+) -> bool {
+    if is_new_language(language_name) {
+        (found.start, found.end) == (start, end)
+    } else {
+        found.start <= start && end <= found.end
+    }
+}
+
+fn observation_draft(
+    rules: &RuleSet,
+    language_name: &str,
+    found: &crate::source_facts::SourceMatch,
+    draft: pqc_scan_core::ObservationDraft,
+) -> pqc_scan_core::ObservationDraft {
+    if rules.shared_knowledge().is_some()
+        && matches!(
             language_name,
-            file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
-            positions.as_ref(),
-        );
-        if compatibility_limited {
-            status = DetectorStatus::Truncated;
-        }
-        if tree.root_node().id() != original_tree.root_node().id() {
-            let (original, original_status, extra_constructors) = collect_candidate_nodes(
-                text,
-                &original_tree,
-                budget,
-                &constructor_types,
-                language_name,
-                file.path.extension().is_some_and(|e| e == "h") && language_name == "cpp",
-                positions.as_ref(),
-            );
-            for candidate in extra_constructors {
-                if !constructors.iter().any(|old| {
-                    old.byte_start == candidate.byte_start && old.text.len() == candidate.text.len()
-                }) {
-                    if constructors.len() == budget.max_ast_candidates {
-                        status = DetectorStatus::Truncated;
-                        break;
-                    }
-                    constructors.push(candidate);
-                }
-            }
-            if original_status == DetectorStatus::Truncated {
-                status = DetectorStatus::Truncated;
-            }
-            let mut seen: HashSet<_> = candidates
-                .iter()
-                .map(|n| (n.byte_start, n.text.len(), n.kind))
-                .collect();
-            for candidate in original {
-                if seen.insert((candidate.byte_start, candidate.text.len(), candidate.kind)) {
-                    if candidates.len() >= budget.max_ast_candidates {
-                        status = DetectorStatus::Truncated;
-                        break;
-                    }
-                    candidates.push(candidate);
-                }
-            }
-        }
-        if positions.as_ref().is_some_and(|p| !p.complete) {
-            status = DetectorStatus::Truncated;
-        }
-        let (resolved_calls, binding_limited) = source_api::aliases(
-            text,
-            &tree,
+            "python" | "javascript" | "typescript" | "rust"
+        )
+        && found.source_api_typed
+    {
+        draft.with_source_api_references(&found.algorithm_references)
+    } else {
+        draft
+    }
+}
+
+fn record_template_limit(
+    template_pending: bool,
+    template_limited: bool,
+    status: &mut DetectorStatus,
+) {
+    if template_limited {
+        *status = DetectorStatus::Truncated;
+    } else if template_pending && *status != DetectorStatus::Truncated {
+        *status = DetectorStatus::Partial;
+    }
+}
+
+fn resolved_draft(
+    found: &crate::source_facts::SourceMatch,
+    draft: pqc_scan_core::ObservationDraft,
+) -> pqc_scan_core::ObservationDraft {
+    if let Some(reference) = &found.source_configuration {
+        draft.with_source_configuration_reference(reference.clone())
+    } else {
+        draft
+    }
+}
+
+fn source_draft(
+    rules: &RuleSet,
+    language_name: &str,
+    source_fact: Option<&crate::source_facts::SourceMatch>,
+    draft: pqc_scan_core::ObservationDraft,
+) -> pqc_scan_core::ObservationDraft {
+    if rules.shared_knowledge().is_some()
+        && matches!(
             language_name,
-            budget.max_ast_nodes,
-            budget.max_ast_candidates,
-            |module| {
-                let Some(kb) = rules.shared_knowledge() else {
-                    return source_api::legacy_supported_module(module);
-                };
-                let mut prefix = module;
-                loop {
-                    if let Some(record) =
-                        kb.detection("lookup.v1", &format!("source.python.alias_module:{prefix}"))
-                    {
-                        alias_knowledge.insert(record.id.clone());
-                        if let pqc_scan_knowledge::Body::Detection {
-                            language, values, ..
-                        } = &record.body
-                        {
-                            if language.as_deref() == Some("python")
-                                && (prefix == module
-                                    || values.get("descendants").is_some_and(|v| v == "true"))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                    let Some((parent, _)) = prefix.rsplit_once('.') else {
-                        return false;
-                    };
-                    prefix = parent;
-                }
-            },
-        );
-        if binding_limited {
-            status = DetectorStatus::Truncated;
+            "python" | "javascript" | "typescript" | "rust"
+        )
+    {
+        match source_fact.filter(|f| f.source_api_typed) {
+            Some(f) => draft.with_source_api_references(&f.algorithm_references),
+            None => draft,
         }
-        for call in resolved_calls {
-            if candidates.len() >= budget.max_ast_candidates {
-                status = DetectorStatus::Truncated;
-                break;
-            }
-            let Some((line, column)) = source_position(text, call.start, positions.as_ref()) else {
-                status = DetectorStatus::Truncated;
-                continue;
-            };
-            candidates.push(CandidateNode {
-                kind: "resolved_call",
-                text: &text[call.start..call.end],
-                line,
-                column,
-                byte_start: call.start,
-                canonical: Some(call.canonical),
-            });
-        }
-        let mut partial_causes = crate::source_facts::PartialCauses::default();
-        if language_name == "javascript" {
-            let (invalid, limited) = javascript_validation::strict_yield_binding(
-                text,
-                &original_tree,
-                file.ext().is_some_and(|e| e.eq_ignore_ascii_case("mjs")),
-                budget.max_ast_nodes,
-            );
-            if limited {
-                status = DetectorStatus::Truncated;
-            } else if invalid && status != DetectorStatus::Truncated {
-                partial_causes.insert(crate::source_facts::PartialCause::OtherSourceUncertainty);
-                status = DetectorStatus::Partial;
-            }
-        }
-        let facts = crate::source_facts::inspect_in_repository(
-            tree.root_node(),
-            text,
-            language_name,
-            rules,
-            budget,
-            Some(&file.path),
-            repository,
-        );
-        partial_causes.extend(facts.partial_causes());
-        if facts.truncated {
-            status = DetectorStatus::Truncated;
-        } else if (is_new_language(language_name)
-            || partial_causes.contains(crate::source_facts::PartialCause::ParserRecovery))
-            && facts.is_partial()
-            && status == DetectorStatus::Complete
-        {
-            status = DetectorStatus::Partial;
-        }
+    } else {
+        draft
+    }
+}
 
-        let mut observations = Vec::new();
-        let mut out = Vec::new();
-        let file_path = file.path.to_string_lossy().into_owned();
-
-        let mut remaining_match_bytes = budget.max_ast_match_bytes;
-        // Preserve the complete legacy candidate/alias/rule pass before spending
-        // residual budgets on the previously omitted Java RSA constructor arm.
-        let remaining_candidates = budget.max_ast_candidates.saturating_sub(candidates.len());
-        if constructors.len() > remaining_candidates {
-            status = DetectorStatus::Truncated;
-        }
-        constructors.truncate(remaining_candidates);
-        let mut rsa_dedup = HashSet::new();
-        let mut rsa_examined = 0;
-        for constructor_pass in [false, true] {
-            let pass_candidates = if constructor_pass {
-                &constructors
-            } else {
-                &candidates
-            };
-            for rule in rules
-                .by_kind(RuleKind::TreeSitter)
-                .filter(|r| !constructor_pass || r.id == "TS_RSA_KEY_SIZE_LITERAL")
-            {
-                if !scope_matches(&rule.scope, language_name) {
-                    continue;
-                }
-
-                // The Ruby adapter filters argument spans; the legacy matcher
-                // retains exact locations, evidence and observation identity.
-                let ruby_pqc = rules.source_binding(rule).is_some_and(|(handler, _)| {
-                    handler == pqc_scan_knowledge::SourceHandler::RubyPqc
-                });
-                let ruby_arguments: std::collections::BTreeSet<_> = if ruby_pqc {
-                    facts
-                        .rule_matches(rule, rules)
-                        .iter()
-                        .map(|hit| (hit.start + 1, hit.end - 1))
-                        .collect()
-                } else {
-                    Default::default()
-                };
-                let regex = match rule.compiled_pattern() {
-                    Some(v) => v,
-                    None => {
-                        if status != DetectorStatus::Truncated {
-                            status = DetectorStatus::Partial;
-                        }
-                        continue;
-                    }
-                };
-
-                let mut dedup = if constructor_pass {
-                    rsa_dedup.clone()
-                } else {
-                    HashSet::new()
-                };
-                let mut rule_hits = if constructor_pass {
-                    out.iter()
-                        .filter(|d: &&Detection| d.rule_id == rule.id)
-                        .count()
-                } else {
-                    0
-                };
-                let mut examined = if constructor_pass { rsa_examined } else { 0 };
-                'candidates: for candidate in pass_candidates {
-                    // Java constructors are included for the existing RSA parameter
-                    // rule only; other rules retain their original candidate scope.
-                    if candidate.kind == "object_creation_expression"
-                        && language_name == "java"
-                        && rule.id != "TS_RSA_KEY_SIZE_LITERAL"
-                    {
-                        continue;
-                    }
-                    if facts.replaces(rule, rules) {
-                        break;
-                    }
-                    if language_name == "python"
-                        && matches!(
-                            rule.id.as_str(),
-                            "TS_PY_RSA_USAGE" | "TS_CLASSICAL_EC_API" | "TS_CLASSICAL_EDDSA_API"
-                        )
-                        && candidate.kind != "resolved_call"
-                    {
-                        continue;
-                    }
-                    let match_text = candidate.canonical.as_deref().unwrap_or(candidate.text);
-                    if match_text.len() > remaining_match_bytes {
-                        status = DetectorStatus::Truncated;
-                        break;
-                    }
-                    remaining_match_bytes -= match_text.len();
-                    for hit in regex.find_iter(match_text) {
-                        if examined >= budget.max_match_candidates {
-                            status = DetectorStatus::Truncated;
-                            break 'candidates;
-                        }
-                        examined += 1;
-                        if should_skip_comment_only_match_for_language(
-                            language_name,
-                            match_text,
-                            hit.start(),
-                        ) {
-                            continue;
-                        }
-                        if is_embedded_identifier_submatch(match_text, hit.start(), hit.end()) {
-                            continue;
-                        }
-
-                        let (relative_line, relative_col) = if is_new_language(language_name) {
-                            (1, 1)
-                        } else {
-                            pqc_scan_core::model::line_col_for_offset(
-                                candidate.text,
-                                if candidate.canonical.is_some() {
-                                    0
-                                } else {
-                                    hit.start()
-                                },
-                            )
-                        };
-                        let line = candidate.line + relative_line.saturating_sub(1);
-                        let column = if relative_line == 1 {
-                            candidate.column + relative_col.saturating_sub(1)
-                        } else {
-                            relative_col
-                        };
-
-                        // Parent/child candidates can expose the same token with
-                        // different quote wrappers. Normalize only its boundaries;
-                        // distinct occurrences must never share a line/text key.
-                        let raw = hit.as_str();
-                        let leading = raw.len() - raw.trim_start_matches(is_match_boundary).len();
-                        let token = raw.trim_matches(is_match_boundary);
-                        let source_start = candidate.byte_start
-                            + if candidate.canonical.is_some() {
-                                0
-                            } else {
-                                hit.start() + leading
-                            };
-                        let source_end = if candidate.canonical.is_some() {
-                            candidate.byte_start + candidate.text.len()
-                        } else {
-                            source_start + token.len()
-                        };
-                        let Some((line, column)) = (if positions.is_some() {
-                            source_position(text, source_start, positions.as_ref())
-                        } else {
-                            Some((line, column))
-                        }) else {
-                            status = DetectorStatus::Truncated;
-                            continue;
-                        };
-                        if ruby_pqc && !ruby_arguments.contains(&(source_start, source_end)) {
-                            continue;
-                        }
-                        let dedup_key = (source_start, source_end);
-                        if dedup.contains(&dedup_key) {
-                            continue;
-                        }
-                        if rule_hits == budget.max_hits_per_rule {
-                            status = DetectorStatus::Truncated;
-                            break 'candidates;
-                        }
-                        dedup.insert(dedup_key);
-
-                        let mut metadata = BTreeMap::new();
-                        metadata.insert("detector".to_string(), self.name().to_string());
-                        metadata.insert("language".to_string(), language_name.to_string());
-                        metadata.insert("node_kind".to_string(), candidate.kind.to_string());
-                        if rule.id == "PQC_STANDARD_REFERENCE" {
-                            let kind = if candidate.kind.contains("string") {
-                                "name_literal"
-                            } else if candidate.kind.contains("call") {
-                                "call_reference"
-                            } else {
-                                "symbol_reference"
-                            };
-                            metadata.insert("reference_kind".into(), kind.into());
-                        }
-                        let source_fact = facts
-                            .rule_matches(rule, rules)
-                            .iter()
-                            .find(|f| f.start == source_start && f.end == source_end);
-                        if let Some(fact) = source_fact {
-                            metadata.insert("source_resolution".into(), fact.reason.into());
-                        }
-                        metadata.insert("scope".to_string(), rule.scope.clone());
-                        if candidate.canonical.is_some() {
-                            metadata
-                                .insert("resolution_method".into(), "static_import_binding".into());
-                        }
-
-                        out.push(Detection {
-                            rule_id: rule.id.clone(),
-                            location: Location {
-                                file: file_path.clone(),
-                                line,
-                                column,
-                            },
-                            evidence: Evidence {
-                                r#type: "tree_sitter_match".to_string(),
-                                r#match: mask_preview(if candidate.canonical.is_some() {
-                                    candidate.text
-                                } else {
-                                    hit.as_str()
-                                }),
-                                snippet_preview: mask_preview(
-                                    &clip_text(candidate.text.trim(), 240).0,
-                                ),
-                                metadata,
-                            },
-                        });
-                        if observe {
-                            let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
-                                out.last().expect("accepted detection"),
-                                pqc_scan_core::ObservationMethod::AstPattern,
-                                hit.as_str(),
-                                Some((source_start, source_end)),
-                                rules,
-                            )
-                            .with_algorithm_references(
-                                facts.references_at(rule, source_start, source_end, rules),
-                            );
-                            let draft = if rules.shared_knowledge().is_some()
-                                && matches!(
-                                    language_name,
-                                    "python" | "javascript" | "typescript" | "rust"
-                                ) {
-                                match source_fact.filter(|f| f.source_api_typed) {
-                                    Some(f) => {
-                                        draft.with_source_api_references(&f.algorithm_references)
-                                    }
-                                    None => draft,
-                                }
-                            } else {
-                                draft
-                            };
-                            observations.push(if is_new_language(language_name) {
-                                draft.with_code_point_columns()
-                            } else {
-                                draft
-                            });
-                        }
-                        rule_hits += 1;
-                    }
-                }
-                for found in facts
-                    .rule_matches(rule, rules)
-                    .iter()
-                    .filter(|_| !constructor_pass && !ruby_pqc)
-                {
-                    if dedup.iter().any(|&(start, end)| {
-                        if is_new_language(language_name) {
-                            (found.start, found.end) == (start, end)
-                        } else {
-                            found.start <= start && end <= found.end
-                        }
-                    }) {
-                        continue;
-                    }
-                    if rule_hits >= budget.max_hits_per_rule
-                        || examined >= budget.max_match_candidates
-                    {
-                        status = DetectorStatus::Truncated;
-                        break;
-                    }
-                    let Some((line, column)) =
-                        source_position(text, found.start, positions.as_ref())
-                    else {
-                        status = DetectorStatus::Truncated;
-                        continue;
-                    };
-                    let raw = &text[found.start..found.end];
-                    if found.budget_bytes() > remaining_match_bytes {
-                        status = DetectorStatus::Truncated;
-                        break;
-                    }
-                    remaining_match_bytes -= found.budget_bytes();
-                    examined += 1;
-                    let detection = Detection {
-                        rule_id: rule.id.clone(),
-                        location: Location {
-                            file: file_path.clone(),
-                            line,
-                            column,
-                        },
-                        evidence: Evidence {
-                            r#type: "tree_sitter_match".into(),
-                            r#match: found
-                                .safe_preview
-                                .clone()
-                                .unwrap_or_else(|| mask_preview(raw)),
-                            snippet_preview: found.safe_preview.clone().unwrap_or_else(|| {
-                                pqc_scan_core::model::snippet_around(
-                                    text,
-                                    found.start,
-                                    found.end,
-                                    64,
-                                )
-                            }),
-                            metadata: BTreeMap::from([
-                                ("detector".into(), self.name().into()),
-                                ("language".into(), language_name.into()),
-                                ("node_kind".into(), "bounded_source_fact".into()),
-                                ("scope".into(), rule.scope.clone()),
-                                ("source_resolution".into(), found.reason.into()),
-                            ]),
-                        },
-                    };
-                    if observe {
-                        let draft = pqc_scan_core::ObservationDraft::source_in_knowledge(
-                            &detection,
-                            pqc_scan_core::ObservationMethod::AstPattern,
-                            raw,
-                            Some((found.start, found.end)),
-                            rules,
-                        )
-                        .with_algorithm_references(&found.algorithm_references);
-                        let draft = if rules.shared_knowledge().is_some()
-                            && matches!(
-                                language_name,
-                                "python" | "javascript" | "typescript" | "rust"
-                            )
-                            && found.source_api_typed
-                        {
-                            draft.with_source_api_references(&found.algorithm_references)
-                        } else {
-                            draft
-                        };
-                        observations.push(if is_new_language(language_name) {
-                            let mut draft =
-                                draft.with_source_api_references(&found.algorithm_references);
-                            if let Some(name) =
-                                public_call_name(&original_tree, text, found.start, found.end)
-                            {
-                                draft = draft.with_source_api_display_name(name);
-                            }
-                            let draft = if rules.shared_knowledge().is_some() {
-                                match found.safe_preview.as_deref() {
-                                    Some(label) => draft.with_source_library_name(label),
-                                    None => draft,
-                                }
-                            } else if let Some(reference) = found.source_library {
-                                draft.with_source_library_reference(reference)
-                            } else {
-                                draft
-                            };
-                            let draft = if let Some(reference) = &found.source_configuration {
-                                draft.with_source_configuration_reference(reference.clone())
-                            } else {
-                                draft
-                            };
-                            draft.with_code_point_columns()
-                        } else {
-                            draft
-                        });
-                    }
-                    dedup.insert((found.start, found.end));
-                    out.push(detection);
-                    rule_hits += 1;
-                }
-                if !constructor_pass && rule.id == "TS_RSA_KEY_SIZE_LITERAL" {
-                    rsa_dedup = dedup;
-                    rsa_examined = examined;
-                }
-            }
-        }
-
-        if template_limited {
-            status = DetectorStatus::Truncated;
-        } else if template_pending && status != DetectorStatus::Truncated {
-            status = DetectorStatus::Partial;
-        }
-        let test_ranges = if language_name == "rust" {
-            test_scope::rust_test_ranges(original_tree.root_node(), text, budget.max_ast_nodes)
-        } else {
-            Vec::new()
-        };
-        alias_knowledge.extend(facts.knowledge_record_ids.iter().cloned());
-        let outcome = DetectorOutcome::new(out, status)
-            .with_knowledge_records(alias_knowledge)
-            .with_observations(observations)
-            .with_test_ranges(test_ranges)
-            .with_public_algorithm_ranges(facts.public_algorithm_ranges.clone())
-            .with_sensitive_ranges(facts.sensitive_ranges.clone());
-        Ok(if positions.as_ref().is_some_and(|p| !p.complete) {
-            outcome.with_limit(
-                "source_position_entries",
-                budget.max_ast_nodes,
-                positions.as_ref().map_or(0, |p| p.entries()),
-            )
-        } else if let Some((reason, limit, processed)) = facts.limit_reason {
-            outcome.with_limit(reason, limit, processed)
-        } else if status == DetectorStatus::Truncated {
-            outcome.with_explanation("AST inspection limit: node, candidate, alias or retained-match work was bounded. Retained findings remain available; omitted findings are unknown. Inspect the remaining source separately.")
-        } else if template_pending {
-            outcome.with_explanation("Unrendered template: static source inspected; generated values and branches remain unknown.")
-        } else if status == DetectorStatus::Partial {
-            outcome.with_explanation(partial_causes.explanation())
-        } else {
-            outcome
-        })
+fn test_ranges(
+    budget: crate::DetectorBudget,
+    text: &str,
+    language_name: &str,
+    original_tree: &tree_sitter::Tree,
+) -> Vec<std::ops::Range<usize>> {
+    if language_name == "rust" {
+        test_scope::rust_test_ranges(original_tree.root_node(), text, budget.max_ast_nodes)
+    } else {
+        Vec::new()
     }
 }
 
@@ -797,145 +303,6 @@ fn decorate_source_outcome(
         .with_typed_source_references_only(source_privacy::typed_only(file, rules))
 }
 
-fn collect_candidate_nodes<'a>(
-    text: &'a str,
-    tree: &tree_sitter::Tree,
-    budget: crate::DetectorBudget,
-    constructor_types: &std::collections::BTreeSet<&str>,
-    language: &str,
-    ambiguous_cpp: bool,
-    positions: Option<&positions::Positions>,
-) -> (
-    Vec<CandidateNode<'a>>,
-    DetectorStatus,
-    Vec<CandidateNode<'a>>,
-) {
-    let mut out = Vec::new();
-    let mut constructors = Vec::new();
-    let mut stack = vec![tree.root_node()];
-    let mut scheduled = 1;
-    let mut status = DetectorStatus::Complete;
-
-    'walk: while let Some(node) = stack.pop() {
-        if node.kind() == "import_attribute" {
-            let mut keys = HashSet::new();
-            let mut cursor = node.walk();
-            for object in node.named_children(&mut cursor) {
-                let mut c = object.walk();
-                for pair in object.named_children(&mut c) {
-                    if let (Some(key), Some(value)) = (
-                        pair.child_by_field_name("key"),
-                        pair.child_by_field_name("value"),
-                    ) {
-                        if value.kind() != "string"
-                            || !matches!(
-                                key.kind(),
-                                "property_identifier" | "identifier" | "string"
-                            )
-                            || !keys.insert(text[key.byte_range()].trim_matches(['\'', '"']))
-                        {
-                            status = DetectorStatus::Partial;
-                        }
-                    } else {
-                        status = DetectorStatus::Partial;
-                    }
-                }
-            }
-        }
-        if node.kind() == "jsx_element" {
-            if let (Some(open), Some(close)) = (
-                node.child_by_field_name("open_tag"),
-                node.child_by_field_name("close_tag"),
-            ) {
-                let a = open.child_by_field_name("name");
-                let b = close.child_by_field_name("name");
-                if a.map(|n| &text[n.byte_range()]) != b.map(|n| &text[n.byte_range()]) {
-                    status = DetectorStatus::Partial;
-                }
-            }
-        }
-        let mut cursor = node.walk();
-        for child in node.children(&mut cursor) {
-            if scheduled >= budget.max_ast_nodes {
-                status = DetectorStatus::Truncated;
-                break 'walk;
-            }
-            stack.push(child);
-            scheduled += 1;
-        }
-
-        if !node.is_named() {
-            continue;
-        }
-
-        let kind = node.kind();
-        if ambiguous_cpp && !header::c_kind_known(kind) && status == DetectorStatus::Complete {
-            // C's permissive macro/declaration recovery can accept C++ scope
-            // syntax as a different, error-free structure. Parser success alone
-            // must not resolve the header's configured language.
-            status = DetectorStatus::Partial;
-        }
-        let constructor = !constructor_types.is_empty()
-            && kind == "object_creation_expression"
-            && node
-                .child_by_field_name("type")
-                .and_then(|n| n.utf8_text(text.as_bytes()).ok())
-                .is_some_and(|name| {
-                    name.rsplit('.')
-                        .next()
-                        .is_some_and(|name| constructor_types.contains(name))
-                });
-        if !is_semantic_node_kind(kind) && !new_semantic_node(language, kind) && !constructor {
-            continue;
-        }
-
-        let raw_text = match node.utf8_text(text.as_bytes()) {
-            Ok(v) => v,
-            Err(_) => {
-                if status != DetectorStatus::Truncated {
-                    status = DetectorStatus::Partial;
-                }
-                continue;
-            }
-        };
-        if raw_text.trim().is_empty() {
-            continue;
-        }
-
-        let target = if constructor {
-            &mut constructors
-        } else {
-            &mut out
-        };
-        if target.len() >= budget.max_ast_candidates {
-            status = DetectorStatus::Truncated;
-            if constructor {
-                continue;
-            }
-            break;
-        }
-        let point = node.start_position();
-        let Some((line, column)) = (if positions.is_some() {
-            source_position(text, node.start_byte(), positions)
-        } else {
-            Some((point.row + 1, point.column + 1))
-        }) else {
-            status = DetectorStatus::Truncated;
-            continue;
-        };
-        target.push(CandidateNode {
-            kind,
-            text: raw_text,
-            line,
-            column,
-            byte_start: node.start_byte(),
-            canonical: None,
-        });
-    }
-
-    (out, status, constructors)
-}
-
 fn clip_text(input: &str, max_chars: usize) -> (String, bool) {
     if let Some((boundary, _)) = input.char_indices().nth(max_chars) {
         let mut out = input[..boundary].to_string();
@@ -949,29 +316,20 @@ fn clip_text(input: &str, max_chars: usize) -> (String, bool) {
 fn is_semantic_node_kind(kind: &str) -> bool {
     kind.ends_with("identifier")
         || kind.contains("string")
-        || kind == "import_path"
-        || kind == "scoped_identifier"
-        || kind == "qualified_identifier"
-        || kind == "selector_expression"
-        || kind == "call_expression"
-        || kind == "method_invocation"
-        || kind == "call"
-        || kind == "attribute"
-        || kind == "scope_resolution"
+        || [
+            "scope_resolution",
+            "import_path",
+            "selector_expression",
+            "call_expression",
+            "method_invocation",
+            "call",
+            "attribute",
+        ]
+        .contains(&kind)
 }
 
 fn is_new_language(language: &str) -> bool {
     matches!(language, "php" | "csharp" | "c" | "cpp")
-}
-fn source_position(
-    text: &str,
-    offset: usize,
-    positions: Option<&positions::Positions>,
-) -> Option<(usize, usize)> {
-    positions.map_or_else(
-        || Some(pqc_scan_core::model::line_col_for_offset(text, offset)),
-        |p| p.at(offset),
-    )
 }
 fn new_semantic_node(language: &str, kind: &str) -> bool {
     match language {
@@ -1033,44 +391,63 @@ pub(crate) fn resolve_language(path: &Path, text: &str) -> Option<(Language, &'s
         .unwrap_or_default()
         .to_ascii_lowercase();
 
-    match ext.as_str() {
-        "php" | "phtml" => Some((tree_sitter_php::LANGUAGE_PHP.into(), "php")),
-        "inc" if has_php_tag(text) => Some((tree_sitter_php::LANGUAGE_PHP.into(), "php")),
-        "inc"
-            if path.file_stem().and_then(|n| n.to_str()).is_some_and(|n| {
-                n.ends_with(".cc") || n.ends_with(".cpp") || n.ends_with(".cxx")
-            }) =>
-        {
-            Some((tree_sitter_cpp::LANGUAGE.into(), "cpp"))
-        }
-        "inc"
-            if path
-                .file_stem()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.ends_with(".c")) =>
-        {
-            Some((tree_sitter_c::LANGUAGE.into(), "c"))
-        }
-        "cs" => Some((tree_sitter_c_sharp::LANGUAGE.into(), "csharp")),
-        "c" | "h" => Some((tree_sitter_c::LANGUAGE.into(), "c")),
-        "cc" | "cpp" | "cxx" | "hpp" | "hh" | "hxx" => {
-            Some((tree_sitter_cpp::LANGUAGE.into(), "cpp"))
-        }
-        "java" => Some((tree_sitter_java::LANGUAGE.into(), "java")),
-        "go" => Some((tree_sitter_go::LANGUAGE.into(), "go")),
-        "js" | "mjs" | "cjs" | "jsx" => {
-            Some((tree_sitter_javascript::LANGUAGE.into(), "javascript"))
-        }
-        "ts" => Some((
-            tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+    let extension = if ext == "inc" {
+        include_language(path, text)?
+    } else {
+        &ext
+    };
+    // Grammar variants for a single language share the rule scope.
+    let grammars = [
+        (&["php", "phtml"][..], tree_sitter_php::LANGUAGE_PHP, "php"),
+        (&["cs"], tree_sitter_c_sharp::LANGUAGE, "csharp"),
+        (&["c", "h"], tree_sitter_c::LANGUAGE, "c"),
+        (
+            &["cc", "cpp", "cxx", "hpp", "hh", "hxx"],
+            tree_sitter_cpp::LANGUAGE,
+            "cpp",
+        ),
+        (&["java"], tree_sitter_java::LANGUAGE, "java"),
+        (&["go"], tree_sitter_go::LANGUAGE, "go"),
+        (
+            &["js", "mjs", "cjs", "jsx"],
+            tree_sitter_javascript::LANGUAGE,
+            "javascript",
+        ),
+        (
+            &["ts"],
+            tree_sitter_typescript::LANGUAGE_TYPESCRIPT,
             "typescript",
-        )),
-        "tsx" => Some((tree_sitter_typescript::LANGUAGE_TSX.into(), "typescript")),
-        "py" => Some((tree_sitter_python::LANGUAGE.into(), "python")),
-        "rs" => Some((tree_sitter_rust::LANGUAGE.into(), "rust")),
-        "rb" => Some((tree_sitter_ruby::LANGUAGE.into(), "ruby")),
-        _ => None,
+        ),
+        (&["tsx"], tree_sitter_typescript::LANGUAGE_TSX, "typescript"),
+        (&["py"], tree_sitter_python::LANGUAGE, "python"),
+        (&["rs"], tree_sitter_rust::LANGUAGE, "rust"),
+        (&["rb"], tree_sitter_ruby::LANGUAGE, "ruby"),
+    ];
+    grammars
+        .into_iter()
+        .find(|(extensions, _, _)| extensions.contains(&extension))
+        .map(|(_, grammar, name)| (grammar.into(), name))
+}
+
+// Only unambiguous extensions can establish missing-source coverage without bytes.
+fn requires_source_text(path: &Path) -> bool {
+    if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("inc"))
+    {
+        return false;
     }
+    resolve_language(path, "").is_some_and(|(_, name)| is_new_language(name))
+}
+
+fn include_language<'a>(path: &'a Path, text: &str) -> Option<&'a str> {
+    if has_php_tag(text) {
+        return Some("php");
+    }
+    let (_, extension) = path.file_stem()?.to_str()?.rsplit_once('.')?;
+    ["cc", "cpp", "cxx", "c"]
+        .contains(&extension)
+        .then_some(extension)
 }
 
 fn has_php_tag(text: &str) -> bool {
@@ -1123,10 +500,10 @@ impl Detector for BoundedTreeSitterDetector {
         Ok(self.detect_detailed(f, r)?.into_detections())
     }
     fn detect_detailed(&self, f: &ScannableFile, r: &RuleSet) -> Result<DetectorOutcome> {
-        TreeSitterDetector.detect_internal(f, r, false, self.0)
+        TreeSitterDetector.inspect(f, r, false, self.0, None)
     }
     fn detect_observed(&self, f: &ScannableFile, r: &RuleSet) -> Result<DetectorOutcome> {
-        TreeSitterDetector.detect_internal(f, r, true, self.0)
+        TreeSitterDetector.inspect(f, r, true, self.0, None)
     }
 }
 
@@ -1156,45 +533,66 @@ pub(crate) fn source_tree(
         .ok_or_else(|| anyhow::anyhow!("source parser produced no tree"))?;
 
     let original_tree = tree.clone();
-    let template = if language_name == "javascript" {
-        Some(crate::template_source::view(text, &original_tree))
-    } else {
-        None
-    };
-    let parse_text = template
-        .as_ref()
-        .filter(|v| v.found)
-        .and_then(|v| std::str::from_utf8(&v.bytes).ok())
-        .unwrap_or(text);
-    let tree = if parse_text != text {
-        parser
-            .parse(parse_text, None)
-            .ok_or_else(|| anyhow::anyhow!("template parser produced no tree"))?
-    } else {
-        tree
-    };
+    let template =
+        (language_name == "javascript").then(|| crate::template_source::view(text, &original_tree));
+    let parse_text = template.as_ref().and_then(template_text).unwrap_or(text);
+    let tree = parse_source_tree(text, &mut parser, tree, parse_text)?;
     let (tree, compatibility_limited) = module_syntax::compatible_tree(
         &mut parser,
         parse_text,
         tree,
         language_name,
         budget.max_ast_match_bytes,
-        path.extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("mjs")),
+        is_javascript_module(path),
     )?;
     Ok(ParsedSource {
         tree,
         original_tree,
         compatibility_limited,
-        template_pending: template.as_ref().is_some_and(|v| v.found)
-            || (language_name == "php"
-                && path
-                    .file_name()
-                    .and_then(|p| p.to_str())
-                    .is_some_and(|p| p.ends_with(".blade.php"))),
+        template_pending: pending_template(path, language_name, &template),
         template_limited: template.as_ref().is_some_and(|v| v.limited),
     })
+}
+
+fn parse_source_tree(
+    text: &str,
+    parser: &mut Parser,
+    tree: tree_sitter::Tree,
+    parse_text: &str,
+) -> std::result::Result<tree_sitter::Tree, anyhow::Error> {
+    Ok(if parse_text != text {
+        parser
+            .parse(parse_text, None)
+            .ok_or_else(|| anyhow::anyhow!("template parser produced no tree"))?
+    } else {
+        tree
+    })
+}
+
+fn pending_template(
+    path: &Path,
+    language_name: &str,
+    template: &Option<crate::template_source::View>,
+) -> bool {
+    template.as_ref().is_some_and(|v| v.found)
+        || (language_name == "php"
+            && path
+                .file_name()
+                .and_then(|p| p.to_str())
+                .is_some_and(|p| p.ends_with(".blade.php")))
+}
+
+fn is_javascript_module(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("mjs"))
+}
+
+fn template_text(view: &crate::template_source::View) -> Option<&str> {
+    if view.found {
+        std::str::from_utf8(&view.bytes).ok()
+    } else {
+        None
+    }
 }
 
 // Read only the exact accepted call's callee/type, never its arguments. Core

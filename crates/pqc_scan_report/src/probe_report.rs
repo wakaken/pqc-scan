@@ -1,4 +1,5 @@
 //! Human-readable views and unchanged-language JSON for explicit endpoint probes.
+use crate::localized as text;
 use crate::{japanese, ReportLanguage};
 use anyhow::{anyhow, Result};
 use pqc_scan_core::probe::{ProbeDiagnostic, ProbeOutcome, ProbeProtocol, ProbeReport};
@@ -125,13 +126,7 @@ fn rows(value: &Value) -> Vec<Row> {
     visit(value, String::new(), "", &mut result);
     result
 }
-fn text<'a>(language: ReportLanguage, en: &'a str, ja: &'a str) -> &'a str {
-    if language == ReportLanguage::Ja {
-        ja
-    } else {
-        en
-    }
-}
+
 fn title(protocol: ProbeProtocol, language: ReportLanguage) -> &'static str {
     match protocol {
         ProbeProtocol::Tls => text(language, "TLS endpoint observation", "TLS接続先の観測結果"),
@@ -157,141 +152,300 @@ fn scope(protocol: ProbeProtocol, language: ReportLanguage) -> &'static str {
 fn loss(language: ReportLanguage) -> &'static str {
     text(language,"Strings resembling secrets were omitted. Original values cannot be recovered from this output. Observation completion describes collection; it does not remove this export loss.","秘密情報に見える文字列を省略しました。該当箇所の原文はこの出力から復元できません。観測完了は収集の状態を示すもので、この省略がなかったという意味ではありません。")
 }
-fn label(key: &str, language: ReportLanguage) -> &str {
-    let labels = match key {
-        "host_identity_verified" => (
-            "Trusted host key and signature verified",
-            "信頼済みホスト鍵と署名の検証",
-        ),
-        "negotiated_kex" => ("Verified selected key exchange", "検証済みの鍵交換方式"),
-        "host_signature" => (
-            "Verified host signature algorithm",
-            "検証済みホスト署名方式",
-        ),
-        "host_authentication_pqc" => ("Post-quantum host authentication", "ホスト認証のPQC対応"),
-        "user_authentication_attempted" => ("User authentication attempted", "ユーザー認証の実施"),
-        "offered_kex" => ("Fixed offered key exchange", "提示した固定の鍵交換方式"),
-        "offered_host_key" => ("Fixed offered host-key type", "提示した固定のホスト鍵方式"),
-        "russh_version" => ("russh version", "russhのバージョン"),
-        "schema_version" => ("Schema version", "スキーマのバージョン"),
-        "scanner_version" => ("Scanner version", "スキャナーのバージョン"),
-        "generated_at" => ("Generated at", "作成日時"),
-        "protocol" => ("Observation method", "観測方法"),
-        "attempt_id" => ("Attempt within this invocation", "今回の実行内の試行番号"),
-        "host" => ("Requested host", "要求したホスト"),
-        "port" => ("Requested port", "要求したポート"),
-        "resolved_addresses" => ("Checked DNS answers", "確認した名前解決結果"),
-        "pinned_address" => ("Pinned destination", "固定した接続先"),
-        "connected_peer" => ("Connected peer", "実際の接続相手"),
-        "max_dns_answers" => ("Maximum DNS answers", "名前解決結果の上限"),
-        "dns_timeout_ns" => ("DNS timeout (ns)", "名前解決の制限時間（ナノ秒）"),
-        "tcp_timeout_ns" => ("TCP timeout (ns)", "TCP接続の制限時間（ナノ秒）"),
-        "protocol_timeout_ns" => (
-            "Protocol timeout (ns)",
-            "プロトコル処理の制限時間（ナノ秒）",
-        ),
-        "overall_timeout_ns" => ("Overall timeout (ns)", "全体の制限時間（ナノ秒）"),
-        "max_received_bytes" => ("Receive limit (bytes)", "受信上限（バイト）"),
-        "max_sent_bytes" => ("Send limit (bytes)", "送信上限（バイト）"),
-        "received_bytes" => ("Received socket bytes", "ソケットで受信したバイト数"),
-        "sent_bytes" => ("Sent socket bytes", "ソケットで送信したバイト数"),
-        "outcome" => ("Inspection outcome", "観測の完了状況"),
-        "diagnostics" => ("Diagnostic code", "診断コード"),
-        "redaction_applied" => ("Secret-like text omitted", "秘密情報に見える文字列の省略"),
-        "name" => ("Name", "名前"),
-        "id" => ("Identifier", "識別子"),
-        "provider" => ("Provider", "プロバイダー"),
-        "provider_version" => ("Provider version", "プロバイダーのバージョン"),
-        "rustls_version" => ("rustls version", "rustlsのバージョン"),
-        "protocol_versions" => (
-            "Configured protocol version",
-            "設定したプロトコルのバージョン",
-        ),
-        "cipher_suites" => ("Configured cipher suite", "設定した暗号スイート"),
-        "key_exchange_groups" => ("Configured key exchange group", "設定した鍵共有グループ"),
-        "verification_name" => ("Verification name", "検証する名前"),
-        "sent_sni" => ("Sent SNI", "送信したSNI"),
-        "trust_source" => ("Trust source", "信頼元"),
-        "root_set_sha256" => ("Public root-set SHA-256", "公開ルート集合のSHA-256"),
-        "certificate_chain_and_name" => (
+const LABEL_COPY: &[(&str, (&str, &str))] = &[
+    ("assurance", ("Assurance", "確認根拠")),
+    (
+        "attempt_id",
+        ("Attempt within this invocation", "今回の実行内の試行番号"),
+    ),
+    (
+        "attribute_status",
+        ("Public-attribute inspection status", "公開属性の検査状態"),
+    ),
+    (
+        "certificate_chain_and_name",
+        (
             "Certificate chain and name validation",
             "証明書チェーンと名前の検証",
         ),
-        "revocation" => ("Revocation checking", "失効確認"),
-        "handshake_complete" => ("Handshake complete", "ハンドシェイク完了"),
-        "handshake_kind" => ("Handshake kind", "ハンドシェイクの種類"),
-        "group_classification" => ("Exact-group classification", "グループ識別子に基づく分類"),
-        "certificate_der_sha256" => (
+    ),
+    (
+        "certificate_der_sha256",
+        (
             "Full public certificate DER SHA-256",
             "公開証明書DER全体のSHA-256",
         ),
-        "spki_sha256" => ("Public SPKI SHA-256", "公開SPKIのSHA-256"),
-        "signature_oid" => ("Certificate signature OID", "証明書の署名OID"),
-        "public_key_oid" => ("Public-key OID", "公開鍵OID"),
-        "key_bits" => ("Key size (bits)", "鍵長（ビット）"),
-        "named_curve_oid" => ("Named-curve OID", "名前付き曲線のOID"),
-        "not_before_unix" => ("Validity start (Unix seconds)", "有効期間の開始（Unix秒）"),
-        "not_after_unix" => ("Validity end (Unix seconds)", "有効期間の終了（Unix秒）"),
-        "attribute_status" => ("Public-attribute inspection status", "公開属性の検査状態"),
-        "status" => ("Status", "状態"),
-        "presented_count" => ("Presented certificate count", "提示された証明書数"),
-        "presented_bytes" => ("Presented certificate bytes", "提示された証明書のバイト数"),
-        "collected_count" => ("Collected certificate count", "収集した証明書数"),
-        "identification" => (
-            "Diagnostic client identification",
-            "診断クライアントの識別情報",
-        ),
-        "purpose" => ("Purpose", "用途"),
-        "assurance" => ("Assurance", "確認根拠"),
-        "server_identification" => ("Unverified server identification", "未検証のサーバー申告"),
-        "first_kex_packet_follows" => (
-            "Following guessed KEX packet declared",
-            "後続の推測KEXパケットの申告",
-        ),
-        "reserved" => ("Reserved field", "予約フィールド"),
-        "construction" => ("Construction classification", "構成の分類"),
-        "namespace" => ("Identifier namespace", "識別子の名前空間"),
-        "provenance" => ("Provenance", "情報の出所"),
-        "reference" => ("Reference", "参考資料"),
-        "extension_markers" => ("Extension marker", "拡張マーカー"),
-        "pre_identification_lines" => ("Pre-identification lines", "識別前の行数"),
-        "early_messages" => ("Early transport messages", "初期メッセージ数"),
-        "kex_algorithms" => ("Key exchange candidates", "鍵交換方式の候補"),
-        "server_host_key_algorithms" => ("Host-key candidates", "ホスト鍵方式の候補"),
-        "encryption_algorithms_client_to_server" => (
-            "Encryption candidates: client to server",
-            "暗号化候補：クライアントからサーバー",
-        ),
-        "encryption_algorithms_server_to_client" => (
-            "Encryption candidates: server to client",
-            "暗号化候補：サーバーからクライアント",
-        ),
-        "mac_algorithms_client_to_server" => (
-            "MAC candidates: client to server",
-            "MAC候補：クライアントからサーバー",
-        ),
-        "mac_algorithms_server_to_client" => (
-            "MAC candidates: server to client",
-            "MAC候補：サーバーからクライアント",
-        ),
-        "compression_algorithms_client_to_server" => (
+    ),
+    (
+        "cipher_suites",
+        ("Configured cipher suite", "設定した暗号スイート"),
+    ),
+    (
+        "collected_count",
+        ("Collected certificate count", "収集した証明書数"),
+    ),
+    (
+        "compression_algorithms_client_to_server",
+        (
             "Compression candidates: client to server",
             "圧縮候補：クライアントからサーバー",
         ),
-        "compression_algorithms_server_to_client" => (
+    ),
+    (
+        "compression_algorithms_server_to_client",
+        (
             "Compression candidates: server to client",
             "圧縮候補：サーバーからクライアント",
         ),
-        "languages_client_to_server" => (
+    ),
+    ("connected_peer", ("Connected peer", "実際の接続相手")),
+    (
+        "construction",
+        ("Construction classification", "構成の分類"),
+    ),
+    ("diagnostics", ("Diagnostic code", "診断コード")),
+    (
+        "dns_timeout_ns",
+        ("DNS timeout (ns)", "名前解決の制限時間（ナノ秒）"),
+    ),
+    (
+        "early_messages",
+        ("Early transport messages", "初期メッセージ数"),
+    ),
+    (
+        "encryption_algorithms_client_to_server",
+        (
+            "Encryption candidates: client to server",
+            "暗号化候補：クライアントからサーバー",
+        ),
+    ),
+    (
+        "encryption_algorithms_server_to_client",
+        (
+            "Encryption candidates: server to client",
+            "暗号化候補：サーバーからクライアント",
+        ),
+    ),
+    ("extension_markers", ("Extension marker", "拡張マーカー")),
+    (
+        "first_kex_packet_follows",
+        (
+            "Following guessed KEX packet declared",
+            "後続の推測KEXパケットの申告",
+        ),
+    ),
+    ("generated_at", ("Generated at", "作成日時")),
+    (
+        "group_classification",
+        ("Exact-group classification", "グループ識別子に基づく分類"),
+    ),
+    (
+        "handshake_complete",
+        ("Handshake complete", "ハンドシェイク完了"),
+    ),
+    ("handshake_kind", ("Handshake kind", "ハンドシェイクの種類")),
+    ("host", ("Requested host", "要求したホスト")),
+    (
+        "host_authentication_pqc",
+        ("Post-quantum host authentication", "ホスト認証のPQC対応"),
+    ),
+    (
+        "host_identity_verified",
+        (
+            "Trusted host key and signature verified",
+            "信頼済みホスト鍵と署名の検証",
+        ),
+    ),
+    (
+        "host_signature",
+        (
+            "Verified host signature algorithm",
+            "検証済みホスト署名方式",
+        ),
+    ),
+    ("id", ("Identifier", "識別子")),
+    (
+        "identification",
+        (
+            "Diagnostic client identification",
+            "診断クライアントの識別情報",
+        ),
+    ),
+    (
+        "kex_algorithms",
+        ("Key exchange candidates", "鍵交換方式の候補"),
+    ),
+    ("key_bits", ("Key size (bits)", "鍵長（ビット）")),
+    (
+        "key_exchange_groups",
+        ("Configured key exchange group", "設定した鍵共有グループ"),
+    ),
+    (
+        "languages_client_to_server",
+        (
             "Language candidates: client to server",
             "言語候補：クライアントからサーバー",
         ),
-        "languages_server_to_client" => (
+    ),
+    (
+        "languages_server_to_client",
+        (
             "Language candidates: server to client",
             "言語候補：サーバーからクライアント",
         ),
-        _ => return key,
+    ),
+    (
+        "mac_algorithms_client_to_server",
+        (
+            "MAC candidates: client to server",
+            "MAC候補：クライアントからサーバー",
+        ),
+    ),
+    (
+        "mac_algorithms_server_to_client",
+        (
+            "MAC candidates: server to client",
+            "MAC候補：サーバーからクライアント",
+        ),
+    ),
+    (
+        "max_dns_answers",
+        ("Maximum DNS answers", "名前解決結果の上限"),
+    ),
+    (
+        "max_received_bytes",
+        ("Receive limit (bytes)", "受信上限（バイト）"),
+    ),
+    (
+        "max_sent_bytes",
+        ("Send limit (bytes)", "送信上限（バイト）"),
+    ),
+    ("name", ("Name", "名前")),
+    ("named_curve_oid", ("Named-curve OID", "名前付き曲線のOID")),
+    ("namespace", ("Identifier namespace", "識別子の名前空間")),
+    (
+        "negotiated_kex",
+        ("Verified selected key exchange", "検証済みの鍵交換方式"),
+    ),
+    (
+        "not_after_unix",
+        ("Validity end (Unix seconds)", "有効期間の終了（Unix秒）"),
+    ),
+    (
+        "not_before_unix",
+        ("Validity start (Unix seconds)", "有効期間の開始（Unix秒）"),
+    ),
+    (
+        "offered_host_key",
+        ("Fixed offered host-key type", "提示した固定のホスト鍵方式"),
+    ),
+    (
+        "offered_kex",
+        ("Fixed offered key exchange", "提示した固定の鍵交換方式"),
+    ),
+    ("outcome", ("Inspection outcome", "観測の完了状況")),
+    (
+        "overall_timeout_ns",
+        ("Overall timeout (ns)", "全体の制限時間（ナノ秒）"),
+    ),
+    ("pinned_address", ("Pinned destination", "固定した接続先")),
+    ("port", ("Requested port", "要求したポート")),
+    (
+        "pre_identification_lines",
+        ("Pre-identification lines", "識別前の行数"),
+    ),
+    (
+        "presented_bytes",
+        ("Presented certificate bytes", "提示された証明書のバイト数"),
+    ),
+    (
+        "presented_count",
+        ("Presented certificate count", "提示された証明書数"),
+    ),
+    ("protocol", ("Observation method", "観測方法")),
+    (
+        "protocol_timeout_ns",
+        (
+            "Protocol timeout (ns)",
+            "プロトコル処理の制限時間（ナノ秒）",
+        ),
+    ),
+    (
+        "protocol_versions",
+        (
+            "Configured protocol version",
+            "設定したプロトコルのバージョン",
+        ),
+    ),
+    ("provenance", ("Provenance", "情報の出所")),
+    ("provider", ("Provider", "プロバイダー")),
+    (
+        "provider_version",
+        ("Provider version", "プロバイダーのバージョン"),
+    ),
+    ("public_key_oid", ("Public-key OID", "公開鍵OID")),
+    ("purpose", ("Purpose", "用途")),
+    (
+        "received_bytes",
+        ("Received socket bytes", "ソケットで受信したバイト数"),
+    ),
+    (
+        "redaction_applied",
+        ("Secret-like text omitted", "秘密情報に見える文字列の省略"),
+    ),
+    ("reference", ("Reference", "参考資料")),
+    ("reserved", ("Reserved field", "予約フィールド")),
+    (
+        "resolved_addresses",
+        ("Checked DNS answers", "確認した名前解決結果"),
+    ),
+    ("revocation", ("Revocation checking", "失効確認")),
+    (
+        "root_set_sha256",
+        ("Public root-set SHA-256", "公開ルート集合のSHA-256"),
+    ),
+    ("russh_version", ("russh version", "russhのバージョン")),
+    ("rustls_version", ("rustls version", "rustlsのバージョン")),
+    (
+        "scanner_version",
+        ("Scanner version", "スキャナーのバージョン"),
+    ),
+    ("schema_version", ("Schema version", "スキーマのバージョン")),
+    (
+        "sent_bytes",
+        ("Sent socket bytes", "ソケットで送信したバイト数"),
+    ),
+    ("sent_sni", ("Sent SNI", "送信したSNI")),
+    (
+        "server_host_key_algorithms",
+        ("Host-key candidates", "ホスト鍵方式の候補"),
+    ),
+    (
+        "server_identification",
+        ("Unverified server identification", "未検証のサーバー申告"),
+    ),
+    (
+        "signature_oid",
+        ("Certificate signature OID", "証明書の署名OID"),
+    ),
+    ("spki_sha256", ("Public SPKI SHA-256", "公開SPKIのSHA-256")),
+    ("status", ("Status", "状態")),
+    (
+        "tcp_timeout_ns",
+        ("TCP timeout (ns)", "TCP接続の制限時間（ナノ秒）"),
+    ),
+    ("trust_source", ("Trust source", "信頼元")),
+    (
+        "user_authentication_attempted",
+        ("User authentication attempted", "ユーザー認証の実施"),
+    ),
+    ("verification_name", ("Verification name", "検証する名前")),
+];
+fn label(key: &str, language: ReportLanguage) -> &str {
+    let Ok(index) = LABEL_COPY.binary_search_by_key(&key, |(key, _)| *key) else {
+        return key;
     };
+    let labels = LABEL_COPY[index].1;
     text(language, labels.0, labels.1)
 }
 fn display_value(row: &Row, language: ReportLanguage) -> String {
@@ -384,14 +538,7 @@ fn protocol_summary(
     )?;
     match protocol {
         ProbeProtocol::Tls => {
-            let verified = tls_envelope_allows_verified
-                && value.pointer("/details/handshake_complete") == Some(&Value::Bool(true))
-                && value_text(value, "/details/verification/certificate_chain_and_name")
-                    == Some("verified")
-                && matches!(
-                    value_text(value, "/details/handshake_kind"),
-                    Some("full" | "full_with_hello_retry_request")
-                );
+            let verified = verified_tls(value, tls_envelope_allows_verified);
             if verified {
                 paragraph(out,text(language,"A fresh TLS handshake completed with certificate-chain and name verification.","証明書チェーンと名前を検証し、新しいTLS接続を確立しました。"))?;
                 writeln!(out, "<dl>")?;
@@ -443,19 +590,7 @@ fn protocol_summary(
                     ),
                 )?;
             }
-            let trust = match value_text(value, "/details/verification/trust_source") {
-                Some("bundled_mozilla") => text(
-                    language,
-                    "Trust source: bundled Mozilla root certificates.",
-                    "信頼元: 同梱のMozillaルート証明書。",
-                ),
-                Some("local_ca_file") => text(
-                    language,
-                    "Trust source: the specified local CA file.",
-                    "信頼元: 指定したローカルCAファイル。",
-                ),
-                _ => text(language, "Trust source: not confirmed.", "信頼元: 未確認。"),
-            };
+            let trust = trust_label(value, language);
             paragraph(out, trust)?;
             if value_text(value, "/details/verification/revocation") == Some("not_checked") {
                 paragraph(
@@ -485,48 +620,7 @@ fn protocol_summary(
             }
         }
         ProbeProtocol::SshKex => {
-            let verified = value_text(value, "/outcome") == Some("completed")
-                && value
-                    .pointer("/details/handshake_complete")
-                    .and_then(Value::as_bool)
-                    == Some(true)
-                && value
-                    .pointer("/details/host_identity_verified")
-                    .and_then(Value::as_bool)
-                    == Some(true)
-                && value
-                    .pointer("/details/user_authentication_attempted")
-                    .and_then(Value::as_bool)
-                    == Some(false)
-                && value_text(value, "/details/negotiated_kex") == Some("mlkem768x25519-sha256")
-                && value_text(value, "/details/host_signature") == Some("ssh-ed25519");
-            paragraph(
-                out,
-                if verified {
-                    text(language,"Hybrid key exchange completed and the peer matched the trusted host key. No user authentication or login was attempted.","ハイブリッド鍵交換が成立し、接続先が信頼済みホスト鍵と一致しました。ユーザー認証・ログインは行っていません。")
-                } else {
-                    text(language,"Verified hybrid key exchange could not be established. Check the reason below; this does not prove global server non-support.","ハイブリッド鍵交換と接続先の検証を完了できませんでした。下の理由を確認してください。この結果だけでサーバー全体の非対応を示すものではありません。")
-                },
-            )?;
-            if verified {
-                writeln!(out, "<dl>")?;
-                summary_item(
-                    out,
-                    text(language, "Key exchange", "成立した鍵交換"),
-                    "ML-KEM768 + X25519 (mlkem768x25519-sha256)",
-                )?;
-                summary_item(
-                    out,
-                    text(language, "Host verification", "接続先の確認"),
-                    text(
-                        language,
-                        "Signature verified; matches the separately provisioned public key",
-                        "署名を検証し、別経路で入手した公開鍵との一致を確認",
-                    ),
-                )?;
-                writeln!(out, "</dl>")?;
-            }
-            paragraph(out,text(language,"Host authentication uses classical Ed25519; hybrid key exchange does not make the host signature post-quantum.","ホスト認証は従来方式のEd25519です。ハイブリッド鍵交換の成立は、ホスト署名のPQC対応を意味しません。"))?;
+            verified_summary(out, value, language)?;
         }
         ProbeProtocol::SshOffers => {
             paragraph(out,text(language,"Server lists are unauthenticated advertisements. Key exchange and host verification were not performed.","サーバーの一覧は認証前の申告です。鍵交換・ホスト認証は実施していません。"))?;
@@ -561,25 +655,9 @@ fn protocol_summary(
                     .and_then(Value::as_array)
                 {
                     Some(entries) => {
-                        let count = if entries.len() > 5 {
-                            format!(
-                                "{} {}",
-                                entries.len(),
-                                text(language, "records (first 5)", "件の記録（先頭5件）")
-                            )
-                        } else {
-                            format!(
-                                "{} {}",
-                                entries.len(),
-                                text(language, "records", "件の記録")
-                            )
-                        };
+                        let count = entry_count(language, entries);
                         // Japanese does not use a space between a count and its suffix.
-                        let count = if language == ReportLanguage::Ja {
-                            count.replace(" 件", "件")
-                        } else {
-                            count
-                        };
+                        let count = localized_count(language, count);
                         let names = entries
                             .iter()
                             .take(5)
@@ -638,18 +716,8 @@ fn protocol_summary(
         "</section><section><h2>{}</h2>",
         text(language, "What to check next", "次に確認すること")
     )?;
-    let next = match protocol {
-        ProbeProtocol::SshKex => text(language,"Check the independently provisioned public key and the server's ML-KEM768+X25519/Ed25519 configuration. Do not accept an unknown key or disable verification to make the test pass.","別経路で入手した公開鍵と、サーバーのML-KEM768＋X25519／Ed25519設定を確認してください。成功させるために未知の鍵を受け入れたり、検証を無効化したりしないでください。"),
-        ProbeProtocol::Tls if value_text(value,"/details/verification/certificate_chain_and_name")==Some("failed") => text(language,"Check the destination name, validity period and trusted CA. Correct the cause without disabling certificate verification.","接続先名・有効期間・信頼するCAを確認し、証明書検証を無効化せずに原因を解消してください。"),
-        ProbeProtocol::Tls => text(language,"Use certificate-management records to check revocation and any missing certificate attributes. Review other client profiles and application usage separately.","証明書管理の記録で失効状態や未収集の公開属性を確認してください。他のクライアント設定やアプリケーションでの利用は別途確認が必要です。"),
-        ProbeProtocol::SshOffers => text(language,"Check actual negotiated algorithms and the host identity with an authorized SSH client. Use server configuration to establish the full supported set.","許可されたSSHクライアントで実際に選ばれる方式とホストの本人性を確認してください。対応方式の全体はサーバー設定と照合してください。"),
-    };
-    let has = |code: &str| {
-        value
-            .get("diagnostics")
-            .and_then(Value::as_array)
-            .is_some_and(|values| values.iter().any(|value| value.as_str() == Some(code)))
-    };
+    let next = protocol_advice(value, protocol, language);
+    let has = |code: &str| diagnostic_present(value, code);
     let next = if has("dns_failed") {
         text(
             language,
@@ -672,6 +740,130 @@ fn protocol_summary(
     paragraph(out, next)?;
     writeln!(out, "</section>")?;
     Ok(())
+}
+
+fn verified_summary(
+    out: &mut String,
+    value: &Value,
+    language: ReportLanguage,
+) -> std::result::Result<(), anyhow::Error> {
+    let verified = verified_identity(value);
+    paragraph(
+        out,
+        if verified {
+            text(language,"Hybrid key exchange completed and the peer matched the trusted host key. No user authentication or login was attempted.","ハイブリッド鍵交換が成立し、接続先が信頼済みホスト鍵と一致しました。ユーザー認証・ログインは行っていません。")
+        } else {
+            text(language,"Verified hybrid key exchange could not be established. Check the reason below; this does not prove global server non-support.","ハイブリッド鍵交換と接続先の検証を完了できませんでした。下の理由を確認してください。この結果だけでサーバー全体の非対応を示すものではありません。")
+        },
+    )?;
+    if verified {
+        writeln!(out, "<dl>")?;
+        summary_item(
+            out,
+            text(language, "Key exchange", "成立した鍵交換"),
+            "ML-KEM768 + X25519 (mlkem768x25519-sha256)",
+        )?;
+        summary_item(
+            out,
+            text(language, "Host verification", "接続先の確認"),
+            text(
+                language,
+                "Signature verified; matches the separately provisioned public key",
+                "署名を検証し、別経路で入手した公開鍵との一致を確認",
+            ),
+        )?;
+        writeln!(out, "</dl>")?;
+    }
+    paragraph(out,text(language,"Host authentication uses classical Ed25519; hybrid key exchange does not make the host signature post-quantum.","ホスト認証は従来方式のEd25519です。ハイブリッド鍵交換の成立は、ホスト署名のPQC対応を意味しません。"))?;
+    Ok(())
+}
+
+fn diagnostic_present(value: &Value, code: &str) -> bool {
+    value
+        .get("diagnostics")
+        .and_then(Value::as_array)
+        .is_some_and(|values| values.iter().any(|value| value.as_str() == Some(code)))
+}
+
+fn entry_count(language: ReportLanguage, entries: &[Value]) -> String {
+    if entries.len() > 5 {
+        format!(
+            "{} {}",
+            entries.len(),
+            text(language, "records (first 5)", "件の記録（先頭5件）")
+        )
+    } else {
+        format!(
+            "{} {}",
+            entries.len(),
+            text(language, "records", "件の記録")
+        )
+    }
+}
+
+fn localized_count(language: ReportLanguage, count: String) -> String {
+    if language == ReportLanguage::Ja {
+        count.replace(" 件", "件")
+    } else {
+        count
+    }
+}
+
+fn protocol_advice(
+    value: &Value,
+    protocol: ProbeProtocol,
+    language: ReportLanguage,
+) -> &'static str {
+    match protocol {
+        ProbeProtocol::SshKex => text(language,"Check the independently provisioned public key and the server's ML-KEM768+X25519/Ed25519 configuration. Do not accept an unknown key or disable verification to make the test pass.","別経路で入手した公開鍵と、サーバーのML-KEM768＋X25519／Ed25519設定を確認してください。成功させるために未知の鍵を受け入れたり、検証を無効化したりしないでください。"),
+        ProbeProtocol::Tls if value_text(value,"/details/verification/certificate_chain_and_name")==Some("failed") => text(language,"Check the destination name, validity period and trusted CA. Correct the cause without disabling certificate verification.","接続先名・有効期間・信頼するCAを確認し、証明書検証を無効化せずに原因を解消してください。"),
+        ProbeProtocol::Tls => text(language,"Use certificate-management records to check revocation and any missing certificate attributes. Review other client profiles and application usage separately.","証明書管理の記録で失効状態や未収集の公開属性を確認してください。他のクライアント設定やアプリケーションでの利用は別途確認が必要です。"),
+        ProbeProtocol::SshOffers => text(language,"Check actual negotiated algorithms and the host identity with an authorized SSH client. Use server configuration to establish the full supported set.","許可されたSSHクライアントで実際に選ばれる方式とホストの本人性を確認してください。対応方式の全体はサーバー設定と照合してください。"),
+    }
+}
+
+fn trust_label(value: &Value, language: ReportLanguage) -> &'static str {
+    match value_text(value, "/details/verification/trust_source") {
+        Some("bundled_mozilla") => text(
+            language,
+            "Trust source: bundled Mozilla root certificates.",
+            "信頼元: 同梱のMozillaルート証明書。",
+        ),
+        Some("local_ca_file") => text(
+            language,
+            "Trust source: the specified local CA file.",
+            "信頼元: 指定したローカルCAファイル。",
+        ),
+        _ => text(language, "Trust source: not confirmed.", "信頼元: 未確認。"),
+    }
+}
+
+fn verified_identity(value: &Value) -> bool {
+    value_text(value, "/outcome") == Some("completed")
+        && value
+            .pointer("/details/handshake_complete")
+            .and_then(Value::as_bool)
+            == Some(true)
+        && value
+            .pointer("/details/host_identity_verified")
+            .and_then(Value::as_bool)
+            == Some(true)
+        && value
+            .pointer("/details/user_authentication_attempted")
+            .and_then(Value::as_bool)
+            == Some(false)
+        && value_text(value, "/details/negotiated_kex") == Some("mlkem768x25519-sha256")
+        && value_text(value, "/details/host_signature") == Some("ssh-ed25519")
+}
+
+fn verified_tls(value: &Value, tls_envelope_allows_verified: bool) -> bool {
+    tls_envelope_allows_verified
+        && value.pointer("/details/handshake_complete") == Some(&Value::Bool(true))
+        && value_text(value, "/details/verification/certificate_chain_and_name") == Some("verified")
+        && matches!(
+            value_text(value, "/details/handshake_kind"),
+            Some("full" | "full_with_hello_retry_request")
+        )
 }
 
 fn html(
@@ -776,4 +968,9 @@ fn markdown(
         )?;
     }
     Ok(out)
+}
+
+#[test]
+fn label_copy_keys_are_sorted_and_unique() {
+    assert!(LABEL_COPY.windows(2).all(|w| w[0].0 < w[1].0));
 }

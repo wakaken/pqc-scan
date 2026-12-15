@@ -1,20 +1,9 @@
 //! Finite source-API facts. This does not change legacy lexical normalization.
+use super::SourceLibraryReference;
 use super::{AlgorithmSpec, ObservationDraft};
 use std::collections::BTreeMap;
 #[cfg(test)]
 mod tests;
-/// Finite project references, never an installation or runtime-capability claim.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SourceLibraryReference {
-    PhpOqsNative,
-    PhpOqsFfi,
-    CSharpOqsOfficial,
-    CSharpOqsCommunity,
-    CSharpBcTls,
-    COpenSslInclude,
-    CLibOqsInclude,
-    CppLibOqsInclude,
-}
 impl SourceLibraryReference {
     pub fn label(self) -> &'static str {
         self.binding(pqc_scan_knowledge::bundled())
@@ -441,6 +430,17 @@ impl ObservationDraft {
     /// Compare opaque source facts across ambiguous grammar candidates without
     /// exposing raw arguments or merging different primitive/parameter bindings.
     pub fn equivalent_source_reference(&self, other: &Self) -> bool {
+        self.matches_syntax_reference(other)
+            && self.target.line == other.target.line
+            && self.target.column == other.target.column
+            && self.target.column_kind == other.target.column_kind
+            && self.algorithms == other.algorithms
+            && self.source_library == other.source_library
+            && self.source_library_name == other.source_library_name
+            && self.source_configuration == other.source_configuration
+    }
+
+    fn matches_syntax_reference(&self, other: &ObservationDraft) -> bool {
         self.method == "ast_pattern"
             && other.method == "ast_pattern"
             && self.source_span().is_some()
@@ -451,13 +451,6 @@ impl ObservationDraft {
             && self.rule_id == other.rule_id
             && self.target.byte_start == other.target.byte_start
             && self.target.byte_end == other.target.byte_end
-            && self.target.line == other.target.line
-            && self.target.column == other.target.column
-            && self.target.column_kind == other.target.column_kind
-            && self.algorithms == other.algorithms
-            && self.source_library == other.source_library
-            && self.source_library_name == other.source_library_name
-            && self.source_configuration == other.source_configuration
     }
 }
 

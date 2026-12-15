@@ -172,13 +172,7 @@ pub(crate) fn work_groups(report: &MigrationAssessment) -> Vec<WorkGroup> {
             t.technical.algorithm.classical_concerns
         ]))
         .expect("presentation key");
-        let rank = match d.urgency {
-            Urgency::Urgent => 0,
-            Urgency::Plan => 1,
-            Urgency::Undetermined => 2,
-            Urgency::Monitor => 3,
-            Urgency::NotApplicable => 4,
-        };
+        let rank = urgency_rank(d);
         groups
             .entry(key)
             .or_insert_with(|| (rank, vec![]))
@@ -191,6 +185,16 @@ pub(crate) fn work_groups(report: &MigrationAssessment) -> Vec<WorkGroup> {
         .into_iter()
         .map(|(_, (_, members))| WorkGroup { members })
         .collect()
+}
+
+fn urgency_rank(d: &pqc_scan_core::migration::Decision) -> u8 {
+    match d.urgency {
+        Urgency::Urgent => 0,
+        Urgency::Plan => 1,
+        Urgency::Undetermined => 2,
+        Urgency::Monitor => 3,
+        Urgency::NotApplicable => 4,
+    }
 }
 
 /// Typed structural sharing. JSON numbers remain lexemes, never JS float coercions.

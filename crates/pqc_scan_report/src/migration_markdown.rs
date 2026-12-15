@@ -57,12 +57,7 @@ pub fn migration_markdown_bytes(
             .or_insert(0usize) += 1;
     }
     let mut shared_checks = BTreeMap::new();
-    for d in r.decisions() {
-        let steps = &d.action.validation_steps;
-        if check_counts[steps] > 1 && !shared_checks.contains_key(steps) {
-            shared_checks.insert(steps.clone(), shared_checks.len() + 1);
-        }
-    }
+    index_shared_checks(r, check_counts, &mut shared_checks);
     writeln!(
         out,
         "# {}\n",
@@ -228,10 +223,7 @@ pub fn migration_markdown_bytes(
         writeln!(
             out,
             "<details><summary>{}</summary>\n",
-            c.pick(
-                "Evidence, declarations and reference IDs",
-                "根拠・申告・照合用ID"
-            )
+            c.pick("Evidence and declarations", "根拠・申告")
         )?;
         writeln!(
             out,
@@ -331,19 +323,10 @@ pub fn migration_markdown_bytes(
             writeln!(
                 out,
                 "- [{}](#source-{})",
-                code(id),
+                code(&r.sources()[source_index[id.as_str()] - 1].edition),
                 source_index[id.as_str()]
             )?;
         }
-        writeln!(
-            out,
-            "\n<details><summary>{}</summary>\n\n{}: {}\n\n{}: {}\n\n</details>\n",
-            c.pick("Reference IDs", "照合用ID"),
-            c.pick("Target", "対象"),
-            code(&t.id),
-            c.pick("Decision", "判断"),
-            code(&d.id)
-        )?;
         writeln!(out, "</details>\n")?;
     }
     let mut check_sections: Vec<_> = shared_checks.iter().collect();
@@ -474,7 +457,7 @@ pub fn migration_markdown_bytes(
             out,
             "<a id=\"source-{}\"></a>\n\n**{} · {}**\n\n{} · {}\n",
             i + 1,
-            code(&v.id),
+            c.pick("Source", "出典").to_string() + " " + &(i + 1).to_string(),
             code(&v.edition),
             code(&v.clause),
             code(
@@ -503,6 +486,19 @@ pub fn migration_markdown_bytes(
         r.json_file_name()
     )?;
     Ok(out.bytes)
+}
+
+fn index_shared_checks(
+    r: &MigrationAssessment,
+    check_counts: BTreeMap<Vec<String>, usize>,
+    shared_checks: &mut BTreeMap<Vec<String>, usize>,
+) {
+    for d in r.decisions() {
+        let steps = &d.action.validation_steps;
+        if check_counts[steps] > 1 && !shared_checks.contains_key(steps) {
+            shared_checks.insert(steps.clone(), shared_checks.len() + 1);
+        }
+    }
 }
 
 #[cfg(test)]

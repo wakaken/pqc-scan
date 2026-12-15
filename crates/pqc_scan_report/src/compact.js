@@ -28,9 +28,30 @@
   const explanations = root.querySelector('[data-rule-explanations]');
   let ruleOpener = null;
   if (dialog) {
+    let backdropPointer = null;
+    const outsideDialog = event => {
+      if (event.target !== dialog) return false;
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right
+        || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
     const close = dialog.querySelector('[data-close-rule-dialog]');
     close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => { ruleOpener?.focus(); ruleOpener = null; });
+    dialog.addEventListener('pointerdown', event => {
+      backdropPointer = dialog.open && event.isPrimary && event.button === 0 && outsideDialog(event)
+        ? event.pointerId : null;
+    });
+    dialog.addEventListener('pointercancel', () => { backdropPointer = null; });
+    dialog.addEventListener('click', event => {
+      if (backdropPointer !== null && event.button === 0 && event.detail > 0
+        && (event.pointerId === undefined || event.pointerId === backdropPointer)
+        && outsideDialog(event)) dialog.close();
+      backdropPointer = null;
+    });
+    dialog.addEventListener('close', () => {
+      backdropPointer = null;
+      ruleOpener?.focus(); ruleOpener = null;
+    });
     dialog.addEventListener('keydown', event => {
       if (!dialog.open || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
       const links = dialog.querySelector('[data-rule-dialog-body]').querySelectorAll('a[href]');
@@ -126,6 +147,7 @@
       pages.set(rule, p);
       const onPage = new Set(matched.slice(p * 20, (p + 1) * 20));
       all.forEach(row => { row.hidden = !onPage.has(row); });
+      rule.querySelector('[data-match-count]').hidden = matched.length === all.length;
       rule.querySelector('[data-match-count]').textContent = `${matched.length} / ${all.length}`;
       rule.querySelector('[data-occ-pager]').hidden = matched.length <= 20;
       rule.querySelector('[data-occ-prev]').disabled = p === 0;
@@ -157,6 +179,94 @@
     if (severity.value === 'info' || risk.value === 'quantum-safe') mode.value = 'all';
     page = 0; pages.clear(); refresh();
   });
+  function activateTab(occurrence, key, focus = false) {
+    if (!occurrence) return;
+    const tabs = Array.from(occurrence.querySelectorAll('[data-occ-tab]'));
+    if (!tabs.length) return;
+    for (const tab of tabs) {
+      const selected = tab.dataset.occTab === key;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel && occurrence.contains(panel)) panel.hidden = !selected;
+      if (selected && focus) tab.focus();
+    }
+  }
+  for (const occurrence of root.querySelectorAll('[data-finding-id]')) {
+    const list = occurrence.querySelector('[data-occ-tabs]');
+    if (!list) continue;
+    list.hidden = false;
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-label', choose('Finding sections', '検出箇所の情報'));
+    for (const tab of list.querySelectorAll('[data-occ-tab]')) {
+      tab.setAttribute('role', 'tab');
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (!panel || !occurrence.contains(panel)) continue;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => activateTab(occurrence, tab.dataset.occTab));
+      tab.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const tabs = Array.from(list.querySelectorAll('[data-occ-tab]'));
+        const i = tabs.indexOf(tab);
+        const next = {ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          ArrowRight: (i + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        activateTab(occurrence, tabs[next].dataset.occTab, true);
+      });
+    }
+    activateTab(occurrence, 'overview');
+  }
+  const copying = new WeakSet();
+  async function copyAfter(button) {
+    if (copying.has(button)) return;
+    const example = button.closest('.reference-example');
+    const before = Boolean(button.dataset.copyBefore);
+    const scope = button.parentElement || example;
+    const after = scope?.querySelector(before ? '[data-reference-before]' : '[data-reference-after]');
+    const status = scope?.querySelector('[data-copy-status]');
+    if (!after || !status || after.id !== (before ? button.dataset.copyBefore : button.dataset.copyAfter)) return;
+    const code = after.querySelector('code');
+    if (!code) return;
+    copying.add(button);
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = '';
+    try {
+      if (!window.isSecureContext || !navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = before ? choose('Before example copied.', '変更前の参考例をコピーしました。') : choose('After example copied.', '変更後の参考例をコピーしました。');
+    } catch {
+      let manual = scope.querySelector('[data-manual-copy]');
+      try {
+        if (!manual) {
+          manual = document.createElement('textarea');
+          manual.setAttribute('data-manual-copy', '');
+          manual.setAttribute('readonly', '');
+          manual.setAttribute('aria-label', before ? choose('Manual copy: before example only', '手動コピー：変更前の参考例だけ') : choose('Manual copy: after example only', '手動コピー：変更後の参考例だけ'));
+          manual.setAttribute('aria-describedby', status.id);
+          manual.id = after.id + '-manual';
+          after.after(manual);
+        }
+        manual.value = code.textContent;
+        after.hidden = true;
+        manual.focus();
+        manual.select();
+        status.textContent = choose(
+          'Copy unavailable or denied. The manual-copy field contains the complete after example and is selected. Press Ctrl+C or Command+C.',
+          'コピーを利用できないか、許可されませんでした。手動コピー欄の変更後全文を選択しました。Ctrl+CまたはCommand+Cでコピーしてください。');
+      } catch {
+        (manual || after).focus();
+        status.textContent = choose(
+          'Copy unavailable or denied. Select the complete after example in the manual-copy field or code block, then copy it manually.',
+          'コピーを利用できないか、許可されませんでした。手動コピー欄またはコード欄で変更後の全文を選択し、手動でコピーしてください。');
+      }
+    } finally {
+      if (before) status.textContent = status.textContent.replaceAll('after example', 'before example').replaceAll('変更後', '変更前');
+      copying.delete(button);
+      button.setAttribute('aria-busy', 'false');
+    }
+  }
   root.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (link && root.contains(link) && link.matches('a')) {
@@ -171,10 +281,12 @@
         if (location.hash === hash) revealHash();
         else location.hash = hash;
       }
+      if (link.getAttribute('href') === location.hash) { event.preventDefault(); revealHash(); return; }
       return;
     }
     const button = event.target.closest('button');
     if (!button || !root.contains(button)) return;
+    if (button.matches('[data-copy-after], [data-copy-before]')) { copyAfter(button); return; }
     if (button.matches('[data-tree-file], [data-tree-clear]')) {
       fileFilter.value = button.dataset.treeFile || ''; page = 0; pages.clear();
     } else if (button.matches('[data-reset]')) reset();
@@ -189,15 +301,25 @@
   function revealHash() {
     let id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-    const target = document.getElementById(id);
+    let target = document.getElementById(id);
+    if (target && target.dataset.anchorAlias) target = document.getElementById(target.dataset.anchorAlias) || target;
     if (!target || !root.contains(target)) return;
     const rule = target.closest('[data-rule]');
-    if (!rule) return;
+    if (!rule) {
+      for (let element = target; element && element !== root; element = element.parentElement) {
+        if (element.tagName === 'DETAILS') element.open = true;
+      }
+      target.focus();
+      target.scrollIntoView({block: 'nearest'});
+      return;
+    }
     reset();
     page = Math.floor(rules.indexOf(rule) / 20);
     const occurrence = target.closest('[data-finding-id]');
     if (occurrence) pages.set(rule, Math.floor(rows.get(rule).indexOf(occurrence) / 20));
     refresh();
+    const panel = target.closest('[data-occ-panel]');
+    if (panel) activateTab(occurrence, panel.dataset.occPanel);
     for (let element = target; element && element !== root; element = element.parentElement) {
       if (element.tagName === 'DETAILS') element.open = true;
     }
@@ -219,7 +341,7 @@
   const fields = {'data-mode': mode, 'data-search': search, 'data-severity': severity,
     'data-risk': risk, 'data-rule-filter': ruleFilter, 'data-file-filter': fileFilter};
   root.addEventListener('pqc-report-capture', event => {
-    Object.assign(event.detail, {panels: [controls.open, tree?.open], showTests: showTests?.checked, page, pages: rules.map(rule => [rule.id, pages.get(rule) || 0]),
+    Object.assign(event.detail, {tabs: Array.from(root.querySelectorAll('[data-occ-tab][aria-selected=\"true\"]'), tab => tab.id), panels: [controls.open, tree?.open], showTests: showTests?.checked, page, pages: rules.map(rule => [rule.id, pages.get(rule) || 0]),
       fields: Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value]))});
   });
   root.addEventListener('pqc-report-restore', event => {
@@ -234,11 +356,29 @@
       const rule = rules.find(rule => rule.id === id);
       if (rule) pages.set(rule, p);
     }
+    for (const id of state.tabs || []) {
+      const tab = document.getElementById(id);
+      if (tab && root.contains(tab)) activateTab(tab.closest('[data-finding-id]'), tab.dataset.occTab);
+    }
     refresh();
   });
   window.addEventListener('hashchange', revealHash);
   refresh();
-  if (location.hash) revealHash();
+  if (location.hash) {
+    const initialHash = location.hash;
+    revealHash();
+    let initialAlias;
+    try { initialAlias = document.getElementById(decodeURIComponent(initialHash.slice(1))); } catch { /* malformed fragment already ignored */ }
+    if (initialAlias?.dataset.anchorAlias) {
+      const restoreInitialAliasFocus = () => window.requestAnimationFrame(() => {
+        // Native fragment navigation can run after the synchronous reveal.
+        // Restore only its lost focus, never a control the reader has chosen.
+        if (location.hash === initialHash && (document.activeElement === document.body || document.activeElement === initialAlias)) revealHash();
+      });
+      if (document.readyState === 'complete') restoreInitialAliasFocus();
+      else window.addEventListener('load', restoreInitialAliasFocus, {once: true});
+    }
+  }
   }
   document.addEventListener('pqc-report-view', event => initialize(event.detail));
   initialize(document.querySelector('[data-compact-report]'));

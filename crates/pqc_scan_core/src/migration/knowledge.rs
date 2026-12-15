@@ -1,5 +1,5 @@
 //! Explicit KB interpretation of validated saved public observations.
-use super::{Error, Result};
+use super::error::{Error, Result};
 use crate::{assessment::AlgorithmAssessment, policy::KnowledgeReference};
 use pqc_scan_knowledge::{Body, KnowledgeSnapshot, Premises, Record};
 use std::{cell::RefCell, collections::BTreeSet, sync::Arc};
@@ -79,17 +79,13 @@ impl<'a> Evaluation<'a> {
         Some(record)
     }
 
-    pub fn marker(&self, name: &str) -> bool {
-        self.binding(&format!("ssh.marker:{name}")).is_some()
-    }
-
-    pub fn allows_unknown_class(&self, id: u16) -> bool {
-        self.binding(&format!("tls.group:{id}")).is_some_and(|r| matches!(&r.body, Body::Detection { values, .. } if values.get("allow_legacy_unknown").is_some_and(|v| v == "true")))
-    }
-
-    pub fn protocol(&self, key: &str) -> (Option<String>, String, AlgorithmAssessment) {
+    pub fn protocol(&self, key: &str) -> ProtocolFacts {
         let Some(record) = self.binding(key) else {
-            return (None, "unknown".into(), AlgorithmAssessment::unknown());
+            return ProtocolFacts {
+                class: "unknown".into(),
+                algorithm: AlgorithmAssessment::unknown(),
+                allow_legacy_unknown: false,
+            };
         };
         let Body::Detection {
             target_ref, values, ..
@@ -97,7 +93,9 @@ impl<'a> Evaluation<'a> {
         else {
             unreachable!();
         };
-        let name = values.get("registry_name").cloned();
+        let allow_legacy_unknown = values
+            .get("allow_legacy_unknown")
+            .is_some_and(|v| v == "true");
         let class = values
             .get("classification")
             .cloned()
@@ -124,7 +122,11 @@ impl<'a> Evaluation<'a> {
                     )
                 })
                 .unwrap_or_else(AlgorithmAssessment::unknown);
-        (name, class, assessment)
+        ProtocolFacts {
+            class,
+            algorithm: assessment,
+            allow_legacy_unknown,
+        }
     }
 
     pub fn registry_name(
@@ -134,39 +136,51 @@ impl<'a> Evaluation<'a> {
         supplied_name: &str,
     ) -> Result<Option<String>> {
         let key = format!("{namespace}:{id}");
-        let expected = self.binding(&key).and_then(|r| match &r.body {
-            Body::Detection { values, .. } => values.get("registry_name").cloned(),
-            _ => None,
-        });
-        if expected
-            .as_deref()
-            .is_some_and(|name| name != supplied_name)
-        {
+        let expected = self
+            .binding(&key)
+            .and_then(registry_entry)
+            .map(|(_, name)| name);
+        if expected.is_some_and(|name| name != supplied_name) {
             return Err(Error::ContradictorySavedFacts);
         }
         // Unknown numeric IDs must not borrow another admitted entry's name.
-        for record in self.snapshot.records() {
-            let Body::Detection {
-                adapter,
-                key: other,
-                values,
-                ..
-            } = &record.body
-            else {
-                continue;
+        let prefix = format!("{namespace}:");
+        let conflict = self.snapshot.records().find(|record| {
+            let Some((other, name)) = registry_entry(record) else {
+                return false;
             };
-            if adapter == "saved-protocol.v1"
-                && other.starts_with(&format!("{namespace}:"))
-                && other != &key
-                && values
-                    .get("registry_name")
-                    .is_some_and(|name| name == supplied_name)
+            other != key
+                && name == supplied_name
+                && other.starts_with(&prefix)
                 && self.snapshot.verified_at(&record.id, self.date).is_some()
-            {
-                self.consulted.borrow_mut().insert(record.id.clone());
-                return Err(Error::ContradictorySavedFacts);
-            }
+        });
+        if let Some(record) = conflict {
+            self.consulted.borrow_mut().insert(record.id.clone());
+            return Err(Error::ContradictorySavedFacts);
         }
-        Ok(expected)
+        Ok(expected.map(str::to_owned))
     }
+}
+
+fn registry_entry(record: &Record) -> Option<(&str, &str)> {
+    let Body::Detection {
+        adapter,
+        key,
+        values,
+        ..
+    } = &record.body
+    else {
+        return None;
+    };
+    if adapter != "saved-protocol.v1" {
+        return None;
+    }
+    Some((key, values.get("registry_name")?))
+}
+
+/// The class and legacy allowance come from the same admitted binding.
+pub(super) struct ProtocolFacts {
+    pub class: String,
+    pub algorithm: AlgorithmAssessment,
+    pub allow_legacy_unknown: bool,
 }

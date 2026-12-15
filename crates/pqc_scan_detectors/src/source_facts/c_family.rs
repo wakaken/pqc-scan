@@ -215,6 +215,7 @@ fn conditional(mut node: Node<'_>) -> bool {
     true
 }
 fn emit(
+    ctx: &Context<'_, '_>,
     facts: &mut Facts,
     rules: &SourceRules<'_>,
     node: Node<'_>,
@@ -235,6 +236,22 @@ fn emit(
                 "C/C++ cryptographic source reference"
             },
         );
+        if node.kind() == "call_expression" {
+            if let Some(function) = node.child_by_field_name("function") {
+                let Some(name) = function_name(ctx, function) else {
+                    return;
+                };
+                let key = format!("source.c.api:{}", name.trim_start_matches("::"));
+                if ctx.knowledge_values(&key).is_some() {
+                    facts.bind_context(
+                        id,
+                        node.start_byte(),
+                        key,
+                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                    );
+                }
+            }
+        }
     }
 }
 fn standalone_token(text: &str, node: Node<'_>) -> bool {
@@ -374,14 +391,7 @@ pub(super) fn inspect(
                 .child_by_field_name("declarator")
                 .and_then(|d| d.child_by_field_name("declarator"))
             {
-                let (name, scope) = if declarator.kind() == "qualified_identifier" {
-                    (
-                        declarator.child_by_field_name("name"),
-                        declarator.child_by_field_name("scope"),
-                    )
-                } else {
-                    (Some(declarator), None)
-                };
+                let (name, scope) = declared_scope(declarator);
                 if let Some(name) = name.filter(|n| n.kind() == "identifier") {
                     let spelling = ctx.bounded_source(name);
                     let key = format!("source.c.definition:{spelling}");
@@ -391,16 +401,14 @@ pub(super) fn inspect(
                                 .get("qualified_scope")
                                 .is_some_and(|v| v == ctx.bounded_source(scope))
                         });
-                        let top_level = descriptor.get("top_level").is_none_or(|v| v != "required")
-                            || node
-                                .parent()
-                                .is_some_and(|p| p.kind() == "translation_unit");
+                        let top_level = top_level_binding(node, descriptor);
                         let binding_available =
                             descriptor.get("binding").is_none_or(|v| v != "required")
                                 || values.implementation_available(spelling);
                         if scope_matches && top_level && binding_available {
                             if let Some(algorithm) = ctx.knowledge_target(&key) {
                                 emit(
+                                    ctx,
                                     facts,
                                     rules,
                                     name,
@@ -419,6 +427,7 @@ pub(super) fn inspect(
                 let key = format!("source.c.conditional:{}", ctx.bounded_source(name));
                 if let Some(algorithm) = ctx.knowledge_target(&key) {
                     emit(
+                        ctx,
                         facts,
                         rules,
                         name,
@@ -429,18 +438,7 @@ pub(super) fn inspect(
                 }
             }
         }
-        if node.kind().starts_with("preproc_")
-            && !matches!(node.kind(), "preproc_include" | "preproc_arg")
-        {
-            facts.mark_partial(match node.kind() {
-                "preproc_if" | "preproc_ifdef" | "preproc_elif" | "preproc_elifdef"
-                | "preproc_else" | "preproc_defined" => PartialCause::ConditionalSource,
-                "preproc_def" | "preproc_function_def" | "preproc_undef" | "preproc_params" => {
-                    PartialCause::OpaqueMacro
-                }
-                _ => PartialCause::OtherSourceUncertainty,
-            });
-        }
+        inspect_node_kind(facts, node);
         if node.kind() == "preproc_include" {
             if let Some(path) = node.child_by_field_name("path") {
                 let raw = ctx.bounded_source(path);
@@ -452,6 +450,7 @@ pub(super) fn inspect(
                 if let Some(label) = label {
                     let before = facts.hits.get(TLS).map_or(0, Vec::len);
                     emit(
+                        ctx,
                         facts,
                         rules,
                         *node,
@@ -459,10 +458,7 @@ pub(super) fn inspect(
                         None,
                         "include_reference_not_linked_or_enabled",
                     );
-                    if let Some(hit) = facts.hits.get_mut(TLS).and_then(|h| h.get_mut(before)) {
-                        hit.safe_preview = Some(label.into());
-                        hit.source_library = None;
-                    }
+                    record_argument(facts, before, label);
                 }
             }
             continue;
@@ -475,6 +471,7 @@ pub(super) fn inspect(
                     let key = values.constructor(call, 0);
                     let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
                     emit(
+                        ctx,
                         facts,
                         rules,
                         call,
@@ -530,11 +527,7 @@ pub(super) fn inspect(
                             }
                             let id = rule_id(ctx, algorithm.as_deref());
                             if rules.get(id).is_some_and(|r| builtin(r, rules)) {
-                                let start = if i == 0 {
-                                    ty.start_byte()
-                                } else {
-                                    decl.start_byte()
-                                };
+                                let start = declaration_start(i, decl, ty);
                                 let names: Vec<_> = algorithm.as_deref().into_iter().collect();
                                 facts.source_api_range(
                                     id,
@@ -564,6 +557,7 @@ pub(super) fn inspect(
                 }
                 let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
                 emit(
+                    ctx,
                     facts,
                     rules,
                     *node,
@@ -586,6 +580,7 @@ pub(super) fn inspect(
                 if let Some(key) = values.key(receiver, node.start_byte(), 0) {
                     if cpp_operation_allowed(ctx, key.role, method) {
                         emit(
+                            ctx,
                             facts,
                             rules,
                             *node,
@@ -621,6 +616,7 @@ pub(super) fn inspect(
             "X509_verify_cert" | "Botan::PK_Signer" | "Botan::PK_Verifier"
         ) {
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -632,6 +628,7 @@ pub(super) fn inspect(
         }
         if let Some(algorithm) = low_level(ctx, name) {
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -644,6 +641,7 @@ pub(super) fn inspect(
         if configuration(ctx, name) {
             let before = facts.hits.get(API).map_or(0, Vec::len);
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -665,12 +663,7 @@ pub(super) fn inspect(
             if reference.is_none() {
                 facts.mark_partial(PartialCause::OtherSourceUncertainty);
             }
-            if let Some(hit) = facts.hits.get_mut(API).and_then(|h| h.get_mut(before)) {
-                if let Some(reference) = &reference {
-                    hit.safe_preview = Some(reference.label());
-                }
-                hit.source_configuration = reference;
-            }
+            record_call(facts, before, reference);
             continue;
         }
         let constructor = {
@@ -684,6 +677,7 @@ pub(super) fn inspect(
             }
             let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
             emit(
+                ctx,
                 facts,
                 rules,
                 *node,
@@ -723,17 +717,14 @@ pub(super) fn inspect(
             facts.mark_partial(PartialCause::UnresolvedCryptoBinding);
         }
         let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
-        let unknown_pqc = {
-            operation
-                .and_then(|fields| fields.get("unknown_rule"))
-                .is_some_and(|v| v == "pqc")
-        };
+        let unknown_pqc = unknown_operation(operation);
         let id = if unknown_pqc && algorithm.is_none() {
             PQC
         } else {
             rule_id(ctx, algorithm)
         };
         emit(
+            ctx,
             facts,
             rules,
             *node,
@@ -742,4 +733,77 @@ pub(super) fn inspect(
             "bounded_key_or_context_operation",
         );
     }
+}
+
+fn declaration_start(i: usize, decl: Node<'_>, ty: Node<'_>) -> usize {
+    if i == 0 {
+        ty.start_byte()
+    } else {
+        decl.start_byte()
+    }
+}
+
+fn declared_scope(declarator: Node<'_>) -> (Option<Node<'_>>, Option<Node<'_>>) {
+    if declarator.kind() == "qualified_identifier" {
+        (
+            declarator.child_by_field_name("name"),
+            declarator.child_by_field_name("scope"),
+        )
+    } else {
+        (Some(declarator), None)
+    }
+}
+
+fn inspect_node_kind(facts: &mut Facts, node: &Node<'_>) {
+    if node.kind().starts_with("preproc_")
+        && !matches!(node.kind(), "preproc_include" | "preproc_arg")
+    {
+        facts.mark_partial(match node.kind() {
+            "preproc_if" | "preproc_ifdef" | "preproc_elif" | "preproc_elifdef"
+            | "preproc_else" | "preproc_defined" => PartialCause::ConditionalSource,
+            "preproc_def" | "preproc_function_def" | "preproc_undef" | "preproc_params" => {
+                PartialCause::OpaqueMacro
+            }
+            _ => PartialCause::OtherSourceUncertainty,
+        });
+    }
+}
+
+fn record_argument(facts: &mut Facts, before: usize, label: &str) {
+    if let Some(hit) = facts.hits.get_mut(TLS).and_then(|h| h.get_mut(before)) {
+        hit.safe_preview = Some(label.into());
+        hit.source_library = None;
+    }
+}
+
+fn record_call(
+    facts: &mut Facts,
+    before: usize,
+    reference: Option<pqc_scan_core::observation::SourceConfigurationReference>,
+) {
+    if let Some(hit) = facts.hits.get_mut(API).and_then(|h| h.get_mut(before)) {
+        if let Some(reference) = &reference {
+            hit.safe_preview = Some(reference.label());
+            if let Some(groups) = reference.marker().strip_prefix("source_tls_group_ref:") {
+                hit.context_algorithms = groups.split(':').map(str::to_owned).collect();
+            }
+        }
+        hit.source_configuration = reference;
+    }
+}
+
+fn top_level_binding(
+    node: &Node<'_>,
+    descriptor: &std::collections::BTreeMap<String, String>,
+) -> bool {
+    descriptor.get("top_level").is_none_or(|v| v != "required")
+        || node
+            .parent()
+            .is_some_and(|p| p.kind() == "translation_unit")
+}
+
+fn unknown_operation(operation: Option<&std::collections::BTreeMap<String, String>>) -> bool {
+    operation
+        .and_then(|fields| fields.get("unknown_rule"))
+        .is_some_and(|v| v == "pqc")
 }

@@ -122,11 +122,7 @@ fn visit(
         }
     }
     let own = node_properties(root);
-    for inherited_profile in &mut out.profiles {
-        for key in own.keys() {
-            inherited_profile.remove(key);
-        }
-    }
+    visit_inherited_profiles(&mut out, &own);
     out.properties.extend(own);
     for key in ["groupId", "artifactId", "version"] {
         if let Some(value) = field(root, key).or_else(|| parent.and_then(|n| field(n, key))) {
@@ -156,4 +152,12 @@ fn visit(
         }
     }
     out
+}
+
+fn visit_inherited_profiles(out: &mut Context, own: &BTreeMap<String, String>) {
+    for inherited_profile in &mut out.profiles {
+        for key in own.keys() {
+            inherited_profile.remove(key);
+        }
+    }
 }

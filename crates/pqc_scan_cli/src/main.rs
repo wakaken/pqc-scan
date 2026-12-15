@@ -11,7 +11,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use pqc_scan_core::{pipeline, NativeOptions, ScanConfig};
 use pqc_scan_detectors::default_detectors;
 use pqc_scan_report::{write_assessment_json, ReportFormat, ReportLanguage};
-use pqc_scan_rules::{RuleSet, Severity};
+use pqc_scan_rules::Severity;
 mod assess_command;
 mod context_command;
 mod diff_command;
@@ -24,6 +24,7 @@ mod knowledge_provenance;
     feature = "probe-ssh-kex"
 ))]
 mod probe_command;
+mod rule_selection;
 mod serve;
 
 #[cfg(feature = "probe-transport")]
@@ -108,8 +109,9 @@ struct ScanArgs {
     #[arg(long, default_value = "./pqc-report")]
     out_dir: PathBuf,
 
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Override the selected knowledge's built-in rules with an explicit directory.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
 
     #[arg(long, value_enum)]
     fail_on: Option<FailOnArg>,
@@ -162,16 +164,24 @@ enum RulesCommand {
 
 #[derive(Debug, Parser)]
 struct RulesListArgs {
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Use external rules instead of the bundled rules.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
+    /// Select a complete offline knowledge package instead of the bundled edition.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Parser)]
 struct RulesShowArgs {
     rule_id: String,
 
-    #[arg(long, default_value = "./rules")]
-    rules_dir: PathBuf,
+    /// Use external rules instead of the bundled rules.
+    #[arg(long)]
+    rules_dir: Option<PathBuf>,
+    /// Select a complete offline knowledge package instead of the bundled edition.
+    #[arg(long)]
+    kb_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -375,37 +385,14 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         args.policy_profile.as_deref() != Some("migration-review-v1"),
         "migration-review-v1 output is retired; use --policy-profile migration-review-v2; v1 saved input reading remains supported"
     );
-    let assessment_context = if let Some(path) = &args.assessment_context {
-        let file = std::fs::File::open(path)
-            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
-        let mut bytes = Vec::new();
-        file.take(16385)
-            .read_to_end(&mut bytes)
-            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
-        let text = std::str::from_utf8(&bytes)
-            .map_err(|_| anyhow::anyhow!("invalid assessment context encoding"))?;
-        pqc_scan_core::policy::AssessmentContext::from_json(text)?
-    } else {
-        pqc_scan_core::policy::AssessmentContext::default()
-    };
-    let rules = RuleSet::load_matchers_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    let assessment_context = assessment_context(&args)?;
     anyhow::ensure!(
         knowledge.is_none() || args.kb_dir.is_none(),
         "duplicate_knowledge_selection"
     );
-    let rules = if let Some(snapshot) = knowledge {
-        rules.with_knowledge(snapshot)
-    } else {
-        rules.with_knowledge(knowledge_cache::load(
-            args.kb_dir.as_deref(),
-            Some(&args.path),
-        )?)
-    };
-
-    if rules.is_empty() {
-        anyhow::bail!("no rules found under {}", args.rules_dir.display());
-    }
+    let knowledge = scan_knowledge(&args, knowledge)?;
+    let rules = rule_selection::load(args.rules_dir.as_deref(), knowledge)?;
+    anyhow::ensure!(!rules.is_empty(), "no rules found in selected rule set");
 
     let config = ScanConfig {
         root: args.path,
@@ -433,31 +420,7 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         observer,
     )?;
     let assessment = if let Some(profile) = &args.policy_profile {
-        let native = document
-            .native()
-            .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?;
-        Some(if let Some(kb) = rules.shared_knowledge() {
-            let as_of = document
-                .legacy()
-                .generated_at
-                .format("%Y-%m-%d")
-                .to_string();
-            pqc_scan_core::policy::evaluate_with_knowledge(
-                native,
-                &assessment_context,
-                profile,
-                std::sync::Arc::clone(kb),
-                &as_of,
-            )?
-        } else {
-            pqc_scan_core::policy::evaluate(
-                document
-                    .native()
-                    .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
-                &assessment_context,
-                profile,
-            )?
-        })
+        require_native_result(assessment_context, &rules, &document, profile)?
     } else {
         None
     };
@@ -474,37 +437,16 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         args.format.into(),
         args.lang.into(),
     )?;
-    if args.cyclonedx_17 {
-        receipts.extend(pqc_scan_report::write_cyclonedx_17_with_receipts(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    if args.diagnostics {
-        receipts.push(pqc_scan_report::write_diagnostics_with_receipt(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    if args.inventory_json {
-        receipts.push(pqc_scan_report::write_inventory_json_with_receipt(
-            &document,
-            &args.out_dir,
-        )?);
-    }
-    let mut legacy_assessment_path = None;
-    if let Some(report) = &assessment {
-        if report.schema_version() == 2 {
-            receipts.push(
-                pqc_scan_report::write_knowledge_assessment_json_with_receipt(
-                    report,
-                    &args.out_dir,
-                )?,
-            );
-        } else {
-            legacy_assessment_path = Some(write_assessment_json(report, &args.out_dir)?);
-        }
-    }
+    publish_supplements(
+        args.cyclonedx_17,
+        args.diagnostics,
+        args.inventory_json,
+        &args.out_dir,
+        &document,
+        &mut receipts,
+    )?;
+    let legacy_assessment_path =
+        publish_assessment(&args.out_dir, assessment.as_ref(), &mut receipts)?;
     if let Some(kb) = rules.shared_knowledge() {
         receipts.push(knowledge_provenance::write(
             kb,
@@ -554,6 +496,107 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     Ok(ExitStatus::Success)
 }
 
+fn require_native_result(
+    assessment_context: pqc_scan_core::policy::AssessmentContext,
+    rules: &pqc_scan_rules::RuleSet,
+    document: &pqc_scan_core::ScanDocument,
+    profile: &str,
+) -> anyhow::Result<Option<pqc_scan_core::policy::AssessmentReport>> {
+    let native = document
+        .native()
+        .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?;
+    Ok(Some(if let Some(kb) = rules.shared_knowledge() {
+        let as_of = document
+            .legacy()
+            .generated_at
+            .format("%Y-%m-%d")
+            .to_string();
+        pqc_scan_core::policy::evaluate_with_knowledge(
+            native,
+            &assessment_context,
+            profile,
+            std::sync::Arc::clone(kb),
+            &as_of,
+        )?
+    } else {
+        pqc_scan_core::policy::evaluate(
+            document
+                .native()
+                .ok_or_else(|| anyhow::anyhow!("policy requires inventory capture"))?,
+            &assessment_context,
+            profile,
+        )?
+    }))
+}
+
+fn publish_assessment(
+    out: &std::path::Path,
+    assessment: Option<&pqc_scan_core::policy::AssessmentReport>,
+    receipts: &mut Vec<pqc_scan_core::safe_output::OutputReceipt>,
+) -> anyhow::Result<Option<PathBuf>> {
+    let Some(report) = assessment else {
+        return Ok(None);
+    };
+    if report.schema_version() != 2 {
+        return write_assessment_json(report, out).map(Some);
+    }
+    receipts.push(pqc_scan_report::write_knowledge_assessment_json_with_receipt(report, out)?);
+    Ok(None)
+}
+fn publish_supplements(
+    cyclonedx: bool,
+    diagnostics: bool,
+    inventory: bool,
+    out: &std::path::Path,
+    document: &pqc_scan_core::ScanDocument,
+    receipts: &mut Vec<pqc_scan_core::safe_output::OutputReceipt>,
+) -> anyhow::Result<()> {
+    if cyclonedx {
+        receipts.extend(pqc_scan_report::write_cyclonedx_17_with_receipts(
+            document, out,
+        )?);
+    }
+    if diagnostics {
+        receipts.push(pqc_scan_report::write_diagnostics_with_receipt(
+            document, out,
+        )?);
+    }
+    if inventory {
+        receipts.push(pqc_scan_report::write_inventory_json_with_receipt(
+            document, out,
+        )?);
+    }
+    Ok(())
+}
+fn assessment_context(
+    args: &ScanArgs,
+) -> std::result::Result<pqc_scan_core::policy::AssessmentContext, anyhow::Error> {
+    Ok(if let Some(path) = &args.assessment_context {
+        let file = std::fs::File::open(path)
+            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
+        let mut bytes = Vec::new();
+        file.take(16385)
+            .read_to_end(&mut bytes)
+            .map_err(|_| anyhow::anyhow!("failed to read assessment context"))?;
+        let text = std::str::from_utf8(&bytes)
+            .map_err(|_| anyhow::anyhow!("invalid assessment context encoding"))?;
+        pqc_scan_core::policy::AssessmentContext::from_json(text)?
+    } else {
+        pqc_scan_core::policy::AssessmentContext::default()
+    })
+}
+
+fn scan_knowledge(
+    args: &ScanArgs,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+) -> std::result::Result<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>, anyhow::Error> {
+    Ok(if let Some(snapshot) = knowledge {
+        snapshot
+    } else {
+        knowledge_cache::load(args.kb_dir.as_deref(), Some(&args.path))?
+    })
+}
+
 fn write_scope_note<W: Write>(not_enumerated: bool, stderr: &mut W) -> std::io::Result<()> {
     if not_enumerated {
         writeln!(stderr, "note: ignore and traversal policies may leave files unenumerated; inspection completeness applies within scope. Zero findings does not establish repository-wide safety.")?;
@@ -562,8 +605,10 @@ fn write_scope_note<W: Write>(not_enumerated: bool, stderr: &mut W) -> std::io::
 }
 
 fn list_rules_cmd<WOut: Write>(args: RulesListArgs, stdout: &mut WOut) -> Result<ExitStatus> {
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    let rules = rule_selection::load(
+        args.rules_dir.as_deref(),
+        knowledge_cache::load(args.kb_dir.as_deref(), None)?,
+    )?;
 
     writeln!(stdout, "rules loaded: {}", rules.len())?;
     let counts = rules.counts_by_kind();
@@ -583,16 +628,15 @@ fn list_rules_cmd<WOut: Write>(args: RulesListArgs, stdout: &mut WOut) -> Result
 }
 
 fn show_rule_cmd<WOut: Write>(args: RulesShowArgs, stdout: &mut WOut) -> Result<ExitStatus> {
-    let rules = RuleSet::load_from_dir(&args.rules_dir)
-        .with_context(|| format!("failed to load rules from {}", args.rules_dir.display()))?;
+    let rules = rule_selection::load(
+        args.rules_dir.as_deref(),
+        knowledge_cache::load(args.kb_dir.as_deref(), None)?,
+    )?;
+    let source = rule_source(&args);
 
-    let rule = rules.get(&args.rule_id).with_context(|| {
-        format!(
-            "rule '{}' not found under {}",
-            args.rule_id,
-            args.rules_dir.display()
-        )
-    })?;
+    let rule = rules
+        .get(&args.rule_id)
+        .with_context(|| format!("rule '{}' not found under {}", args.rule_id, source))?;
 
     writeln!(stdout, "id: {}", rule.id)?;
     writeln!(stdout, "kind: {:?}", rule.kind)?;
@@ -608,6 +652,14 @@ fn show_rule_cmd<WOut: Write>(args: RulesShowArgs, stdout: &mut WOut) -> Result<
     }
 
     Ok(ExitStatus::Success)
+}
+
+fn rule_source(args: &RulesShowArgs) -> String {
+    args.rules_dir
+        .as_deref()
+        .or(args.kb_dir.as_deref())
+        .map(|path| path.display().to_string())
+        .unwrap_or_else(|| "bundled knowledge".to_owned())
 }
 
 #[cfg(test)]
@@ -741,7 +793,7 @@ mod tests {
         let (result, stdout, stderr) = run_cli_test(arguments(&plain));
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(plain.join("scan.knowledge.v1.json").is_file());
+        assert!(plain.join("scan.knowledge.v2.json").is_file());
         assert!(!plain.join("diagnostics.json").exists());
         assert!(stderr.contains("unenumerated"), "{stderr}");
         let mut args = arguments(&detailed);
@@ -749,7 +801,7 @@ mod tests {
         let (result, stdout, _) = run_cli_test(args);
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert_eq!(stdout.matches("written ").count(), 9);
-        assert!(detailed.join("scan.knowledge.v1.json").is_file());
+        assert!(detailed.join("scan.knowledge.v2.json").is_file());
         let diagnostics: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(detailed.join("diagnostics.json")).unwrap())
                 .unwrap();
@@ -947,7 +999,7 @@ mod tests {
         assert_eq!(result.unwrap(), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(out.join("scan.knowledge.v1.json").is_file());
+        assert!(out.join("scan.knowledge.v2.json").is_file());
         let report: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let hits = report["findings"].as_array().unwrap();
@@ -1012,7 +1064,7 @@ mod tests {
         assert_eq!(result.expect("acceptance scan"), ExitStatus::Success);
         assert!(stderr.contains("unenumerated"), "{stderr}");
         assert_eq!(stdout.matches("written ").count(), 8);
-        assert!(out.join("scan.knowledge.v1.json").is_file());
+        assert!(out.join("scan.knowledge.v2.json").is_file());
         let json: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(out.join("report.json")).unwrap()).unwrap();
         let findings = json["findings"].as_array().unwrap();

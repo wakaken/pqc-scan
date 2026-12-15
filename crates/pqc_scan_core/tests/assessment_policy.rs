@@ -350,3 +350,28 @@ fn rsa_pss_is_signature_only_even_when_operator_declares_establishment() {
         assert!(candidates(&a, &ctx).is_empty());
     }
 }
+
+#[test]
+fn profile_support_respects_the_declared_use_and_missing_claims() {
+    use serde_json::json;
+    let common = json!({"runtime":true,"provider":true,"parameters":true});
+    let check = |name, usage: &str, support: &serde_json::Value| {
+        let context = json!({"version":1,"use_case":usage,"support":support});
+        let c = AssessmentContext::from_json(&context.to_string()).unwrap();
+        assess_primitive_policy(&assess_algorithm(name, &BTreeMap::new()), &c).decision
+    };
+    assert_eq!(check("SHA-256", "hashing", &common), Decision::Pass);
+    assert_eq!(
+        check("AES-256", "encryption", &common),
+        Decision::Indeterminate
+    );
+    let mut support = common;
+    support["protocol"] = true.into();
+    assert_eq!(check("AES-256", "encryption", &support), Decision::Pass);
+    support["peer"] = true.into();
+    assert_eq!(check("ML-DSA-65", "pki", &support), Decision::Indeterminate);
+    support["pki"] = false.into();
+    assert_eq!(check("ML-DSA-65", "pki", &support), Decision::Indeterminate);
+    support["pki"] = true.into();
+    assert_eq!(check("ML-DSA-65", "pki", &support), Decision::Pass);
+}

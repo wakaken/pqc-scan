@@ -1,0 +1,149 @@
+[
+  {
+    "id": "guidance:reference-pyca-mldsa",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:pyca48-mldsa-docs",
+        "locator": "MLDSA65PrivateKey.generate / sign; MLDSA65PublicKey.verify / public_bytes_raw / from_public_bytes",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-pyca480-rsa-docs",
+        "locator": "RSA generate_private_key / sign / PSS",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "python",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "python"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "cryptography"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "rsa.generate_private_key"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "generate_keypair"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 240,
+      "terminal": false,
+      "action_ref": "action:reference-pyca-mldsa-en"
+    }
+  },
+  {
+    "id": "guidance:reference-dotnet-mldsa",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:dotnet10-mldsa",
+        "locator": "MLDsa.IsSupported / GenerateKey / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo; Experimental SYSLIB5006 on SPKI APIs",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-rsa",
+        "locator": "RSA.Create / SignData / VerifyData / ExportSubjectPublicKeyInfo / ImportSubjectPublicKeyInfo",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      },
+      {
+        "source_ref": "src:task097-dotnet100-experimentals",
+        "locator": "PostQuantumCryptographyDiagId = SYSLIB5006",
+        "scope": "Exact operation/API and reviewed edition; no installed-user-environment or protocol interoperability inference."
+      }
+    ],
+    "body": {
+      "kind": "recommendation",
+      "match_field": "source.language",
+      "match_value": "csharp",
+      "when": [
+        {
+          "operator": "equal",
+          "field": "occurrence.binding",
+          "value": "known"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.kind",
+          "value": "api_call_reference"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.language",
+          "value": "csharp"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.library",
+          "value": "dotnet"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.api",
+          "value": "System.Security.Cryptography.RSA.SignData"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.operation",
+          "value": "sign"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.purpose",
+          "value": "signature"
+        },
+        {
+          "operator": "equal",
+          "field": "occurrence.algorithm_ref",
+          "value": "alg:rsa"
+        }
+      ],
+      "order": 250,
+      "terminal": false,
+      "action_ref": "action:reference-dotnet-mldsa-en"
+    }
+  }
+]

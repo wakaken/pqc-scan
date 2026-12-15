@@ -653,6 +653,12 @@ fn human_reports_group_diagnostics_and_preserve_full_machine_records() {
     );
     assert!(html.contains("12件"));
     assert!(html.contains("ほか9件"));
+    for report in [&html, &md] {
+        let positions = ["file-00.txt", "file-01.txt", "file-02.txt"]
+            .map(|example| report.find(example).expect("missing diagnostic example"));
+        assert!(positions[0] < positions[1] && positions[1] < positions[2]);
+        assert!(!report.contains("file-03.txt"));
+    }
     assert!(!html.contains("file-11.txt"));
     assert!(!md.contains("file-11.txt"));
     assert!(serde_json::to_string(&doc.diagnostics_report())
@@ -859,4 +865,86 @@ fn source_partial_causes_keep_multiple_reasons_in_both_languages_and_machine_rec
         }
         assert_eq!(serde_json::to_value(doc.diagnostics_report()).unwrap(), machine_before);
     }
+}
+
+#[test]
+fn reasons_keep_detector_counts_unique_examples_and_producer_order() {
+    use std::sync::Arc;
+    struct Partial(&'static str, &'static str);
+    impl Detector for Partial {
+        fn name(&self) -> &'static str {
+            self.0
+        }
+        fn detect(&self, _: &ScannableFile, _: &RuleSet) -> anyhow::Result<Vec<Detection>> {
+            Ok(Vec::new())
+        }
+        fn detect_detailed(
+            &self,
+            _: &ScannableFile,
+            _: &RuleSet,
+        ) -> anyhow::Result<DetectorOutcome> {
+            Ok(DetectorOutcome::new(Vec::new(), DetectorStatus::Partial).with_explanation(self.1))
+        }
+    }
+
+    let fixture = Fixture::new();
+    let input = fixture.0.join("input");
+    fs::rename(input.join("<untrusted>&.txt"), input.join("one.txt")).unwrap();
+    let doc = scan_repository_native(
+        &ScanConfig {
+            root: input,
+            threads: 1,
+            ..Default::default()
+        },
+        &RuleSet::load_from_dir(&fixture.0.join("rules")).unwrap(),
+        &[
+            Arc::new(Partial("second", "Z reason")),
+            Arc::new(Partial("first", "Z reason")),
+            Arc::new(Partial("first", "A reason")),
+        ],
+        &NativeOptions::new(Some("test/project")).unwrap(),
+    )
+    .unwrap();
+    let records = doc
+        .diagnostics()
+        .iter()
+        .map(|d| (d.detector(), d.message()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        records,
+        [
+            (Some("first"), "Z reason"),
+            (Some("first"), "A reason"),
+            (Some("second"), "Z reason")
+        ]
+    );
+    let out = fixture.0.join("reasons");
+    write_document_reports(
+        &doc,
+        None,
+        true,
+        &out,
+        ReportFormat::All,
+        ReportLanguage::En,
+    )
+    .unwrap();
+    let html = fs::read_to_string(out.join("report.html")).unwrap();
+    let md = fs::read_to_string(out.join("report.md")).unwrap();
+    assert!(html.contains("Z reason</li><li>Diagnostic records: 2 / Files: 1"));
+    assert!(html.contains("A reason</li><li>Diagnostic records: 1 / Files: 1"));
+    let (original, translated) = html
+        .split_once("<template data-report-translation")
+        .unwrap();
+    for page in [original, translated] {
+        let reasons = page
+            .split_once("class=\"inspection-diagnostics\"")
+            .unwrap()
+            .1
+            .split_once("</details>")
+            .unwrap()
+            .0;
+        assert_eq!(reasons.matches("<code>one.txt</code>").count(), 2);
+    }
+    assert_eq!(md.matches("Z reason").count(), 1);
+    assert_eq!(md.matches("one.txt").count(), 2);
 }

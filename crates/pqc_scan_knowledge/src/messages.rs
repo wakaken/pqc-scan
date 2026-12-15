@@ -52,7 +52,8 @@ fn text_fields(record: &Record) -> impl Iterator<Item = (&str, bool)> {
                         "example.before",
                         "example.after",
                     ]
-                    .contains(&key.as_str()),
+                    .contains(&key.as_str())
+                        || crate::remediation::is_text(key),
                 )
             })
             .chain(steps.iter().map(|s| (s.as_str(), true)))
@@ -62,6 +63,7 @@ fn text_fields(record: &Record) -> impl Iterator<Item = (&str, bool)> {
 /// Direct factual references for validation and update impact reporting.
 pub fn message_dependencies(record: &Record) -> Result<BTreeSet<&str>> {
     let mut refs = BTreeSet::new();
+    refs.extend(crate::remediation::dependencies(record).map(|(_, id)| id));
     let mut count = 0;
     for (text, allowed) in text_fields(record) {
         let parts = substitutions(text)?;
@@ -73,6 +75,18 @@ pub fn message_dependencies(record: &Record) -> Result<BTreeSet<&str>> {
             return Err(Error::ResourceLimit);
         }
         refs.extend(parts.into_iter().map(|(_, _, id, _)| id));
+    }
+    Ok(refs)
+}
+
+pub(crate) fn substitution_dependencies(record: &Record) -> Result<BTreeSet<(&str, &str)>> {
+    let mut refs = BTreeSet::new();
+    for (text, _) in text_fields(record) {
+        refs.extend(
+            substitutions(text)?
+                .into_iter()
+                .map(|(_, _, id, property)| (id, property)),
+        );
     }
     Ok(refs)
 }
@@ -132,26 +146,37 @@ impl KnowledgeSnapshot {
     ) -> Option<(Record, BTreeSet<String>)> {
         let record = self.verified_at(&record.id, date)?;
         let mut used = BTreeSet::from([record.id.clone()]);
-        let mut render = |text: &str| -> Option<String> {
-            let mut output = String::new();
-            let mut offset = 0;
-            for (start, end, id, property) in substitutions(text).ok()? {
-                output.push_str(&text[offset..start]);
-                let target = self.verified_at(id, date)?;
-                output.push_str(version_value(target, property)?);
-                used.insert(id.into());
-                offset = end;
-            }
-            output.push_str(&text[offset..]);
-            (output.len() <= 4096).then_some(output)
-        };
+        used.extend(
+            crate::remediation::current_dependencies(record, |id| self.record(id), date)?
+                .into_iter()
+                .map(str::to_owned),
+        );
+
         let mut result = record.clone();
         let Body::Message { fields, steps, .. } = &mut result.body else {
             return None;
         };
         for value in fields.values_mut().chain(steps.iter_mut()) {
-            *value = render(value)?;
+            *value = substitute_message(value, &mut used, |id| self.verified_at(id, date))?;
         }
         Some((result, used))
     }
+}
+
+fn substitute_message<'a>(
+    text: &str,
+    used: &mut BTreeSet<String>,
+    verified: impl Fn(&str) -> Option<&'a Record>,
+) -> Option<String> {
+    let mut output = String::new();
+    let mut offset = 0;
+    for (start, end, id, property) in substitutions(text).ok()? {
+        output.push_str(&text[offset..start]);
+        let target = verified(id)?;
+        output.push_str(version_value(target, property)?);
+        used.insert(id.into());
+        offset = end;
+    }
+    output.push_str(&text[offset..]);
+    (output.len() <= 4096).then_some(output)
 }

@@ -57,9 +57,7 @@ fn same_executable_registers_python_alias_modules_without_weakening_binding_rule
         files,
         std::collections::BTreeSet::from(["accepted.py", "child.py"])
     );
-    assert!(read("b-out/scan.knowledge.v1.json")["trace"]["records"]
-        .as_array()
-        .unwrap()
+    assert!(trace_records(&read("b-out/scan.knowledge.v2.json"), root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-python-alias-module"));
 }

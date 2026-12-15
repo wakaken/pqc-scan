@@ -436,3 +436,204 @@ fn assess_emits_a_real_styled_html_report_and_guards_its_input_context_aliases()
     );
     assert!(!alias.join("migration.assessment.v2.json").exists());
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn migration_uses_are_opt_in_bound_and_published_as_one_set() {
+    use pqc_scan_core::migration::uses;
+    let dir = Files::new();
+    let path = dir.put("inventory.json", &rsa());
+    let cli = || Command::new(env!("CARGO_BIN_EXE_pqc-scan"));
+    let listing = cli()
+        .arg("context-template")
+        .arg(&path)
+        .args(["--input-format", "inventory-v1", "--list-use-evidence"])
+        .output()
+        .unwrap();
+    assert_ok(&listing);
+    let list: Value = serde_json::from_slice(&listing.stdout).unwrap();
+    assert_eq!(list["total"], 1);
+    let v = json!({"format":"pqc-scan.migration-uses","version":1,"input":list["input"],"scopes":[],"uses":[],"locations":[],"links":[],"evidence":[{"id":"e","observation":list["observations"][0]["observation"]}]});
+    let context = dir.put("uses.json", &v);
+    let run = |out: &str, args: &[&str]| {
+        cli()
+            .arg("assess")
+            .arg(&path)
+            .args([
+                "--input-format",
+                "inventory-v1",
+                "--as-of",
+                "2027-12-31T00:00:00Z",
+                "--out-dir",
+            ])
+            .arg(dir.0.join(out))
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let args = ["--use-context", context.to_str().unwrap()];
+    assert_ok(&run("original", &[]));
+    assert!(!dir.0.join("original").join(uses::JSON).exists());
+    assert_ok(&run("review", &args));
+    let out = dir.0.join("review");
+    assert_eq!(report(&out), report(&dir.0.join("original")));
+    for file in [
+        uses::HTML,
+        uses::MARKDOWN,
+        uses::JSON,
+        "scan.knowledge.v2.json",
+    ] {
+        assert!(out.join(file).is_file())
+    }
+    let provenance = "scan.knowledge.v2.json";
+    assert!(!out.join("scan.knowledge.v1.json").exists());
+    assert_eq!(
+        std::fs::read(out.join(provenance)).unwrap(),
+        std::fs::read(dir.0.join("original").join(provenance)).unwrap()
+    );
+    let before = std::fs::read(out.join(uses::JSON)).unwrap();
+    let result: Value = serde_json::from_slice(&before).unwrap();
+    let receipt: Value =
+        serde_json::from_slice(&std::fs::read(out.join(provenance)).unwrap()).unwrap();
+    assert_eq!(receipt["schema_version"], 2);
+    assert!(result["basis"]["knowledge"].is_string());
+    assert_eq!(result["basis"]["knowledge"], receipt["knowledge"]["sha256"]);
+    assert_eq!(result["unattributed"][0]["evidence"][0], "e");
+    assert!(!run("review", &args).status.success());
+    assert_eq!(before, std::fs::read(out.join(uses::JSON)).unwrap());
+    assert!(
+        !run("bad", &["--compare-use-result", context.to_str().unwrap()])
+            .status
+            .success()
+    );
+    for raw in [
+        v.to_string()
+            .replace("{\"evidence\"", "{\"version\":1,\"evidence\""),
+        format!("{}{}", v, " ".repeat(uses::INPUT_LIMIT)),
+        v.to_string().replace("observation-v1-", "private_marker-"),
+    ] {
+        std::fs::write(&context, raw).unwrap();
+        let output = run("bad", &args);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(!String::from_utf8_lossy(&output.stderr).contains("private_marker"));
+        assert!(!dir.0.join("bad").exists());
+    }
+    assert!(!std::fs::read_dir(&dir.0).unwrap().any(|e| e
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .starts_with(".pqc-use-")));
+}
+
+#[test]
+fn dt29_two_real_scans_preserve_linked_usage_across_rule_addition() {
+    use pqc_scan_core::migration::uses;
+    let dir = Files::new();
+    let source = dir.0.join("source");
+    let rules = dir.0.join("rules");
+    std::fs::create_dir(&source).unwrap();
+    std::fs::create_dir(&rules).unwrap();
+    std::fs::write(source.join("app.py"), "a = 'TOKEN_ONE'\nb = 'TOKEN_TWO'\n").unwrap();
+    let mut definitions = vec![];
+    let mut inventories = vec![];
+    for n in ["ONE", "TWO", "MOVED"] {
+        if n == "MOVED" {
+            std::fs::write(
+                source.join("app.py"),
+                "\na = 'TOKEN_ONE'\nb = 'TOKEN_TWO'\n",
+            )
+            .unwrap();
+        } else {
+            definitions.push(json!({"id":format!("TEST_{n}"),"kind":"regex","category":"JWT","severity":"medium","risk":"quantum-uncertain","confidence":0.5,"migration_hint":"Review","pattern":format!("TOKEN_{n}"),"scope":"code","description":"Test rule"}));
+            std::fs::write(
+                rules.join("test.yml"),
+                serde_json::to_vec(&definitions).unwrap(),
+            )
+            .unwrap();
+        }
+        let out = dir.0.join(n);
+        assert!(Command::new(env!("CARGO_BIN_EXE_pqc-scan"))
+            .arg("scan")
+            .arg(&source)
+            .args([
+                "--repository-scope",
+                "team/project",
+                "--inventory-json",
+                "--format",
+                "json",
+                "--out-dir",
+            ])
+            .arg(&out)
+            .arg("--rules-dir")
+            .arg(&rules)
+            .output()
+            .unwrap()
+            .status
+            .success());
+        let bytes = std::fs::read(out.join("scan.inventory.v1.json")).unwrap();
+        inventories.push(bytes);
+    }
+    let last =
+        SavedEvidence::from_bytes(inventories.last().unwrap(), InputFormat::InventoryV1).unwrap();
+    let instant = last.collection_as_of().unwrap();
+    let when = instant.as_str();
+    for with_finding in [true, false] {
+        let mut previous: Option<Vec<u8>> = None;
+        let mut old_id = Value::Null;
+        for (index, bytes) in inventories.iter().enumerate() {
+            let saved = SavedEvidence::from_bytes_with_knowledge(
+                bytes,
+                InputFormat::InventoryV1,
+                pqc_scan_knowledge::bundled_shared(),
+                when,
+            )
+            .unwrap();
+            let list = uses::list(&saved, 0, 20).unwrap();
+            let obs = list["observations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|o| o["rule"] == "TEST_ONE")
+                .unwrap();
+            assert_ne!(obs["observation"], old_id);
+            old_id = obs["observation"].clone();
+            let mut v = json!({"format":"pqc-scan.migration-uses","version":2,"input":list["input"],"scopes":[{"id":"prod","environment":"prod","party":"org","configuration":"c","system":"app"}],"uses":[{"id":"a","scope":"prod","operation":"send","role":"sign"}],"locations":[],"links":[{"use":"a","evidence":["e"]}],"evidence":[{"id":"e","observation":old_id,"finding":obs["findings"][0]}]});
+            let base =
+                pqc_scan_core::migration::evaluate_with_knowledge(&saved, None, when).unwrap();
+            let eval = |v: &Value, old: Option<&[u8]>, prior: Option<&[u8]>| {
+                uses::assess(
+                    &saved,
+                    &base,
+                    uses::UseInputs {
+                        context: v.to_string().as_bytes(),
+                        previous: old,
+                        previous_inventory: prior,
+                    },
+                )
+                .unwrap()
+            };
+            if !with_finding {
+                v["evidence"][0].as_object_mut().unwrap().remove("finding");
+            }
+            if let Some(ref old) = previous {
+                v["matches"] = json!([{"previous_result_sha256":pqc_scan_knowledge::sha256(old),"reviewer":"owner","reviewed_at":when,"previous_use":"a","current_use":"a"}]);
+                let result = eval(&v, Some(old), Some(&inventories[0]));
+                if index == 2 {
+                    assert_eq!(result["comparison"]["uses"][0]["changed"], json!(["links"]));
+                    assert_eq!(result["comparison"]["reason"], "undetermined");
+                    continue;
+                }
+                assert_eq!(
+                    result["comparison"]["reason"], "new_detections_with_rule_change",
+                    "{}",
+                    result["comparison"]
+                );
+                assert_eq!(result["comparison"]["uses"][0]["changed"], json!([]));
+                assert_eq!(result["comparison"]["rules"], json!(["TEST_TWO"]));
+                assert_eq!(result["scopes"][0]["confirmed"], 0);
+            } else {
+                previous = Some(serde_json::to_vec(&eval(&v, None, None)).unwrap());
+            }
+        }
+    }
+}

@@ -26,11 +26,7 @@ impl LegacyBinding {
     pub(crate) fn key(&self, root: &Path) -> Option<Key> {
         Some((
             self.rule.clone(),
-            Path::new(&self.path)
-                .strip_prefix(root)
-                .unwrap_or(Path::new(&self.path))
-                .to_string_lossy()
-                .into_owned(),
+            crate::walker::relative_path(root, Path::new(&self.path)),
             self.line,
             self.column,
             self.matched.clone(),
@@ -125,19 +121,13 @@ pub(crate) fn losses(
         }
         let mut reasons: BTreeMap<&str, usize> = BTreeMap::new();
         for b in bindings {
-            if b.key(root).is_some_and(|k| keys.contains(&k)) {
+            let key = b.key(root);
+            if key.as_ref().is_some_and(|k| keys.contains(k)) {
                 continue;
             }
-            let reason = if b.rule == "__DEPENDENCY_INVENTORY__" {
-                "dependency_inventory_not_a_legacy_finding"
-            } else if known_rules.is_some_and(|r| !r.contains(&b.rule)) {
-                "unknown_rule_dropped_by_legacy_normalization"
-            } else if b.key(root).is_none() {
-                "legacy_target_unavailable"
-            } else {
-                "legacy_normalization_collapsed_distinct_binding"
-            };
-            *reasons.entry(reason).or_default() += 1;
+            *reasons
+                .entry(loss_reason(b, key.is_some(), known_rules))
+                .or_default() += 1;
         }
         result.extend(reasons.into_iter().map(|(reason, count)| LegacyLossRecord {
             observation_id: id.clone(),
@@ -147,4 +137,19 @@ pub(crate) fn losses(
         }));
     }
     result
+}
+fn loss_reason(
+    b: &LegacyBinding,
+    available: bool,
+    known_rules: Option<&BTreeSet<String>>,
+) -> &'static str {
+    if b.rule == "__DEPENDENCY_INVENTORY__" {
+        "dependency_inventory_not_a_legacy_finding"
+    } else if known_rules.is_some_and(|r| !r.contains(&b.rule)) {
+        "unknown_rule_dropped_by_legacy_normalization"
+    } else if !available {
+        "legacy_target_unavailable"
+    } else {
+        "legacy_normalization_collapsed_distinct_binding"
+    }
 }

@@ -82,8 +82,8 @@ v0.6から秘密鍵ファイルのスキャンと秘密鍵ヘッダーの検出�
 - バージョンを固定したオフラインの[暗号知識ベース](docs/user/KNOWLEDGE.ja.md)を使い、別のローカル暗号知識ベースを選択したり、使用したバージョンを記録したりできます。
 - 暗号の用途・利用状況を入力し、PQCへの移行に必要な確認事項を整理できます。
 
-v0.6.0は組み込み135ルールを備えています。\
-変更点は[v0.6.0のリリースノート](docs/releases/v0.6.0.ja.md)を参照してください。\
+v0.6.1は組み込み137ルールを備えています。\
+変更点は[v0.6.1のリリースノート](docs/releases/v0.6.1.ja.md)を参照してください。\
 スキャナー・ルール・暗号知識ベースは同じ配布物のものを使い、別の暗号知識ベースを選ぶ場合は[暗号知識ベースの更新手順](docs/user/KNOWLEDGE.ja.md)に従ってください。
 
 レポートでは通常の引数と前後のコードを表示し、認識できた秘密情報をマスクします。\
@@ -115,8 +115,10 @@ cd /path/to/pqc-scan
 cargo install --locked --path crates/pqc_scan_cli
 ```
 
-インストール後も、このリポジトリの `rules` ディレクトリを残してください。\
-スキャン時に使います。\
+標準ルールと暗号知識ベースを内蔵しているため、実行ファイルだけで使えます。\
+更新後のv0.6.1配布物にも対応を含めています。\
+以前にダウンロードした場合は、新しい配布物へ差し替えてください。\
+詳しくは[導入ガイド](docs/user/DISTRIBUTION.ja.md#standalone-executable)を参照してください。\
 `pqc-scan --help` または `pqc-scan --version` で導入を確認できます。\
 コマンドが見つからない場合は、`~/.cargo/bin` が `PATH` に含まれているか確認してください。
 
@@ -126,14 +128,13 @@ cargo install --locked --path crates/pqc_scan_cli
 次のパスを自分の環境に合わせて置き換えてください。
 
 - `/path/to/your-product`：調べたいプロジェクトのフォルダ
-- `/path/to/pqc-scan/rules`：手元に残したルールディレクトリの絶対パス
 - `/path/to/reports/product-scan`：レポートの保存先。<br>
   スキャン対象の外に新しいフォルダを指定します
 
 スキャンは以下のコマンドで実行します。
 
 ```bash
-pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan --rules-dir /path/to/pqc-scan/rules
+pqc-scan scan /path/to/your-product --format all --out-dir /path/to/reports/product-scan
 ```
 
 なお、HTML・Markdownを日本語で出力する場合は、コマンドに `--lang ja` を加えます。
@@ -156,7 +157,7 @@ HTMLを別の場所に移して読む場合は、`report.rules.html` も一緒�
 バイナリ版の起動例は[インストールガイド](docs/user/DISTRIBUTION.ja.md#ブラウザで使う)を参照してください。
 
 ```bash
-pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --root /path/to/projects
 ```
 
 1. 既定のブラウザでトップ画面が開きます。<br>
@@ -184,19 +185,21 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 検出結果を展開すると、検出箇所、根拠となるコード、推奨する確認事項が表示されます。ルールの意味は解説ページで確認できます。\
 日本語・英語の切り替え、ライト・ダーク表示、閲覧環境のタイムゾーンでの時刻表示もオフラインで利用できます。
 
-過去に実施したKeycloak、Kubernetes、OpenSSLのスキャン結果です。\
-検出箇所と前後のソースコードを開いています。
+Keycloak、Kubernetes、OpenSSLの各プロジェクトから、以下のファイルを選び、v0.6.1でスキャンした例です。\
+検出箇所と前後のソースコードを開いています。\
+件数は対象ファイル内の検出件数です。\
+OpenSSLの例には、解析を完了できていない箇所があります。
 
 ### Keycloak
 
 `KeyUtils.java`のRSA鍵処理（70行目）を開いた例です。
 
-![Keycloakの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-keycloak-light-ja.jpg)
+![Keycloakの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-keycloak-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![Keycloakの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-keycloak-dark-ja.jpg)
+![Keycloakの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-keycloak-dark-ja.jpg)
 
 </details>
 
@@ -204,12 +207,12 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 
 `pki_helpers.go`のRSA鍵生成（597行目）を開いた例です。
 
-![Kubernetesの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-kubernetes-light-ja.jpg)
+![Kubernetesの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-kubernetes-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![Kubernetesの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-kubernetes-dark-ja.jpg)
+![Kubernetesの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-kubernetes-dark-ja.jpg)
 
 </details>
 
@@ -217,12 +220,12 @@ pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 
 `rsa_gen.c`のRSA鍵生成APIの定義（42行目）を開いた例です。
 
-![OpenSSLの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/oss-openssl-light-ja.jpg)
+![OpenSSLの検出箇所とソースコードを表示したライトモード](docs/images/v0.6/v061-oss-openssl-light-ja.jpg)
 
 <details>
 <summary>ダークモードを見る</summary>
 
-![OpenSSLの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/oss-openssl-dark-ja.jpg)
+![OpenSSLの検出箇所とソースコードを表示したダークモード](docs/images/v0.6/v061-oss-openssl-dark-ja.jpg)
 
 </details>
 
@@ -249,7 +252,7 @@ CLIで `--format all` を指定すると、次のファイルを保存します�
 | `report.sarif` | SARIF対応ツールへ検出結果を渡す |
 | `cbom.json` | 暗号利用の検出結果を一覧で確認する |
 | `dependency-sbom.json` | ソフトウェアの依存関係を一覧で確認する |
-| `scan.knowledge.v1.json` | 使用した暗号知識ベースの版・出典と、出力ファイルのハッシュを保存する |
+| `scan.knowledge.v2.json` | 使用した暗号知識ベースの版・出典と、出力ファイルのハッシュを保存する |
 
 HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、より具体的に一致したルールを残します。\
 検査対象の件数はファイル数です。
@@ -270,7 +273,7 @@ HTML・Markdownは、同じ箇所の同等な検出を1件にまとめ、より�
 ソースからインストールした場合は、次のコマンドで起動します。
 
 ```bash
-pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
+pqc-scan serve --migration --root /path/to/projects
 ```
 
 1. 開いた画面で対象フォルダを選び、スキャンします。<br>
@@ -293,7 +296,7 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 | レポートを保存（HTML） | 後から閲覧するための移行確認レポート |
 | 入力内容を保存（JSON） | 用途・利用状況など、再評価に使う入力内容 |
 | 評価データを保存 | 全件の評価結果。<br>再評価用の入力JSONとは別のファイルです。 |
-| 暗号知識ベースの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v1.json` |
+| 暗号知識ベースの版と出典を保存 | 評価の根拠を残す `scan.knowledge.v2.json` |
 
 「入力内容を保存（JSON）」を押すとダウンロードの状況を表示します。\
 保存開始のメッセージが表示されたら、ブラウザの保存先で `migration-context.json` を確認してください。\
@@ -301,6 +304,8 @@ pqc-scan serve --migration --root /path/to/projects --rules-dir /path/to/pqc-sca
 
 操作は[画面付きの8ステップ](docs/user/SCANNING.ja.md#web-migration-walkthrough)、判断の意味は[移行確認の読み方](docs/user/REPORTS.ja.md#saved-assessment)で説明しています。\
 保存した入力の使い方は、[入力と再評価](docs/user/SCANNING.ja.md#移行情報の任意入力と再評価)と[保存済み入力と申告](docs/user/SAVED-EVIDENCE.ja.md)を参照してください。
+
+同じ修正箇所を使う業務処理を別々に確認するには、[暗号利用の登録と比較](docs/user/SAVED-EVIDENCE.ja.md#業務処理ごとに暗号利用を確認する)で `assess --use-context` を使います。
 
 <a id="endpoint-probing"></a>
 

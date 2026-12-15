@@ -16,15 +16,214 @@ pub struct KnowledgeSnapshot {
     manifest: Manifest,
     digest: String,
     records: BTreeMap<String, Record>,
+    index: RecordIndex,
+    upstream: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Default)]
+struct RecordIndex {
     lookups: BTreeMap<(String, String), Vec<String>>,
     canonical: BTreeMap<(String, String), Vec<String>>,
     subjects: BTreeMap<String, Vec<String>>,
     migration_subjects: BTreeMap<(String, String), Vec<String>>,
     messages: BTreeMap<(String, String), Vec<String>>,
     recommendations: BTreeMap<(String, String), Vec<String>>,
-    upstream: serde_json::Value,
 }
 
+impl RecordIndex {
+    fn build(records: &BTreeMap<String, Record>) -> Result<Self> {
+        let mut index = Self::default();
+        for record in records
+            .values()
+            .filter(|r| r.verification == Verification::Verified)
+        {
+            index.insert(record);
+        }
+        index.check_fanout()?;
+        index.check_limits(records)?;
+        index.check_identities(records)?;
+        index.check_migrations(records)?;
+        index.order_versions(records)?;
+        Ok(index)
+    }
+    fn insert(&mut self, record: &Record) {
+        let id = record.id.clone();
+        match &record.body {
+            Body::Algorithm { legacy, .. } => self
+                .canonical
+                .entry((legacy.namespace.clone(), legacy.identifier.clone()))
+                .or_default()
+                .push(id),
+            Body::Detection { adapter, key, .. } => self
+                .lookups
+                .entry((adapter.clone(), key.clone()))
+                .or_default()
+                .push(id),
+            Body::Message {
+                action_id,
+                language,
+                ..
+            } => self
+                .messages
+                .entry((action_id.clone(), language.clone()))
+                .or_default()
+                .push(id),
+            Body::Recommendation {
+                match_field,
+                match_value,
+                ..
+            } => self
+                .recommendations
+                .entry((match_field.clone(), match_value.clone()))
+                .or_default()
+                .push(id),
+            Body::Assessment { subject_ref, .. } => self
+                .subjects
+                .entry(subject_ref.clone())
+                .or_default()
+                .push(id),
+            Body::Migration {
+                from_ref, use_case, ..
+            } => self
+                .migration_subjects
+                .entry((from_ref.clone(), use_case.clone()))
+                .or_default()
+                .push(id),
+            _ => {}
+        }
+    }
+    fn check_limits(&self, records: &BTreeMap<String, Record>) -> Result<()> {
+        let mut flags = Vec::new();
+        let mut factories = 0usize;
+        // Reject excessive version counts before dereferencing any fact.
+        for ((_, key), ids) in self
+            .lookups
+            .iter()
+            .filter(|((adapter, _), _)| adapter == "lookup.v1")
+        {
+            match key.split_once(':').map(|(name, _)| name) {
+                Some("advice.flag") => {
+                    if flags.len() + ids.len() > 128 {
+                        return Err(Error::ResourceLimit);
+                    }
+                    flags.extend(ids.iter());
+                }
+                Some("source.node.factory_prefix" | "source.node.factory_literal") => {
+                    factories += ids.len()
+                }
+                _ => {}
+            }
+        }
+        if factories > 64 {
+            return Err(Error::ResourceLimit);
+        }
+        let facts: std::collections::BTreeSet<_> = flags
+            .into_iter()
+            .filter_map(|id| match &records[id].body {
+                Body::Detection { values, .. } => Some(&values["fact"]),
+                _ => None,
+            })
+            .collect();
+        if facts.len() > 16 {
+            return Err(Error::ResourceLimit);
+        }
+        Ok(())
+    }
+    fn check_fanout(&self) -> Result<()> {
+        if self.recommendations.values().map(Vec::len).sum::<usize>() > 512
+            || self.subjects.values().any(|ids| ids.len() > 256)
+        {
+            return Err(Error::ResourceLimit);
+        }
+        if self.canonical.values().any(|ids| ids.len() > 256) {
+            return Err(Error::ResourceLimit);
+        }
+        Ok(())
+    }
+    fn check_identities(&self, records: &BTreeMap<String, Record>) -> Result<()> {
+        // Registry families/curves are classifications, not concrete native
+        // algorithm spellings. Their source projections may remain conservative.
+        let mut native_names: BTreeMap<&str, Vec<&String>> = BTreeMap::new();
+        for ((namespace, identifier), ids) in &self.canonical {
+            if matches!(namespace.as_str(), "family" | "curve") {
+                continue;
+            }
+            let names = native_names.entry(identifier).or_default();
+            if names.len() + ids.len() > 256 {
+                return Err(Error::ResourceLimit);
+            }
+            names.extend(ids);
+        }
+        for record in records
+            .values()
+            .filter(|r| r.verification == Verification::Verified)
+        {
+            let Body::Detection {
+                adapter,
+                key,
+                target_ref: Some(target),
+                ..
+            } = &record.body
+            else {
+                continue;
+            };
+            let conflicts =
+                |id: &String| id != target && !validation::disjoint(record, &records[id], &[], &[]);
+            let conflict = match adapter.as_str() {
+                "lookup.v1" => key
+                    .strip_prefix("source.recognized:")
+                    .or_else(|| key.strip_prefix("source.source_api:"))
+                    .and_then(|name| native_names.get(name))
+                    .is_some_and(|ids| ids.iter().copied().any(conflicts)),
+                "identity.v1" => {
+                    let (ns, name) = key.split_once(':').ok_or(Error::InvalidData)?;
+                    self.canonical
+                        .get(&(ns.to_owned(), name.to_owned()))
+                        .is_some_and(|ids| ids.iter().any(conflicts))
+                }
+                _ => false,
+            };
+            if conflict {
+                return Err(Error::Conflict);
+            }
+        }
+        Ok(())
+    }
+    fn check_migrations(&self, records: &BTreeMap<String, Record>) -> Result<()> {
+        for ids in self.migration_subjects.values() {
+            let mut candidates = 0;
+            let mut requirements = std::collections::BTreeSet::new();
+            for id in ids {
+                let Body::Migration {
+                    candidate_refs,
+                    requirements: required,
+                    ..
+                } = &records[id].body
+                else {
+                    unreachable!();
+                };
+                candidates += candidate_refs.len();
+                requirements.extend(required);
+            }
+            if ids.len() > 32 || candidates > 32 || requirements.len() > 32 {
+                return Err(Error::ResourceLimit);
+            }
+        }
+        Ok(())
+    }
+    fn order_versions(&mut self, records: &BTreeMap<String, Record>) -> Result<()> {
+        for ids in self.lookups.values_mut().chain(self.messages.values_mut()) {
+            ids.sort_by(|a, b| records[a].valid_from.cmp(&records[b].valid_from));
+            if ids
+                .windows(2)
+                .any(|w| !validation::disjoint(&records[&w[0]], &records[&w[1]], &[], &[]))
+            {
+                return Err(Error::Conflict);
+            }
+        }
+        Ok(())
+    }
+}
 impl KnowledgeSnapshot {
     pub fn load(root: &Path) -> Result<Self> {
         Self::from_files(capture_files(root)?)
@@ -59,29 +258,7 @@ impl KnowledgeSnapshot {
             }
         }
         let snapshot = Self::parse_package(files, manifest, digest)?;
-        if let Some(cache) = cache {
-            #[derive(serde::Serialize)]
-            struct Payload<'a> {
-                records: &'a BTreeMap<String, Record>,
-                upstream: &'a serde_json::Value,
-            }
-            if let Some(bytes) = crate::cache::encode(&Payload {
-                records: &snapshot.records,
-                upstream: &snapshot.upstream,
-            }) {
-                // Cache only lossless codec round trips, including unusual floating
-                // representations in upstream data. Decode limits also bound writes.
-                let round_trip = strict_cache_value(&bytes)
-                    .and_then(|v| {
-                        serde_json::from_value::<CachedRecords>(v).map_err(|_| Error::InvalidData)
-                    })
-                    .ok()
-                    .and_then(|v| crate::cache::encode(&v));
-                if round_trip.as_deref() == Some(bytes.as_slice()) {
-                    cache.write(snapshot.digest(), &bytes);
-                }
-            }
-        }
+        write_lossless_cache(cache, &snapshot);
         Ok(snapshot)
     }
 
@@ -155,201 +332,12 @@ impl KnowledgeSnapshot {
         records: BTreeMap<String, Record>,
         upstream: serde_json::Value,
     ) -> Result<Self> {
-        let mut lookups: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        let mut canonical: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        let mut subjects: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        let mut migration_subjects: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        let mut messages: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        let mut recommendations: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        for record in records
-            .values()
-            .filter(|r| r.verification == Verification::Verified)
-        {
-            if let Body::Algorithm { legacy, .. } = &record.body {
-                canonical
-                    .entry((legacy.namespace.clone(), legacy.identifier.clone()))
-                    .or_default()
-                    .push(record.id.clone());
-            }
-            if let Body::Detection { adapter, key, .. } = &record.body {
-                lookups
-                    .entry((adapter.clone(), key.clone()))
-                    .or_default()
-                    .push(record.id.clone());
-            }
-            if let Body::Message {
-                action_id,
-                language,
-                ..
-            } = &record.body
-            {
-                messages
-                    .entry((action_id.clone(), language.clone()))
-                    .or_default()
-                    .push(record.id.clone());
-            }
-            if let Body::Recommendation {
-                match_field,
-                match_value,
-                ..
-            } = &record.body
-            {
-                recommendations
-                    .entry((match_field.clone(), match_value.clone()))
-                    .or_default()
-                    .push(record.id.clone());
-            }
-            if let Body::Assessment { subject_ref, .. } = &record.body {
-                subjects
-                    .entry(subject_ref.clone())
-                    .or_default()
-                    .push(record.id.clone());
-            }
-            if let Body::Migration {
-                from_ref, use_case, ..
-            } = &record.body
-            {
-                migration_subjects
-                    .entry((from_ref.clone(), use_case.clone()))
-                    .or_default()
-                    .push(record.id.clone());
-            }
-        }
-        if recommendations.values().map(Vec::len).sum::<usize>() > 512
-            || subjects.values().any(|ids| ids.len() > 256)
-        {
-            return Err(Error::ResourceLimit);
-        }
-        let flags: Vec<_> = records
-            .values()
-            .filter_map(|r| match &r.body {
-                Body::Detection {
-                    adapter,
-                    key,
-                    values,
-                    ..
-                } if adapter == "lookup.v1"
-                    && key.starts_with("advice.flag:")
-                    && r.verification == Verification::Verified =>
-                {
-                    Some(&values["fact"])
-                }
-                _ => None,
-            })
-            .collect();
-        if flags.len() > 128
-            || flags
-                .into_iter()
-                .collect::<std::collections::BTreeSet<_>>()
-                .len()
-                > 16
-        {
-            return Err(Error::ResourceLimit);
-        }
-        if records.values().filter(|r| r.verification == Verification::Verified
-            && matches!(&r.body, Body::Detection { adapter, key, .. } if adapter == "lookup.v1" && (key.starts_with("source.node.factory_prefix:") || key.starts_with("source.node.factory_literal:")))).count() > 64 {
-            return Err(Error::ResourceLimit);
-        }
-        if canonical.values().any(|ids| ids.len() > 256) {
-            return Err(Error::ResourceLimit);
-        }
-        // Registry families/curves are classifications, not concrete native
-        // algorithm spellings. Their source projections may remain conservative.
-        let mut native_names: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-        for record in records
-            .values()
-            .filter(|r| r.verification == Verification::Verified)
-        {
-            if let Body::Algorithm { legacy, .. } = &record.body {
-                if !["family", "curve"].contains(&legacy.namespace.as_str()) {
-                    let names = native_names.entry(&legacy.identifier).or_default();
-                    if names.len() == 256 {
-                        return Err(Error::ResourceLimit);
-                    }
-                    names.push(&record.id);
-                }
-            }
-        }
-        for record in records
-            .values()
-            .filter(|r| r.verification == Verification::Verified)
-        {
-            let Body::Detection {
-                adapter,
-                key,
-                target_ref: Some(target),
-                ..
-            } = &record.body
-            else {
-                continue;
-            };
-            if adapter == "lookup.v1" {
-                if let Some(identifier) = key
-                    .strip_prefix("source.recognized:")
-                    .or_else(|| key.strip_prefix("source.source_api:"))
-                {
-                    for id in native_names.get(identifier).into_iter().flatten() {
-                        if *id != target && !validation::disjoint(record, &records[*id], &[], &[]) {
-                            return Err(Error::Conflict);
-                        }
-                    }
-                }
-                continue;
-            }
-            if adapter != "identity.v1" {
-                continue;
-            }
-            let Some((namespace, identifier)) = key.split_once(':') else {
-                return Err(Error::InvalidData);
-            };
-            for id in canonical
-                .get(&(namespace.to_owned(), identifier.to_owned()))
-                .into_iter()
-                .flatten()
-            {
-                if id != target && !validation::disjoint(record, &records[id], &[], &[]) {
-                    return Err(Error::Conflict);
-                }
-            }
-        }
-        for ids in migration_subjects.values() {
-            let mut candidates = 0;
-            let mut requirements = std::collections::BTreeSet::new();
-            for id in ids {
-                let Body::Migration {
-                    candidate_refs,
-                    requirements: required,
-                    ..
-                } = &records[id].body
-                else {
-                    unreachable!();
-                };
-                candidates += candidate_refs.len();
-                requirements.extend(required);
-            }
-            if ids.len() > 32 || candidates > 32 || requirements.len() > 32 {
-                return Err(Error::ResourceLimit);
-            }
-        }
-        for ids in lookups.values_mut().chain(messages.values_mut()) {
-            ids.sort_by(|a, b| records[a].valid_from.cmp(&records[b].valid_from));
-            if ids
-                .windows(2)
-                .any(|w| !validation::disjoint(&records[&w[0]], &records[&w[1]], &[], &[]))
-            {
-                return Err(Error::Conflict);
-            }
-        }
+        let index = RecordIndex::build(&records)?;
         Ok(Self {
             manifest,
             digest,
             records,
-            lookups,
-            canonical,
-            subjects,
-            migration_subjects,
-            messages,
-            recommendations,
+            index,
             upstream,
         })
     }
@@ -380,21 +368,19 @@ impl KnowledgeSnapshot {
         if action_id.len() > 256 || !["en", "ja"].contains(&language) {
             return None;
         }
-        let ids = self.messages.get(&(action_id.into(), language.into()))?;
-        let end = ids.partition_point(|id| {
-            self.records[id]
-                .valid_from
-                .as_deref()
-                .is_none_or(|d| d <= as_of)
-        });
-        self.verified_at(ids.get(end.checked_sub(1)?)?, as_of)
+        let ids = self
+            .index
+            .messages
+            .get(&(action_id.into(), language.into()))?;
+        self.verified_at(version_at(&self.records, ids, as_of)?, as_of)
     }
     pub fn detection(&self, adapter: &str, key: &str) -> Option<&Record> {
         self.detection_at(adapter, key, &self.manifest.reference_date)
     }
     /// Bounded public-reference classifiers for local advice, not installed support.
     pub fn advice_flags(&self, as_of: &str) -> Vec<&Record> {
-        self.lookups
+        self.index
+            .lookups
             .range(("lookup.v1".into(), "advice.flag:".into())..)
             .take_while(|((adapter, key), _)| {
                 adapter == "lookup.v1" && key.starts_with("advice.flag:")
@@ -410,16 +396,13 @@ impl KnowledgeSnapshot {
         })
     }
     pub fn detection_at(&self, adapter: &str, key: &str, as_of: &str) -> Option<&Record> {
-        let ids = self.lookups.get(&(adapter.to_owned(), key.to_owned()))?;
-        let end = ids.partition_point(|id| {
-            self.records[id]
-                .valid_from
-                .as_deref()
-                .is_none_or(|start| start <= as_of)
-        });
-        let id = ids.get(end.checked_sub(1)?)?;
-        self.verified_at(id, as_of)
+        let ids = self
+            .index
+            .lookups
+            .get(&(adapter.to_owned(), key.to_owned()))?;
+        self.verified_at(version_at(&self.records, ids, as_of)?, as_of)
     }
+
     /// Ordered descriptor namespace lookup; callers retain their adapter work limits.
     pub fn detections_with_prefix<'a, 'q>(
         &'a self,
@@ -433,7 +416,8 @@ impl KnowledgeSnapshot {
         let valid = adapter.len() <= 64 && prefix.len() <= 512 && conditions::date(as_of).is_some();
         let adapter = if valid { adapter } else { "" }.to_owned();
         let prefix = if valid { prefix } else { "" }.to_owned();
-        self.lookups
+        self.index
+            .lookups
             .range((adapter.clone(), prefix.clone())..)
             .take_while(move |((a, key), _)| valid && a == &adapter && key.starts_with(&prefix))
             .filter_map(move |((adapter, key), _)| self.detection_at(adapter, key, as_of))
@@ -481,6 +465,7 @@ impl KnowledgeSnapshot {
         let key = format!("{namespace}:{identifier}");
         let Some(record) = self.detection_at("identity.v1", &key, as_of) else {
             let mut matches = self
+                .index
                 .canonical
                 .get(&(namespace.to_owned(), identifier.to_owned()))
                 .into_iter()
@@ -511,37 +496,12 @@ impl KnowledgeSnapshot {
         premises: &Premises,
         as_of: &str,
     ) -> Resolution<Vec<&Record>> {
-        let mut answer = vec![];
-        let mut missing = false;
-        let mut relevant = false;
-        for (record, status) in self.applicable(premises, as_of) {
-            if let Body::Capability {
-                subject: s,
-                operation: o,
-                algorithm_ref: a,
-                ..
-            } = &record.body
-            {
-                if s != subject || o != operation || a != algorithm {
-                    continue;
-                }
-                relevant = true;
-                match status {
-                    crate::Applicability::Applicable => answer.push(record),
-                    crate::Applicability::Unknown => missing = true,
-                    _ => {}
-                }
-            }
-        }
-        if missing {
-            Resolution::Unknown("missing_capability_premise")
-        } else if !answer.is_empty() {
-            Resolution::Known(answer)
-        } else if relevant {
-            Resolution::NotApplicable
-        } else {
-            Resolution::Unknown("capability_unavailable")
-        }
+        let claims = self.applicable(premises, as_of).filter(|(record, _)| {
+            matches!(
+            &record.body,Body::Capability{subject:s,operation:o,algorithm_ref:a,..}
+            if s==subject && o==operation && a==algorithm)
+        });
+        Resolution::candidates(claims, crate::model::Query::Capability)
     }
     /// The admitted curve descriptor used by the existing public-point adapter.
     /// Registry inclusion alone does not authorize parameter interpretation.
@@ -572,36 +532,13 @@ impl KnowledgeSnapshot {
         premises: &Premises,
         as_of: &str,
     ) -> Resolution<Vec<&Record>> {
-        let mut answer = vec![];
-        let mut missing = false;
-        let mut relevant = false;
-        for (record, status) in self.migration_claims(from, use_case, premises, as_of) {
-            if let Body::Migration {
-                from_ref,
-                use_case: u,
-                ..
-            } = &record.body
-            {
-                if from_ref != from || u != use_case {
-                    continue;
-                }
-                relevant = true;
-                match status {
-                    crate::Applicability::Applicable => answer.push(record),
-                    crate::Applicability::Unknown => missing = true,
-                    _ => {}
-                }
-            }
-        }
-        if missing {
-            Resolution::Unknown("missing_migration_premise")
-        } else if !answer.is_empty() {
-            Resolution::Known(answer)
-        } else if relevant {
-            Resolution::NotApplicable
-        } else {
-            Resolution::Unknown("migration_unavailable")
-        }
+        let claims = self
+            .migration_claims(from, use_case, premises, as_of)
+            .filter(|(record, _)| {
+                matches!(
+            &record.body,Body::Migration{from_ref,use_case:u,..} if from_ref==from && u==use_case)
+            });
+        Resolution::candidates(claims, crate::model::Query::Migration)
     }
     /// Indexed migration assertions, including unknown applicability for audit.
     pub fn migration_claims<'a, 'q>(
@@ -614,7 +551,8 @@ impl KnowledgeSnapshot {
     where
         'a: 'q,
     {
-        self.migration_subjects
+        self.index
+            .migration_subjects
             .get(&(from.to_owned(), use_case.to_owned()))
             .into_iter()
             .flatten()
@@ -633,48 +571,25 @@ impl KnowledgeSnapshot {
         premises: &Premises,
         as_of: &str,
     ) -> Resolution<&crate::FactValue> {
-        let mut answer = None;
-        let mut unknown = false;
-        let mut relevant = false;
-        for record in self
+        let claims = self
+            .index
             .subjects
             .get(subject)
             .into_iter()
             .flatten()
             .filter_map(|id| self.verified(id))
-        {
-            if let Body::Assessment {
-                subject_ref,
-                property: p,
-                value,
-                when,
-            } = &record.body
-            {
-                if subject_ref != subject || p != property {
-                    continue;
+            .filter_map(|record| match &record.body {
+                Body::Assessment {
+                    subject_ref,
+                    property: p,
+                    value,
+                    when,
+                } if subject_ref == subject && p == property => {
+                    Some((value, conditions::applies(record, when, premises, as_of)))
                 }
-                relevant = true;
-                match conditions::applies(record, when, premises, as_of) {
-                    crate::Applicability::Applicable => {
-                        if answer.is_some_and(|old| old != value) {
-                            return Resolution::Unknown("contradictory_claims");
-                        }
-                        answer = Some(value);
-                    }
-                    crate::Applicability::Unknown => unknown = true,
-                    crate::Applicability::NotApplicable => {}
-                }
-            }
-        }
-        if unknown {
-            Resolution::Unknown("missing_condition_premise")
-        } else if let Some(answer) = answer {
-            Resolution::Known(answer)
-        } else if relevant {
-            Resolution::NotApplicable
-        } else {
-            Resolution::Unknown("knowledge_unavailable")
-        }
+                _ => None,
+            });
+        Resolution::agreement(claims)
     }
     pub fn claims_for<'a, 'q>(
         &'a self,
@@ -685,7 +600,8 @@ impl KnowledgeSnapshot {
     where
         'a: 'q,
     {
-        self.subjects
+        self.index
+            .subjects
             .get(subject)
             .into_iter()
             .flatten()
@@ -735,7 +651,11 @@ impl KnowledgeSnapshot {
         }
         let mut records: Vec<_> = facts
             .iter()
-            .filter_map(|(key, value)| self.recommendations.get(&(key.clone(), value.clone())))
+            .filter_map(|(key, value)| {
+                self.index
+                    .recommendations
+                    .get(&(key.clone(), value.clone()))
+            })
             .flatten()
             .filter_map(|id| self.verified_at(id, as_of))
             .map(|r| {
@@ -754,6 +674,46 @@ impl KnowledgeSnapshot {
             .into_iter()
             .map(|(_, r, status)| (r, status))
             .collect()
+    }
+}
+fn version_at<'a>(
+    records: &BTreeMap<String, Record>,
+    ids: &'a [String],
+    as_of: &str,
+) -> Option<&'a str> {
+    let end = ids.partition_point(|id| {
+        records[id]
+            .valid_from
+            .as_deref()
+            .is_none_or(|start| start <= as_of)
+    });
+    let id = ids.get(end.checked_sub(1)?)?;
+    Some(id)
+}
+
+fn write_lossless_cache(cache: Option<crate::cache::Cache>, snapshot: &KnowledgeSnapshot) {
+    if let Some(cache) = cache {
+        #[derive(serde::Serialize)]
+        struct Payload<'a> {
+            records: &'a BTreeMap<String, Record>,
+            upstream: &'a serde_json::Value,
+        }
+        if let Some(bytes) = crate::cache::encode(&Payload {
+            records: &snapshot.records,
+            upstream: &snapshot.upstream,
+        }) {
+            // Cache only lossless codec round trips, including unusual floating
+            // representations in upstream data. Decode limits also bound writes.
+            let round_trip = strict_cache_value(&bytes)
+                .and_then(|v| {
+                    serde_json::from_value::<CachedRecords>(v).map_err(|_| Error::InvalidData)
+                })
+                .ok()
+                .and_then(|v| crate::cache::encode(&v));
+            if round_trip.as_deref() == Some(bytes.as_slice()) {
+                cache.write(snapshot.digest(), &bytes);
+            }
+        }
     }
 }
 
@@ -1139,5 +1099,66 @@ mod fast_path_tests {
             r#"{"confidence":0.5,"version":"1.0.0"}"#
         ));
         assert!(!json_has_yaml_semantics(r#"{"order":-0}"#));
+    }
+}
+
+#[cfg(test)]
+mod index_tests {
+    use super::*;
+    #[test]
+    fn flag_versions_and_unique_facts_have_independent_caps() {
+        let mut index = RecordIndex::default();
+        let mut records = BTreeMap::new();
+        let mut sample = crate::bundled()
+            .records()
+            .find(|r| matches!(&r.body,Body::Detection{key,..} if key.starts_with("advice.flag:")))
+            .unwrap()
+            .clone();
+        for i in 0..128 {
+            sample.id = format!("flag{i}");
+            if let Body::Detection { values, .. } = &mut sample.body {
+                values.insert("fact".into(), format!("fact{}", i % 16));
+            }
+            index.insert(&sample);
+            records.insert(sample.id.clone(), sample.clone());
+        }
+        assert!(index.check_limits(&records).is_ok());
+        if let Body::Detection { values, .. } = &mut sample.body {
+            values.insert("fact".into(), "extra".into());
+        }
+        records.insert(sample.id.clone(), sample.clone());
+        assert!(matches!(
+            index.check_limits(&records),
+            Err(Error::ResourceLimit)
+        ));
+        sample.id = "flag128".into();
+        index.insert(&sample);
+        // No records are needed to reject the 129th version.
+        assert!(matches!(
+            index.check_limits(&BTreeMap::new()),
+            Err(Error::ResourceLimit)
+        ));
+    }
+    #[test]
+    fn factory_limit_counts_versions_across_both_selectors() {
+        let mut index = RecordIndex::default();
+        let records = BTreeMap::new();
+        for kind in ["factory_prefix", "factory_literal"] {
+            index.lookups.insert(
+                ("lookup.v1".into(), format!("source.node.{kind}:test")),
+                vec![String::new(); 32],
+            );
+        }
+        assert!(index.check_limits(&records).is_ok());
+        index
+            .lookups
+            .values_mut()
+            .next()
+            .unwrap()
+            .push(String::new());
+        assert!(matches!(
+            index.check_limits(&records),
+            Err(Error::ResourceLimit)
+        ));
     }
 }

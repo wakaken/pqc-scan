@@ -1,0 +1,306 @@
+[
+  {
+    "id": "det:task095-java-signature-context",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String); fully qualified class identity",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.remediation.rule:TS_JAVA_RSA_API:java.security.Signature.getInstance",
+      "target_ref": null,
+      "values": {
+        "binding_ref": "det:rule-ts_java_rsa_api",
+        "kind": "api_call_reference",
+        "library": "java.security",
+        "api": "java.security.Signature.getInstance",
+        "operation": "prepare_signature",
+        "purpose": "signature"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-java-rsa-selector",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-standard-names",
+        "locator": "SHA256withRSA signature algorithm",
+        "scope": "Operation-specific English primary API and fixed-environment execution; no protocol or installed-user-environment inference."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.java.signature:SHA256withRSA",
+      "target_ref": null,
+      "values": {
+        "source_api": "RSA"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-provider-sunrsasign",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String,String) / getInstance(String,Provider); default selection is not provider identity",
+        "scope": "API overload and provider selection mode only; no installed-provider claim."
+      },
+      {
+        "source_ref": "src:task095-jdk24-provider",
+        "locator": "SunRsaSign / SUN provider implementations",
+        "scope": "Bundled standard JDK provider identity, distinct from JDK distribution."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.implementation.java.provider:SunRsaSign",
+      "target_ref": null,
+      "values": {
+        "api": "java.security.Signature.getInstance",
+        "implementation": "standard_jdk",
+        "provider": "SunRsaSign",
+        "provider_mode": "name"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-provider-bc",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String,String) / getInstance(String,Provider); default selection is not provider identity",
+        "scope": "API overload and provider selection mode only; no installed-provider claim."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-provider",
+        "locator": "BouncyCastleProvider / PROVIDER_NAME BC; new provider object versus registered provider name",
+        "scope": "BC identity only; passing a provider object does not prove Security registration."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.implementation.java.provider:BC",
+      "target_ref": null,
+      "values": {
+        "api": "java.security.Signature.getInstance",
+        "implementation": "bouncycastle",
+        "provider": "BC",
+        "provider_mode": "name",
+        "package": "org.bouncycastle:bcprov-jdk18on"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-provider-bc-object",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String,String) / getInstance(String,Provider); default selection is not provider identity",
+        "scope": "API overload and provider selection mode only; no installed-provider claim."
+      },
+      {
+        "source_ref": "src:library-history-bcjava185-provider",
+        "locator": "BouncyCastleProvider / PROVIDER_NAME BC; new provider object versus registered provider name",
+        "scope": "BC identity only; passing a provider object does not prove Security registration."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.implementation.java.provider:BC-object",
+      "target_ref": null,
+      "values": {
+        "api": "java.security.Signature.getInstance",
+        "implementation": "bouncycastle",
+        "provider": "BC",
+        "provider_mode": "object",
+        "package": "org.bouncycastle:bcprov-jdk18on"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-provider-default",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String,String) / getInstance(String,Provider); default selection is not provider identity",
+        "scope": "API overload and provider selection mode only; no installed-provider claim."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.implementation.java.provider:default",
+      "target_ref": null,
+      "values": {
+        "api": "java.security.Signature.getInstance",
+        "implementation": "unknown",
+        "provider": "unknown",
+        "provider_mode": "default_selection"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-provider-dynamic",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task095-jdk24-signature",
+        "locator": "getInstance(String,String) / getInstance(String,Provider); default selection is not provider identity",
+        "scope": "API overload and provider selection mode only; no installed-provider claim."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": "java",
+      "key": "source.implementation.java.provider:dynamic",
+      "target_ref": null,
+      "values": {
+        "api": "java.security.Signature.getInstance",
+        "implementation": "unknown",
+        "provider": "unknown",
+        "provider_mode": "dynamic"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-node-webcrypto-context-javascript",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "subtle.generateKey / RsaHashedKeyGenParams / RSA-PSS",
+        "scope": "Node-owned WebCrypto RSA signing-key generation; not a sign invocation or browser support claim."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.remediation.rule:TS_RSA_KEY_SIZE_LITERAL:webcrypto.subtle.generateKey",
+      "target_ref": null,
+      "values": {
+        "binding_ref": "det:rule-ts_rsa_key_size_literal",
+        "kind": "api_call_reference",
+        "library": "node:webcrypto",
+        "api": "webcrypto.subtle.generateKey",
+        "operation": "generate_keypair",
+        "purpose": "signature"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  },
+  {
+    "id": "det:task095-node-webcrypto-rsa-pss",
+    "verification": "verified",
+    "reviewed_by": "/root/review_095",
+    "reviewed_at": "2026-12-06",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:history-node25.9.0-webcrypto",
+        "locator": "RSA-PSS / RsaHashedKeyGenParams.name",
+        "scope": "RSA signature-key generation only; RSA-OAEP and arbitrary algorithm labels do not select this mapping."
+      }
+    ],
+    "body": {
+      "kind": "detection",
+      "channel": "source_api",
+      "adapter": "lookup.v1",
+      "language": null,
+      "key": "source.node.webcrypto.algorithm:RSA-PSS",
+      "target_ref": null,
+      "values": {
+        "api": "webcrypto.subtle.generateKey",
+        "source_api": "RSA"
+      },
+      "rule": null,
+      "message_ref": null
+    }
+  }
+]

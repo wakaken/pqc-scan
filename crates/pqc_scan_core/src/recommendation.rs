@@ -6,7 +6,10 @@ use serde_json::Value as JsonValue;
 #[cfg(test)]
 use crate::model::RecommendedAction;
 use crate::model::{DependencySbomEntry, Finding};
+pub mod context;
+pub mod guidance;
 pub(crate) mod knowledge;
+pub mod project;
 
 #[derive(Debug, Clone, Default)]
 pub struct RuntimeProfile {
@@ -127,31 +130,7 @@ impl RuntimeProfile {
             }
         }
 
-        for dep in dependency_sbom {
-            let name = dep.name.to_ascii_lowercase();
-            profile
-                .dependency_references
-                .insert((dep.ecosystem.clone(), name.clone()));
-            profile.dependency_signals.insert(name.clone());
-            if dep.purl.starts_with("pkg:") {
-                profile
-                    .dependency_signals
-                    .insert(dep.purl.to_ascii_lowercase());
-            }
-            for record in &flags {
-                let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
-                    continue;
-                };
-                if values["field"] == "profile.dependency_name"
-                    && values.get("exclude_ecosystem") != Some(&dep.ecosystem)
-                    && knowledge::matches_flag(values, &name)
-                {
-                    if let Some(signal) = values["fact"].strip_prefix("reference.dependency.") {
-                        profile.dependency_signals.insert(signal.replace('_', "-"));
-                    }
-                }
-            }
-        }
+        index_dependencies(dependency_sbom, &mut profile, flags);
 
         profile
     }
@@ -162,6 +141,38 @@ impl RuntimeProfile {
     }
 }
 
+fn index_dependencies(
+    dependency_sbom: &[DependencySbomEntry],
+    profile: &mut RuntimeProfile,
+    flags: Vec<&pqc_scan_knowledge::Record>,
+) {
+    for dep in dependency_sbom {
+        let name = dep.name.to_ascii_lowercase();
+        profile
+            .dependency_references
+            .insert((dep.ecosystem.clone(), name.clone()));
+        profile.dependency_signals.insert(name.clone());
+        if dep.purl.starts_with("pkg:") {
+            profile
+                .dependency_signals
+                .insert(dep.purl.to_ascii_lowercase());
+        }
+        for record in &flags {
+            let pqc_scan_knowledge::Body::Detection { values, .. } = &record.body else {
+                continue;
+            };
+            if values["field"] == "profile.dependency_name"
+                && values.get("exclude_ecosystem") != Some(&dep.ecosystem)
+                && knowledge::matches_flag(values, &name)
+            {
+                if let Some(signal) = values["fact"].strip_prefix("reference.dependency.") {
+                    profile.dependency_signals.insert(signal.replace('_', "-"));
+                }
+            }
+        }
+    }
+}
+
 /// Annotate with the fixed bundled snapshot; only admitted advice is applied.
 pub fn annotate_findings(findings: &mut [Finding], profile: &RuntimeProfile) {
     knowledge::annotate(
@@ -169,6 +180,7 @@ pub fn annotate_findings(findings: &mut [Finding], profile: &RuntimeProfile) {
         profile,
         pqc_scan_knowledge::bundled(),
         &mut BTreeSet::new(),
+        &std::collections::BTreeMap::new(),
     );
 }
 
@@ -179,6 +191,68 @@ fn recommend_for_finding(finding: &Finding, profile: &RuntimeProfile) -> Vec<Rec
     findings.remove(0).recommended_actions
 }
 
+struct LanguageNames {
+    canonical: &'static str,
+    aliases: &'static [&'static str],
+    extensions: &'static [&'static str],
+}
+const LANGUAGE_NAMES: &[LanguageNames] = &[
+    LanguageNames {
+        canonical: "java",
+        aliases: &["java"],
+        extensions: &["java"],
+    },
+    LanguageNames {
+        canonical: "javascript",
+        aliases: &["javascript", "js"],
+        extensions: &["js", "mjs", "cjs", "jsx"],
+    },
+    LanguageNames {
+        canonical: "typescript",
+        aliases: &["typescript", "ts"],
+        extensions: &["ts", "tsx"],
+    },
+    LanguageNames {
+        canonical: "python",
+        aliases: &["python", "py"],
+        extensions: &["py"],
+    },
+    LanguageNames {
+        canonical: "go",
+        aliases: &["go", "golang"],
+        extensions: &["go"],
+    },
+    LanguageNames {
+        canonical: "rust",
+        aliases: &["rust", "rs"],
+        extensions: &["rs"],
+    },
+    LanguageNames {
+        canonical: "ruby",
+        aliases: &["ruby", "rb"],
+        extensions: &["rb"],
+    },
+    LanguageNames {
+        canonical: "php",
+        aliases: &["php"],
+        extensions: &["php", "phtml"],
+    },
+    LanguageNames {
+        canonical: "csharp",
+        aliases: &["csharp", "cs"],
+        extensions: &["cs"],
+    },
+    LanguageNames {
+        canonical: "c",
+        aliases: &["c"],
+        extensions: &["c", "h"],
+    },
+    LanguageNames {
+        canonical: "cpp",
+        aliases: &["cpp", "c++"],
+        extensions: &["cpp", "cc", "cxx", "hpp", "hh", "hxx"],
+    },
+];
 fn detect_language(finding: &Finding) -> Option<&'static str> {
     if let Some(lang) = finding.evidence.metadata.get("language") {
         return canonical_language_name(lang);
@@ -190,37 +264,30 @@ fn detect_language(finding: &Finding) -> Option<&'static str> {
         .and_then(|v| v.to_str())
         .unwrap_or_default();
 
-    match ext {
-        "java" => Some("java"),
-        "js" | "mjs" | "cjs" | "jsx" => Some("javascript"),
-        "ts" | "tsx" => Some("typescript"),
-        "py" => Some("python"),
-        "go" => Some("go"),
-        "rs" => Some("rust"),
-        "rb" => Some("ruby"),
-        "php" | "phtml" => Some("php"),
-        "cs" => Some("csharp"),
-        "c" | "h" => Some("c"),
-        "cpp" | "cc" | "cxx" | "hpp" | "hh" | "hxx" => Some("cpp"),
-        _ => None,
-    }
+    LANGUAGE_NAMES
+        .iter()
+        .find(|item| item.extensions.contains(&ext))
+        .map(|item| item.canonical)
 }
 
 fn canonical_language_name(raw: &str) -> Option<&'static str> {
-    match raw.trim().to_ascii_lowercase().as_str() {
-        "java" => Some("java"),
-        "javascript" | "js" => Some("javascript"),
-        "typescript" | "ts" => Some("typescript"),
-        "python" | "py" => Some("python"),
-        "go" | "golang" => Some("go"),
-        "rust" | "rs" => Some("rust"),
-        "ruby" | "rb" => Some("ruby"),
-        "php" => Some("php"),
-        "csharp" | "cs" => Some("csharp"),
-        "c" => Some("c"),
-        "cpp" | "c++" => Some("cpp"),
-        _ => None,
+    let name = raw.trim().to_ascii_lowercase();
+    LANGUAGE_NAMES
+        .iter()
+        .find(|item| item.aliases.contains(&name.as_str()))
+        .map(|item| item.canonical)
+}
+#[test]
+fn language_names_and_extensions_are_unique_within_each_namespace() {
+    let mut aliases = std::collections::HashSet::new();
+    let mut extensions = std::collections::HashSet::new();
+    for entry in LANGUAGE_NAMES {
+        assert!(entry.aliases.contains(&entry.canonical));
+        assert!(entry.aliases.iter().all(|a| aliases.insert(a)));
+        assert!(entry.extensions.iter().all(|e| extensions.insert(e)));
     }
+    assert_eq!(canonical_language_name(" C++ "), Some("cpp"));
+    assert_eq!(canonical_language_name("hpp"), None);
 }
 
 fn read_text_limited(root: &Path, path: &Path, max_bytes: usize) -> Option<String> {
@@ -574,3 +641,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "recommendation/selection_tests.rs"]
+mod selection_tests;

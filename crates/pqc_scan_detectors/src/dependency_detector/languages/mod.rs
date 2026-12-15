@@ -34,19 +34,8 @@ impl<'a> SourceText<'a> {
             let start = i;
             let at = line;
             i += 1;
-            let mut escaped = false;
-            while i < bytes.len() {
-                let c = bytes[i];
-                if c == b'\n' {
-                    line += 1;
-                }
-                if !escaped && c == b'"' {
-                    i += 1;
-                    break;
-                }
-                escaped = !escaped && c == b'\\';
-                i += 1;
-            }
+            let escaped = false;
+            scan_double_quoted(bytes, &mut i, &mut line, escaped);
             if let Ok(value) = serde_json::from_str::<String>(&text[start..i]) {
                 lines
                     .entry(value)
@@ -62,6 +51,21 @@ impl<'a> SourceText<'a> {
     }
     fn line_at(&self, offset: usize) -> usize {
         1 + self.newlines.partition_point(|i| *i < offset)
+    }
+}
+
+fn scan_double_quoted(bytes: &[u8], i: &mut usize, line: &mut usize, mut escaped: bool) {
+    while *i < bytes.len() {
+        let c = bytes[*i];
+        if c == b'\n' {
+            *line += 1;
+        }
+        if !escaped && c == b'"' {
+            *i += 1;
+            break;
+        }
+        escaped = !escaped && c == b'\\';
+        *i += 1;
     }
 }
 

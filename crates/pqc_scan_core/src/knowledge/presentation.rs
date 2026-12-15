@@ -10,9 +10,20 @@ pub struct KnowledgePresentation {
     snapshot: Arc<KnowledgeSnapshot>,
     rule_actions: BTreeMap<String, String>,
     action_variants: BTreeMap<String, Option<String>>,
+    migrations: BTreeMap<String, pqc_scan_knowledge::MigrationPlan>,
 }
 
 impl KnowledgePresentation {
+    /// Direct current record lookup in the captured immutable snapshot.
+    pub fn record(&self, id: &str) -> Option<&Record> {
+        self.snapshot
+            .verified_at(id, &self.snapshot.manifest().reference_date)
+    }
+    pub fn record_title(&self, id: &str) -> Option<String> {
+        self.record(id)
+            .map(|record| crate::knowledge::public::record_title(&self.snapshot, record))
+    }
+
     /// Display-only bridge for callers holding a legacy result without matcher
     /// provenance. Translate only exact admitted copy; never grant analysis.
     pub fn from_result_with_knowledge(
@@ -96,10 +107,8 @@ impl KnowledgePresentation {
         }
         Self {
             snapshot,
-            rule_actions: rule_actions
-                .into_iter()
-                .filter_map(|(id, action)| action.map(|a| (id, a)))
-                .collect(),
+            migrations: BTreeMap::new(),
+            rule_actions: resolved_rule_actions(rule_actions),
             action_variants,
         }
     }
@@ -114,13 +123,7 @@ impl KnowledgePresentation {
         let mut rule_actions = BTreeMap::new();
         let mut seen = BTreeSet::new();
         for finding in findings {
-            for action in &finding.recommended_actions {
-                for language in ["en", "ja"] {
-                    if let Some(record) = snapshot.message_at(&action.action_id, language, date) {
-                        trace.insert(record.id.clone());
-                    }
-                }
-            }
+            collect_actions(trace, snapshot, date, finding);
             if !seen.insert(&finding.rule_id) {
                 continue;
             }
@@ -160,21 +163,26 @@ impl KnowledgePresentation {
             trace.insert(binding.id.clone());
             trace.extend(used);
             rule_actions.insert(finding.rule_id.clone(), action_id.clone());
-            for language in ["en", "ja"] {
-                if let Some(record) = snapshot.message_at(action_id, language, date) {
-                    if let Some((_, used)) = snapshot.render_message(record, date) {
-                        trace.extend(used);
-                    }
-                }
-            }
+            collect_translations(trace, snapshot, date, action_id);
         }
         Some(Self {
             snapshot: Arc::clone(snapshot),
+            migrations: BTreeMap::new(),
             rule_actions,
             action_variants,
         })
     }
 
+    pub(crate) fn bind_migrations(
+        &mut self,
+        guidance: &crate::recommendation::guidance::GuidanceMap,
+    ) {
+        for bound in guidance.values() {
+            if let Some(plan) = &bound.migration {
+                self.migrations.insert(bound.payload().into(), plan.clone());
+            }
+        }
+    }
     pub fn rule_message(&self, rule_id: &str, language: &str) -> Option<Record> {
         self.message(self.rule_actions.get(rule_id)?, language)
     }
@@ -199,7 +207,7 @@ impl KnowledgePresentation {
         language: &str,
     ) -> Option<Record> {
         let key = serde_json::to_string(action).ok()?;
-        match self.action_variants.get(&key) {
+        let mut message = match self.action_variants.get(&key) {
             Some(Some(identity)) => self.message(identity, language),
             Some(None) => None,
             None => {
@@ -211,8 +219,61 @@ impl KnowledgePresentation {
                 .then(|| self.message(&action.action_id, language))
                 .flatten()
             }
+        }?;
+        if let Some(plan) = self.migrations.get(&key) {
+            plan.project(&mut message);
+        }
+        Some(if action.code_examples.is_empty() {
+            without_examples(message)
+        } else {
+            message
+        })
+    }
+}
+
+fn collect_actions(
+    trace: &mut BTreeSet<String>,
+    snapshot: &Arc<KnowledgeSnapshot>,
+    date: &str,
+    finding: &crate::Finding,
+) {
+    for action in &finding.recommended_actions {
+        for language in ["en", "ja"] {
+            if let Some(record) = snapshot.message_at(&action.action_id, language, date) {
+                trace.insert(record.id.clone());
+            }
         }
     }
+}
+
+fn collect_translations(
+    trace: &mut BTreeSet<String>,
+    snapshot: &Arc<KnowledgeSnapshot>,
+    date: &str,
+    action_id: &str,
+) {
+    for language in ["en", "ja"] {
+        if let Some(record) = snapshot.message_at(action_id, language, date) {
+            if let Some((_, used)) = snapshot.render_message(record, date) {
+                trace.extend(used);
+            }
+        }
+    }
+}
+
+fn resolved_rule_actions(
+    rule_actions: BTreeMap<String, Option<String>>,
+) -> BTreeMap<String, String> {
+    rule_actions
+        .into_iter()
+        .filter_map(|(id, action)| action.map(|a| (id, a)))
+        .collect()
+}
+fn without_examples(mut message: Record) -> Record {
+    if let Body::Message { fields, .. } = &mut message.body {
+        fields.retain(|key, _| !key.starts_with("example."));
+    }
+    message
 }
 
 pub(crate) fn action_from_message(record: &Record) -> Option<crate::RecommendedAction> {

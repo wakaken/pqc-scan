@@ -12,15 +12,7 @@ pub(crate) fn run(
     out_dir: &Path,
     stdout: &mut impl Write,
 ) -> anyhow::Result<()> {
-    let read = |path: &Path| -> anyhow::Result<_> {
-        let file =
-            File::open(path).map_err(|_| anyhow::anyhow!("failed to read comparison input"))?;
-        let mut bytes = Vec::new();
-        file.take(MAX_INPUT_BYTES as u64 + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|_| anyhow::anyhow!("failed to read comparison input"))?;
-        parse_inventory(&bytes)
-    };
+    let read = |path: &Path| -> anyhow::Result<_> { read_comparison(path) };
     let before = read(before)?;
     let after = read(after)?;
     let report = compare(&before, &after, scope)?;
@@ -34,6 +26,15 @@ pub(crate) fn run(
     writeln!(stdout, "written {}", json_path.display())?;
     writeln!(stdout, "written {}", summary_path.display())?;
     Ok(())
+}
+
+fn read_comparison(path: &Path) -> anyhow::Result<pqc_scan_core::NativeScan> {
+    let file = File::open(path).map_err(|_| anyhow::anyhow!("failed to read comparison input"))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_INPUT_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| anyhow::anyhow!("failed to read comparison input"))?;
+    parse_inventory(&bytes)
 }
 
 #[cfg(test)]

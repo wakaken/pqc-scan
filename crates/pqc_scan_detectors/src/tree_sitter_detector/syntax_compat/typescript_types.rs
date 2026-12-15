@@ -102,11 +102,7 @@ pub(super) fn normalize(
                 break;
             }
             let mut end = begin;
-            while text
-                .as_bytes()
-                .get(end)
-                .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(*b, b'_' | b'$'))
-            {
+            while skip_whitespace(text, end) {
                 end += 1;
             }
             if !charge(remaining, end - qualified_end) {
@@ -152,6 +148,12 @@ pub(super) fn normalize(
         }
     }
     true
+}
+
+fn skip_whitespace(text: &str, end: usize) -> bool {
+    text.as_bytes()
+        .get(end)
+        .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(*b, b'_' | b'$'))
 }
 
 #[cfg(test)]

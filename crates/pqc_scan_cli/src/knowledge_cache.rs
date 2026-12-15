@@ -50,16 +50,20 @@ pub(super) fn load(
 ) -> pqc_scan_knowledge::Result<Arc<KnowledgeSnapshot>> {
     // Embedded bytes are cheap to load after the JSON optimization. Avoid the
     // measured disk-cache overhead unless the caller explicitly opts in.
-    let directory = directory()
-        .filter(|_| path.is_some() || std::env::var_os("PQC_SCAN_KB_CACHE_DIR").is_some())
-        .filter(|cache| {
-            path.is_none_or(|source| outside(cache, source))
-                && scan_root.is_none_or(|root| outside(cache, root))
-        });
+    let directory = enabled_directory(path, scan_root);
     match (path, directory) {
         (Some(path), Some(cache)) => KnowledgeSnapshot::load_cached(path, &cache).map(Arc::new),
         (None, Some(cache)) => pqc_scan_knowledge::bundled_cached(&cache),
         (Some(path), None) => KnowledgeSnapshot::load(path).map(Arc::new),
         (None, None) => Ok(pqc_scan_knowledge::bundled_shared()),
     }
+}
+
+fn enabled_directory(path: Option<&Path>, scan_root: Option<&Path>) -> Option<PathBuf> {
+    directory()
+        .filter(|_| path.is_some() || std::env::var_os("PQC_SCAN_KB_CACHE_DIR").is_some())
+        .filter(|cache| {
+            path.is_none_or(|source| outside(cache, source))
+                && scan_root.is_none_or(|root| outside(cache, root))
+        })
 }

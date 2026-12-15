@@ -1,0 +1,121 @@
+id: '091'
+title: Freeze real APIs, environments and working-example verification
+type: improvement
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Freeze real APIs, environments and working-example verification. Registered as a future work definition
+  only; no implementation, example execution or completion is established by this registration.
+quality_requirements:
+- RG01
+- RG13
+- RG14
+- C01
+- C02
+- C03
+- C04
+- C05
+- C06
+- C07
+- C08
+- C09
+- C10
+- C11
+- C12
+depends_on: []
+target_components:
+- knowledge/curated/capabilities/
+- knowledge/curated/sources/
+- tasks/091/
+acceptance:
+- Freeze all twelve family rows, including JS/TS, C/C++ and OpenSSH client/server subcases, with exact official
+  editions/locators/hashes and operation-specific Capability IDs.
+- Record numeric version bounds, provider/backend/OS/build premises and dependency provenance; unavailable test
+  environments remain blockers, never invented support.
+- Define fixed owned fixtures, displayed-code correspondence, positive/negative execution procedures and a before/after
+  resource/output protocol. Do not admit unexecuted concrete examples.
+deliverables:
+- tasks/091/API-MATRIX.md
+- tasks/091/VERIFICATION-PROTOCOL.md
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for RG01, RG13, RG14.
+- tasks/091/RESULTS.md (future; created only when work produces actual results)
+- tasks/091/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Read the accepted requirements/design and baseline source; inventory the relevant retained primary sources.
+- Prepare the dedicated API/environment/fixture matrix and bounded feasibility checks; record actual failures.
+- Freeze execution/admission and comparison procedures before dependent implementation.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- Check affected output/reference/locale contracts; real browser evidence remains required when an actual presentation
+  or interaction changes.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - RG01
+  - RG13
+  - RG14
+  supporting_requirements:
+  - C01
+  - C02
+  - C03
+  - C04
+  - C05
+  - C06
+  - C07
+  - C08
+  - C09
+  - C10
+  - C11
+  - C12
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+out_of_scope:
+- Shipped product/rule/schema changes and adoption of unexecuted examples; this task freezes prerequisites rather
+  than completing C01-C12.
+execution_record:
+  selected_on: '2026-12-06'
+  completed_on: '2026-12-06'
+  baseline_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  integration_head: 939f1ae810acacbce0057435101408f56dbccbc9
+  scope: 'Task091 only: freeze real APIs, versions, environments and the working-example verification protocol.
+    No shipped product or KB changes.'
+  reference_language: English
+  session_boundary: Do not start task092 in this session. Use the handoff skill and a separate session before the
+    next task.
+  prohibited_workflows:
+  - pstack
+  - superpowers
+  results: tasks/091/RESULTS.md
+  frozen_api_matrix: tasks/091/API-MATRIX.md
+  frozen_verification_protocol: tasks/091/VERIFICATION-PROTOCOL.md
+  validation_receipt: tasks/091/evidence/20261206-api-freeze-01/final-validation.json
+  integration_review: tasks/091/evidence/20261206-api-freeze-01/integration-head-review.json
+  completion_scope: RG01, RG13 and RG14 prerequisite freeze only. Twelve target families and sixteen future fixture contracts; no C01-C12 completion.
+  admitted_reference_examples: 0
+  product_or_production_kb_changes: false

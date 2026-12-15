@@ -134,12 +134,7 @@ fn resolve(
                 work,
             )?,
             "global_statement" | "nonlocal_statement" => {
-                let mut c = node.walk();
-                for child in node.named_children(&mut c) {
-                    if child.kind() == "identifier" {
-                        ambiguous.insert(text[child.byte_range()].to_string());
-                    }
-                }
+                visit_children(text, &mut ambiguous, node);
             }
             "call" => {
                 if calls.len() >= max_calls {
@@ -202,6 +197,15 @@ fn resolve(
     }
     Some(out)
 }
+
+fn visit_children(text: &str, ambiguous: &mut BTreeSet<String>, node: Node<'_>) {
+    let mut c = node.walk();
+    for child in node.named_children(&mut c) {
+        if child.kind() == "identifier" {
+            ambiguous.insert(text[child.byte_range()].to_string());
+        }
+    }
+}
 fn import_name(node: Node<'_>, text: &str) -> Option<(String, Option<String>)> {
     let (name, alias) = if node.kind() == "aliased_import" {
         (
@@ -243,25 +247,14 @@ fn scopes(mut node: Node<'_>, work: &mut Work, evaluation: bool) -> Option<Vec<u
         work.spend()?;
         match node.kind() {
             "function_definition" | "lambda" => {
-                let in_body = node.child_by_field_name("body").is_some_and(|body| {
-                    body.start_byte() <= origin.0 && body.end_byte() >= origin.1
-                });
-                if !evaluation || in_body {
-                    out.push(node.start_byte() + 1);
-                    in_function = true;
-                }
+                collect_function_scope(node, evaluation, origin, &mut out, &mut in_function);
             }
             "list_comprehension"
             | "set_comprehension"
             | "dictionary_comprehension"
             | "generator_expression" => out.push(node.start_byte() + 1),
             "class_definition" if !in_function => {
-                let in_body = node.child_by_field_name("body").is_some_and(|body| {
-                    body.start_byte() <= origin.0 && body.end_byte() >= origin.1
-                });
-                if !evaluation || in_body {
-                    out.push(node.start_byte() + 1);
-                }
+                collect_block_scope(node, evaluation, origin, &mut out);
             }
             _ => {}
         }
@@ -273,6 +266,36 @@ fn scopes(mut node: Node<'_>, work: &mut Work, evaluation: bool) -> Option<Vec<u
     }
     out.push(0);
     Some(out)
+}
+
+fn collect_function_scope(
+    node: Node<'_>,
+    evaluation: bool,
+    origin: (usize, usize),
+    out: &mut Vec<usize>,
+    in_function: &mut bool,
+) {
+    let in_body = node
+        .child_by_field_name("body")
+        .is_some_and(|body| body.start_byte() <= origin.0 && body.end_byte() >= origin.1);
+    if !evaluation || in_body {
+        out.push(node.start_byte() + 1);
+        *in_function = true;
+    }
+}
+
+fn collect_block_scope(
+    node: Node<'_>,
+    evaluation: bool,
+    origin: (usize, usize),
+    out: &mut Vec<usize>,
+) {
+    let in_body = node
+        .child_by_field_name("body")
+        .is_some_and(|body| body.start_byte() <= origin.0 && body.end_byte() >= origin.1);
+    if !evaluation || in_body {
+        out.push(node.start_byte() + 1);
+    }
 }
 fn bindings(
     node: Node<'_>,
@@ -287,12 +310,7 @@ fn bindings(
         if node.kind() == "identifier" {
             out.insert((scope, text[node.byte_range()].to_string()));
         }
-        let selected = match node.kind() {
-            "default_parameter" | "typed_default_parameter" => node.child_by_field_name("name"),
-            "attribute" => node.child_by_field_name("object"),
-            "subscript" => node.child_by_field_name("value"),
-            _ => None,
-        };
+        let selected = selected_binding(node);
         if let Some(name) = selected {
             pending.push(name);
             continue;
@@ -306,6 +324,15 @@ fn bindings(
         }
     }
     Some(())
+}
+
+fn selected_binding(node: Node<'_>) -> Option<Node<'_>> {
+    match node.kind() {
+        "default_parameter" | "typed_default_parameter" => node.child_by_field_name("name"),
+        "attribute" => node.child_by_field_name("object"),
+        "subscript" => node.child_by_field_name("value"),
+        _ => None,
+    }
 }
 
 fn remember(

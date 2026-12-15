@@ -68,7 +68,7 @@ Kubernetes／Ingress、nginx、Apache httpd、Envoy、Istio、HAProxy、Traefik�
 TLS・暗号スイート・鍵交換グループなどの設定を調べます。\
 ファイル上の設定であり、稼働中の接続で有効な方式を確認した結果ではありません。
 
-組み込みルールは135件です。\
+組み込みルールは137件です。\
 同梱の `rules/default` を指定して使ってください。\
 別の暗号知識ベースの検出定義を使う場合は、[検証とルールの出力手順](KNOWLEDGE.ja.md)に従ってください。
 

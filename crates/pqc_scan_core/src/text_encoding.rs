@@ -66,15 +66,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Option<String> {
         if bytes.len() >= 16 && bytes.len().is_multiple_of(4) {
             let units = sample.chunks_exact(4);
             let count = units.len();
-            let ascii = units
-                .filter(|b| {
-                    if little {
-                        b[1..] == [0, 0, 0] && b[0] > 0 && b[0] < 128
-                    } else {
-                        b[..3] == [0, 0, 0] && b[3] > 0 && b[3] < 128
-                    }
-                })
-                .count();
+            let ascii = units.filter(|b| ascii_utf32_unit(little, b)).count();
             if ascii * 4 >= count * 3 {
                 if let Some(s) = utf32(bytes, little).filter(|s| plausible(s)) {
                     return Some(s);
@@ -86,15 +78,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Option<String> {
         if bytes.len() >= 8 && bytes.len().is_multiple_of(2) {
             let units = sample.chunks_exact(2);
             let count = units.len();
-            let ascii = units
-                .filter(|b| {
-                    if little {
-                        b[1] == 0 && b[0] > 0 && b[0] < 128
-                    } else {
-                        b[0] == 0 && b[1] > 0 && b[1] < 128
-                    }
-                })
-                .count();
+            let ascii = units.filter(|b| ascii_utf16_unit(little, b)).count();
             if ascii * 4 >= count * 3 {
                 if let Some(s) = utf16(bytes, little).filter(|s| plausible(s)) {
                     return Some(s);
@@ -103,6 +87,22 @@ pub(crate) fn decode(bytes: &[u8]) -> Option<String> {
         }
     }
     None
+}
+
+fn ascii_utf32_unit(little: bool, b: &&[u8]) -> bool {
+    if little {
+        b[1..] == [0, 0, 0] && b[0] > 0 && b[0] < 128
+    } else {
+        b[..3] == [0, 0, 0] && b[3] > 0 && b[3] < 128
+    }
+}
+
+fn ascii_utf16_unit(little: bool, b: &&[u8]) -> bool {
+    if little {
+        b[1] == 0 && b[0] > 0 && b[0] < 128
+    } else {
+        b[0] == 0 && b[1] > 0 && b[1] < 128
+    }
 }
 
 /// Transient decoded-UTF-8 to original-file byte boundaries for native locations.
@@ -128,14 +128,18 @@ pub(crate) fn source_offsets(bytes: &[u8], text: &str) -> Option<Vec<(usize, usi
         };
     let mut raw = bom;
     let mut map = Vec::with_capacity(text.chars().count() + 1);
+    collect_offsets(text, width, &mut raw, &mut map);
+    map.push((text.len(), raw));
+    Some(map)
+}
+
+fn collect_offsets(text: &str, width: i32, raw: &mut usize, map: &mut Vec<(usize, usize)>) {
     for (offset, c) in text.char_indices() {
-        map.push((offset, raw));
-        raw += match width {
+        map.push((offset, *raw));
+        *raw += match width {
             2 => c.len_utf16() * 2,
             4 => 4,
             _ => c.len_utf8(),
         };
     }
-    map.push((text.len(), raw));
-    Some(map)
 }

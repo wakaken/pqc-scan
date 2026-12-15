@@ -1,0 +1,172 @@
+{
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "fde329656a36c7044ec855f8ec1a04accc0ee458f39dc70ee516cd4b46018ad9",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "a25223faced820e32d03b70905e8fade61116d233354e2070a5e556b5510ce58",
+    "docs/user/COVERAGE.ja.md": "1b0a2d1d352f585e193c68bc2cce5ca356154208e862b1716527637d1363458c",
+    "docs/architecture/STATIC-ANALYSIS.md": "8c542f9c97ce1382c807f3de6bd2a9a6024d1679ec7346a8a830198de43c4637",
+    "crates/pqc_scan_core/src/file_selection.rs": "09b2aa10342b99d0fdab49107809499ee7779c4a108af7d4ebcc226df51224d9",
+    "crates/pqc_scan_core/src/walker.rs": "1f97ae544551eb8a2693465afccb7c5a0c892d44a9b141289db87bceaf891863",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "ddcbdd0d6492b3e0923506a4c0be7b0ed929031f17295707e2d47cbf46810c3e"
+  },
+  "version": 1,
+  "scope": "documented-public-input-subset",
+  "corpusDirectory": "tests/quality/expanded-v2",
+  "sourceBased": true,
+  "postObservation": true,
+  "timestampUtc": "2026-12-15T00:49:12.233340+00:00",
+  "reason": "Two independent same-family reviewers inspected 203 input identities and 246 original questions against the current public input contract. Their 29 contract-based unsupported decisions (including two already labeled unsupported) agree with the previous scope. All original labels, splits and measurements are preserved. This review establishes applicability only. It does not establish independent ground truth, accuracy or performance.",
+  "reviewSources": {
+    "review-a/review.json": "25cfd739f01343104dfdd3f11c83ef3ce7db9549752f4503fca902f7630bcf25",
+    "review-b/review.json": "72e479326672c19c6cd2ac077d5a071ecb951bc461c70d879e464a24582ad977"
+  },
+  "dispositions": [
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The ECDSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The RSA SPKI size question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The ECDSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The RSA SPKI size question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The RSA SPKI size question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The RSA SPKI size question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/marker.txt: v0.6 retired the RSA private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/negative.txt: v0.6 retired the RSA private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_RSA_HEADER/broken.txt: v0.6 retired the RSA private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/marker.txt: v0.6 retired the PKCS8 private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/negative.txt: v0.6 retired the PKCS8 private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_PKCS8_HEADER/broken.txt: v0.6 retired the PKCS8 private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/marker.txt: v0.6 retired the OPENSSH private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/negative.txt: v0.6 retired the OPENSSH private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "tuning/markers/PRIVATE_KEY_OPENSSH_HEADER/broken.txt: v0.6 retired the OPENSSH private-key header property for both matches and controls. Redaction is separate from header detection."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The RSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12: file_selection::is_secret_key_path excludes .p12 before walker inspection. The ECDSA signature question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The legacy container filename signal question is outside the public-certificate contract even for certificate-only exports."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx: file_selection::is_secret_key_path excludes .pfx before walker inspection. The ECDSA signature question is outside the public-certificate contract even for certificate-only exports."
+    }
+  ]
+}

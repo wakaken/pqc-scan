@@ -6,6 +6,16 @@ use serde::{Deserialize, Serialize};
 
 use pqc_scan_rules::{Risk, Severity};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DetectorStatus {
+    Complete,
+    NotApplicable,
+    Unsupported,
+    Partial,
+    Truncated,
+    NotReported,
+}
+
 #[derive(Debug, Clone)]
 pub struct ScanConfig {
     pub root: PathBuf,
@@ -177,11 +187,7 @@ impl ScannableFile {
     }
 
     pub fn as_relative_path<'a>(&'a self, root: &'a Path) -> String {
-        self.path
-            .strip_prefix(root)
-            .unwrap_or(&self.path)
-            .to_string_lossy()
-            .into_owned()
+        crate::walker::relative_path(root, &self.path)
     }
 }
 

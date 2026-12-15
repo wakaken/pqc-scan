@@ -564,23 +564,29 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
         }
         {
             let root = name.split_once("::").map(|(root, _)| root);
-            let namespace_shadowed = root.is_some_and(|root| {
-                self.shadowed_namespaces.contains(root)
-                    || self.macros.contains(root)
-                    || self.globals.contains(root)
-                    || self.symbol_shadowed(root, node, node.start_byte())
-                    || (!self.ctx.source(node).trim_start().starts_with("::")
-                        && node
-                            .child_by_field_name("scope")
-                            .is_some_and(|scope| self.binding(scope, node.start_byte()).is_some()))
-            });
-            !self.names_incomplete.get()
-                && !self.macros.contains(name)
-                && !self.globals.contains(name)
-                && !namespace_shadowed
-                && self.binding(node, node.start_byte()).is_none()
-                && !self.symbol_shadowed(name, node, node.start_byte())
+            let namespace_shadowed = root.is_some_and(|root| self.shadowed_namespace(node, root));
+            self.available_name(name, node, namespace_shadowed)
         }
+    }
+
+    fn shadowed_namespace(&self, node: Node<'_>, root: &str) -> bool {
+        self.shadowed_namespaces.contains(root)
+            || self.macros.contains(root)
+            || self.globals.contains(root)
+            || self.symbol_shadowed(root, node, node.start_byte())
+            || (!self.ctx.source(node).trim_start().starts_with("::")
+                && node
+                    .child_by_field_name("scope")
+                    .is_some_and(|scope| self.binding(scope, node.start_byte()).is_some()))
+    }
+
+    fn available_name(&self, name: &str, node: Node<'_>, namespace_shadowed: bool) -> bool {
+        !self.names_incomplete.get()
+            && !self.macros.contains(name)
+            && !self.globals.contains(name)
+            && !namespace_shadowed
+            && self.binding(node, node.start_byte()).is_none()
+            && !self.symbol_shadowed(name, node, node.start_byte())
     }
     pub fn implementation_available(&self, name: &str) -> bool {
         !self.names_incomplete.get() && !self.macros.contains(name)
@@ -714,6 +720,7 @@ impl<'a, 's, 'c> Values<'a, 's, 'c> {
         }
         None
     }
+
     pub fn constructor(&self, node: Node<'a>, depth: usize) -> Option<Key> {
         let function = node
             .child_by_field_name("function")

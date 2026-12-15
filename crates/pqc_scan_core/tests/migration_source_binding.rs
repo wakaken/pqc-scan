@@ -322,3 +322,16 @@ fn a_pathless_ambiguous_neighbor_blocks_the_surviving_anchor_group() {
         );
     }
 }
+
+#[test]
+fn half_open_spans_can_touch_but_cannot_share_a_byte() {
+    let mut input = source_pair(true, true);
+    input["observations"][1]["target"]["byte_start"] = json!(15);
+    let first = read(&input);
+    assert_eq!(first.targets().len(), 2);
+    assert!(first.targets().iter().all(Target::is_bindable));
+    input["observations"][1]["target"]["byte_start"] = json!(14);
+    let overlap = read(&input);
+    assert_eq!(overlap.targets().len(), 2);
+    assert!(overlap.targets().iter().all(|t| !t.is_bindable()));
+}

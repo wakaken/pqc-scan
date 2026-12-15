@@ -178,49 +178,110 @@ fn vcpkg(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Parsed> 
     if let Some(v) = o.get("builtin-baseline") {
         baseline(&mut b, text, "builtin", v);
     }
-    if let Some(v) = o.get("vcpkg-configuration") {
-        if let Some(o) = v.as_object() {
-            configuration(&mut b, text, o);
-        } else {
+    collect_registry(text, o, &mut b);
+    feature_dependencies(text, o, &mut b);
+    read_default_features(text, o, &mut b);
+    version_overrides(text, o, &mut b);
+    b.finish()
+}
+
+fn feature_dependencies(text: &SourceText<'_>, o: &Map<String, Value>, b: &mut Build) {
+    let Some(v) = o.get("features") else {
+        return;
+    };
+    let Some(features_map) = v.as_object() else {
+        b.reject();
+        return;
+    };
+
+    for (feature, spec) in features_map {
+        if !port_name(feature) {
             b.reject();
+            continue;
+        }
+        let Some(spec) = spec.as_object() else {
+            b.reject();
+            continue;
+        };
+        let project = o
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|n| port_name(n))
+            .unwrap_or("manifest");
+        add(
+            b,
+            "vcpkg-feature",
+            &format!("{project}/{feature}"),
+            None,
+            Origin::ManifestOptional,
+            line(text, feature),
+            Some(Context::FeatureDeclared),
+        );
+        if let Some(v) = spec.get("dependencies") {
+            ports(b, text, v, true);
         }
     }
-    if let Some(v) = o.get("features") {
-        if let Some(features_map) = v.as_object() {
-            for (feature, spec) in features_map {
-                if !port_name(feature) {
-                    b.reject();
-                    continue;
-                }
-                let Some(spec) = spec.as_object() else {
-                    b.reject();
-                    continue;
-                };
-                let project = o
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .filter(|n| port_name(n))
-                    .unwrap_or("manifest");
-                add(
-                    &mut b,
-                    "vcpkg-feature",
-                    &format!("{project}/{feature}"),
-                    None,
-                    Origin::ManifestOptional,
-                    line(text, feature),
-                    Some(Context::FeatureDeclared),
-                );
-                if let Some(v) = spec.get("dependencies") {
-                    ports(&mut b, text, v, true);
-                }
-            }
-        } else {
+}
+
+fn version_overrides(text: &SourceText<'_>, o: &Map<String, Value>, b: &mut Build) {
+    let Some(v) = o.get("overrides") else {
+        return;
+    };
+    let Some(values) = v.as_array() else {
+        b.reject();
+        return;
+    };
+
+    for v in values {
+        let Some(o) = v.as_object() else {
             b.reject();
+            continue;
+        };
+        let Some(name) = o
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|n| port_name(n))
+        else {
+            b.reject();
+            continue;
+        };
+        let versions: Vec<_> = [
+            "version",
+            "version-string",
+            "version-semver",
+            "version-date",
+        ]
+        .iter()
+        .filter_map(|k| o.get(*k))
+        .collect();
+        if versions.len() != 1 || !versions[0].is_string() {
+            b.reject();
+            continue;
         }
+        let mut version = versions[0].as_str().unwrap().to_string();
+        if let Some(p) = o.get("port-version") {
+            let Some(p) = p.as_u64() else {
+                b.reject();
+                continue;
+            };
+            version.push_str(&format!("#{p}"));
+        }
+        add(
+            b,
+            "vcpkg",
+            name,
+            Some(&version),
+            Origin::Manifest,
+            line(text, name),
+            Some(Context::OverrideDeclared),
+        );
     }
+}
+
+fn read_default_features(text: &SourceText<'_>, o: &Map<String, Value>, b: &mut Build) {
     if let Some(v) = o.get("default-features") {
         features(
-            &mut b,
+            b,
             text,
             o.get("name")
                 .and_then(Value::as_str)
@@ -229,57 +290,16 @@ fn vcpkg(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Parsed> 
             v,
         );
     }
-    if let Some(v) = o.get("overrides") {
-        if let Some(values) = v.as_array() {
-            for v in values {
-                let Some(o) = v.as_object() else {
-                    b.reject();
-                    continue;
-                };
-                let Some(name) = o
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .filter(|n| port_name(n))
-                else {
-                    b.reject();
-                    continue;
-                };
-                let versions: Vec<_> = [
-                    "version",
-                    "version-string",
-                    "version-semver",
-                    "version-date",
-                ]
-                .iter()
-                .filter_map(|k| o.get(*k))
-                .collect();
-                if versions.len() != 1 || !versions[0].is_string() {
-                    b.reject();
-                    continue;
-                }
-                let mut version = versions[0].as_str().unwrap().to_string();
-                if let Some(p) = o.get("port-version") {
-                    let Some(p) = p.as_u64() else {
-                        b.reject();
-                        continue;
-                    };
-                    version.push_str(&format!("#{p}"));
-                }
-                add(
-                    &mut b,
-                    "vcpkg",
-                    name,
-                    Some(&version),
-                    Origin::Manifest,
-                    line(text, name),
-                    Some(Context::OverrideDeclared),
-                );
-            }
+}
+
+fn collect_registry(text: &SourceText<'_>, o: &Map<String, Value>, b: &mut Build) {
+    if let Some(v) = o.get("vcpkg-configuration") {
+        if let Some(o) = v.as_object() {
+            configuration(b, text, o);
         } else {
             b.reject();
         }
     }
-    b.finish()
 }
 fn conan_reference(b: &mut Build, reference: &str, line: usize, locked: bool, build: bool) {
     let Some((name, version)) = reference.split_once('/') else {
@@ -401,6 +421,11 @@ fn conan_lock(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
         None => anyhow::bail!("missing Conan lock version"),
     }
     let mut b = Build::new(DetectorStatus::Complete);
+    collect_lock_sections(text, o, &mut b);
+    b.finish()
+}
+
+fn collect_lock_sections(text: &SourceText<'_>, o: &Map<String, Value>, b: &mut Build) {
     for section in [
         "requires",
         "build_requires",
@@ -414,14 +439,13 @@ fn conan_lock(text: &SourceText<'_>) -> anyhow::Result<Parsed> {
             };
             for v in values {
                 if let Some(r) = v.as_str() {
-                    conan_reference(&mut b, r, line(text, r), true, section != "requires");
+                    conan_reference(b, r, line(text, r), true, section != "requires");
                 } else {
                     b.reject();
                 }
             }
         }
     }
-    b.finish()
 }
 
 // A finite CMake token subset. Comments, bracket strings and quoted command text
@@ -476,18 +500,8 @@ fn tokens(text: &SourceText<'_>) -> Result<Vec<Token>, Failure> {
             b'"' => {
                 i += 1;
                 let begin = i;
-                let mut escaped = false;
-                while i < bytes.len() {
-                    let c = bytes[i];
-                    if c == b'\n' {
-                        line += 1;
-                    }
-                    if !escaped && c == b'"' {
-                        break;
-                    }
-                    escaped = !escaped && c == b'\\';
-                    i += 1;
-                }
+                let escaped = false;
+                quoted_argument(bytes, &mut i, &mut line, escaped);
                 if i == bytes.len() {
                     return Err(Failure::Malformed);
                 }
@@ -507,10 +521,7 @@ fn tokens(text: &SourceText<'_>) -> Result<Vec<Token>, Failure> {
                 i += 1;
             }
             _ => {
-                while i < bytes.len()
-                    && !bytes[i].is_ascii_whitespace()
-                    && !b"()#\"".contains(&bytes[i])
-                {
+                while scan_unquoted_argument(bytes, i) {
                     i += 1;
                 }
                 if i == start {
@@ -526,6 +537,24 @@ fn tokens(text: &SourceText<'_>) -> Result<Vec<Token>, Failure> {
         }
     }
     Ok(out)
+}
+
+fn quoted_argument(bytes: &[u8], i: &mut usize, line: &mut usize, mut escaped: bool) {
+    while *i < bytes.len() {
+        let c = bytes[*i];
+        if c == b'\n' {
+            *line += 1;
+        }
+        if !escaped && c == b'"' {
+            break;
+        }
+        escaped = !escaped && c == b'\\';
+        *i += 1;
+    }
+}
+
+fn scan_unquoted_argument(bytes: &[u8], i: usize) -> bool {
+    i < bytes.len() && !bytes[i].is_ascii_whitespace() && !b"()#\"".contains(&bytes[i])
 }
 fn bracket_end(bytes: &[u8], start: usize) -> Result<Option<usize>, Failure> {
     let mut i = start + 1;
@@ -566,7 +595,7 @@ fn cmake(
     let mut i = 0;
     while i < tokens.len() {
         let command = &tokens[i];
-        if command.quoted || tokens.get(i + 1).is_none_or(|t| t.quoted || t.value != "(") {
+        if malformed_command(&tokens, i, command) {
             i += 1;
             continue;
         }
@@ -598,47 +627,11 @@ fn cmake(
             match command.value.to_ascii_lowercase().as_str() {
                 "find_package" | "fetchcontent_declare" => {
                     if let Some(name) = args.first() {
-                        let canonical = canonical_build_name(&name.value, knowledge, consulted);
-                        if let Some(name) = canonical {
-                            let version = if command.value.eq_ignore_ascii_case("find_package") {
-                                args.get(1).map(|t| t.value.as_str()).filter(|s| {
-                                    pqc_scan_core::observation::exact_dependency_version(s)
-                                })
-                            } else {
-                                None
-                            };
-                            add(
-                                &mut b,
-                                "cmake",
-                                &name,
-                                version,
-                                Origin::HeuristicManifest,
-                                command.line,
-                                Some(Context::LexicalReference),
-                            );
-                        }
+                        cmake_dependency(knowledge, consulted, &mut b, command, args, name);
                     }
                 }
                 "target_link_libraries" => {
-                    for arg in args.iter().skip(1) {
-                        if matches!(
-                            arg.value.as_str(),
-                            "PUBLIC" | "PRIVATE" | "INTERFACE" | "debug" | "optimized" | "general"
-                        ) {
-                            continue;
-                        }
-                        if let Some(name) = canonical_build_name(&arg.value, knowledge, consulted) {
-                            add(
-                                &mut b,
-                                "cmake",
-                                &name,
-                                None,
-                                Origin::HeuristicManifest,
-                                command.line,
-                                Some(Context::LexicalReference),
-                            );
-                        }
-                    }
+                    collect_arguments(knowledge, consulted, &mut b, command, args);
                 }
                 _ => {}
             }
@@ -646,6 +639,67 @@ fn cmake(
         i = end + 1;
     }
     b.finish()
+}
+
+fn cmake_dependency(
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+    b: &mut Build,
+    command: &Token,
+    args: &[Token],
+    name: &Token,
+) {
+    let canonical = canonical_build_name(&name.value, knowledge, consulted);
+    if let Some(name) = canonical {
+        let version = if command.value.eq_ignore_ascii_case("find_package") {
+            args.get(1)
+                .map(|t| t.value.as_str())
+                .filter(|s| pqc_scan_core::observation::exact_dependency_version(s))
+        } else {
+            None
+        };
+        add(
+            b,
+            "cmake",
+            &name,
+            version,
+            Origin::HeuristicManifest,
+            command.line,
+            Some(Context::LexicalReference),
+        );
+    }
+}
+
+fn collect_arguments(
+    knowledge: &pqc_scan_knowledge::KnowledgeSnapshot,
+    consulted: &mut std::collections::BTreeSet<String>,
+    b: &mut Build,
+    command: &Token,
+    args: &[Token],
+) {
+    for arg in args.iter().skip(1) {
+        if matches!(
+            arg.value.as_str(),
+            "PUBLIC" | "PRIVATE" | "INTERFACE" | "debug" | "optimized" | "general"
+        ) {
+            continue;
+        }
+        if let Some(name) = canonical_build_name(&arg.value, knowledge, consulted) {
+            add(
+                b,
+                "cmake",
+                &name,
+                None,
+                Origin::HeuristicManifest,
+                command.line,
+                Some(Context::LexicalReference),
+            );
+        }
+    }
+}
+
+fn malformed_command(tokens: &[Token], i: usize, command: &Token) -> bool {
+    command.quoted || tokens.get(i + 1).is_none_or(|t| t.quoted || t.value != "(")
 }
 fn canonical_build_name(
     value: &str,

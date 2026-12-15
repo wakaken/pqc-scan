@@ -10,7 +10,9 @@ import unittest
 import report
 
 ROOT = Path(__file__).resolve().parents[2]
-CURRENT = 'tests/quality/applicability-v06-release-20261204/assessment.json'
+CURRENT = 'tests/quality/applicability-domain-20261215/assessment.json'
+PREVIOUS_V061 = 'tests/quality/applicability-v061-release-20261210/assessment.json'
+PREVIOUS_V06 = 'tests/quality/applicability-v06-release-20261204/assessment.json'
 PREVIOUS_V05 = 'tests/quality/applicability-v05-user-docs-20261128/assessment.json'
 PREVIOUS_README = 'tests/quality/applicability-v040-readme-20261123/assessment.json'
 PREVIOUS_ILLUSTRATED = 'tests/quality/applicability-v040-guide-20261123/assessment.json'
@@ -78,6 +80,8 @@ class CIApplicabilityTests(unittest.TestCase):
         self.assertTrue(result['postObservation'])
         self.assertEqual({u['id'] for u in result['excludedUnits']}, CANDIDATES)
         current = json.loads((ROOT/selected).read_text())
+        bindings = (ROOT/selected).with_name('SOURCE-BINDINGS.json')
+        self.assertEqual(current['contractBindings'], json.loads(bindings.read_text()))
         old = json.loads((ROOT/HISTORICAL).read_text())
         for key in ['corpusSha256', 'truthSha256', 'scope']:
             self.assertEqual(current[key], old[key])
@@ -87,6 +91,10 @@ class CIApplicabilityTests(unittest.TestCase):
         self.assertEqual(len(current_decisions), 29)
         with self.assertRaisesRegex(ValueError, 'binding changed'):
             scoped(ROOT, PREVIOUS_V05)
+        with self.assertRaisesRegex(ValueError, 'binding changed'):
+            scoped(ROOT, PREVIOUS_V06)
+        with self.assertRaisesRegex(ValueError, 'binding changed'):
+            scoped(ROOT, PREVIOUS_V061)
 
     def test_previous_readme_review_is_not_relabelled_current_after_language_expansion(self):
         with self.assertRaisesRegex(ValueError, 'binding changed'):

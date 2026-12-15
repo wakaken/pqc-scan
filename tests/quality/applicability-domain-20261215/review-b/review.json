@@ -1,0 +1,179 @@
+{
+  "reviewer": "app_b (OpenAI Codex, GPT-6, independent session B)",
+  "model": "OpenAI GPT-6 (Codex)",
+  "timestampUtc": "2026-12-15T00:48:54Z",
+  "sourceBased": true,
+  "postObservation": true,
+  "historicalMeasurementsSeen": false,
+  "otherApplicabilityReviewSeen": false,
+  "remainingUnitsReviewed": true,
+  "unresolved": [],
+  "exposureDisclosure": [
+    "Read original nominal labels, truth and provenance, protocols, current input contracts and review validation fields. No measurement reports, previous applicability reviews or peer decisions opened.",
+    "Coordinator initially suggested omitting originally unsupported questions from dispositions, then withdrew this instruction before freeze. The preliminary in-memory tally omitted two broken-keystore signature questions. I checked both paths again. All path-excluded and retired properties are included regardless of nominal label, with original labels preserved.",
+    "197 bounded files inspected statically, six keystore paths reviewed by path and recorded identity only. No specimen execution or decryption. Same-family AI, not new gold truth."
+  ],
+  "corpusSha256": "f16a9bdc2b2dbd5852059ff8ea4d9727093c537c620eed8491ec94de86740b5b",
+  "truthSha256": "e976696f5f71c965cb48b50e8bad065cbefb6119ce0b46fa73823a6d3c4f42a0",
+  "protocolSha256": "fde329656a36c7044ec855f8ec1a04accc0ee458f39dc70ee516cd4b46018ad9",
+  "contractBindings": {
+    "docs/user/COVERAGE.md": "a25223faced820e32d03b70905e8fade61116d233354e2070a5e556b5510ce58",
+    "docs/user/COVERAGE.ja.md": "1b0a2d1d352f585e193c68bc2cce5ca356154208e862b1716527637d1363458c",
+    "docs/architecture/STATIC-ANALYSIS.md": "8c542f9c97ce1382c807f3de6bd2a9a6024d1679ec7346a8a830198de43c4637",
+    "crates/pqc_scan_core/src/file_selection.rs": "09b2aa10342b99d0fdab49107809499ee7779c4a108af7d4ebcc226df51224d9",
+    "crates/pqc_scan_core/src/walker.rs": "1f97ae544551eb8a2693465afccb7c5a0c892d44a9b141289db87bceaf891863",
+    "crates/pqc_scan_detectors/src/lib.rs": "18aaf791ca66fafa592e2901390ae33946747682b94d561a69496cfd16872b4e",
+    "crates/pqc_scan_detectors/src/certificate_detector.rs": "ddcbdd0d6492b3e0923506a4c0be7b0ed929031f17295707e2d47cbf46810c3e"
+  },
+  "dispositions": [
+    {
+      "id": "x113",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_RSA_HEADER asks about a complete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x114",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_RSA_HEADER asks about a absent marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x115",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_RSA_HEADER asks about a incomplete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x116",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_PKCS8_HEADER asks about a complete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x117",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_PKCS8_HEADER asks about a absent marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x118",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_PKCS8_HEADER asks about a incomplete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x119",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_OPENSSH_HEADER asks about a complete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x120",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_OPENSSH_HEADER asks about a absent marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x121",
+      "status": "unsupported",
+      "reason": "PRIVATE_KEY_OPENSSH_HEADER asks about a incomplete marker in text. Coverage v0.6 retired private-key header detection, including its negative controls. Redaction cannot answer this question."
+    },
+    {
+      "id": "x127",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-a1",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "x128",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-a2",
+      "status": "unsupported",
+      "reason": "tuning/certs/broken.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "x153",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "x154",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The ECDSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-audit4",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The RSA modulus size question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-audit5",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "x155",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "x156",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The ECDSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-audit6",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The RSA modulus size question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "v2-audit7",
+      "status": "unsupported",
+      "reason": "tuning/certs/public-only.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-p12-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-p12-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The RSA modulus size question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-p12-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-p12-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.p12 is excluded by extension before reading under file_selection::is_secret_key_path. The ECDSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-pfx-CERT_P12_CONTAINER",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The container presence question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_3072",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The RSA modulus size question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-pfx-CERT_RSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The RSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    },
+    {
+      "id": "public-pfx-CERT_ECDSA_SIGNATURE",
+      "status": "unsupported",
+      "reason": "tuning/width/public-unencrypted.pfx is excluded by extension before reading under file_selection::is_secret_key_path. The ECDSA signature question cannot be evaluated even with known public provenance or a malformed file."
+    }
+  ],
+  "auditSha256": {
+    "files.json": "c93940b9133e3e3c9e9f6a2dd1d9b60d134c1b2e7e3a00e2839da0ec13564793",
+    "questions.json": "363dee6a0ec1246a7295fa8d49a9fb81e97710f513af12afd81dd2e3af767060"
+  }
+}

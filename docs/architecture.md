@@ -2,6 +2,58 @@
 
 `pqc-scan` is organized as a Rust workspace with clear module boundaries for CLI, core scanning, rule loading, detectors, and reporting.
 
+## Modular monolith and hexagonal boundaries
+
+The eight workspace crates ship as one executable. The CLI is the composition
+root. CLI commands and the loopback UI drive the same application code. The
+domain owns the facts, decisions and identities. An adapter supplies bounded
+inputs or renders an already computed result. Arrows below show source
+dependencies at the use-case boundary.
+
+```mermaid
+flowchart LR
+  CLI[CLI and loopback UI] --> Scan[Scan application]
+  CLI --> Review[Saved evidence review]
+  CLI --> Diff[Inventory comparison]
+  CLI --> Output[Report adapters]
+  Scan --> Ports[Repository, Detector, clock and progress]
+  Scan --> Facts[Findings, risk and inventory]
+  Review --> Decisions[Migration policy, timing and history]
+  Diff --> Facts
+  Output --> Facts
+  Output --> Decisions
+  Disk[Bounded filesystem] --> Ports
+  Detectors[Detector implementations] --> Ports
+```
+
+| Responsibility | Implementation and constraints |
+| --- | --- |
+| Scan entry and wiring | [pipeline](../crates/pqc_scan_core/src/pipeline.rs) retains the public entry points and supplies the filesystem and clock. [Application](../crates/pqc_scan_core/src/pipeline/application.rs) orders inspection, coverage, advice, inventory and redaction. |
+| Input ports | [Repository and scan parameters](../crates/pqc_scan_core/src/pipeline/ports.rs) bind enumeration, relative names, safe reads, repository context, runtime signals, project premises and snippet supply to one scan. [Detector](../crates/pqc_scan_core/src/detector.rs) remains the public extension point through a crate re-export. |
+| File inspection | [Inspection](../crates/pqc_scan_core/src/pipeline/inspection.rs) records each producer's status, merges privacy ranges and binds observations to the inspected snapshot. Coverage counts each file once. |
+| Filesystem | [Filesystem](../crates/pqc_scan_core/src/pipeline/filesystem.rs) uses the original selection and size limit. [InspectionScope](../crates/pqc_scan_core/src/file_selection.rs) defines path eligibility, the size bound and content preflight. The walker owns bounded reads and root-local ignore matching. It passes the same scope through the repository port to the scan document. Diagnostics, occurrence keys, finding IDs and native bindings must use the same relative names. A single-file root retains its basename in [legacy associations](../crates/pqc_scan_core/src/compat.rs) and label restoration as well as in findings. A new adapter must preserve that rule across all projections, including native evidence. |
+| Domain | [Findings](../crates/pqc_scan_core/src/domain/findings.rs) projects detections into stable IDs, severity, deduplicated findings, CBOM, dependency inventory and counts. It receives a path mapping. The [risk policy](../crates/pqc_scan_core/src/risk.rs) and [use decisions](../crates/pqc_scan_core/src/migration/uses/decisions.rs) have no adapter selection responsibilities. |
+| Use assessment | [Saved facts](../crates/pqc_scan_core/src/migration/evidence.rs) and [input accessors](../crates/pqc_scan_core/src/migration/uses/input.rs) feed the [shared projection](../crates/pqc_scan_core/src/migration/uses/projection.rs). [Declarations](../crates/pqc_scan_core/src/migration/uses/declarations.rs) validate references and preserve provenance. The evaluator works on typed roles, identifiers, evidence and month quantities. Only projection combines the assessment with the original operation metadata. The current-input adapter owns file access. Replay passes prior bytes through the same digest check, normalization and operation assessment. [History](../crates/pqc_scan_core/src/migration/uses/history.rs) rebuilds prior declarations before comparing them and checks trial references even for older evaluators. |
+| Saved evidence | [Review](../crates/pqc_scan_core/src/application.rs) pairs a validated assessment with the evidence that produced it. CLI and HTTP adapters supply optional use inputs after base validation. [File inputs](../crates/pqc_scan_core/src/migration/uses/files.rs) retain distinct byte limits. The existing lower-level assessment APIs remain available. |
+| Output | Return values cross the output boundary. [Protection](../crates/pqc_scan_core/src/pipeline/protection.rs) captures safe labels before native construction and masks raw evidence before returning. Only the caller selects a report language, format and destination. [Diff](../crates/pqc_scan_cli/src/diff_command.rs) owns input and output around the core comparison. |
+
+Knowledge lookup uses the snapshot indexes. [Resolution](../crates/pqc_scan_knowledge/src/model.rs) applies the precedence rules for conflicting scalar claims and incomplete candidate lists. [Use reports](../crates/pqc_scan_report/src/use_report.rs) localize existing results, including partial historical documents. They never re-evaluate a deadline or transfer a trial result.
+
+The boundaries are internal to the existing crates. Core also hosts legacy
+adapters, safe output and platform code. Native binding and project lookup
+still assume the selected repository's path semantics. The in-memory test
+covers inspection and a failed read. Full virtual filesystem support would also
+require independent native reference and single-file tests.
+
+The [domain boundary check](../.agents/skills/verify-pqc-scan/scripts/domain_boundaries.py)
+follows module dependencies through facades. History and decisions must
+stay independent of file adapters. The decision layer interprets validated
+claims and saved protocol facts. It does not initiate a scan or a connection.
+
+Use the [architecture checks](../.agents/skills/verify-pqc-scan/quality.md#architecture-gates-and-measurements)
+when moving a boundary. Exercise the workspace and enabled feature configurations
+separately because the syntax inventory combines conditional source.
+
 ## Workspace Modules
 
 - `pqc_scan_cli`
@@ -9,6 +61,7 @@
   - command dispatch (`scan`, `diff`, `rules list`, `rules show`, optional `probe`)
   - fail-on threshold behavior (`high`, `critical`)
 - `pqc_scan_core`
+  - scan and saved-evidence application services
   - repository walking
   - pipeline orchestration
   - finding normalization and deduplication
@@ -29,9 +82,13 @@
   - report writers for JSON / HTML / Markdown / SARIF
   - CBOM and dependency SBOM output
 
+- `pqc_scan_knowledge` supplies the shared knowledge snapshot and catalog.
+- `pqc_scan_probe_ssh` and `pqc_scan_probe_tls` provide optional protocol adapters.
+
 ## End-to-End Scan Flow
 
-1. Load rules from `rules/default/` (or custom `--rules-dir`)
+1. Load the selected knowledge snapshot (embedded by default); derive its built-in
+   rules, or load an explicitly selected `--rules-dir` override.
 2. Walk repository files with `.gitignore` awareness
 3. Exclude known secret-key/keystore paths before content reads, default paths and large files (default `> 2 MiB`; CLI/UI expose an explicit integer 1–64 MiB selection limit)
 4. Run detectors in parallel (file-level concurrency via `rayon`)
@@ -376,6 +433,14 @@ Behavior:
 - adds language/runtime-specific migration suggestions
 - includes references and optional before/after code examples
 
+Occurrence context is carried separately through the detector outcome and pipeline.
+Exact parser bindings and admitted KB descriptors supply finite `occurrence.*`
+premises; source text, confidence and caller metadata cannot mint these facts.
+Nearest-project `project.*` declarations retain exact/constraint/missing/conflict
+states and use bounded no-follow scope discovery. They do not change Finding or
+observation identities, assurance, runtime installation claims or legacy outputs.
+See [the descriptor and scope contract](../knowledge/README.md#occurrence-descriptors-and-scoped-declarations).
+
 ## Source Snippet Enrichment
 
 For each finding:
@@ -391,8 +456,11 @@ For each finding:
 ## Reporting Layer
 
 The internal grouping model retains every occurrence and its own action list,
-including missing-snippet findings. Shared guidance is the intersection of full
-serialized action payloads, not action IDs. A common compact renderer serves both
+including missing-snippet findings. Shared guidance is the intersection of full serialized action payloads, private
+selected supplements (including unresolved conditions and migration role/plan),
+and both selected locale identities. Coincident projection preserves distinct
+source snippet content and unavailable states. Exact occurrence bindings supply
+localized conditions; legacy custom copy keeps its unconfirmed fallback. A common compact renderer serves both
 languages, with native expandable details and an offline script for filters,
 20-item pagination and deep links. Machine serialization does not depend on this
 presentation model. Script behavior has dependency-free Node test-double coverage;
@@ -409,12 +477,21 @@ remain language-independent. No runtime translation service is used.
 
 - full machine-readable scan result
 - includes findings, recommendations, source snippets, summary
+- document-aware writers add optional action.remediation v2; legacy-only writers
+  retain their original JSON contract. The focused schema is
+  `schemas/remediation-v2.schema.json`; the historical v1 schema is retained and inventory/assessment schemas stay unchanged.
+- private bound guidance retains the selected message identity, alongside the
+  existing recipe and sanitized action payload, so occurrence-specific locale
+  projection never resolves an ambiguous English payload to a different recipe.
+  Canonical machine metadata is English and sanitized before serialization.
 
 ### HTML (`report.html`)
 
 - analyst-friendly report UI
 - severity badges, finding metadata, recommendation blocks
-- line-numbered source snippets with highlighted hit line
+- line-numbered redacted actual source snippets with highlighted hit line
+- separate responsive reference before/after comparison, after-only clipboard
+  copying, localized live status and focused selection for manual-copy fallback
 
 ### Markdown (`report.md`)
 
@@ -425,7 +502,12 @@ remain language-independent. No runtime translation service is used.
 
 - GitHub code scanning compatible output
 - maps severity to SARIF levels (`error`/`warning`/`note`)
-- includes migration hint and recommended action summary
+- retains migration hint, existing message and recommended action title summary
+- document-aware result properties.guidance contains all occurrence actions and
+  optional remediation metadata. Rule help contains an advisory explanation plus
+  the full-payload intersection shared by every occurrence of that rule.
+- reference before/after code is never emitted as fixes or artifactChanges;
+  native observations, CBOM and dependency SBOM are unchanged.
 
 ### CBOM / Dependency SBOM
 
@@ -643,3 +725,59 @@ using-declaration shadows without instantiation/import resolution.
 The existing source-fact registry also binds two additive implementation/construction rules to the installed YAML fingerprints. Definitions, conditional guards and canonical composite components remain syntactic references with no execution or conformance claim. Explicit C/C++ fragment suffixes are parsed without preprocessing. The narrow C++ declarator repair requires nullptr to rule out a parameter declaration; C# identical-name handling requires identical canonical declared types. Opaque XML/chain declared classes can survive settings mutations without retaining an algorithm or claiming policy success.
 
 Display-only classification covers comments and literal Received headers, including bounded TLS tokens whose preview is masked. Original source coordinates and the exact masking function must corroborate reconstruction. Only human projections explain the reference kind, use state and coincident records; public JSON/native schema and policy inputs are unchanged.
+
+## Remediation selection (task094)
+
+The selected-snapshot recommendation path separates trusted occurrence matching
+from directly referenced target Capability conditions. Execution-receipt evidence
+binds the literal example and operation references before matched/conditional can
+be selected; neither a verified flag nor a manifest declaration proves execution
+or installed support. Unsupported, conflicting, false or source-unknown concrete
+candidates are excluded, leaving explicit code-free strategy candidates available.
+Legacy scanner-selected examples without admission are suppressed; supplied legacy
+results are not rematched. A private ScanDocument map binds finding/action IDs and
+normalized action payloads to recipe identity, applicability, explanation paragraphs,
+unresolved conditions and capability references. Public existing construction,
+identity, risk/assurance and serialized formats remain unchanged. See the authoring
+[admission contract](../knowledge/README.md#recipe-selection-and-execution-receipt-admission).
+
+The task095 revision adds `remediation-transition.v1`: source-preserving primary
+routes, explicit code-free alternatives, and an after-upgrade reference evaluated
+against separate `target.*` conditions. Current scoped declarations supply only
+bounded numeric upgrade/check explanations and never installed support. A private
+bound plan and role extend ScanDocument through additive accessors, preserving
+existing public struct construction and v1 recipe semantics. KnowledgePresentation
+binds the full selected action payload to the same plan in each admitted locale.
+Java context resolves supported imports and provider selectors; Node WebCrypto
+context enriches only an existing RSA-PSS key-generation finding. No new finding,
+classification, risk/assurance or observation identity is introduced. Unknown,
+shadowed, mutated or ambiguous ownership keeps code-free advice. Exact fixture
+editions are execution provenance rather than required JDK distribution changes.
+
+Task096 uses that same transition contract for authenticated Go crypto/tls and
+rustls/aws-lc-rs references. Context attaches only to an existing suite finding
+whose same bounded config/provider construction has a recognized classical group
+override. File-level preparation and disjoint top-level function indices avoid
+whole-AST collection per finding. Known effective FIPS/provider/feature/version
+incompatibility excludes code; missing target premises remain conditional only
+for independently executed recipes. Detection, source masking, identities and
+public construction remain unchanged. See [task096](../tasks/096/RESULTS.md).
+
+
+## Public guidance and knowledge citations (task100 naming follow-up)
+
+Private selection/admission identities remain in the immutable KB and ScanDocument.
+Remediation v2 exports readable condition descriptions, capabilities and primary
+citations instead of graph keys, matcher paths and local evidence locations.
+SARIF common-help intersection still compares private recipe/message identity as
+well as the full public payload; identity is not serialized into help text.
+
+The versioned scan.knowledge.v2.json receipt describes consulted records, binds
+canonical record bytes by SHA-256 and links to numbered public source entries.
+Source numbers are receipt-local and checked for closure; duplicate descriptions
+cannot conflate distinct records or sources. Consultation is not applicability.
+Historical v1 schemas/receipts are retained. Current saved-evidence machine IDs,
+Finding/asset IDs and user-supplied names remain reference-integrity contracts;
+human Markdown uses source editions/numbered links instead of displaying raw IDs.
+Owned display examples use public aliases and confirmation text with fresh exact
+execution/admission receipts; no renderer rewrites executable example bytes.

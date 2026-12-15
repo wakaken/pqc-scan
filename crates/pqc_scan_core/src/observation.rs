@@ -6,9 +6,41 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 mod dependency_context;
 mod source_api;
-pub use dependency_context::DependencyContext;
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub enum DependencyContext {
+    PlatformRequirement,
+    PlatformDevelopment,
+    PlatformEmulated,
+    PlatformDisabled,
+    SdkDeclared,
+    FrameworkDeclared,
+    FrameworkLockReported,
+    BaselineDeclared,
+    FeatureDeclared,
+    OverrideDeclared,
+    Conditional,
+    Development,
+    BuildRequirement,
+    LexicalReference,
+    LegacyDeclaration,
+    CentralInherited,
+}
+
 mod source_configuration;
-pub use source_api::SourceLibraryReference;
+/// Finite project references, never an installation or runtime-capability claim.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceLibraryReference {
+    PhpOqsNative,
+    PhpOqsFfi,
+    CSharpOqsOfficial,
+    CSharpOqsCommunity,
+    CSharpBcTls,
+    COpenSslInclude,
+    CLibOqsInclude,
+    CppLibOqsInclude,
+}
+
 pub use source_configuration::SourceConfigurationReference;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,7 +150,7 @@ impl ObservationMethod {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeTarget {
     pub(crate) path: Option<String>,
     pub(crate) line: Option<usize>,
@@ -294,6 +326,17 @@ pub fn safe_dependency_version(value: &str) -> bool {
 }
 /// Additional literal syntax is confined to these ecosystems; old validators are unchanged.
 pub fn safe_dependency_constraint(ecosystem: &str, value: &str) -> bool {
+    version_or_range(ecosystem, value)
+        || (conan_constraint(ecosystem, value))
+        || (ecosystem == "vcpkg"
+            && !value.is_empty()
+            && value.len() <= 256
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._+-#<>=".contains(&b)))
+}
+
+fn version_or_range(ecosystem: &str, value: &str) -> bool {
     safe_dependency_version(value)
         || (ecosystem == "nuget"
             && !value.is_empty()
@@ -301,18 +344,15 @@ pub fn safe_dependency_constraint(ecosystem: &str, value: &str) -> bool {
             && value
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b".*+-_ ,[]()".contains(&b)))
-        || (ecosystem == "conan"
-            && !value.is_empty()
-            && value.len() <= 256
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"._+-#%".contains(&b)))
-        || (ecosystem == "vcpkg"
-            && !value.is_empty()
-            && value.len() <= 256
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"._+-#<>=".contains(&b)))
+}
+
+fn conan_constraint(ecosystem: &str, value: &str) -> bool {
+    ecosystem == "conan"
+        && !value.is_empty()
+        && value.len() <= 256
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._+-#%".contains(&b))
 }
 pub fn exact_dependency_version(value: &str) -> bool {
     value.len() <= 128
@@ -345,12 +385,7 @@ pub fn resolved_dependency_version(ecosystem: &str, value: &str) -> bool {
             .map(|(a, b)| (a, Some(b)))
             .unwrap_or((main, None));
         let numbers: Vec<_> = numbers.split('.').collect();
-        let identifiers = |s: &str| {
-            !s.is_empty()
-                && s.split('.').all(|p| {
-                    !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
-                })
-        };
+        let identifiers = |s: &str| version_suffix(s);
         (1..=4).contains(&numbers.len())
             && numbers.iter().all(|s| {
                 !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) && s.parse::<i32>().is_ok()
@@ -376,15 +411,7 @@ pub fn resolved_dependency_version(ecosystem: &str, value: &str) -> bool {
             return false;
         }
         let identifiers = |s: &str, numeric_zero: bool| {
-            !s.is_empty()
-                && s.split('.').all(|p| {
-                    !p.is_empty()
-                        && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
-                        && (!numeric_zero
-                            || !p.bytes().all(|b| b.is_ascii_digit())
-                            || p.len() == 1
-                            || !p.starts_with('0'))
-                })
+            !s.is_empty() && s.split('.').all(|p| version_segment(numeric_zero, p))
         };
         pre.next().is_none_or(|s| identifiers(s, true))
             && metadata.is_none_or(|s| identifiers(s, false))
@@ -395,33 +422,55 @@ pub fn resolved_dependency_version(ecosystem: &str, value: &str) -> bool {
     }
 }
 
+fn version_segment(numeric_zero: bool, p: &str) -> bool {
+    !p.is_empty()
+        && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        && (!numeric_zero
+            || !p.bytes().all(|b| b.is_ascii_digit())
+            || p.len() == 1
+            || !p.starts_with('0'))
+}
+
+fn version_suffix(s: &str) -> bool {
+    !s.is_empty()
+        && s.split('.')
+            .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+}
+
 pub fn valid_dependency_name(name: &str, ecosystem: &str) -> bool {
-    if name.is_empty() || name.len() > 160 || name.contains("..") || name.contains("://") {
+    if invalid_dependency_name(name) {
         return false;
     }
     let segment = |s: &str| safe_token(s) && s != "." && s != "..";
     match ecosystem {
-        "npm" => {
-            segment(name)
-                || (name.starts_with('@')
-                    && name[1..].split('/').count() == 2
-                    && name[1..].split('/').all(segment))
-        }
+        "npm" => npm_package_name(name, segment),
         "maven" => name.split(':').count() == 2 && name.split(':').all(segment),
         "golang" => !name.starts_with('/') && name.split('/').all(segment),
-        "composer" => {
-            name.split('/').count() == 2
-                && name.split('/').all(|s| {
-                    !s.is_empty()
-                        && s.starts_with(|c: char| c.is_ascii_alphanumeric())
-                        && s.bytes().all(|b| {
-                            b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b)
-                        })
-                })
-        }
+        "composer" => package_pair(name),
         "vcpkg-feature" => name.split('/').count() == 2 && name.split('/').all(segment),
         _ => segment(name),
     }
+}
+
+fn package_pair(name: &str) -> bool {
+    name.split('/').count() == 2
+        && name.split('/').all(|s| {
+            !s.is_empty()
+                && s.starts_with(|c: char| c.is_ascii_alphanumeric())
+                && s.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b))
+        })
+}
+
+fn npm_package_name(name: &str, segment: impl Fn(&str) -> bool) -> bool {
+    segment(name)
+        || (name.starts_with('@')
+            && name[1..].split('/').count() == 2
+            && name[1..].split('/').all(segment))
+}
+
+fn invalid_dependency_name(name: &str) -> bool {
+    name.is_empty() || name.len() > 160 || name.contains("..") || name.contains("://")
 }
 impl DependencyFacts {
     pub(crate) fn from_detection(d: &Detection) -> Option<Self> {
@@ -475,26 +524,9 @@ impl DependencyFacts {
             .cloned()
             .unwrap_or("unknown".into());
         let package_valid = match ecosystem.as_str() {
-            "npm" => {
-                (safe_token(name) && name != ".")
-                    || (name.starts_with('@')
-                        && name[1..].split('/').count() == 2
-                        && name[1..]
-                            .split('/')
-                            .all(|s| safe_token(s) && s != "." && s != ".."))
-            }
-            "maven" => {
-                name.split(':').count() == 2
-                    && name
-                        .split(':')
-                        .all(|s| safe_token(s) && s != "." && s != "..")
-            }
-            "golang" => {
-                !name.starts_with('/')
-                    && name
-                        .split('/')
-                        .all(|s| safe_token(s) && s != "." && s != "..")
-            }
+            "npm" => valid_npm_name(name),
+            "maven" => valid_maven_name(name),
+            "golang" => valid_path_name(name),
             "composer" | "vcpkg-feature" => valid_dependency_name(name, &ecosystem),
             _ => safe_token(name) && name != "." && name != "..",
         };
@@ -508,14 +540,7 @@ impl DependencyFacts {
                     && v.len() <= 64
                     && v.split(['|', ','])
                         .filter(|s| !s.trim().is_empty())
-                        .all(|s| {
-                            let t = s
-                                .trim()
-                                .trim_start_matches(['v', '^', '~', '<', '>', '=', ' ']);
-                            t.starts_with(|c: char| c.is_ascii_digit() || c == '*')
-                                && t.bytes()
-                                    .all(|b| b.is_ascii_alphanumeric() || b".*+-_".contains(&b))
-                        })
+                        .all(version_token)
             })
             .cloned();
         Some(Self {
@@ -524,14 +549,50 @@ impl DependencyFacts {
             reported_version: version.clone(),
             declared_constraint: None,
             resolved_version: None,
-            version_provenance: if version.is_some() {
-                "legacy_unclassified"
-            } else {
-                "unavailable_or_unsafe_version_omitted"
-            }
-            .into(),
+            version_provenance: version_provenance(version),
         })
     }
+}
+
+fn version_token(s: &str) -> bool {
+    let t = s
+        .trim()
+        .trim_start_matches(['v', '^', '~', '<', '>', '=', ' ']);
+    t.starts_with(|c: char| c.is_ascii_digit() || c == '*')
+        && t.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".*+-_".contains(&b))
+}
+
+fn valid_npm_name(name: &str) -> bool {
+    (safe_token(name) && name != ".")
+        || (name.starts_with('@')
+            && name[1..].split('/').count() == 2
+            && name[1..]
+                .split('/')
+                .all(|s| safe_token(s) && s != "." && s != ".."))
+}
+
+fn valid_maven_name(name: &str) -> bool {
+    name.split(':').count() == 2
+        && name
+            .split(':')
+            .all(|s| safe_token(s) && s != "." && s != "..")
+}
+
+fn valid_path_name(name: &str) -> bool {
+    !name.starts_with('/')
+        && name
+            .split('/')
+            .all(|s| safe_token(s) && s != "." && s != "..")
+}
+
+fn version_provenance(version: Option<String>) -> String {
+    if version.is_some() {
+        "legacy_unclassified"
+    } else {
+        "unavailable_or_unsafe_version_omitted"
+    }
+    .into()
 }
 
 /// Opaque draft: raw legacy equality material is transient and never serialized.
@@ -599,49 +660,8 @@ impl ObservationDraft {
             }
             draft.algorithms.clear();
             if !matches!(method, ObservationMethod::LegacyAdapter) {
-                for value in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
-                {
-                    if let Some(algorithm) = AlgorithmSpec::recognized_with_knowledge_for_language(
-                        value,
-                        knowledge,
-                        draft.knowledge_language.as_deref(),
-                    ) {
-                        draft.record_knowledge_binding("recognized", value);
-                        draft.algorithms.push(algorithm);
-                    }
-                }
-                if let Some(record) = rules
-                    .get(&d.rule_id)
-                    .and_then(|rule| rules.detection_binding(rule))
-                {
-                    if let pqc_scan_knowledge::Body::Detection {
-                        target_ref: Some(target),
-                        language,
-                        ..
-                    } = &record.body
-                    {
-                        if language.as_deref().is_none_or(|expected| {
-                            draft.knowledge_language.as_deref() == Some(expected)
-                        }) {
-                            if let Some(target_record) =
-                                knowledge.verified_at(target, &knowledge.manifest().reference_date)
-                            {
-                                if let pqc_scan_knowledge::Body::Algorithm { legacy, .. } =
-                                    &target_record.body
-                                {
-                                    draft.knowledge_record_ids.insert(record.id.clone());
-                                    draft.knowledge_record_ids.insert(target_record.id.clone());
-                                    draft.algorithms.push(AlgorithmSpec {
-                                        namespace: legacy.namespace.clone(),
-                                        identifier: legacy.identifier.clone(),
-                                        purpose: "reference".into(),
-                                        parameters: legacy.parameters.clone(),
-                                    });
-                                }
-                            }
-                        }
-                    }
-                }
+                collect_source_parameters(raw, &mut draft, knowledge);
+                enrich_from_record(d, rules, &mut draft, knowledge);
                 draft.algorithms.sort_by_key(AlgorithmSpec::key);
                 draft.algorithms.dedup();
             }
@@ -682,36 +702,13 @@ impl ObservationDraft {
         span: Option<(usize, usize)>,
     ) -> Self {
         let (method_name, assurance, usage) = method.values();
-        let algorithms = if matches!(method, ObservationMethod::LegacyAdapter) {
-            Vec::new()
-        } else {
-            let mut found: Vec<_> = raw
-                .split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
-                .filter_map(AlgorithmSpec::recognized)
-                .collect();
-            found.sort_by_key(AlgorithmSpec::key);
-            found.dedup();
-            found
-        };
+        let algorithms = source_algorithms(method, raw);
         Self {
             knowledge: Some(pqc_scan_knowledge::bundled_shared()),
             knowledge_language: d.evidence.metadata.get("language").cloned(),
             knowledge_record_ids: Default::default(),
             raw_path: d.location.file.clone(),
-            target: NativeTarget {
-                path: None,
-                line: (d.location.line > 0).then_some(d.location.line),
-                column: (d.location.line > 0 && d.location.column > 0).then_some(d.location.column),
-                column_kind: match method {
-                    ObservationMethod::AstPattern => "legacy_mixed",
-                    ObservationMethod::LegacyAdapter => "unknown",
-                    _ => "unicode_code_points",
-                }
-                .into(),
-                byte_start: span.filter(|s| s.0 <= s.1).map(|s| s.0),
-                byte_end: span.filter(|s| s.0 <= s.1).map(|s| s.1),
-                object_index: None,
-            },
+            target: source_target(d, method, span),
             producer: match method {
                 ObservationMethod::LexicalMatch | ObservationMethod::Configuration => {
                     "regex_detector"
@@ -798,24 +795,7 @@ impl ObservationDraft {
                 .filter(|s| safe_dependency_constraint(&dep.ecosystem, s))
                 .map(str::to_string);
             dep.version_provenance = f.origin.as_str().into();
-            draft.evidence.capture_status = match d
-                .evidence
-                .metadata
-                .get("dep_context")
-                .map(String::as_str)
-            {
-                Some("conditional_declaration_not_effective") => {
-                    "conditional_declaration_not_effective"
-                }
-                Some("conditional_profile_declaration_not_effective") => {
-                    "conditional_profile_declaration_not_effective"
-                }
-                Some("deferred_declaration_not_evaluated") => "deferred_declaration_not_evaluated",
-                Some("dynamic_version_not_evaluated") => "dynamic_version_not_evaluated",
-                Some("unresolved_property_not_effective") => "unresolved_property_not_effective",
-                _ => "dependency_provenance_recorded",
-            }
-            .into();
+            draft.evidence.capture_status = dependency_context(d);
             draft.assurance = if f.parsed { "parsed" } else { "unknown" }.into();
         }
         draft
@@ -883,6 +863,112 @@ impl ObservationDraft {
     pub(crate) fn anchor(&self) -> String {
         let facts = serde_json::json!({"rule":self.rule_id,"method":self.method,"producer":self.producer,"algorithms":self.algorithms,"certificate":self.certificate.as_ref().map(|c|&c.certificate_sha256),"dependency":self.dependency,"marker":self.evidence.marker_kind});
         crate::identity::native_id("anchor", &[&facts.to_string()])
+    }
+}
+
+fn dependency_context(d: &Detection) -> String {
+    match d.evidence.metadata.get("dep_context").map(String::as_str) {
+        Some("conditional_declaration_not_effective") => "conditional_declaration_not_effective",
+        Some("conditional_profile_declaration_not_effective") => {
+            "conditional_profile_declaration_not_effective"
+        }
+        Some("deferred_declaration_not_evaluated") => "deferred_declaration_not_evaluated",
+        Some("dynamic_version_not_evaluated") => "dynamic_version_not_evaluated",
+        Some("unresolved_property_not_effective") => "unresolved_property_not_effective",
+        _ => "dependency_provenance_recorded",
+    }
+    .into()
+}
+
+fn collect_source_parameters(
+    raw: &str,
+    draft: &mut ObservationDraft,
+    knowledge: &std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+) {
+    for value in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_') {
+        if let Some(algorithm) = AlgorithmSpec::recognized_with_knowledge_for_language(
+            value,
+            knowledge,
+            draft.knowledge_language.as_deref(),
+        ) {
+            draft.record_knowledge_binding("recognized", value);
+            draft.algorithms.push(algorithm);
+        }
+    }
+}
+
+fn enrich_from_record(
+    d: &Detection,
+    rules: &pqc_scan_rules::RuleSet,
+    draft: &mut ObservationDraft,
+    knowledge: &std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>,
+) {
+    if let Some(record) = rules
+        .get(&d.rule_id)
+        .and_then(|rule| rules.detection_binding(rule))
+    {
+        if let pqc_scan_knowledge::Body::Detection {
+            target_ref: Some(target),
+            language,
+            ..
+        } = &record.body
+        {
+            if language
+                .as_deref()
+                .is_none_or(|expected| draft.knowledge_language.as_deref() == Some(expected))
+            {
+                if let Some(target_record) =
+                    knowledge.verified_at(target, &knowledge.manifest().reference_date)
+                {
+                    if let pqc_scan_knowledge::Body::Algorithm { legacy, .. } = &target_record.body
+                    {
+                        draft.knowledge_record_ids.insert(record.id.clone());
+                        draft.knowledge_record_ids.insert(target_record.id.clone());
+                        draft.algorithms.push(AlgorithmSpec {
+                            namespace: legacy.namespace.clone(),
+                            identifier: legacy.identifier.clone(),
+                            purpose: "reference".into(),
+                            parameters: legacy.parameters.clone(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn source_algorithms(method: ObservationMethod, raw: &str) -> Vec<AlgorithmSpec> {
+    if matches!(method, ObservationMethod::LegacyAdapter) {
+        Vec::new()
+    } else {
+        let mut found: Vec<_> = raw
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
+            .filter_map(AlgorithmSpec::recognized)
+            .collect();
+        found.sort_by_key(AlgorithmSpec::key);
+        found.dedup();
+        found
+    }
+}
+
+fn source_target(
+    d: &Detection,
+    method: ObservationMethod,
+    span: Option<(usize, usize)>,
+) -> NativeTarget {
+    NativeTarget {
+        path: None,
+        line: (d.location.line > 0).then_some(d.location.line),
+        column: (d.location.line > 0 && d.location.column > 0).then_some(d.location.column),
+        column_kind: match method {
+            ObservationMethod::AstPattern => "legacy_mixed",
+            ObservationMethod::LegacyAdapter => "unknown",
+            _ => "unicode_code_points",
+        }
+        .into(),
+        byte_start: span.filter(|s| s.0 <= s.1).map(|s| s.0),
+        byte_end: span.filter(|s| s.0 <= s.1).map(|s| s.1),
+        object_index: None,
     }
 }
 

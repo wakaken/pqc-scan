@@ -80,17 +80,13 @@ fn same_executable_updates_advice_conditions_without_treating_version_constraint
     }
     let html = std::fs::read_to_string(root.join("a-out/report.html")).unwrap();
     assert!(html.contains("KBで選択された版の確認事項"));
-    let receipt = read("a-out/scan.knowledge.v1.json");
+    let receipt = read("a-out/scan.knowledge.v2.json");
     for id in [
         "guidance:exact-version",
         "action:advice-exact-en",
         "action:advice-exact-ja",
     ] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|r| r["id"] == id));
+        assert!(trace_records(&receipt, root).iter().any(|r| r["id"] == id));
     }
     assert_eq!(
         hash,

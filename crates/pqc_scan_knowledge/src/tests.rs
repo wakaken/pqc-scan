@@ -5,6 +5,9 @@ use std::collections::BTreeMap;
 #[path = "protocol_tests.rs"]
 mod protocol;
 
+#[path = "remediation_tests.rs"]
+mod remediation;
+
 fn files() -> BTreeMap<String, Vec<u8>> {
     BUNDLED_FILES
         .iter()
@@ -55,7 +58,16 @@ fn fixture() -> Vec<Value> {
 }
 fn package(records: Vec<Value>) -> BTreeMap<String, Vec<u8>> {
     let mut f = files();
-    let manifest: Manifest = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    let mut manifest_value: Value = serde_json::from_slice(&f["manifest.json"]).unwrap();
+    manifest_value["required_capabilities"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|v| v != "remediation-guidance.v1");
+    f.insert(
+        "manifest.json".into(),
+        serde_json::to_vec(&manifest_value).unwrap(),
+    );
+    let manifest: Manifest = serde_json::from_value(manifest_value).unwrap();
     for entry in manifest
         .files
         .iter()
@@ -615,7 +627,7 @@ fn actual_bundled_bytes_validate_and_drafts_remain_excluded() {
         kb.records()
             .filter(|r| matches!(r.body, Body::Detection { rule: Some(_), .. }))
             .count(),
-        135
+        137
     );
     for record in kb
         .records()
@@ -2142,4 +2154,59 @@ fn cache_reuses_only_current_authenticated_complete_knowledge() {
     std::fs::remove_file(root.0.join("key")).unwrap();
     let rotated = KnowledgeSnapshot::from_files_cached(original, &root.0).unwrap();
     assert_eq!(fingerprint(&first), fingerprint(&rotated));
+}
+
+#[path = "occurrence_tests.rs"]
+mod occurrence_context;
+
+#[test]
+fn claim_precedence_is_independent_of_lookup_order() {
+    use crate::model::Query;
+    let kb = bundled();
+    let facts = Premises::new();
+    assert!(matches!(
+        kb.capabilities("missing", "absent", "absent", &facts, "2026-12-01"),
+        Resolution::Unknown("capability_unavailable")
+    ));
+    assert!(matches!(
+        kb.migrations("absent", "unknown", &facts, "2026-12-01"),
+        Resolution::Unknown("migration_unavailable")
+    ));
+    assert_eq!(
+        Resolution::agreement([(1, Applicable), (1, Unknown)].into_iter()),
+        Resolution::Unknown("missing_condition_premise")
+    );
+    use Applicability::{Applicable, NotApplicable, Unknown};
+    for rows in [
+        [(1, Unknown), (2, Applicable), (1, Applicable)],
+        [(1, Applicable), (2, Applicable), (1, Unknown)],
+    ] {
+        assert_eq!(
+            Resolution::agreement(rows.into_iter()),
+            Resolution::Unknown("contradictory_claims")
+        );
+        assert_eq!(
+            Resolution::candidates(rows.into_iter(), Query::Migration),
+            Resolution::Unknown("missing_migration_premise")
+        );
+    }
+    assert_eq!(
+        Resolution::agreement([(1, Applicable), (1, Applicable)].into_iter()),
+        Resolution::Known(1)
+    );
+    assert_eq!(
+        Resolution::agreement([(1, NotApplicable)].into_iter()),
+        Resolution::NotApplicable
+    );
+    assert_eq!(
+        Resolution::<i32>::agreement(std::iter::empty()),
+        Resolution::Unknown("knowledge_unavailable")
+    );
+    assert_eq!(
+        Resolution::candidates(
+            [(2, Applicable), (0, NotApplicable), (1, Applicable)].into_iter(),
+            Query::Capability
+        ),
+        Resolution::Known(vec![2, 1])
+    );
 }

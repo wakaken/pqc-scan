@@ -1,4 +1,5 @@
 //! Human-only views of existing facts; this module never evaluates policy.
+use crate::localized as text;
 use crate::{japanese, ReportLanguage};
 use anyhow::{ensure, Result};
 use pqc_scan_core::{
@@ -31,13 +32,7 @@ impl HumanContext<'_> {
         Ok(())
     }
 }
-fn text<'a>(lang: ReportLanguage, en: &'a str, ja: &'a str) -> &'a str {
-    if lang == ReportLanguage::Ja {
-        ja
-    } else {
-        en
-    }
-}
+
 fn decision(value: Decision, lang: ReportLanguage) -> String {
     let (code, en, ja) = match value {
         Decision::Pass => ("pass", "Within local policy", "ローカル方針の条件を満たす"),
@@ -73,17 +68,6 @@ fn detail(message: &str, lang: ReportLanguage) -> String {
             .replace("Other source uncertainty: some supported source facts could not be resolved. ", "その他の未確定なソース情報があります。対応範囲の参照を一部解決できませんでした。")
             .replace("Review the affected source and build configuration separately.", "該当ソースとビルド設定を別途確認してください。");
     }
-    if message.starts_with("Ambiguous C/C++ header: candidate source identities disagree;") {
-        return "CとC++のヘッダー候補でソース上の参照先が食い違います。一致した参照と、言語を明示したルールの参照だけを保持しています。ビルドで使う言語は未確認です。".into();
-    }
-    if message
-        .starts_with("Ambiguous C/C++ header: one or both candidate inspections are incomplete;")
-    {
-        return "CとC++のヘッダー候補の一方または両方で検査が未完了です。保持したソース上の参照先に食い違いはありません。ビルドで使う言語は未確認です。".into();
-    }
-    if message.starts_with("Ambiguous C/C++ header: shared inspection budget exhausted;") {
-        return "CとC++のヘッダー候補で共通の検査上限に達しました。省略した参照や食い違う参照は未確認です。".into();
-    }
     if let Some(rest) = message.strip_prefix("Inspection limit: ") {
         let counters = rest.split('.').next().unwrap_or(rest);
         let translated = counters
@@ -114,41 +98,30 @@ fn detail(message: &str, lang: ReportLanguage) -> String {
     if let Some(rest) = message.strip_prefix("File size limit: ") {
         return format!("ファイルサイズの上限を超えたため検査していません（{}）。必要に応じてサイズ上限を変更するか、このファイルを別途確認してください。", rest.split('.').next().unwrap_or(rest).replace("limit=", "上限バイト数=").replace("file_bytes=", "ファイルのバイト数="));
     }
-    let (prefix, ja) = if message.starts_with("Symbolic link not followed") {
-        ("Symbolic link", "シンボリックリンクを追跡しない設定により、このパスのリンク先は検査していません。必要な場合は、実体のフォルダを指定してスキャンしてください。")
-    } else if message.starts_with("Non-regular filesystem") {
-        ("Non-regular", "通常のファイルではないため読み込んでいません。実体のファイルを指定するか、別途確認してください。")
-    } else if message.starts_with("Conditional or dynamic declarations") {
-        ("Conditional", "条件分岐や実行時に決まる依存宣言があります。静的に読める候補は検査済みです。コードは実行していません。配備時のロックファイルやインストール済みの依存一覧で実際の値を確認してください。")
-    } else if message.starts_with("Unrendered template") {
-        ("Unrendered", "未展開のテンプレートです。元の記述は検査していますが、生成後の値や分岐は未確認です。ビルド後の生成ファイルもスキャンしてください。")
-    } else if message.starts_with("AST inspection limit")
-        || message.starts_with("Lexical inspection limit")
-    {
-        ("limit", "構文・文字列の検査または参照追跡の上限に達しました。取得済みの検出結果は残しています。この診断から上限の種類や未処理件数までは確定できません。該当ファイルを別途確認してください。")
-    } else if message.starts_with("PKCS#12 encrypted") {
-        ("encrypted", "PKCS#12の暗号化された内容は復号・検査していません。公開証明書だけを別ファイルに出力してスキャンしてください。秘密鍵やパスワードの入力は不要です。")
-    } else if message.starts_with("PKCS#12 contains unsupported") {
-        ("container", "PKCS#12に未対応の格納形式が含まれています。読み取れた公開証明書は保持しています。残りの公開証明書を別ファイルに出力して確認してください。")
-    } else if message.starts_with("PKCS#12 structural") {
-        ("container", "PKCS#12の構造解析で作業上限に達しました。読み取れた公開証明書は保持しています。未処理の検出件数は不明です。公開証明書を分けてスキャンしてください。")
-    } else if message.starts_with("Certificate/container structure")
-        || message.starts_with("Certificate structure")
-    {
-        ("container", "証明書・コンテナの構造を完全に解釈できませんでした。読み取れた公開情報は保持しています。形式を確認し、公開証明書を分けてスキャンしてください。復号や信頼性の検証は実施していません。")
-    } else if message.starts_with("DSA algorithm identified") {
-        ("dsa", "DSA方式は確認できましたが、公開鍵パラメーターが含まれていないため鍵の属性を確定できません。パラメーターを含む公開証明書・公開鍵を別途確認してください。")
-    } else if message.starts_with("Source syntax") {
-        ("syntax", "ソースの構文またはルールを完全に解釈できませんでした。解析できた範囲の検出結果は残しています。言語のバージョン、生成コード、ソース構文を確認してください。")
-    } else {
-        ("", "")
-    };
-    if !prefix.is_empty() {
-        ja.into()
-    } else {
-        message.into()
-    }
+    JA_EXPLANATIONS
+        .iter()
+        .find(|(prefixes, _)| prefixes.iter().any(|prefix| message.starts_with(prefix)))
+        .map_or(message, |(_, localized)| *localized)
+        .into()
 }
+
+// Some older detectors use different prefixes for the same explanation.
+const JA_EXPLANATIONS: &[(&[&str], &str)] = &[
+    (&["Ambiguous C/C++ header: candidate source identities disagree;"], "CとC++のヘッダー候補でソース上の参照先が食い違います。一致した参照と、言語を明示したルールの参照だけを保持しています。ビルドで使う言語は未確認です。"),
+    (&["Ambiguous C/C++ header: one or both candidate inspections are incomplete;"], "CとC++のヘッダー候補の一方または両方で検査が未完了です。保持したソース上の参照先に食い違いはありません。ビルドで使う言語は未確認です。"),
+    (&["Ambiguous C/C++ header: shared inspection budget exhausted;"], "CとC++のヘッダー候補で共通の検査上限に達しました。省略した参照や食い違う参照は未確認です。"),
+    (&["Symbolic link not followed"], "シンボリックリンクを追跡しない設定により、このパスのリンク先は検査していません。必要な場合は、実体のフォルダを指定してスキャンしてください。"),
+    (&["Non-regular filesystem"], "通常のファイルではないため読み込んでいません。実体のファイルを指定するか、別途確認してください。"),
+    (&["Conditional or dynamic declarations"], "条件分岐や実行時に決まる依存宣言があります。静的に読める候補は検査済みです。コードは実行していません。配備時のロックファイルやインストール済みの依存一覧で実際の値を確認してください。"),
+    (&["Unrendered template"], "未展開のテンプレートです。元の記述は検査していますが、生成後の値や分岐は未確認です。ビルド後の生成ファイルもスキャンしてください。"),
+    (&["AST inspection limit", "Lexical inspection limit"], "構文・文字列の検査または参照追跡の上限に達しました。取得済みの検出結果は残しています。この診断から上限の種類や未処理件数までは確定できません。該当ファイルを別途確認してください。"),
+    (&["PKCS#12 encrypted"], "PKCS#12の暗号化された内容は復号・検査していません。公開証明書だけを別ファイルに出力してスキャンしてください。秘密鍵やパスワードの入力は不要です。"),
+    (&["PKCS#12 contains unsupported"], "PKCS#12に未対応の格納形式が含まれています。読み取れた公開証明書は保持しています。残りの公開証明書を別ファイルに出力して確認してください。"),
+    (&["PKCS#12 structural"], "PKCS#12の構造解析で作業上限に達しました。読み取れた公開証明書は保持しています。未処理の検出件数は不明です。公開証明書を分けてスキャンしてください。"),
+    (&["Certificate/container structure", "Certificate structure"], "証明書・コンテナの構造を完全に解釈できませんでした。読み取れた公開情報は保持しています。形式を確認し、公開証明書を分けてスキャンしてください。復号や信頼性の検証は実施していません。"),
+    (&["DSA algorithm identified"], "DSA方式は確認できましたが、公開鍵パラメーターが含まれていないため鍵の属性を確定できません。パラメーターを含む公開証明書・公開鍵を別途確認してください。"),
+    (&["Source syntax"], "ソースの構文またはルールを完全に解釈できませんでした。解析できた範囲の検出結果は残しています。言語のバージョン、生成コード、ソース構文を確認してください。"),
+];
 
 fn reason_title(code: DiagnosticCode, message: &str, lang: ReportLanguage) -> String {
     if message.starts_with("Symbolic link not followed") {
@@ -227,24 +200,7 @@ struct Section {
 }
 fn sections(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<Vec<Section>> {
     let c = context.document.coverage();
-    let status = match c.status() {
-        InspectionStatus::CompleteWithinScope => text(
-            lang,
-            "Inspection complete within declared scope",
-            "宣言した範囲内で検査完了",
-        ),
-        InspectionStatus::Partial => text(
-            lang,
-            "Some inspection could not complete",
-            "一部を検査できませんでした",
-        ),
-        InspectionStatus::Failed => text(lang, "Inspection failed", "検査に失敗しました"),
-        InspectionStatus::Unknown => text(
-            lang,
-            "Inspection completeness is unknown",
-            "検査の完了を確認できません",
-        ),
-    };
+    let status = status_label(lang, c);
     let mut rows = vec![(
         text(lang, "Status", "検査状態").into(),
         format!("{status} ({})", c.status().as_str()),
@@ -274,76 +230,15 @@ fn sections(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<Vec<Sect
     }
     rows.push((
         text(lang, "Unenumerated population", "列挙されなかった範囲").into(),
-        if c.not_enumerated_population() {
-            text(lang, "Unknown", "不明")
-        } else {
-            text(lang, "Recorded", "記録済み")
-        }
-        .into(),
+        population_label(lang, c),
     ));
-    if context
-        .document
-        .scope()
-        .default_excludes()
-        .contains(&"test directories and test filename conventions (explicit opt-out)")
-    {
-        rows.push((
-            text(lang, "Test code selection", "テストコードの選択").into(),
-            text(
-                lang,
-                if context
-                    .document
-                    .scope()
-                    .default_excludes()
-                    .contains(&"syntax-proven Rust inline test findings (explicit opt-out)")
-                {
-                    "Conventional test paths and syntax-proven Rust test-only findings excluded"
-                } else {
-                    "Conventional test paths excluded; inline tests remain"
-                },
-                if context
-                    .document
-                    .scope()
-                    .default_excludes()
-                    .contains(&"syntax-proven Rust inline test findings (explicit opt-out)")
-                {
-                    "テスト用のパスを除外し、Rustのテスト専用と確認できた検出も除外"
-                } else {
-                    "テスト用のパスを除外（同一ファイル内のテストは対象）"
-                },
-            )
-            .into(),
-        ));
-    }
+    append_test_exclusion(context, lang, &mut rows);
     let mut result = vec![Section {
         heading: text(lang, "Inspection coverage", "検査範囲と完了状況").into(),
         intro: text(lang, "Completeness covers supported inspection within the declared scope, after ignore settings, exclusions and size limits. It does not prove runtime use, certificate trust or security. Unenumerated files remain unknown.", "完了は、ignore設定・除外・サイズ制限を適用した範囲内で、対応する検査を終えたという意味です。実際の稼働、証明書の信頼性、安全性を保証しません。列挙されなかったファイルは不明です。").into(), rows,
     }];
     if context.diagnostics {
-        let mut grouped: BTreeMap<(DiagnosticCode, &str), Vec<_>> = BTreeMap::new();
-        for record in context.document.diagnostics() {
-            grouped
-                .entry((record.code(), record.message()))
-                .or_default()
-                .push(record);
-        }
-        let rows = grouped
-            .into_iter()
-            .map(|((code, message), records)| {
-                let files: BTreeSet<_> = records.iter().filter_map(|d| d.file()).collect();
-                let examples = files.iter().take(3).copied().collect::<Vec<_>>().join("; ");
-                Ok((
-                    format!("{}: {}", diagnostic(code, lang)?, detail(message, lang)),
-                    format!(
-                        "{}{}; {}",
-                        records.len(),
-                        text(lang, " records", "件"),
-                        examples
-                    ),
-                ))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        result.push(Section { heading: text(lang, "Inspection diagnostics", "検査の診断情報").into(), intro: text(lang, "Counts and up to three example paths per reason; full records remain in diagnostics JSON.", "理由ごとの件数と最大3件のファイル例を示します。全件の記録は診断JSONに残ります。").into(), rows });
+        group_diagnostics(context, lang, &mut result)?;
     }
     if let Some(native) = context.document.native() {
         let rows = native
@@ -389,32 +284,144 @@ fn sections(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<Vec<Sect
     }
     Ok(result)
 }
+
+#[derive(Default)]
+struct DiagnosticExamples<'a> {
+    count: usize,
+    files: BTreeSet<&'a str>,
+}
+
+impl<'a> DiagnosticExamples<'a> {
+    fn by_reason(document: &'a ScanDocument) -> BTreeMap<(DiagnosticCode, &'a str), Self> {
+        let mut groups = BTreeMap::new();
+        for record in document.diagnostics() {
+            let group = groups.entry(record.reason()).or_insert_with(Self::default);
+            group.count += 1;
+            if let Some(file) = record.file() {
+                group.files.insert(file);
+            }
+        }
+        groups
+    }
+
+    const LIMIT: usize = 3;
+    fn examples(&self) -> impl Iterator<Item = &'a str> + '_ {
+        self.files.iter().copied().take(Self::LIMIT)
+    }
+}
+
+fn group_diagnostics(
+    context: &HumanContext<'_>,
+    lang: ReportLanguage,
+    result: &mut Vec<Section>,
+) -> std::result::Result<(), anyhow::Error> {
+    let rows = DiagnosticExamples::by_reason(context.document)
+        .into_iter()
+        .map(|((code, message), group)| {
+            let examples = group.examples().collect::<Vec<_>>().join("; ");
+            Ok((
+                format!("{}: {}", diagnostic(code, lang)?, detail(message, lang)),
+                format!(
+                    "{}{}; {}",
+                    group.count,
+                    text(lang, " records", "件"),
+                    examples
+                ),
+            ))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    result.push(Section { heading: text(lang, "Inspection diagnostics", "検査の診断情報").into(), intro: text(lang, "Counts and up to three example paths per reason; full records remain in diagnostics JSON.", "理由ごとの件数と最大3件のファイル例を示します。全件の記録は診断JSONに残ります。").into(), rows });
+    Ok(())
+}
+
+fn population_label(lang: ReportLanguage, c: &pqc_scan_core::CoverageSummary) -> String {
+    if c.not_enumerated_population() {
+        text(lang, "Unknown", "不明")
+    } else {
+        text(lang, "Recorded", "記録済み")
+    }
+    .into()
+}
+
+const TEST_PATHS: &str = "test directories and test filename conventions (explicit opt-out)";
+const TEST_FINDINGS: &str = "syntax-proven Rust inline test findings (explicit opt-out)";
+
+fn append_test_exclusion(
+    context: &HumanContext<'_>,
+    lang: ReportLanguage,
+    rows: &mut Vec<(String, String)>,
+) {
+    let exclusions = context.document.scope().default_excludes();
+    if !exclusions.contains(&TEST_PATHS) {
+        return;
+    }
+    let label = if exclusions.contains(&TEST_FINDINGS) {
+        text(
+            lang,
+            "Conventional test paths and syntax-proven Rust test-only findings excluded",
+            "テスト用のパスを除外し、Rustのテスト専用と確認できた検出も除外",
+        )
+    } else {
+        text(
+            lang,
+            "Conventional test paths excluded; inline tests remain",
+            "テスト用のパスを除外（同一ファイル内のテストは対象）",
+        )
+    };
+    rows.push((
+        text(lang, "Test code selection", "テストコードの選択").into(),
+        label.into(),
+    ));
+}
+
+fn exclusion_label(rule: &'static str, lang: ReportLanguage) -> &'static str {
+    let ja = match rule {
+        "known non-scannable media, archives and binary data" => {
+            "画像・アーカイブ・検査できないバイナリ"
+        }
+        "known secret-key files and keystores (always excluded before reading)" => {
+            "既知の秘密鍵ファイル・鍵ストア（常に読み込み前に除外）"
+        }
+        TEST_PATHS => "テスト用ディレクトリ・ファイル名（指定により除外）",
+        "root .pqcignore patterns (explicit opt-out)" => ".pqcignore で指定したパス",
+        TEST_FINDINGS => "Rustのテスト専用と確認できた範囲の検出（指定により除外）",
+        _ => rule,
+    };
+    text(lang, rule, ja)
+}
+
+fn status_label(lang: ReportLanguage, c: &pqc_scan_core::CoverageSummary) -> &str {
+    match c.status() {
+        InspectionStatus::CompleteWithinScope => text(
+            lang,
+            "Inspection complete within declared scope",
+            "宣言した範囲内で検査完了",
+        ),
+        InspectionStatus::Partial => text(
+            lang,
+            "Some inspection could not complete",
+            "一部を検査できませんでした",
+        ),
+        InspectionStatus::Failed => text(lang, "Inspection failed", "検査に失敗しました"),
+        InspectionStatus::Unknown => text(
+            lang,
+            "Inspection completeness is unknown",
+            "検査の完了を確認できません",
+        ),
+    }
+}
 /// HTML is an investigation summary, not a second inventory dump. The exact
 /// per-ID ledger remains in Markdown/inventory/assessment exports.
 pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<String> {
     let mut out = String::new();
     let c = context.document.coverage();
-    let scope = context.document.scope();
     let h = japanese::html;
     let heading = text(
         lang,
         "Inspection scope and completion",
         "検査範囲と完了状況",
     );
-    let (status, advice) = match c.status() {
-        InspectionStatus::CompleteWithinScope => (
-            text(lang, "Supported inspection completed within the selected scope", "対象範囲の検査は完了しました"),
-            text(lang, "Review the findings below. Completion does not mean the project is safe.", "下の所見を確認してください。検査完了は、安全性や移行完了を意味しません。")),
-        InspectionStatus::Partial => (
-            text(lang, "Some files or inspection steps could not be checked fully", "一部のファイル・検査を確認できていません"),
-            text(lang, "Check the reasons below before relying on an absence of findings.", "下の理由を確認してください。未確認の範囲に問題がないとは判断できません。")),
-        InspectionStatus::Failed => (
-            text(lang, "Inspection failed", "検査に失敗しました"),
-            text(lang, "Resolve the read/inspection failures below, then scan again.", "下の読み込み・検査失敗の原因を解消して、再検査してください。")),
-        InspectionStatus::Unknown => (
-            text(lang, "Inspection completion could not be established", "検査を終えたか確認できません"),
-            text(lang, "Some inspection methods do not report completion. Retain their findings, but check the original files.", "完了状況を報告しない検査があります。所見を残したうえで、元のファイルも確認してください。")),
-    };
+    let (status, advice) = status_advice(lang, c);
     writeln!(out, "<section class=\"inspection-overview inspection-context\" data-inspection-status=\"{}\"><h2>{heading}</h2><p class=\"inspection-status\">{}</p><p>{}</p><div class=\"inspection-metrics\">", c.status().as_str(), h(status), h(advice))?;
     let needs_check = c.read_failed_files()
         + c.partial_files()
@@ -444,50 +451,35 @@ pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<S
             "<div><span>{label}</span><strong>{count}</strong></div>"
         )?;
     }
+    write_scope(&mut out, context.document, lang)?;
+    write_unfinished(&mut out, c, lang)?;
+    if context.diagnostics {
+        write_diagnostics(&mut out, context.document, lang)?;
+    }
+    writeln!(out, "</div></section>")?;
+    Ok(out)
+}
+
+fn write_scope(
+    out: &mut String,
+    document: &ScanDocument,
+    lang: ReportLanguage,
+) -> std::fmt::Result {
+    let scope = document.scope();
+    let c = document.coverage();
+    let h = japanese::html;
     writeln!(out, "</div><details class=\"inspection-scope-details\" id=\"inspection-scope\"><summary>{}</summary><p>{}</p><ul class=\"inspection-scope\">", text(lang,"Scope and exclusions","検査範囲と除外条件"), text(lang, "This is a local inspection of supported files, not a live connection test. File counts are not a cryptographic coverage percentage.", "対応する形式のローカルファイルを調べた結果です。実通信や実際の利用は確認していません。ファイル件数は、暗号利用の網羅率ではありません。"))?;
     writeln!(
         out,
-        "<li>{}: <code>{}</code></li>",
+        "<li>{}: <code>{}</code></li>\n<li>{}: {} bytes{}</li>",
         text(lang, "Exclusions", "除外条件"),
         h(&scope
             .default_excludes()
             .iter()
             .copied()
-            .map(
-                |s| if s == "known non-scannable media, archives and binary data" {
-                    text(lang, s, "画像・アーカイブ・検査できないバイナリ")
-                } else if s
-                    == "known secret-key files and keystores (always excluded before reading)"
-                {
-                    text(
-                        lang,
-                        s,
-                        "既知の秘密鍵ファイル・鍵ストア（常に読み込み前に除外）",
-                    )
-                } else if s == "test directories and test filename conventions (explicit opt-out)" {
-                    text(
-                        lang,
-                        s,
-                        "テスト用ディレクトリ・ファイル名（指定により除外）",
-                    )
-                } else if s == "root .pqcignore patterns (explicit opt-out)" {
-                    text(lang, s, ".pqcignore で指定したパス")
-                } else if s == "syntax-proven Rust inline test findings (explicit opt-out)" {
-                    text(
-                        lang,
-                        s,
-                        "Rustのテスト専用と確認できた範囲の検出（指定により除外）",
-                    )
-                } else {
-                    s
-                }
-            )
+            .map(|rule| exclusion_label(rule, lang))
             .collect::<Vec<_>>()
-            .join(", "))
-    )?;
-    writeln!(
-        out,
-        "<li>{}: {} bytes{}</li>",
+            .join(", ")),
         text(lang, "File size limit", "1ファイルの上限"),
         scope.max_file_size_bytes(),
         if scope.max_file_size_bytes() == 2 * 1024 * 1024 {
@@ -496,25 +488,18 @@ pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<S
             ""
         }
     )?;
-    if scope.git_ignore() && scope.git_global() && scope.git_exclude() {
-        writeln!(
-            out,
-            "<li>{}</li>",
-            text(
-                lang,
-                "Git exclusion settings, including .gitignore, are applied.",
-                ".gitignoreなどGitの除外設定を適用しています。"
-            )
-        )?;
-    } else {
-        writeln!(
-            out,
-            "<li>.gitignore: {}; global Git ignore: {}; .git/info/exclude: {}</li>",
-            scope.git_ignore(),
-            scope.git_global(),
-            scope.git_exclude()
-        )?;
-    }
+    let git = match (scope.git_ignore(), scope.git_global(), scope.git_exclude()) {
+        (true, true, true) => text(
+            lang,
+            "Git exclusion settings, including .gitignore, are applied.",
+            ".gitignoreなどGitの除外設定を適用しています。",
+        )
+        .to_owned(),
+        (ignore, global, exclude) => format!(
+            ".gitignore: {ignore}; global Git ignore: {global}; .git/info/exclude: {exclude}"
+        ),
+    };
+    writeln!(out, "<li>{git}</li>")?;
     if scope.markdown_excluded() {
         writeln!(
             out,
@@ -548,7 +533,14 @@ pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<S
                 "件。列挙範囲は記録済みです。",
             )
         }
-    )?;
+    )
+}
+
+fn write_unfinished(
+    out: &mut String,
+    c: &pqc_scan_core::CoverageSummary,
+    lang: ReportLanguage,
+) -> std::fmt::Result {
     writeln!(
         out,
         "</ul></details><div class=\"inspection-reasons\"><h3>{}</h3>",
@@ -625,54 +617,69 @@ pub(crate) fn html(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<S
             )
         )?;
     }
-    if context.diagnostics {
-        let mut grouped: BTreeMap<(DiagnosticCode, &str), Vec<_>> = BTreeMap::new();
-        for d in context.document.diagnostics() {
-            grouped.entry((d.code(), d.message())).or_default().push(d);
-        }
-        if !grouped.is_empty() {
-            writeln!(
+    Ok(())
+}
+
+fn write_diagnostics(
+    out: &mut String,
+    document: &ScanDocument,
+    lang: ReportLanguage,
+) -> std::fmt::Result {
+    let grouped = DiagnosticExamples::by_reason(document);
+    if grouped.is_empty() {
+        return Ok(());
+    }
+    let h = japanese::html;
+    writeln!(
                 out,
                 "<details class=\"inspection-diagnostics\" id=\"inspection-diagnostics\"><summary>{}</summary>",
                 text(lang, "Reasons and example files", "理由とファイルの例")
             )?;
-            for ((code, message), records) in grouped {
-                let files: BTreeSet<_> = records.iter().filter_map(|d| d.file()).collect();
-                writeln!(
-                    out,
-                    "<div class=\"inspection-reason\"><p><strong>{}</strong> — {}{}</p><ul>",
-                    h(&reason_title(code, message, lang)),
-                    records.len(),
-                    text(lang, " records", "件")
-                )?;
-                writeln!(
-                    out,
-                    "<li>{}</li><li>{}: {} / {}: {}</li>",
-                    h(&detail(message, lang)),
-                    text(lang, "Diagnostic records", "診断記録数"),
-                    records.len(),
-                    text(lang, "Files", "ファイル数"),
-                    files.len()
-                )?;
-                for file in files.iter().take(3) {
-                    writeln!(out, "<li><code>{}</code></li>", h(file))?;
-                }
-                if files.len() > 3 {
-                    writeln!(
-                        out,
-                        "<li>{}{}{}</li>",
-                        text(lang, "Plus ", "ほか"),
-                        files.len() - 3,
-                        text(lang, " other files", "件")
-                    )?;
-                }
-                writeln!(out, "</ul></div>")?;
-            }
-            writeln!(out,"<p>{}</p></details>",text(lang,"Only up to three example paths per reason are shown. Full diagnostic records remain in the optional diagnostics JSON.","理由ごとに最大3件のファイル例を示します。全件の記録は診断JSONで確認できます。"))?;
+    for ((code, message), group) in grouped {
+        writeln!(
+            out,
+            "<div class=\"inspection-reason\"><p><strong>{}</strong> — {}{}</p><ul>\n<li>{}</li><li>{}: {} / {}: {}</li>",
+            h(&reason_title(code, message, lang)),
+            group.count,
+            text(lang, " records", "件"),
+            h(&detail(message, lang)),
+            text(lang, "Diagnostic records", "診断記録数"),
+            group.count,
+            text(lang, "Files", "ファイル数"),
+            group.files.len()
+        )?;
+        for file in group.examples() {
+            writeln!(out, "<li><code>{}</code></li>", h(file))?;
         }
+        if group.files.len() > DiagnosticExamples::LIMIT {
+            writeln!(
+                out,
+                "<li>{}{}{}</li>",
+                text(lang, "Plus ", "ほか"),
+                group.files.len() - DiagnosticExamples::LIMIT,
+                text(lang, " other files", "件")
+            )?;
+        }
+        out.push_str("</ul></div>\n");
     }
-    writeln!(out, "</div></section>")?;
-    Ok(out)
+    writeln!(out,"<p>{}</p></details>",text(lang,"Only up to three example paths per reason are shown. Full diagnostic records remain in the optional diagnostics JSON.","理由ごとに最大3件のファイル例を示します。全件の記録は診断JSONで確認できます。"))
+}
+
+fn status_advice(lang: ReportLanguage, c: &pqc_scan_core::CoverageSummary) -> (&str, &str) {
+    match c.status() {
+        InspectionStatus::CompleteWithinScope => (
+            text(lang, "Supported inspection completed within the selected scope", "対象範囲の検査は完了しました"),
+            text(lang, "Review the findings below. Completion does not mean the project is safe.", "下の所見を確認してください。検査完了は、安全性や移行完了を意味しません。")),
+        InspectionStatus::Partial => (
+            text(lang, "Some files or inspection steps could not be checked fully", "一部のファイル・検査を確認できていません"),
+            text(lang, "Check the reasons below before relying on an absence of findings.", "下の理由を確認してください。未確認の範囲に問題がないとは判断できません。")),
+        InspectionStatus::Failed => (
+            text(lang, "Inspection failed", "検査に失敗しました"),
+            text(lang, "Resolve the read/inspection failures below, then scan again.", "下の読み込み・検査失敗の原因を解消して、再検査してください。")),
+        InspectionStatus::Unknown => (
+            text(lang, "Inspection completion could not be established", "検査を終えたか確認できません"),
+            text(lang, "Some inspection methods do not report completion. Retain their findings, but check the original files.", "完了状況を報告しない検査があります。所見を残したうえで、元のファイルも確認してください。")),
+    }
 }
 pub(crate) fn markdown(context: &HumanContext<'_>, lang: ReportLanguage) -> Result<String> {
     let mut out = String::new();
@@ -696,6 +703,26 @@ pub(crate) fn markdown(context: &HumanContext<'_>, lang: ReportLanguage) -> Resu
 #[cfg(test)]
 mod partial_diagnostic_tests {
     use super::*;
+    #[test]
+    fn diagnostic_limits_keep_their_units_and_unknown_prefixes() {
+        let limits = "Inspection limit: relative_module_bytes; limit=25; processed=6. More.";
+        assert_eq!(detail(limits, ReportLanguage::En), limits);
+        let translated = detail(limits, ReportLanguage::Ja);
+        assert!(translated.contains("import先1ファイルのバイト数"));
+        assert!(translated.contains("上限=25; 処理済み=6"));
+        assert!(!translated.contains("More."));
+        let ambiguous = "Ambiguous C/C++ header: new kind";
+        assert_eq!(detail(ambiguous, ReportLanguage::Ja), ambiguous);
+        let historical = "Lexical inspection limit reached";
+        assert_eq!(
+            detail(historical, ReportLanguage::Ja),
+            detail("AST inspection limit", ReportLanguage::Ja)
+        );
+        assert_eq!(
+            detail("Certificate/container structure", ReportLanguage::Ja),
+            detail("Certificate structure", ReportLanguage::Ja)
+        );
+    }
     #[test]
     fn unknown_and_legacy_diagnostics_keep_their_fallback() {
         let unknown = "An unrecognized diagnostic remains unchanged.";

@@ -393,6 +393,12 @@
       overviewPanel.append(columns);
       const actions = document.createElement("div");
       actions.className = "overview-actions";
+      const uses = textNode("a", t("暗号利用を登録・比較", "Review cryptographic uses"), "text-link");
+      uses.id = "use-review";
+      uses.href = `uses.html?job=${job.id}&lang=${language}`;
+      uses.target = "_blank";
+      uses.rel = "noopener";
+      actions.append(uses);
       actions.append(
         button(
           t("入力せずにレポートを見る", "View report without context"),
@@ -681,7 +687,7 @@
         const knowledge = document.createElement("a");
         knowledge.className = "btn";
         knowledge.href = result.knowledge;
-        knowledge.download = "scan.knowledge.v1.json";
+        knowledge.download = "scan.knowledge.v2.json";
         knowledge.dataset.ja = "KBの版と出典を保存";
         knowledge.dataset.en = "Save KB version and sources";
         knowledge.textContent = t(knowledge.dataset.ja, knowledge.dataset.en);

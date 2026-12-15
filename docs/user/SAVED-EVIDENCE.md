@@ -12,21 +12,79 @@ Neither reassessment path rescans source or contacts endpoints.
 
 New evaluations use the fixed bundled KB unless a local package is explicitly
 selected. Output is `migration.assessment.v2.json`; v1 saved-input formats remain
-readable. Keep the exact KB and `scan.knowledge.v1.json` for replay. See
-[KB selection and replay](KNOWLEDGE.md). The older screenshots below show the
-workflow before this output-version change.
+readable. Keep the exact KB and `scan.knowledge.v2.json` for replay. See
+[KB selection and replay](KNOWLEDGE.md).
 
 | Workflow | Start here |
 |---|---|
 | Browser | Follow the [four illustrated steps](#browser-save) below. For an initial scan and purpose input, see [SCANNING](SCANNING.md#web-migration-walkthrough) |
 | Terminal | [Enter purpose and usage](#context-template), then [reassess saved results](#reassess) |
 
+## Review cryptographic uses by operation
+
+Register sending and retrying separately even when they share a signing function. Both can reference the same change site and evidence. Confirming production use for sending leaves retries unconfirmed. Static findings do not establish deployment or retirement.
+
+1. Run `pqc-scan serve --migration`, load the saved `scan.inventory.v1.json`, proceed to the migration overview and open **Review cryptographic uses**.
+2. Enter IDs for the system, environment, configuration, party and operation. Select a role. Leave the peer blank if unknown. Select evidence and choose **Add operation**. Enter locations as `sign.rs:10`. Use pseudonymous IDs and keep secrets out of the input.
+3. Choose **Record a usage check**. Supply the use and record IDs, source, actor, evidence reference, assertion time and expiry. The assessment instant must be at or after assertion and before expiry. Review conflicting or undated evidence.
+4. Check counts by scope and next actions in **Preview**. **Evaluate and export** offers the use input and JSON, HTML and Markdown reports. Reload the saved use input against the same inventory. Select a previous result under **Context and comparison**. The standalone HTML works offline.
+
+### Reproduce the review in the CLI
+
+These examples assume saved inputs and fix the evaluation instant. Listing starts at page zero with 100 observations per page. Keep the original inventory bytes intact. Only `inventory-v1` is supported. The existing optional `--context` can be used alongside the new input.
+
+```sh
+pqc-scan context-template scan.inventory.v1.json --input-format inventory-v1 --list-use-evidence --use-page 0
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v1.json \
+  --out-dir review-001 --lang en
+pqc-scan assess scan.inventory.v1.json --input-format inventory-v1 \
+  --as-of 2027-12-31T00:00:00Z --use-context migration.uses.v2.json \
+  --compare-use-result review-001/migration.use-assessment.v1.json \
+  --out-dir review-002 --lang en
+```
+
+On macOS and Linux, supply a fresh output directory. The regular assessment and provenance are published together with [use assessment JSON](../../schemas/migration-use-assessment-v1.schema.json), `migration.use-assessment.html` and `migration.use-assessment.md`. Existing destinations are rejected. Omitting the use input preserves the ordinary workflow.
+
+### Include policies, timing and options
+
+See the [input example](../domain/to-be/phase-6-11.md) and [v1 schema](../../schemas/migration-uses-v1.schema.json). For additional fields use [v2](../../schemas/migration-uses-v2.schema.json). Set `version` to 2 in a saved input with signing use `u1` and add the following two top-level fields. At the end of December 2027 six months remain against a nine-month enterprise estimate, a shortfall of three months.
+
+```json
+{
+  "policies": [{
+    "id": "p1", "use": "u1", "edition": "v2", "clause": "c1",
+    "source": "policy", "actor": "owner1", "reference": "rule7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z",
+    "effective": "2027-01-01", "role": "sign", "algorithm": "RSA",
+    "parameters": "2048", "standard": "table2",
+    "requirement": "required", "deadline": "2028-06-30"
+  }],
+  "timing": [{
+    "id": "t1", "use": "u1", "enterprise_months": 9,
+    "source": "owner", "actor": "owner1", "reference": "estimate7",
+    "asserted_at": "2027-12-01T00:00:00Z", "valid_until": "2029-01-01T00:00:00Z"
+  }]
+}
+```
+
+- A use ID identifies a scope, operation, role and peer combination. IDs are unique within their kind and use 1–128 ASCII letters, digits or `_.-`. Use the listed observation and finding pairs. Omit `finding` for observation-only evidence and omit `use` on unattributed links.
+- Review policy applicability and the standard table explicitly. A preference is separate from the deadline. No rounding outside month ends, product duration estimate or automatic expiry is provided. For key establishment with confirmed `exchange=vulnerable`, each threat horizon in `horizons` is reduced by the confidentiality and migration months.
+- Record status and a contact for each condition in `options`. Point `peer_use` to a verifier. Record the actual test scope in `trials`. Applying success elsewhere requires explicit `equivalences` for the destination, condition and difference. Use separate `records` for key retirement, rollback prevention and permission for historical verification.
+- For another inventory, add `matches` with the previous result SHA-256, old and new use IDs, reviewer and review time. Add `--previous-inventory` for detection differences. Retain original inputs, declarations, evaluation time, KB and evaluator. Matching results do not establish authenticity.
+- Open **Inspection details and diagnostics** for exclusions, size limits and ten diagnostics per page. Distinguish observations of the same finding by observation ID. Reuse the same location ID for a shared change site.
+- Identical policies preserve the deadline decision. Review disputed fields individually. A disagreement about the algorithm or parameters prevents confirmation of archive permission.
+- Use the option condition name `future_candidate` for future capability. Review it separately from current support. A failure in another environment still requires investigation.
+- `comparison.unmatched` lists unpaired use IDs from both runs once each. `asset_changes` excludes unresolved assets. Earlier results can be read, but reproducing a decision across evaluator changes requires the original executable.
+- Use input is limited to 1 MiB, the previous result and each new artifact to 16 MiB. Limits are 1,024 uses, 8,192 evidence references across links before deduplication and 4,096 items per other input array. Successful processing exits 0. Invalid inputs, mismatched references and output errors exit 1.
+
+Use policies and month-end calculations follow the calendar date at the supplied offset. Assertion freshness compares instants. Preferences and enterprise estimates can be submitted separately. Only disputed timing fields are withheld. Reuse a scope ID for the same system, environment, configuration and party. Relative paths support Japanese characters and spaces up to 128 characters. Absolute paths, parent traversal and control characters are rejected.
+
 <a id="browser-save"></a>
 
 ## Saving and reassessing in the browser
 
-The screenshots use v0.4.0 with the public `examples/python` sample. Counts and
-input values are examples, not verified deployed use.
+The screenshots use v0.6.1 with the Kubernetes source file shown in the README and scanning guide. They save and reload its four source records and the demonstration Certificates / PKI declaration with Unknown usage. This is a selected-file example, not verified deployed use or a whole-project assessment.
 
 ### 1. Keep detection results and your input together
 
@@ -34,7 +92,7 @@ After preparing migration review items, choose **Save input (JSON)**. Check the
 **Download started** notice and `migration-context.json` in the browser's download
 location. If retrieval fails, retry from this screen.
 
-![Save input as JSON and check the download-started notice](../images/v0.4/saved-01-save-en.jpg)
+![Save input as JSON and check the download-started notice](../images/v0.6/v061-oss-guide-saved-01-save-en.jpg)
 
 Keep these two files for reassessment:
 
@@ -55,7 +113,7 @@ these results**. On the loaded-results screen, choose **Review migration**, insp
 the overview and choose **Next**. See [local web scanning](SCANNING.md#local-web-scanning)
 for startup instructions.
 
-![Select the saved scan JSON and use these results](../images/v0.4/saved-02-load-en.jpg)
+![Select the saved scan JSON and use these results](../images/v0.6/v061-oss-guide-saved-02-load-en.jpg)
 
 This file supplies detections. Load purpose and usage input on the next screen.
 
@@ -66,7 +124,7 @@ Choose **Use saved input** and select the matching `migration-context.json`
 **When to evaluate**. Choose a specific time only to review a past situation,
 at or after detection collection. Assertions later than that time will not apply.
 
-![Load saved input and confirm the evaluation time](../images/v0.4/saved-03-context-en.jpg)
+![Load saved input and confirm the evaluation time](../images/v0.6/v061-oss-guide-saved-03-context-en.jpg)
 
 Imported fields are retained and read-only on screen. To change them, edit the
 original JSON and import it again. If you have no saved input, choose **New input**
@@ -79,7 +137,7 @@ Choose **Next** to prepare items from the loaded results and input. Check the
 conclusion, evaluation time, **What to do** and **When to proceed**.
 Use **View detection locations** to inspect the saved records and decision evidence.
 
-![Read the reassessment conclusion and next checks](../images/v0.4/saved-04-review-en.jpg)
+![Read the reassessment conclusion and next checks](../images/v0.6/v061-oss-guide-saved-04-review-en.jpg)
 
 **Urgency undetermined** in this example means more information is needed, not
 low risk. Claims without expiry retain unknown validity. See the [report guide](REPORTS.md#saved-assessment)
@@ -181,7 +239,7 @@ reasons and declarations used by the decision; no separate declaration/source
 ledger is appended.
 
 To reassess with another KB, add `--kb-dir /path/to/reviewed-knowledge` to `assess`.
-The CLI also writes `scan.knowledge.v1.json`; in the browser choose **Save KB
+The CLI also writes `scan.knowledge.v2.json`; in the browser choose **Save KB
 version and sources**. Retain it with inputs, context, assessment and the exact KB.
 A changed KB or evaluation time can change decisions even when the saved input
 is unchanged; distinguish this from replay of an earlier result.

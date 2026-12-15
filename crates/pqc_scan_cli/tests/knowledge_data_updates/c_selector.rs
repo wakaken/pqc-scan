@@ -172,9 +172,7 @@ fn same_executable_adds_c_selector_without_changing_parser_or_key_tracking() {
         .iter()
         .any(|a| a["algorithm"]["identifier"] == "Ed448"
             && a["algorithm"]["quantum"] == "vulnerable"));
-    assert!(read("b-out/scan.knowledge.v1.json")["trace"]["records"]
-        .as_array()
-        .unwrap()
+    assert!(trace_records(&read("b-out/scan.knowledge.v2.json"), root)
         .iter()
         .any(|r| r["id"] == "det:synthetic-c-ed448-selector"));
 }
@@ -346,11 +344,9 @@ fn same_executable_changes_definition_identity_and_inventory_interpretation_from
     );
     assert_eq!(resolved[0]["target"]["byte_start"], 4);
     assert_eq!(resolved[0]["usage"], "referenced");
-    let provenance = read("c", "scan.knowledge.v1.json");
+    let provenance = read("c", "scan.knowledge.v2.json");
     for id in ["det:synthetic-definition", "det:synthetic-inventory"] {
-        assert!(provenance["trace"]["records"]
-            .as_array()
-            .unwrap()
+        assert!(trace_records(&provenance, root)
             .iter()
             .any(|r| r["id"] == id));
     }

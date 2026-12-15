@@ -931,7 +931,7 @@ fn historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible
         validator.iter_errors(&raw).collect::<Vec<_>>()
     );
     let mut unknown_addition = migration();
-    unknown_addition["id"] = json!("migration:fixture-additional-condition");
+    unknown_addition["id"] = json!("migration:aaa-unknown");
     unknown_addition["body"]["when"] =
         json!([{"operator":"equal","field":"provider","value":"configured"}]);
     let mut uncertain_rows = rows.clone();
@@ -942,7 +942,18 @@ fn historical_inputs_keep_identity_but_kb_candidates_are_scoped_and_reproducible
     assert_eq!(uncertain.decisions()[0].readiness, Readiness::Unknown);
     assert!(uncertain
         .knowledge_record_ids()
-        .contains("migration:fixture-additional-condition"));
+        .contains("migration:aaa-unknown"));
+    for consulted in [
+        "migration:fixture",
+        "action:fixture",
+        "alg:fixture-ml-dsa",
+        "claim:fixture-ml-dsa-purpose",
+    ] {
+        assert!(
+            uncertain.knowledge_record_ids().contains(consulted),
+            "{consulted}"
+        );
+    }
     let mut additional = migration();
     additional["id"] = json!("migration:fixture-additional-verification");
     additional["body"]["requirements"] = json!(["issuer_and_trust_store_support"]);
@@ -1376,4 +1387,36 @@ fn conditional_parameter_rules_preserve_uncertainty_and_known_failures() {
         assess_primitive_policy(&independent, &context).decision,
         Decision::Fail
     );
+}
+
+#[test]
+fn applicability_precedes_both_violation_and_incomplete_evidence() {
+    use pqc_scan_core::policy::{self, AssessmentContext, Decision};
+    let algorithm = pqc_scan_core::assessment::assess_algorithm("RSA", &BTreeMap::new());
+    assert_eq!(
+        policy::assess_primitive_policy(&algorithm, &AssessmentContext::default()).decision,
+        Decision::Fail
+    );
+    for (state, decision, reason) in [
+        (
+            "not_applicable",
+            Decision::NotApplicable,
+            "operator_excluded_local_profile",
+        ),
+        (
+            "unknown",
+            Decision::Indeterminate,
+            "profile_applicability_unknown",
+        ),
+    ] {
+        let input = json!({"version":1,"applicability":state});
+        let context = AssessmentContext::from_json(&input.to_string()).unwrap();
+        let result = policy::assess_primitive_policy(&algorithm, &context);
+        assert_eq!(result.decision, decision);
+        assert_eq!(result.reasons, [reason]);
+        assert_eq!(
+            result,
+            policy::summarize(&[Decision::Fail], false, false, &context)
+        );
+    }
 }

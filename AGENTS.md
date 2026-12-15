@@ -63,6 +63,7 @@ session. Restore scope, decisions and evidence from existing records after hando
 | Any change or completion decision | [Verification and completion](docs/agent/VERIFICATION.md) |
 | Product, tests, rules, Cargo, CI, scripts or packaging | [Best practices](docs/BEST-PRACTICES.md), affected [patterns](docs/PATTERNS.md) and [known mistakes](docs/MISTAKES.md) |
 | Product behavior, interfaces or design | [Architecture](docs/architecture.md), affected specifications, `README.md`, `README.ja.md` and `docs/user/`; [decisions](docs/DECISIONS.md) for design choices |
+| Cryptographic use counts, migration decisions or reassessment | [Domain guide](docs/domain/to-be/development-guide.md) for affected rules and examples. Distinguish agreed goals from current behavior and proposed designs. |
 | Rules | Affected `rules/default/*.yml` and [rule validation](docs/rules-reference.md#validation-and-quality-review) |
 | Reports or browser acceptance | [Report requirements](docs/agent/REPORTS.md); DOM tests do not replace required rendered observations |
 | Documentation or agent guidance | [Documentation practices](docs/BEST-PRACTICES.md#documentation) and [synchronization](docs/PATTERNS.md#documentation-synchronization-pattern) |

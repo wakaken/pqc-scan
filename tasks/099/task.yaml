@@ -1,0 +1,139 @@
+id: 099
+title: Build verified nginx, OpenSSH, Apache, HAProxy and Envoy configuration examples
+type: feature
+priority: high
+status: done
+owner: Main agent
+milestone: v0.6.1
+plan_reference: docs/user/roadmap/v6.1/ROADMAP.md
+requirements_reference: docs/user/roadmap/v6.1/REQUIREMENTS.md
+task_map_reference: docs/user/roadmap/v6.1/TASKS.md
+design_reference: docs/user/roadmap/v6.1/REMEDIATION-DESIGN.md
+description: Plan verified nginx, OpenSSH, Apache HTTP Server, HAProxy and Envoy migration examples with authenticated
+  dedicated communication and rejection controls. The 2026-12-07 scope revision is planning only; no new example
+  implementation, execution or admission is established.
+execution_plan: tasks/099/PLAN.md
+quality_requirements:
+- C11
+- C12
+- C13
+- C14
+- C15
+depends_on:
+- 094
+target_components:
+- knowledge/curated/messages/
+- knowledge/curated/migration/
+- knowledge/curated/capabilities/
+- knowledge/curated/sources/
+- knowledge/curated/detection/
+- crates/pqc_scan_detectors/
+- crates/pqc_scan_knowledge/
+- docs/user/
+- tasks/099/
+acceptance:
+- 'Deliver complete C11 (nginx): Recognized TLS configuration and OpenSSL-linked hybrid groups, syntax/load checks
+  and effective dedicated TLS negotiation; retain certificate verification.'
+- 'Deliver complete C12 (OpenSSH): Separate client/server key-exchange settings; validate/load both, test dedicated
+  negotiation and negative peers without weakening host-key verification.'
+- 'Deliver complete C13 (Apache HTTP Server): Recognize the mod_ssl server/virtual-host TLS context; pin httpd,
+  loaded module and linked backend/build; validate/load complete configuration and prove authenticated dedicated
+  Before/After TLS1.3 negotiation, group/trust/hostname and unsupported-setting/backend rejection.'
+- 'Deliver complete C14 (HAProxy): Independently validate frontend/bind server and backend/server client TLS roles,
+  effective defaults/overrides, exact edition/build/backend and complete configuration. Prove authenticated
+  Before/After hybrid negotiation and rejection cases separately on both TLS legs; one successful leg is insufficient.'
+- 'Deliver complete C15 (Envoy): Independently validate downstream server and upstream client TLS transport-socket
+  contexts, exact Envoy distribution/build/TLS backend revision and complete static configuration. Prove authenticated
+  Before/After hybrid negotiation and rejection cases separately on both TLS legs, including explicit upstream
+  certificate-chain and DNS identity checks; do not assume OpenSSL settings apply to another TLS implementation.'
+- Preserve task091 C11/C12 pins. Before implementing C13-C15, freeze a task099-owned additive API/environment/source
+  and verification matrix under the task091 protocol, independently review it, and retain exact sources/hashes,
+  immutable images/build artifacts and all eight mandatory role subcases. Do not rewrite completed task091 evidence.
+- For each TLS subcase, prove the negotiated group and TLS1.3 plus actual application data transfer using a
+  documented observation or a peer restricted to exactly one allowed group with no classical alternative. Keep
+  classical Before and hybrid After separate; accepted settings/offers/startup/skips do not establish negotiation.
+- Retain certificate-chain and hostname verification on every authenticated TLS client; test wrong CA/hostname,
+  no common group, invalid/unsupported group/setting, unsupported backend/build and role/default/override mistakes.
+  Keep hybrid key agreement distinct from certificate and SSH host-key authentication.
+- For every owned C clause, use only real documented APIs/settings pinned by task091 or its task099-owned additive freeze; reject fictitious names, pseudocode,
+  undefined helpers and unsupported options. Historical JWT placeholders cannot be adopted.
+- Bind each displayed example/excerpt to the reviewed owned fixture, including imports, initialization and key provisioning/transfer,
+  and record code/environment/dependency hashes, commands and exits.
+- 'Execute meaningful positive and negative behavior, not compilation alone: successful signing/verification plus
+  tamper rejection or configuration load plus dedicated negotiation and relevant incompatible cases. Never weaken
+  authentication/cryptographic checks or count skipped positive operations as success.'
+- Admit paired EN/JA data and operation-specific Capability/Source references independently only after required
+  execution passes. Conditional may describe missing user conditions only for such a working recipe.
+- Keep scanned code and its dependencies unexecuted/unfetched and never execute arbitrary external-KB content/commands.
+  Use fixed dedicated fixtures/commands and ephemeral test keys without logging secrets.
+- Pass source-bound selection and report projection regressions, including exact/boundary/missing/conflicting/wrong-purpose/library/API/configuration
+  contexts. An unavailable or failed mandatory family keeps this task unfinished; strategy text is not a substitute.
+deliverables:
+- Future scoped implementation/knowledge, meaningful tests and affected EN/JA documentation for C11-C15 and all eight role subcases.
+- tasks/099/PLAN.md (expanded scope and execution/acceptance plan)
+- tasks/099/RESULTS.md (future; created only when work produces actual results)
+- tasks/099/evidence/ (future source-bound logs, fixtures and necessary observations)
+implementation_steps:
+- Freeze C13-C15 exact primary sources, APIs/settings, editions, TLS implementations, immutable environments,
+  role subcases and positive/negative expectations in task099 before implementation/admission; reuse C11/C12 pins.
+- Implement recognized nginx, OpenSSH client/server, Apache mod_ssl, HAProxy frontend/backend and Envoy
+  downstream/upstream recipes with bounded occurrence/role binding and source-preserving migration routes.
+- Validate and load the fixed configuration fixtures, execute dedicated TLS/SSH peers and confirm intended negotiation
+  and incompatible cases.
+- Require all C11-C15 families and all eight subcases; unavailable or failed mandatory roles block task099 completion.
+- Admit EN/JA knowledge while keeping key agreement separate from certificate/host signatures and preserving authentication
+  checks.
+testing_requirements:
+- Apply docs/agent/VERIFICATION.md to the final source and all affected categories. For executable Rust changes
+  use rust-toolchain.toml, relevant targeted tests, workspace tests, format/diff inspection, Clippy, required builds
+  and affected optional features/configurations.
+- Record source revision and dirty changes, binary/input/KB/rule hashes, commands, feature/environment/dependency
+  configuration and actual exit results; reuse evidence only while applicable. Missing/failed/unavailable required
+  checks prevent completion.
+- Use observable positive, negative, unknown/conflict, compatibility, resource and synthetic secret/injection controls
+  for the affected behavior. Do not run scanned projects, obtain their dependencies, or execute arbitrary KB code.
+- Executable changes require independent implementation-correctness and test-adequacy assessment under current AGENTS.md;
+  author self-assessment is insufficient. No fixed reviewer-count, stage or model policy is introduced.
+- For changed report presentation/interaction, follow docs/agent/REPORTS.md with actual EN/JA browser/viewport/keyboard/clipboard/offline-loaded
+  observations; DOM tests do not replace them.
+constraints:
+- Preserve public Rust construction/signatures, CLI behavior, detection/classification/risk, Finding/asset identity,
+  ordering, masking, finite reads/resources/path/symlink boundaries and existing machine formats except explicitly
+  approved optional guidance additions.
+- No automatic edits/patch application, runtime LLM/code generation, IDE Quick Fix, agility evaluation, dependency
+  graph, KB redesign, unrequested release/push/merge/publication, or restart of held performance/disabled CI work.
+- Follow docs/agent/STORAGE.md; use existing applicable caches sequentially, isolate incompatible/concurrent writers,
+  retain at most the default 100 MiB reports/logs unless necessary larger storage is explained before generation;
+  preserve historical/task089/task090 and other-task outputs.
+planning_record:
+  date: '2026-12-06'
+  source_head: 6f993143747397ae0b39c649c007e07e2b7b0fb6
+  scope: Documentation and task registration only; task status remains pending and no product implementation or
+    example verification is performed.
+  primary_requirements:
+  - C11
+  - C12
+  supporting_requirements: []
+  completion_evidence: All owned clauses and family subcases require applicable final-source evidence and independent
+    assessment; no completion follows from registration.
+scope_revision:
+  date: '2026-12-07'
+  authorization: User explicitly requested Apache, HAProxy and Envoy examples verified through real communication.
+  added_requirements: [C13, C14, C15]
+  mandatory_subcases: [nginx-tls, openssh-client, openssh-server, apache-server, haproxy-frontend, haproxy-backend,
+    envoy-downstream, envoy-upstream]
+  authority: tasks/099/PLAN.md
+  state: Planning completed only; fixed new editions, environment preparation, implementation and execution remain required.
+  preservation: Original C11/C12 acceptance, dependency094 and planning_record remain; task091 and092-098 evidence are unchanged.
+execution_record:
+  started: '2026-12-07'
+  completed: '2026-12-07'
+  authority: User-authorized automatic execution in the same worktree; no commit, push, merge or publication.
+  evidence: tasks/099/evidence/20261207-middleware-01/
+  state: All five products and eight roles completed with authenticated communication, rejection controls, independently admitted EN/JA data and final-source verification.
+  product_snapshot: 6b4fb4d3d94a63506a3bfb4017b8114ca1a1ad08b7fa96db1638f38df9b102c9
+  actual_default_build_sha256: 63d228eac01ec5cb6cde19f2b141004201e3d19e8a4d8458a732bd2d1f7fc4b5
+  results: tasks/099/RESULTS.md
+  technical_review: tasks/099/evidence/20261207-middleware-01/independent-technical-completion-final8.json
+  terminal_reconciliation: tasks/099/evidence/20261207-middleware-01/independent-terminal-final8.json
+  verification_boundary: Approved selected-source workspace; known original-root historical task-definition failure retained and not claimed passing.

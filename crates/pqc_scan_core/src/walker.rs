@@ -5,26 +5,12 @@ use ignore::WalkBuilder;
 
 use crate::{DiagnosticCode, ScanDiagnostic};
 
-pub(crate) const DEFAULT_EXCLUDES: &[&str] = &[".git", "node_modules", "target", "dist", "docs"];
-
-#[derive(Debug, Clone, Default)]
-pub struct WalkStats {
-    pub scanned: usize,
-    pub skipped: usize,
-}
-
+use crate::pipeline::ports::WalkOutcome;
+pub use crate::pipeline::ports::WalkStats;
+use crate::{file_selection::FileCheck, InspectionScope};
 pub fn walk_repository(root: &Path, max_size_bytes: usize) -> Result<(Vec<PathBuf>, WalkStats)> {
     let outcome = walk_repository_detailed(root, max_size_bytes)?;
     Ok((outcome.files, outcome.stats))
-}
-
-pub(crate) struct WalkOutcome {
-    pub files: Vec<PathBuf>,
-    pub stats: WalkStats,
-    pub diagnostics: Vec<ScanDiagnostic>,
-    pub excluded: u64,
-    pub failed_entries: u64,
-    pub custom_excludes: bool,
 }
 
 pub(crate) fn walk_repository_detailed(root: &Path, max_size_bytes: usize) -> Result<WalkOutcome> {
@@ -45,16 +31,17 @@ pub(crate) fn walk_repository_detailed_with_scope(
     selection: crate::ScanSelection,
 ) -> Result<WalkOutcome> {
     std::fs::metadata(root).with_context(|| "failed to access scan root")?;
+    let scope = InspectionScope::new(max_size_bytes, selection);
     let mut builder = WalkBuilder::new(root);
     builder
         .standard_filters(true)
         .hidden(false)
         .require_git(false)
-        .git_ignore(true)
-        .git_global(true)
-        .git_exclude(true);
+        .git_ignore(scope.git_ignore())
+        .git_global(scope.git_global())
+        .git_exclude(scope.git_exclude());
 
-    collect_entries_with_scope(root, max_size_bytes, builder.build(), selection)
+    collect_entries_with_scope(root, scope, builder.build())
 }
 
 #[cfg(test)]
@@ -77,52 +64,72 @@ fn collect_entries_with_selection(
     entries: impl IntoIterator<Item = std::result::Result<ignore::DirEntry, ignore::Error>>,
     selection: crate::FileSelection,
 ) -> Result<WalkOutcome> {
-    collect_entries_with_scope(root, max_size_bytes, entries, selection.into())
+    collect_entries_with_scope(
+        root,
+        InspectionScope::new(max_size_bytes, selection.into()),
+        entries,
+    )
 }
-fn collect_entries_with_scope(
-    root: &Path,
-    max_size_bytes: usize,
-    entries: impl IntoIterator<Item = std::result::Result<ignore::DirEntry, ignore::Error>>,
-    selection: crate::ScanSelection,
-) -> Result<WalkOutcome> {
-    // Read only the selected root's policy through the same bounded, no-follow
-    // reader as source files. Do not inherit a policy from outside that root.
-    let policy = root.join(".pqcignore");
-    let has_policy = if root.is_dir() {
-        match std::fs::symlink_metadata(&policy) {
-            Ok(_) => true,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+struct RootPolicy {
+    path: PathBuf,
+    matcher: ignore::gitignore::Gitignore,
+}
+
+impl RootPolicy {
+    fn load(root: &Path, max_size_bytes: usize) -> Result<Option<Self>> {
+        if !root.is_dir() {
+            return Ok(None);
+        }
+        let path = root.join(".pqcignore");
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(_) => anyhow::bail!("failed to access .pqcignore"),
         }
-    } else {
-        false
-    };
-    let custom = if has_policy {
-        let bytes = crate::safe_read::read(root, &policy, max_size_bytes)
+        let bytes = crate::safe_read::read(root, &path, max_size_bytes)
             .map_err(|_| anyhow::anyhow!("failed to read .pqcignore"))?;
+        let matcher = Self::parse(root, &path, &bytes)?;
+        Ok(Some(Self { path, matcher }))
+    }
+    fn parse(root: &Path, path: &Path, bytes: &[u8]) -> Result<ignore::gitignore::Gitignore> {
         let text =
-            std::str::from_utf8(&bytes).map_err(|_| anyhow::anyhow!(".pqcignore must be UTF-8"))?;
-        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+            std::str::from_utf8(bytes).map_err(|_| anyhow::anyhow!(".pqcignore must be UTF-8"))?;
         let mut builder = ignore::gitignore::GitignoreBuilder::new(root);
-        for line in text.lines() {
+        for line in text.strip_prefix('\u{feff}').unwrap_or(text).lines() {
             builder
-                .add_line(Some(policy.clone()), line)
+                .add_line(Some(path.to_path_buf()), line)
                 .map_err(|_| anyhow::anyhow!("invalid .pqcignore pattern"))?;
         }
-        Some(
-            builder
-                .build()
-                .map_err(|_| anyhow::anyhow!("invalid .pqcignore policy"))?,
-        )
-    } else {
-        None
-    };
-    let mut files = Vec::new();
-    let mut stats = WalkStats::default();
-    let mut diagnostics = Vec::new();
-    let mut excluded = 0;
-    let mut failed_entries = 0;
+        builder
+            .build()
+            .map_err(|_| anyhow::anyhow!("invalid .pqcignore policy"))
+    }
+    fn excludes(&self, path: &Path) -> bool {
+        self.path == path
+            || self
+                .matcher
+                .matched_path_or_any_parents(path, false)
+                .is_ignore()
+    }
+}
 
+fn collect_entries_with_scope(
+    root: &Path,
+    mut scope: InspectionScope,
+    entries: impl IntoIterator<Item = std::result::Result<ignore::DirEntry, ignore::Error>>,
+) -> Result<WalkOutcome> {
+    let custom = RootPolicy::load(root, scope.max_file_size_bytes())?;
+    if custom.is_some() {
+        scope.register_root_policy();
+    }
+    let mut outcome = WalkOutcome {
+        scope,
+        stats: WalkStats::default(),
+        files: vec![],
+        diagnostics: vec![],
+        excluded: 0,
+        failed_entries: 0,
+    };
     for entry in entries {
         // Iterator errors were fatal in the legacy walker, including root read_dir
         // failures after successful metadata. Preserve that operational contract.
@@ -133,139 +140,114 @@ fn collect_entries_with_scope(
         // Account for these before the directory early return, without exporting
         // raw patterns/error contents or discarding the remaining usable entries.
         if entry.error().is_some() {
-            failed_entries += 1;
-            diagnostics.push(ScanDiagnostic::new(
+            outcome.record(ScanDiagnostic::new(
                 DiagnosticCode::EnumerationFailed,
                 Some(relative_path(root, path)),
                 None,
             ));
         }
 
-        if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
-            continue;
-        }
-
-        if crate::file_selection::is_secret_key_path(path)
-            || (selection.exclude_tests && crate::file_selection::test_path(root, path))
-            || excluded_directory_or_markdown(if path == root {
-                path.file_name().map(Path::new).unwrap_or(path)
-            } else {
-                path.strip_prefix(root).unwrap_or(path)
-            })
-            || custom.as_ref().is_some_and(|matcher| {
-                path == policy || matcher.matched_path_or_any_parents(path, false).is_ignore()
-            })
-            || (!selection.files.include_non_scannable
-                && crate::file_selection::known_extension(path))
+        if entry
+            .file_type()
+            .as_ref()
+            .is_some_and(std::fs::FileType::is_dir)
         {
-            stats.skipped += 1;
-            excluded += 1;
-            diagnostics.push(ScanDiagnostic::new(
-                DiagnosticCode::ExcludedPath,
-                Some(relative_path(root, path)),
-                None,
-            ));
             continue;
         }
 
-        if !entry.file_type().is_some_and(|t| t.is_file()) {
-            stats.skipped += 1;
-            failed_entries += 1;
-            diagnostics.push(ScanDiagnostic::new(
-                DiagnosticCode::ReadFailed,
+        if let Some(issue) = inspect_entry(root, &entry, &outcome.scope, custom.as_ref()) {
+            outcome.record(issue);
+        } else {
+            outcome.files.push(path.to_path_buf());
+        }
+    }
+    outcome.stats.scanned = outcome.files.len();
+    Ok(outcome)
+}
+
+fn inspect_entry(
+    root: &Path,
+    entry: &ignore::DirEntry,
+    scope: &InspectionScope,
+    custom: Option<&RootPolicy>,
+) -> Option<ScanDiagnostic> {
+    let path = entry.path();
+    if scope.excludes(root, path, || {
+        custom.is_some_and(|policy| policy.excludes(path))
+    }) {
+        return Some(ScanDiagnostic::new(
+            DiagnosticCode::ExcludedPath,
+            Some(relative_path(root, path)),
+            None,
+        ));
+    }
+    if !entry
+        .file_type()
+        .as_ref()
+        .is_some_and(std::fs::FileType::is_file)
+    {
+        return Some(read_failure(root, entry, path));
+    }
+    let Ok(meta) = entry.metadata() else {
+        return Some(ScanDiagnostic::new(
+            DiagnosticCode::MetadataFailed,
+            Some(relative_path(root, path)),
+            None,
+        ));
+    };
+    let limit = scope.max_file_size_bytes();
+    match scope.check_file(path, meta.len()) {
+        FileCheck::TooLarge => Some(
+            ScanDiagnostic::new(
+                DiagnosticCode::FileTooLarge,
                 Some(relative_path(root, path)),
                 None,
-            ).with_explanation(Some(if entry.file_type().is_some_and(|t| t.is_symlink()) {
-                "Symbolic link not followed by scan policy. Its target was not inspected through this path. Select the real target folder explicitly if needed."
-            } else {
-                "Non-regular filesystem entry not read by scan policy. Select a regular file or inspect this entry separately."
-            })));
-            continue;
-        }
-
-        let meta = match entry.metadata() {
-            Ok(m) => m,
-            Err(_) => {
-                stats.skipped += 1;
-                failed_entries += 1;
-                diagnostics.push(ScanDiagnostic::new(
-                    DiagnosticCode::MetadataFailed,
-                    Some(relative_path(root, path)),
-                    None,
-                ));
-                continue;
-            }
-        };
-
-        if meta.len() as usize > max_size_bytes {
-            stats.skipped += 1;
-            excluded += 1;
-            diagnostics.push(
+            )
+            .with_size_limit(limit, meta.len()),
+        ),
+        FileCheck::Select => None,
+        FileCheck::InspectContent => {
+            // Let actual inspection report failed reads. A failed preflight
+            // cannot establish that the file should be excluded.
+            let bytes = crate::safe_read::read(root, path, limit).ok()?;
+            crate::file_selection::non_text(path, &bytes).then(|| {
                 ScanDiagnostic::new(
-                    DiagnosticCode::FileTooLarge,
+                    DiagnosticCode::ExcludedPath,
                     Some(relative_path(root, path)),
                     None,
                 )
-                .with_size_limit(max_size_bytes, meta.len()),
-            );
-            continue;
+            })
         }
-
-        // Failure to preflight must not turn a read/metadata error into an exclusion.
-        // safe_read retains no-follow, regular-file and size checks here too.
-        if !selection.files.include_non_scannable && !crate::file_selection::protects_crypto(path) {
-            if let Ok(bytes) = crate::safe_read::read(root, path, max_size_bytes) {
-                if crate::file_selection::non_text(path, &bytes) {
-                    stats.skipped += 1;
-                    excluded += 1;
-                    diagnostics.push(ScanDiagnostic::new(
-                        DiagnosticCode::ExcludedPath,
-                        Some(relative_path(root, path)),
-                        None,
-                    ));
-                    continue;
-                }
-            }
-        }
-        stats.scanned += 1;
-        files.push(path.to_path_buf());
     }
+}
 
-    Ok(WalkOutcome {
-        files,
-        stats,
-        diagnostics,
-        excluded,
-        failed_entries,
-        custom_excludes: custom.is_some(),
-    })
+fn read_failure(root: &Path, entry: &ignore::DirEntry, path: &Path) -> ScanDiagnostic {
+    ScanDiagnostic::new(
+        DiagnosticCode::ReadFailed,
+        Some(relative_path(root, path)),
+        None,
+    ).with_explanation(Some(if entry.file_type().is_some_and(|t| t.is_symlink()) {
+        "Symbolic link not followed by scan policy. Its target was not inspected through this path. Select the real target folder explicitly if needed."
+    } else {
+        "Non-regular filesystem entry not read by scan policy. Select a regular file or inspect this entry separately."
+    }))
 }
 
 pub(crate) fn relative_path(root: &Path, path: &Path) -> String {
-    path.strip_prefix(root)
-        .unwrap_or(path)
+    relative_file_path(root, path)
         .to_string_lossy()
         .into_owned()
 }
 
-#[cfg(test)]
-fn should_exclude(path: &Path) -> bool {
-    excluded_directory_or_markdown(path) || crate::file_selection::known_extension(path)
-}
-fn excluded_directory_or_markdown(path: &Path) -> bool {
-    if path.components().any(|c| {
-        let value = c.as_os_str().to_string_lossy();
-        DEFAULT_EXCLUDES
-            .iter()
-            .any(|exclude| value.eq_ignore_ascii_case(exclude))
-    }) {
-        return true;
+/// Keep a file input named without widening the input boundary to its parent.
+/// Directory inputs retain their existing relative path and identity behavior.
+pub(crate) fn relative_file_path<'a>(root: &Path, path: &'a Path) -> &'a Path {
+    let relative = path.strip_prefix(root).unwrap_or(path);
+    if relative.as_os_str().is_empty() && root.is_file() {
+        path.file_name().map(Path::new).unwrap_or(relative)
+    } else {
+        relative
     }
-
-    matches!(
-        path.extension().and_then(|ext| ext.to_str()),
-        Some(ext) if ext.eq_ignore_ascii_case("md")
-    )
 }
 
 #[cfg(test)]
@@ -309,7 +291,10 @@ mod tests {
         fs::write(root.join("fixtures/drop.rs"), "fn test() {}").unwrap();
         fs::write(root.join("fixtures/keep.rs"), "fn keep() {}").unwrap();
         let outcome = walk_repository_detailed(&root, 4096).unwrap();
-        assert!(outcome.custom_excludes);
+        assert_eq!(
+            outcome.scope.default_excludes().last(),
+            Some(&"root .pqcignore patterns (explicit opt-out)")
+        );
         assert_eq!(outcome.files.len(), 2);
         assert!(outcome.files.contains(&root.join("main.rs")));
         assert!(outcome.files.contains(&root.join("fixtures/keep.rs")));
@@ -512,6 +497,12 @@ mod tests {
 mod non_scannable_repairs {
     #[test]
     fn known_binary_artifacts_are_excluded_but_crypto_files_are_retained() {
+        let scope = crate::InspectionScope::new(1024, crate::ScanSelection::default());
+        let excluded = |name: &str| {
+            scope.excludes(std::path::Path::new(""), std::path::Path::new(name), || {
+                false
+            })
+        };
         for name in [
             "image.png",
             "archive.zip",
@@ -520,10 +511,10 @@ mod non_scannable_repairs {
             "messages.mo",
             "fixture.pb",
         ] {
-            assert!(super::should_exclude(std::path::Path::new(name)), "{name}");
+            assert!(excluded(name), "{name}");
         }
         for name in ["code.js", "key.pem", "unknown.data"] {
-            assert!(!super::should_exclude(std::path::Path::new(name)), "{name}");
+            assert!(!excluded(name), "{name}");
         }
     }
 }

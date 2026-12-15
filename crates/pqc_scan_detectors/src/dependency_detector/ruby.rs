@@ -39,14 +39,18 @@ fn bound_spec(node: Node<'_>, receiver: &str, text: &str) -> bool {
             continue;
         }
         let Some(call) = n.parent() else { return false };
-        return raw == receiver
-            && method(call, text) == Some("new")
-            && call
-                .child_by_field_name("receiver")
-                .and_then(|r| text.get(r.byte_range()))
-                == Some("Gem::Specification");
+        return receiver_matches(receiver, text, raw, call);
     }
     false
+}
+
+fn receiver_matches(receiver: &str, text: &str, raw: &str, call: Node<'_>) -> bool {
+    raw == receiver
+        && method(call, text) == Some("new")
+        && call
+            .child_by_field_name("receiver")
+            .and_then(|r| text.get(r.byte_range()))
+            == Some("Gem::Specification")
 }
 
 fn declaration_block(n: Node<'_>, text: &str) -> bool {
@@ -138,20 +142,14 @@ fn inspect_level(
         }
         // A no-argument Ruby DSL directive is an identifier in this grammar.
         // Model only the direct top-level gemspec form, never a bound local.
-        let bare_gemspec = n.kind() == "identifier"
-            && &text[n.byte_range()] == "gemspec"
-            && n.parent().is_some_and(|p| {
-                matches!(p.kind(), "program" | "body_statement" | "then" | "else")
-            });
+        let bare_gemspec = bare_gemspec(text, n);
         if n.kind() == "call" || bare_gemspec {
             let name = if bare_gemspec {
                 "gemspec"
             } else {
                 method(n, text).unwrap_or("")
             };
-            if matches!(name, "require" | "require_relative") && !loads.approved(n) {
-                incomplete = true;
-            }
+            require_call(&loads, &mut incomplete, name, n);
             if matches!(
                 name,
                 "eval"
@@ -165,9 +163,7 @@ fn inspect_level(
                 incomplete = true;
             }
             if name == "gemspec" && n.child_by_field_name("receiver").is_none() {
-                let simple = n.child_by_field_name("arguments").is_none()
-                    && !rebound.contains("gemspec")
-                    && n.parent().is_some_and(|p| p.kind() == "program");
+                let simple = simple_argument(&rebound, n);
                 if !allow_delegation || !simple {
                     incomplete = true;
                 } else {
@@ -196,36 +192,10 @@ fn inspect_level(
                     }
                 }
             }
-            if n.child_by_field_name("receiver").is_none()
-                && !loads.approved(n)
-                && !matches!(
-                    name,
-                    "gem" | "gemspec" | "group" | "platforms" | "platform" | "source" | "ruby"
-                )
-            {
-                incomplete = true;
-            }
+            inspect_receiver(&loads, &mut incomplete, name, n);
             let gem = name == "gem" && n.child_by_field_name("receiver").is_none();
-            let spec = matches!(
-                name,
-                "add_dependency" | "add_runtime_dependency" | "add_development_dependency"
-            ) && n
-                .child_by_field_name("receiver")
-                .and_then(|r| text.get(r.byte_range()))
-                .is_some_and(|r| !rebound.contains(r) && bound_spec(n, r, text));
-            if !spec
-                && matches!(
-                    name,
-                    "add_dependency"
-                        | "add_runtime_dependency"
-                        | "add_development_dependency"
-                        | "dependencies"
-                        | "runtime_dependencies"
-                        | "development_dependencies"
-                )
-            {
-                incomplete = true;
-            }
+            let spec = spec_method(text, &rebound, name, n);
+            non_spec_call(&mut incomplete, name, spec);
             if gem || spec {
                 let Some(args) = n.child_by_field_name("arguments") else {
                     incomplete = true;
@@ -250,30 +220,10 @@ fn inspect_level(
                                     Some("group" | "platforms" | "platform")
                                 )
                         });
-                let deferred = std::iter::successors(Some(n), |n| n.parent())
-                    .take(64)
-                    .any(|p| {
-                        matches!(
-                            p.kind(),
-                            "method"
-                                | "singleton_method"
-                                | "lambda"
-                                | "while"
-                                | "until"
-                                | "while_modifier"
-                                | "until_modifier"
-                                | "for"
-                        ) || p.kind() == "call"
-                            && p.child_by_field_name("block").is_some()
-                            && !declaration_block(p, text)
-                    });
+                let deferred = deferred_call(text, n);
                 conditional |= deferred;
                 incomplete |= deferred;
-                let mut origin = if conditional {
-                    Origin::ManifestOptional
-                } else {
-                    Origin::Manifest
-                };
+                let mut origin = dependency_origin(conditional);
                 let mut versions = vec![];
                 let mut dynamic = false;
                 for arg in args.iter().skip(1) {
@@ -316,17 +266,7 @@ fn inspect_level(
                     n.start_position().row + 1,
                     false,
                 );
-                if let Some(item) = b.items.last_mut() {
-                    item.context = if deferred {
-                        Some("deferred_declaration_not_evaluated")
-                    } else if dynamic {
-                        Some("dynamic_version_not_evaluated")
-                    } else if conditional {
-                        Some("conditional_declaration_not_effective")
-                    } else {
-                        None
-                    };
-                }
+                update_dependency(&mut b, conditional, deferred, dynamic);
             }
         }
         let mut cursor = n.walk();
@@ -345,6 +285,110 @@ fn inspect_level(
         b.status = DetectorStatus::Partial;
     }
     b.finish()
+}
+
+fn bare_gemspec(text: &str, n: Node<'_>) -> bool {
+    n.kind() == "identifier"
+        && &text[n.byte_range()] == "gemspec"
+        && n.parent()
+            .is_some_and(|p| matches!(p.kind(), "program" | "body_statement" | "then" | "else"))
+}
+
+fn deferred_call(text: &str, n: Node<'_>) -> bool {
+    std::iter::successors(Some(n), |n| n.parent())
+        .take(64)
+        .any(|p| {
+            matches!(
+                p.kind(),
+                "method"
+                    | "singleton_method"
+                    | "lambda"
+                    | "while"
+                    | "until"
+                    | "while_modifier"
+                    | "until_modifier"
+                    | "for"
+            ) || p.kind() == "call"
+                && p.child_by_field_name("block").is_some()
+                && !declaration_block(p, text)
+        })
+}
+
+fn dependency_origin(conditional: bool) -> Origin {
+    if conditional {
+        Origin::ManifestOptional
+    } else {
+        Origin::Manifest
+    }
+}
+
+fn inspect_receiver(loads: &loads::Loads, incomplete: &mut bool, name: &str, n: Node<'_>) {
+    if n.child_by_field_name("receiver").is_none()
+        && !loads.approved(n)
+        && !matches!(
+            name,
+            "gem" | "gemspec" | "group" | "platforms" | "platform" | "source" | "ruby"
+        )
+    {
+        *incomplete = true;
+    }
+}
+
+fn non_spec_call(incomplete: &mut bool, name: &str, spec: bool) {
+    if !spec
+        && matches!(
+            name,
+            "add_dependency"
+                | "add_runtime_dependency"
+                | "add_development_dependency"
+                | "dependencies"
+                | "runtime_dependencies"
+                | "development_dependencies"
+        )
+    {
+        *incomplete = true;
+    }
+}
+
+fn require_call(loads: &loads::Loads, incomplete: &mut bool, name: &str, n: Node<'_>) {
+    if matches!(name, "require" | "require_relative") && !loads.approved(n) {
+        *incomplete = true;
+    }
+}
+
+fn simple_argument(rebound: &std::collections::BTreeSet<String>, n: Node<'_>) -> bool {
+    n.child_by_field_name("arguments").is_none()
+        && !rebound.contains("gemspec")
+        && n.parent().is_some_and(|p| p.kind() == "program")
+}
+
+fn spec_method(
+    text: &str,
+    rebound: &std::collections::BTreeSet<String>,
+    name: &str,
+    n: Node<'_>,
+) -> bool {
+    matches!(
+        name,
+        "add_dependency" | "add_runtime_dependency" | "add_development_dependency"
+    ) && n
+        .child_by_field_name("receiver")
+        .and_then(|r| text.get(r.byte_range()))
+        .is_some_and(|r| !rebound.contains(r) && bound_spec(n, r, text))
+}
+
+fn update_dependency(b: &mut Build, conditional: bool, deferred: bool, dynamic: bool) {
+    if let Some(item) = b.items.last_mut() {
+        item.context = if deferred {
+            Some("deferred_declaration_not_evaluated")
+        } else if dynamic {
+            Some("dynamic_version_not_evaluated")
+        } else if conditional {
+            Some("conditional_declaration_not_effective")
+        } else {
+            None
+        };
+    }
 }
 use std::path::Path;
 

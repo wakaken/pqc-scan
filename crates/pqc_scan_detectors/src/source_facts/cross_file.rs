@@ -17,22 +17,73 @@ enum Export {
     Constant(String),
     Signer(Option<String>),
 }
-struct Resolver<'a> {
-    repository: &'a RepositoryContext,
-    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
-    knowledge_record_ids: std::rc::Rc<std::cell::RefCell<BTreeSet<String>>>,
-    stack: Vec<PathBuf>,
+#[derive(Default)]
+struct ResolutionBudget {
     files: usize,
     parses: usize,
     discovery_probes: usize,
     discovery_files: usize,
     discovery_bytes: usize,
-    validated: BTreeSet<(PathBuf, Vec<u8>)>,
-    loaded: BTreeMap<(PathBuf, String), Option<ScannableFile>>,
-    exports: BTreeMap<(Vec<PathBuf>, PathBuf, String, String), Option<Export>>,
     bytes: usize,
     limited: bool,
     limit_reason: Option<(&'static str, usize, usize)>,
+}
+// Discovery counts every probe. Admission counts each distinct snapshot once.
+impl ResolutionBudget {
+    fn begin_probe(&mut self) -> bool {
+        if self.discovery_probes >= 256 {
+            self.limited = true;
+            self.limit_reason = Some(("relative_discovery_probes", 256, self.discovery_probes));
+            return false;
+        }
+        if self.discovery_files >= 64 {
+            self.limited = true;
+            self.limit_reason = Some(("relative_discovery_files", 64, self.discovery_files));
+            return false;
+        }
+        self.discovery_probes += 1;
+        true
+    }
+    fn accept_discovery(&mut self, size: usize) -> bool {
+        self.discovery_files += 1;
+        if size > (4 * 1024 * 1024usize).saturating_sub(self.discovery_bytes) {
+            self.limited = true;
+            self.limit_reason = Some((
+                "relative_discovery_bytes",
+                4 * 1024 * 1024,
+                self.discovery_bytes,
+            ));
+
+            return false;
+        }
+        self.discovery_bytes += size;
+        true
+    }
+    fn accept_module(&mut self, size: usize) -> bool {
+        if self.files >= 16 {
+            self.limited = true;
+            self.limit_reason = Some(("relative_module_reads", 16, self.files));
+            return false;
+        }
+        if size > (256 * 1024usize).saturating_sub(self.bytes) {
+            self.limited = true;
+            self.limit_reason = Some(("relative_total_bytes", 256 * 1024, self.bytes));
+            return false;
+        }
+        self.files += 1;
+        self.bytes += size;
+        true
+    }
+}
+struct Resolver<'a> {
+    budget: ResolutionBudget,
+    repository: &'a RepositoryContext,
+    knowledge: Option<std::sync::Arc<pqc_scan_knowledge::KnowledgeSnapshot>>,
+    knowledge_record_ids: std::rc::Rc<std::cell::RefCell<BTreeSet<String>>>,
+    stack: Vec<PathBuf>,
+    validated: BTreeSet<(PathBuf, Vec<u8>)>,
+    loaded: BTreeMap<(PathBuf, String), Option<ScannableFile>>,
+    exports: BTreeMap<(Vec<PathBuf>, PathBuf, String, String), Option<Export>>,
 }
 fn nodes(root: Node<'_>) -> Option<Vec<Node<'_>>> {
     let mut result = Vec::new();
@@ -107,30 +158,14 @@ impl Resolver<'_> {
         }
         let mut found = None;
         for candidate in choices {
-            if self.discovery_probes >= 256 {
-                self.limited = true;
-                self.limit_reason = Some(("relative_discovery_probes", 256, self.discovery_probes));
+            if !self.budget.begin_probe() {
                 return None;
             }
-            if self.discovery_files >= 64 {
-                self.limited = true;
-                self.limit_reason = Some(("relative_discovery_files", 64, self.discovery_files));
-                return None;
-            }
-            self.discovery_probes += 1;
             if let Some(file) = self.repository.read_relative(from, Path::new(&candidate)) {
-                self.discovery_files += 1;
-                if file.bytes.len() > (4 * 1024 * 1024usize).saturating_sub(self.discovery_bytes) {
-                    self.limited = true;
-                    self.limit_reason = Some((
-                        "relative_discovery_bytes",
-                        4 * 1024 * 1024,
-                        self.discovery_bytes,
-                    ));
+                if !self.budget.accept_discovery(file.bytes.len()) {
                     self.loaded.insert(key, None);
                     return None;
                 }
-                self.discovery_bytes += file.bytes.len();
                 if found.is_some() {
                     self.loaded.insert(key, None);
                     return None;
@@ -144,24 +179,15 @@ impl Resolver<'_> {
     fn load(&mut self, from: &Path, relative: &str) -> Option<ScannableFile> {
         let file = self.discover(from, relative)?;
         if file.bytes.len() > 64 * 1024 {
-            self.limited = true;
-            self.limit_reason = Some(("relative_module_bytes", 64 * 1024, 0));
+            self.budget.limited = true;
+            self.budget.limit_reason = Some(("relative_module_bytes", 64 * 1024, 0));
             return None;
         }
         let snapshot = (file.path.clone(), file.bytes.clone());
         if !self.validated.contains(&snapshot) {
-            if self.files >= 16 {
-                self.limited = true;
-                self.limit_reason = Some(("relative_module_reads", 16, self.files));
+            if !self.budget.accept_module(file.bytes.len()) {
                 return None;
             }
-            if file.bytes.len() > (256 * 1024usize).saturating_sub(self.bytes) {
-                self.limited = true;
-                self.limit_reason = Some(("relative_total_bytes", 256 * 1024, self.bytes));
-                return None;
-            }
-            self.files += 1;
-            self.bytes += file.bytes.len();
             self.validated.insert(snapshot);
         }
         Some(file)
@@ -208,6 +234,7 @@ impl Resolver<'_> {
             _ => None,
         }
     }
+
     fn export(&mut self, from: &Path, relative: &str, name: &str) -> Option<Export> {
         let key = (
             self.stack.clone(),
@@ -219,8 +246,8 @@ impl Resolver<'_> {
             return value.clone();
         }
         if self.exports.len() >= 128 {
-            self.limited = true;
-            self.limit_reason = Some(("relative_export_cache", 128, self.exports.len()));
+            self.budget.limited = true;
+            self.budget.limit_reason = Some(("relative_export_cache", 128, self.exports.len()));
             return None;
         }
         let result = self.export_inner(from, relative, name);
@@ -229,8 +256,8 @@ impl Resolver<'_> {
     }
     fn export_inner(&mut self, from: &Path, relative: &str, name: &str) -> Option<Export> {
         if self.stack.len() >= 4 {
-            self.limited = true;
-            self.limit_reason = Some(("relative_module_depth", 4, self.stack.len()));
+            self.budget.limited = true;
+            self.budget.limit_reason = Some(("relative_module_depth", 4, self.stack.len()));
             return None;
         }
         let file = self.load(from, relative)?;
@@ -240,12 +267,12 @@ impl Resolver<'_> {
         let text = file.text.as_deref()?;
         let (language, language_name) =
             crate::tree_sitter_detector::resolve_language(&file.path, text)?;
-        if self.parses >= 32 {
-            self.limited = true;
-            self.limit_reason = Some(("relative_module_parses", 32, self.parses));
+        if self.budget.parses >= 32 {
+            self.budget.limited = true;
+            self.budget.limit_reason = Some(("relative_module_parses", 32, self.budget.parses));
             return None;
         }
-        self.parses += 1;
+        self.budget.parses += 1;
         let mut parser = Parser::new();
         parser.set_language(&language).ok()?;
         let tree = parser.parse(text, None)?;
@@ -253,8 +280,8 @@ impl Resolver<'_> {
             return None;
         }
         let Some(all) = nodes(tree.root_node()) else {
-            self.limited = true;
-            self.limit_reason = Some(("relative_module_nodes", 100_000, 100_000));
+            self.budget.limited = true;
+            self.budget.limit_reason = Some(("relative_module_nodes", 100_000, 100_000));
             return None;
         };
         let mut ctx = Context::new(
@@ -287,11 +314,7 @@ impl Resolver<'_> {
                 }
                 continue;
             }
-            let declaration = if top.kind() == "export_statement" {
-                top.child_by_field_name("declaration")?
-            } else {
-                top
-            };
+            let declaration = export_declaration(top)?;
             if declaration.kind() == "function_declaration" {
                 continue;
             }
@@ -322,7 +345,7 @@ impl Resolver<'_> {
             },
         );
         if ctx.truncated.get() {
-            self.limited = true;
+            self.budget.limited = true;
             return None;
         }
         let import_map = imports(&all, text);
@@ -343,11 +366,7 @@ impl Resolver<'_> {
                 }
             }
             for top in children(tree.root_node()) {
-                let declaration = if top.kind() == "export_statement" {
-                    top.child_by_field_name("declaration")?
-                } else {
-                    top
-                };
+                let declaration = export_declaration(top)?;
                 if declaration.kind() == "lexical_declaration" {
                     for item in children(declaration) {
                         self.value(
@@ -409,25 +428,12 @@ impl Resolver<'_> {
                     if params.len() != 2 {
                         return None;
                     }
-                    let params: Option<Vec<_>> = params
-                        .into_iter()
-                        .map(|n| {
-                            let n = if n.kind() == "required_parameter" {
-                                n.child_by_field_name("pattern")?
-                            } else {
-                                n
-                            };
-                            (n.kind() == "identifier").then(|| text[n.byte_range()].to_string())
-                        })
-                        .collect();
+                    let params: Option<Vec<_>> = function_parameters(text, params);
                     let params = params?;
                     if params[0] == params[1] {
                         return None;
                     }
-                    let statements: Vec<_> = children(declaration.child_by_field_name("body")?)
-                        .into_iter()
-                        .filter(|n| n.kind() != "comment")
-                        .collect();
+                    let statements: Vec<_> = function_statements(declaration)?;
                     if statements.len() != 1 || statements[0].kind() != "return_statement" {
                         return None;
                     }
@@ -483,6 +489,7 @@ impl Resolver<'_> {
             _ => None,
         }
     }
+
     fn algorithm(
         &mut self,
         ctx: &Context<'_, '_>,
@@ -512,6 +519,37 @@ impl Resolver<'_> {
     }
 }
 
+fn export_declaration(top: Node<'_>) -> Option<Node<'_>> {
+    Some(if top.kind() == "export_statement" {
+        top.child_by_field_name("declaration")?
+    } else {
+        top
+    })
+}
+
+fn function_parameters(text: &str, params: Vec<Node<'_>>) -> Option<Vec<String>> {
+    params
+        .into_iter()
+        .map(|n| {
+            let n = if n.kind() == "required_parameter" {
+                n.child_by_field_name("pattern")?
+            } else {
+                n
+            };
+            (n.kind() == "identifier").then(|| text[n.byte_range()].to_string())
+        })
+        .collect()
+}
+
+fn function_statements(declaration: Node<'_>) -> Option<Vec<Node<'_>>> {
+    Some(
+        children(declaration.child_by_field_name("body")?)
+            .into_iter()
+            .filter(|n| n.kind() != "comment")
+            .collect(),
+    )
+}
+
 pub(super) fn inspect(
     ctx: &Context<'_, '_>,
     facts: &mut Facts,
@@ -526,21 +564,14 @@ pub(super) fn inspect(
         return;
     }
     let mut resolver = Resolver {
+        budget: ResolutionBudget::default(),
         repository,
         knowledge: ctx.knowledge.clone(),
         knowledge_record_ids: ctx.knowledge_record_ids.clone(),
         stack: vec![file.to_path_buf()],
-        files: 0,
-        parses: 0,
-        discovery_probes: 0,
-        discovery_files: 0,
-        discovery_bytes: 0,
         validated: BTreeSet::new(),
         loaded: BTreeMap::new(),
         exports: BTreeMap::new(),
-        bytes: 0,
-        limited: false,
-        limit_reason: None,
     };
     for (i, &call) in ctx
         .nodes
@@ -584,21 +615,11 @@ pub(super) fn inspect(
                             None
                         }
                     });
-            if let Some(algorithm) = signer {
-                {
-                    facts.sensitive_ranges.push(args.byte_range());
-                }
-                algorithm
-            } else {
-                None
-            }
+            record_algorithm(facts, args, signer)
         } else {
             None
         };
         if let Some(name) = name {
-            {
-                facts.sensitive_ranges.push(args.byte_range());
-            }
             // Literal same-file signing is already emitted by jwt::inspect.
             if facts
                 .hits
@@ -607,21 +628,41 @@ pub(super) fn inspect(
             {
                 continue;
             }
+            facts.sensitive_ranges.push(args.byte_range());
             let next = facts.hits.get("TS_NODE_JOSE_USAGE").map_or(0, Vec::len);
             facts.callee(
                 "TS_NODE_JOSE_USAGE",
                 call,
                 "bounded_relative_esm_signing_reference",
             );
-            if let Some(hit) = facts
-                .hits
-                .get_mut("TS_NODE_JOSE_USAGE")
-                .and_then(|v| v.get_mut(next))
-            {
-                hit.algorithm_references.push(name);
-            }
+            record_match(facts, next, name);
         }
     }
-    facts.truncated |= resolver.limited;
-    facts.limit_reason = facts.limit_reason.or(resolver.limit_reason);
+    facts.truncated |= resolver.budget.limited;
+    facts.limit_reason = facts.limit_reason.or(resolver.budget.limit_reason);
+}
+
+fn record_algorithm(
+    facts: &mut Facts,
+    args: Node<'_>,
+    signer: Option<Option<String>>,
+) -> Option<String> {
+    if let Some(algorithm) = signer {
+        {
+            facts.sensitive_ranges.push(args.byte_range());
+        }
+        algorithm
+    } else {
+        None
+    }
+}
+
+fn record_match(facts: &mut Facts, next: usize, name: String) {
+    if let Some(hit) = facts
+        .hits
+        .get_mut("TS_NODE_JOSE_USAGE")
+        .and_then(|v| v.get_mut(next))
+    {
+        hit.algorithm_references.push(name);
+    }
 }

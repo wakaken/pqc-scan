@@ -81,6 +81,10 @@ fn is_comment_only_line(language: &str, line: &str) -> bool {
         return false;
     }
 
+    comment_prefix(language, trimmed)
+}
+
+fn comment_prefix(language: &str, trimmed: &str) -> bool {
     match language {
         "javascript" | "typescript" | "go" | "rust" => {
             trimmed.starts_with("//")

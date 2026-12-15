@@ -1,11 +1,14 @@
 //! Closed local claims and immutable target bindings; no policy decisions.
-use super::{bounded, Error, InputFormat, Result, SavedEvidence, Target};
+use super::{
+    bounded,
+    error::{Error, Result},
+    evidence::{InputFormat, SavedEvidence, Target},
+};
 use crate::{assessment::Purpose, identity::native_id};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::File,
     path::Path,
 };
 
@@ -225,8 +228,7 @@ struct Input {
 pub struct MigrationContext {
     input: Input,
     sha256: String,
-    pub(crate) file: Option<File>,
-    path: Option<std::path::PathBuf>,
+    pub(super) origin: Option<super::bounded::InputFile>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -304,8 +306,7 @@ impl MigrationContext {
     pub fn read(path: &Path) -> Result<Self> {
         let (bytes, file) = bounded::read(path, LIMIT)?;
         let mut result = Self::from_bytes(&bytes)?;
-        result.file = Some(file);
-        result.path = Some(super::absolute_path(path)?);
+        result.origin = Some(bounded::InputFile::capture(path, file)?);
         Ok(result)
     }
     pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
@@ -325,26 +326,17 @@ impl MigrationContext {
         Ok(Self {
             input,
             sha256,
-            file: None,
-            path: None,
+            origin: None,
         })
     }
     pub fn sha256(&self) -> &str {
         &self.sha256
     }
     pub(crate) fn aliases_output(&self, destination: &Path) -> bool {
-        super::aliases(destination, self.path.as_deref(), self.file.as_ref()).unwrap_or(true)
+        bounded::InputFile::conflicts(self.origin.as_ref(), destination).unwrap_or(true)
     }
     pub fn bind(&self, evidence: &SavedEvidence, as_of: &str) -> Result<BoundContext> {
-        let now = instant(as_of).map_err(|_| Error::InvalidTime)?;
-        if now < bounded::collection_timestamp(&evidence.input().collection_time)? {
-            return Err(Error::InvalidTime);
-        }
-        if self.input.input.format != evidence.input().format
-            || self.input.input.sha256 != evidence.input().sha256
-        {
-            return Err(Error::InputBindingMismatch);
-        }
+        let now = self.input.input.assessment_time(evidence, as_of)?;
         let index: BTreeMap<_, _> = evidence
             .targets()
             .iter()
@@ -365,69 +357,18 @@ impl MigrationContext {
             if !target.bindable {
                 return Err(Error::AmbiguousContextBinding);
             }
-            let (system_index, system) = systems
+            let system = systems
                 .get(binding.system_id.as_str())
                 .ok_or(Error::InvalidContextBinding)?;
-            let mut claims = BTreeMap::new();
-            for (set, pointer) in [
-                (
-                    self.input.organization_defaults.as_ref(),
-                    "/organization_defaults".to_string(),
-                ),
-                (
-                    system.defaults.as_ref(),
-                    format!("/systems/{system_index}/defaults"),
-                ),
-                (binding.claims.as_ref(), format!("/bindings/{i}/claims")),
-            ] {
-                if let Some(set) = set {
-                    merge_claims(&mut claims, set, &pointer, &self.sha256, now)?;
-                }
-            }
-            if let Some(configuration) = claims.get("migration_target") {
-                if let Some(value) = &configuration.value {
-                    let declared = claims
-                        .get("use_case")
-                        .and_then(|c| c.value.as_ref())
-                        .and_then(Value::as_str);
-                    if declared != value["use_case"].as_str() {
-                        return Err(Error::InvalidInput);
-                    }
-                }
-                if configuration.state == "known" {
-                    let scope = configuration
-                        .context_pointer
-                        .strip_suffix("/migration_target")
-                        .ok_or(Error::InvalidInput)?;
-                    for claim in claims
-                        .values()
-                        .filter(|c| c.field.starts_with("support.") && c.state == "known")
-                    {
-                        if !claim
-                            .context_pointer
-                            .starts_with(&format!("{scope}/support/"))
-                        {
-                            return Err(Error::InvalidContextBinding);
-                        }
-                    }
-                }
-            }
-            let purpose_conflicting = claims
-                .get("use_case")
-                .and_then(ResolvedClaim::active_value)
-                .and_then(Value::as_str)
-                .is_some_and(|usage| purpose_conflict(target, usage));
-            if targets
-                .insert(
-                    binding.target_id.clone(),
-                    TargetContext {
-                        system_id: binding.system_id.clone(),
-                        claims,
-                        purpose_conflicting,
-                    },
-                )
-                .is_some()
-            {
+            let context = binding.resolve(
+                target,
+                i,
+                *system,
+                self.input.organization_defaults.as_ref(),
+                &self.sha256,
+                now,
+            )?;
+            if targets.insert(binding.target_id.clone(), context).is_some() {
                 return Err(Error::InvalidContextBinding);
             }
         }
@@ -437,6 +378,99 @@ impl MigrationContext {
             targets,
             references: self.input.references.clone(),
         })
+    }
+}
+
+impl InputBinding {
+    fn assessment_time(&self, evidence: &SavedEvidence, as_of: &str) -> Result<i64> {
+        let now = instant(as_of).map_err(|_| Error::InvalidTime)?;
+        if now < bounded::collection_timestamp(&evidence.input().collection_time)? {
+            return Err(Error::InvalidTime);
+        }
+        if self.format != evidence.input().format || self.sha256 != evidence.input().sha256 {
+            return Err(Error::InputBindingMismatch);
+        }
+        Ok(now)
+    }
+}
+
+impl Binding {
+    fn resolve(
+        &self,
+        target: &Target,
+        i: usize,
+        system: (usize, &System),
+        defaults: Option<&ClaimSet>,
+        digest: &str,
+        now: i64,
+    ) -> Result<TargetContext> {
+        let mut claims = BTreeMap::new();
+        for (set, pointer) in [
+            (defaults, "/organization_defaults".to_string()),
+            (
+                system.1.defaults.as_ref(),
+                format!("/systems/{}/defaults", system.0),
+            ),
+            (self.claims.as_ref(), format!("/bindings/{i}/claims")),
+        ] {
+            if let Some(set) = set {
+                merge_claims(&mut claims, set, &pointer, digest, now)?;
+            }
+        }
+        TargetContext::from_claims(self.system_id.clone(), target, claims)
+    }
+}
+
+impl TargetContext {
+    fn from_claims(
+        system_id: String,
+        target: &Target,
+        claims: BTreeMap<String, ResolvedClaim>,
+    ) -> Result<Self> {
+        let usage = claims.get("use_case");
+        let purpose_conflicting = usage
+            .and_then(ResolvedClaim::active_value)
+            .and_then(Value::as_str)
+            .is_some_and(|usage| purpose_conflict(target, usage));
+        let context = Self {
+            system_id,
+            claims,
+            purpose_conflicting,
+        };
+        context.validate_configuration()?;
+        Ok(context)
+    }
+
+    fn validate_configuration(&self) -> Result<()> {
+        let Some(configuration) = self.claims.get("migration_target") else {
+            return Ok(());
+        };
+        if let Some(value) = &configuration.value {
+            let declared = self
+                .claims
+                .get("use_case")
+                .and_then(|c| c.value.as_ref())
+                .and_then(Value::as_str);
+            if declared != value["use_case"].as_str() {
+                return Err(Error::InvalidInput);
+            }
+        }
+        if configuration.state != "known" {
+            return Ok(());
+        }
+        let scope = configuration
+            .context_pointer
+            .strip_suffix("/migration_target")
+            .ok_or(Error::InvalidInput)?;
+        let prefix = format!("{scope}/support/");
+        if self.claims.values().any(|claim| {
+            claim.field.starts_with("support.")
+                && claim.state == "known"
+                && !claim.context_pointer.starts_with(&prefix)
+        }) {
+            return Err(Error::InvalidContextBinding);
+        }
+        Ok(())
     }
 }
 
@@ -495,21 +529,39 @@ fn sha(value: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 fn validate(input: &mut Input) -> Result<()> {
-    if input.format != FORMAT || input.version != 1 {
-        return Err(Error::UnsupportedVersion);
-    }
-    if input.organization_id.len() > 64 {
-        return Err(Error::ResourceLimit);
-    }
-    if !alias(&input.organization_id) || !sha(&input.input.sha256) {
-        return Err(Error::InvalidInput);
-    }
-    if input.systems.len() > 256 || input.bindings.len() > 4096 {
-        return Err(Error::ResourceLimit);
-    }
+    input.validate_header()?;
     let refs = reference_ids(&input.references)?;
+    validate_bindings(&input.systems, &input.bindings)?;
+    let claims = input
+        .organization_defaults
+        .iter_mut()
+        .chain(input.systems.iter_mut().filter_map(|s| s.defaults.as_mut()))
+        .chain(input.bindings.iter_mut().filter_map(|b| b.claims.as_mut()));
+    for set in claims {
+        validate_set(set, &refs)?;
+    }
+    Ok(())
+}
+impl Input {
+    fn validate_header(&self) -> Result<()> {
+        if self.format != FORMAT || self.version != 1 {
+            return Err(Error::UnsupportedVersion);
+        }
+        if self.organization_id.len() > 64 {
+            return Err(Error::ResourceLimit);
+        }
+        if !alias(&self.organization_id) || !sha(&self.input.sha256) {
+            return Err(Error::InvalidInput);
+        }
+        if self.systems.len() > 256 || self.bindings.len() > 4096 {
+            return Err(Error::ResourceLimit);
+        }
+        Ok(())
+    }
+}
+fn validate_bindings(declared: &[System], links: &[Binding]) -> Result<()> {
     let mut systems = BTreeSet::new();
-    for s in &input.systems {
+    for s in declared {
         if s.id.len() > 64 {
             return Err(Error::ResourceLimit);
         }
@@ -518,7 +570,7 @@ fn validate(input: &mut Input) -> Result<()> {
         }
     }
     let mut bindings = BTreeSet::new();
-    for b in &input.bindings {
+    for b in links {
         if b.system_id.len() > 64 {
             return Err(Error::ResourceLimit);
         }
@@ -529,19 +581,6 @@ fn validate(input: &mut Input) -> Result<()> {
         }
         if !bindings.insert(b.target_id.as_str()) {
             return Err(Error::AmbiguousContextBinding);
-        }
-    }
-    if let Some(set) = &mut input.organization_defaults {
-        validate_set(set, &refs)?;
-    }
-    for s in &mut input.systems {
-        if let Some(set) = &mut s.defaults {
-            validate_set(set, &refs)?;
-        }
-    }
-    for b in &mut input.bindings {
-        if let Some(set) = &mut b.claims {
-            validate_set(set, &refs)?;
         }
     }
     Ok(())
@@ -556,86 +595,91 @@ fn validate_uri(uri: &str) -> Result<()> {
     if uri.chars().any(char::is_control) || uri.contains(['@', '?', '\\', ' ']) {
         return Err(Error::InvalidReference);
     }
-    let authority = rest
-        .split(['/', '#'])
-        .next()
-        .ok_or(Error::InvalidReference)?;
-    let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
-        let (host, suffix) = rest.split_once(']').ok_or(Error::InvalidReference)?;
-        (
-            host,
-            if suffix.is_empty() {
-                443
-            } else {
-                suffix
-                    .strip_prefix(':')
-                    .and_then(|s| s.parse::<u16>().ok())
-                    .ok_or(Error::InvalidReference)?
-            },
-        )
-    } else if let Some((host, port)) = authority.rsplit_once(':') {
-        (
-            host,
-            port.parse::<u16>().map_err(|_| Error::InvalidReference)?,
-        )
-    } else {
-        (authority, 443)
-    };
+    let authority = rest.split(['/', '#']).next().unwrap_or_default();
+    let (host, port) = reference_authority(authority)?;
     crate::target_policy::TargetRequest::new(host, port).map_err(|_| Error::InvalidReference)?;
     Ok(())
 }
-fn provenance(p: &mut Provenance, refs: &BTreeSet<&str>) -> Result<()> {
-    if p.actor_id.len() > 64 {
-        return Err(Error::ResourceLimit);
-    }
-    if p.reference_id.as_ref().is_some_and(|id| id.len() > 128) {
-        return Err(Error::ResourceLimit);
-    }
-    if !alias(&p.actor_id) {
-        return Err(Error::InvalidInput);
-    }
-    p.asserted_at = normalized(&p.asserted_at)?;
-    if let Some(until) = &mut p.valid_until {
-        *until = normalized(until)?;
-        if instant(&p.asserted_at)? >= instant(until)? {
+
+fn reference_authority(authority: &str) -> Result<(&str, u16)> {
+    let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
+        let (host, suffix) = rest.split_once(']').ok_or(Error::InvalidReference)?;
+        if suffix.is_empty() {
+            return Ok((host, 443));
+        }
+        (
+            host,
+            suffix.strip_prefix(':').ok_or(Error::InvalidReference)?,
+        )
+    } else if let Some(parts) = authority.rsplit_once(':') {
+        parts
+    } else {
+        return Ok((authority, 443));
+    };
+    Ok((host, port.parse().map_err(|_| Error::InvalidReference)?))
+}
+impl Provenance {
+    fn validate(&mut self, refs: &BTreeSet<&str>) -> Result<()> {
+        if self.actor_id.len() > 64 || self.reference_id.as_ref().is_some_and(|id| id.len() > 128) {
+            return Err(Error::ResourceLimit);
+        }
+        if !alias(&self.actor_id) {
             return Err(Error::InvalidInput);
         }
+        self.normalize_period()?;
+        if self
+            .reference_id
+            .as_deref()
+            .is_some_and(|id| !refs.contains(id))
+        {
+            return Err(Error::InvalidReference);
+        }
+        Ok(())
     }
-    if p.reference_id.as_deref().is_some_and(|r| !refs.contains(r)) {
-        return Err(Error::InvalidReference);
+
+    fn normalize_period(&mut self) -> Result<()> {
+        self.asserted_at = normalized(&self.asserted_at)?;
+        if let Some(until) = &mut self.valid_until {
+            *until = normalized(until)?;
+            if instant(&self.asserted_at)? >= instant(until)? {
+                return Err(Error::InvalidInput);
+            }
+        }
+        Ok(())
     }
-    Ok(())
+
+    fn freshness(&self, now: i64) -> Result<ClaimFreshness> {
+        if now < instant(&self.asserted_at)? {
+            return Ok(ClaimFreshness::NotYetEffective);
+        }
+        Ok(match &self.valid_until {
+            None => ClaimFreshness::Unknown,
+            Some(until) if now >= instant(until)? => ClaimFreshness::Stale,
+            Some(_) => ClaimFreshness::Active,
+        })
+    }
 }
 fn validate_claim<T>(claim: &mut Option<Claim<T>>, refs: &BTreeSet<&str>) -> Result<()> {
     if let Some(claim) = claim {
-        provenance(claim.provenance_mut(), refs)?;
+        claim.provenance_mut().validate(refs)?;
     }
     Ok(())
 }
 fn validate_set(s: &mut ClaimSet, refs: &BTreeSet<&str>) -> Result<()> {
-    validate_claim(&mut s.migration_target, refs)?;
-    if let Some(Claim::Known { value, .. }) = &s.migration_target {
-        value.validate()?;
+    validate_plan(s, refs)?;
+    for origin in [
+        s.applicability.as_mut().map(Claim::provenance_mut),
+        s.use_case.as_mut().map(Claim::provenance_mut),
+        s.usage_state.as_mut().map(Claim::provenance_mut),
+        s.business_critical.as_mut().map(Claim::provenance_mut),
+        s.confidential.as_mut().map(Claim::provenance_mut),
+        s.historical_ciphertext.as_mut().map(Claim::provenance_mut),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        origin.validate(refs)?;
     }
-    validate_claim(&mut s.migration_goal_month, refs)?;
-    if let Some(Claim::Known { value, .. }) = &s.migration_goal_month {
-        let bytes = value.as_bytes();
-        if bytes.len() != 7
-            || bytes[4] != b'-'
-            || !bytes[..4].iter().all(u8::is_ascii_digit)
-            || !bytes[5..].iter().all(u8::is_ascii_digit)
-            || &value[..4] == "0000"
-            || !("01"..="12").contains(&&value[5..])
-        {
-            return Err(Error::InvalidInput);
-        }
-    }
-    validate_claim(&mut s.applicability, refs)?;
-    validate_claim(&mut s.use_case, refs)?;
-    validate_claim(&mut s.usage_state, refs)?;
-    validate_claim(&mut s.business_critical, refs)?;
-    validate_claim(&mut s.confidential, refs)?;
-    validate_claim(&mut s.historical_ciphertext, refs)?;
     for c in [
         &mut s.confidentiality_until,
         &mut s.signature_verification_until,
@@ -645,6 +689,55 @@ fn validate_set(s: &mut ClaimSet, refs: &BTreeSet<&str>) -> Result<()> {
             *value = normalized(value)?;
         }
     }
+    validate_schedule(s, refs)?;
+    validate_support(&mut s.support, refs)
+}
+
+fn validate_support(s: &mut Option<Support>, refs: &BTreeSet<&str>) -> Result<()> {
+    if let Some(s) = s {
+        for c in [
+            &mut s.runtime,
+            &mut s.provider,
+            &mut s.peer,
+            &mut s.protocol,
+            &mut s.parameters,
+            &mut s.jose,
+            &mut s.verifiers,
+            &mut s.pki,
+        ] {
+            validate_claim(c, refs)?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_plan(s: &mut ClaimSet, refs: &BTreeSet<&str>) -> Result<()> {
+    validate_claim(&mut s.migration_target, refs)?;
+    if let Some(Claim::Known { value, .. }) = &s.migration_target {
+        value.validate()?;
+    }
+    validate_claim(&mut s.migration_goal_month, refs)?;
+    if let Some(Claim::Known { value, .. }) = &s.migration_goal_month {
+        validate_goal_month(value)?;
+    }
+    Ok(())
+}
+
+fn validate_goal_month(value: &str) -> Result<()> {
+    let bytes = value.as_bytes();
+    if bytes.len() != 7
+        || bytes[4] != b'-'
+        || !bytes[..4].iter().all(u8::is_ascii_digit)
+        || !bytes[5..].iter().all(u8::is_ascii_digit)
+        || &value[..4] == "0000"
+        || !("01"..="12").contains(&&value[5..])
+    {
+        return Err(Error::InvalidInput);
+    }
+    Ok(())
+}
+
+fn validate_schedule(s: &mut ClaimSet, refs: &BTreeSet<&str>) -> Result<()> {
     validate_claim(&mut s.migration_lead_seconds, refs)?;
     if matches!(&s.migration_lead_seconds,Some(Claim::Known{value,..}) if *value>315576000) {
         return Err(Error::InvalidInput);
@@ -663,20 +756,6 @@ fn validate_set(s: &mut ClaimSet, refs: &BTreeSet<&str>) -> Result<()> {
         }
         if !refs.contains(reference_id.as_str()) {
             return Err(Error::InvalidReference);
-        }
-    }
-    if let Some(s) = &mut s.support {
-        for c in [
-            &mut s.runtime,
-            &mut s.provider,
-            &mut s.peer,
-            &mut s.protocol,
-            &mut s.parameters,
-            &mut s.jose,
-            &mut s.verifiers,
-            &mut s.pki,
-        ] {
-            validate_claim(c, refs)?;
         }
     }
     Ok(())
@@ -701,17 +780,7 @@ fn add<T: Serialize>(
         ),
         Claim::Unknown { provenance } => ("unknown", None, provenance),
     };
-    let freshness = if now < instant(&p.asserted_at)? {
-        ClaimFreshness::NotYetEffective
-    } else if let Some(until) = &p.valid_until {
-        if now >= instant(until)? {
-            ClaimFreshness::Stale
-        } else {
-            ClaimFreshness::Active
-        }
-    } else {
-        ClaimFreshness::Unknown
-    };
+    let freshness = p.freshness(now)?;
     let context_pointer = format!("{pointer}/{}", field.replace('.', "/"));
     let id = native_id("migration_claim", &[digest, &context_pointer, field]);
     claims.insert(
@@ -769,13 +838,10 @@ fn merge_claims(
     Ok(())
 }
 fn purpose_conflict(target: &Target, usage: &str) -> bool {
-    let selected = match usage {
-        "key_establishment" => Purpose::KeyEstablishment,
-        "signature" | "jwt" | "pki" => Purpose::Signature,
-        "encryption" => Purpose::Encryption,
-        "hashing" => Purpose::Hash,
-        _ => return false,
+    let Some(usage) = crate::policy::UseCase::declared(usage) else {
+        return false;
     };
+    let selected = usage.purpose();
     let a = &target.technical.algorithm;
     if target.source_ref.role.contains("signature") && selected != Purpose::Signature {
         return true;

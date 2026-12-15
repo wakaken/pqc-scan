@@ -263,6 +263,62 @@ pub enum Resolution<T> {
     NotApplicable,
 }
 
+pub(crate) enum Query {
+    Capability,
+    Migration,
+}
+
+impl<T> Resolution<Vec<T>> {
+    pub(crate) fn candidates(
+        claims: impl Iterator<Item = (T, Applicability)>,
+        query: Query,
+    ) -> Self {
+        let (missing, unavailable) = match query {
+            Query::Capability => ("missing_capability_premise", "capability_unavailable"),
+            Query::Migration => ("missing_migration_premise", "migration_unavailable"),
+        };
+        let mut results = vec![];
+        let mut empty = Self::Unknown(unavailable);
+        for (candidate, status) in claims {
+            match status {
+                Applicability::Applicable => results.push(candidate),
+                Applicability::Unknown => return Self::Unknown(missing),
+                Applicability::NotApplicable => empty = Self::NotApplicable,
+            }
+        }
+        if results.is_empty() {
+            empty
+        } else {
+            Self::Known(results)
+        }
+    }
+}
+
+impl<T: PartialEq> Resolution<T> {
+    // Unlike a list of alternatives, a scalar claim needs agreement even
+    // when another assertion lacks a premise. Contradiction takes priority.
+    pub(crate) fn agreement(claims: impl Iterator<Item = (T, Applicability)>) -> Self {
+        let mut answer = Self::Unknown("knowledge_unavailable");
+        let mut missing = false;
+        for (value, status) in claims {
+            match (&answer, status) {
+                (Self::Known(prior), Applicability::Applicable) if prior != &value => {
+                    return Self::Unknown("contradictory_claims")
+                }
+                (_, Applicability::Applicable) => answer = Self::Known(value),
+                (_, Applicability::Unknown) => missing = true,
+                (Self::Unknown(_), Applicability::NotApplicable) => answer = Self::NotApplicable,
+                _ => {}
+            }
+        }
+        if missing {
+            Self::Unknown("missing_condition_premise")
+        } else {
+            answer
+        }
+    }
+}
+
 pub type Premises = BTreeMap<String, String>;
 
 /// Finite implemented source-analysis capabilities; algorithms remain data.

@@ -60,15 +60,7 @@ fn view_with_comments(text: &str, hash_comments: bool, tree: Option<&tree_sitter
         if matches!(s[i], b'\'' | b'"' | b'`') {
             let q = s[i];
             i += 1;
-            while i < s.len() {
-                let c = s[i];
-                i += 1;
-                if c == b'\\' {
-                    i = (i + 1).min(s.len());
-                } else if c == q {
-                    break;
-                }
-            }
+            skip_quoted_string(s, &mut i, q);
             continue;
         }
         if s[i..].starts_with(b"//") {
@@ -105,12 +97,7 @@ fn view_with_comments(text: &str, hash_comments: bool, tree: Option<&tree_sitter
             break;
         };
         let body = text.get(i + 2..end - 2).unwrap_or("").trim();
-        let recognized = directive
-            || body.starts_with('$')
-            || (!body.is_empty()
-                && body
-                    .chars()
-                    .all(|c| c.is_alphanumeric() || "_ .|".contains(c)));
+        let recognized = recognized_directive(directive, body);
         if !recognized {
             i = end;
             continue;
@@ -163,4 +150,25 @@ fn view_with_comments(text: &str, hash_comments: bool, tree: Option<&tree_sitter
     }
     out.found &= strong;
     out
+}
+
+fn skip_quoted_string(s: &[u8], i: &mut usize, q: u8) {
+    while *i < s.len() {
+        let c = s[*i];
+        *i += 1;
+        if c == b'\\' {
+            *i = (*i + 1).min(s.len());
+        } else if c == q {
+            break;
+        }
+    }
+}
+
+fn recognized_directive(directive: bool, body: &str) -> bool {
+    directive
+        || body.starts_with('$')
+        || (!body.is_empty()
+            && body
+                .chars()
+                .all(|c| c.is_alphanumeric() || "_ .|".contains(c)))
 }

@@ -127,16 +127,12 @@ fn same_executable_adds_node_receiver_and_preserves_the_tracked_algorithm() {
                 .as_array()
                 .unwrap()
                 .contains(&algorithm["id"])));
-    let receipt = read("b-out/scan.knowledge.v1.json");
+    let receipt = read("b-out/scan.knowledge.v2.json");
     for id in [
         "det:synthetic-node-receiver-method",
         "det:synthetic-node-receiver-key-type",
     ] {
-        assert!(receipt["trace"]["records"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|r| r["id"] == id));
+        assert!(trace_records(&receipt, root).iter().any(|r| r["id"] == id));
     }
     for entry in std::fs::read_dir(root.join("b-out")).unwrap() {
         let path = entry.unwrap().path();

@@ -1,0 +1,1 @@
+import java.security.Signature; class C { void f() throws Exception { Signature.getInstance("SHA256withRSA"); }}

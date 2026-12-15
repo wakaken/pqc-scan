@@ -326,21 +326,7 @@ fn json_file(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Pars
             b.reject();
             continue;
         };
-        for (i, part) in parts.iter().enumerate() {
-            add(
-                &mut b,
-                "dotnet-framework",
-                if i == 0 {
-                    "target-framework"
-                } else {
-                    "runtime-identifier"
-                },
-                Some(part),
-                Origin::LockUnverified,
-                line(text, tfm),
-                Some(Context::FrameworkLockReported),
-            );
-        }
+        parse_version_parts(text, &mut b, tfm, parts);
         let mut seen = BTreeSet::new();
         for (id, record) in packages {
             if !literal_name(id) {
@@ -361,31 +347,59 @@ fn json_file(file: &ScannableFile, text: &SourceText<'_>) -> anyhow::Result<Pars
                 b.reject();
                 continue;
             }
-            let requested = record.get("requested").and_then(Value::as_str);
-            let resolved = record.get("resolved").and_then(Value::as_str);
-            if record.get("requested").is_some_and(|v| !v.is_string()) {
-                b.reject();
-            }
-            let origin = if kind == Some("Project") {
-                Origin::WorkspaceInherited
-            } else {
-                Origin::LockResolved
-            };
-            b.add(
-                "nuget",
-                &id,
-                resolved,
-                requested,
-                if kind == Some("Project") {
-                    None
-                } else {
-                    resolved
-                },
-                origin,
-                at,
-                false,
-            );
+            requested_version(&mut b, at, id, record, kind);
         }
     }
     b.finish()
+}
+
+fn requested_version(
+    b: &mut Build,
+    at: usize,
+    id: String,
+    record: &Map<String, Value>,
+    kind: Option<&str>,
+) {
+    let requested = record.get("requested").and_then(Value::as_str);
+    let resolved = record.get("resolved").and_then(Value::as_str);
+    if record.get("requested").is_some_and(|v| !v.is_string()) {
+        b.reject();
+    }
+    let origin = if kind == Some("Project") {
+        Origin::WorkspaceInherited
+    } else {
+        Origin::LockResolved
+    };
+    b.add(
+        "nuget",
+        &id,
+        resolved,
+        requested,
+        if kind == Some("Project") {
+            None
+        } else {
+            resolved
+        },
+        origin,
+        at,
+        false,
+    );
+}
+
+fn parse_version_parts(text: &SourceText<'_>, b: &mut Build, tfm: &str, parts: Vec<&str>) {
+    for (i, part) in parts.iter().enumerate() {
+        add(
+            b,
+            "dotnet-framework",
+            if i == 0 {
+                "target-framework"
+            } else {
+                "runtime-identifier"
+            },
+            Some(part),
+            Origin::LockUnverified,
+            line(text, tfm),
+            Some(Context::FrameworkLockReported),
+        );
+    }
 }

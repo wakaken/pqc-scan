@@ -68,37 +68,19 @@ pub(crate) fn applies_with_knowledge(
         let result = match condition {
             Condition::Equal { field, value } => facts.get(field).map(|v| v == value),
             Condition::NotEqual { field, value } => facts.get(field).map(|v| v != value),
-            Condition::IntegerRange { field, min, max } => facts
-                .get(field)
-                .and_then(|v| v.parse::<u64>().ok())
-                .map(|v| *min <= v && v <= *max),
+            Condition::IntegerRange { field, min, max } => {
+                integer_condition(facts, field, min, max)
+            }
             Condition::VersionRange {
                 field,
                 min,
                 max_exclusive,
-            } => facts
-                .get(field)
-                .and_then(|v| version(v))
-                .zip(version(min))
-                .zip(version(max_exclusive))
-                .map(|((v, min), max)| min <= v && v < max),
+            } => version_baseline(facts, field, min, max_exclusive),
             Condition::VersionBaseline {
                 field,
                 capability_ref,
                 comparison,
-            } => facts
-                .get(field)
-                .and_then(|v| version(v))
-                .zip(
-                    knowledge
-                        .and_then(|kb| kb.verified_at(capability_ref, as_of))
-                        .and_then(|r| crate::messages::version_value(r, "version_min"))
-                        .and_then(version),
-                )
-                .map(|(v, baseline)| match comparison {
-                    crate::VersionComparison::Before => v < baseline,
-                    crate::VersionComparison::AtLeast => v >= baseline,
-                }),
+            } => version_condition(facts, as_of, knowledge, field, capability_ref, comparison),
         };
         match result {
             Some(false) => return Applicability::NotApplicable,
@@ -111,6 +93,55 @@ pub(crate) fn applies_with_knowledge(
     } else {
         Applicability::Applicable
     }
+}
+
+fn version_condition(
+    facts: &std::collections::BTreeMap<String, String>,
+    as_of: &str,
+    knowledge: Option<&crate::KnowledgeSnapshot>,
+    field: &str,
+    capability_ref: &str,
+    comparison: &crate::VersionComparison,
+) -> Option<bool> {
+    facts
+        .get(field)
+        .and_then(|v| version(v))
+        .zip(
+            knowledge
+                .and_then(|kb| kb.verified_at(capability_ref, as_of))
+                .and_then(|r| crate::messages::version_value(r, "version_min"))
+                .and_then(version),
+        )
+        .map(|(v, baseline)| match comparison {
+            crate::VersionComparison::Before => v < baseline,
+            crate::VersionComparison::AtLeast => v >= baseline,
+        })
+}
+
+fn integer_condition(
+    facts: &std::collections::BTreeMap<String, String>,
+    field: &str,
+    min: &u64,
+    max: &u64,
+) -> Option<bool> {
+    facts
+        .get(field)
+        .and_then(|v| v.parse::<u64>().ok())
+        .map(|v| *min <= v && v <= *max)
+}
+
+fn version_baseline(
+    facts: &std::collections::BTreeMap<String, String>,
+    field: &str,
+    min: &str,
+    max_exclusive: &str,
+) -> Option<bool> {
+    facts
+        .get(field)
+        .and_then(|v| version(v))
+        .zip(version(min))
+        .zip(version(max_exclusive))
+        .map(|((v, min), max)| min <= v && v < max)
 }
 
 /// Direct edition-baseline dependencies. These are advisory comparisons, not

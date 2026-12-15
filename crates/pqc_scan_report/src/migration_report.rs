@@ -148,12 +148,7 @@ fn write_selected_reports(
     progress(MigrationReportProgress::Markdown);
     let markdown = crate::migration_markdown::migration_markdown_bytes(report, language)?;
     progress(MigrationReportProgress::Html);
-    let unbindable = evidence
-        .targets()
-        .iter()
-        .filter(|t| !t.is_bindable())
-        .map(|t| t.id.as_str())
-        .collect::<Vec<_>>();
+    let unbindable = unbindable_targets(evidence);
     let html = crate::migration_html::migration_html_bytes_with_presentation(
         report,
         language,
@@ -185,6 +180,15 @@ fn write_selected_reports(
         total: 3,
     });
     Ok(receipts)
+}
+
+fn unbindable_targets(evidence: &SavedEvidence) -> Vec<&str> {
+    evidence
+        .targets()
+        .iter()
+        .filter(|t| !t.is_bindable())
+        .map(|t| t.id.as_str())
+        .collect::<Vec<_>>()
 }
 
 #[cfg(test)]

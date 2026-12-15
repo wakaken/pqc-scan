@@ -285,13 +285,14 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
             let Some(n) = p else {
                 break;
             };
-            if n.kind() == "namespace_declaration"
-                || (classes
-                    && matches!(
-                        n.kind(),
-                        "class_declaration" | "struct_declaration" | "record_declaration"
-                    ))
-            {
+            if matches!(
+                (n.kind(), classes),
+                ("namespace_declaration", _)
+                    | (
+                        "class_declaration" | "struct_declaration" | "record_declaration",
+                        true
+                    )
+            ) {
                 if let Some(name) = n.child_by_field_name("name").and_then(|n| self.path(n)) {
                     parts.push(name);
                 }
@@ -304,10 +305,12 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
         }
         parts.reverse();
         // A file-scoped namespace is a preceding sibling, not an AST ancestor.
-        if let Some((at, name)) = &self.file_namespace {
-            if *at <= node.start_byte() {
-                parts.insert(0, name.clone());
-            }
+        if let Some((_, name)) = self
+            .file_namespace
+            .as_ref()
+            .filter(|(at, _)| *at <= node.start_byte())
+        {
+            parts.insert(0, name.clone());
         }
         if parts.is_empty() {
             String::new()
@@ -315,6 +318,7 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
             format!("{}.", parts.join("."))
         }
     }
+
     pub fn resolve(&self, node: Node<'_>, ignore_vars: bool) -> Vec<String> {
         if !self.charge() {
             return vec![];
@@ -371,11 +375,7 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
                 let Some(s) = current else {
                     break;
                 };
-                let aliases: Vec<_> = self
-                    .imports
-                    .iter()
-                    .filter(|i| i.scope == s && i.alias.as_deref() == Some(first))
-                    .collect();
+                let aliases: Vec<_> = self.matching_aliases(first, s);
                 if !aliases.is_empty() {
                     alias_found = true;
                     if aliases.len() != 1 || node.start_byte() < aliases[0].at {
@@ -409,23 +409,41 @@ impl<'a, 's, 'c> Names<'a, 's, 'c> {
                 self.mark_partial(PartialCause::OtherSourceUncertainty);
                 return vec![];
             }
-            if !alias_found {
-                result.push(raw.clone());
-                result.push(format!("{}{}", self.namespace(node, false), raw));
-                for import in &self.imports {
-                    if import.alias.is_none()
-                        && self.visible(import.scope, scope)
-                        && import.at <= node.start_byte()
-                    {
-                        result.push(format!("{}.{}", import.target, raw));
-                    }
-                }
-            }
+            self.default_namespace(node, raw, scope, &mut result, alias_found);
         }
         result.retain(|n| self.external_path(n));
         result.sort();
         result.dedup();
         result
+    }
+
+    fn default_namespace(
+        &self,
+        node: Node<'_>,
+        raw: String,
+        scope: usize,
+        result: &mut Vec<String>,
+        alias_found: bool,
+    ) {
+        if !alias_found {
+            result.push(raw.clone());
+            result.push(format!("{}{}", self.namespace(node, false), raw));
+            for import in &self.imports {
+                if import.alias.is_none()
+                    && self.visible(import.scope, scope)
+                    && import.at <= node.start_byte()
+                {
+                    result.push(format!("{}.{}", import.target, raw));
+                }
+            }
+        }
+    }
+
+    fn matching_aliases(&self, first: &str, s: usize) -> Vec<&Import> {
+        self.imports
+            .iter()
+            .filter(|i| i.scope == s && i.alias.as_deref() == Some(first))
+            .collect()
     }
     pub fn external_path(&self, name: &str) -> bool {
         !self.types.contains(name)

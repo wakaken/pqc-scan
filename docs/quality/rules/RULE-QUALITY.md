@@ -1,6 +1,6 @@
 # Built-in rule quality
 
-[Machine-readable review](RULE-QUALITY-METADATA.json) covers all **135 current
+[Machine-readable review](RULE-QUALITY-METADATA.json) covers all **137 current
 built-in rules**, not the historical counts in task descriptions. The admitted KB is the authored source of truth;
 YAML files are generated compatibility artifacts. This development-only companion is
 not loaded by the CLI, does not add report fields, and does not certify accuracy.
@@ -101,7 +101,20 @@ when rules or their source bindings change.
 Three private-key header rules and the PKCS#12 filename rule are retired under
 the user-authorized data-minimization policy. Their original review rows and
 pre-retirement source hashes remain in `retired_rules_v06` in the machine-readable
-companion. Current source bindings and active rows cover 135 rules; no historical
+companion. Current source bindings and active rows cover 137 rules; no historical
 review identity or quality threshold is rewritten. The retirement's independent
 review and final validation are recorded in
 [the change record](../V06-SECRET-KEY-RETIREMENT-20261204.md).
+
+## Native group-reference additions
+
+The Go typed-list and rustls provider-field additions retain the prior 135 rule
+snapshots and bind two new rows. Their raw pattern controls include a documented
+textual match that the native AST context must reject; the pattern layer alone
+does not establish a bound API. Go list installation and actual TLS negotiation
+remain separate checks. Bounded positive, negative, custom-definition and resource
+controls are in `crates/pqc_scan_detectors/tests/tls_remediation.rs`.
+
+The previous active metadata bytes are retained in the owning local validation
+evidence; their hash, source bindings and review scope are preserved under
+`native_group_addition`. Earlier `previous_edition` history remains intact.

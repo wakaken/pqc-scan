@@ -1,0 +1,436 @@
+[
+  {
+    "id": "action:reference-openssl-c-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-openssl354-groups",
+        "locator": "SSL_CTX_set1_groups_list() sets; return 1 for; X25519MLKEM768",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-group-name",
+        "locator": "SSL_get0_group_name() returns; returns NULL",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-provider-capabilities",
+        "locator": "static const OSSL_PARAM param_group_list; TLS_GROUP_ENTRY(\"X25519MLKEM768\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-default-provider",
+        "locator": "\"X25519MLKEM768\", \"provider=default\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-hostname",
+        "locator": "hostname checks are not performed; return 1 for",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-verification",
+        "locator": "=item SSL_VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-openssl-c",
+        "locator": "tasks/098/evidence/20261207-openssl-01/native-v4.json",
+        "scope": "remediation.execution.v1:8af119bb6c9280d5d4ef781e549c2e22859627c0cc0977c56d4e5853b73ec48d"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssl-c",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.openssl-c",
+        "title": "Configure a hybrid TLS group with C OpenSSL",
+        "priority": "advisory",
+        "rationale": "Configure a hybrid TLS group with C OpenSSL",
+        "remediation.kind": "code",
+        "example.language": "c",
+        "example.before": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "example.after": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519MLKEM768\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "remediation.prerequisites": "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used GCC/G++ 14.2.0, headers and linked OpenSSL 3.5.4, default provider. Check EC, ECX and ML-KEM build availability and setter return values.",
+        "remediation.cautions": "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release.",
+        "remediation.validation": "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssl",
+        "remediation.migration.minimum_version": "3.5.4",
+        "remediation.migration.tested_version": "3.5.4",
+        "remediation.capability.configure_groups": "cap:guidance-openssl354-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-openssl354-report-negotiated-group"
+      },
+      "steps": [
+        "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used GCC/G++ 14.2.0, headers and linked OpenSSL 3.5.4, default provider. Check EC, ECX and ML-KEM build availability and setter return values.",
+        "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release.",
+        "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CTX_set1_curves.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssl-c-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-openssl354-groups",
+        "locator": "SSL_CTX_set1_groups_list() sets; return 1 for; X25519MLKEM768",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-group-name",
+        "locator": "SSL_get0_group_name() returns; returns NULL",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-provider-capabilities",
+        "locator": "static const OSSL_PARAM param_group_list; TLS_GROUP_ENTRY(\"X25519MLKEM768\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-default-provider",
+        "locator": "\"X25519MLKEM768\", \"provider=default\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-hostname",
+        "locator": "hostname checks are not performed; return 1 for",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-verification",
+        "locator": "=item SSL_VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-openssl-c",
+        "locator": "tasks/098/evidence/20261207-openssl-01/native-v4.json",
+        "scope": "remediation.execution.v1:8af119bb6c9280d5d4ef781e549c2e22859627c0cc0977c56d4e5853b73ec48d"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssl-c",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.openssl-c",
+        "title": "CのOpenSSLでTLSのhybrid groupを設定する",
+        "priority": "advisory",
+        "rationale": "CのOpenSSLでTLSのhybrid groupを設定する",
+        "remediation.kind": "code",
+        "example.language": "c",
+        "example.before": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "example.after": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519MLKEM768\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "remediation.prerequisites": "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はGCC/G++ 14.2.0、headersとlinked OpenSSL 3.5.4、default providerです。EC・ECX・ML-KEMを有効にしたbuildを確認し、setterの戻り値を検査します。",
+        "remediation.cautions": "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。",
+        "remediation.validation": "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssl",
+        "remediation.migration.minimum_version": "3.5.4",
+        "remediation.migration.tested_version": "3.5.4",
+        "remediation.capability.configure_groups": "cap:guidance-openssl354-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-openssl354-report-negotiated-group"
+      },
+      "steps": [
+        "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はGCC/G++ 14.2.0、headersとlinked OpenSSL 3.5.4、default providerです。EC・ECX・ML-KEMを有効にしたbuildを確認し、setterの戻り値を検査します。",
+        "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。",
+        "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CTX_set1_curves.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssl-cxx-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-openssl354-groups",
+        "locator": "SSL_CTX_set1_groups_list() sets; return 1 for; X25519MLKEM768",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-group-name",
+        "locator": "SSL_get0_group_name() returns; returns NULL",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-provider-capabilities",
+        "locator": "static const OSSL_PARAM param_group_list; TLS_GROUP_ENTRY(\"X25519MLKEM768\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-default-provider",
+        "locator": "\"X25519MLKEM768\", \"provider=default\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-hostname",
+        "locator": "hostname checks are not performed; return 1 for",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-verification",
+        "locator": "=item SSL_VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-openssl-cxx",
+        "locator": "tasks/098/evidence/20261207-openssl-01/native-v4.json",
+        "scope": "remediation.execution.v1:e0c83bec7ed490768ae03f64ed214e017763cbd7389cbf856719326e241ae242"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssl-cxx",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.openssl-cxx",
+        "title": "Configure a hybrid TLS group with C++ OpenSSL",
+        "priority": "advisory",
+        "rationale": "Configure a hybrid TLS group with C++ OpenSSL",
+        "remediation.kind": "code",
+        "example.language": "cpp",
+        "example.before": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "example.after": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519MLKEM768\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "remediation.prerequisites": "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used GCC/G++ 14.2.0, headers and linked OpenSSL 3.5.4, default provider. Check EC, ECX and ML-KEM build availability and setter return values.",
+        "remediation.cautions": "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release.",
+        "remediation.validation": "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssl",
+        "remediation.migration.minimum_version": "3.5.4",
+        "remediation.migration.tested_version": "3.5.4",
+        "remediation.capability.configure_groups": "cap:guidance-openssl354-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-openssl354-report-negotiated-group"
+      },
+      "steps": [
+        "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used GCC/G++ 14.2.0, headers and linked OpenSSL 3.5.4, default provider. Check EC, ECX and ML-KEM build availability and setter return values.",
+        "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release.",
+        "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CTX_set1_curves.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-openssl-cxx-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_api",
+    "reviewed_at": "2026-12-07",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-openssl354-groups",
+        "locator": "SSL_CTX_set1_groups_list() sets; return 1 for; X25519MLKEM768",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-group-name",
+        "locator": "SSL_get0_group_name() returns; returns NULL",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-provider-capabilities",
+        "locator": "static const OSSL_PARAM param_group_list; TLS_GROUP_ENTRY(\"X25519MLKEM768\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-default-provider",
+        "locator": "\"X25519MLKEM768\", \"provider=default\"",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-hostname",
+        "locator": "hostname checks are not performed; return 1 for",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-openssl354-verification",
+        "locator": "=item SSL_VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-openssl-cxx",
+        "locator": "tasks/098/evidence/20261207-openssl-01/native-v4.json",
+        "scope": "remediation.execution.v1:e0c83bec7ed490768ae03f64ed214e017763cbd7389cbf856719326e241ae242"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.openssl-cxx",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.openssl-cxx",
+        "title": "C++のOpenSSLでTLSのhybrid groupを設定する",
+        "priority": "advisory",
+        "rationale": "C++のOpenSSLでTLSのhybrid groupを設定する",
+        "remediation.kind": "code",
+        "example.language": "cpp",
+        "example.before": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "example.after": "#include <openssl/ssl.h>\n#include <openssl/err.h>\n#include <openssl/provider.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Supply an authenticated CA file, loopback port and expected DNS hostname.\n * The fourth argument is a test-only group override; production uses the default. */\nint main(int argc, char **argv) {\n    int result = 1;\n    OSSL_PROVIDER *provider = NULL;\n    SSL_CTX *ctx = NULL;\n    BIO *connection = NULL;\n    SSL *ssl = NULL;\n    const char *groups = argc == 5 ? argv[4] : \"X25519MLKEM768\";\n    if ((argc != 4 && argc != 5) || argv[3][0] == '\\0') return 2;\n    if (OpenSSL_version_num() != 0x30500040L) {\n        fprintf(stderr, \"unsupported backend\\n\"); return 3;\n    }\n    provider = OSSL_PROVIDER_load(NULL, \"default\");\n    if (!provider) { fprintf(stderr, \"provider unavailable\\n\"); goto done; }\n    ctx = SSL_CTX_new(TLS_client_method());\n    if (!ctx) { fprintf(stderr, \"backend unavailable\\n\"); goto done; }\n    if (SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||\n        SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) != 1) goto done;\n    if (SSL_CTX_set1_groups_list(ctx, \"X25519MLKEM768\") != 1 ||\n        (argc == 5 && SSL_CTX_set1_groups_list(ctx, groups) != 1)) {\n        fprintf(stderr, \"group rejected\\n\"); result = 4; goto done;\n    }\n    SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);\n    if (SSL_CTX_load_verify_locations(ctx, argv[1], NULL) != 1) goto done;\n    connection = BIO_new_ssl_connect(ctx);\n    if (!connection || BIO_get_ssl(connection, &ssl) <= 0 || !ssl) goto done;\n    if (SSL_set_tlsext_host_name(ssl, argv[3]) != 1 ||\n        SSL_set1_host(ssl, argv[3]) != 1 ||\n        BIO_set_conn_hostname(connection, \"127.0.0.1\") <= 0 ||\n        BIO_set_conn_port(connection, argv[2]) <= 0) goto done;\n    if (BIO_do_connect(connection) <= 0 || BIO_do_handshake(connection) <= 0) {\n        fprintf(stderr, \"handshake rejected verify=%ld\\n\", SSL_get_verify_result(ssl));\n        result = 5; goto done;\n    }\n    if (SSL_get_verify_result(ssl) != X509_V_OK || SSL_version(ssl) != TLS1_3_VERSION)\n        goto done;\n    {\n        const char *group = SSL_get0_group_name(ssl);\n        if (!group || OPENSSL_strcasecmp(group, groups) != 0) goto done;\n        printf(\"authenticated TLS1.3 group=%s\\n\", group);\n    }\n    result = 0;\ndone:\n    if (result != 0) ERR_print_errors_fp(stderr);\n    BIO_free_all(connection);\n    SSL_CTX_free(ctx);\n    OSSL_PROVIDER_unload(provider);\n    return result;\n}\n",
+        "remediation.prerequisites": "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はGCC/G++ 14.2.0、headersとlinked OpenSSL 3.5.4、default providerです。EC・ECX・ML-KEMを有効にしたbuildを確認し、setterの戻り値を検査します。",
+        "remediation.cautions": "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。",
+        "remediation.validation": "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.openssl",
+        "remediation.migration.minimum_version": "3.5.4",
+        "remediation.migration.tested_version": "3.5.4",
+        "remediation.capability.configure_groups": "cap:guidance-openssl354-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-openssl354-report-negotiated-group"
+      },
+      "steps": [
+        "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はGCC/G++ 14.2.0、headersとlinked OpenSSL 3.5.4、default providerです。EC・ECX・ML-KEMを有効にしたbuildを確認し、setterの戻り値を検査します。",
+        "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。",
+        "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.4/doc/man3/SSL_CTX_set1_curves.pod"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-ruby-tls-en",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-ruby400-ssl",
+        "locator": "ossl_sslctx_set_groups; HAVE_SSL_GET0_GROUP_NAME; verify_mode must be set to VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-ruby-tls",
+        "locator": "tasks/098/evidence/20261207-openssl-01/ruby-v2.json",
+        "scope": "remediation.execution.v1:0808144c8096b67ba33cc618268485578e6afd755c426756bdfb50a15837ac15"
+      },
+      {
+        "source_ref": "src:displayed-ruby-execution",
+        "locator": "displayed-remediation-eight-20261209/ruby-fixed-recipe-execution.json",
+        "scope": "remediation.execution.v1:a0e9ee4bf606bf48e9f30867a784359ea87e2b2e165f564cedc26650407c23b5"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.ruby-tls",
+      "language": "en",
+      "fields": {
+        "output_id": "reference.ruby-tls",
+        "title": "Configure a hybrid TLS group with Ruby OpenSSL",
+        "priority": "advisory",
+        "rationale": "Configure a hybrid TLS group with Ruby OpenSSL",
+        "remediation.kind": "code",
+        "example.language": "ruby",
+        "example.before": "require 'openssl'\nrequire 'socket'\nrequire 'timeout'\n\n# Provision ca_file through an authenticated channel; hostname is the peer DNS name.\nca_file, port, hostname, override = ARGV\nabort 'expected CA file, port and hostname' unless ca_file && port && hostname && !hostname.empty?\ncontext = OpenSSL::SSL::SSLContext.new\nabort 'unavailable groups method' unless context.respond_to?(:groups=)\nabort 'unavailable group observation' unless OpenSSL::SSL::SSLSocket.method_defined?(:group)\ncontext.min_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.max_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.verify_mode = OpenSSL::SSL::VERIFY_PEER\ncontext.verify_hostname = true\ncontext.ca_file = ca_file\ncontext.groups = 'X25519'\ncontext.groups = override if override\nTimeout.timeout(5) do\n  Socket.tcp('127.0.0.1', Integer(port), connect_timeout: 3) do |tcp|\n    ssl = OpenSSL::SSL::SSLSocket.new(tcp, context)\n    ssl.hostname = hostname\n    begin\n      ssl.connect\n      raise 'unverified peer' unless ssl.verify_result == OpenSSL::X509::V_OK\n      raise 'wrong protocol' unless ssl.ssl_version == 'TLSv1.3'\n      raise 'wrong negotiated group' unless ssl.group&.casecmp?(override || 'X25519')\n      puts \"authenticated TLS1.3 group=#{ssl.group}\"\n    ensure\n      ssl.close\n    end\n  end\nend\n",
+        "example.after": "require 'openssl'\nrequire 'socket'\nrequire 'timeout'\n\n# Provision ca_file through an authenticated channel; hostname is the peer DNS name.\nca_file, port, hostname, override = ARGV\nabort 'expected CA file, port and hostname' unless ca_file && port && hostname && !hostname.empty?\ncontext = OpenSSL::SSL::SSLContext.new\nabort 'unavailable groups method' unless context.respond_to?(:groups=)\nabort 'unavailable group observation' unless OpenSSL::SSL::SSLSocket.method_defined?(:group)\ncontext.min_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.max_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.verify_mode = OpenSSL::SSL::VERIFY_PEER\ncontext.verify_hostname = true\ncontext.ca_file = ca_file\ncontext.groups = 'X25519MLKEM768'\ncontext.groups = override if override\nTimeout.timeout(5) do\n  Socket.tcp('127.0.0.1', Integer(port), connect_timeout: 3) do |tcp|\n    ssl = OpenSSL::SSL::SSLSocket.new(tcp, context)\n    ssl.hostname = hostname\n    begin\n      ssl.connect\n      raise 'unverified peer' unless ssl.verify_result == OpenSSL::X509::V_OK\n      raise 'wrong protocol' unless ssl.ssl_version == 'TLSv1.3'\n      raise 'wrong negotiated group' unless ssl.group&.casecmp?(override || 'X25519MLKEM768')\n      puts \"authenticated TLS1.3 group=#{ssl.group}\"\n    ensure\n      ssl.close\n    end\n  end\nend\n",
+        "remediation.prerequisites": "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used Ruby 3.4.7, openssl gem 4.0.0 and linked OpenSSL 3.5.4. Check groups= and group separately; backend support does not establish wrapper methods.",
+        "remediation.cautions": "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release. This connection reference is a client. For a server, adapt only the native context protocol/group settings and retain server certificates, keys and existing authentication policy; verify negotiation from an authenticated client.",
+        "remediation.validation": "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success.",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.ruby:openssl",
+        "remediation.migration.minimum_version": "4.0.0",
+        "remediation.migration.tested_version": "4.0.0",
+        "remediation.capability.configure_groups": "cap:guidance-ruby400-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-ruby400-report-negotiated-group"
+      },
+      "steps": [
+        "Keep the original OpenSSL interface and upgrade its components when necessary. Execution used Ruby 3.4.7, openssl gem 4.0.0 and linked OpenSSL 3.5.4. Check groups= and group separately; backend support does not establish wrapper methods.",
+        "Arguments are an authenticated CA file, connection port and expected DNS hostname; the fourth argument is a test-only group override. Provision a dedicated peer certificate/key separately and trust its CA. Preserve certificate and hostname validation. This is TLS 1.3 hybrid key establishment, not PQC certificate authentication. Pins record testing; do not downgrade and revalidate the supported deployment release. This connection reference is a client. For a server, adapt only the native context protocol/group settings and retain server certificates, keys and existing authentication policy; verify negotiation from an authenticated client.",
+        "Run authenticated TLS 1.3 with a dedicated peer and confirm X25519MLKEM768 negotiation; run the X25519 Before separately. Distinguish invalid and unsupported draft names, non-overlap, untrusted peer, hostname mismatch and unavailable wrapper/backend/provider. Configuration acceptance, compilation or skipping is not connection success."
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/ruby/openssl/v4.0.0/ext/openssl/ossl_ssl.c"
+      ]
+    }
+  },
+  {
+    "id": "action:reference-ruby-tls-ja",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "evidence": [
+      {
+        "source_ref": "src:task098-ruby400-ssl",
+        "locator": "ossl_sslctx_set_groups; HAVE_SSL_GET0_GROUP_NAME; verify_mode must be set to VERIFY_PEER",
+        "scope": "Exact tested edition and documented API/build conditions; no deployed-environment or PQC certificate-authentication inference."
+      },
+      {
+        "source_ref": "src:task098-execution-ruby-tls",
+        "locator": "tasks/098/evidence/20261207-openssl-01/ruby-v2.json",
+        "scope": "remediation.execution.v1:0808144c8096b67ba33cc618268485578e6afd755c426756bdfb50a15837ac15"
+      },
+      {
+        "source_ref": "src:displayed-ruby-execution",
+        "locator": "displayed-remediation-eight-20261209/ruby-fixed-recipe-execution.json",
+        "scope": "remediation.execution.v1:a0e9ee4bf606bf48e9f30867a784359ea87e2b2e165f564cedc26650407c23b5"
+      }
+    ],
+    "body": {
+      "kind": "message",
+      "action_id": "advice.reference.ruby-tls",
+      "language": "ja",
+      "fields": {
+        "output_id": "reference.ruby-tls",
+        "title": "Ruby OpenSSLでTLSのhybrid groupを設定する",
+        "priority": "advisory",
+        "rationale": "Ruby OpenSSLでTLSのhybrid groupを設定する",
+        "remediation.kind": "code",
+        "example.language": "ruby",
+        "example.before": "require 'openssl'\nrequire 'socket'\nrequire 'timeout'\n\n# Provision ca_file through an authenticated channel; hostname is the peer DNS name.\nca_file, port, hostname, override = ARGV\nabort 'expected CA file, port and hostname' unless ca_file && port && hostname && !hostname.empty?\ncontext = OpenSSL::SSL::SSLContext.new\nabort 'unavailable groups method' unless context.respond_to?(:groups=)\nabort 'unavailable group observation' unless OpenSSL::SSL::SSLSocket.method_defined?(:group)\ncontext.min_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.max_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.verify_mode = OpenSSL::SSL::VERIFY_PEER\ncontext.verify_hostname = true\ncontext.ca_file = ca_file\ncontext.groups = 'X25519'\ncontext.groups = override if override\nTimeout.timeout(5) do\n  Socket.tcp('127.0.0.1', Integer(port), connect_timeout: 3) do |tcp|\n    ssl = OpenSSL::SSL::SSLSocket.new(tcp, context)\n    ssl.hostname = hostname\n    begin\n      ssl.connect\n      raise 'unverified peer' unless ssl.verify_result == OpenSSL::X509::V_OK\n      raise 'wrong protocol' unless ssl.ssl_version == 'TLSv1.3'\n      raise 'wrong negotiated group' unless ssl.group&.casecmp?(override || 'X25519')\n      puts \"authenticated TLS1.3 group=#{ssl.group}\"\n    ensure\n      ssl.close\n    end\n  end\nend\n",
+        "example.after": "require 'openssl'\nrequire 'socket'\nrequire 'timeout'\n\n# Provision ca_file through an authenticated channel; hostname is the peer DNS name.\nca_file, port, hostname, override = ARGV\nabort 'expected CA file, port and hostname' unless ca_file && port && hostname && !hostname.empty?\ncontext = OpenSSL::SSL::SSLContext.new\nabort 'unavailable groups method' unless context.respond_to?(:groups=)\nabort 'unavailable group observation' unless OpenSSL::SSL::SSLSocket.method_defined?(:group)\ncontext.min_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.max_version = OpenSSL::SSL::TLS1_3_VERSION\ncontext.verify_mode = OpenSSL::SSL::VERIFY_PEER\ncontext.verify_hostname = true\ncontext.ca_file = ca_file\ncontext.groups = 'X25519MLKEM768'\ncontext.groups = override if override\nTimeout.timeout(5) do\n  Socket.tcp('127.0.0.1', Integer(port), connect_timeout: 3) do |tcp|\n    ssl = OpenSSL::SSL::SSLSocket.new(tcp, context)\n    ssl.hostname = hostname\n    begin\n      ssl.connect\n      raise 'unverified peer' unless ssl.verify_result == OpenSSL::X509::V_OK\n      raise 'wrong protocol' unless ssl.ssl_version == 'TLSv1.3'\n      raise 'wrong negotiated group' unless ssl.group&.casecmp?(override || 'X25519MLKEM768')\n      puts \"authenticated TLS1.3 group=#{ssl.group}\"\n    ensure\n      ssl.close\n    end\n  end\nend\n",
+        "remediation.prerequisites": "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はRuby 3.4.7、openssl gem 4.0.0、linked OpenSSL 3.5.4です。backendだけでgroups=とgroupの有無を判断せず、両メソッドを確認します。",
+        "remediation.cautions": "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。 この接続例はクライアント用です。サーバーへ適用する場合は、ネイティブcontextのプロトコル・group設定を役割に合わせて変更し、サーバーの証明書・鍵・既存の認証方針を維持してください。認証済みクライアント側から合意groupを確認します。",
+        "remediation.validation": "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。",
+        "remediation.migration.role": "primary",
+        "remediation.migration.stage": "after_upgrade",
+        "remediation.migration.version_field": "project.library.ruby:openssl",
+        "remediation.migration.minimum_version": "4.0.0",
+        "remediation.migration.tested_version": "4.0.0",
+        "remediation.capability.configure_groups": "cap:guidance-ruby400-configure-hybrid-tls-groups",
+        "remediation.capability.inspect_negotiated_group": "cap:guidance-ruby400-report-negotiated-group"
+      },
+      "steps": [
+        "元のOpenSSLインターフェースを維持し、必要なら対応版へ更新してください。実行環境はRuby 3.4.7、openssl gem 4.0.0、linked OpenSSL 3.5.4です。backendだけでgroups=とgroupの有無を判断せず、両メソッドを確認します。",
+        "引数は認証済み経路で入手したCAファイル、接続port、期待するDNS hostnameです。4番目の引数は試験用group overrideです。専用相手は別途証明書・鍵を用意し、そのCAだけを信頼します。証明書とhostname検証を維持してください。この例はTLS 1.3のhybrid鍵共有であり、PQC証明書認証ではありません。固定版は検証記録です。ダウングレードせず、配備する対応版で再検証してください。 この接続例はクライアント用です。サーバーへ適用する場合は、ネイティブcontextのプロトコル・group設定を役割に合わせて変更し、サーバーの証明書・鍵・既存の認証方針を維持してください。認証済みクライアント側から合意groupを確認します。",
+        "信頼する専用相手とのTLS 1.3接続を実行し、合意groupがX25519MLKEM768であることを確認します。X25519のBeforeも別途実行します。無効名・未対応draft名、非共通group、信頼先・hostname不一致と未対応wrapper/backend/providerを区別して拒否し、設定受付・コンパイル・skipを接続成功に数えないでください。"
+      ],
+      "references": [
+        "https://raw.githubusercontent.com/ruby/openssl/v4.0.0/ext/openssl/ossl_ssl.c"
+      ]
+    }
+  }
+]

@@ -207,13 +207,7 @@ mod unix {
                 let Ok(entry) = entry else {
                     return;
                 };
-                if entry
-                    .file_name()
-                    .to_str()
-                    .is_some_and(|n| n.ends_with(".bin"))
-                {
-                    count += 1;
-                }
+                count_cache_file(&mut count, entry);
             }
             if count >= ENTRIES && self.dir.symlink_metadata(&name).is_err() {
                 return;
@@ -241,6 +235,16 @@ mod unix {
                 publish()
             };
             let _ = self.dir.remove_file(&temporary);
+        }
+    }
+
+    fn count_cache_file(count: &mut usize, entry: cap_std::fs::DirEntry) {
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.ends_with(".bin"))
+        {
+            *count += 1;
         }
     }
 }

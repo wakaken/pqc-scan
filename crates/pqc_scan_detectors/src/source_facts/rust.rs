@@ -70,11 +70,7 @@ fn type_path(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Opt
             if !registered_crate(ctx, krate) {
                 return None;
             }
-            return Some(if suffix.is_empty() {
-                imported.to_owned()
-            } else {
-                format!("{imported}::{suffix}")
-            });
+            return Some(append_suffix(suffix, imported));
         }
     }
     if registered_crate(ctx, root) {
@@ -87,6 +83,14 @@ fn type_path(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Opt
         return Some(format!("{krate}::{root}"));
     }
     None
+}
+
+fn append_suffix(suffix: &str, imported: &str) -> String {
+    if suffix.is_empty() {
+        imported.to_owned()
+    } else {
+        format!("{imported}::{suffix}")
+    }
 }
 fn type_family(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Option<String> {
     {
@@ -133,14 +137,18 @@ fn reference(
                     .knowledge_values(&format!("source.rust.type:{path}"))
                     .is_some())
         {
-            if let Some(hit) = facts
-                .hits
-                .get_mut("PQC_RUST_API")
-                .and_then(|hits| hits.get_mut(next))
-            {
-                hit.safe_preview = None;
-            }
+            record_reference(facts, next);
         }
+    }
+}
+
+fn record_reference(facts: &mut Facts, next: usize) {
+    if let Some(hit) = facts
+        .hits
+        .get_mut("PQC_RUST_API")
+        .and_then(|hits| hits.get_mut(next))
+    {
+        hit.safe_preview = None;
     }
 }
 fn generation(ctx: &Context<'_, '_>, node: Node<'_>, wildcards: &[String]) -> Option<String> {
@@ -283,12 +291,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
         }
         let krate = root_name(ctx, argument);
         {
-            let path = if argument.kind() == "use_as_clause" || argument.kind() == "scoped_use_list"
-            {
-                argument.child_by_field_name("path").unwrap_or(argument)
-            } else {
-                argument
-            };
+            let path = import_path(argument);
             reference(
                 ctx,
                 facts,
@@ -369,7 +372,7 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
         match node.kind() {
             "call_expression" => {
                 examined += 1;
-                if generation(ctx, node, &wildcards).is_some() {
+                if let Some(krate) = generation(ctx, node, &wildcards) {
                     {
                         if let Some(path) = node
                             .child_by_field_name("function")
@@ -377,6 +380,20 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                             .and_then(|p| type_path(ctx, p, &wildcards))
                         {
                             reference(ctx, facts, node, &path, "locally_imported_rust_type");
+                            if let Some(method) = node
+                                .child_by_field_name("function")
+                                .and_then(|f| f.child_by_field_name("name"))
+                            {
+                                facts.bind_context(
+                                    "PQC_RUST_API",
+                                    node.start_byte(),
+                                    format!(
+                                        "source.rust.generation:{krate}::{}",
+                                        ctx.source(method)
+                                    ),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                                );
+                            }
                         }
                     }
                     continue;
@@ -403,13 +420,19 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
                     };
                     if selected {
                         {
-                            if let Some((_, _, path)) = &role {
+                            if let Some((krate, _, path)) = &role {
                                 reference(
                                     ctx,
                                     facts,
                                     node,
                                     path,
                                     "local_ml_kem_receiver_provenance",
+                                );
+                                facts.bind_context(
+                                    "PQC_RUST_API",
+                                    node.start_byte(),
+                                    format!("source.rust.receiver:{krate}::{method}"),
+                                    pqc_scan_core::recommendation::context::SourceKind::ApiCall,
                                 );
                             }
                         }
@@ -418,22 +441,10 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
             }
             "scoped_identifier" | "scoped_type_identifier" => {
                 examined += 1;
-                let mut parent = node.parent();
+                let parent = node.parent();
                 let mut in_import = false;
                 let mut nested = false;
-                for _ in 0..MAX_DEPTH {
-                    let Some(p) = parent else {
-                        break;
-                    };
-                    if p.kind() == "use_declaration" {
-                        in_import = true;
-                        break;
-                    }
-                    if p.kind() == "scoped_identifier" || p.kind() == "scoped_type_identifier" {
-                        nested = true;
-                    }
-                    parent = p.parent();
-                }
+                resolve_aliases(parent, &mut in_import, &mut nested);
                 if !in_import && !nested && external(ctx, node) {
                     {
                         reference(
@@ -473,5 +484,29 @@ pub(super) fn inspect<'a>(ctx: &mut Context<'a, '_>, facts: &mut Facts, enabled:
             }
             _ => {}
         }
+    }
+}
+
+fn import_path(argument: Node<'_>) -> Node<'_> {
+    if argument.kind() == "use_as_clause" || argument.kind() == "scoped_use_list" {
+        argument.child_by_field_name("path").unwrap_or(argument)
+    } else {
+        argument
+    }
+}
+
+fn resolve_aliases(mut parent: Option<Node<'_>>, in_import: &mut bool, nested: &mut bool) {
+    for _ in 0..MAX_DEPTH {
+        let Some(p) = parent else {
+            break;
+        };
+        if p.kind() == "use_declaration" {
+            *in_import = true;
+            break;
+        }
+        if p.kind() == "scoped_identifier" || p.kind() == "scoped_type_identifier" {
+            *nested = true;
+        }
+        parent = p.parent();
     }
 }

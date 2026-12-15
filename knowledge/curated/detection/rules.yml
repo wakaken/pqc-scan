@@ -3035,8 +3035,8 @@
   {
     "id": "det:rule-pqc_ruby_classical_groups",
     "verification": "verified",
-    "reviewed_by": "/root/implementation_review_088",
-    "reviewed_at": "2026-12-02",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/GENERALITY-INDEPENDENT-REVIEW.md)",
+    "reviewed_at": "2026-12-10",
     "evidence": [
       {
         "source_ref": "src:baseline-pqc",
@@ -3062,7 +3062,7 @@
         "id": "PQC_RUBY_CLASSICAL_GROUPS",
         "kind": "regex",
         "scope": "config",
-        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\.(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$"
+        "pattern": "(?im)^\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*(?:groups|ecdh_curves)\\s*=\\s*['\"](?:X25519|X448|P-256|P-384|P-521)(?::(?:X25519|X448|P-256|P-384|P-521))*['\"]\\s*$"
       },
       "message_ref": "action:rule-pqc-ruby-classical-groups-en"
     }
@@ -4755,6 +4755,74 @@
         "pattern": "\\bEdDSA\\b"
       },
       "message_ref": "action:rule-ts-jwt-eddsa-alg-en"
+    }
+  },
+  {
+    "id": "det:rule-rustls-classical-group-reference",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "evidence": [
+      {
+        "source_ref": "src:library-history-rustls27-provider",
+        "locator": "CryptoProvider.kx_groups; aws_lc_rs::kx_group::X25519",
+        "scope": "Explicit source reference and provider configuration; no runtime or deployed protection assertion."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml"
+      },
+      "rule": {
+        "id": "TS_RUSTLS_CLASSICAL_GROUP_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "rust",
+        "pattern": "\\bX25519\\b"
+      },
+      "message_ref": "action:rule-ts-rustls-classical-group-reference-en"
+    }
+  },
+  {
+    "id": "det:rule-go-classical-group-reference",
+    "verification": "verified",
+    "reviewed_by": "/root/independent_review (displayed-remediation-eight-20261209/INDEPENDENT-CODE-DATA-ADMISSION.md)",
+    "reviewed_at": "2026-12-09",
+    "evidence": [
+      {
+        "source_ref": "src:task096-go124-tls-api",
+        "locator": "CurveID; CurvePreferences",
+        "scope": "Native TLS group list reference only, not proof that a returned list is installed or negotiated."
+      }
+    ],
+    "valid_from": null,
+    "valid_until": null,
+    "supersedes": [],
+    "body": {
+      "kind": "detection",
+      "channel": "lexical",
+      "adapter": "regex.v1",
+      "language": null,
+      "key": "TS_GO_CLASSICAL_GROUP_REFERENCE",
+      "target_ref": null,
+      "values": {
+        "file": "tree_sitter.yml"
+      },
+      "rule": {
+        "id": "TS_GO_CLASSICAL_GROUP_REFERENCE",
+        "kind": "tree_sitter",
+        "scope": "go",
+        "pattern": "\\btls\\.X25519\\b"
+      },
+      "message_ref": "action:rule-ts-go-classical-group-reference-en"
     }
   }
 ]

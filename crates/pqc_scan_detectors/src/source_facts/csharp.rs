@@ -9,7 +9,7 @@ use values::Values;
 const API: &str = "CSHARP_CRYPTO_API";
 const PQC: &str = "CSHARP_PQC_API";
 const REFERENCE: &str = "CSHARP_CRYPTO_REFERENCE";
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
 enum Kind<'k> {
     Classical(&'k str),
     Pqc(&'k str),
@@ -31,12 +31,48 @@ enum Kind<'k> {
         algorithm: Option<&'k str>,
         rule: &'static str,
         label: Option<&'k str>,
+        binding_key: Option<&'k str>,
     },
+}
+// Context provenance must not change legacy candidate equivalence.
+impl PartialEq for Kind<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        match (*self, *other) {
+            (
+                Self::Configured {
+                    role: a,
+                    algorithm: b,
+                    rule: c,
+                    label: d,
+                    ..
+                },
+                Self::Configured {
+                    role: e,
+                    algorithm: f,
+                    rule: g,
+                    label: h,
+                    ..
+                },
+            ) => (a, b, c, d) == (e, f, g, h),
+            _ => {
+                std::mem::discriminant(self) == std::mem::discriminant(other)
+                    && self.family() == other.family()
+            }
+        }
+    }
+}
+impl Eq for Kind<'_> {}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RsaOrigin {
+    Unknown,
+    Factory,
+    Declaration,
 }
 #[derive(Clone, Debug)]
 struct Key<'k> {
     kind: Kind<'k>,
     algorithm: String,
+    rsa_origin: RsaOrigin,
 }
 impl<'k> Kind<'k> {
     fn semantics(self) -> Self {
@@ -95,6 +131,7 @@ impl<'k> Kind<'k> {
     fn key(self) -> Option<Key<'k>> {
         Some(Key {
             kind: self,
+            rsa_origin: RsaOrigin::Unknown,
             algorithm: if matches!(
                 self.semantics(),
                 Self::CertificateChain | Self::XmlSignature
@@ -131,11 +168,7 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
             "CSHARP_CRYPTO_REFERENCE" => REFERENCE,
             _ => return None,
         };
-        let key = if exact.is_some() {
-            format!("source.csharp.class:{name}")
-        } else {
-            format!("source.csharp.prefix:{prefix}")
-        };
+        let key = class_key(name, exact, prefix);
         let algorithm = ctx.knowledge_target(&key);
         if algorithm.is_none()
             && !matches!(
@@ -154,7 +187,32 @@ fn class_info<'k>(ctx: &'k Context<'_, '_>, name: &str) -> Option<Kind<'k>> {
             algorithm,
             rule,
             label: binding.get("label").map(String::as_str),
+            binding_key: ctx
+                .knowledge
+                .as_ref()
+                .and_then(|kb| kb.detection("lookup.v1", &key))
+                .and_then(class_binding),
         })
+    }
+}
+
+fn class_binding(r: &pqc_scan_knowledge::Record) -> Option<&str> {
+    if let pqc_scan_knowledge::Body::Detection { key, .. } = &r.body {
+        Some(key.as_str())
+    } else {
+        None
+    }
+}
+
+fn class_key(
+    name: &str,
+    exact: Option<&std::collections::BTreeMap<String, String>>,
+    prefix: &str,
+) -> String {
+    if exact.is_some() {
+        format!("source.csharp.class:{name}")
+    } else {
+        format!("source.csharp.prefix:{prefix}")
     }
 }
 fn parameter(ctx: &Context<'_, '_>, name: &str) -> Option<String> {
@@ -319,6 +377,27 @@ fn emit(
             _ => "C# cryptographic source reference",
         },
     );
+    if let Kind::Configured {
+        binding_key: Some(key),
+        ..
+    } = kind
+    {
+        use pqc_scan_core::recommendation::context::SourceKind;
+        let source_kind = if matches!(
+            node.kind(),
+            "invocation_expression" | "object_creation_expression"
+        ) {
+            SourceKind::ApiCall
+        } else {
+            SourceKind::Symbol
+        };
+        facts.bind_context(
+            kind.id(),
+            node.start_byte(),
+            format!("{key}:{}", source_kind.as_str()),
+            source_kind,
+        );
+    }
 }
 pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRules<'_>) {
     let names = Names::new(ctx);
@@ -382,19 +461,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                         ))
                     })
                 };
-                if let Some(component) = component.filter(|_| {
-                    rules
-                        .get("SOURCE_CONSTRUCTION_REFERENCE")
-                        .is_some_and(|r| builtin(r, rules))
-                }) {
-                    facts.source_api(
-                        "SOURCE_CONSTRUCTION_REFERENCE",
-                        *n,
-                        "composite_traditional_component_reference_not_whole_construction_safety",
-                        &[component],
-                        "C# composite implementation component reference",
-                    );
-                }
+                record_component(facts, rules, n, component);
                 if let Some(key) = values.factory(*n, 0) {
                     emit(
                         facts,
@@ -431,6 +498,23 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                                 Some(&key.algorithm),
                                 "bounded_local_receiver_reference",
                             );
+                            if method == "SignData"
+                                && object.kind() == "identifier"
+                                && key.rsa_origin == RsaOrigin::Declaration
+                            {
+                                let binding = "source.csharp.class:System.Security.Cryptography.RSA:api_call_reference:System.Security.Cryptography.RSA.SignData";
+                                if ctx
+                                    .knowledge_values(&format!("source.remediation.{binding}"))
+                                    .is_some()
+                                {
+                                    facts.bind_context(
+                                        key.kind.id(),
+                                        n.start_byte(),
+                                        binding.into(),
+                                        pqc_scan_core::recommendation::context::SourceKind::ApiCall,
+                                    );
+                                }
+                            }
                         } else if crypto_operation_name(ctx, &method) {
                             names.mark_partial(PartialCause::UnresolvedCryptoBinding);
                         }
@@ -468,6 +552,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                                 algorithm: families.first().copied(),
                                 rule: PQC,
                                 label: None,
+                                binding_key: None,
                             }
                         },
                         Some(&selected[0]),
@@ -485,6 +570,7 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
                                 algorithm: Some(families[0]),
                                 rule: PQC,
                                 label: None,
+                                binding_key: None,
                             }
                         },
                         Some(families[0]),
@@ -514,6 +600,27 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts, rules: &SourceRu
     }
     facts.extend_partial_causes(names.partial_causes());
 }
+
+fn record_component(
+    facts: &mut Facts,
+    rules: &SourceRules<'_>,
+    n: &Node<'_>,
+    component: Option<&str>,
+) {
+    if let Some(component) = component.filter(|_| {
+        rules
+            .get("SOURCE_CONSTRUCTION_REFERENCE")
+            .is_some_and(|r| builtin(r, rules))
+    }) {
+        facts.source_api(
+            "SOURCE_CONSTRUCTION_REFERENCE",
+            *n,
+            "composite_traditional_component_reference_not_whole_construction_safety",
+            &[component],
+            "C# composite implementation component reference",
+        );
+    }
+}
 fn unique_kind<'k>(
     names: &Names<'_, '_, 'k>,
     node: Node<'_>,
@@ -527,8 +634,23 @@ fn unique_kind<'k>(
         .iter()
         .filter_map(|s| class_info(names.ctx, s))
         .collect();
+    let bindings: std::collections::BTreeSet<_> = found
+        .iter()
+        .filter_map(|kind| match kind {
+            Kind::Configured { binding_key, .. } => *binding_key,
+            _ => None,
+        })
+        .collect();
     found.dedup();
-    (found.len() == 1).then(|| found[0])
+    (found.len() == 1).then(|| {
+        let mut kind = found[0];
+        if bindings.len() > 1 {
+            if let Kind::Configured { binding_key, .. } = &mut kind {
+                *binding_key = None;
+            }
+        }
+        kind
+    })
 }
 fn inside_call(mut node: Node<'_>, ctx: &Context<'_, '_>) -> bool {
     for _ in 0..64 {
