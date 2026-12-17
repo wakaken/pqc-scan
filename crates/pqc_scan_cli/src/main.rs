@@ -138,6 +138,9 @@ struct ScanArgs {
     /// Write the Cryptographic Inventory and Evidence Report to scan.inventory.v1.json.
     #[arg(long)]
     inventory_json: bool,
+    /// Write the offline cryptographic dependency graph to a new output directory.
+    #[arg(long, requires = "inventory_json")]
+    crypto_graph: bool,
 
     /// Offline KB advisory policy. New assessments require migration-review-v2.
     #[arg(long, value_parser = ["migration-review-v1", "migration-review-v2"], requires = "inventory_json")]
@@ -391,7 +394,7 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         "duplicate_knowledge_selection"
     );
     let knowledge = scan_knowledge(&args, knowledge)?;
-    let rules = rule_selection::load(args.rules_dir.as_deref(), knowledge)?;
+    let rules = rule_selection::load(args.rules_dir.as_deref(), knowledge.clone())?;
     anyhow::ensure!(!rules.is_empty(), "no rules found in selected rule set");
 
     let config = ScanConfig {
@@ -400,7 +403,13 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
         threads: args.threads,
     };
 
-    let detectors = default_detectors();
+    let mut detectors = default_detectors();
+    let graph = args
+        .crypto_graph
+        .then(|| std::sync::Arc::new(pqc_scan_detectors::GraphCollector::new(&config.root)));
+    if let Some(observer) = &graph {
+        detectors.push(observer.clone());
+    }
     let native_options = if args.inventory_json || args.cyclonedx_17 {
         Some(NativeOptions::new(args.repository_scope.as_deref())?)
     } else {
@@ -429,24 +438,72 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
     if let Some(observer) = observer {
         observer(pipeline::ScanProgress::WritingReports);
     }
-    let mut receipts = pqc_scan_report::write_document_reports_with_receipts(
+    drop(detectors);
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let staging = graph
+        .as_ref()
+        .map(|_| pqc_scan_core::safe_output::ReportSet::new(&args.out_dir))
+        .transpose()?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let destination = staging
+        .as_ref()
+        .map_or(args.out_dir.as_path(), |set| set.path());
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let destination = {
+        anyhow::ensure!(graph.is_none(), "unsafe_graph_destination");
+        args.out_dir.as_path()
+    };
+    // Finish the graph before rendering HTML so links use only the bindings
+    // of this exact inventory. Keep the original publication/receipt order.
+    let mut inventory_receipt = None;
+    let export = if let Some(graph) = graph {
+        let receipt = pqc_scan_report::write_inventory_json_with_receipt(&document, destination)?;
+        let export = std::sync::Arc::try_unwrap(graph)
+            .map_err(|_| anyhow::anyhow!("graph_in_use"))?
+            .finish_document(
+                document.native().context("missing_inventory")?,
+                &receipt.sha256,
+            )?;
+        inventory_receipt = Some(receipt);
+        Some(export)
+    } else {
+        None
+    };
+    let mut receipts = pqc_scan_report::write_document_reports_with_graph(
         &document,
         assessment.as_ref(),
         args.diagnostics,
-        &args.out_dir,
+        destination,
         args.format.into(),
         args.lang.into(),
+        export.as_ref(),
     )?;
     publish_supplements(
         args.cyclonedx_17,
         args.diagnostics,
-        args.inventory_json,
-        &args.out_dir,
+        args.inventory_json && inventory_receipt.is_none(),
+        destination,
         &document,
         &mut receipts,
     )?;
+    receipts.extend(inventory_receipt);
     let legacy_assessment_path =
-        publish_assessment(&args.out_dir, assessment.as_ref(), &mut receipts)?;
+        publish_assessment(destination, assessment.as_ref(), &mut receipts)?;
+    if let Some(export) = export {
+        let with_report = matches!(args.format, FormatArg::All | FormatArg::Html);
+        for (name, bytes) in pqc_scan_report::crypto_graph::artifacts_with_knowledge(
+            &export,
+            args.lang.into(),
+            with_report,
+            &knowledge,
+            &knowledge.manifest().reference_date,
+        )? {
+            receipts.push(pqc_scan_core::safe_output::write_with_receipt(
+                &destination.join(name),
+                bytes,
+            )?);
+        }
+    }
     if let Some(kb) = rules.shared_knowledge() {
         receipts.push(knowledge_provenance::write(
             kb,
@@ -454,8 +511,17 @@ fn scan_cmd_with_knowledge_and_progress<WOut: Write, WErr: Write>(
             &document,
             assessment.as_ref(),
             &receipts,
-            &args.out_dir,
+            destination,
         )?);
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(set) = staging {
+        set.commit(&receipts)?;
+        for r in &mut receipts {
+            r.path = args
+                .out_dir
+                .join(r.path.file_name().context("invalid_graph_path")?);
+        }
     }
     for out in receipts
         .into_iter()

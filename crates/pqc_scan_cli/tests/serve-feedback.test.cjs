@@ -441,3 +441,18 @@ test('live size validation disables scanning across polling and navigation until
  prevented=false;field.listeners.keydown({key:'a',metaKey:true,preventDefault(){prevented=true;}});assert.equal(prevented,false);
  await p.get('scan').click();assert.deepEqual(posts(p),['api/scan?path=alpha&max_file_size_mib=64']);
 });
+
+test('graph selection is captured for the whole batch and locked during scans', async () => {
+  const p = await page('', [], folders);
+  row(p,0).click(); row(p,1).click();
+  const graph = p.get('crypto-graph');
+  graph.checked = true;
+  await p.get('scan').click();
+  assert.equal(graph.disabled, true);
+  graph.checked = false;
+  p.state.jobs = [ready(1,'alpha')]; await p.tick();
+  assert.deepEqual(posts(p), ['alpha','beta'].map(name =>
+    'api/scan?path='+name+'&crypto_graph=true&max_file_size_mib=2'));
+  p.state.jobs = [ready(1,'alpha'),ready(2,'beta')]; await p.tick();
+  assert.equal(graph.disabled, false);
+});

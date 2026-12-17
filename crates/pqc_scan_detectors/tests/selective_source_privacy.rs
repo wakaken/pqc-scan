@@ -1184,3 +1184,79 @@ fn cumulative_jwt_budget_exhaustion_restores_full_argument_protection() {
         }
     }
 }
+
+#[test]
+fn jwt_payloads_and_signing_keys_are_protected_in_python_and_ruby() {
+    for (ext, source) in [
+        (
+            "py",
+            "import jwt\njwt.encode('SYNTH087_PAYLOAD', 'SYNTH087_KEY', algorithm='RS256')",
+        ),
+        (
+            "py",
+            "import jwt\nx='SYNTH087_ALIAS'\njwt.encode(payload={}, key=x, algorithm='RS256')",
+        ),
+        (
+            "rb",
+            "require 'jwt'\nJWT.encode('SYNTH087_PAYLOAD','SYNTH087_KEY','RS256')",
+        ),
+        (
+            "rb",
+            "require 'jwt'\nx='SYNTH087_ALIAS'\nJWT.encode({},x,'RS256')",
+        ),
+    ] {
+        for wide in [false, true] {
+            let doc = scan(source, ext, wide);
+            assert!(!doc.legacy().findings.is_empty());
+            for output in [
+                serde_json::to_string(doc.legacy()).unwrap(),
+                serde_json::to_string(doc.native().unwrap()).unwrap(),
+            ] {
+                assert!(!output.contains("SYNTH087_"), "{ext}, wide={wide}");
+            }
+        }
+    }
+}
+
+#[test]
+fn ruby_nonlocal_jwt_keys_are_private_and_python_algorithm_options_stay_public() {
+    for local in ["K", "@k", "@@k", "$k"] {
+        let source = format!(
+            "require 'jwt'\n{local} = 'SYNTH087_NONLOCAL'\nJWT.encode({{}}, {local}, 'RS256')"
+        );
+        let doc = scan(&source, "rb", false);
+        assert!(!doc.legacy().findings.is_empty());
+        assert!(!serde_json::to_string(doc.legacy())
+            .unwrap()
+            .contains("SYNTH087_"));
+    }
+    let doc = scan(
+        "import jwt\ndef sign(p,k): return jwt.encode(p,k,algorithm='RS256')",
+        "py",
+        false,
+    );
+    assert!(doc.legacy().findings.iter().any(|f| f
+        .source_snippet
+        .as_ref()
+        .is_some_and(|s| s.lines.iter().any(|l| l.text.contains("algorithm='RS256'")))));
+}
+
+#[test]
+fn python_interpolated_jwt_keeps_only_public_algorithms_visible() {
+    let source = r#"import jwt
+raise ValueError(f"SYNTH087_PREFIX {jwt.encode('SYNTH087_MESSAGE', k, algorithm='RS256')} {jwt.encode({}, 'SYNTH087_KEY', algorithm='ES256')} SYNTH087_SUFFIX")"#;
+    for wide in [false, true] {
+        let doc = scan(source, "py", wide);
+        for output in [
+            serde_json::to_string(doc.legacy()).unwrap(),
+            serde_json::to_string(doc.native().unwrap()).unwrap(),
+        ] {
+            assert!(!output.contains("SYNTH087_"));
+        }
+        assert!(doc
+            .legacy()
+            .findings
+            .iter()
+            .any(|f| f.evidence.r#match == "RS256"));
+    }
+}

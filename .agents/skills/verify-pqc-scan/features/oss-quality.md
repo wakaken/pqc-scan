@@ -80,6 +80,10 @@ comparison and any accuracy claims separate.
    Require byte equality for fixed-input assessments. Preserve mismatches for
    investigation. Apply the storage policy to raw evidence and intermediates.
 
+For [v0.7 graph evaluation](../../../../docs/roadmap/v0.7/IMPLEMENTATION-PLAN.md#phase-6), keep the seven pinned OSS inputs, scopes, labels, rules, KB and two threads fixed. Compare all 19 API sites and 15 cross-file calls by owner, location, target and import or definition evidence. Check four decode controls, scheme sites, stops and unchanged findings separately. Report missed and incorrect connections. Keep these results separate from corpus-wide detector quality.
+
+For multilingual comparisons, bind each split to OSS revisions and identical batches. Score default paths separately from candidate-inclusive references. Retain truncated inputs and report coverage. Give per-language TP, FP, FN, TN, precision, recall, F1, F2 and 95% intervals. Precision is undefined with no predicted positives. Record label provenance, sampling seed, actual output population and independently checked sample sizes. Disclose reused evaluation sets, missing inputs and shortfalls against targets.
+
 ## Gotchas
 
 `tests/quality/run.py --skip-benchmarks` skips synthetic benchmark repetitions but

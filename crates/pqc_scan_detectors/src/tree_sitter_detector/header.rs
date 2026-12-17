@@ -39,6 +39,7 @@ pub(super) fn inspect(
         half(budget, false),
         repository,
         Some((tree_sitter_c::LANGUAGE.into(), "c")),
+        &mut Default::default(),
     )?;
     let cpp = detect_candidate(
         file,
@@ -47,6 +48,7 @@ pub(super) fn inspect(
         half(budget, true),
         repository,
         Some((tree_sitter_cpp::LANGUAGE.into(), "cpp")),
+        &mut Default::default(),
     )?;
     Ok(consolidate(&c, &cpp, rules, observe))
 }

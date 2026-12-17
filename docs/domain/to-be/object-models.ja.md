@@ -86,3 +86,102 @@ flowchart TB
 
 - **EX5 · UC4・UC5 / M3**　現行機器の制約を供給元が確認した想定です。ライブラリ更新だけでは解決せず、機器交換案も検証前です。今回の PQC 導入実績と次の変更への対応力を分けます。
 - **EX7 · UC3・UC7 / M2**　同じ評価日、同じ根拠で適用方針だけを変更します。期限まで6か月、所要時間9か月なら、計画上3か月不足します。評価が変わった理由は方針の改訂であり、再検査や配備変更を行った事実はありません。
+
+<a id="v07"></a>
+
+## v0.7 · EX2 の送金指図で共通設定を逆引きする
+
+[Phase 6-11](phase-6-11.ja.md) の通常送信 u1、再送 u2、共通署名箇所 l1 を USE1、USE2、`signToken` に置き換えます。業務上の区別は [SC04](scenarios.ja.md#sc04)、通常送信だけ本番確認済みという条件は [SC05](scenarios.ja.md#sc05) に沿います。既存例の検出 F1〜F3 はこの入力の予想件数には使いません。
+
+同じ本番構成で2利用を登録します。`links` の各項目で順に `send.ts:2`、`retry.ts:2` を呼び出し元、`sign.ts:4` を共通の修正箇所と申告します。USE1 だけに有効な利用確認記録 r1 があります。両方の相手は partner と申告され、新方式の受け入れは未回答と仮定します。EX2 の取引先の回答は引き継ぎません。
+
+### 追加する静的な事実
+
+ファイル名のコメントを除いて各ファイルを1行目から数えます。以下は型注釈を省いた架空の入力です。設定の参照元、API の import、呼び出し式、独立した検証用の指定を手で照合します。
+
+```ts
+// config.ts
+export const ALG = 'RS256';
+
+// sign.ts
+import jwt from 'jsonwebtoken';
+import { ALG } from './config';
+export function signToken(p, k) {
+  return jwt.sign(p, k, { algorithm: ALG });
+}
+
+// send.ts
+import { signToken } from './sign';
+export function send(p, k) { return signToken(p, k); }
+
+// retry.ts
+import { signToken } from './sign';
+export function retry(p, k) { return signToken(p, k); }
+
+// verify.ts
+import jwt from 'jsonwebtoken';
+export function check(t, k) {
+  return jwt.verify(t, k, { algorithms: ['RS256'] });
+}
+```
+
+```mermaid
+flowchart TB
+  USE1["USE1 通常送信の署名<br/>本番確認済み"] -->|申告| Send["send.ts · send"]
+  USE2["USE2 再送の署名<br/>本番未確認"] -->|申告| Retry["retry.ts · retry"]
+  Send -->|直接呼び出し| Sign["sign.ts · signToken"]
+  Retry -->|直接呼び出し| Sign
+  Sign -->|API 呼び出し| API["jwt.sign"]
+  API -->|import 元| Lib["jsonwebtoken"]
+  Sign -->|設定参照| Config["config.ts · ALG"]
+  Config -->|定数値| Scheme["RS256"]
+  Check["verify.ts · check"] -->|検証用に直接指定| Scheme
+```
+
+図は[依存の向き](domain-model.ja.md#v07)を示し、申告した修正箇所は共通関数に重ねて示します。`verify.ts` は別業務のローカル検証です。取引先の実装とは結び付けません。図では検証側の API を省略しています。
+
+[DT30〜DT32](decision-tables.ja.md#v07) が合意済みの判断です。業務申告をすべて外すと、図の USE1・USE2 と申告の矢印が消えます。直接呼び出し2か所は残りますが、業務利用数と本番状況は不明です。
+
+### 表示案 · HTML で根拠を開いた状態と JSON 抜粋
+
+左の設定元から矢印をさかのぼります。太線が選択中の関係です。
+
+```mermaid
+flowchart RL
+  Sign["sign.ts · signToken"] -->|設定参照 · 選択中| Config["config.ts · ALG<br/>逆引きの起点"]
+  Send["send.ts · send"] -->|直接呼び出し| Sign
+  Retry["retry.ts · retry"] -->|直接呼び出し| Sign
+  USE1["USE1 通常送信<br/>本番確認済み"] -->|申告| Send
+  USE2["USE2 再送<br/>本番未確認"] -->|申告| Retry
+  style Config fill:#dceeff,stroke:#316793,color:#112f47
+  linkStyle 0 stroke:#316793,stroke-width:3px
+```
+
+| 操作 | 画面に表示する内容 |
+|---|---|
+| 方式名 RS256 を検索 | 指定は2か所。`config.ts:1` と `verify.ts:3`。方式の指定数と検出件数は別。 |
+| `config.ts:1` の ALG を選択 → 逆引き | 共通署名関数1か所、呼び出し元2か所、登録2利用、本番確認済み1利用。選んだ方式の設定元は1か所。`verify.ts` は含まない。 |
+| `signToken → ALG` を開く | `sign.ts:4` の algorithm 引数、`sign.ts:2` の名前付き import、`config.ts:1` の定義。静的な参照を確認。実行時の選択は不明。 |
+| 次の確認 | 設定と署名 API の対応を調べ、通常送信と再送をそれぞれ確認する。再送の運用記録と partner の検証条件を求める。 |
+
+次の JSON は経路の説明用です。逆引きでも矢印の向きは維持します。`links[0]`、`links[1]`、r1 は上の申告を指す略記です。表示名や配列の位置を永続 ID にする提案ではありません。[実際の出力](../../user/REPORTS.ja.md#crypto-graph)は入力内の数値 ID で対象を参照し、図で省略した検証 API とライブラリの関係も含みます。
+
+```json
+{
+  "start": "config.ts#ALG",
+  "direction": "reverse",
+  "edges": [
+    {"from":"sign.ts#signToken","to":"config.ts#ALG","kind":"reads","evidence":["sign.ts:2","sign.ts:4","config.ts:1"]},
+    {"from":"send.ts#send","to":"sign.ts#signToken","kind":"calls","evidence":["send.ts:1-2","sign.ts:3"]},
+    {"from":"retry.ts#retry","to":"sign.ts#signToken","kind":"calls","evidence":["retry.ts:1-2","sign.ts:3"]},
+    {"from":"USE1","to":"send.ts#send","kind":"declared","evidence":["links[0]"]},
+    {"from":"USE2","to":"retry.ts#retry","kind":"declared","evidence":["links[1]"]}
+  ],
+  "uses": [
+    {"id":"USE1","confirmation":"active","evidence":["r1"]},
+    {"id":"USE2","confirmation":"unknown","evidence":[]}
+  ]
+}
+```
+
+[条件を変えて同じ経路を確認する](scenarios.ja.md#v07)。

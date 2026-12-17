@@ -28,3 +28,14 @@ These terms complement the current glossary. They name concepts for requirements
 **Configuration equivalence review（構成同等性の確認）** — A responsible person confirms that a specific tested condition transfers to another environment. This does not create a test execution in that environment.
 
 **Common ambiguity.** A finding records a rule match. A current `Target` is a review unit within saved input. Neither has guaranteed one-to-one correspondence with a business use. A current `Readiness` of `ready` does not establish a successful deployment.
+
+<a id="v07"></a>
+
+## v0.7 · Reading paths
+
+| 日本語 | English | Meaning and boundary |
+|---|---|---|
+| 暗号依存関係グラフ | Cryptographic Dependency Graph | A view for following [evidence-backed relationships](domain-model.md#v07) between uses, implementations, schemes and related points. |
+| 設定元 | Setting definition | The specific site defining a value, such as ALG in `config.ts` in the [example](object-models.md#v07). Other sites with the same value remain distinct. |
+| 方式名検索 | Scheme name search | List sites specifying a scheme across operations. These sites can use different setting definitions. |
+| 逆引き | Reverse traversal | Follow incoming relationships to find what references a selected point. Each relationship retains its forward meaning. |

@@ -135,6 +135,7 @@
     }
     $("clear-folders").disabled = !count || locked();
     $("exclude-tests").disabled = locked();
+    $("crypto-graph").disabled = locked();
     $("max-file-size-mib").disabled = locked();
     const sizeValid = validFileSize();
     $("scan").disabled = folderLoading || locked() || !count || !listing || connectionFailed || !sizeValid;
@@ -434,7 +435,7 @@
     busy = true;
     renderProgress(null, true);
     try {
-      const job = await api("api/scan?path=" + encodeURIComponent(batch.paths[batch.index]) + (batch.excludeTests ? "&exclude_tests=true" : "") + "&max_file_size_mib=" + batch.maxFileSizeMiB, {method: "POST"});
+      const job = await api("api/scan?path=" + encodeURIComponent(batch.paths[batch.index]) + (batch.excludeTests ? "&exclude_tests=true" : "") + (batch.cryptoGraph ? "&crypto_graph=true" : "") + "&max_file_size_mib=" + batch.maxFileSizeMiB, {method: "POST"});
       batch.jobId = job.id;
     } catch {
       // A lost response may follow an accepted request. Never retry a POST automatically.
@@ -546,7 +547,7 @@
       $("max-file-size-mib").focus();
       return;
     }
-    batch = {maxFileSizeMiB, paths: [...selectedFolders], excludeTests: $("exclude-tests").checked, index: 0, jobId: null, results: []};
+    batch = {maxFileSizeMiB, paths: [...selectedFolders], excludeTests: $("exclude-tests").checked, cryptoGraph: $("crypto-graph").checked, index: 0, jobId: null, results: []};
     feedback("");
     await startNextFolder();
   });

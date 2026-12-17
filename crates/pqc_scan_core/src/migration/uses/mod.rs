@@ -22,7 +22,7 @@ pub const JSON: &str = "migration.use-assessment.v1.json";
 pub const HTML: &str = "migration.use-assessment.html";
 pub const MARKDOWN: &str = "migration.use-assessment.md";
 
-fn inventory(e: &SavedEvidence) -> Result<NativeScan> {
+pub(crate) fn inventory(e: &SavedEvidence) -> Result<NativeScan> {
     if e.input().format != InputFormat::InventoryV1 {
         return Err(Error::UnsupportedFormat);
     }

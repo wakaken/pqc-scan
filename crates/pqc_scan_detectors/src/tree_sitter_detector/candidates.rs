@@ -21,6 +21,7 @@ pub(super) fn detect_candidate(
     budget: DetectorBudget,
     repository: Option<&RepositoryContext>,
     selected: Option<(Language, &'static str)>,
+    references: &mut crate::source_facts::SigningReferences,
 ) -> Result<DetectorOutcome> {
     let Some(text) = file.text.as_deref() else {
         return Ok(DetectorOutcome::new(
@@ -56,7 +57,7 @@ pub(super) fn detect_candidate(
     let mut queue = view.candidates(file);
     queue.resolve_aliases(&view);
     queue.check_script(&view, file);
-    let facts = crate::source_facts::inspect_in_repository(
+    let mut facts = crate::source_facts::inspect_in_repository(
         parsed.tree.root_node(),
         text,
         language,
@@ -65,6 +66,9 @@ pub(super) fn detect_candidate(
         Some(&file.path),
         repository,
     );
+    if facts.status() == DetectorStatus::Complete {
+        *references = std::mem::take(&mut facts.signing_references);
+    }
     queue.include_facts(&facts, language);
     let scan = Inspection {
         file: file.path.to_string_lossy().into_owned(),

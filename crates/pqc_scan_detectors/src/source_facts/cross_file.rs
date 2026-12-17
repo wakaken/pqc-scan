@@ -98,7 +98,10 @@ fn nodes(root: Node<'_>) -> Option<Vec<Node<'_>>> {
     }
     Some(result)
 }
-fn imports<'a>(all: &[Node<'a>], text: &str) -> BTreeMap<String, (String, String, usize)> {
+pub(super) fn imports<'a>(
+    all: &[Node<'a>],
+    text: &str,
+) -> BTreeMap<String, (String, String, usize)> {
     let mut out = BTreeMap::new();
     for &node in all.iter().filter(|n| n.kind() == "import_statement") {
         let Some(source) = node

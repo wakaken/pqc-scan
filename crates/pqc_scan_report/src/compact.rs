@@ -301,6 +301,9 @@ pub(crate) fn html_report_with_context(
     let document = context.map(|c| c.document);
     let view = crate::deduplicated::project_with_document(result, knowledge, document);
     let mut layout = html_view(result, &view, knowledge, document, &guide_url);
+    layout.graph_edges = context
+        .and_then(|c| c.graph)
+        .map(|graph| graph.finding_edges());
     let en = layout.render(context)?;
     layout.lang = ReportLanguage::Ja;
     let ja = layout.render(context)?;
@@ -426,6 +429,7 @@ fn html_view<'a>(
         knowledge,
         document,
         guide_url,
+        graph_edges: None,
         view,
         groups,
         guide_groups,
@@ -443,6 +447,7 @@ struct CompactPage<'a> {
     knowledge: Option<&'a pqc_scan_core::knowledge::KnowledgePresentation>,
     document: Option<&'a pqc_scan_core::ScanDocument>,
     guide_url: &'a str,
+    graph_edges: Option<BTreeMap<&'a str, usize>>,
     view: &'a crate::deduplicated::View<'a>,
     groups: Vec<RuleGroup<'a>>,
     guide_groups: Vec<RuleGroup<'a>>,
@@ -484,7 +489,16 @@ impl<'a> CompactPage<'a> {
             "耐量子暗号への移行調査レポート",
         );
         writeln!(out, "<main class=\"container\" data-report-view lang=\"{}\" data-compact-report><a class=\"skip-link\" href=\"#findings\">{}</a>", label(lang,"en","ja"),label(lang,"Skip to findings","検出結果へ移動"))?;
-        writeln!(out, "<header class=\"top\"><div><p class=\"eyebrow\">pqc-scan <span> / </span> {}</p><h1>{title}</h1></div><p class=\"meta\">{}<br><time data-local-time datetime=\"{}\" title=\"{}\">{}</time></p></header>", label(lang,"Static analysis","静的解析"),label(lang,"Generated","作成日時"), result.generated_at.to_rfc3339(),result.generated_at.to_rfc3339(),result.generated_at.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M:%S %Z (UTC%:z)"))?;
+        let graph = if self.graph_edges.is_some() {
+            format!(
+                r#"<a class="graph-link" data-graph-link href="{}">{}</a>"#,
+                crate::crypto_graph::HTML,
+                label(lang, "PQC migration impact graph", "PQC移行影響グラフ")
+            )
+        } else {
+            String::new()
+        };
+        writeln!(out, "<header class=\"top\"><div><p class=\"eyebrow\">pqc-scan <span> / </span> {}</p><h1>{title}</h1>{graph}</div><p class=\"meta\">{}<br><time data-local-time datetime=\"{}\" title=\"{}\">{}</time></p></header>", label(lang,"Static analysis","静的解析"),label(lang,"Generated","作成日時"), result.generated_at.to_rfc3339(),result.generated_at.to_rfc3339(),result.generated_at.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M:%S %Z (UTC%:z)"))?;
         let inv = result.findings.iter().filter(|f| inventory(f)).count();
         writeln!(out, "<section class=\"summary\">")?;
         let mut metrics = vec![
@@ -682,6 +696,22 @@ impl<'a> CompactPage<'a> {
             label(lang, "Severity", "重大度"),
             severity(lang, f.severity.as_str())
         )?;
+        if let Some(edges) = &self.graph_edges {
+            let mut targets = originals
+                .iter()
+                .filter_map(|f| edges.get(f.finding_id.as_str()));
+            if let Some(edge) = targets
+                .next()
+                .filter(|first| targets.all(|other| other == *first))
+            {
+                writeln!(
+                    out,
+                    r#"<a data-graph-link href="{}#edge-{edge}-finding-{index}">{}</a>"#,
+                    crate::crypto_graph::HTML,
+                    label(lang, "View dependency path", "依存経路を見る")
+                )?;
+            }
+        }
         self.matched_rules(&mut technical, card, originals)?;
         self.source(out, &mut technical, card)?;
         writeln!(out, "<p><strong>{}</strong>: {}</p></section><section id=\"finding-{index}-guidance\" data-occ-panel=\"guidance\" tabindex=\"0\">",label(lang,"Check","確認すること"),h(&check))?;

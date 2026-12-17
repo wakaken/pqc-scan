@@ -1,0 +1,211 @@
+[
+  {
+    "files": {
+      "config.py": "ALG = \"RS256\"",
+      "sign.py": "import jwt\nfrom .config import ALG\ndef sign(p,k):\n    return jwt.encode(p,k,algorithm=ALG)\n# SYNTHETIC_PRIVATE_CANARY",
+      "send.py": "from .sign import sign\ndef send(p,k):\n    return sign(p,k)",
+      "verify.py": "import jwt\ndef check(p,k):\n    return jwt.decode(p,k,algorithms=[\"RS256\"])"
+    },
+    "paths": [
+      "config.py",
+      "sign.py",
+      "send.py",
+      "verify.py"
+    ],
+    "api": "jwt.encode",
+    "scheme": "RS256",
+    "dynamic": "def send(p,k): return actions[name](p,k)",
+    "ambiguous": "from .sign import sign\ndef send(sign,p,k): return sign(p,k)",
+    "library": "jwt (Python)",
+    "rule": "JWT_RS256",
+    "shadow": "import jwt\nfrom .config import ALG\ndef sign(p,k,ALG):\n    return jwt.encode(p,k,algorithm=ALG)\n# SYNTHETIC_PRIVATE_CANARY",
+    "import": "from .config import ALG",
+    "protected": "import jwt\nfrom .config import ALG\ndef sign(p,k):\n    note = \"GRAPH_LITERAL_CANARY\"\n    return jwt.encode(p,k,algorithm=ALG)\n# SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "config.rb": "ALG = \"RS256\"",
+      "sign.rb": "require 'jwt'\nrequire_relative 'config'\ndef sign(p,k)\n  JWT.encode(p,k,ALG)\nend\n# SYNTHETIC_PRIVATE_CANARY",
+      "send.rb": "require_relative 'sign'\ndef send(p,k)\n  sign(p,k)\nend",
+      "verify.rb": "require 'jwt'\ndef check(p,k)\n  JWT.encode(p,k,'RS256')\nend"
+    },
+    "paths": [
+      "config.rb",
+      "sign.rb",
+      "send.rb",
+      "verify.rb"
+    ],
+    "api": "JWT.encode",
+    "scheme": "RS256",
+    "dynamic": "def send(p,k)\n handlers[name].call(p,k)\nend",
+    "ambiguous": "require_relative 'sign'\nrequire_relative 'other'\ndef send(p,k)\n sign(p,k)\nend",
+    "library": "jwt (Ruby)",
+    "rule": "TS_RUBY_RSA_USAGE",
+    "shadow": "require 'jwt'\nrequire_relative 'config'\ndef sign(p,k)\n  ALG = other\n  JWT.encode(p,k,ALG)\nend\n# SYNTHETIC_PRIVATE_CANARY",
+    "import": "require_relative 'config'",
+    "protected": "require 'jwt'\nrequire_relative 'config'\ndef sign(p,k)\n  note = \"GRAPH_LITERAL_CANARY\"\n  JWT.encode(p,k,ALG)\nend\n# SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "config.php": "<?php const ALG = \"sha256\";",
+      "sign.php": "<?php\nrequire_once 'config.php';\nuse function openssl_sign;\nfunction sign($p,$k) {\n  return openssl_sign($p,$s,$k,ALG);\n} // SYNTHETIC_PRIVATE_CANARY",
+      "send.php": "<?php\nrequire_once 'sign.php';\nfunction send($p,$k) { return sign($p,$k); }",
+      "verify.php": "<?php\nuse function openssl_verify;\nfunction check($p,$s,$k) { return openssl_verify($p,$s,$k,\"sha256\"); }"
+    },
+    "paths": [
+      "config.php",
+      "sign.php",
+      "send.php",
+      "verify.php"
+    ],
+    "api": "openssl_sign",
+    "scheme": "sha256",
+    "dynamic": "<?php function send($f){return $f();}",
+    "ambiguous": "<?php require_once 'sign.php'; require_once 'other.php'; function send(){return sign();}",
+    "library": "OpenSSL (PHP)",
+    "rule": "PHP_CRYPTO_API",
+    "shadow": "<?php\nrequire_once 'config.php';\nuse function openssl_sign;\nfunction sign($p,$k) {\n  return openssl_sign($p,$s,$k,$ALG);\n} // SYNTHETIC_PRIVATE_CANARY",
+    "import": "require_once 'config.php';",
+    "protected": "<?php\nrequire_once 'config.php';\nuse function openssl_sign;\nfunction sign($p,$k) {\n  $note = \"GRAPH_LITERAL_CANARY\";\n  return openssl_sign($p,$s,$k,ALG);\n} // SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "Config.java": "class Config { static final String ALG = \"SHA256withRSA\"; }",
+      "Sign.java": "import java.security.Signature;\nclass Sign {\n  static Signature sign() throws Exception {\n    return Signature.getInstance(Config.ALG);\n  } // SYNTHETIC_PRIVATE_CANARY\n}",
+      "Send.java": "class Send { static Object send() throws Exception { return Sign.sign(); } }",
+      "Verify.java": "import java.security.Signature; class Verify { static Object check() throws Exception { return Signature.getInstance(\"SHA256withRSA\"); } }"
+    },
+    "paths": [
+      "Config.java",
+      "Sign.java",
+      "Send.java",
+      "Verify.java"
+    ],
+    "api": "Signature.getInstance",
+    "scheme": "SHA256withRSA",
+    "dynamic": "class Send { Object send(F f){return f.apply();} }",
+    "ambiguous": "class Send { Object send(F Sign){return Sign.sign();} }",
+    "library": "java.security",
+    "rule": "TS_JAVA_RSA_API",
+    "shadow": "import java.security.Signature;\nclass Sign {\n  static Signature sign(Config Config) throws Exception {\n    return Signature.getInstance(Config.ALG);\n  } // SYNTHETIC_PRIVATE_CANARY\n}",
+    "import": "import java.security.Signature;",
+    "protected": "import java.security.Signature;\nclass Sign {\n  static Signature sign() throws Exception {\n    String note = \"GRAPH_LITERAL_CANARY\";\n    return Signature.getInstance(Config.ALG);\n  } // SYNTHETIC_PRIVATE_CANARY\n}"
+  },
+  {
+    "files": {
+      "Config.cs": "using System.Security.Cryptography; static class Config { public static readonly HashAlgorithmName ALG = HashAlgorithmName.SHA256; }",
+      "Sign.cs": "using System.Security.Cryptography;\nstatic class Sign {\n  public static byte[] sign(RSA rsa, byte[] p) {\n    return rsa.SignData(p, Config.ALG, RSASignaturePadding.Pkcs1);\n  } // SYNTHETIC_PRIVATE_CANARY\n}",
+      "Send.cs": "static class Send { static byte[] send(System.Security.Cryptography.RSA rsa,byte[] p) { return Sign.sign(rsa,p); } }",
+      "Verify.cs": "using System.Security.Cryptography; class Verify { static bool check(RSA rsa, byte[] p, byte[] s) { return rsa.VerifyData(p,s,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1); } }"
+    },
+    "paths": [
+      "Config.cs",
+      "Sign.cs",
+      "Send.cs",
+      "Verify.cs"
+    ],
+    "api": "RSA.SignData",
+    "scheme": "SHA256",
+    "dynamic": "class Send { object send(dynamic x){return x.call();} }",
+    "ambiguous": "class Send { object send(dynamic Sign){return Sign.sign();} }",
+    "library": "System.Security.Cryptography",
+    "rule": "CSHARP_CRYPTO_API",
+    "shadow": "using System.Security.Cryptography;\nstatic class Sign {\n  public static byte[] sign(RSA rsa, byte[] p, object Config) {\n    return rsa.SignData(p, Config.ALG, RSASignaturePadding.Pkcs1);\n  } // SYNTHETIC_PRIVATE_CANARY\n}",
+    "import": "using System.Security.Cryptography;",
+    "protected": "using System.Security.Cryptography;\nstatic class Sign {\n  public static byte[] sign(RSA rsa, byte[] p) {\n    string note = \"GRAPH_LITERAL_CANARY\";\n    return rsa.SignData(p, Config.ALG, RSASignaturePadding.Pkcs1);\n  } // SYNTHETIC_PRIVATE_CANARY\n}"
+  },
+  {
+    "files": {
+      "config.go": "package pay\nimport \"crypto\"\nconst ALG = crypto.SHA256\n",
+      "sign.go": "package pay\nimport \"crypto/rsa\"\nfunc sign(k *rsa.PrivateKey, p []byte) ([]byte,error) {\n  return rsa.SignPKCS1v15(nil,k,ALG,p)\n} // SYNTHETIC_PRIVATE_CANARY\n",
+      "send.go": "package pay\nimport \"crypto/rsa\"\nfunc send(k *rsa.PrivateKey,p []byte) ([]byte,error) { return sign(k,p) }\n",
+      "verify.go": "package pay\nimport \"crypto/rsa\"\nimport \"crypto\"\nfunc check(k *rsa.PublicKey,p,s []byte) error {return rsa.VerifyPKCS1v15(k,crypto.SHA256,p,s)}\n"
+    },
+    "paths": [
+      "config.go",
+      "sign.go",
+      "send.go",
+      "verify.go"
+    ],
+    "api": "rsa.SignPKCS1v15",
+    "scheme": "SHA256",
+    "dynamic": "package pay\nfunc send(){ handlers[name]() }\n",
+    "ambiguous": "package pay\nfunc send(sign func()){ sign() }\n",
+    "library": "crypto/rsa",
+    "rule": "TS_GO_RSA_USAGE",
+    "shadow": "package pay\nimport \"crypto/rsa\"\nfunc sign(k *rsa.PrivateKey, p []byte) ([]byte,error) {\n  const ALG = unknown\n  return rsa.SignPKCS1v15(nil,k,ALG,p)\n} // SYNTHETIC_PRIVATE_CANARY\n",
+    "import": "import \"crypto/rsa\"",
+    "protected": "package pay\nimport \"crypto/rsa\"\nfunc sign(k *rsa.PrivateKey, p []byte) ([]byte,error) {\n  _ = \"GRAPH_LITERAL_CANARY\"\n  return rsa.SignPKCS1v15(nil,k,ALG,p)\n} // SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "config.rs": "use jsonwebtoken::Algorithm;\npub const ALG: Algorithm = Algorithm::RS256;",
+      "sign.rs": "use jsonwebtoken::Header;\nuse super::config::ALG;\npub fn sign() -> Header {\n    Header::new(ALG)\n} // SYNTHETIC_PRIVATE_CANARY",
+      "send.rs": "use super::sign::sign;\npub fn send() { sign(); }",
+      "verify.rs": "use jsonwebtoken::Validation;\nuse jsonwebtoken::Algorithm;\nfn check() { Validation::new(Algorithm::RS256); }"
+    },
+    "paths": [
+      "config.rs",
+      "sign.rs",
+      "send.rs",
+      "verify.rs"
+    ],
+    "api": "Header::new",
+    "scheme": "RS256",
+    "dynamic": "fn send(){ (handlers[name])(); }",
+    "ambiguous": "use super::sign::sign;\nfn send(sign:fn()){ sign(); }",
+    "library": "jsonwebtoken (Rust)",
+    "rule": "TS_RUST_RSA_USAGE",
+    "shadow": "use jsonwebtoken::Header;\nuse super::config::ALG;\npub fn sign() -> Header {\n    const ALG: Algorithm = other;\n    Header::new(ALG)\n} // SYNTHETIC_PRIVATE_CANARY",
+    "import": "use super::config::ALG;",
+    "protected": "use jsonwebtoken::Header;\nuse super::config::ALG;\npub fn sign() -> Header {\n    let _note = \"GRAPH_LITERAL_CANARY\";\n    Header::new(ALG)\n} // SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "send.c": "#include \"sign.h\"\nint send(EVP_MD_CTX *c, EVP_PKEY *k) { return sign(c,k); }",
+      "verify.c": "#include <openssl/evp.h>\nint check(EVP_MD_CTX *c, EVP_PKEY *k) {return EVP_DigestVerifyInit_ex(c,NULL,\"SHA256\",NULL,NULL,k,NULL);}",
+      "sign.h": "#include <openssl/evp.h>\n#include \"config.h\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY *k) {\n  return EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n} // SYNTHETIC_PRIVATE_CANARY",
+      "config.h": "static const char ALG[] = \"SHA256\";"
+    },
+    "paths": [
+      "config.h",
+      "sign.h",
+      "send.c",
+      "verify.c"
+    ],
+    "api": "EVP_DigestSignInit_ex",
+    "scheme": "SHA256",
+    "dynamic": "int send(void){return (*handler)();}",
+    "ambiguous": "#include \"sign.h\"\nint send(int (*sign)(void)){return sign();}",
+    "library": "OpenSSL",
+    "rule": "C_FAMILY_CRYPTO_API",
+    "shadow": "#include <openssl/evp.h>\n#include \"config.h\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY *k) {\n  const char *ALG = other;\n  return EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n} // SYNTHETIC_PRIVATE_CANARY",
+    "import": "#include \"config.h\"",
+    "cli_caller": "#include \"sign.h\"\nint send(EVP_MD_CTX *c, EVP_PKEY **k) { return sign(c,k); }",
+    "protected": "#include <openssl/evp.h>\n#include \"config.h\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY **out) {\n  EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);\n  EVP_PKEY *k = NULL;\n  EVP_PKEY_keygen_init(ctx);\n  EVP_PKEY_keygen(ctx,&k);\n  const char *note = \"GRAPH_LITERAL_CANARY\";\n  int result = EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n  *out = k;\n  return result;\n} // SYNTHETIC_PRIVATE_CANARY"
+  },
+  {
+    "files": {
+      "send.cpp": "#include \"sign.hpp\"\nint send(EVP_MD_CTX *c, EVP_PKEY *k) { return sign(c,k); }",
+      "verify.cpp": "#include <openssl/evp.h>\nint check(EVP_MD_CTX *c, EVP_PKEY *k) {return EVP_DigestVerifyInit_ex(c,NULL,\"SHA256\",NULL,NULL,k,NULL);}",
+      "sign.hpp": "#include <openssl/evp.h>\n#include \"config.hpp\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY *k) {\n  return EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n} // SYNTHETIC_PRIVATE_CANARY",
+      "config.hpp": "static const char ALG[] = \"SHA256\";"
+    },
+    "paths": [
+      "config.hpp",
+      "sign.hpp",
+      "send.cpp",
+      "verify.cpp"
+    ],
+    "api": "EVP_DigestSignInit_ex",
+    "scheme": "SHA256",
+    "dynamic": "int send(void){return (*handler)();}",
+    "ambiguous": "#include \"sign.hpp\"\nint send(int (*sign)(void)){return sign();}",
+    "library": "OpenSSL",
+    "rule": "C_FAMILY_CRYPTO_API",
+    "shadow": "#include <openssl/evp.h>\n#include \"config.hpp\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY *k) {\n  const char *ALG = other;\n  return EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n} // SYNTHETIC_PRIVATE_CANARY",
+    "import": "#include \"config.hpp\"",
+    "cli_caller": "#include \"sign.hpp\"\nint send(EVP_MD_CTX *c, EVP_PKEY **k) { return sign(c,k); }",
+    "protected": "#include <openssl/evp.h>\n#include \"config.hpp\"\nstatic inline int sign(EVP_MD_CTX *c, EVP_PKEY **out) {\n  EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);\n  EVP_PKEY *k = NULL;\n  EVP_PKEY_keygen_init(ctx);\n  EVP_PKEY_keygen(ctx,&k);\n  const char *note = \"GRAPH_LITERAL_CANARY\";\n  int result = EVP_DigestSignInit_ex(c,NULL,ALG,NULL,NULL,k,NULL);\n  *out = k;\n  return result;\n} // SYNTHETIC_PRIVATE_CANARY"
+  }
+]

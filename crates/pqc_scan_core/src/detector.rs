@@ -9,6 +9,15 @@ pub trait Detector: Send + Sync {
     fn name(&self) -> &'static str;
     fn detect(&self, file: &ScannableFile, rules: &RuleSet) -> Result<Vec<Detection>>;
 
+    /// Optional presentation capture after all producers have supplied sensitive ranges.
+    /// This cannot contribute findings, change masking for other outputs or reopen files.
+    fn observe_protected_source(
+        &self,
+        _relative: &str,
+        _source: &crate::pipeline::ProtectedSource<'_>,
+    ) {
+    }
+
     /// Optional read-only context; legacy detector implementations retain their behavior.
     fn detect_in_repository(
         &self,

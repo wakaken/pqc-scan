@@ -67,6 +67,7 @@ type PublicRanges = BTreeMap<(usize, usize), BTreeSet<String>>;
 #[derive(Default)]
 struct Snapshot {
     source_privacy: SourcePrivacy,
+    snippet_privacy: Option<SourcePrivacy>,
     public_algorithm_ranges: PublicRanges,
     typed_source_references_only: bool,
     test_ranges: Vec<Range<usize>>,
@@ -89,6 +90,15 @@ impl Snapshot {
         self.display_ranges
             .extend_from_slice(outcome.display_ranges());
         if let Some(text) = &file.text {
+            // Fork only when this detector can protect a smaller span in
+            // snippets. Earlier and later detectors protect both views.
+            if let Some(ranges) = outcome.snippet_ranges() {
+                self.snippet_privacy
+                    .get_or_insert_with(|| self.source_privacy.clone())
+                    .add_sensitive_ranges(text, ranges);
+            } else if let Some(snippets) = &mut self.snippet_privacy {
+                snippets.add_sensitive_ranges(text, outcome.sensitive_ranges());
+            }
             self.source_privacy
                 .add_sensitive_ranges(text, outcome.sensitive_ranges());
         }
@@ -155,7 +165,12 @@ impl Snapshot {
         // fallback loader still withholds dependency containers without a snapshot.
         if !self.detections.is_empty() {
             if let Some(text) = &file.text {
-                self.source_privacy.capture_source(text);
+                if let Some(mut snippets) = self.snippet_privacy.take() {
+                    snippets.capture_source(text);
+                    self.source_privacy.source_lines = snippets.source_lines;
+                } else {
+                    self.source_privacy.capture_source(text);
+                }
             }
         }
         if undecodable_wide_text(file) {
@@ -327,6 +342,29 @@ pub(super) fn inspect_file(
         }
     }
 
+    if status.failed
+        || status.partial
+        || status.unsupported
+        || status.unknown
+        || snapshot.source_privacy.restricts_source_matches()
+    {
+        snapshot.snippet_privacy = None;
+    }
+    // Lossy display paths can alias another snapshot. Never use them for source lookup.
+    if !status.failed && !status.partial && file.path.to_str().is_some() {
+        if let Some(text) = file.text.as_deref() {
+            let source = super::ProtectedSource {
+                text,
+                privacy: snapshot
+                    .snippet_privacy
+                    .as_ref()
+                    .unwrap_or(&snapshot.source_privacy),
+            };
+            for detector in detectors {
+                detector.observe_protected_source(relative, &source);
+            }
+        }
+    }
     snapshot.finish(
         file,
         relative,
@@ -335,4 +373,73 @@ pub(super) fn inspect_file(
         diagnostics,
         source_offsets.as_deref(),
     )
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::{
+        ffi::OsString,
+        os::unix::ffi::OsStringExt,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+
+    #[test]
+    fn narrower_excerpts_keep_evidence_and_other_detectors_protected() {
+        let text = "before(alg,key)after";
+        let file = ScannableFile::from_bytes("test.ts".into(), text.as_bytes().to_vec());
+        let mut snapshot = Snapshot {
+            source_privacy: SourcePrivacy::from_text(text),
+            ..Default::default()
+        };
+        let mut collect = |span: Range<usize>, snippet: Option<Range<usize>>| {
+            let mut outcome = DetectorOutcome::new(vec![], DetectorStatus::Complete)
+                .with_sensitive_ranges(vec![span]);
+            if let Some(value) = snippet {
+                outcome = outcome.with_snippet_ranges(vec![value]);
+            }
+            snapshot.collect(&file, &RuleSet::default(), outcome);
+        };
+        collect(0..6, None);
+        collect(6..15, Some(11..14));
+        collect(15..20, None);
+        assert!(snapshot.source_privacy.sensitive(1, 8, false));
+        let mut privacy = snapshot.snippet_privacy.unwrap();
+        privacy.capture_source(text);
+        assert_eq!(
+            privacy.source_lines.unwrap(),
+            ["[masked-sensitive-value](alg,[masked-sensitive-value])[masked-sensitive-value]"]
+        );
+    }
+
+    #[test]
+    fn lossy_names_cannot_replace_another_snapshots_source() {
+        #[derive(Default)]
+        struct Observer(AtomicUsize);
+        impl Detector for Observer {
+            fn name(&self) -> &'static str {
+                "observer"
+            }
+            fn detect(
+                &self,
+                _: &ScannableFile,
+                _: &RuleSet,
+            ) -> anyhow::Result<Vec<crate::Detection>> {
+                Ok(Vec::new())
+            }
+            fn observe_protected_source(&self, _: &str, _: &crate::pipeline::ProtectedSource<'_>) {
+                self.0.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+        let observer = Arc::new(Observer::default());
+        let detectors: [Arc<dyn Detector>; 1] = [observer.clone()];
+        for path in [
+            OsString::from("�.ts"),
+            OsString::from_vec(b"\xff.ts".to_vec()),
+        ] {
+            let file = ScannableFile::from_bytes(path.into(), b"export const x = true;".to_vec());
+            inspect_file(&file, "�.ts", &RuleSet::default(), &detectors, true, None);
+        }
+        assert_eq!(observer.0.load(Ordering::Relaxed), 1);
+    }
 }

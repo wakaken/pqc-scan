@@ -42,9 +42,16 @@ pub(super) fn ranges_with_knowledge(
     let Some((language, name)) = super::resolve_language(&file.path, text) else {
         return vec![];
     };
-    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby") && registered_arguments.is_empty() {
+    let python_jwt = name == "python"
+        && text.contains("jwt")
+        && (text.contains("encode") || text.contains("decode"));
+    if !matches!(name, "php" | "csharp" | "c" | "cpp" | "ruby")
+        && !python_jwt
+        && registered_arguments.is_empty()
+    {
         return vec![];
     }
+    let only_jwt = python_jwt && registered_arguments.is_empty();
     let mut parser = Parser::new();
     if parser.set_language(&language).is_err() {
         return std::iter::once(0..text.len()).collect();
@@ -64,10 +71,15 @@ pub(super) fn ranges_with_knowledge(
         .collect();
     let mut matched_arguments = BTreeSet::new();
     let mut scoped_literals = Vec::new();
+    let js = matches!(name, "javascript" | "typescript") && !tree.root_node().has_error();
+    let mut free_require = js && !text.contains("\\u");
     let mut secret_names = BTreeSet::new();
     let mut assignments = Vec::new();
     let mut ruby = ruby::Index::default();
     let mut ruby_registered = Vec::new();
+    let mut ruby_jwt = false;
+    let mut nonlocal_initializers = Vec::new();
+    let mut python_algorithms = Vec::new();
     let mut uncertain_scopes = BTreeSet::new();
     let mut cursor = tree.walk();
     let mut visited = 0;
@@ -80,11 +92,53 @@ pub(super) fn ranges_with_knowledge(
             break;
         }
         visited += 1;
+        if free_require && crate::source_facts::other_require_use(node, text) {
+            free_require = false;
+        }
         if matches!(name, "python" | "javascript" | "typescript" | "rust") && literal_data(node) {
-            scoped_literals.push((Scope::Legacy(scope(node)), node.byte_range()));
+            scoped_literals.push((Scope::Legacy(scope(node)), node));
         }
         if name == "ruby" {
             ruby.observe(node, text, &mut assignments);
+            if matches!(node.kind(), "assignment" | "operator_assignment")
+                && node.child_by_field_name("left").is_some_and(|n| {
+                    matches!(
+                        n.kind(),
+                        "constant"
+                            | "scope_resolution"
+                            | "class_variable"
+                            | "instance_variable"
+                            | "global_variable"
+                    )
+                })
+            {
+                if let Some(rhs) = node.child_by_field_name("right") {
+                    nonlocal_initializers.push(rhs.byte_range());
+                }
+            }
+            if node.kind() == "call"
+                && node
+                    .child_by_field_name("receiver")
+                    .is_some_and(|r| &text[r.byte_range()] == "JWT")
+                && node
+                    .child_by_field_name("method")
+                    .is_some_and(|m| matches!(&text[m.byte_range()], "encode" | "decode"))
+            {
+                if let Some(args) = node.child_by_field_name("arguments") {
+                    ruby_jwt = true;
+                    let mut walk = args.walk();
+                    for value in args
+                        .named_children(&mut walk)
+                        .filter(|n| n.kind() != "comment")
+                        .take(2)
+                    {
+                        ruby_registered.push(value);
+                        if value.kind() != "identifier" {
+                            out.push(value.byte_range());
+                        }
+                    }
+                }
+            }
             ruby_registered.extend(ruby_algorithm_material(node, text, knowledge, consulted));
             if registered_arguments.contains(&(node.start_byte(), node.end_byte())) {
                 ruby_registered.push(node);
@@ -120,7 +174,7 @@ pub(super) fn ranges_with_knowledge(
                     found
                 });
             if let (Some(name), Some(value)) = (name.and_then(|n| reference_name(n, text)), value) {
-                if pqc_scan_core::privacy::is_sensitive_name(name) {
+                if !only_jwt && pqc_scan_core::privacy::is_sensitive_name(name) {
                     protect_named_initializer(value, &mut out);
                 }
                 assignments.push((Scope::Legacy(scope(node)), name.to_owned(), value));
@@ -161,6 +215,12 @@ pub(super) fn ranges_with_knowledge(
                 let canonical = php_callees.get(&node.id());
                 let raw = canonical.map(String::as_str).unwrap_or(source_callee);
                 let oversized = raw.len() > 512;
+                let jwt = python_jwt
+                    && !oversized
+                    && matches!(
+                        raw.split_whitespace().collect::<String>().as_str(),
+                        "jwt.encode" | "jwt.decode"
+                    );
                 // Newly registered C APIs do not inherit an unreviewed secret
                 // position allowlist. Conservatively protect literal arguments,
                 // using the existing bounded value/assignment privacy analysis.
@@ -197,7 +257,28 @@ pub(super) fn ranges_with_knowledge(
                     .filter(|n| n.kind() != "comment")
                     .enumerate()
                 {
+                    if only_jwt && !jwt {
+                        break;
+                    }
                     let named = argument_name(text, argument);
+                    // Exclude only a finite, direct public option from the fallback for
+                    // unresolved parameter references. Explicit secret ranges still win.
+                    if jwt
+                        && index == 2
+                        && arguments.named_child_count() == 3
+                        && !tree.root_node().has_error()
+                        && matches!(named.as_deref(), Some("algorithm"))
+                        && argument.kind() == "keyword_argument"
+                    {
+                        if let Some(v) = argument.child_by_field_name("value").filter(|v| {
+                            v.kind() == "string"
+                                && pqc_scan_core::crypto_graph::public_literal(
+                                    &text[v.byte_range()],
+                                )
+                        }) {
+                            python_algorithms.push(v.byte_range());
+                        }
+                    }
                     let qualified = if let Some(canonical) = canonical {
                         canonical.as_str()
                     } else if node.start_byte() <= callee.end_byte() {
@@ -214,7 +295,11 @@ pub(super) fn ranges_with_knowledge(
                         knowledge,
                         consulted,
                     );
-                    let secret = if (data_registered && known_shape.is_none())
+                    let jwt_material = jwt
+                        && !matches!(named.as_deref(), Some("algorithm" | "algorithms"))
+                        && (index < 2 || named.is_some() || argument.kind().contains("splat"));
+                    let secret = if jwt_material
+                        || (data_registered && known_shape.is_none())
                         || oversized
                         || name_limited
                         || raw == "?unresolved-function-import"
@@ -233,7 +318,10 @@ pub(super) fn ranges_with_knowledge(
                         // Literal data/byte-array/concatenation expressions in key
                         // positions are protected as one span before truncation.
                         let mut value = argument;
-                        if matches!(value.kind(), "argument" | "named_argument") {
+                        if matches!(
+                            value.kind(),
+                            "argument" | "named_argument" | "keyword_argument"
+                        ) {
                             value = value
                                 .child_by_field_name("value")
                                 .or_else(|| {
@@ -244,6 +332,9 @@ pub(super) fn ranges_with_knowledge(
                                 .unwrap_or(value);
                         }
                         value = unwrap_value(value);
+                        if jwt && value.kind() != "identifier" {
+                            out.push(value.byte_range());
+                        }
                         if literal_data(value) {
                             let raw = text[value.byte_range()].trim_start_matches(['\'', '"']);
                             if !(raw.starts_with("file://")
@@ -283,6 +374,11 @@ pub(super) fn ranges_with_knowledge(
         }
     }
     if name == "ruby" {
+        // Local alias tracking does not resolve constants or instance, class
+        // and global variables. Do not disclose their initializers beside JWT calls.
+        if ruby_jwt || node_limited {
+            out.extend(nonlocal_initializers);
+        }
         ruby.prepare(&mut assignments);
         for (scope, value, uncertain) in
             ruby.inputs(text, &assignments, max_nodes, &ruby_registered)
@@ -375,7 +471,32 @@ pub(super) fn ranges_with_knowledge(
         let scopes: BTreeSet<_> =
             affected_scopes(secret_names, uncertain_scopes, node_limited, exhausted);
         let mut scopes = scopes;
-        collect_scope_ranges(&mut out, scoped_literals, node_limited, &scopes);
+        // Only the fallback may leave verified public literals visible.
+        // Explicit sensitive spans and local initializer protection take precedence.
+        if node_limited {
+            python_algorithms.clear();
+        } else {
+            // An outer call's option can follow options in its nested arguments.
+            python_algorithms.sort_unstable_by_key(|r| r.start);
+        }
+        collect_scope_ranges(
+            &mut out,
+            scoped_literals,
+            node_limited,
+            &scopes,
+            &python_algorithms,
+            |node| {
+                if !js || node_limited {
+                    return false;
+                }
+                let literal = if node.kind() == "string_fragment" {
+                    node.parent().unwrap_or(node)
+                } else {
+                    node
+                };
+                crate::source_facts::module_source(literal, text, free_require)
+            },
+        );
         if name == "ruby" {
             ruby.extend_captures(&mut scopes);
         }
@@ -449,13 +570,36 @@ fn collect_local_values(
 
 fn collect_scope_ranges(
     out: &mut Vec<Range<usize>>,
-    scoped_literals: Vec<(Scope, Range<usize>)>,
+    scoped_literals: Vec<(Scope, Node<'_>)>,
     node_limited: bool,
     scopes: &BTreeSet<Scope>,
+    public_options: &[Range<usize>],
+    module_source: impl Fn(Node<'_>) -> bool,
 ) {
-    for (scope, range) in scoped_literals {
-        if node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0) {
-            out.push(range);
+    // The walk visits parents first. An enclosing Python f-string and its
+    // children can cover the same public algorithm. Process each byte once.
+    let mut covered = 0;
+    for (scope, node) in scoped_literals {
+        if node.end_byte() <= covered
+            || !(node_limited || scopes.contains(&scope) || scope == Scope::Legacy(0))
+            || module_source(node)
+        {
+            continue;
+        }
+        let mut span = node.byte_range();
+        covered = span.end;
+        let first = public_options.partition_point(|r| r.start < span.start);
+        for option in &public_options[first..] {
+            if option.end > span.end {
+                break;
+            }
+            if span.start < option.start {
+                out.push(span.start..option.start);
+            }
+            span.start = option.end;
+        }
+        if !span.is_empty() {
+            out.push(span);
         }
     }
 }

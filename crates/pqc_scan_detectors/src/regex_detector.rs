@@ -211,7 +211,14 @@ impl RegexDetector {
             }
         }
 
-        let outcome = regex_outcome(observations, source_occurrences, out, status, &source_facts);
+        let mut outcome =
+            regex_outcome(observations, source_occurrences, out, status, &source_facts);
+        if let Some(facts) = source_facts
+            .as_ref()
+            .filter(|f| f.status() == DetectorStatus::Complete)
+        {
+            outcome = facts.signing_references.for_snippets(outcome);
+        }
         Ok(
             if let Some((reason, limit, processed)) = source_facts
                 .as_ref()

@@ -80,6 +80,20 @@ parser recovery and resource limits retain the prior conservative path. The
 cross-file pass does not replace an already-protected direct call with a broader
 span. Public presentation does not alter detection, framed identity or risk.
 
+## JWT setting references in excerpts (v0.7)
+
+For a direct, unchanged signing import, [the JS/TS presentation check](../../crates/pqc_scan_detectors/src/source_facts/jwt/references.rs)
+can preserve `algorithm: ALG` when the identifier binds to a named relative import
+or a supported local constant. It keeps simple parameter references and masks
+other payload/key arguments and sibling options. Uncertain ownership, ambiguous
+options, overrides and incomplete inspection retain conservative masking.
+Showing a reference does not establish the setting value.
+
+The [snapshot](../../crates/pqc_scan_core/src/pipeline/inspection.rs) uses
+the original protection ranges for observations and evidence matching. Only
+source excerpts and their previews use the narrower masks after alias checks.
+Masks from other detectors still apply. Reassessment reuses the saved excerpt.
+
 ## Selective source containers (2026-12-09)
 
 All admitted text families retain sanitized immutable source snapshots before clipping; an otherwise public manifest still retains this snapshot so report generation never rereads a changed file. Known excluded key paths/keystores remain unread. Additional configuration ranges are export-only: recognized XML credential tags/named values/attributes/CDATA, common credential containers/DSL fields, YAML block/sequence/tag/anchor forms and encoded locator authentication. This does not add native algorithm suppression, source execution, dependency resolution or new cryptographic facts.
@@ -87,3 +101,7 @@ All admitted text families retain sanitized immutable source snapshots before cl
 Decoded JSON/entity/percent/backslash text never supplies raw offsets without a mapping. The enclosing original literal/value is the safe fallback. Decode/comment/alias work shares finite fuel (four times input bytes, at most two decoded levels); entity lookup examines at most17bytes. Unknown malformed private boundaries remain conservatively protected locally. Private YAML alias reachability follows inspected anchor definitions, with bounded anchor-value fallback on exhausted fuel. Public dependency names, versions/settings and neighbors remain available outside these boundaries. This remains finite recognized syntax, not a general secret detector or remote configuration evaluator.
 
 Caller-provided legacy source rows receive a multiline display-order redaction envelope while keeping their supplied row numbers/highlights. Joining for privacy does not reconstruct missing source or assert adjacency. Existing broader evidence-field and private-format protection remains in force. Source/preview fields intentionally become more informative, with stable structures; typed dependency locator metadata remains omitted. Compare framed finding/native identities and other public facts separately from those intended presentation changes.
+
+## Additional graph languages
+
+The [graph observer](../../crates/pqc_scan_detectors/src/source_facts/graph/languages.rs) applies extra literal and comment masks to protected source. Saved excerpts accept only bounded public algorithm names and supported module positions. A partial or failed inspection supplies no excerpt. The regular scan also protects payload and key arguments of direct Python and Ruby JWT encode/decode calls and follows bounded local aliases. These protections apply independently of graph selection.

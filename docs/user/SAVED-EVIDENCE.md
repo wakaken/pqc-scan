@@ -80,6 +80,28 @@ See the [input example](../domain/to-be/phase-6-11.md) and [v1 schema](../../sch
 
 Use policies and month-end calculations follow the calendar date at the supplied offset. Assertion freshness compares instants. Preferences and enterprise estimates can be submitted separately. Only disputed timing fields are withheld. Reuse a scope ID for the same system, environment, configuration and party. Relative paths support Japanese characters and spaces up to 128 characters. Absolute paths, parent traversal and control characters are rejected.
 
+<a id="crypto-graph"></a>
+
+## Add declarations to a PQC migration impact graph
+
+Reassessment uses the selected knowledge base and the UTC date of `--as-of` for scheme guidance. It reuses saved paths and protected excerpts without reading source files. Source-only leads are available in the original scan HTML and its filtered CSV. They are absent from the v1 graph and the reassessed view. Java setter comparisons and extra excerpts for unmatched locations are also specific to the original scan HTML. Keep it or scan again to see them.
+
+Prepare the declarations above for the inventory from a [scan with a graph](REPORTS.md#crypto-graph). Choose a new directory for the result.
+
+```bash
+pqc-scan assess ./graph-001/scan.inventory.v1.json --input-format inventory-v1 \
+  --use-context migration.uses.v1.json --as-of 2027-12-31T00:00:00Z \
+  --crypto-graph ./graph-001/crypto-graph.v1.json --out-dir ./graph-review-001 --lang en
+```
+
+Use the static graph exported with this inventory. Version, inventory SHA-256, scope or reference mismatches fail validation. A digest alone cannot authenticate the source. Reassessment reads no source files. You can still assess uses without a graph. Rescan if you need missing paths.
+
+Select a business use in the new `crypto-graph.html` to check the status in its environment, counterparty and declared change site. You can also search by use ID. When records conflict, check both answers and their source types. See `assessment` in `crypto-graph.v1.json` for counts, evidence and record references. The graph includes only usage records in both `record_ids` and `records`. See `migration.use-assessment.v1.json` for deployment and other records.
+
+A declared caller must identify a single function with no unresolved location on the declared line to connect it to the use. If that line has exactly one resolved call and no unresolved locations, the report highlights it in the protected source captured at scan time. The declared change site cannot create a call. Keep the original static graph for future reassessment.
+
+For the added languages, reassessment uses the same saved paths and excerpts. Rescan to add newly supported paths to an older graph. Reassessment accepts older graphs. Missing excerpts show only locations, and previously masked module paths stay masked. To refresh the excerpts, rescan and prepare declarations for the new inventory. Older CLI versions may reject the optional `snippets` field. Use the version that generated the graph to reassess it.
+
 <a id="browser-save"></a>
 
 ## Saving and reassessing in the browser

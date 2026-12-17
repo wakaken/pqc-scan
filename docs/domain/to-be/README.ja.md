@@ -70,3 +70,17 @@ Q1–Q3 以外の多重度や属性はモデル案です。実装方式は未決
 ## Phase 6 · 実装計画
 
 [実装ロードマップ](phase-6-roadmap.ja.md) · [6-11 · 利用別の入出力仕様](phase-6-11.ja.md)
+
+<a id="v07"></a>
+
+## v0.7 · 暗号依存関係グラフ（3点合意）
+
+**2026年12月15日**　[今回の合意事項](domain-rules.ja.md#v07)は、方式名検索と設定元からの逆引きを分けること（Q1）、JS/TS の静的に特定できる直接呼び出しから始めること（Q2）、業務申告がなくてもグラフを表示し、利用数は不明とすること（Q3）です。
+
+[Phase 6-11](phase-6-11.ja.md) の合意は維持します。[DT30〜DT32](decision-tables.ja.md#v07) に期待する結果を示します。[出力と探索の手順](../../user/REPORTS.ja.md#crypto-graph)と[申告の重ね方](../../user/SAVED-EVIDENCE.ja.md#crypto-graph)を参照してください。
+
+1. [S · 調査範囲と現行の根拠](system-context.ja.md#v07)と [U · 開発者と業務担当者の判断](use-cases.ja.md#v07)を確認します。
+2. [O · 通常送信と再送の例](object-models.ja.md#v07)で設定元を逆引きし、[D · 関係の成立条件](domain-model.ja.md#v07)を読みます。
+3. 同じ例で[申告や呼び出し方を変えた場合](scenarios.ja.md#v07)を確認します。
+
+[v0.7 ロードマップ](../../roadmap/v0.7/ROADMAP.ja.md) · [実装計画](../../roadmap/v0.7/IMPLEMENTATION-PLAN.ja.md)

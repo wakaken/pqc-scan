@@ -6,10 +6,13 @@ pub(crate) mod configuration;
 mod context;
 mod cross_file;
 mod csharp;
+pub(crate) mod graph;
 mod javascript;
 mod jwt;
+pub(crate) use jwt::SigningReferences;
 mod partial_causes;
 mod php;
+pub(crate) use javascript::{module_source, other_require_use};
 pub(crate) use partial_causes::{PartialCause, PartialCauses};
 pub(crate) use php::privacy_callees;
 mod python;
@@ -141,6 +144,7 @@ pub(crate) struct Facts {
     pub sensitive_ranges: Vec<std::ops::Range<usize>>,
     pub public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     jwt_literal_arguments: Vec<std::ops::Range<usize>>,
+    pub signing_references: SigningReferences,
     reference_contexts: Vec<(usize, usize, String, Vec<String>)>,
     remaining: MatchBudget,
 }

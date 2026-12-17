@@ -15,9 +15,17 @@ pub(crate) struct HumanContext<'a> {
     pub document: &'a ScanDocument,
     pub assessment: Option<&'a AssessmentReport>,
     pub diagnostics: bool,
+    pub graph: Option<&'a pqc_scan_core::crypto_graph::Document>,
 }
 impl HumanContext<'_> {
     pub fn validate(&self) -> Result<()> {
+        if let Some(graph) = self.graph {
+            let native = self
+                .document
+                .native()
+                .ok_or_else(|| anyhow::anyhow!("missing_inventory"))?;
+            graph.validate_for_scan(native)?;
+        }
         if let Some(report) = self.assessment {
             ensure!(
                 self.document
@@ -64,6 +72,7 @@ fn detail(message: &str, lang: ReportLanguage) -> String {
             .replace("Parser recovery or missing syntax tokens: parsed regions were inspected; unresolved syntax remains unknown. ", "構文回復または構文要素の欠落があります。解析できた範囲は検査しましたが、解釈できない構文は未確認です。")
             .replace("Conditional source: active branches and build definitions remain unknown. ", "条件付きソースがあります。有効な分岐とビルド時の定義は未確認です。")
             .replace("Unresolved supported crypto binding: the receiver or selected algorithm remains unknown. ", "対応する暗号操作の参照先を解決できません。操作対象または選択された方式は未確認です。")
+            .replace("The key type for OpenSSL signature verification is unknown. Check where the key is created or loaded. ", "OpenSSL の署名検証に使う鍵の種類が不明です。鍵の生成元または読み込み元を確認してください。")
             .replace("Opaque macro syntax: source references were retained; macro expansion and build semantics remain unknown. ", "マクロの構文を展開せずに扱っています。ソース上の参照は保持しましたが、展開結果とビルド時の意味は未確認です。")
             .replace("Other source uncertainty: some supported source facts could not be resolved. ", "その他の未確定なソース情報があります。対応範囲の参照を一部解決できませんでした。")
             .replace("Review the affected source and build configuration separately.", "該当ソースとビルド設定を別途確認してください。");

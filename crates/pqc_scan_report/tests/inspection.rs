@@ -828,6 +828,13 @@ fn source_partial_causes_keep_multiple_reasons_in_both_languages_and_machine_rec
             "構文回復",
         ),
         (
+            "verification-key",
+            "Source inspection incomplete. The key type for OpenSSL signature verification is unknown. Check where the key is created or loaded. Review the affected source and build configuration separately.",
+            vec!["The key type for OpenSSL signature verification is unknown.", "Check where the key is created or loaded."],
+            vec!["OpenSSL の署名検証に使う鍵の種類が不明です。", "鍵の生成元または読み込み元を確認してください。"],
+            "操作対象または選択された方式は未確認です",
+        ),
+        (
             "opaque",
             "Source inspection incomplete. Opaque macro syntax: source references were retained; macro expansion and build semantics remain unknown. Review the affected source and build configuration separately.",
             vec!["Opaque macro syntax:"],
@@ -947,4 +954,42 @@ fn reasons_keep_detector_counts_unique_examples_and_producer_order() {
     }
     assert_eq!(md.matches("Z reason").count(), 1);
     assert_eq!(md.matches("one.txt").count(), 2);
+}
+
+#[test]
+fn paired_html_rejects_a_graph_from_another_inventory_before_writing() {
+    use pqc_scan_core::crypto_graph::{Document, Graph};
+    use pqc_scan_report::{write_document_reports_with_graph, write_inventory_json_with_receipt};
+    let fixture = Fixture::new();
+    let doc = fixture.document(DetectorStatus::Complete);
+    let source = fixture.0.join("source");
+    let receipt = write_inventory_json_with_receipt(&doc, &source).unwrap();
+    let graph = Document::new(Graph::default(), doc.native().unwrap(), &receipt.sha256).unwrap();
+    let out = fixture.0.join("different");
+    let other = fixture.document(DetectorStatus::Partial);
+    let result = write_document_reports_with_graph(
+        &other,
+        None,
+        true,
+        &out,
+        ReportFormat::Html,
+        ReportLanguage::Ja,
+        Some(&graph),
+    );
+    assert_eq!(result.unwrap_err().to_string(), "graph_input_mismatch");
+    assert!(!out.exists());
+    let mut tampered = serde_json::to_value(&graph).unwrap();
+    tampered["coverage"]["partial_files"] = serde_json::json!(42);
+    let altered = serde_json::from_value(tampered).unwrap();
+    let result = write_document_reports_with_graph(
+        &doc,
+        None,
+        true,
+        &out,
+        ReportFormat::Html,
+        ReportLanguage::Ja,
+        Some(&altered),
+    );
+    assert_eq!(result.unwrap_err().to_string(), "invalid_graph_binding");
+    assert!(!out.exists());
 }

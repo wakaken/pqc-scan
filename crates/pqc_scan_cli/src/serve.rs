@@ -39,6 +39,8 @@ pub(super) struct ServeArgs {
     #[arg(long)]
     migration: bool,
 }
+const GRAPH_SUPPORTED: bool = cfg!(any(target_os = "macos", target_os = "linux"));
+
 #[derive(Default)]
 struct Jobs {
     active: bool,
@@ -281,7 +283,12 @@ fn handle(request: Request, state: &Arc<State>) {
                 request,
                 200,
                 "text/html; charset=utf-8",
-                include_bytes!("serve.html").to_vec(),
+                include_str!("serve.html")
+                    .replace(
+                        "@GRAPH_VISIBILITY@",
+                        if GRAPH_SUPPORTED { "" } else { "hidden" },
+                    )
+                    .into_bytes(),
             ),
             "report-session.js" => reply(
                 request,
@@ -313,9 +320,9 @@ fn handle(request: Request, state: &Arc<State>) {
             _ => report_file(request, state, route),
         }
     } else if request.method() == &Method::Post && route == "api/scan" {
-        match scan_query(query)
-            .and_then(|(path, exclude_tests, limit)| start_scan(state, &path, exclude_tests, limit))
-        {
+        match scan_query(query).and_then(|(path, exclude_tests, limit, graph)| {
+            start_scan(state, &path, exclude_tests, limit, graph)
+        }) {
             Ok(id) => json_reply(request, 202, json!({"id":id})),
             Err(_) => json_reply(
                 request,
@@ -426,9 +433,10 @@ fn session_time_ms() -> u64 {
         .unwrap_or_default()
         .as_millis() as u64
 }
-fn scan_query(query: &str) -> Result<(String, bool, Option<usize>)> {
+fn scan_query(query: &str) -> Result<(String, bool, Option<usize>, bool)> {
     let mut path = None;
     let mut tests = None;
+    let mut graph = None;
     let mut limit = None;
     for pair in query.split('&').filter(|p| !p.is_empty()) {
         let (key, value) = pair
@@ -438,6 +446,13 @@ fn scan_query(query: &str) -> Result<(String, bool, Option<usize>)> {
             "path" if path.is_none() => path = Some(decode(value)?),
             "max_file_size_mib" if limit.is_none() => {
                 limit = Some(super::file_limits::parse_mib(value).map_err(anyhow::Error::msg)?)
+            }
+            "crypto_graph" if graph.is_none() => {
+                graph = Some(match value {
+                    "true" if GRAPH_SUPPORTED => true,
+                    "false" => false,
+                    _ => bail!("invalid graph selection"),
+                })
             }
             "exclude_tests" if tests.is_none() => {
                 tests = Some(match value {
@@ -449,7 +464,12 @@ fn scan_query(query: &str) -> Result<(String, bool, Option<usize>)> {
             _ => bail!("unknown or duplicate scan option"),
         }
     }
-    Ok((path.unwrap_or_default(), tests.unwrap_or(false), limit))
+    Ok((
+        path.unwrap_or_default(),
+        tests.unwrap_or(false),
+        limit,
+        graph.unwrap_or(false),
+    ))
 }
 
 fn start_scan(
@@ -457,6 +477,7 @@ fn start_scan(
     relative: &str,
     exclude_tests: bool,
     limit: Option<usize>,
+    crypto_graph: bool,
 ) -> Result<u64> {
     let max_file_size_mib = limit.unwrap_or(state.max_file_size_mib);
     super::file_limits::bytes(max_file_size_mib)?;
@@ -497,7 +518,8 @@ fn start_scan(
             include_non_scannable: false,
             exclude_tests,
             diagnostics: true,
-            inventory_json: owner.migration,
+            inventory_json: owner.migration || crypto_graph,
+            crypto_graph,
             policy_profile: None,
             assessment_context: None,
             repository_scope: None,
@@ -531,6 +553,9 @@ fn start_scan(
         value["created_at_ms"] = created_at_ms.into();
         value["exclude_tests"] = exclude_tests.into();
         value["max_file_size_mib"] = max_file_size_mib.into();
+        if crypto_graph && value["status"] == "ready" {
+            value["crypto_graph"] = true.into();
+        }
         if owner.migration && value["status"] == "ready" {
             value["migration_input"] = true.into();
         }
@@ -572,7 +597,10 @@ fn report_file(request: Request, state: &State, route: &str) {
         .unwrap()
         .entries
         .get(&id)
-        .is_some_and(|j| j["status"] == "ready")
+        .is_some_and(|j| {
+            j["status"] == "ready"
+                && (parts[2] != pqc_scan_report::crypto_graph::HTML || j["crypto_graph"] == true)
+        })
     {
         json_reply(request, 404, json!({"error":"Report is not ready"}));
         return;
@@ -621,7 +649,9 @@ fn report_file(request: Request, state: &State, route: &str) {
         {
             "application/json; charset=utf-8"
         }
-        "report.html" | "report.rules.html" => "text/html; charset=utf-8",
+        "report.html" | "report.rules.html" | pqc_scan_report::crypto_graph::HTML => {
+            "text/html; charset=utf-8"
+        }
         "report.json"
         | "report.sarif"
         | "cbom.json"
@@ -668,7 +698,12 @@ fn reply_with_artifact(
     directory: PathBuf,
     file: PathBuf,
 ) {
-    match fs::read(file) {
+    match fs::read(&file) {
+        // The graph links back through the paired report. Keep its standalone
+        // policy and do not inject the session script or a second back link.
+        Ok(bytes) if file.ends_with(pqc_scan_report::crypto_graph::HTML) => {
+            reply(request, 200, mime, bytes)
+        }
         Ok(bytes) if mime.starts_with("text/html") => {
             let scan_reference = if migration_artifact && directory.join("report.html").is_file() {
                 " data-scan-report"
@@ -698,19 +733,23 @@ mod tests {
     fn scan_options_decode_path_once_and_reject_ambiguous_flags() {
         assert_eq!(
             scan_query("path=project%20%26%20name&exclude_tests=true").unwrap(),
-            ("project & name".into(), true, None)
+            ("project & name".into(), true, None, false)
         );
         assert_eq!(
             scan_query("path=tests").unwrap(),
-            ("tests".into(), false, None)
+            ("tests".into(), false, None, false)
         );
-        assert_eq!(scan_query("").unwrap(), ("".into(), false, None));
+        assert_eq!(scan_query("").unwrap(), ("".into(), false, None, false));
         assert_eq!(
             scan_query("path=a&max_file_size_mib=16").unwrap(),
-            ("a".into(), false, Some(16))
+            ("a".into(), false, Some(16), false)
         );
         for query in [
             "path=a&path=b",
+            "crypto_graph=true&crypto_graph=false",
+            "crypto_graph=1",
+            "crypto_graph=",
+            "crypto_graph=TRUE",
             "path=a&exclude_tests=1",
             "path=a&exclude_tests=true&exclude_tests=false",
             "unknown=x",
@@ -759,18 +798,18 @@ mod tests {
         assert_eq!(listing["directories"].as_array().unwrap().len(), 1);
         assert_eq!(listing["directories"][0]["name"], "project & 日本語");
         assert!(
-            start_scan(&state, "", false, None).is_err(),
+            start_scan(&state, "", false, None, false).is_err(),
             "do not scan own session artifacts"
         );
         state.jobs.lock().unwrap().active = true;
         assert!(
-            start_scan(&state, "project & 日本語", false, None).is_err(),
+            start_scan(&state, "project & 日本語", false, None, false).is_err(),
             "single active job"
         );
         state.jobs.lock().unwrap().active = false;
         state.jobs.lock().unwrap().next = 20;
         assert!(
-            start_scan(&state, "project & 日本語", false, None).is_err(),
+            start_scan(&state, "project & 日本語", false, None, false).is_err(),
             "bounded session"
         );
     }
@@ -841,7 +880,7 @@ mod failure_test {
                     drafts: Mutex::new(BTreeMap::new()),
                     generations: Mutex::new(BTreeMap::new()),
                 });
-                let id = start_scan(&state, "project", exclude_tests, None).unwrap();
+                let id = start_scan(&state, "project", exclude_tests, None, false).unwrap();
                 let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
                 loop {
                     let jobs = state.jobs.lock().unwrap();
@@ -889,7 +928,7 @@ mod failure_test {
             drafts: Mutex::new(BTreeMap::new()),
             generations: Mutex::new(BTreeMap::new()),
         });
-        let id = start_scan(&state, "project", false, None).unwrap();
+        let id = start_scan(&state, "project", false, None, false).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         loop {
             let jobs = state.jobs.lock().unwrap();

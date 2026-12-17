@@ -9,6 +9,7 @@ use crate::{Detection, ScanResult};
 struct SourcePresentation {
     display_ranges: Vec<std::ops::Range<usize>>,
     sensitive_ranges: Vec<std::ops::Range<usize>>,
+    snippet_ranges: Option<Vec<std::ops::Range<usize>>>,
     public_algorithm_ranges: Vec<(std::ops::Range<usize>, String)>,
     sensitive_source_context: bool,
     typed_source_references_only: bool,
@@ -138,6 +139,15 @@ impl DetectorOutcome {
     }
     pub fn sensitive_ranges(&self) -> &[std::ops::Range<usize>] {
         &self.presentation.sensitive_ranges
+    }
+    /// Optional finer masks for source excerpts only, after the detector
+    /// traced key aliases. Other detectors' ranges and evidence are unaffected.
+    pub fn with_snippet_ranges(mut self, ranges: Vec<std::ops::Range<usize>>) -> Self {
+        self.presentation.snippet_ranges = Some(ranges);
+        self
+    }
+    pub(crate) fn snippet_ranges(&self) -> Option<&[std::ops::Range<usize>]> {
+        self.presentation.snippet_ranges.as_deref()
     }
     /// Exact parser-selected public algorithm literals. These do not expose
     /// nearby arguments or upgrade a lexical observation's assurance.

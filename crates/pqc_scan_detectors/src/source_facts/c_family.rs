@@ -371,6 +371,27 @@ fn trailing_namespace_macro(ctx: &Context<'_, '_>, file: Option<&std::path::Path
         }
     }
 }
+/// Reuse the detector's bounded name and context resolution in the optional
+/// graph. Its Context has its own work budget, separate from detection.
+pub(super) struct OpenSslBindings<'a, 's, 'c>(Values<'a, 's, 'c>);
+
+impl<'a, 's, 'c> OpenSslBindings<'a, 's, 'c> {
+    pub(super) fn new(ctx: &'c Context<'a, 's>) -> Self {
+        Self(Values::new(ctx))
+    }
+
+    pub(super) fn available(&self, name: &str, function: Node<'a>) -> bool {
+        self.0.api_available(name, function)
+    }
+
+    pub(super) fn context_algorithm(&self, expression: Node<'a>, at: usize) -> Option<String> {
+        self.0
+            .key(expression, at, 0)
+            .filter(|key| key.role == Role::Context)
+            .map(|key| key.algorithm)
+    }
+}
+
 pub(super) fn inspect(
     ctx: &Context<'_, '_>,
     facts: &mut Facts,
@@ -714,7 +735,15 @@ pub(super) fn inspect(
             }
         }
         if key.is_none() {
-            facts.mark_partial(PartialCause::UnresolvedCryptoBinding);
+            let cause = match (name, arguments.len()) {
+                ("EVP_DigestVerifyInit_ex", 7) | ("EVP_DigestVerifyInit", 5)
+                    if role == Role::Key =>
+                {
+                    PartialCause::UnknownVerificationKey
+                }
+                _ => PartialCause::UnresolvedCryptoBinding,
+            };
+            facts.mark_partial(cause);
         }
         let algorithm = key.as_ref().map(|k| k.algorithm.as_str());
         let unknown_pqc = unknown_operation(operation);

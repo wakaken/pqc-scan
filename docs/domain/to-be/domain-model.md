@@ -153,3 +153,50 @@ classDiagram
 **Q3 agreement.** When a responsible person confirms configuration equivalence between staging and production, the result can support a production decision within that scope. Test location and applicability are separate facts. Reviewer, target environment, covered condition and review time are proposed fields.
 
 **Consistency check.** High M2 urgency can coexist with an M3 blocker. One successful M3 test cannot clear M2 concerns about other uses or constraints on the next change. See [EX2, EX5 and EX6](object-models.md).
+
+<a id="v07"></a>
+
+## v0.7 · Follow M1 evidence along a path
+
+In the [payment example](object-models.md#v07), a use linked to an edit site cannot tell us which setting the shared signer reads. Represent the origin, destination and evidence of each intermediate relationship. This conceptual view leaves Rust types and storage open.
+
+```mermaid
+classDiagram
+  direction TB
+  class Point["Point on a path"]
+  class Use["Cryptographic use (operation, role, peer)"]
+  class Site["Implementation site (function, setting)"]
+  class Other["Cryptographic API, scheme or library"]
+  class Relation["Relationship (kind, status, stop reason)"]
+  class Evidence["Evidence (source, scope, time)"]
+  Point <|-- Use
+  Point <|-- Site
+  Point <|-- Other
+  Point "1" --> "0..*" Relation : origin
+  Relation "0..*" --> "0..1" Point : identified destination
+  Relation "0..*" --> "1..*" Evidence : supports or contradicts
+  style Relation fill:#dceeff,stroke:#316793,color:#112f47
+```
+
+Hollow triangles identify kinds of points. Select an existing `operation` and distinguish uses by `scope`, `role` and `peer`. Use IDs are local to the input. Registration requires a declaration. A site can be both a destination and the next origin. Join paths at the same point. A shared scheme name or line number alone cannot connect separate locations.
+
+Under [v0.7 Q1–Q3](domain-rules.md#v07), scheme search lists specifications and reverse traversal follows references to the selected definition. Initial call analysis covers only statically identifiable direct JS/TS calls. Without business declarations, show implementation paths and leave the business use count unknown.
+
+### Which arrows to follow
+
+| Forward direction | Conditions and evidence | Reverse meaning |
+|---|---|---|
+| Use → caller or edit site | Input-bound `links` with `use` and `caller` or `site`, declaration and supporting evidence. A declared location alone cannot establish a call. | Uses declaring that location. Annotate direct site declarations on call paths to preserve intermediate calls. |
+| Caller → function | Match the call, relative import and unique definition with unchanged binding. | Statically identified callers. Execution count remains unknown. |
+| Function → cryptographic API → library | Check the API call and import source separately. Dependency files supplement declaration evidence only. | Sites referencing the API. Deployed version and execution remain unknown. |
+| Function → setting | Bind the scheme argument to a definition in the same input, e.g. `signToken → ALG`. | Readers of this setting only. Other settings with equal values stay separate. |
+| Setting or explicit specification → scheme | Identifiable public scheme value and specification site. | Specifications matching the scheme name. These cannot determine use counts. |
+
+In [current declarations](phase-6-11.md), `peer` identifies whom to consult. Refer to a peer use from its option only with an explicit `peer_use`. Keep it outside the call path. Partner acceptance and production use require separate evidence.
+
+### Where traversal stops
+
+- Apply M1 evidence attribution per relationship. Preserve source, support and contradiction. Reference existing observation IDs and associated finding IDs when available. Never invent missing IDs. Show reasons for inferences separately and stop default traversal there pending review.
+- An observed call alone supports an unresolved reference with a location and no destination. Explain dynamic choice, ambiguity or exclusion. With no evidence, omit the relationship and show the gap at the origin. Continue to reject invalid declaration references.
+- Mark a cycle and stop that branch on revisiting a point on the same path. Keep converging paths from different callers. Preserve established steps when reaching a limit and show the cutoff and reason. Reverse traversal also reports unresolved and uninspected scope. Other callers may exist.
+- Keep both sources of conflicting declarations and withhold disputed mappings. Exclude conflicting usage records from confirmed counts while retaining independent static references. See [variations](scenarios.md#v07).

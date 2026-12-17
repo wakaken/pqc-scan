@@ -28,6 +28,17 @@ impl<'a> Review<'a> {
         &self.assessment
     }
 
+    pub fn assess_uses_with_graph(
+        &self,
+        inputs: UseInputs<'_>,
+        path: &std::path::Path,
+    ) -> anyhow::Result<(serde_json::Value, crate::crypto_graph::Document)> {
+        let result = self.assess_uses(inputs)?;
+        let mut graph = crate::crypto_graph::Document::read(path, self.evidence)?;
+        graph.attach(&result)?;
+        Ok((result, graph))
+    }
+
     pub fn assess_uses(&self, inputs: UseInputs<'_>) -> Result<serde_json::Value> {
         uses::assess(self.evidence, &self.assessment, inputs)
     }

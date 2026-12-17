@@ -28,3 +28,28 @@ flowchart LR
 | UC7 · Verify | Check a past decision or assess policy changes | Reproduce the original, reassess under changed conditions and explain differences with evidence | Identify missing inputs and investigation needed for comparison or reproduction | C1, C4, C6 · EX7 |
 
 UC3 and UC4 are independent. Urgency leaves feasibility open. UC6 and UC7 separate a change in deployment from a change in judgment.
+
+<a id="v07"></a>
+
+## v0.7 · Decide what to check before changing a scheme
+
+```mermaid
+flowchart TB
+  Dev["Developer"] --> F["Forward · Find the signing API and scheme for initial send"]
+  Dev --> R["Reverse · Find edit candidates and callers from ALG"]
+  Owner["Business owner"] --> P["Check production retry and partner support"]
+  F --> E["Select a relationship to inspect its source, evidence and limits"]
+  R --> E
+  P --> E
+```
+
+U1–U4 below are local labels from the request. Existing U and UC identifiers retain their meanings.
+
+| Goal | Decision in the [payment example](object-models.md#v07) |
+|---|---|
+| U1 · UC2 | Select initial signing USE1. From the shared function inspect the API and library on one branch and the setting and scheme on the other. |
+| U2 · UC2, UC4 | List RS256 specifications by name. Select one setting and traverse backwards. Review the setting and signer for edits and the callers for regression checks. |
+| U3 · UC2, UC5 | Request operational evidence for retry USE2 and consult the declared partner about acceptance. Ask the owner to identify a missing partner. Silence leaves support unknown. |
+| U4 · UC1, UC2 | Open [relationship evidence](domain-model.md#v07) at each step to compare declarations, static references and gaps. HTML and JSON show the same direction, evidence and unknowns. |
+
+Under [v0.7 Q1–Q3](domain-rules.md#v07), U2 search and reverse traversal are available without business declarations. Initial call analysis covers statically identifiable direct JS/TS calls. Exclude complete call analysis across languages, automatic impact conclusions, ease-of-change scores, automated fixes, graph databases and LLMs.

@@ -1,6 +1,6 @@
 ---
 name: verify-pqc-scan
-description: Verify the real pqc-scan CLI, static detections, JSON/SARIF/CBOM exports, rendered HTML reports, use-level migration input, comparison, internal migration scenarios, source-bound corpus evidence, and structural quality comparisons. Use after affected changes or when proving pqc-scan behavior against the project requirements.
+description: Verify the real pqc-scan CLI, static detections, v0.7 PQC migration impact graphs, JSON/SARIF/CBOM exports, rendered HTML reports, use-level migration input, comparison, internal migration scenarios, source-bound corpus evidence, and structural quality comparisons. Use after affected changes or when proving pqc-scan behavior against the project requirements.
 ---
 
 # Verify pqc-scan
@@ -66,6 +66,18 @@ node --test shell/compact-report.test.cjs
 
 Run only applicable additional Node/Python/script suites and package checks from current CI. The original-root task-definition test now accepts only the documented evidence-only 089/090 layout; preserve its strict missing-definition, ID/dependency and symlink controls. Check [the quality map](features/oss-quality.md) for exact existing corpus commands. No default mode starts a performance benchmark. Measurement requests require the applicable existing measurement protocols.
 
+
+## v0.7 PQC migration impact graph
+
+Use Regression for changes to the [graph workflow](../../../docs/roadmap/v0.7/IMPLEMENTATION-PLAN.md). Smoke omits the opt-in graph. Follow the [CLI](features/cli.md), [detector](features/detection.md), [saved graph](features/exports.md) and [browser](features/html-report.md) checks. Run these targets with the project's pinned toolchain and applicable build cache settings.
+
+```bash
+cargo test --locked -p pqc_scan_detectors --test crypto_graph
+cargo test --locked -p pqc_scan_cli --test migration_assess --test serve
+node --test crates/pqc_scan_cli/tests/serve-feedback.test.cjs shell/compact-report.test.cjs
+```
+
+For the five-file payment example, compare 12 findings and 12 observations with and without graph output. Expect nine static relationships and two distinct scheme positions. Adding both use declarations gives eleven relationships, two registered uses and one confirmed in production. Remove confirmation records and expect two registered and zero confirmed. Remove the declarations and expect usage to be unknown. Preserve static evidence throughout. For accuracy work follow the [OSS checks](features/oss-quality.md) separately.
 
 ## Remediation journey
 

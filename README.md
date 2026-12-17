@@ -150,9 +150,9 @@ pqc-scan serve --root /path/to/projects
 ```
 
 1. The default browser opens the start page. If it does not, copy the complete `http://127.0.0.1:8787/<session>/` URL printed in the terminal into your browser.
-2. Select one or more folders within `--root` using the rows or checkboxes, then choose **Scan selected folders**. Double-click to open a folder; use Back/Forward or the path above the list to navigate. You cannot move outside the root, and symbolic links are not shown.
+2. Select one or more folders within `--root` using the rows or checkboxes. On macOS and Linux, optionally enable **Generate PQC migration impact graph** in **Scan settings** (off by default). Then choose **Scan selected folders**. Double-click to open a folder; use Back/Forward or the path above the list to navigate. You cannot move outside the root, and symbolic links are not shown.
 3. Folders are scanned in selection order, and each keeps its own results. For multiple folders, use each folder's result to open its scan report or continue to migration review when available. Browser Back lets you scan another folder.
-4. Stop the server with **Ctrl+C** in the terminal where you started it. Reports remain in the printed `pqc-scan-web-*` directory. Keep `report.html` and `report.rules.html` together for offline reading.
+4. Stop the server with **Ctrl+C** in the terminal where you started it. Reports remain in the printed `pqc-scan-web-*` directory. Keep `report.html` and `report.rules.html` together for offline reading. If you generated a graph, keep `crypto-graph.html` alongside them and open it from the scan report.
 
 The server listens only on `127.0.0.1` and runs the same static scan as the CLI.
 Scanning stays on the machine running the server, without sending source code or
@@ -281,6 +281,10 @@ for decision meanings. See [input and reassessment](docs/user/SCANNING.md#option
 and [saved evidence and declarations](docs/user/SAVED-EVIDENCE.md) to reuse saved input.
 
 Use [assessment by operation](docs/user/SAVED-EVIDENCE.md#review-cryptographic-uses-by-operation) with `assess --use-context` to review operations sharing a change site separately.
+
+Export the [PQC migration impact graph](docs/user/REPORTS.md#crypto-graph) with `scan --inventory-json --crypto-graph`. Open it from the scan report and choose a scheme to review where it is specified and which callers to test. If the scheme is unknown, start with a library or cryptographic API. Verify migration needs and production use separately.
+
+Under **Review by algorithm family**, select a family such as RSA, filter locations by operation or purpose, evidence and test path, and export the selection as CSV. Each scheme shows quantum exposure and migration candidates when supported by the knowledge base.
 
 <a id="endpoint-probing"></a>
 

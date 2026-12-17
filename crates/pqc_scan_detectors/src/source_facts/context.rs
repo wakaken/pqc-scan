@@ -361,6 +361,12 @@ impl<'a, 's> Context<'a, 's> {
             binding.declared_at = 0;
         }
     }
+    pub(super) fn ambiguous_module_bindings(&self) -> bool {
+        self.scopes[0]
+            .bindings
+            .values()
+            .any(|bindings| bindings.len() > 1)
+    }
     pub fn lookup(&self, node: Node<'_>, name: &str) -> Option<&Binding<'a>> {
         let mut scope = self.scope(node);
         let mut function_seen = false;

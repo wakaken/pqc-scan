@@ -6,6 +6,7 @@ pub(crate) enum PartialCause {
     UnresolvedCryptoBinding = 4,
     OtherSourceUncertainty = 8,
     OpaqueMacro = 16,
+    UnknownVerificationKey = 32,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct PartialCauses(u8);
@@ -26,7 +27,7 @@ impl PartialCauses {
         self.0 == 0
     }
     pub fn explanation(self) -> &'static str {
-        static MESSAGES: std::sync::LazyLock<[String; 32]> = std::sync::LazyLock::new(|| {
+        static MESSAGES: std::sync::LazyLock<[String; 64]> = std::sync::LazyLock::new(|| {
             std::array::from_fn(|bits| {
                 let causes = PartialCauses(bits as u8);
                 let mut message = String::from("Source inspection incomplete. ");
@@ -44,6 +45,7 @@ fn explain_causes(bits: usize, causes: PartialCauses, message: &mut String) {
         PartialCause::ParserRecovery,
         PartialCause::ConditionalSource,
         PartialCause::UnresolvedCryptoBinding,
+        PartialCause::UnknownVerificationKey,
         PartialCause::OpaqueMacro,
         PartialCause::OtherSourceUncertainty,
     ] {
@@ -52,6 +54,7 @@ fn explain_causes(bits: usize, causes: PartialCauses, message: &mut String) {
                 PartialCause::ParserRecovery => "Parser recovery or missing syntax tokens: parsed regions were inspected; unresolved syntax remains unknown. ",
                 PartialCause::ConditionalSource => "Conditional source: active branches and build definitions remain unknown. ",
                 PartialCause::UnresolvedCryptoBinding => "Unresolved supported crypto binding: the receiver or selected algorithm remains unknown. ",
+                PartialCause::UnknownVerificationKey => "The key type for OpenSSL signature verification is unknown. Check where the key is created or loaded. ",
                 PartialCause::OpaqueMacro => "Opaque macro syntax: source references were retained; macro expansion and build semantics remain unknown. ",
                 PartialCause::OtherSourceUncertainty => "Other source uncertainty: some supported source facts could not be resolved. ",
             });
@@ -90,7 +93,7 @@ mod tests {
     }
     #[test]
     fn every_finite_cause_combination_has_a_safe_nonempty_explanation() {
-        for bits in 0..32 {
+        for bits in 0..64 {
             let message = PartialCauses(bits).explanation();
             assert!(message.starts_with("Source inspection incomplete. "));
             assert!(

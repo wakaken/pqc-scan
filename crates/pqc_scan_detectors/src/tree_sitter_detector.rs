@@ -77,6 +77,7 @@ impl TreeSitterDetector {
         budget: crate::DetectorBudget,
         repository: Option<&pqc_scan_core::RepositoryContext>,
     ) -> Result<DetectorOutcome> {
+        let mut references = crate::source_facts::SigningReferences::default();
         let outcome = if file.text.is_none() && requires_source_text(&file.path) {
             DetectorOutcome::new(Vec::new(), DetectorStatus::Partial)
                 .with_explanation("Source text could not be decoded; syntax and cryptographic references remain uninspected.")
@@ -89,9 +90,19 @@ impl TreeSitterDetector {
                     .is_some_and(|(_, lang)| is_new_language(lang));
             header::inspect(file, rules, typed, budget, repository)?
         } else {
-            candidates::detect_candidate(file, rules, observe, budget, repository, None)?
+            candidates::detect_candidate(
+                file,
+                rules,
+                observe,
+                budget,
+                repository,
+                None,
+                &mut references,
+            )?
         };
-        Ok(decorate_source_outcome(outcome, file, rules, budget))
+        Ok(decorate_source_outcome(
+            outcome, file, rules, budget, references,
+        ))
     }
 }
 
@@ -256,6 +267,7 @@ fn decorate_source_outcome(
     file: &ScannableFile,
     rules: &RuleSet,
     budget: crate::DetectorBudget,
+    references: crate::source_facts::SigningReferences,
 ) -> DetectorOutcome {
     let mut consulted = outcome.knowledge_record_ids().clone();
     let ranges = match rules.shared_knowledge() {
@@ -296,11 +308,12 @@ fn decorate_source_outcome(
         rules.knowledge(),
         &mut consulted,
     );
-    outcome
+    let outcome = outcome
         .with_knowledge_records(consulted)
         .with_display_ranges(display_ranges)
         .with_sensitive_ranges(ranges)
-        .with_typed_source_references_only(source_privacy::typed_only(file, rules))
+        .with_typed_source_references_only(source_privacy::typed_only(file, rules));
+    references.for_snippets(outcome)
 }
 
 fn clip_text(input: &str, max_chars: usize) -> (String, bool) {

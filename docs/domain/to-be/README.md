@@ -70,3 +70,17 @@ See the [architecture proposal](architecture.md) for responsibilities and sequen
 ## Phase 6 · Implementation plan
 
 [Implementation roadmap](phase-6-roadmap.md) · [6-11 · Use-level I/O](phase-6-11.md)
+
+<a id="v07"></a>
+
+## v0.7 · Cryptographic Dependency Graph (three agreements)
+
+**15 December 2026.** The [three agreements](domain-rules.md#v07) separate scheme search from reverse traversal starting at a setting (Q1), begin with statically identifiable direct JS/TS calls (Q2), and show the graph without business declarations while keeping the use count unknown (Q3).
+
+[Phase 6-11](phase-6-11.md) agreements stand. [DT30–DT32](decision-tables.md#v07) give the expected outcomes. See [output and traversal](../../user/REPORTS.md#crypto-graph) and [adding declarations](../../user/SAVED-EVIDENCE.md#crypto-graph).
+
+1. Review [S · Scope and current evidence](system-context.md#v07) and [U · Developer and owner decisions](use-cases.md#v07).
+2. Trace a setting backwards in [O · Initial send and retry](object-models.md#v07), then check [D · Conditions for each relationship](domain-model.md#v07).
+3. Revisit the example with [different declarations and calls](scenarios.md#v07).
+
+[v0.7 roadmap](../../roadmap/v0.7/ROADMAP.md) · [Implementation plan](../../roadmap/v0.7/IMPLEMENTATION-PLAN.md)

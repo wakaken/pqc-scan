@@ -30,6 +30,8 @@ Use `context_template`, `migration_assess`, `inventory_diff` and `serve` integra
 tests for the respective saved-input/local-UI routes. The static helper does not
 perform network probes or select arbitrary user contexts automatically.
 
+For the [impact graph](../../../../docs/user/SAVED-EVIDENCE.md#crypto-graph), run `scan INPUT --inventory-json --crypto-graph --out-dir NEW`, then `assess NEW/scan.inventory.v1.json --input-format inventory-v1 --use-context USES --as-of TIME --crypto-graph NEW/crypto-graph.v1.json --out-dir FRESH`. Use fresh output paths and a valid timestamp. Check that scan without inventory export rejects the graph option, that a mismatched inventory fails reassessment, and that ordinary scans omit both graph files.
+
 ## Gotchas
 
 The executable accepts `--kb-dir` on `scan`, `serve` and `rules list/show`.

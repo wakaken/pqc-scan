@@ -1134,7 +1134,7 @@ pub(crate) fn sanitize_with_context(result: &mut ScanResult, sensitive_ids: &Has
         field(&mut row.purl);
     }
 }
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct SourcePrivacy {
     pub(crate) private_marker: bool,
     syntax_sensitive_context: bool,

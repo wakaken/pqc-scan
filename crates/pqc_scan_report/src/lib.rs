@@ -1,4 +1,5 @@
 mod compact;
+pub mod crypto_graph;
 pub mod cyclonedx;
 mod deduplicated;
 pub use cyclonedx::{write_cyclonedx_17, write_cyclonedx_17_with_receipts};
@@ -214,6 +215,7 @@ pub fn write_document_reports(
         document,
         assessment,
         diagnostics,
+        graph: None,
     };
     context.validate()?;
     write_reports_context(document.legacy(), out_dir, format, language, Some(&context))
@@ -242,10 +244,32 @@ pub fn write_document_reports_with_receipts(
     format: ReportFormat,
     language: ReportLanguage,
 ) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
+    write_document_reports_with_graph(
+        document,
+        assessment,
+        diagnostics,
+        out_dir,
+        format,
+        language,
+        None,
+    )
+}
+
+/// Only supply the graph being published alongside this scan in the same report set.
+pub fn write_document_reports_with_graph(
+    document: &ScanDocument,
+    assessment: Option<&pqc_scan_core::policy::AssessmentReport>,
+    diagnostics: bool,
+    out_dir: &Path,
+    format: ReportFormat,
+    language: ReportLanguage,
+    graph: Option<&pqc_scan_core::crypto_graph::Document>,
+) -> Result<Vec<pqc_scan_core::safe_output::OutputReceipt>> {
     let context = inspection::HumanContext {
         document,
         assessment,
         diagnostics,
+        graph,
     };
     context.validate()?;
     publish_reports_context(document.legacy(), out_dir, format, language, Some(&context))

@@ -38,6 +38,11 @@
     rememberURL();
   }
   function rememberURL() {
+    // Relative sibling links also work on file: and with storage disabled.
+    for (const link of active.querySelectorAll('a[data-graph-link]')) {
+      const path = link.getAttribute('href').split(/[?#]/)[0];
+      link.setAttribute('href', path + '?lang=' + active.lang + '&theme=' + theme.value + link.hash);
+    }
     try {
       const url = new URL(location.href);
       url.searchParams.set('theme', document.documentElement.dataset.theme);

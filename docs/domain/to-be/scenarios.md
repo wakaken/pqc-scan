@@ -162,3 +162,18 @@ Saved evidence E7 gives a migration duration of nine months. Hold the original a
 | Original policy v1 lost | Request v1 for reproduction. Separate reassessment under v2 remains possible |
 | New policy requires key establishment information absent from E7 | Defer that conclusion and request evidence of actual key establishment |
 | In a separate inspection, rescan identical code after adding detection rules only | Attribute new findings to the added rules. Do not infer that the system started using cryptography |
+
+<a id="v07"></a>
+
+## v0.7 · Vary SC04 and SC05
+
+Apply the [relationship conditions](domain-model.md#v07) to the [payment example](object-models.md#v07). Each variation starts from the first row. The three rows marked [DT30–DT32](decision-tables.md#v07) cover the v0.7 agreements. Agreed [DT04, DT05 and DT17](decision-tables.md) remain unchanged.
+
+| Input and action | Expected display | Withhold judgment on |
+|---|---|---|
+| Register two uses. Confirm initial send only. Trace ALG backwards. | One setting, one signer, two callers. USE1 confirmed, USE2 unknown. Both open the same signer. | Production retry, required edits at every site, partner support. |
+| **DT30** · Search the same input for RS256. | Two specifications, one for signing and one for independent verification. Reverse traversal from ALG excludes verification. | Shared configuration or partner identity based on the name. |
+| **DT31** · Change only retry to `handlers[name](p, k)` and rebind equivalent declarations to the new input. | Stop at dynamic dispatch from retry. Only initial send is statically reachable backwards through calls from ALG. Retain the declared retry site for review. | Direct invocation from retry, non-use or retirement. |
+| **DT32** · Remove all business declarations and related records. | Keep both calls, shared signer and setting reference. Attribution, use count and production status are unknown. | Exactly two uses or no actual use. |
+| Remove r1 alone or add a current conflicting non-use record for the same use. | USE1 becomes unknown or disputed respectively. Show both records for conflict. Two registrations and zero confirmations in either case. | Automatic resolution or transfer to USE2. |
+| Excluded or unreadable settings, cycle or analysis limit. | Distinguish exclusion from failure and stop before the definition. Stop at a revisit or cutoff, preserving known steps and reasons. | Complete inspection, absence of references or safety. |

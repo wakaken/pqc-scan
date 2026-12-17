@@ -2,7 +2,7 @@
 // The original SC04 model remains an independent test fixture.
 #[cfg(test)]
 mod attribution;
-mod bounded;
+pub(crate) mod bounded;
 mod context;
 mod decision;
 mod knowledge;

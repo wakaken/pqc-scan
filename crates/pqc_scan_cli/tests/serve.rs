@@ -238,6 +238,9 @@ fn local_ui_selects_folder_scans_and_serves_only_completed_report_artifacts() {
     let (code, html) = s.get("reports/1/report.html");
     assert_eq!(code, 200);
     let stored = fs::read_to_string(s.reports.join("1/report.html")).unwrap();
+    assert!(!stored.contains("crypto-graph.html"));
+    assert!(!s.reports.join("1/crypto-graph.html").exists());
+    assert_eq!(s.get("reports/1/crypto-graph.html").0, 404);
     assert!(
         !stored.contains("pqc-session-back"),
         "offline export has no live-session link"
@@ -1230,4 +1233,46 @@ fn use_reports_check_job_digest_lengths_and_match_single_artifacts() {
     }
     let report: Value = serde_json::from_slice(&bundle[8..j]).unwrap();
     assert_eq!(report["basis"]["as_of"], "2027-12-31T00:00:00+09:00");
+}
+
+#[test]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn graph_is_scoped_to_the_selected_web_scan_with_or_without_migration() {
+    for migration in [false, true] {
+        let s = Session::start_with(migration);
+        fs::write(s.root.join("project & 日/sign.js"),
+            "import jwt from 'jsonwebtoken'; export function issue(p,k){ return jwt.sign(p,k,{algorithm:'RS256'}); }").unwrap();
+        let route = "api/scan?path=project%20%26%20%E6%97%A5&crypto_graph=true";
+        assert_eq!(s.post(&format!("{route}&crypto_graph=false"), "").0, 400);
+        assert_eq!(s.get("reports/1/crypto-graph.html").0, 404);
+        assert_eq!(s.post(route, "").0, 202);
+        let deadline = Instant::now() + Duration::from_secs(20);
+        loop {
+            let jobs: Value = serde_json::from_str(&s.get("api/jobs").1).unwrap();
+            let job = &jobs["jobs"][0];
+            if job["status"] != "running" {
+                assert_eq!(job["status"], "ready");
+                assert_eq!(job["crypto_graph"], true);
+                assert_eq!(job["migration_input"].as_bool().unwrap_or(false), migration);
+                break;
+            }
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let report = s.get("reports/1/report.html").1;
+        assert!(report.contains("href=\"crypto-graph.html\""));
+        assert!(report.contains("href=\"crypto-graph.html#edge-"));
+        let (code, graph) = s.get("reports/1/crypto-graph.html?lang=en&theme=dark");
+        assert_eq!(code, 200);
+        assert!(graph.contains("id=\"scanReport\" href=\"report.html\""));
+        assert_eq!(
+            graph,
+            fs::read_to_string(s.reports.join("1/crypto-graph.html")).unwrap()
+        );
+        for name in ["scan.inventory.v1.json", "crypto-graph.v1.json"] {
+            assert!(s.reports.join("1").join(name).is_file());
+            assert_eq!(s.get(&format!("reports/1/{name}")).0, 404);
+        }
+        assert_eq!(s.get("reports/2/crypto-graph.html").0, 404);
+    }
 }

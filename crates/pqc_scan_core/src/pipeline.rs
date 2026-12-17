@@ -29,6 +29,36 @@ use {
 
 pub use ports::ScanProgress;
 
+/// A short-lived view of a decoded snapshot with the combined detector protections.
+pub struct ProtectedSource<'a> {
+    text: &'a str,
+    privacy: &'a crate::privacy::SourcePrivacy,
+}
+
+impl ProtectedSource<'_> {
+    /// Review-only references never carry a line of source. Skip the entire
+    /// line when either detector or export privacy marks any part of it.
+    pub fn allows_review_line(&self, line: usize) -> bool {
+        line > 0 && !self.privacy.sensitive_match(line, 0, false, "")
+    }
+
+    /// Extra ranges are local to the observer and can only remove information.
+    pub fn masked_text(&self, extra: &[std::ops::Range<usize>]) -> Option<String> {
+        if self.privacy.restricts_source_matches() || self.privacy.private_marker {
+            return None;
+        }
+        let mut privacy = self.privacy.clone();
+        privacy.add_sensitive_ranges(self.text, extra);
+        privacy.capture_source(self.text);
+        let mut masked = String::new();
+        for line in privacy.source_lines? {
+            masked.push_str(&sanitize_source_line(&line));
+            masked.push('\n');
+        }
+        Some(masked)
+    }
+}
+
 pub fn scan_repository(
     config: &ScanConfig,
     rules: &RuleSet,

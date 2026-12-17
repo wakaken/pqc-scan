@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="@LANG@">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>pqc-scan</title>
+<script>@THEME@</script>
+<style>@STYLE@</style>
+<body>
+<header><div class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 7v14m0-7h7q4 0 4-4V7h5M13 14q4 0 4 4v3h5"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="22" r="3"/><circle cx="22" cy="7" r="3"/><circle cx="22" cy="21" r="3"/></svg>
+    pqc-scan<span id="title"></span>
+  </div>
+  <div id="finder">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="search" aria-controls="hits" autocomplete="off">
+    <div id="hits" hidden></div><span id="matches" role="status" class="sr"></span>
+  </div>
+  <details id="settings" data-settings>
+    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span id="prefs"></span></summary>
+    <div>
+      <label><span id="languageLabel"></span><select id="language" data-language><option value="en">English</option><option value="ja">日本語</option></select></label>
+      <label><span id="themeLabel"></span><select id="theme" data-theme-select><option value="light" id="light"></option><option value="dark" id="dark"></option></select></label>
+    </div>
+  </details>
+</div></header>
+<main>
+  @REPORT@
+  <button id="back" hidden></button>
+  <button id="overview" hidden></button>
+  <section id="intro" aria-live="polite">
+    <h1 id="subject" tabindex="-1"></h1>
+    <p id="origin"></p>
+    <p id="answer"></p>
+    <div id="gaps" hidden></div>
+  </section>
+  <section id="families" hidden></section>
+  <section id="catalog" hidden></section>
+  <p id="scopeNotice" hidden></p>
+  <section id="impact" hidden></section>
+  <section id="map">
+    <div class="caption"><h2 id="pathTitle"></h2><span id="guide"></span>
+      <select id="direction" hidden><option value="both" id="both"></option><option value="in" id="incoming"></option><option value="out" id="outgoing"></option></select></div>
+    <div id="viewport">
+      <div id="canvas">
+        <svg id="lines" aria-hidden="true"><defs><marker id="arrow" markerWidth="6" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L6 4L0 8Z"/></marker></defs><g id="links"></g></svg>
+        <div id="tree"></div>
+      </div>
+    </div>
+    <section id="inspector" hidden>
+      <div class="caption"><h2 id="evidenceTitle" tabindex="-1"></h2><button id="close"></button></div>
+      <div id="proof"></div>
+    </section>
+  </section>
+  <details id="unlinked" hidden><summary id="unlinkedTitle"></summary><p id="hintNote"></p><div id="clues"></div></details>
+  <details id="coverage"><summary id="scopeTitle"></summary>
+  <div id="issues">
+  <p id="stopNote"></p>
+<div class="controls" id="filters" hidden>
+<label><span id="fileLabel"></span><select id="file"></select></label>
+<label><span id="reasonLabel"></span><select id="reason"></select></label>
+<label><input type="checkbox" id="inPath"><span id="pathLabel"></span></label>
+</div>
+<div id="gapCount" role="status"></div><div id="gaplist"></div><button id="moreStops" hidden></button></div>
+  </details>
+</main>
+<script id="data" type="application/json">@DATA@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

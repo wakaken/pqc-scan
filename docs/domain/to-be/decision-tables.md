@@ -35,3 +35,15 @@ Rows apply independently. Keep all applicable outcomes. Consult the rules for ag
 | DT27 | Original evidence and conditions available or original policy version missing | Recompute and compare to the original or explain why reproduction requires that version. Do not substitute current policy | DR-DIFF-001 |
 | DT28 | Changed conditions with sufficient saved evidence or additional inputs required | Compare a separate reassessment without rescanning or identify missing inputs and necessary investigation. Preserve the original | DR-DIFF-001 |
 | DT29 | More findings after adding detection rules and rescanning identical code in the same scope | Identify the new rules and evidence. Increased detection alone cannot establish new use | DR-DIFF-001 |
+
+<a id="v07"></a>
+
+## v0.7 · Cryptographic Dependency Graph (agreed)
+
+Apply the [agreements](domain-rules.md#v07) to the [payment example](object-models.md#v07).
+
+| ID | Condition | Expected result | Rule |
+|---|---|---|---|
+| DT30 | Search for RS256, then trace ALG in `config.ts` backwards | Search lists `config.ts:1` and `verify.ts:3`. Reverse traversal reaches initial send and retry through the signer and excludes independent verification. | v0.7 Q1 |
+| DT31 | Both calls are direct, or only retry has a dynamic or ambiguous target | Show two callers in the first case. In the second, identify only the direct call from initial send and show why retry remains unresolved. | v0.7 Q2 |
+| DT32 | Keep both direct calls and remove all business declarations and confirmations | Show the signer, setting definition and both callers. The number of business uses and production status remain unknown. | v0.7 Q3 |

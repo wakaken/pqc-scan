@@ -119,3 +119,29 @@ fn diagnostics_never_embed_source_secrets_or_parser_debug_text() {
     assert!(!explanation.contains("consume"));
     assert!(!explanation.contains("ERROR"));
 }
+
+#[test]
+fn openssl_verification_distinguishes_a_digest_from_key_provenance() {
+    for file in ["verify.c", "verify.cpp"] {
+        for call in [
+            r#"EVP_DigestVerifyInit_ex(c,NULL,"SHA256",NULL,NULL,k,NULL)"#,
+            "EVP_DigestVerifyInit(c,NULL,md,NULL,k)",
+        ] {
+            let unknown = format!("#include <openssl/evp.h>\nint check(EVP_MD_CTX *c, EVP_PKEY *k, const EVP_MD *md){{return {call};}}");
+            let result = inspect(file, &unknown);
+            assert_eq!(result.status(), DetectorStatus::Partial);
+            assert!(result
+                .explanation()
+                .unwrap()
+                .contains("Check where the key is created or loaded"));
+            assert!(result
+                .detections()
+                .iter()
+                .any(|d| d.rule_id == "C_FAMILY_CRYPTO_API"));
+            let known=format!("#include <openssl/evp.h>\nint check(EVP_MD_CTX *c, const EVP_MD *md){{EVP_PKEY_CTX *ctx=EVP_PKEY_CTX_new_id(EVP_PKEY_RSA,NULL); EVP_PKEY *k=NULL; EVP_PKEY_keygen_init(ctx); EVP_PKEY_keygen(ctx,&k); return {call};}}");
+            let resolved = inspect(file, &known);
+            assert_eq!(resolved.status(), DetectorStatus::Complete, "{file} {call}");
+            assert!(resolved.explanation().is_none());
+        }
+    }
+}

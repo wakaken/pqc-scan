@@ -239,7 +239,7 @@ and `--rules-dir` pointing to your retained rules.
 pqc-scan serve --root /path/to/projects --rules-dir /path/to/pqc-scan/rules
 ```
 
-Select folders in the opened browser and choose **Scan selected folders**.
+Select folders in the browser. On macOS and Linux, enable **Generate PQC migration impact graph** under **Scan settings** if you want a [graph](REPORTS.md#crypto-graph) for each folder. It is off by default and works without `--migration`. Choose **Scan selected folders** and open each graph from its scan report.
 In ordinary mode, one folder opens its report automatically; multiple folders show
 separate result cards. Keep the page open until completion, then stop the server
 with **Ctrl+C** in the terminal.
@@ -365,7 +365,7 @@ URL whose path is only `/`. Keep the session URL private.
 | Open a folder | Double-click opens and selects; **›** opens without selecting |
 | Navigate | Use **Back**, **Forward** or the path above the list. Clicking the current path selects/deselects that directory, including `--root` |
 | Use the keyboard | Up/Down moves focus, Space toggles selection, Enter opens a folder and Alt+Up goes to its parent |
-| Change scan conditions | **Scan settings** changes test exclusion and file-size limits, not rule sets, severity thresholds or network probing |
+| Change scan conditions | Use **Scan settings** for test exclusion, file-size limits and optional graph generation on supported platforms. Rule sets, severity thresholds and network probing are fixed |
 | Change language/theme | Choose Japanese/English and Light/Dark. Choices carry between results and reports |
 
 Nothing is preselected. `--root` defines the navigation boundary; choose scan
@@ -393,8 +393,8 @@ See [interrupted processing](#web-recovery) for failures, connection loss and cl
 | Per-folder results | Open the completed card's scan report in a new tab, or proceed to migration review when available |
 | Earlier results | Start/results history is newest first, showing project/import name, request time in Japan time and status. Unknown historical names/times are labelled |
 | Return to the same result | **Back to results** does not rescan. New report tabs carry language/theme while preserving this page's input |
-| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v2.json`; `--migration` also writes `scan.inventory.v1.json`. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
-| Downloads/offline reading | Fetch corresponding filenames under the report URL. Keep `report.html` and `report.rules.html` together |
+| Scan output | The same CLI analysis writes the seven report files plus `diagnostics.json` and `scan.knowledge.v2.json`. Migration mode or graph generation also writes `scan.inventory.v1.json`. Graph generation adds `crypto-graph.html` and `crypto-graph.v1.json`. The inventory and graph JSON files are available only on disk. Files are under the private `pqc-scan-web-*` directory printed in the terminal |
+| Downloads/offline reading | Fetch corresponding filenames under the report URL. Keep `report.html`, `report.rules.html` and, when generated, `crypto-graph.html` together |
 
 History belongs only to the current server session. Check report-generation
 success and inspection completeness separately; scanner errors are not zero findings.

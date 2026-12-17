@@ -6,6 +6,7 @@ pub mod application;
 pub mod assessment;
 pub mod classifier;
 pub mod compat;
+pub mod crypto_graph;
 mod detector;
 pub use detector::Detector;
 pub mod diagnostic;

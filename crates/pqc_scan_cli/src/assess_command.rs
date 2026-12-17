@@ -18,6 +18,9 @@ pub(crate) struct AssessArgs {
     /// Review explicitly registered cryptographic uses in a fresh output directory.
     #[arg(long)]
     use_context: Option<PathBuf>,
+    /// Add use declarations to a matching saved static graph (inventory-v1 only).
+    #[arg(long, requires = "use_context")]
+    crypto_graph: Option<PathBuf>,
     /// Compare a prior use assessment without treating it as fresh evidence.
     #[arg(long, requires = "use_context")]
     compare_use_result: Option<PathBuf>,
@@ -51,7 +54,7 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
         pqc_scan_core::application::Review::start(&evidence, context.as_ref(), &args.as_of)?;
     use pqc_scan_core::migration::uses;
     let report = review.assessment();
-    let extra = use_reports(&args, &review, language)?;
+    let extra = use_reports(&args, &review, language, &snapshot)?;
     let out = &args.out_dir;
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     let staging = extra
@@ -96,6 +99,14 @@ pub(crate) fn run(args: AssessArgs, stdout: &mut impl Write) -> anyhow::Result<(
             .ok_or(Error::UnsafeOutput)?
             .commit(&receipts)
             .map_err(|_| Error::UnsafeOutput)?;
+        if args.crypto_graph.is_some() {
+            writeln!(
+                stdout,
+                "written {} {}",
+                pqc_scan_report::crypto_graph::JSON,
+                pqc_scan_report::crypto_graph::HTML
+            )?;
+        }
         writeln!(
             stdout,
             "written {} {} {}",
@@ -128,11 +139,12 @@ fn read_context(args: &AssessArgs) -> anyhow::Result<Option<MigrationContext>> {
         })?;
     Ok(context)
 }
-type UseReports = [(&'static str, Vec<u8>); 3];
+type UseReports = Vec<(&'static str, Vec<u8>)>;
 fn use_reports(
     args: &AssessArgs,
     review: &pqc_scan_core::application::Review<'_>,
     language: pqc_scan_report::ReportLanguage,
+    snapshot: &pqc_scan_knowledge::KnowledgeSnapshot,
 ) -> anyhow::Result<Option<UseReports>> {
     use pqc_scan_core::migration::uses;
     let extra = if let Some(path) = args.use_context.as_deref() {
@@ -147,12 +159,28 @@ fn use_reports(
             .as_deref()
             .map(uses::read_inventory)
             .transpose()?;
-        let result = review.assess_uses(uses::UseInputs {
+        let inputs = uses::UseInputs {
             context: &bytes,
             previous: previous.as_deref(),
             previous_inventory: inventory.as_deref(),
-        })?;
-        Some(pqc_scan_report::use_report::artifacts(&result, language)?)
+        };
+        let (result, graph) = if let Some(path) = args.crypto_graph.as_deref() {
+            let (result, graph) = review.assess_uses_with_graph(inputs, path)?;
+            (result, Some(graph))
+        } else {
+            (review.assess_uses(inputs)?, None)
+        };
+        let mut files = Vec::from(pqc_scan_report::use_report::artifacts(&result, language)?);
+        if let Some(graph) = graph {
+            files.extend(pqc_scan_report::crypto_graph::artifacts_with_knowledge(
+                &graph,
+                language,
+                false,
+                snapshot,
+                &pqc_scan_core::migration::parse_as_of(&args.as_of)?[..10],
+            )?);
+        }
+        Some(files)
     } else {
         None
     };

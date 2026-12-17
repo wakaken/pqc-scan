@@ -22,6 +22,8 @@ source/context/export controls, not cryptographic execution or deployed support.
 
 SC01 uses a synthetic permission error and a successful rescan of the same file. Both scans have zero findings. Require the first diagnostic to identify the unreadable file and the second scope to be complete. Retain separate unsupported, partial and excluded cases.
 
+For the [graph detector tests](../../../../crates/pqc_scan_detectors/tests/crypto_graph.rs), check that a named class expression can shadow the imported JWT object. Change a method in a relative module or a sibling imported for side effects and verify that the old API and scheme are no longer asserted. Exercise ES modules, CommonJS, ambiguous extensions and Unicode escapes on both declarations and references. Keep an unrelated unchanged setting as a positive control. After reassignment to a dynamic target, require a stop at the call site and no direct edge to the original function.
+
 ## Gotchas
 
 Task097 adds `cargo test -p pqc_scan_detectors --test signature_remediation

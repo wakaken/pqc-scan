@@ -4,6 +4,46 @@ use super::{
 };
 use tree_sitter::Node;
 
+/// Treat require as a loader only when there are no other uses of that
+/// identifier (including parameters and assignment targets) in the module.
+pub(crate) fn other_require_use(node: Node<'_>, text: &str) -> bool {
+    matches!(
+        node.kind(),
+        "identifier" | "shorthand_property_identifier_pattern"
+    ) && &text[node.byte_range()] == "require"
+        && node.parent().is_none_or(|p| {
+            p.kind() != "call_expression" || p.child_by_field_name("function") != Some(node)
+        })
+}
+
+/// A module source is not a key initializer. Check the exact field, since
+/// import attributes and other arguments can contain arbitrary strings.
+pub(crate) fn module_source(node: Node<'_>, text: &str, free_require: bool) -> bool {
+    if node.kind() != "string" {
+        return false;
+    }
+    let Some(parent) = node.parent() else {
+        return false;
+    };
+    let source = match parent.kind() {
+        "import_statement" | "export_statement" => {
+            parent.child_by_field_name("source") == Some(node)
+        }
+        "arguments" if parent.named_child_count() == 1 => parent
+            .parent()
+            .filter(|p| p.kind() == "call_expression")
+            .and_then(|p| p.child_by_field_name("function"))
+            .is_some_and(|f| {
+                f.kind() == "import"
+                    || (free_require
+                        && f.kind() == "identifier"
+                        && &text[f.byte_range()] == "require")
+            }),
+        _ => false,
+    };
+    source && pqc_scan_core::crypto_graph::public_module_literal(&text[node.byte_range()])
+}
+
 fn api(ctx: &Context<'_, '_>, name: &str) -> bool {
     {
         ctx.knowledge_values(&format!("source.node.api:{name}"))
@@ -816,7 +856,7 @@ pub(super) fn inspect<'a>(
     }
 }
 
-fn mark_writes<'a>(ctx: &mut Context<'a, '_>, nodes: &[Node<'a>]) -> bool {
+pub(super) fn mark_writes<'a>(ctx: &mut Context<'a, '_>, nodes: &[Node<'a>]) -> bool {
     let mut webcrypto_mutated = false;
     for node in nodes {
         let left = match node.kind() {
@@ -847,7 +887,7 @@ fn mark_writes<'a>(ctx: &mut Context<'a, '_>, nodes: &[Node<'a>]) -> bool {
     }
     webcrypto_mutated
 }
-fn bind_declarations<'a>(ctx: &mut Context<'a, '_>, nodes: &[Node<'a>]) {
+pub(super) fn bind_declarations<'a>(ctx: &mut Context<'a, '_>, nodes: &[Node<'a>]) {
     for node in nodes {
         let scope = ctx.scope(*node);
         match node.kind() {

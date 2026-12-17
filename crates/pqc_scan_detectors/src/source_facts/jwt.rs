@@ -32,7 +32,12 @@ pub(super) fn option_field<'k>(ctx: &'k Context<'_, '_>, field: &str) -> Option<
             .map(String::as_str)
     }
 }
-fn namespace_origin(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize, unchanged: bool) -> bool {
+pub(super) fn namespace_origin(
+    ctx: &Context<'_, '_>,
+    node: Node<'_>,
+    depth: usize,
+    unchanged: bool,
+) -> bool {
     if depth > MAX_DEPTH {
         ctx.limit("source_alias_depth", MAX_DEPTH, MAX_DEPTH);
         return false;
@@ -72,7 +77,29 @@ fn namespace_origin(ctx: &Context<'_, '_>, node: Node<'_>, depth: usize, unchang
 // alias "changed". Follow possible origins without the unchanged filter here.
 // Namespace escape into containers/calls/returns is conservatively unresolved.
 pub(super) fn namespace_may_change(ctx: &Context<'_, '_>) -> bool {
+    namespace_changes(ctx, false)
+}
+
+pub(super) fn namespace_changes(ctx: &Context<'_, '_>, graph: bool) -> bool {
     for &node in &ctx.nodes {
+        if graph
+            && node.kind() == "shorthand_property_identifier"
+            && ctx.lookup(node, ctx.source(node)).is_some_and(|b| {
+                b.imported.as_deref() == Some("@jsonwebtoken")
+                    || (b.projection.is_none()
+                        && b.value.is_some_and(|v| namespace_origin(ctx, v, 0, false)))
+            })
+        {
+            return true;
+        }
+        if graph
+            && node.parent().is_some_and(|p| {
+                p.kind() == "nested_type_identifier"
+                    || (p.kind() == "class" && p.child_by_field_name("name") == Some(node))
+            })
+        {
+            continue;
+        }
         if !matches!(node.kind(), "identifier" | "call_expression")
             || !namespace_origin(ctx, node, 0, false)
         {
@@ -364,8 +391,12 @@ fn check_payload(payload: Node<'_>, ranges: &mut Vec<std::ops::Range<usize>>) {
     }
 }
 
+mod references;
+pub(crate) use references::SigningReferences;
+
 pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
     let changed = namespace_may_change(ctx);
+    let bindings = std::cell::OnceCell::new();
     // Presentation protection is independent of algorithm resolution and
     // namespace stability. A possible known signing origin may hold key data.
     {
@@ -376,15 +407,21 @@ pub(super) fn inspect(ctx: &Context<'_, '_>, facts: &mut Facts) {
                     .is_some_and(|f| signing_origin(ctx, f, 0, false))
             {
                 if let Some(arguments) = node.child_by_field_name("arguments") {
-                    let precise = (!changed
+                    let direct = !changed
                         && !ctx.truncated.get()
                         && !facts.truncated
                         && !facts.is_partial()
                         && node
                             .child_by_field_name("function")
-                            .is_some_and(|n| signing(ctx, n, 0) && literal_owner(ctx, n)))
-                    .then(|| literal_presentation(ctx, arguments))
-                    .flatten();
+                            .is_some_and(|n| signing(ctx, n, 0) && literal_owner(ctx, n));
+                    let precise = direct
+                        .then(|| literal_presentation(ctx, arguments))
+                        .flatten();
+                    if direct && precise.is_none() {
+                        if let Some(ids) = bindings.get_or_init(|| references::Bindings::new(ctx)) {
+                            ids.observe(ctx, arguments, &mut facts.signing_references);
+                        }
+                    }
                     protect_ranges(facts, precise, arguments);
                 }
             }

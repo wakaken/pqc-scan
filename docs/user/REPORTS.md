@@ -13,6 +13,7 @@ Reports show findings, locations and suggested next steps. The inspection overvi
 - [Interpret risk and PQC findings](#pqc-findings)
 - [Choose a report, including CBOM and SBOM](#choose-report)
 - [Capture richer inventory](#inventory)
+- [Investigate PQC migration impact by scheme](#crypto-graph)
 - [Export CycloneDX 1.7](#cyclonedx)
 - [Compare inventories](#diff)
 - [Reassess saved evidence](#saved-assessment)
@@ -258,6 +259,109 @@ The inventory keeps dependency declarations and resolved-version records distinc
 A declaration alone does not establish the installed version or actual use.
 The scanner does not install packages or resolve dependencies.
 
+<a id="crypto-graph"></a>
+
+## Investigate PQC migration impact by scheme
+
+Choose a new output directory on macOS or Linux. The graph requires explicit selection even with `--format all`.
+
+```bash
+pqc-scan scan ./payments --inventory-json --crypto-graph --out-dir ./graph-001 --lang en
+```
+
+One scan creates both pages with the default format (`all`) or `--format html`. In `report.html`, choose **PQC migration impact graph** at the top. A finding also offers **View dependency path** when its location identifies a single relationship. **← Scan report** returns to that finding. Both pages carry over language and theme. Keep the files in the same folder.
+
+If you skipped graph generation, scan once more into a new folder with the options above. Earlier reports stay unchanged. A graph created without a scan HTML report, including during reassessment, has no return link.
+
+Start with **Review by algorithm family** and choose RSA or **All families**. Families containing a scheme assessed as quantum vulnerable appear first. File totals include leads without a path. Direct sites count only static specifications. These counts do not establish usage or required changes.
+
+- Filter **Evidence** to **Scheme specified**. Select a line and column to inspect the evidence or **View scheme** to review other sites. Calls with an unknown scheme stay separate from named families.
+- Check inventory and source leads in the source code. A fresh scan can also show positions of public scheme names in selected Java key API arguments, Java and JS/TS switch cases, JS/TS `subtle` settings and PHP `$supported_algs` maps. These source leads use the remaining per-file analysis budget and are capped at 1,000 overall. Partial inspection and protected lines can prevent display.
+- **Operation or scheme purpose** prefers the operation of a unique same-line API in the same implementation at or before the specification. A scheme can have an unknown purpose. Test paths are inferred from names. Other paths can include examples and unused code.
+- **Export filtered CSV** saves matching locations across all pages. It includes scheme, operation or purpose, evidence, relative path, line, column, quantum exposure, scheme candidates and KB date. It excludes excerpts and declarations. Cells that could be interpreted as formulas receive a leading apostrophe. Check paths before sharing.
+
+The selected knowledge base (KB) supplies scheme assessments at its reference date for up to 512 distinct names. For example, candidates include ML-DSA for `RSASSA-PSS` signatures and ML-KEM for `ECDH` key establishment. A key type such as `RSA` alone has no universal replacement. Missing guidance does not rule out migration work. Verify actual use, protocol, provider support, parameters and peer interoperability.
+
+In `crypto-graph.html`, select the scheme you plan to investigate under **Cryptographic schemes**. For example, when reviewing `RSASSA-PSS`, use the paths to distinguish test code from implementation files.
+
+- **Change candidates** lists the file, line and column of each specification. Select a row to inspect evidence from that setting or implementation. Independent sites can specify the same scheme. Changing one may leave the others untouched.
+- **Readers and callers** shows one reference per upstream implementation traced on the displayed paths. Select a row to check the call and decide what to test. If the diagram reaches its display limit, start again from a specific candidate. An empty list cannot rule out other callers.
+- **Inventory leads without a path** shows exact scheme matches among observations that could not be linked to a call. For unknown schemes, start with a library or API. Check whether each scheme actually needs replacement.
+
+Expand **Locations with no verified link to a crypto operation** and select a location for guidance and, when available, up to two lines of context on either side. If the method containing `setAlgorithm` has one recognized signature API, you can compare the two. Check whether anything reads the setting.
+
+Use **Migration overview** to return to the list. A finding link opens its evidence directly. A standalone graph with one setting opens that setting. From a setting or implementation that specifies a scheme, use **Review impact by scheme** to find other sites. Arrows lead from callers to dependencies. On narrow screens, read from top to bottom.
+
+1. Search for `RS256` in the [payment example](../domain/to-be/object-models.md#v07). The results include a setting and a separate verification site.
+2. Select `config.ts`. Both `send` and `retry` call `signToken`, which reads `ALG`. That setting specifies `RS256`. The independent specification in `verify.ts` stays outside this path.
+3. Select `signToken` to see the import from `./config` and the highlighted call to `jwt.sign` that uses `algorithm: ALG` in `sign.ts`. Select `retry` to see `import { signToken } from './sign';` and the highlighted call together below the diagram. Line and column numbers refer to the original file before masking.
+4. Search for `send.ts` and select the function `send` to see the paths to the cryptographic API and library. The API node shows the import location. Select it to see the call site. Choose **Back** to return to the previous starting point.
+
+Open **Display** to switch between English and Japanese or Light and Dark. Switching languages preserves the search, starting point, selected relationship and filters. Function and file names retain their original spelling. The graph and the scan report share the theme preference when they can access the same browser storage.
+
+- Caller counts cannot establish how many uses are active in production. [Add declarations](SAVED-EVIDENCE.md#crypto-graph) to see the status and counterparty for each use. To match observation and finding IDs, see `bindings` in `crypto-graph.v1.json`.
+- Choose **Check scheme and evidence** to see the call site, **Reason** and **Where to check**. If the path has several unresolved calls, switch by API, file, line and column. You can also select a linked API location in the unresolved list.
+- For example, if the result of `convert(sigAlgName)` in `Signature.getInstance(convert(sigAlgName))` is unknown, check where callers supply `sigAlgName`. The report recognizes selected setting references and conditional expressions in protected excerpts. If an excerpt is missing or redaction could have shifted the call, check the indicated API argument, such as the first argument for the signature algorithm. These hints do not establish the scheme or runtime value.
+- **Unresolved locations across the scan** shows the overall count. Selecting a path initially filters the list to exact file, line and column matches with visible nodes or evidence. Clear the checkbox or select a file to investigate other locations. Graph limits and incomplete inspection are reported separately. Ordinary calls with no indication of a cryptographic dependency can be omitted. Fewer stops alone do not establish better coverage.
+- Even without a path, scheme search covers the first 1,000 unmatched observations from JS/TS JWT and JOSE rules and the languages below under **Locations with no verified link to a crypto operation**. Matches with the same scheme and location appear together.
+- In addition to relative named ESM imports and function declarations, the graph follows direct calls inside methods and callbacks. For `jsonwebtoken` sign and verify, it supports simple `const` bindings using `require` or destructuring, local constants and private single-use options objects. Dynamic selections, potential overrides and ambiguous definitions remain unresolved. The deployed version is unknown.
+
+### Which calls can I follow?
+
+The regular scan can detect a scheme or API without a caller. The graph follows a limited set of direct references within selected files. For example, in Python, follow `from .sign import sign` to `jwt.encode(p, k, algorithm=ALG)`, then follow `from .config import ALG` to the setting. A separate `RS256` in a verification function is searchable independently.
+
+For JS, TS and TSX, the graph also follows selected Node.js `crypto` calls such as `createHash` and direct references such as `crypto.subtle.digest`. A conditional import does not establish that the branch ran. Web Crypto references do not identify the runtime or provider.
+
+A file with unsupported declarations can still show individually verified API calls and their enclosing functions. Its file-level limitation stays visible, and incomplete exports cannot resolve other files’ references. When one API call and its own scheme share a position, the finding links to the call. Multiple competing calls leave no individual link.
+
+| Language | Cross-file evidence | API or setting |
+|---|---|---|
+| Java | Static members in the same directory and package, or public static members on an explicitly imported public type | Explicit platform imports and factories such as `Signature.getInstance`, `Cipher.getInstance` and `MessageDigest.getInstance`, including a provider argument. Explicitly imported Apache MINA SSHD helpers such as `SecurityUtils.getSignature` |
+| Go | Named function or constant in the same directory and package | `crypto/rsa` signing and verification with PKCS1v15 or PSS and an explicit hash such as `crypto.SHA256`. `crypto/sha256`, `crypto/sha512`, `crypto/ed25519` and internal CIRCL SHAKE constructors |
+| Python | Single named import from a sibling module, relative or at scan root | `import jwt` with `jwt.encode` or `jwt.decode` and one allowed scheme. Direct and named imports of hash constructors such as `hashlib.sha256` and `hashlib.md5`. For `hashlib.new`, only a supported literal name in the first argument identifies a scheme |
+| Rust | Single `use super::module::name` or simple root-level `use crate::module::name` from a sibling file | Direct imports of `jsonwebtoken` types for `Header::new` and `Validation::new` with an `Algorithm` variant. `Sha256::digest` with explicit imports of the type and `Digest` from `sha2`, and graviola’s `Sha256Context::new` |
+| Ruby | One literal `require_relative` and a top-level method or constant | `require 'jwt'` with `JWT.encode` or an explicit verification algorithm in `JWT.decode`. Qualified references such as `OpenSSL::Digest.new` and `OpenSSL::HMAC.digest` |
+| PHP | One literal `require` or `require_once` and a global function or constant | Imported OpenSSL signing and verification functions or explicit `\openssl_sign` and `\openssl_verify` inside a namespace. A dynamic digest remains unknown. Explicit global calls such as `\hash_hmac` and `\sodium_crypto_sign_detached` |
+| C# | Class-qualified static method or field in the same directory and namespace | `using System.Security.Cryptography`, an `RSA` parameter and `SignData` or `VerifyData` with a hash name. Static APIs such as `SHA256.HashData` and `RSA.Create`. Type annotations and the property name in `HashAlgorithmName.SHA256` are distinguished from variables with the same name |
+| C and C++ | One quoted local header with a function definition or constant character array | `<openssl/evp.h>` with `EVP_DigestSignInit_ex` or `EVP_DigestVerifyInit_ex` and a digest name, or a direct digest selector in the corresponding non-`_ex` call. Selectors and calls such as `EVP_sha256`, `EVP_MD_fetch` and `PKCS5_PBKDF2_HMAC` |
+
+The graph also shows direct calls such as Java’s fully qualified `java.security.MessageDigest.getInstance`, Go’s `aes.NewCipher`, Python’s `AES.new`, Rust’s `Sha256::new`, Ruby’s `OpenSSL::Cipher.new` and C#’s `RandomNumberGenerator.Fill`. In PHP, use an explicit global name such as `\hash` or a matching `use function hash;` in a namespace. In C and C++, check the corresponding OpenSSL header for calls such as `RAND_bytes` and `EVP_DigestUpdate`. In JS, TS and TSX, `crypto.getRandomValues` identifies a source of randomness. A call alone may leave the algorithm unknown. Conflicting names or conditional definitions can prevent a link. Open a saved graph with the version that produced it. Older builds may reject unfamiliar API or library names.
+
+For C and C++, the graph follows EVP includes through up to four sibling headers, including simple forwarding headers. Conditional calls inside functions retain an unresolved location. A compatibility header can support an API reference without establishing an OpenSSL library dependency. Calls may survive unrelated syntax errors in an implementation file. Other files cannot use declarations from that damaged file.
+
+In PHP methods within a single namespace, the graph checks scanned files for same-named functions before showing a possible fallback to selected global hash or OpenSSL functions. The location remains unresolved because definitions outside the scan and runtime loading can affect dispatch.
+
+Review conditional C and C++ calls and PHP fallbacks as unconfirmed references. In JSON, a `dynamic` stop marks the exact position of each such `calls` edge to an API. Default forward and reverse walks skip these references. They alone cannot establish a scheme or library dependency. Reassessment preserves saved paths. Rescan older inputs to apply this distinction.
+
+The graph counts enumerated files excluded from inspection separately from read failures. It shows exclusions even when inspection completed within the selected scope.
+
+When checking callers, consider how each language resolves names.
+
+- JS, TS and TSX include direct calls from nested functions. When a conditional expression loads Node.js `crypto` or returns `null`, the graph can show the loader location if the binding is neither overwritten nor passed to an alias.
+- Go includes direct calls from methods to functions in the same package. The declaration locations distinguish a method from a function of the same name.
+- PHP follows `self::` calls to a `private static` method in the same class with matching arity. Late static binding through `static::` remains unresolved.
+- In Java, including inside enums, follow a `Type.CONSTANT` argument to `SecurityUtils.getSignature` or `SecurityUtils.getMessageDigest` to find the scheme setting. A variable shadowing the type name can prevent this link.
+
+Java also supports unqualified and `this` calls to a unique private, static or final method with matching arity. In types with explicit inheritance or implemented interfaces, only zero-argument calls qualify for this check. If a wrapper only returns a factory call on its sole unchanged `String` parameter, a recognized literal belongs to that caller. Other callers and the shared factory can still have an unknown scheme.
+
+For C and C++ files that include `<openssl/evp.h>`, the graph locates registered constants or literal names passed directly to `EVP_PKEY_CTX_new_id` (first argument) or `EVP_PKEY_CTX_new_from_name` (second argument). For example, the call that receives `EVP_PKEY_RSA` or `"RSA"` selects the algorithm. Subsequent calls to `EVP_PKEY_keygen_init`, `EVP_PKEY_keygen` and `EVP_PKEY_generate` do not count as additional selections. An unresolved context leaves a stop in the graph.
+
+Scan both the caller and its quoted local header to follow a definition in that header. The graph recognizes a whole-header `#ifndef NAME_H` or `#if !defined(NAME_H)` followed by the matching definition. An alternative branch or a nested condition on the definition can stop the path. When one quoted sibling header directly includes `<openssl/evp.h>`, some APIs can be traced to the include line in the caller. Unresolved declarations in the header remain visible as a gap.
+
+C++ files with one matched pair of standalone `NAME_NAMESPACE_BEGIN` and `NAME_NAMESPACE_END` markers may retain direct calls inside the pair. This does not establish macro expansion or export the enclosed definitions. In C and C++, a call to an earlier `static` function in the same scope can be traced when the name is unique and the argument count matches.
+
+Direct API calls can also appear inside functions returning pointers and C++ functions defined with a qualified name such as `namespace_name::function_name`. The graph does not infer a key or digest algorithm from arguments to `EVP_PKEY_sign`, `EVP_PKEY_verify`, `EVP_DigestSign` or `EVP_DigestVerify`.
+
+An unknown verification key type leaves the file partially inspected even when the graph has no stops. For example, if `EVP_DigestVerifyInit_ex` receives `SHA256` and a key supplied as a function parameter, check where the caller creates or loads the key.
+
+A hash name identifies only the digest. A header or validation constructor identifies a setting. Neither establishes which key was used or whether signing took place. The graph does not perform linking, macro expansion, package resolution or dynamic dispatch. Ambiguous bindings, unsupported imports, overrides and missing files can stop a path. A failed or partial inspection can leave only a location. The JS/TS example above also supports TSX. All languages share the same limits.
+
+`crypto-graph.v1.json` stores the same relationships. IDs are local to the document. HTML shows unmatched observations separately from the inventory.
+
+**Before sharing a graph**, review the code included in both HTML and JSON. The optional `snippets` field holds each target line with up to two lines on either side. Ordinary relative paths and package names remain visible when identified as module sources in imports, re-exports or calls such as `require()`. URLs, paths with queries, known secret key files and ambiguous module strings stay masked. The graph applies scan report protections and also masks comments, numeric literals and strings of unknown purpose. Long lines may be shortened. The graph reserves up to about 2 MiB for excerpts within the overall size limit. If protection or size limits prevent capture, the report shows the location.
+
+Graph analysis covers up to 512 files of 64 KiB each, with up to 128 calls and stop sites combined per file. Nodes and relationships each have a limit of 10,000 and JSON has a 16 MiB limit. The diagram shows the nearest relationships first, up to depth 32 in each direction and 200 relationships in total. At the limit, narrow the view to callers or dependencies, or move the starting point to see more. Analysis cutoffs appear separately. Output failure prevents publication of the set.
+
 <a id="cyclonedx"></a>
 ## Export CycloneDX 1.7
 
@@ -468,5 +572,11 @@ withheld more broadly. A mask alone does not establish that a valid private key 
 For a directly imported jsonwebtoken signing call whose three arguments are fully
 inspectable literal data, the module/API and recognized RSA JOSE `algorithm` /
 header `alg` remain readable. The key, nonempty payload and other option values
-stay masked. Variables, expressions, ambiguous bindings/options and inspection
-limits retain conservative protection; this is not a general secret detector.
+stay masked.
+
+For an explicit setting such as `jwt.sign(p, k, { algorithm: ALG })`, excerpts
+can also show a named relative import or a local constant with a recognized
+algorithm. The names `p` and `k` remain visible when they are formal parameters.
+Inline payloads, keys and other options stay masked. Shadowed bindings,
+potential option overrides or inspection limits can hide the entire argument
+list. This protection cannot identify every secret.

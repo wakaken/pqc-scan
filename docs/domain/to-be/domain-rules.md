@@ -54,3 +54,15 @@ As in [SC14](scenarios.md#sc14), align subjects and inspection scope. Identify c
 - **Across environments.** Show separate environments and defer totals until identity is confirmed. Identical code may have different configurations.
 - **Competing priorities.** Show business impact, schedule shortfall and confidentiality concerns together. Leave ordering to the organization until weights have a basis.
 - **Equivalence validity.** Record reviewer, date, operation, peer, versions and relevant configuration differences. Recheck relevant changes to avoid stale conclusions. Required fields and expiry remain open.
+
+<a id="v07"></a>
+
+## v0.7 · Agreed Cryptographic Dependency Graph requirements
+
+Agreed on 15 December 2026. Q1–Q3 here are local to the v0.7 review. See the [decision table](decision-tables.md#v07) and [payment scenarios](scenarios.md#v07).
+
+| Agreement | Decision and invariant | Decision row |
+|---|---|---|
+| v0.7 Q1 · Scheme search and reverse traversal | A scheme name search lists specification sites including signing and verification. Reverse traversal from a setting follows only paths referencing that definition. Equal scheme names alone never connect paths. | DT30 |
+| v0.7 Q2 · Initial call analysis | Start with statically identifiable direct JS/TS calls. Prioritize relative imports, shared signing functions and constant references. Leave dynamic calls and ambiguous references unresolved. | DT31 |
+| v0.7 Q3 · Missing business declarations | Show statically established relationships in the graph even without declarations. The actual number of business uses remains unknown. Caller counts cannot establish use counts or production activity. | DT32 |
